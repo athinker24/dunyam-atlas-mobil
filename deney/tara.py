@@ -5,7 +5,7 @@ K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 import uret
 from motor import model, koppen
 ad, ek = sys.argv[1], json.loads(sys.argv[2]); res = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
-ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti")}
+ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti", "bolge")}
 w = uret.dunya_yukle()
 import dataclasses as _dc
 gz = {k: ek.pop(k) for k in list(ek) if k in [f.name for f in _dc.fields(w)]}
@@ -24,9 +24,24 @@ if "akinti" in ozel:
     _yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "akinti_%s.json" % ad)
     json.dump(_c, open(_yol, "w"), ensure_ascii=False)
     w = _dc.replace(w, currents_file=_yol)
-assert not uret.bilinmeyen_params(w.params)
+assert not uret.bilinmeyen_params({k: v for k, v in w.params.items()})
 g = uret.grid_kur(w, res)
 LA2, LO2 = np.asarray(g.lat)[:, None], np.asarray(g.lon)[None, :]
+if "bolge" in ozel:
+    # {"param": deger}: deger yalniz sahibin poligonunda (deney/bozkir_hedef.json), kenarda ~2 derece yumusak gecis;
+    # disarida param dunyanin kendi degerinde (ya da motor varsayilaninda)
+    from PIL import Image as _I0, ImageDraw as _D0
+    from scipy import ndimage as _nd
+    from motor import circulation as _ci, moisture as _mo, maritime as _ma
+    _p0 = json.load(open(os.path.join(K, "deney", "bozkir_hedef.json"), encoding="utf-8"))["poligon"]
+    _la, _lo = np.asarray(g.lat), np.asarray(g.lon); _dl0 = _la[0] - _la[1]; _dg0 = _lo[1] - _lo[0]
+    _im0 = _I0.new("L", (len(_lo), len(_la)), 0)
+    _D0.Draw(_im0).polygon([((x - _lo[0]) / _dg0 + 0.5, (_la[0] - y) / _dl0 + 0.5) for x, y in _p0], fill=1)
+    _mk = _nd.gaussian_filter(np.array(_im0).astype(float), 1.0 / _dl0)
+    _var = {**_ci.DEFAULTS, **_ma.DEFAULTS, **_mo.DEFAULTS}
+    for _k, _v in ozel["bolge"].items():
+        _b = w.params.get(_k, _var[_k])
+        w.params[_k] = (_b + (_v - _b) * _mk).astype(np.float64)
 if "bolge_recycle" in ozel:
     # bölge elipsi (merkez 43K 11.5D, yarı eksen 6° x 17°), kenar 0.3 içinde yumuşak
     e = np.sqrt(((LA2 - 43) / 6.0) ** 2 + ((LO2 - 11.5) / 17.0) ** 2)
