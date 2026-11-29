@@ -268,8 +268,15 @@ Engellenme 700'e göre: Cs %18.2 → %14.9 (30-40°K 2.2 → 1.0, 20-30°K 10.1 
 Cw 25.9 → 28.8, B 11.3 → 13.8, bozkır bölgesi %36.8 → %36.1. Kış (Ara-Şub) yağışı 40-60°K 67 → 62 mm,
 25-40°K 105 → 90 mm. Üç önizleme yan yana: deney-iklim, deney-akdeniz, deney-akdeniz-2.
 
-## Deney: Dünya parametreleri (28 Kasım, `deney-dunya` dalı, YAYINDA DEĞİL)
+## Ana arazi 3 ve hikâye güncellemesi (29 Kasım, `arazi-ana-3` dalı; 29 Kasım main'e birleşti, YAYINDA)
 
-Ana arazi aynı (arazi-ana-2, en yüksek 5490 m). Gezegen Dünya: gün 23.934 saat (yıldız günü), eğiklik 23.44°, deniz seviyesi ortalaması 14 °C (zaten Dünya, NASA 1951-1980). `params` boş: bütün düğmeler motorun Dünya'da doğrulanmış varsayılanında (nem korunumu, fırtına yolu, deniz buzu havası kapalı; `k_itcz` 0.20, `convective_c` 0.42, `rh_ocean` 0.80). Akıntılar DEĞİŞMEDİ; dosya 15 saatin üç jirine göre çizili, bu deneyde Dünya'ya uygun değil. 12/12 tutarlılık, 36/36 test, bütün katmanlar yeniden üretildi.
+Sahibin kıyısı düzeltilmiş son Merak haritası (`atlas_ana_paket_2`; max 5500, doğrusal eğri) ve güncel tektonik hikâye (`atlas_tektonik_paket_1`; Kaynak eşiği, Doğu Hendeği dolar, yer adları). Taban main (iklim ayarları aynı: engellenme 700, sigma 5, storm_c 40). Akıntılar kıyıya uyuyor, değişmedi. 12/12 tutarlılık, 36/36 test, bütün katmanlar yeniden üretildi.
 
-Sonuç (alan ağırlıklı kara payı, yayındaki → deney): A 11.7 → 13.5, B 13.8 → 29.1, C 44.1 → 22.4, D 27.0 → 27.2, E 3.5 → 7.7; Af 0 → 4.5, Aw 10.0 → 5.5, BW 0.3 → 11.1, BS 13.4 → 18.0, Cs 14.9 → 1.9; bozkır bölgesinde BS %36 → %8. Kara yağışı 938 → 1153 mm. Karanın %71'i sınıf, %41'i ana grup değiştirir. Çöl 20-35°K'ye (Hadley kenarı 30°) iner, plato ılıman/karasal olur.
+Sonuç (alan ağırlıklı, main → bu dal): kara payı (gezegen) %6.66 → %6.69; A 11.7 → 12.2, B 13.8 → 12.0, C 44.1 → 44.5, D 27.0 → 27.7, E 3.5 → 3.5; BS 13.4 → 11.7, Cs 14.9 → 14.2, Cw 28.8 → 29.9; kara yağışı 938 → 959 mm. Bozkır poligonunda BS %43.0 → %41.3 (Df 21 → 25). Kaynak eşiği bu arazide 875 m (geçit 36.4°K 0.5°D, çanak tabanı 41.7°K 4.8°D'den); ilk verdiğim 550 m yanlış tohumdandı (TEKTONIK.md). Sahibi gediği kapatan sırtı ekledi (atlas_ana_paket_3): eşik 987 m (tuval), 1004 m (model 0.25°). İklim etkisi yok denecek kadar az: poligon yağışı 477 → 477 mm, BS %41.30 → %41.28, sınıfı değişen 8 hücre; batı lobu (<8°D) zaten %62 BSk. Modelde nem çanağa bu gedikten girmiyordu.
+
+### Bozkır düşüşünün kaynağı (29 Kasım, sahibinin `atlas_ana_kiyisiz_paket`'i ile)
+
+Aynı yöntem (uret.py 0.25°, alan ağırlıklı, bozkır poligonu): önceki yayın / kıyısız (sahibin son haritası, kıyı düzeltmesi ve eşik yok) / arazi-ana-3 eşiksiz / eşikli.
+Poligonda BS 43.0 / 43.8 / 41.3 / 41.3; poligon yağışı 492 / 489 / 477 / 477 mm; kara yağışı 938 / 939 / 959 / 959 mm.
+A 11.7 / 11.8 / 12.2 / 12.2; B 13.8 / 13.9 / 12.0 / 12.0; C 44.1 / 44.2 / 44.5 / 44.5; D 27.0 / 26.7 / 27.7 / 27.7; E 3.5 / 3.4 / 3.5 / 3.5; BS 13.4 / 13.6 / 11.7 / 11.7; Cs 14.9 / 15.2 / 14.2 / 14.2; Cw 28.8 / 28.6 / 29.9 / 29.9.
+Sonuç: düşüş kıyı alçaltmasından; Merak'taki bozkır ve Köprü değişikliği bozkırı biraz artırdı (+0.8). Kıyısız tuvalde eşik 873 m (sahibin 881 m, 36.4°K 0.5°D).

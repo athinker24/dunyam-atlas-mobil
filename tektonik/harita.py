@@ -5,7 +5,7 @@ Model tektonik/levhalar.py'den gelir (kapali levhalar, Euler vektorleri,
 Bird 2003 olcutuyle siniflanmis sinir adimlari). Bu betik yalniz cizer.
     python tektonik/harita.py
 """
-import os, sys
+import os, sys, json
 import numpy as np
 from scipy import ndimage
 from PIL import Image, ImageDraw, ImageFont
@@ -223,6 +223,14 @@ def kita(cikti):
         if len(ic) < 3: continue
         m = ic[len(ic) // 2]["p"]
         if -16 < m[0] < 64 and -55 < m[1] < 48: h.yazi(np.array(h.P(*m)) + [0, 26], ad, F(19)); yazilan.add(cift)
+    # sahibin yer adlari (HIKAYE.md tablosu, atlas enlem ve boylami)
+    for y_ in json.load(open(os.path.join(M.KOK, "tektonik", "ozet.json"), encoding="utf-8")).get("yer_adlari", []) if os.path.exists(os.path.join(M.KOK, "tektonik", "ozet.json")) else []:
+        _dg = json.load(open(os.path.join(M.KOK, "tektonik", "ozet.json"), encoding="utf-8")).get("dag_ve_yer_sekilleri", [])
+        if any(d_["ad"].split()[0].lower() == y_["ad"].split()[0].lower() and abs(d_["enlem_boylam"][0] - y_["enlem"]) < 6
+               and abs(d_["enlem_boylam"][1] - y_["boylam"]) < 12 for d_ in _dg):
+            continue   # ayni adli dag isareti zaten yazili
+        if -16 < y_["enlem"] < 64 and -55 < y_["boylam"] < 48:
+            h.yazi(np.array(h.P(y_["enlem"], y_["boylam"])), y_["ad"], F(17), renk=(255, 236, 170))
     # adlandirilmis dag ve yer sekilleri (ozet.daglar: en yuksek noktalar araziden)
     for ad, (la, lo), z, _, _ in ozet.daglar():
         x, y = h.P(la, lo); h.d.polygon([(x - 10, y + 8), (x + 10, y + 8), (x, y - 10)], fill=(255, 235, 120), outline=(0, 0, 0))

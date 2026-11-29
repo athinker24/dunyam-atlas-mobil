@@ -276,9 +276,28 @@ Bu sayılar dünyanın kendisidir; değiştirmek başka bir gezegen yapar.
 | eksen eğikliği | 28° | soğutmanın tundra bedelini ödüyor (yazları ısıtır) |
 | deniz seviyesi ort. sıcaklık | 14 °C (girdi; modelin çıkan küresel ortalaması 15.1) | savan payını %19'dan ~%9'a indirmek için. Fark akıntı ve denizellikten, 24 Eylül'den beri aynı; tutarlılık kontrolü ±3 °C ile geçer |
 | kara kuşağı | 60°K .. −7°K | 40-70°K'de dünya çok sertti; tek işleyen kol karayı güneye taşımaktı |
-| en yüksek nokta | 7000 m | dünyanın sahibi bildirdi (önce 6700) |
-| yükseklik eğrisi | sahibin çapaları | ova 250-300 m, plato çanağı 800-1000 m, Büyük Duvar zirveleri 6000 m, en yüksek 7000 m; aralar PCHIP. Kıta **bilerek** Dünya'dan yüksek (kara medyanı ~950 m, Dünya 377). Ayrıntı `_elev_curve` |
-| kara payı | ~%6.9 (alan) | hücre sayarak %5.4 — ikisi aynı şey değil (§7.1) |
+| en yüksek nokta | 5500 m (tuvalde; Mor'un 16k'daki 6,4 km'lik tek doruğu ~10 km'lik hücrede yumuşuyor) | sahibin son Merak haritası (29 Kasım); önce 7000, 5490 |
+| yükseklik eğrisi | doğrusal [0,0]-[1,5500] | sahibin haritası metreyi gri değerde doğrudan taşır (23 Kasım'dan beri; önceki çapalı PCHIP eğri geçersiz). Kıta **bilerek** Dünya'dan yüksek. Ayrıntı `_elev_curve` |
+| kara payı | %6.7 (alan) | hücre sayarak ~%5 — ikisi aynı şey değil (§7.1) |
+
+### 6.1 Arazi ve bozkır (29 Kasım'da ölçüldü)
+
+- **Kaynak:** arazi sahibin Merak ana haritası (`worldinfo/dunyam_ana_16k.png`, 16000 × 7719, 16 bit); atlas tuvali sahibin
+  paketinden gelir, kayıt `tektonik/kaynak/kayit.json` (kara IoU 0.994). Merak görüntüsündeki enlem çizgileri atlasın çerçevesi
+  DEĞİL: atlasta kıta 60°K..7°G; hikâyedeki yer adları (`tektonik/HIKAYE.md`) bu çerçevede.
+- **Bozkır = Tuzak Çanağı.** Ölçüt sahibin çizdiği poligon: `deney/bozkir_hedef.json` (31-49°K, −8..35°D, 4.3 milyon km²;
+  `deney/tara.py` ve `ciz.py` onu kullanır). Eski 37-49°K kutusu geçersiz. Çanak Kır Çekirdeği'nin üstünde, 30 MYÖ'de
+  kıvrılmadan ~1 km kalkmış sert blok; batıda Kaynak Sırası, kuzeyde Çanak Sıraları, kuzeydoğuda Uzak Sıra, güneyde Mor.
+  Taban iki katlı ve çok düz: batıda 550-750 m'lik kapalı çukur (~680 bin km², 170 m derin), doğuda 950-1000 m'lik masa;
+  eğim medyanı 0.04°. Benzerleri Ordos, Colorado, Kalahari tipi kraton blokları.
+- **Kaynak eşiği** (çanaktan iç denize en alçak geçit): 987 m, 36.2°K 0.3°D (model 0.25°'de 1004 m). Yöntem: tohum çanak
+  tabanı 41.7°K 4.8°D, tam tuval, griden metreye doğrusal, 8 komşulu en-alçak-tepeli yol (öncelikli taşma); sahibin ölçümüyle
+  birkaç metre içinde. Tohumu poligonun bütün alçak hücrelerinden almak YANLIŞ: poligonun güneybatı ucu geçidin deniz tarafına
+  taşıyor (bir kez 550 m diye yanlış rapor edildi).
+- **İklim etkisi:** eşik bozkırı değiştirmiyor (875 → 987 m'de poligon BS %41.3 → %41.3); bozkırı rüzgâr düzeni ve denizden
+  uzaklık belirler. Kıyı alçaltması (29 Kasım) poligonda BS'yi ~2.5 puan düşürdü, Merak'taki bozkır ve Köprü düzenlemesi
+  ~0.8 artırdı. Gerçek bozkırlar da çoğunlukla BSk değil: Avrasya bozkır ekobölgelerinin %25'i, Orta Anadolu bozkırının %68'i
+  BSk (Beck 1991-2020 × RESOLVE 2017); tamamen BSk bir çanak hedeflemek gerçekçi değil.
 
 Akıntılar: 15 saatlik gün gezegeni çok hücreli yapıyor (ölçülen kuşak
 sınırları 17°K/37°K/57°K), o yüzden Dünya'daki tek subtropikal jir yerine

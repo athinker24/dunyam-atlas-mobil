@@ -37,7 +37,7 @@ OLAYLAR = [
     ("130-85 MYÖ", "Makas açılması: 4 ve 6, 1'den ayrılıp ~29° saat yönünde döner; iç denizin batısı açılır, Köprü Dağları başlar."),
     ("85-50 MYÖ", "Kuzeye koşu: Doğu Parça yılda ~6,5 cm ilerler; 66 MYÖ Kızıl Basamaklar; Doğu Okyanusu 3'ün altına dalmaya başlar."),
     ("50-25 MYÖ", "Mor çarpışması: 3, 2'nin altına girer (Mor Sıradağları, Şerit Yaylası); Tuzak Çanağı kalkar; doğu iç deniz kuşatılır."),
-    ("25-2,6 MYÖ", "İç deniz evresi: Ada Hendeği, 6 güneye çekilir; 5 kopar ve 8 MYÖ'de 4'e çarpar (Sarı Sıradağları); 7 Kanal Fayı boyunca kayar; 3 MYÖ Köprü Kıstağı kapanır."),
+    ("25-2,6 MYÖ", "İç deniz evresi: Ada Hendeği, 6 güneye çekilir; 5 kopar ve 8 MYÖ'de 4'e çarpar (Sarı Sıradağları); 12 MYÖ Kaynak eşiği iç denizin nemini Tuzak Çanağı'ndan keser (bozkırın sebebi); 7 Kanal Fayı boyunca kayar; 6 MYÖ Doğu Hendeği'nin güneyi tortuyla dolar; 3 MYÖ Köprü Kıstağı kapanır."),
     ("2,6-0 MYÖ", "Buzul çağları; bugün iki etkin çarpışma (3 ile 2, 5 ile 4), bir yanal fay, bir yay ardı gerilmesi, bir yarık."),
 ]
 
@@ -57,7 +57,7 @@ def daglar():
     yakin = lambda a, b, km: ndimage.distance_transform_edt(~_sinir_maske(a, b)) * km_hucre < km
     lv = lambda ad: M.kimlik == M.LEVHALAR[ad]["kimlik"]
     tepe(M.land & yakin("Kuzey Levhası", "Doğu Dil Levhası", 400) & lv("Kuzey Levhası"), "Mor Sıradağları", "Kafkas ölçeğinde Himalaya benzeri",
-         "3, 2'nin altına giriyor (50 MYÖ'den beri); arkasında ~1 km'lik Şerit Yaylası.")
+         "3, 2'nin altına giriyor (50 MYÖ'den beri); arkasında ~1 km'lik Şerit Yaylası. Hikâyede en yüksek doruk 6,4 km, sırt çoğunlukla 4-5 km; arazide ölçülen yükseklik yanda (en yüksek nokta max_elev_m ile sınırlı).")
     tepe(M.land & yakin("Kuzey Levhası", "Orta Blok", 300), "Sarı Sıradağları", "Zagros / Tayvan benzeri",
          "5, 4'ün altına giriyor (8 MYÖ'den beri); genç, dik, en yüksek güney orta kesim.")
     tepe(M.land & yakin("Doğu Dil Levhası", "Doğu Okyanusu Levhası", 450) & lv("Doğu Dil Levhası"), "Doğu Yay Dağları", "And benzeri yay",
@@ -66,7 +66,7 @@ def daglar():
          "7, 5'e bastırarak kuzeybatıya kayıyor; dar, dik sırt.")
     tepe(M.land & lv("Ada Bloğu"), "İç denizdeki ada (6)", "Ege / Tiren benzeri",
          "Yay ardı gerilmesi: parmak biçimli horst ve grabenler; Ada Hendeği güneyinde.")
-    out.append(("Köprü Kıstağı", (25.2, -27.7), 400, "Panama benzeri", "3 MYÖ'de 1 ile 4 arasındaki boğazı kapattı; 80-400 m."))
+    out.append(("Köprü Kıstağı", (25.4, -28.1), 400, "Panama benzeri", "3 MYÖ'de 1 ile 4 arasındaki boğazı kapattı; 80-400 m."))
     return out
 
 def cumle(sinif, cift, ust, yak):
@@ -117,6 +117,13 @@ def uret():
                     "ort_yaklasma_cm_yil": round(yak, 2), "ust_levha": u_, "amaclanan_tur": am["tur"] if am else None,
                     "anlam": not_, "kaba_iz_enlem_boylam": [[round(p[0], 1), round(p[1], 1)] for p in nk]})
     DG = daglar()
+    YER = []
+    _h = open(os.path.join(D, "HIKAYE.md"), encoding="utf-8").read()
+    if "## Yer adları" in _h:
+        for _s in _h.split("## Yer adları", 1)[1].split("\n## ", 1)[0].splitlines():
+            _p = [x.strip() for x in _s.strip().strip("|").split("|")]
+            if len(_p) == 4 and _p[1].endswith("°") and _p[0] != "ad":
+                YER.append({"ad": _p[0], "enlem": float(_p[1].rstrip("°")), "boylam": float(_p[2].rstrip("°")), "hikaye": _p[3]})
     J = {"ne": "Dünyam (kurgusal gezegen) levha tektoniği özeti, 23 Kasım hikâyesi (tektonik/HIKAYE.md). "
                "Kıta levhaları sahibin levha kimliği görüntüsünden; uzak okyanus levhaları atlasın gezegen ölçekli modelinden.",
          "gezegen": {"yaricap_km": M.RKM, "gun_saat": M.w.rotation_period_h, "eksen_egikligi_derece": M.w.axial_tilt_deg,
@@ -128,6 +135,7 @@ def uret():
          "siniflar": M.SINIF_AD, "levhalar": lev, "sinirlar": sin, "amaclanan_tur_karsilastirma": o["amaclanan_tur_karsilastirma"],
          "dag_ve_yer_sekilleri": [{"no": str(i + 1), "ad": a, "enlem_boylam": p, "yukseklik_m": h, "gercek_benzeri": g, "koken": k}
                                   for i, (a, p, h, g, k) in enumerate(DG)],   # "no": buzul/ ve su/ etiket olarak okur
+         "yer_adlari": YER,
          "tarih_eskiden_yeniye": [{"donem": d, "olay": t} for d, t in OLAYLAR],
          "dosyalar": {"HIKAYE.md": "hikâyenin tamamı: dönemler, olaylar (sahibin)",
                       "levha_dunya.png": "tüm gezegen, Equal Earth", "levha_kure.png": "iki küre görünümü",
@@ -189,6 +197,9 @@ def uret():
           "| ad | yer (enlem, boylam) | yükseklik (m) | gerçek benzeri | kökeni |", "|---|---|---|---|---|"]
     for a, p, h, g, k in DG:
         L.append("| %s | %.1f, %.1f | %d | %s | %s |" % (a, p[0], p[1], h, g, k))
+    L += ["", "Sahibin yer adları (HIKAYE.md, atlas enlem ve boylamı; ad yerleri, sıradağlarda yaklaşık orta nokta):", "",
+          "| ad | enlem | boylam | hikâyedeki karşılığı |", "|---|---|---|---|"]
+    L += ["| %s | %.1f | %.1f | %s |" % (y["ad"], y["enlem"], y["boylam"], y["hikaye"]) for y in YER]
     L += ["", "## 7. Tarih (eskiden yeniye)", "", "Ayrıntı ve tek tek olaylar `HIKAYE.md`'de.", ""]
     L += ["%d. **%s**: %s" % (i + 1, d, t) for i, (d, t) in enumerate(OLAYLAR)]
     L += ["", "## 8. Açık kararlar", "",
