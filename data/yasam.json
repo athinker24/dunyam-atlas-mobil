@@ -6,8 +6,8 @@
   43.154296875,
   60.029296875
  ],
- "ortalama": 52.1,
- "ortalama_dar": 51.9,
+ "ortalama": 48.5,
+ "ortalama_dar": 48.3,
  "yukseklik": 763,
  "kodlar": "yasam.png (geniş, yumuşak nehir çevresi, varsayılan) ve yasam_dar.png (nehrin yanı); yasam*_veri.png dikey 5 bölüm: 0 = R sınıf + 16 * su erişimli, G puan * 2.5; 1-4 = on bir etken 0-255 (RGB sırayla)",
  "etkenler": [
@@ -78,8 +78,8 @@
     62
    ],
    "alt": 0,
-   "pay": 0.2739,
-   "pay_dar": 0.2763
+   "pay": 0.329,
+   "pay_dar": 0.3304
   },
   "2": {
    "ad": "Çok zor",
@@ -91,8 +91,8 @@
     64
    ],
    "alt": 25,
-   "pay": 0.0549,
-   "pay_dar": 0.0554
+   "pay": 0.0577,
+   "pay_dar": 0.0578
   },
   "3": {
    "ad": "Zor",
@@ -104,8 +104,8 @@
     78
    ],
    "alt": 45,
-   "pay": 0.0706,
-   "pay_dar": 0.0709
+   "pay": 0.1035,
+   "pay_dar": 0.1043
   },
   "4": {
    "ad": "Orta",
@@ -117,8 +117,8 @@
     104
    ],
    "alt": 62,
-   "pay": 0.3869,
-   "pay_dar": 0.3869
+   "pay": 0.317,
+   "pay_dar": 0.3174
   },
   "5": {
    "ad": "Elverişli",
@@ -130,8 +130,8 @@
     88
    ],
    "alt": 78,
-   "pay": 0.1549,
-   "pay_dar": 0.1533
+   "pay": 0.1408,
+   "pay_dar": 0.1403
   },
   "6": {
    "ad": "Çok elverişli",
@@ -143,8 +143,8 @@
     84
    ],
    "alt": 90,
-   "pay": 0.047,
-   "pay_dar": 0.0454
+   "pay": 0.048,
+   "pay_dar": 0.0457
   },
   "7": {
    "ad": "Buz",
@@ -156,8 +156,8 @@
     240
    ],
    "alt": null,
-   "pay": 0.0117,
-   "pay_dar": 0.0117
+   "pay": 0.0041,
+   "pay_dar": 0.0041
   }
  }
 }

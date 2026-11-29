@@ -273,3 +273,7 @@ Cw 25.9 → 28.8, B 11.3 → 13.8, bozkır bölgesi %36.8 → %36.1. Kış (Ara-
 Ana arazi aynı (arazi-ana-2, en yüksek 5490 m). Gezegen Dünya: gün 23.934 saat (yıldız günü), eğiklik 23.44°, deniz seviyesi ortalaması 14 °C (zaten Dünya, NASA 1951-1980). `params` boş: bütün düğmeler motorun Dünya'da doğrulanmış varsayılanında (nem korunumu, fırtına yolu, deniz buzu havası kapalı; `k_itcz` 0.20, `convective_c` 0.42, `rh_ocean` 0.80). Akıntılar DEĞİŞMEDİ; dosya 15 saatin üç jirine göre çizili, bu deneyde Dünya'ya uygun değil. 12/12 tutarlılık, 36/36 test, bütün katmanlar yeniden üretildi.
 
 Sonuç (alan ağırlıklı kara payı, yayındaki → deney): A 11.7 → 13.5, B 13.8 → 29.1, C 44.1 → 22.4, D 27.0 → 27.2, E 3.5 → 7.7; Af 0 → 4.5, Aw 10.0 → 5.5, BW 0.3 → 11.1, BS 13.4 → 18.0, Cs 14.9 → 1.9; bozkır bölgesinde BS %36 → %8. Kara yağışı 938 → 1153 mm. Karanın %71'i sınıf, %41'i ana grup değiştirir. Çöl 20-35°K'ye (Hadley kenarı 30°) iner, plato ılıman/karasal olur.
+
+## Deney: yeni bozkır hedefi, Dünya parametreleri (29 Kasım, `deney-bozkir` dalı, YAYINDA DEĞİL)
+
+`deney-dunya` üzerine, sahibin poligonu (`deney/bozkir_hedef.json`) için daha önce denenmemiş düğmeler tarandı (`deney/DENEY.md` 5). Seçilen: `p_low` 1006, `monsoon_max_hpa` 12, `drag_land_h` 9. 0.25°'te bölge bozkırı %18.7 → %51.1 (güney-orta BWk, kuzey kenar Dwb; sahibi: "bir kısmı çöl olabilir"), dünya B %29 → %38, kara yağışı 1153 → 948, bölge dışı sınıf değişen %39. 8 hPa kelepçe tutarlılığı düşürdü (doyma %1.23), elendi. 12/12 tutarlılık, 36/36 test, bütün katmanlar yeniden üretildi.
