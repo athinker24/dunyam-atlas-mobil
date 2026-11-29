@@ -35,7 +35,7 @@ Orta Blok / Doğu Havza (amaç yanal, CRB %71), Kuzey / Ada Bloğu sınırda (ay
   36.1°K 0.4°D'de 30 kadar hücre), taşma eşiğin ötesinden başladı; 30.5/3.8 de değme noktalarının ortalamasıydı. Sahibin tohumuyla
   (çanak tabanı 41.7°K 4.8°D, tam tuval 4096 × 2048, 8 komşulu en-alçak-tepeli yol): main arazisinde 886 m, arazi-ana-3'te 875 m;
   geçit 36.4-36.5°K 0.5°D, denize 35.7°K 0.2°D'de iner (sahibin ölçümü 882 m, aynı yer). Sahibi gediği kapatan bir sırt ekledi
-  (en çok 367 m; ölçümü ~991 m); yeni arazi gelince yeniden ölçülecek.
+  (en çok 367 m; ölçümü ~991 m). **Yeni arazide** (atlas_ana_paket_3, aynı yöntem): tuvalde 987 m (geçit 36.2°K 0.3°D), model 0.25° ızgarasında 1004 m (36.3°K 0.3°D), 0.5°'de 989 m. Hikâye: "çanaktan iç denize en alçak geçit yaklaşık 1000 m" — uyuşuyor.
 - **Mor'un doruğu**: hikâye 6,4 km; 16k haritadaki tek doruk atlas hücresinde (~10 km) ortalamaya girip 5,5 km'ye iniyor (sahibi: hikâyede "6,4 km (atlas çözünürlüğünde 5,5 km)").
 
 ## YENİ HİKÂYE (23 Kasım, sahibi: "tektonik hikâye değişti; atlastaki tektonik katmanı bu yeni hikâyeye geçir")
