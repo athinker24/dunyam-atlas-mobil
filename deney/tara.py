@@ -45,7 +45,13 @@ if "trop_taban_m" in ozel:
 t0 = time.time(); r = model.run(g)
 T, P, Kp = r["temp"], r["precip"], r["koppen"]; land = g.land.astype(bool); lat = np.asarray(g.lat); lon = np.asarray(g.lon)
 wt = np.cos(np.radians(lat))[:, None] * np.ones(land.shape)
-m = land & (lat[:, None] >= 37) & (lat[:, None] <= 49) & (lon[None, :] >= -5) & (lon[None, :] <= 28)
+# olcut bolgesi: sahibin 28 Kasim'da isaretledigi poligon (deney/bozkir_hedef.json)
+from PIL import Image as _I, ImageDraw as _D
+_p = json.load(open(os.path.join(K, "deney", "bozkir_hedef.json"), encoding="utf-8"))["poligon"]
+_ny, _nx = land.shape; _dl = lat[0] - lat[1]; _dg = lon[1] - lon[0]
+_im = _I.new("L", (_nx, _ny), 0)
+_D.Draw(_im).polygon([((x - lon[0]) / _dg + 0.5, (lat[0] - y) / _dl + 0.5) for x, y in _p], fill=1)
+m = land & np.array(_im).astype(bool)
 Py = P.sum(0); Ty = T.mean(0); yaz = P[3:9].sum(0)
 esik = 20 * Ty + np.where(yaz >= 0.7 * Py, 280, np.where(Py - yaz >= 0.7 * Py, 0, 140))
 ort = lambda a, mm: float((a * wt)[mm].sum() / wt[mm].sum())
@@ -56,8 +62,9 @@ out = dict(ad=ad, params={**ek, **ozel}, res=res, sure_s=round(time.time() - t0)
            bolge_B=round(pay(m & (br == "B"), m), 1), bolge_BS=round(pay(m & np.isin(Kp, [6, 7]), m), 1),
            grup={x: round(pay(land & (br == x), land), 1) for x in "ABCDE"},
            Aw=round(pay(land & (Kp == 3), land), 1), BS=round(pay(land & np.isin(Kp, [6, 7]), land), 1),
-           Cs=round(pay(land & np.isin(Kp, [8, 9, 10]), land), 1), kara_yagis=round(ort(Py, land)))
-np.savez_compressed(os.path.join(os.path.dirname(__file__), "k_%s_%s.npz" % (ad, res)), K=Kp)
+           Cs=round(pay(land & np.isin(Kp, [8, 9, 10]), land), 1), kara_yagis=round(ort(Py, land)),
+           bolge_P_ay=[round(ort(P[i], m)) for i in range(12)], bolge_T=round(ort(Ty, m), 1), bolge_esik=round(ort(esik, m)))
+np.savez_compressed(os.path.join(os.path.dirname(__file__), "k_%s_%s.npz" % (ad, res)), K=Kp, Py=Py.astype(np.float32), esik=esik.astype(np.float32), m=m, land=land, lat=lat, lon=lon)
 taban = os.path.join(os.path.dirname(__file__), "k_taban_%s.npz" % res)
 if ad != "taban" and os.path.exists(taban):
     out["sinif_degisen"] = round(pay(land & (np.load(taban)["K"] != Kp), land), 1)
