@@ -88,3 +88,29 @@ Köppen Nisan'ı yaz yarıyılı saydığı için Cs. Bütün Cs içinde tek kur
 
 Yazı ıslatan kollar (muson, konvektif) güneydeki Cs'yi azaltır ama bozkırı da ıslatır; sert engellenme
 kurtarmaz (nem havzaya batı sırtından değil güneyden ve iç denizden girer). 10-20°K hiçbir kola tepki vermez.
+
+## 5. Yeni bozkır hedefi, Dünya parametreleri (29 Kasım, `deney-bozkir` dalı)
+
+Taban `deney-dunya` (gün 23.934 sa, eğiklik 23.44°, `params` boş = motor varsayılanı). Ölçüt artık sahibin poligonu
+(`bozkir_hedef.json`; `tara.py` ve `ciz.py` onu kullanır). Taban bölgede yağış 1295 mm (0.5°), Nisan-Eylül 115-228 mm/ay:
+ısınan platonun muson alçağı nemi batı alçaklığından (batı rüzgârı) ve iç denizden çeker. Eşik ~380 mm.
+
+Yalnız daha önce DENENMEMİŞ düğmeler (0.5°; bölge bozkırı / bölge B / bölge yağışı / dünya B / bölge dışı değişen):
+taban 13.2 / 14.3 / 1295 / 27.3 / –. Etkili: `convective_smooth_km` 800 27.9/41/769/35.0/27, 1200 34.0/53/559/49.6/50;
+`c_eddy` 1.0 26.3/37/587/40.9/32, 0.5 38.6/61/343/56.3/51; `monsoon_max_hpa` 8 17.3/22/909/27.8/15;
+`reach_factor` 1.5 17.1/21/908; `drag_land_h` 8 20.2/27/807/29.1/32; `p_low` 1006 15.1/20/950/29.1/17.
+Etkisiz ya da ters: `monsoon_ocean_damp`, `moist_rate`, `moist_subsid_scale`, `div_var_frac`, `precip_efficiency`,
+`evap_length_km`, `relief_lift_frac`, `p_high`, `p_polar`, `v_min`, `eddy_scale_deg`, `lapse_k_per_km`, `heat_cap_land`,
+`maritime_efold_km`; akıntılar (iç deniz 0 ya da −3 °C, hepsi 0, doğu kıyısı −6 °C) en çok 16-18.
+En verimli birleşim `p_low` + `monsoon_max_hpa` + `drag_land_h` (batı rüzgârını, muson alçağını ve kara üstü taşınımı birlikte
+zayıflatır). 0.25° (`bozkir_3.png`):
+
+| deneme | bölge bozkırı | bölge B | bölge yağışı | dünya B | kara yağışı | bölge dışı değişen |
+|---|---|---|---|---|---|---|
+| taban | 18.7 | 23.2 | 1186 | 29.1 | 1153 | – |
+| p_low 1005 + muson 8 + sürtünme 7 | 41.3 | 58.7 | 421 | 36.6 | 914 | 36.6 |
+| p_low 1006 + muson 8 + sürtünme 8 (SEÇİLDİ) | 44.7 | 66.4 | 360 | 39.7 | 898 | 41.0 |
+
+Tavan: bölgede güneyden kuzeye güçlü yağış eğimi var. Ortalama eşiğe inince güney-orta çekirdek BWk olur, kuzey kenar Dwb
+kalır; küresel düğmeler eğimi kaydırır, daraltmaz. 0.5°'te en çok %44 (p_low 1008 + muson 6 + sürtünme 8, dünya B 46.5).
+Bütün poligonu bozkır yapmak yalnız bölgesel bir kuralla olur (dünya dosyasında bölge maskesi); denenmedi.
