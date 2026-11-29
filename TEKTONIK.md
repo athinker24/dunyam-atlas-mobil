@@ -6,6 +6,36 @@ Dünyanın sahibiyle adım adım kuruluyor. 23 Kasım'dan beri hikâye sahibinin
 geliyor (aşağıda "YENİ HİKÂYE"); eskiden arazi elle çizilip hikâye araziden geriye doğru okunuyordu. Motor levha bilmez, iklimi etkilemez. Numaralar
 26 Eylül dağ ölçümündeki sıradağlar (tepe yüksekliğine göre sıralı).
 
+## HİKÂYE GÜNCELLEMESİ (29 Kasım, sahibi: "tektonik hikâye güncellendi; atlastaki tektonik katmanı yeniden yaz", `arazi-ana-3` dalı)
+
+Kaynak: `tektonik/HIKAYE.md` (yeni sürüm; yer adları artık atlas enlem ve boylamıyla, kıta 60,0°K ile 7,1°G). Arazi aynı anda
+değişti: sahibin kıyısı düzeltilmiş son Merak haritası (`worldinfo/dunyam_ana_16k.png`, 16 bit, 16000 × 7719), atlas tuvali
+`atlas_ana_paket_2`'den. 23 Kasım bölümündeki yöntem (kimlik görüntüsü → kayıt → levha; Bird sınıflaması; uzak okyanus levhaları
+atlastan) geçerli; aşağıdaki farklar eklendi.
+
+- **Kayıt** sahibin değerleriyle: tuval = (ana/4) × (1.28959, 1.29214) + (−540.80, −213.03). Yeni 16k'nın kara maskesi (eşik 15000)
+  tuvale IoU 0.994 ile oturuyor (eski kayıtla 0.980). `kaynak/kayit.json`.
+- **Yeni olaylar** (`ozet.py` zaman çizelgesi): 12 MYÖ Kaynak eşiği (hikâyede bozkırın sebebi), 6 MYÖ Doğu Hendeği'nin güneyinin
+  tortuyla dolması. Köprü Kıstağı'nın yeri hikâyedeki tabloya göre (25.4°K, 28.1°B). Mor'un en yüksek doruğu hikâyede 6,4 km.
+- **Yer adları**: hikâyedeki 24 ad `ozet.json` → `yer_adlari`, OZET.md bölüm 6 ve kıta haritasında; aynı adlı dağ işareti yakınsa
+  etiket yazılmaz.
+- **Volkan yayları** yalnız hikâyenin sınır tablosunda "dalma" olan çiftlerde (`uygulama.py`); tabloda olmayan çift (görüntü
+  kırıntısı, ör. Doğu Okyanusu / Orta Blok) yay vermez.
+
+**Bird ile amaçlanan tür** (görüntüde çizili kesimler; ayrıntı OZET.md bölüm 5). Uyanlar: Doğu Hendeği SUB %100, Mor CCB %81,
+Sarı CCB %100 (CCB 52 + kıyıda SUB 48), Ada Hendeği SUB %76, Kanal fayı OTF %65, Güneydoğu Kanalı OSR %69. Ayrılanlar (tablo esas):
+Kuzey / Doğu Okyanusu (amaç yanal, Bird SUB %90), Kuzey / Doğu Havza ve Doğu Dil / Doğu Havza (amaç yanal, SUB %53-60),
+Orta Blok / Doğu Havza (amaç yanal, CRB %71), Kuzey / Ada Bloğu sınırda (ayrılma, OSR %45 + SUB %32 → uyum %48).
+23 Kasım'dakiyle aynı tablo; yeni hızlar sonucu değiştirmedi.
+
+**Hikâye ile arazinin ayrıldığı yerler** (ölçüm, 29 Kasım):
+
+- **Kaynak eşiği arazide yok.** Hikâye: Kaynak Sırası'nın güney ucu iç deniz kıyısı boyunca ~1 km'lik bir eşik olarak kalkar ve
+  iç denizin nemini Tuzak Çanağı'ndan keser. Arazi: Tuzak Çanağı'nın tabanından (bozkır poligonu, < 800 m) iç denizin kuzeybatı
+  kıyısına inen en alçak yol yalnız ~550 m'yi aşıyor ve kıyıya 30.5°K 3.8°D'de (üçgen koyun çevresi) değiyor; önceki arazide ~525 m.
+  Çanağın tabanının medyanı 980 m, en alçak yeri ~560 m: çanak iç denize ~550 m'lik bir geçitle açık.
+- **Mor'un doruğu**: hikâye 6,4 km, arazi en çok 5500 m (`max_elev_m`); ölçülen Mor doruğu OZET.md bölüm 6'da.
+
 ## YENİ HİKÂYE (23 Kasım, sahibi: "tektonik hikâye değişti; atlastaki tektonik katmanı bu yeni hikâyeye geçir")
 
 **Bu bölüm geçerli olandır. Aşağıdaki 1-8 numaralı bölümler ve "Levha haritası" eski hikâyedir, GEÇERSİZ;
