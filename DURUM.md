@@ -267,3 +267,9 @@ bozkır bölgesi %36.8 → %35.5, B 11.3 → 12.0, kara yağışı 934 → 944 m
 Engellenme 700'e göre: Cs %18.2 → %14.9 (30-40°K 2.2 → 1.0, 20-30°K 10.1 → 8.7, 10-20°K 5.8 → 5.1),
 Cw 25.9 → 28.8, B 11.3 → 13.8, bozkır bölgesi %36.8 → %36.1. Kış (Ara-Şub) yağışı 40-60°K 67 → 62 mm,
 25-40°K 105 → 90 mm. Üç önizleme yan yana: deney-iklim, deney-akdeniz, deney-akdeniz-2.
+
+## Ana arazi 3 ve hikâye güncellemesi (29 Kasım, `arazi-ana-3` dalı, YAYINDA DEĞİL)
+
+Sahibin kıyısı düzeltilmiş son Merak haritası (`atlas_ana_paket_2`; max 5500, doğrusal eğri) ve güncel tektonik hikâye (`atlas_tektonik_paket_1`; Kaynak eşiği, Doğu Hendeği dolar, yer adları). Taban main (iklim ayarları aynı: engellenme 700, sigma 5, storm_c 40). Akıntılar kıyıya uyuyor, değişmedi. 12/12 tutarlılık, 36/36 test, bütün katmanlar yeniden üretildi.
+
+Sonuç (alan ağırlıklı, main → bu dal): kara payı (gezegen) %6.66 → %6.69; A 11.7 → 12.2, B 13.8 → 12.0, C 44.1 → 44.5, D 27.0 → 27.7, E 3.5 → 3.5; BS 13.4 → 11.7, Cs 14.9 → 14.2, Cw 28.8 → 29.9; kara yağışı 938 → 959 mm. Bozkır poligonunda BS %43.0 → %41.3 (Df 21 → 25). Hikâyedeki ~1 km'lik Kaynak eşiği arazide yok: çanak iç denize ~550 m'lik geçitle açık (TEKTONIK.md).
