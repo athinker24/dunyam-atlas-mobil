@@ -22,12 +22,12 @@
    ],
    "yakin": "5 (İç denizdeki ada (6))",
    "koken": "havza",
-   "alan_km2": 86784,
+   "alan_km2": 87449,
    "derin_m": 97,
-   "hacim_km3": 1368.7,
-   "seviye_m": 637,
+   "hacim_km3": 1397.4,
+   "seviye_m": 638,
    "cikis": "yok (kapalı, tuzlu)",
-   "giren_km3_yil": 74.83
+   "giren_km3_yil": 75.45
   },
   {
    "enlem_boylam": [
@@ -45,14 +45,14 @@
   },
   {
    "enlem_boylam": [
-    50.28,
+    50.27,
     24.71
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "havza",
-   "alan_km2": 28749,
+   "alan_km2": 28811,
    "derin_m": 41,
-   "hacim_km3": 648.1,
+   "hacim_km3": 652.0,
    "seviye_m": 1372,
    "cikis": "yok (kapalı, tuzlu)",
    "giren_km3_yil": 6.17
@@ -153,7 +153,7 @@
    "hacim_km3": 84.4,
    "seviye_m": 2081,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 2.75
+   "giren_km3_yil": 2.76
   },
   {
    "enlem_boylam": [
@@ -354,7 +354,7 @@
  ],
  "en_buyuk_30_nehir": [
   {
-   "debi_m3s": 23262,
+   "debi_m3s": 23261,
    "boy_km": 3673,
    "havza_km2": 2041799,
    "agiz": [
@@ -369,7 +369,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 16495,
+   "debi_m3s": 16494,
    "boy_km": 2947,
    "havza_km2": 1729452,
    "agiz": [
@@ -384,7 +384,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 13708,
+   "debi_m3s": 13707,
    "boy_km": 2211,
    "havza_km2": 932900,
    "agiz": [
@@ -429,7 +429,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 10521,
+   "debi_m3s": 10519,
    "boy_km": 1483,
    "havza_km2": 744569,
    "agiz": [
@@ -474,7 +474,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 6269,
+   "debi_m3s": 6268,
    "boy_km": 2684,
    "havza_km2": 661958,
    "agiz": [
@@ -489,7 +489,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 5268,
+   "debi_m3s": 5267,
    "boy_km": 655,
    "havza_km2": 121598,
    "agiz": [
@@ -504,7 +504,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 4755,
+   "debi_m3s": 4754,
    "boy_km": 5220,
    "havza_km2": 3580154,
    "agiz": [
@@ -534,7 +534,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 4504,
+   "debi_m3s": 4503,
    "boy_km": 1366,
    "havza_km2": 525553,
    "agiz": [
@@ -609,7 +609,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 2871,
+   "debi_m3s": 2870,
    "boy_km": 1427,
    "havza_km2": 512109,
    "agiz": [
@@ -669,9 +669,9 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 2343,
+   "debi_m3s": 2363,
    "boy_km": 4528,
-   "havza_km2": 3633972,
+   "havza_km2": 3634048,
    "agiz": [
     40.39,
     2.15
@@ -714,7 +714,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 2185,
+   "debi_m3s": 2187,
    "boy_km": 1588,
    "havza_km2": 538563,
    "agiz": [
