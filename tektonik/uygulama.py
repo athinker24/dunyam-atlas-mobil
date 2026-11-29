@@ -142,7 +142,7 @@ def main():
         if p["sinif"] not in ("SUB", "OCB") or p["yaklasma"] < YAY_ESIK or not p["ust"] or baskin.get(p["sinir"]) == "CCB":
             continue
         tur = amac.get(frozenset((p["sol"], p["sag"])))
-        if tur and not tur.startswith("dalma"):
+        if not tur or not tur.startswith("dalma"):   # hikâyede olmayan çift (görüntü kırıntısı) yay vermez
             continue
         # sınır doğrultusu (km) ve iki normal; üst levha hangi taraftaysa
         te = (lo2 - lo1) * 111.2 * math.cos(math.radians(la)); tn = (la2 - la1) * 111.2
