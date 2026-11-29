@@ -5,7 +5,7 @@ K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 import uret
 from motor import model, koppen
 ad, ek = sys.argv[1], json.loads(sys.argv[2]); res = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
-ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti")}
+ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti", "bolge")}
 w = uret.dunya_yukle()
 import dataclasses as _dc
 gz = {k: ek.pop(k) for k in list(ek) if k in [f.name for f in _dc.fields(w)]}
@@ -24,9 +24,24 @@ if "akinti" in ozel:
     _yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "akinti_%s.json" % ad)
     json.dump(_c, open(_yol, "w"), ensure_ascii=False)
     w = _dc.replace(w, currents_file=_yol)
-assert not uret.bilinmeyen_params(w.params)
+assert not uret.bilinmeyen_params({k: v for k, v in w.params.items()})
 g = uret.grid_kur(w, res)
 LA2, LO2 = np.asarray(g.lat)[:, None], np.asarray(g.lon)[None, :]
+if "bolge" in ozel:
+    # {"param": deger}: deger yalniz sahibin poligonunda (deney/bozkir_hedef.json), kenarda ~2 derece yumusak gecis;
+    # disarida param dunyanin kendi degerinde (ya da motor varsayilaninda)
+    from PIL import Image as _I0, ImageDraw as _D0
+    from scipy import ndimage as _nd
+    from motor import circulation as _ci, moisture as _mo, maritime as _ma
+    _p0 = json.load(open(os.path.join(K, "deney", "bozkir_hedef.json"), encoding="utf-8"))["poligon"]
+    _la, _lo = np.asarray(g.lat), np.asarray(g.lon); _dl0 = _la[0] - _la[1]; _dg0 = _lo[1] - _lo[0]
+    _im0 = _I0.new("L", (len(_lo), len(_la)), 0)
+    _D0.Draw(_im0).polygon([((x - _lo[0]) / _dg0 + 0.5, (_la[0] - y) / _dl0 + 0.5) for x, y in _p0], fill=1)
+    _mk = _nd.gaussian_filter(np.array(_im0).astype(float), 1.0 / _dl0)
+    _var = {**_ci.DEFAULTS, **_ma.DEFAULTS, **_mo.DEFAULTS}
+    for _k, _v in ozel["bolge"].items():
+        _b = w.params.get(_k, _var[_k])
+        w.params[_k] = (_b + (_v - _b) * _mk).astype(np.float64)
 if "bolge_recycle" in ozel:
     # bölge elipsi (merkez 43K 11.5D, yarı eksen 6° x 17°), kenar 0.3 içinde yumuşak
     e = np.sqrt(((LA2 - 43) / 6.0) ** 2 + ((LO2 - 11.5) / 17.0) ** 2)
@@ -45,7 +60,13 @@ if "trop_taban_m" in ozel:
 t0 = time.time(); r = model.run(g)
 T, P, Kp = r["temp"], r["precip"], r["koppen"]; land = g.land.astype(bool); lat = np.asarray(g.lat); lon = np.asarray(g.lon)
 wt = np.cos(np.radians(lat))[:, None] * np.ones(land.shape)
-m = land & (lat[:, None] >= 37) & (lat[:, None] <= 49) & (lon[None, :] >= -5) & (lon[None, :] <= 28)
+# olcut bolgesi: sahibin 28 Kasim'da isaretledigi poligon (deney/bozkir_hedef.json)
+from PIL import Image as _I, ImageDraw as _D
+_p = json.load(open(os.path.join(K, "deney", "bozkir_hedef.json"), encoding="utf-8"))["poligon"]
+_ny, _nx = land.shape; _dl = lat[0] - lat[1]; _dg = lon[1] - lon[0]
+_im = _I.new("L", (_nx, _ny), 0)
+_D.Draw(_im).polygon([((x - lon[0]) / _dg + 0.5, (lat[0] - y) / _dl + 0.5) for x, y in _p], fill=1)
+m = land & np.array(_im).astype(bool)
 Py = P.sum(0); Ty = T.mean(0); yaz = P[3:9].sum(0)
 esik = 20 * Ty + np.where(yaz >= 0.7 * Py, 280, np.where(Py - yaz >= 0.7 * Py, 0, 140))
 ort = lambda a, mm: float((a * wt)[mm].sum() / wt[mm].sum())
@@ -56,8 +77,10 @@ out = dict(ad=ad, params={**ek, **ozel}, res=res, sure_s=round(time.time() - t0)
            bolge_B=round(pay(m & (br == "B"), m), 1), bolge_BS=round(pay(m & np.isin(Kp, [6, 7]), m), 1),
            grup={x: round(pay(land & (br == x), land), 1) for x in "ABCDE"},
            Aw=round(pay(land & (Kp == 3), land), 1), BS=round(pay(land & np.isin(Kp, [6, 7]), land), 1),
-           Cs=round(pay(land & np.isin(Kp, [8, 9, 10]), land), 1), kara_yagis=round(ort(Py, land)))
-np.savez_compressed(os.path.join(os.path.dirname(__file__), "k_%s_%s.npz" % (ad, res)), K=Kp)
+           Cs=round(pay(land & np.isin(Kp, [8, 9, 10]), land), 1), kara_yagis=round(ort(Py, land)),
+           bolge_P_ay=[round(ort(P[i], m)) for i in range(12)], bolge_T=round(ort(Ty, m), 1), bolge_esik=round(ort(esik, m)),
+           muson_doyma=round(100 * float((np.abs(r['pressure_anomaly']) >= w.params.get('monsoon_max_hpa', 25.0) - 1e-9).mean()), 2))
+np.savez_compressed(os.path.join(os.path.dirname(__file__), "k_%s_%s.npz" % (ad, res)), K=Kp, Py=Py.astype(np.float32), esik=esik.astype(np.float32), m=m, land=land, lat=lat, lon=lon)
 taban = os.path.join(os.path.dirname(__file__), "k_taban_%s.npz" % res)
 if ad != "taban" and os.path.exists(taban):
     out["sinif_degisen"] = round(pay(land & (np.load(taban)["K"] != Kp), land), 1)

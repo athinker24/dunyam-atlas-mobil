@@ -268,7 +268,7 @@ Engellenme 700'e göre: Cs %18.2 → %14.9 (30-40°K 2.2 → 1.0, 20-30°K 10.1 
 Cw 25.9 → 28.8, B 11.3 → 13.8, bozkır bölgesi %36.8 → %36.1. Kış (Ara-Şub) yağışı 40-60°K 67 → 62 mm,
 25-40°K 105 → 90 mm. Üç önizleme yan yana: deney-iklim, deney-akdeniz, deney-akdeniz-2.
 
-## Ana arazi 3 ve hikâye güncellemesi (29 Kasım, `arazi-ana-3` dalı, YAYINDA DEĞİL)
+## Ana arazi 3 ve hikâye güncellemesi (29 Kasım, `arazi-ana-3` dalı; 29 Kasım main'e birleşti, YAYINDA)
 
 Sahibin kıyısı düzeltilmiş son Merak haritası (`atlas_ana_paket_2`; max 5500, doğrusal eğri) ve güncel tektonik hikâye (`atlas_tektonik_paket_1`; Kaynak eşiği, Doğu Hendeği dolar, yer adları). Taban main (iklim ayarları aynı: engellenme 700, sigma 5, storm_c 40). Akıntılar kıyıya uyuyor, değişmedi. 12/12 tutarlılık, 36/36 test, bütün katmanlar yeniden üretildi.
 
