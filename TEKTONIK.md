@@ -30,11 +30,13 @@ Orta Blok / Doğu Havza (amaç yanal, CRB %71), Kuzey / Ada Bloğu sınırda (ay
 
 **Hikâye ile arazinin ayrıldığı yerler** (ölçüm, 29 Kasım):
 
-- **Kaynak eşiği arazide yok.** Hikâye: Kaynak Sırası'nın güney ucu iç deniz kıyısı boyunca ~1 km'lik bir eşik olarak kalkar ve
-  iç denizin nemini Tuzak Çanağı'ndan keser. Arazi: Tuzak Çanağı'nın tabanından (bozkır poligonu, < 800 m) iç denizin kuzeybatı
-  kıyısına inen en alçak yol yalnız ~550 m'yi aşıyor ve kıyıya 30.5°K 3.8°D'de (üçgen koyun çevresi) değiyor; önceki arazide ~525 m.
-  Çanağın tabanının medyanı 980 m, en alçak yeri ~560 m: çanak iç denize ~550 m'lik bir geçitle açık.
-- **Mor'un doruğu**: hikâye 6,4 km, arazi en çok 5500 m (`max_elev_m`); ölçülen Mor doruğu OZET.md bölüm 6'da.
+- **Kaynak eşiği** (düzeltildi, 29 Kasım): ilk ölçümüm (~550 m, 30.5°K 3.8°D) YANLIŞTI. Tohum olarak bozkır poligonunun
+  800 m'nin altındaki bütün hücrelerini almıştım; poligonun güneybatı ucu geçidin iç deniz tarafına taşıyor (36.4°K 2.1°D ve
+  36.1°K 0.4°D'de 30 kadar hücre), taşma eşiğin ötesinden başladı; 30.5/3.8 de değme noktalarının ortalamasıydı. Sahibin tohumuyla
+  (çanak tabanı 41.7°K 4.8°D, tam tuval 4096 × 2048, 8 komşulu en-alçak-tepeli yol): main arazisinde 886 m, arazi-ana-3'te 875 m;
+  geçit 36.4-36.5°K 0.5°D, denize 35.7°K 0.2°D'de iner (sahibin ölçümü 882 m, aynı yer). Sahibi gediği kapatan bir sırt ekledi
+  (en çok 367 m; ölçümü ~991 m); yeni arazi gelince yeniden ölçülecek.
+- **Mor'un doruğu**: hikâye 6,4 km; 16k haritadaki tek doruk atlas hücresinde (~10 km) ortalamaya girip 5,5 km'ye iniyor (sahibi: hikâyede "6,4 km (atlas çözünürlüğünde 5,5 km)").
 
 ## YENİ HİKÂYE (23 Kasım, sahibi: "tektonik hikâye değişti; atlastaki tektonik katmanı bu yeni hikâyeye geçir")
 
