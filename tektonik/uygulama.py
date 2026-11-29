@@ -80,6 +80,7 @@ def main():
     baskin = {s["sinir"]: s["baskin_sinif"] for s in sorted(oz["sinirlar"], key=lambda s: s["uzunluk_km"])}
     # hikâye tablosu esas (HIKAYE.md "Sınırlar"): amaçlanan türü dalma olmayan çiftte yay yok,
     # Bird hesabı orada dalma bulsa bile (fark OZET.md bölüm 5'te)
+    YER_TUTUCU = {"Batı Okyanusu Levhası", "Kutup Levhası", "Güney Okyanusu Levhası"}
     amac = {frozenset(s["levhalar"]): s["tur"] for s in json.load(open(os.path.join(BURASI, "kaynak", "sinirlar_hikaye.json"), encoding="utf-8"))}
     for s in oz["sinirlar"]:
         ad_sinir[s["sinir"]] = s["ad"]
@@ -143,6 +144,8 @@ def main():
             continue
         tur = amac.get(frozenset((p["sol"], p["sag"])))
         if not tur or not tur.startswith("dalma"):   # hikâyede olmayan çift (görüntü kırıntısı) yay vermez
+            continue
+        if YER_TUTUCU & {p["sol"], p["sag"]}:      # hikâyede yer tutucu okyanus levhası: sınırı tasarım, yay çizilmez
             continue
         # sınır doğrultusu (km) ve iki normal; üst levha hangi taraftaysa
         te = (lo2 - lo1) * 111.2 * math.cos(math.radians(la)); tn = (la2 - la1) * 111.2

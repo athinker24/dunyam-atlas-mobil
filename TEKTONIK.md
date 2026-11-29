@@ -6,6 +6,32 @@ Dünyanın sahibiyle adım adım kuruluyor. 23 Kasım'dan beri hikâye sahibinin
 geliyor (aşağıda "YENİ HİKÂYE"); eskiden arazi elle çizilip hikâye araziden geriye doğru okunuyordu. Motor levha bilmez, iklimi etkilemez. Numaralar
 26 Eylül dağ ölçümündeki sıradağlar (tepe yüksekliğine göre sıralı).
 
+## HİKÂYE GÜNCELLEMESİ 2 (29 Kasım, `atlas_tektonik_paket_3`, `arazi-ana-3` dalı)
+
+Sahibi dört ayrışan sınırın sebebini kendi kaynak tablosunda buldu ve tabloyu hızlardan beklenen dağılıma göre düzeltti
+(`kaynak/sinirlar_hikaye.json` → `beklenen_yaklasik_pay`). Hız değişikliği yalnız Doğu Havza Levhası: kuzeybatıya 0,8 yerine
+batıya 0,5 cm/yıl. Levha kimlik görüntüsü aynı. Hikâyeden "eşik bozkırın sebebi" iddiası kalktı.
+
+Bird (yaklaşma = SUB+OCB+CCB, ayrılma = OSR+CRB, yanal = OTF+CTF; görüntüde çizili km) ile sahibin beklenen payı:
+
+| sınır | tablo | hesap yanal / yaklaşma / ayrılma | beklenen | uyum |
+|---|---|---|---|---|
+| Kuzey / Doğu Okyanusu | dalma | 3 / 90 / 7 | 5 / 87 / 8 | %90 |
+| Kuzey / Ada Bloğu | ayrılma | 18 / 34 / 48 | 18 / 34 / 49 | %48 |
+| Orta Blok / Doğu Havza | ayrılma | 29 / 8 / 63 | 30 / 20 / 51 | %63 |
+| Kuzey / Doğu Havza | yanal | 30 / 48 / 22 | 46 / 33 / 21 | %30 — baskın hesapta yaklaşma |
+| Doğu Dil / Doğu Havza | yanal | 37 / 49 / 15 | 37 / 26 / 37 | %36 — baskın hesapta yaklaşma |
+| Ada Bloğu / Doğu Havza | dalma | 21 / 79 / 0 | 18 / 82 / 0 | %79 |
+
+Diğer kıta sınırları 5 puan içinde. Doğu Havza'nın iki kenarı 15-23 puan ayrışıyor ve baskın tür yaklaşma çıkıyor: atlas hızı
+küre üstünde bir Euler kutbuyla (tohumdaki hız vektöründen) uygular; C biçimli levhada tohumdan uzak kenarlarda yön döner, düz
+yaklaşık bunu görmez. Kural gereği tablo esas.
+
+**Volkan yayları:** yer tutucu okyanus levhalarının (Batı Okyanusu, Kutup, Güney Okyanusu) sınırlarında artık yay çizilmez
+(tabloda Doğu Okyanusu / Güney Okyanusu "dalma" oldu, açık okyanusta yay çıkıyordu). Kuzey / Doğu Okyanusu "dalma" olduğu için
+2'nin doğu açığında yay var (3,9-5,8 cm/yıl). **Ada Hendeği yayı kayboldu:** Doğu Havza'nın yeni hızıyla hendekte yaklaşma
+medyanı 0,53, en çok 0,83 cm/yıl; yay eşiği (`YAY_ESIK`) 1,0 cm/yıl. Hikâyede 10 MYÖ'den beri Ada yayı volkanları var.
+
 ## HİKÂYE GÜNCELLEMESİ (29 Kasım, sahibi: "tektonik hikâye güncellendi; atlastaki tektonik katmanı yeniden yaz", `arazi-ana-3` dalı)
 
 Kaynak: `tektonik/HIKAYE.md` (yeni sürüm; yer adları artık atlas enlem ve boylamıyla, kıta 60,0°K ile 7,1°G). Arazi aynı anda
