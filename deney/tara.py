@@ -63,7 +63,8 @@ out = dict(ad=ad, params={**ek, **ozel}, res=res, sure_s=round(time.time() - t0)
            grup={x: round(pay(land & (br == x), land), 1) for x in "ABCDE"},
            Aw=round(pay(land & (Kp == 3), land), 1), BS=round(pay(land & np.isin(Kp, [6, 7]), land), 1),
            Cs=round(pay(land & np.isin(Kp, [8, 9, 10]), land), 1), kara_yagis=round(ort(Py, land)),
-           bolge_P_ay=[round(ort(P[i], m)) for i in range(12)], bolge_T=round(ort(Ty, m), 1), bolge_esik=round(ort(esik, m)))
+           bolge_P_ay=[round(ort(P[i], m)) for i in range(12)], bolge_T=round(ort(Ty, m), 1), bolge_esik=round(ort(esik, m)),
+           muson_doyma=round(100 * float((np.abs(r['pressure_anomaly']) >= w.params.get('monsoon_max_hpa', 25.0) - 1e-9).mean()), 2))
 np.savez_compressed(os.path.join(os.path.dirname(__file__), "k_%s_%s.npz" % (ad, res)), K=Kp, Py=Py.astype(np.float32), esik=esik.astype(np.float32), m=m, land=land, lat=lat, lon=lon)
 taban = os.path.join(os.path.dirname(__file__), "k_taban_%s.npz" % res)
 if ad != "taban" and os.path.exists(taban):
