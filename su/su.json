@@ -8,26 +8,26 @@
   "arazi": "fırça ölçeği yumuşatılmış (su/duzelt.py)"
  },
  "kara_su_butcesi_mm": {
-  "yagis": 960,
-  "buharlasma": 693,
-  "akis": 267
+  "yagis": 1148,
+  "buharlasma": 642,
+  "akis": 506
  },
- "gol_payi_kara_yuzde": 0.67,
- "gol_sayisi": 24,
+ "gol_payi_kara_yuzde": 2.65,
+ "gol_sayisi": 36,
  "goller": [
   {
    "enlem_boylam": [
-    39.72,
-    0.41
+    41.64,
+    4.09
    ],
    "yakin": "5 (İç denizdeki ada (6))",
    "koken": "havza",
-   "alan_km2": 87449,
-   "derin_m": 97,
-   "hacim_km3": 1397.4,
-   "seviye_m": 638,
-   "cikis": "yok (kapalı, tuzlu)",
-   "giren_km3_yil": 75.45
+   "alan_km2": 709694,
+   "derin_m": 251,
+   "hacim_km3": 72023.7,
+   "seviye_m": 792,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 2607.88
   },
   {
    "enlem_boylam": [
@@ -41,21 +41,21 @@
    "hacim_km3": 31405.5,
    "seviye_m": 1391,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 12.59
+   "giren_km3_yil": 45.9
   },
   {
    "enlem_boylam": [
-    50.27,
-    24.71
+    50.34,
+    24.15
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "havza",
-   "alan_km2": 28811,
-   "derin_m": 41,
-   "hacim_km3": 652.0,
-   "seviye_m": 1372,
-   "cikis": "yok (kapalı, tuzlu)",
-   "giren_km3_yil": 6.17
+   "alan_km2": 64490,
+   "derin_m": 302,
+   "hacim_km3": 13609.4,
+   "seviye_m": 1633,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 103.04
   },
   {
    "enlem_boylam": [
@@ -69,35 +69,49 @@
    "hacim_km3": 2106.3,
    "seviye_m": 983,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 18.61
+   "giren_km3_yil": 51.83
   },
   {
    "enlem_boylam": [
-    49.66,
-    28.31
+    48.31,
+    14.43
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "havza",
-   "alan_km2": 8161,
-   "derin_m": 384,
-   "hacim_km3": 1754.4,
-   "seviye_m": 1969,
-   "cikis": "yok (kapalı, tuzlu)",
-   "giren_km3_yil": 1.37
+   "alan_km2": 8956,
+   "derin_m": 255,
+   "hacim_km3": 1275.7,
+   "seviye_m": 1183,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 37.46
   },
   {
    "enlem_boylam": [
-    36.93,
-    32.79
+    49.65,
+    28.32
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "havza",
-   "alan_km2": 5115,
-   "derin_m": 163,
-   "hacim_km3": 109.9,
-   "seviye_m": 1129,
-   "cikis": "yok (kapalı, tuzlu)",
-   "giren_km3_yil": 3.03
+   "alan_km2": 8720,
+   "derin_m": 401,
+   "hacim_km3": 1940.2,
+   "seviye_m": 1987,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 13.6
+  },
+  {
+   "enlem_boylam": [
+    50.45,
+    7.78
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "havza",
+   "alan_km2": 5169,
+   "derin_m": 270,
+   "hacim_km3": 631.4,
+   "seviye_m": 1791,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 4.48
   },
   {
    "enlem_boylam": [
@@ -111,161 +125,133 @@
    "hacim_km3": 571.3,
    "seviye_m": 2428,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 1.78
+   "giren_km3_yil": 11.33
   },
   {
    "enlem_boylam": [
-    33.27,
-    29.29
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 559,
-   "derin_m": 290,
-   "hacim_km3": 130.4,
-   "seviye_m": 2386,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.87
-  },
-  {
-   "enlem_boylam": [
-    35.2,
-    18.05
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 546,
-   "derin_m": 251,
-   "hacim_km3": 106.5,
-   "seviye_m": 2462,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.45
-  },
-  {
-   "enlem_boylam": [
-    47.22,
-    27.29
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 454,
-   "derin_m": 242,
-   "hacim_km3": 84.4,
-   "seviye_m": 2081,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 2.76
-  },
-  {
-   "enlem_boylam": [
-    48.3,
-    14.43
+    46.76,
+    29.22
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "havza",
-   "alan_km2": 444,
-   "derin_m": 26,
-   "hacim_km3": 4.1,
-   "seviye_m": 955,
-   "cikis": "yok (kapalı, tuzlu)",
-   "giren_km3_yil": 0.22
+   "alan_km2": 2878,
+   "derin_m": 254,
+   "hacim_km3": 121.8,
+   "seviye_m": 1752,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 54.36
   },
   {
    "enlem_boylam": [
-    31.62,
-    26.13
+    49.52,
+    4.54
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "havza",
+   "alan_km2": 2727,
+   "derin_m": 225,
+   "hacim_km3": 79.6,
+   "seviye_m": 1524,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 43.1
+  },
+  {
+   "enlem_boylam": [
+    48.03,
+    17.84
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "buzul (moren seti)",
-   "alan_km2": 325,
-   "derin_m": 252,
-   "hacim_km3": 68.0,
-   "seviye_m": 2564,
+   "alan_km2": 447,
+   "derin_m": 244,
+   "hacim_km3": 83.9,
+   "seviye_m": 1122,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.63
+   "giren_km3_yil": 11.36
   },
   {
    "enlem_boylam": [
-    31.64,
+    49.53,
+    12.07
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 433,
+   "derin_m": 255,
+   "hacim_km3": 86.5,
+   "seviye_m": 1413,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 18.67
+  },
+  {
+   "enlem_boylam": [
+    49.73,
+    8.8
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 432,
+   "derin_m": 250,
+   "hacim_km3": 83.9,
+   "seviye_m": 1768,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 5.41
+  },
+  {
+   "enlem_boylam": [
+    54.05,
+    3.47
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 392,
+   "derin_m": 239,
+   "hacim_km3": 71.8,
+   "seviye_m": 381,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 7.09
+  },
+  {
+   "enlem_boylam": [
+    31.73,
+    26.28
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 324,
+   "derin_m": 226,
+   "hacim_km3": 59.3,
+   "seviye_m": 3162,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 0.39
+  },
+  {
+   "enlem_boylam": [
+    31.9,
     25.07
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "buzul (moren seti)",
-   "alan_km2": 325,
-   "derin_m": 290,
-   "hacim_km3": 80.1,
-   "seviye_m": 2757,
+   "alan_km2": 324,
+   "derin_m": 206,
+   "hacim_km3": 52.8,
+   "seviye_m": 3832,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.38
+   "giren_km3_yil": 0.18
   },
   {
    "enlem_boylam": [
-    32.7,
-    24.19
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 321,
-   "derin_m": 234,
-   "hacim_km3": 61.3,
-   "seviye_m": 3083,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.45
-  },
-  {
-   "enlem_boylam": [
-    33.13,
-    26.98
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 319,
-   "derin_m": 290,
-   "hacim_km3": 78.8,
-   "seviye_m": 2921,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 1.19
-  },
-  {
-   "enlem_boylam": [
-    33.97,
-    31.11
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 316,
-   "derin_m": 263,
-   "hacim_km3": 69.6,
-   "seviye_m": 3082,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.29
-  },
-  {
-   "enlem_boylam": [
-    34.37,
+    34.45,
     33.0
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "buzul (moren seti)",
    "alan_km2": 315,
-   "derin_m": 290,
-   "hacim_km3": 77.7,
-   "seviye_m": 2496,
+   "derin_m": 219,
+   "hacim_km3": 55.5,
+   "seviye_m": 2556,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 1.11
-  },
-  {
-   "enlem_boylam": [
-    34.45,
-    16.61
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 315,
-   "derin_m": 213,
-   "hacim_km3": 53.5,
-   "seviye_m": 2485,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.19
+   "giren_km3_yil": 0.53
   },
   {
    "enlem_boylam": [
@@ -279,114 +265,326 @@
    "hacim_km3": 77.3,
    "seviye_m": 3285,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.11
+   "giren_km3_yil": 0.34
   },
   {
    "enlem_boylam": [
-    36.39,
-    37.81
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 307,
-   "derin_m": 245,
-   "hacim_km3": 62.0,
-   "seviye_m": 1362,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.52
-  },
-  {
-   "enlem_boylam": [
-    36.94,
-    35.38
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 305,
-   "derin_m": 216,
-   "hacim_km3": 52.7,
-   "seviye_m": 2272,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.27
-  },
-  {
-   "enlem_boylam": [
-    48.78,
-    25.62
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 251,
-   "derin_m": 264,
-   "hacim_km3": 55.6,
-   "seviye_m": 1988,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.86
-  },
-  {
-   "enlem_boylam": [
-    49.5,
-    20.83
-   ],
-   "yakin": "1 (Mor Sıradağları)",
-   "koken": "buzul (moren seti)",
-   "alan_km2": 248,
-   "derin_m": 249,
-   "hacim_km3": 51.2,
-   "seviye_m": 2993,
-   "cikis": "var (tatlı)",
-   "giren_km3_yil": 0.25
-  },
-  {
-   "enlem_boylam": [
-    35.07,
+    34.89,
     13.14
    ],
    "yakin": "1 (Mor Sıradağları)",
    "koken": "buzul (moren seti)",
-   "alan_km2": 156,
-   "derin_m": 41,
-   "hacim_km3": 4.4,
-   "seviye_m": 2029,
+   "alan_km2": 313,
+   "derin_m": 249,
+   "hacim_km3": 64.4,
+   "seviye_m": 2464,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 0.65
+  },
+  {
+   "enlem_boylam": [
+    35.24,
+    18.06
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 312,
+   "derin_m": 248,
+   "hacim_km3": 64.0,
+   "seviye_m": 2780,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 0.32
+  },
+  {
+   "enlem_boylam": [
+    35.71,
+    32.87
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 310,
+   "derin_m": 290,
+   "hacim_km3": 76.4,
+   "seviye_m": 1544,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 0.69
+  },
+  {
+   "enlem_boylam": [
+    35.77,
+    36.5
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 309,
+   "derin_m": 290,
+   "hacim_km3": 76.4,
+   "seviye_m": 1530,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 6.13
+  },
+  {
+   "enlem_boylam": [
+    35.77,
+    13.56
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 309,
+   "derin_m": 236,
+   "hacim_km3": 59.7,
+   "seviye_m": 1586,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 0.77
+  },
+  {
+   "enlem_boylam": [
+    36.3,
+    37.79
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 307,
+   "derin_m": 267,
+   "hacim_km3": 69.0,
+   "seviye_m": 1153,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 5.65
+  },
+  {
+   "enlem_boylam": [
+    36.83,
+    33.93
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 305,
+   "derin_m": 290,
+   "hacim_km3": 75.3,
+   "seviye_m": 1632,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 0.21
+  },
+  {
+   "enlem_boylam": [
+    37.35,
+    38.03
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 303,
+   "derin_m": 247,
+   "hacim_km3": 62.0,
+   "seviye_m": 2679,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 0.46
+  },
+  {
+   "enlem_boylam": [
+    48.78,
+    15.25
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 251,
+   "derin_m": 231,
+   "hacim_km3": 47.2,
+   "seviye_m": 1522,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 11.21
+  },
+  {
+   "enlem_boylam": [
+    49.94,
+    1.23
+   ],
+   "yakin": "5 (İç denizdeki ada (6))",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 245,
+   "derin_m": 247,
+   "hacim_km3": 50.0,
+   "seviye_m": 970,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 6.35
+  },
+  {
+   "enlem_boylam": [
+    50.89,
+    19.31
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 241,
+   "derin_m": 200,
+   "hacim_km3": 37.7,
+   "seviye_m": 1368,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 110.08
+  },
+  {
+   "enlem_boylam": [
+    33.38,
+    31.6
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 239,
+   "derin_m": 74,
+   "hacim_km3": 11.1,
+   "seviye_m": 2654,
    "cikis": "yok (kapalı, tuzlu)",
-   "giren_km3_yil": 0.1
+   "giren_km3_yil": 0.11
+  },
+  {
+   "enlem_boylam": [
+    51.42,
+    1.56
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 238,
+   "derin_m": 258,
+   "hacim_km3": 51.3,
+   "seviye_m": 784,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 6.0
+  },
+  {
+   "enlem_boylam": [
+    36.9,
+    35.41
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 229,
+   "derin_m": 74,
+   "hacim_km3": 10.7,
+   "seviye_m": 2306,
+   "cikis": "yok (kapalı, tuzlu)",
+   "giren_km3_yil": 0.15
+  },
+  {
+   "enlem_boylam": [
+    53.61,
+    5.27
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 226,
+   "derin_m": 250,
+   "hacim_km3": 46.9,
+   "seviye_m": 647,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 5.61
+  },
+  {
+   "enlem_boylam": [
+    54.05,
+    6.59
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 224,
+   "derin_m": 242,
+   "hacim_km3": 44.6,
+   "seviye_m": 535,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 3.74
+  },
+  {
+   "enlem_boylam": [
+    58.18,
+    15.4
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 201,
+   "derin_m": 254,
+   "hacim_km3": 42.4,
+   "seviye_m": 153,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 4.31
+  },
+  {
+   "enlem_boylam": [
+    58.27,
+    16.96
+   ],
+   "yakin": "1 (Mor Sıradağları)",
+   "koken": "buzul (moren seti)",
+   "alan_km2": 200,
+   "derin_m": 253,
+   "hacim_km3": 42.2,
+   "seviye_m": 74,
+   "cikis": "var (tatlı)",
+   "giren_km3_yil": 7.22
   }
  ],
  "en_buyuk_30_nehir": [
   {
-   "debi_m3s": 23261,
-   "boy_km": 3673,
-   "havza_km2": 2041799,
+   "debi_m3s": 100628,
+   "boy_km": 6490,
+   "havza_km2": 5092734,
    "agiz": [
-    20.26,
-    -24.39
+    36.96,
+    -8.57
    ],
    "kaynak": [
-    14.55,
-    -37.92
+    32.21,
+    28.08
+   ],
+   "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 82231,
+   "boy_km": 5219,
+   "havza_km2": 3583081,
+   "agiz": [
+    54.71,
+    -18.59
+   ],
+   "kaynak": [
+    42.76,
+    -37.4
    ],
    "kaynak_yakini": "6 (Köprü Kıstağı)",
    "doker": "deniz"
   },
   {
-   "debi_m3s": 16494,
-   "boy_km": 2947,
-   "havza_km2": 1729452,
+   "debi_m3s": 22846,
+   "boy_km": 1493,
+   "havza_km2": 742429,
    "agiz": [
-    30.37,
-    6.02
+    36.08,
+    -18.41
    ],
    "kaynak": [
-    15.07,
-    9.71
+    42.41,
+    -13.14
    ],
-   "kaynak_yakini": "4 (Uzun Yarımada sırtı)",
+   "kaynak_yakini": "5 (İç denizdeki ada (6))",
    "doker": "deniz"
   },
   {
-   "debi_m3s": 13707,
-   "boy_km": 2211,
-   "havza_km2": 932900,
+   "debi_m3s": 17684,
+   "boy_km": 1427,
+   "havza_km2": 543112,
+   "agiz": [
+    50.32,
+    -9.71
+   ],
+   "kaynak": [
+    49.44,
+    -2.5
+   ],
+   "kaynak_yakini": "5 (İç denizdeki ada (6))",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 17505,
+   "boy_km": 2217,
+   "havza_km2": 947199,
    "agiz": [
     1.71,
     -9.36
@@ -399,324 +597,9 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 11671,
-   "boy_km": 691,
-   "havza_km2": 219220,
-   "agiz": [
-    3.3,
-    10.94
-   ],
-   "kaynak": [
-    7.6,
-    12.44
-   ],
-   "kaynak_yakini": "3 (Doğu Yay Dağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 11483,
-   "boy_km": 1610,
-   "havza_km2": 789358,
-   "agiz": [
-    25.62,
-    25.36
-   ],
-   "kaynak": [
-    34.41,
-    20.17
-   ],
-   "kaynak_yakini": "1 (Mor Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 10519,
-   "boy_km": 1483,
-   "havza_km2": 744569,
-   "agiz": [
-    36.08,
-    -18.41
-   ],
-   "kaynak": [
-    42.41,
-    -13.23
-   ],
-   "kaynak_yakini": "5 (İç denizdeki ada (6))",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 7794,
-   "boy_km": 918,
-   "havza_km2": 278823,
-   "agiz": [
-    7.25,
-    6.81
-   ],
-   "kaynak": [
-    10.24,
-    11.12
-   ],
-   "kaynak_yakini": "5 (İç denizdeki ada (6))",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 7199,
-   "boy_km": 2372,
-   "havza_km2": 1058350,
-   "agiz": [
-    17.8,
-    -19.91
-   ],
-   "kaynak": [
-    4.26,
-    -13.49
-   ],
-   "kaynak_yakini": "5 (İç denizdeki ada (6))",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 6268,
-   "boy_km": 2684,
-   "havza_km2": 661958,
-   "agiz": [
-    36.96,
-    -8.57
-   ],
-   "kaynak": [
-    50.76,
-    10.68
-   ],
-   "kaynak_yakini": "1 (Mor Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 5267,
-   "boy_km": 655,
-   "havza_km2": 121598,
-   "agiz": [
-    37.66,
-    -11.21
-   ],
-   "kaynak": [
-    41.44,
-    -12.7
-   ],
-   "kaynak_yakini": "5 (İç denizdeki ada (6))",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 4754,
-   "boy_km": 5220,
-   "havza_km2": 3580154,
-   "agiz": [
-    54.71,
-    -18.59
-   ],
-   "kaynak": [
-    42.85,
-    -37.84
-   ],
-   "kaynak_yakini": "6 (Köprü Kıstağı)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 4595,
-   "boy_km": 753,
-   "havza_km2": 105366,
-   "agiz": [
-    8.39,
-    -0.66
-   ],
-   "kaynak": [
-    5.67,
-    -4.7
-   ],
-   "kaynak_yakini": "4 (Uzun Yarımada sırtı)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 4503,
-   "boy_km": 1366,
-   "havza_km2": 525553,
-   "agiz": [
-    50.32,
-    -9.71
-   ],
-   "kaynak": [
-    49.44,
-    -2.33
-   ],
-   "kaynak_yakini": "5 (İç denizdeki ada (6))",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 3997,
-   "boy_km": 824,
-   "havza_km2": 143747,
-   "agiz": [
-    30.37,
-    36.61
-   ],
-   "kaynak": [
-    35.9,
-    34.85
-   ],
-   "kaynak_yakini": "1 (Mor Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 3417,
-   "boy_km": 573,
-   "havza_km2": 175830,
-   "agiz": [
-    2.15,
-    -28.78
-   ],
-   "kaynak": [
-    3.82,
-    -31.33
-   ],
-   "kaynak_yakini": "2 (Sarı Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 3245,
-   "boy_km": 739,
-   "havza_km2": 124550,
-   "agiz": [
-    29.84,
-    35.55
-   ],
-   "kaynak": [
-    35.2,
-    34.32
-   ],
-   "kaynak_yakini": "1 (Mor Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 3023,
-   "boy_km": 1140,
-   "havza_km2": 238829,
-   "agiz": [
-    -1.8,
-    -19.12
-   ],
-   "kaynak": [
-    6.2,
-    -19.38
-   ],
-   "kaynak_yakini": "2 (Sarı Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 2870,
-   "boy_km": 1427,
-   "havza_km2": 512109,
-   "agiz": [
-    27.55,
-    -22.02
-   ],
-   "kaynak": [
-    28.87,
-    -27.64
-   ],
-   "kaynak_yakini": "6 (Köprü Kıstağı)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 2523,
-   "boy_km": 1057,
-   "havza_km2": 277311,
-   "agiz": [
-    21.58,
-    -33.27
-   ],
-   "kaynak": [
-    15.42,
-    -31.16
-   ],
-   "kaynak_yakini": "6 (Köprü Kıstağı)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 2428,
-   "boy_km": 583,
-   "havza_km2": 143285,
-   "agiz": [
-    9.27,
-    4.26
-   ],
-   "kaynak": [
-    11.12,
-    8.04
-   ],
-   "kaynak_yakini": "4 (Uzun Yarımada sırtı)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 2381,
-   "boy_km": 619,
-   "havza_km2": 122236,
-   "agiz": [
-    29.58,
-    31.07
-   ],
-   "kaynak": [
-    34.23,
-    31.95
-   ],
-   "kaynak_yakini": "1 (Mor Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 2363,
-   "boy_km": 4528,
-   "havza_km2": 3634048,
-   "agiz": [
-    40.39,
-    2.15
-   ],
-   "kaynak": [
-    44.34,
-    28.96
-   ],
-   "kaynak_yakini": "1 (Mor Sıradağları)",
-   "doker": "kapalı göl"
-  },
-  {
-   "debi_m3s": 2282,
-   "boy_km": 995,
-   "havza_km2": 168512,
-   "agiz": [
-    0.31,
-    -21.05
-   ],
-   "kaynak": [
-    7.43,
-    -21.93
-   ],
-   "kaynak_yakini": "2 (Sarı Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 2214,
-   "boy_km": 494,
-   "havza_km2": 61043,
-   "agiz": [
-    5.05,
-    -36.34
-   ],
-   "kaynak": [
-    4.17,
-    -33.35
-   ],
-   "kaynak_yakini": "2 (Sarı Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 2187,
-   "boy_km": 1588,
-   "havza_km2": 538563,
+   "debi_m3s": 15519,
+   "boy_km": 1581,
+   "havza_km2": 536689,
    "agiz": [
     51.37,
     37.57
@@ -729,78 +612,363 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 2099,
-   "boy_km": 348,
-   "havza_km2": 31319,
+   "debi_m3s": 14691,
+   "boy_km": 649,
+   "havza_km2": 121503,
    "agiz": [
-    3.91,
-    1.19
+    37.66,
+    -11.21
    ],
    "kaynak": [
-    5.58,
-    -0.04
+    40.47,
+    -7.95
+   ],
+   "kaynak_yakini": "5 (İç denizdeki ada (6))",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 9729,
+   "boy_km": 2751,
+   "havza_km2": 973900,
+   "agiz": [
+    58.14,
+    24.21
+   ],
+   "kaynak": [
+    48.38,
+    28.52
+   ],
+   "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 9656,
+   "boy_km": 2860,
+   "havza_km2": 1757390,
+   "agiz": [
+    30.37,
+    6.02
+   ],
+   "kaynak": [
+    15.07,
+    9.71
    ],
    "kaynak_yakini": "4 (Uzun Yarımada sırtı)",
    "doker": "deniz"
   },
   {
-   "debi_m3s": 2086,
-   "boy_km": 695,
-   "havza_km2": 126433,
+   "debi_m3s": 9206,
+   "boy_km": 1135,
+   "havza_km2": 242643,
    "agiz": [
-    16.3,
-    -39.77
+    -1.8,
+    -19.12
    ],
    "kaynak": [
-    13.32,
-    -36.17
+    6.2,
+    -19.38
    ],
    "kaynak_yakini": "2 (Sarı Sıradağları)",
    "doker": "deniz"
   },
   {
-   "debi_m3s": 1957,
-   "boy_km": 753,
-   "havza_km2": 186194,
+   "debi_m3s": 7804,
+   "boy_km": 2333,
+   "havza_km2": 1031917,
    "agiz": [
-    20.43,
-    -40.56
+    17.8,
+    -19.91
    ],
    "kaynak": [
-    22.81,
-    -37.13
+    4.26,
+    -13.49
    ],
-   "kaynak_yakini": "6 (Köprü Kıstağı)",
+   "kaynak_yakini": "2 (Sarı Sıradağları)",
    "doker": "deniz"
   },
   {
-   "debi_m3s": 1925,
-   "boy_km": 590,
-   "havza_km2": 47448,
+   "debi_m3s": 5436,
+   "boy_km": 1084,
+   "havza_km2": 234290,
+   "agiz": [
+    57.61,
+    0.57
+   ],
+   "kaynak": [
+    49.53,
+    -1.8
+   ],
+   "kaynak_yakini": "5 (İç denizdeki ada (6))",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 5189,
+   "boy_km": 665,
+   "havza_km2": 216450,
+   "agiz": [
+    3.3,
+    10.94
+   ],
+   "kaynak": [
+    6.9,
+    13.05
+   ],
+   "kaynak_yakini": "3 (Doğu Yay Dağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 4844,
+   "boy_km": 574,
+   "havza_km2": 52045,
    "agiz": [
     38.1,
     -14.02
    ],
    "kaynak": [
-    42.5,
+    42.58,
+    -12.79
+   ],
+   "kaynak_yakini": "5 (İç denizdeki ada (6))",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 4815,
+   "boy_km": 562,
+   "havza_km2": 178791,
+   "agiz": [
+    2.15,
+    -28.78
+   ],
+   "kaynak": [
+    4.0,
+    -31.25
+   ],
+   "kaynak_yakini": "2 (Sarı Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 4524,
+   "boy_km": 973,
+   "havza_km2": 169181,
+   "agiz": [
+    0.31,
+    -21.05
+   ],
+   "kaynak": [
+    7.43,
+    -21.75
+   ],
+   "kaynak_yakini": "2 (Sarı Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 4163,
+   "boy_km": 695,
+   "havza_km2": 163136,
+   "agiz": [
+    54.98,
+    -4.0
+   ],
+   "kaynak": [
+    49.7,
+    -1.98
+   ],
+   "kaynak_yakini": "5 (İç denizdeki ada (6))",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 4158,
+   "boy_km": 3659,
+   "havza_km2": 2049652,
+   "agiz": [
+    20.26,
+    -24.39
+   ],
+   "kaynak": [
+    14.55,
+    -37.92
+   ],
+   "kaynak_yakini": "6 (Köprü Kıstağı)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 4070,
+   "boy_km": 409,
+   "havza_km2": 35116,
+   "agiz": [
+    37.92,
+    -12.08
+   ],
+   "kaynak": [
+    41.18,
     -12.88
    ],
    "kaynak_yakini": "5 (İç denizdeki ada (6))",
    "doker": "deniz"
   },
   {
-   "debi_m3s": 1813,
-   "boy_km": 700,
-   "havza_km2": 91877,
+   "debi_m3s": 4064,
+   "boy_km": 894,
+   "havza_km2": 159386,
    "agiz": [
-    26.85,
-    28.96
+    43.73,
+    41.35
    ],
    "kaynak": [
-    32.12,
-    27.03
+    46.19,
+    34.94
    ],
    "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 4022,
+   "boy_km": 580,
+   "havza_km2": 75159,
+   "agiz": [
+    -1.19,
+    -16.48
+   ],
+   "kaynak": [
+    1.8,
+    -13.23
+   ],
+   "kaynak_yakini": "2 (Sarı Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 4007,
+   "boy_km": 590,
+   "havza_km2": 108424,
+   "agiz": [
+    -4.53,
+    -28.96
+   ],
+   "kaynak": [
+    -0.57,
+    -30.45
+   ],
+   "kaynak_yakini": "2 (Sarı Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 3185,
+   "boy_km": 975,
+   "havza_km2": 151688,
+   "agiz": [
+    58.58,
+    30.72
+   ],
+   "kaynak": [
+    50.67,
+    31.33
+   ],
+   "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 3012,
+   "boy_km": 1683,
+   "havza_km2": 349659,
+   "agiz": [
+    42.14,
+    42.41
+   ],
+   "kaynak": [
+    34.41,
+    32.04
+   ],
+   "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 3010,
+   "boy_km": 1004,
+   "havza_km2": 205876,
+   "agiz": [
+    56.38,
+    5.41
+   ],
+   "kaynak": [
+    55.85,
+    15.25
+   ],
+   "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 2902,
+   "boy_km": 467,
+   "havza_km2": 65512,
+   "agiz": [
+    -0.83,
+    -19.73
+   ],
+   "kaynak": [
+    2.33,
+    -18.59
+   ],
+   "kaynak_yakini": "2 (Sarı Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 2560,
+   "boy_km": 815,
+   "havza_km2": 141387,
+   "agiz": [
+    30.37,
+    36.61
+   ],
+   "kaynak": [
+    35.46,
+    34.76
+   ],
+   "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 2520,
+   "boy_km": 506,
+   "havza_km2": 72559,
+   "agiz": [
+    48.65,
+    38.45
+   ],
+   "kaynak": [
+    46.45,
+    35.11
+   ],
+   "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 2466,
+   "boy_km": 752,
+   "havza_km2": 119933,
+   "agiz": [
+    29.84,
+    35.55
+   ],
+   "kaynak": [
+    35.2,
+    34.32
+   ],
+   "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 2433,
+   "boy_km": 319,
+   "havza_km2": 22581,
+   "agiz": [
+    38.01,
+    -15.25
+   ],
+   "kaynak": [
+    40.3,
+    -14.72
+   ],
+   "kaynak_yakini": "5 (İç denizdeki ada (6))",
    "doker": "deniz"
   }
  ]
