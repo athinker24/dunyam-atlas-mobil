@@ -28,10 +28,10 @@ for ad, bas in sec:
     a = pal[np.where(land, Kp, 0)][i0:i1, j0:j1]
     im = Image.fromarray(a).resize(((j1 - j0) * F, (i1 - i0) * F), Image.NEAREST)
     d = ImageDraw.Draw(im)
-    # bölge elipsi
-    cy = (lat[i0] - 43) / abs(lat[1] - lat[0]) * F; cx = (11.5 - lon[j0]) / abs(lon[1] - lon[0]) * F
-    ry = 6 / abs(lat[1] - lat[0]) * F; rx = 17 / abs(lon[1] - lon[0]) * F
-    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=(255, 255, 255), width=2)
+    # olcut bolgesi: sahibin poligonu (deney/bozkir_hedef.json)
+    _p = json.load(open(os.path.join(S, "bozkir_hedef.json"), encoding="utf-8"))["poligon"]
+    _dl = abs(lat[1] - lat[0]); _dg = abs(lon[1] - lon[0])
+    d.line([((x - lon[j0]) / _dg * F + F / 2, (lat[i0] - y) / _dl * F + F / 2) for x, y in _p + _p[:1]], fill=(255, 255, 255), width=2)
     s = sonuc.get(ad.rsplit("_", 1)[0], {})
     alt = Image.new("RGB", (im.width, 92), (8, 12, 16)); da = ImageDraw.Draw(alt)
     da.text((8, 6), bas, fill=(210, 164, 92), font=fb)
