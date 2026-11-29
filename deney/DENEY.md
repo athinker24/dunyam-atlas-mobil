@@ -113,4 +113,11 @@ zayıflatır). 0.25° (`bozkir_3.png`):
 
 Tavan: bölgede güneyden kuzeye güçlü yağış eğimi var. Ortalama eşiğe inince güney-orta çekirdek BWk olur, kuzey kenar Dwb
 kalır; küresel düğmeler eğimi kaydırır, daraltmaz. 0.5°'te en çok %44 (p_low 1008 + muson 6 + sürtünme 8, dünya B 46.5).
-Bütün poligonu bozkır yapmak yalnız bölgesel bir kuralla olur (dünya dosyasında bölge maskesi); denenmedi.
+Bütün poligonu bozkır yapmak yalnız bölgesel bir kuralla olur (dünya dosyasında bölge maskesi); denenmedi. Sahibi: "tamamının olmasına gerek yok, bir kısmı çöl olabilir".
+
+**Muson kelepçesi:** `monsoon_max_hpa` 8 GitHub'da tutarlılık kontrolünü düşürdü (hücre-ayların %1.23'ü kelepçede, eşik %1). Aynı zayıflatmayı
+`monsoon_k_hpa_per_k` ile yapmak (0.35 / 0.45 / 0.6 + p_low 1006 + sürtünme 8, 0.5°) bölge bozkırını %22'de bıraktı (B %45-48): muson
+duyarlılığı yağışın mevsimselliğini ve dolayısıyla eşiği de düşürür, bölge çöle kayar. Kelepçe 10-14'e çıkıp sürtünme artınca (0.5°,
+`tara.py` artık `muson_doyma` yazar): 10/8 sa %42.7 (doyma %0.74), p_low 1007 + 10/8 %45.6, 12/9 sa %46.2 (%0.32), p_low 1007 + 14/10 sa %47.9 (%0.15).
+0.25°: p_low 1006 + muson 12 + sürtünme 9 bölge bozkırı **51.1**, bölge B 61.0, yağış 466, dünya B 37.7, kara yağışı 948, dışı 38.7, doyma 0.3 (SEÇİLDİ);
+p_low 1007 + 14 + 10: 51.2 / 62.4 / 429 / 39.4 / 935 / 41.7 / 0.15.
