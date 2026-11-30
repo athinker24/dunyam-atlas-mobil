@@ -298,6 +298,9 @@ Bu sayılar dünyanın kendisidir; değiştirmek başka bir gezegen yapar.
   uzaklık belirler. Kıyı alçaltması (29 Kasım) poligonda BS'yi ~2.5 puan düşürdü, Merak'taki bozkır ve Köprü düzenlemesi
   ~0.8 artırdı. Gerçek bozkırlar da çoğunlukla BSk değil: Avrasya bozkır ekobölgelerinin %25'i, Orta Anadolu bozkırının %68'i
   BSk (Beck 1991-2020 × RESOLVE 2017); tamamen BSk bir çanak hedeflemek gerçekçi değil.
+- **Bölgeye özel kural YOK (sahibi, 30 Kasım):** "o bölgeye özel bir şey uydurduysan olmaz… bir şey oluyorsa dünyanın genelinde bir kural
+  olmalı. Yoksa istediğim şeyi istediğim yere koymayı ben de biliyorum." Bir poligonda parametre değiştirmek (deney/tara.py `bolge`,
+  `bolge_recycle`) ya da araziyi elle sırt eklemek ölçüt değildir; iklim yalnız gezegen çapında geçerli kurallarla değiştirilir.
 - **Ölçüt (sahibi, 30 Kasım): "tamamen bozkır olmasına gerek yok, bozkır kültürü ağırlıklı olsun yeter".** Köppen BSk payı değil,
   poligonda açık otlak ve sürü hayvancılığının ağırlığı: bitki katmanında "Bozkır (serin otlak)", hayvan katmanında "Bozkır sürüleri"
   payı. Moğolistan Platosu da yalnız ~%34 BSk (%38 BWk, gerisi Dw). Ölçüldü: yayındaki iklimde poligonda bozkır biyomu %63,
