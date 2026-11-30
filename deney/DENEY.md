@@ -284,3 +284,9 @@ D 28.2 → 27.4; sınıfı değişen kara %5.6; ada Cs 77 → 77. Dünya dosyas�
 hayvan: ılıman orman 39 → 38, kuzey ormanı 31, sulak alan 12 → 10, dağ 10, **bozkır sürüleri 6 → 9**.
 Başlangıçtan (§11b tabanı, korunumsuz) bugüne: bozkır biyomu 5 → 10, bozkır sürüleri 4 → 9; çanak Köppen BS 4.6 → 12.9.
 Yayındaki Dünyam: 63 / 59. Fizik düzeltmeleri çanağı kurutuyor ama orman kuşağından çıkarmıyor.
+
+### 20. Yangınla ayakta kalan otlak (30 Kasım; bitki katmanı)
+
+Kural ve dayanak `BITKI.md` sonunda. Çanakta bitki: bozkır 10 → 18, serin karışık orman 38 → 36, tayga 36 → 32; hayvan: bozkır
+sürüleri 9 → 16. Bütün karada bozkır biyomu %4.4 → %9.6. Dönüşen yerler orman ile otlak arasındaki geçiş şeritleri
+(`yangin_otlagi.png`, kırmızı). Çanağın ortası (nem oranı ~1.0) orman kalıyor: yakıt kurumuyor. Test 36/36.

@@ -173,6 +173,41 @@ def siniflandir(Tc, Tw, gdd5, gdd0, alfa, buz, K=None):
     return k
 
 
+# YANGINLA AYAKTA KALAN OTLAK (30 Kasım, deney). BIOME1 potansiyel örtüdür,
+# yangını bilmez. Gerçekte nemli otlakların büyük kısmı yangınla ayakta kalır:
+# yangınsız bir dünyada kapalı orman bitkili alanın %27'sinden %56'sına çıkar
+# (Bond, Woodward ve Midgley 2005); Kuzey Amerika'nın uzun otlu çayırı
+# 625-1200 mm yağışta, ormanın yetişebileceği iklimde, yangın sıklığıyla
+# (10 yılda bir ya da daha sık) otlak kalır; orman yangından korunan dere
+# yataklarında ve yarlarda tutunur (USDA FEIS). Gezegen çapında kural; bir
+# orman hücresi şu üçü birlikteyse otlak (bozkır) olur:
+#  - nem oranı < YANGIN_ALFA: yakıt kuruyabiliyor (0.90, çayır yarımadası
+#    gibi nemli çayırların üst sınırı; çıkarım, ölçülmüş eşik değil)
+#  - en az bir büyüme ayında (T > 5 °C) yağış < potansiyel buharlaşmanın yarısı:
+#    ot kurur, yanar
+#  - düz arazi: ~50 km pencerede yükseklik farkı < YANGIN_ROLYEF; yangın
+#    kesintisiz düzlükte yayılır, yarlar ve sırtlar onu keser
+# Kışı ılık (Tc >= 5) iklimlere uygulanmaz: oradaki yangın savanı BIOME1'in
+# tropik/kurak dalları zaten veriyor.
+YANGIN = True
+YANGIN_ALFA = 0.90
+YANGIN_ROLYEF = 300.0
+YANGIN_PENCERE_KM = 50.0
+
+
+def yangin_otlagi(k, alfa, Tc, d):
+    if not YANGIN:
+        return np.zeros(k.shape, bool)
+    from scipy import ndimage
+    z = np.maximum(d["z"], 0.0)
+    hucre_km = abs(float(d["lat"][0] - d["lat"][1])) * 111.0
+    n = max(3, int(round(YANGIN_PENCERE_KM / hucre_km)) | 1)
+    rolyef = ndimage.maximum_filter(z, n) - ndimage.minimum_filter(z, n)
+    kuru_ay = ((d["Tay"] > 5) & (d["Pay"] < 0.5 * d["PEay"])).any(axis=0)
+    orman = np.isin(k, (5, 6, 7, 8, 16))
+    return orman & (Tc < 5) & (alfa < YANGIN_ALFA) & kuru_ay & (rolyef < YANGIN_ROLYEF)
+
+
 def main():
     iklim = os.path.join(KOK, "buzul", "_iklim_bugun025.npz")
     import uret
@@ -182,6 +217,9 @@ def main():
     from motor import koppen
     K = koppen.classify(d["Tay"], d["Pay"])
     k = siniflandir(Tc, Tw, gdd5, gdd0, alfa, d["buzul"], K)
+    yo = yangin_otlagi(k, alfa, Tc, d)
+    k[yo] = 11
+    print("yangınla ayakta kalan otlak: %d hücre" % int(yo.sum()))
     z, lat, lon = d["z"], d["lat"], d["lon"]
     su = np.load(os.path.join(KOK, "su", "_su.npz"))
     gol = np.isfinite(su["sev"])

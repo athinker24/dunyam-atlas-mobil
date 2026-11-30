@@ -6,8 +6,8 @@
   43.154296875,
   65.0390625
  ],
- "ortalama": 40.2,
- "ortalama_yagmur": 38.6,
+ "ortalama": 40.3,
+ "ortalama_yagmur": 38.7,
  "yukseklik": 763,
  "kodlar": "tarim.png (sulamalı, varsayılan) ve tarim_yagmur.png (yalnız yağmur); tarim*_veri.png dikey 3 bölüm: 0 = R sınıf + 16 * sulanan, G puan * 2.5, B en zayıf etken (0-3); 1 = RGB ısı, su, toprak 0-255; 2 = R arazi",
  "etkenler": [
@@ -39,8 +39,8 @@
     70
    ],
    "alt": 0,
-   "pay": 0.3515,
-   "pay_yagmur": 0.3593
+   "pay": 0.3511,
+   "pay_yagmur": 0.3589
   },
   "2": {
    "ad": "Çok düşük",
@@ -52,8 +52,8 @@
     78
    ],
    "alt": 15,
-   "pay": 0.0906,
-   "pay_yagmur": 0.0935
+   "pay": 0.09,
+   "pay_yagmur": 0.093
   },
   "3": {
    "ad": "Düşük",
@@ -65,8 +65,8 @@
     92
    ],
    "alt": 35,
-   "pay": 0.1414,
-   "pay_yagmur": 0.1463
+   "pay": 0.1421,
+   "pay_yagmur": 0.1469
   },
   "4": {
    "ad": "Orta",
@@ -78,8 +78,8 @@
     100
    ],
    "alt": 55,
-   "pay": 0.2585,
-   "pay_yagmur": 0.2645
+   "pay": 0.2587,
+   "pay_yagmur": 0.2648
   },
   "5": {
    "ad": "Yüksek",
@@ -91,8 +91,8 @@
     90
    ],
    "alt": 78,
-   "pay": 0.0517,
-   "pay_yagmur": 0.0576
+   "pay": 0.0512,
+   "pay_yagmur": 0.0571
   },
   "6": {
    "ad": "Çok yüksek",
@@ -104,8 +104,8 @@
     82
    ],
    "alt": 92,
-   "pay": 0.0902,
-   "pay_yagmur": 0.0627
+   "pay": 0.0908,
+   "pay_yagmur": 0.0632
   },
   "7": {
    "ad": "Buz",
