@@ -239,3 +239,15 @@ Fizikten türetilen engelleme Dünya ayarlı eşik şemasından (300 m serbest, 
 sütununun yalnız alt kısmı kesiliyor. Güneydeki Mor sırtı daha az nem tutuyor, çanak ıslanıyor (yağış farkı `froude_yagis_fark.png`,
 mavi = ıslandı). Bu modelin nem taşınımıyla fizik çanağı bozkır değil ıslak çıkarıyor. Dünya'da (Tibet) doğrulanmadı.
 Panel `froude_koppen.png`.
+
+### 15. Çanak neden ıslak, ne düzeltir (30 Kasım; 0.5°)
+
+Ayrıştırma (taban 0.5°, yıllık 1074 mm): Ocak 13, Temmuz 205 mm. Temmuz: yakınsama 91, orografik 70, derin konveksiyon 31,
+girdap 14. Yaz musonu alçağı −14.5 hPa (Ocak +13.4), güneybatıdan ~12 m/s; Temmuz'da çanak hücrelerinin %83'ünün izi denize
+ulaşıyor (Ocak %4). Çanağın güneybatısı iç denize açık (40-42°K, −2..2°D, 400-900 m). İç deniz deney-dunya'da +5 °C
+(Temmuz 17.9, açık okyanus 15.0).
+Çanak (BS / yağış), kara (B / C / Cs / yağış), dışı değişen: taban 1.6 / 1074, 25.2 / 23.5 / 4.6 / 985;
+`conserve_moisture` 1: 5.2 / 696, 32.9 / 17.7 / 3.3 / 736, 23.5; iç deniz ana daldaki değere: 2.2 / 1006, 30.3 / 19.8 / 3.4 / 906, 18.0;
+ikisi: 5.7 / 636, 36.3 / 15.6 / 2.0 / 671, 35.3; korunum + Dünyam dengesi (land_recycle 0.65, eddy_blend 0.02): 1.2 / 1587, 25.7.
+Korunum bütçe hatasını düzeltir, çanak yağışını üçte bir azaltır; ama 636-696 mm eşiğin (~285) iki katı. Kalan ıslaklık coğrafya:
+yaz musonunun yönünde, denize açık bir koridorun ucunda duran çanak bu motorda ıslak çıkar.
