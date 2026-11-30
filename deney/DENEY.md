@@ -251,3 +251,12 @@ ulaşıyor (Ocak %4). Çanağın güneybatısı iç denize açık (40-42°K, −
 ikisi: 5.7 / 636, 36.3 / 15.6 / 2.0 / 671, 35.3; korunum + Dünyam dengesi (land_recycle 0.65, eddy_blend 0.02): 1.2 / 1587, 25.7.
 Korunum bütçe hatasını düzeltir, çanak yağışını üçte bir azaltır; ama 636-696 mm eşiğin (~285) iki katı. Kalan ıslaklık coğrafya:
 yaz musonunun yönünde, denize açık bir koridorun ucunda duran çanak bu motorda ıslak çıkar.
+
+### 16. Nem korunumu açık, katman zinciri (30 Kasım; 0.25°)
+
+`conserve_moisture` 1 dünya dosyasına işlendi, zincir baştan koşuldu (iklim 0.25 ve 0.5, bitki, buzul izleri, su, toprak, yaşam,
+tarım, hayvan, atlas, delta), test 36/36. Atlas: 12/12 tutarlılık, kara yağışı 726 mm (önce ~970), surum 8cc2b549b5.
+Çanakta (poligon, alan ağırlıklı) bitki: serin karışık orman 52 → 41, tayga 33 → 36, tundra 8 → 9, **bozkır 5 → 7**, ılıman yaprak
+döken 2 → 4; hayvan: ılıman orman 45 → 39, kuzey ormanı 24 → 31, sulak alan 16 → 12, dağ 10 → 10, **bozkır sürüleri 4 → 6**.
+Yayındaki Dünyam'da aynı ölçüt 63 / 59. Korunum doğru yönde ama çanak orman kalıyor; sebep §15'teki coğrafya (yaz musonu, denize
+açık güneybatı koridoru).
