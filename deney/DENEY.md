@@ -277,3 +277,10 @@ Barstad 2004, dönüşüm + düşme). Sırt kurutma oranı (0.5°, Temmuz, sırt
 Kaynak Sırası 43-46°K %23/21/19/34 → %60/51/39/42; Mor 14/20/26°D %40/44/72 → %50/56/73 (gerçek %30-50). 0.25°, korunum açık
 taban → τ 2000: çanak BS 9.7 → 12.9, B 10.8 → 14.1, yağış 591 → 547 (Temmuz 120 → 99); kara B 33.8 → 34.8, C 18.3 → 18.1,
 D 28.2 → 27.4; sınıfı değişen kara %5.6; ada Cs 77 → 77. Dünya dosyasına işlendi, zincir yeniden koşuldu (§19).
+
+### 19. Korunum + düşme süresi ile zincir (30 Kasım; 0.25°)
+
+Çanakta bitki: serin karışık orman 41 → 38, tayga 36 → 36, **bozkır 7 → 10**, tundra 9, ılıman yaprak döken 4 → 5;
+hayvan: ılıman orman 39 → 38, kuzey ormanı 31, sulak alan 12 → 10, dağ 10, **bozkır sürüleri 6 → 9**.
+Başlangıçtan (§11b tabanı, korunumsuz) bugüne: bozkır biyomu 5 → 10, bozkır sürüleri 4 → 9; çanak Köppen BS 4.6 → 12.9.
+Yayındaki Dünyam: 63 / 59. Fizik düzeltmeleri çanağı kurutuyor ama orman kuşağından çıkarmıyor.
