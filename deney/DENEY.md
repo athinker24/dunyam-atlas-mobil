@@ -260,3 +260,12 @@ tarım, hayvan, atlas, delta), test 36/36. Atlas: 12/12 tutarlılık, kara yağ�
 döken 2 → 4; hayvan: ılıman orman 45 → 39, kuzey ormanı 24 → 31, sulak alan 16 → 12, dağ 10 → 10, **bozkır sürüleri 4 → 6**.
 Yayındaki Dünyam'da aynı ölçüt 63 / 59. Korunum doğru yönde ama çanak orman kalıyor; sebep §15'teki coğrafya (yaz musonu, denize
 açık güneybatı koridoru).
+
+### 17. Güneybatıda açıklık YOK (düzeltme, 30 Kasım)
+
+§15-16'daki "denize açık güneybatı koridoru" YANLIŞTI (4 derecelik kaba örneklemeden okunmuştu). Temmuz'da çanaktan rüzgâra karşı
+izlenen yolların %88'i denize ulaşıyor, ama yoldaki en yüksek nokta ortanca 2942 m (%25-75: 2280-3774): nem Kaynak Sırası (41-48°K,
+−6..−4°D) ve Mor'un üstünden aşıyor (`canak_nem_yolu.png`). Sırt eğimleri 0.25°'de 21-27 m/km, engellenme eşiğinin (12 m/km) üstünde.
+44°K kesiti (Temmuz, korunum açık): sırt önünde buhar 14.8 mm, tepede 8.9, hemen arkasında 12.2. Bulut suyunun adım başına yalnız
+%6'sı yağıyor (`precip_efficiency` 0.06); sırtı geçen bulut suyu rüzgâr altında yeniden buharlaşıyor. Sırtın buhar kaybı ~%18;
+gerçek sıradağlarda izotoplarla ölçülen kurutma oranı %30-50 (Smith 2014; Smith ve Evans 2007, Güney And'lar ~%50).
