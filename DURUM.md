@@ -289,3 +289,7 @@ Main'deki arazi ve tektonik (kıyı düzeltmesi, Kaynak eşiği 987 m) birleşti
 ### Batı kıyısı Akdeniz'i (30 Kasım, `deney-dunya`)
 
 Jir 2 doğu kenarı akıntısı (27-47°K batı kıyısı) soğuk yapıldı: +3 °C / 400 km → −5 °C / 500 km (Kaliforniya benzeri). 0.25°: 30-45°K batı şeridinde Cs %6 → %38, Cs'nin %55'i batı kıyısında, kıyı dışı Cs değişmedi (%1.5), ekvator Af %43. Karada Cs 1.9 → 3.4, BW 11.2 → 12.6, BS 18.4 → 17.3; bozkır poligonunda BS %19 → %20. 12/12, 36/36, katmanlar yeniden üretildi. Ayrıntı `deney/DENEY.md` 7.
+
+### Çöl ve ada (30 Kasım, `deney-dunya`)
+
+k_itcz 0.2 → 0.3 ve iç deniz her ay +5 °C (900 km). Karada (alan ağırlıklı) A 13.9 → 16.9, B 29.9 → 18.9, C 21.6 → 29.2, D 27.1 → 27.3; BW 12.6 → 3.7, BS 17.3 → 15.2, Cs 3.4 → 6.7, Cw 15.3 → 19.5. Ada çölü %82 → %1, 30-45°K batı şeridinde Cs %62, ekvator bandında Af 43 → 25. 12/12, 36/36, katmanlar yeniden üretildi. Ayrıntı `deney/DENEY.md` 8.
