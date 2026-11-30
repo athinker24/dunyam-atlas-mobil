@@ -163,3 +163,13 @@ kış +5 + k 0.4 + st90 → 52 / 0 / 28 / 20 (ekvator Af 14).
 0.25° ZAYIFLADI: kış +5 + k 0.35 + st90 → ada 32 / 15 / 47 / 6; st120 → 36 / 9 / 48 / 7; kış +6.5 + st120 → 36 / 4 / 45 / 16.
 Bedel (0.25°): ekvator Af 25 → 18, kara B 18.9 → 20.0-21.4, bölge dışı değişen ~%44. Ada 20-30°K'de (gerçek Cs kuşağı 30-45°'nin
 güneyi): kışı ılıtınca A, soğutunca BW olur; ince çözünürlükte ada arazisinin yağış gölgesi sertleşir.
+
+## 10. Dünyayı 5° kuzeye kaydırmak (30 Kasım, `deney-dunya-k5` dalı; sahibi: "5 derece kuzey olan iyi gibi")
+
+`deney-dunya`'nın son ayarları (batı kıyısı soğuk akıntısı, k_itcz 0.3, iç deniz +5) üzerinde tuval 57 satır (5.01°) kuzeye; kara ~65°K..2°G.
+Kaydırma betiği heightmap, kabartma ve tektonik kaydı, uzak okyanus, akıntı enlemleri, su/duzelt.py, buzul KUTU, Köprü Kıstağı,
+testte dokunma enlemi ve bozkır poligonunu birlikte kaydırır. 0.5° (şimdiki / +5° / +10°): ada Cs 10 / 77 / 46 (10°'de gerisi Cf);
+A 16.4 / 11.0 / 4.7, B 17.9 / 24.6 / 32.4, C 28.7 / 22.8 / 17.3, D 29.4 / 30.8 / 31.5, E 7.6 / 10.8 / 14.1; 30-45°K batı şeridi Cs %62 / %29 / %43;
+ekvator Af %26 / 1 / 0; poligon BS 13.5 / 1.6 / 0; kara yağışı 1263 / 1050 / 899.
++5°'te batı şeridini geri getirme denemeleri (Jir 2 doğu kenarı 800 km; Jir 1 doğu kenarı −6, 500 km; ikisi): şerit %26-29, etkisiz.
+Akıntılar kaydırıldığı gibi bırakıldı.
