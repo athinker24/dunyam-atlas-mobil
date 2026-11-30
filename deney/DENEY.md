@@ -151,3 +151,15 @@ BW; bu dalda %12.6. Taban: §7'nin soğuk batı kıyısı akıntısı. Ada = iç
 
 0.25°: seçilen — kara B 18.9, ada BW 1 / BS 45 / C 20, 18-36°K BW 7, batı şeridi Cs %62 (Cs'nin %73'ü batı kıyısında), ekvator Af 25 / Aw 22,
 bozkır poligonu BS 19.7. SEÇİLDİ. Bedel: ekvator yağmur ormanının ~%40'ı savana döner.
+
+## 9. Adayı Akdeniz yapmak (30 Kasım, `deney-dunya`; UYGULANMADI)
+
+Taban §8 (k_itcz 0.3, iç deniz her ay +5, yazın en sıcak +10.6). Ada (20-30°K) Cs 10 / BS 44 / Cw 18 / A 27: yağış yazın.
+Kollar: iç denizin mevsimliğini çevirmek (kışın ılık, yazın serin), kış fırtınası (storm_c), k_itcz. 0.5° (`ada_akdeniz.png`),
+ada Cs / BW / BS / A: iç deniz kış +10 → 6 / 17 / 54 / 20; storm_c 60 → 14 / 0 / 35 / 28; kış +10 + st60 → 18 / 7 / 50 / 22;
+kış +10 + k 0.35 + st60 → 36 / 0 / 33 / 31; + k 0.4 → 36 / 0 / 8 / 57 (A: kış çok ılık, en soğuk ay ≥ 18 °C);
+kış +5 yaz +1 + k 0.35 + st90 → **46 / 0 / 48 / 7**; aynı st120 → 49 / 0 / 41 / 10; kış +3 → 50 / 25 / 22 / 3 (çöl döner);
+kış +5 + k 0.4 + st90 → 52 / 0 / 28 / 20 (ekvator Af 14).
+0.25° ZAYIFLADI: kış +5 + k 0.35 + st90 → ada 32 / 15 / 47 / 6; st120 → 36 / 9 / 48 / 7; kış +6.5 + st120 → 36 / 4 / 45 / 16.
+Bedel (0.25°): ekvator Af 25 → 18, kara B 18.9 → 20.0-21.4, bölge dışı değişen ~%44. Ada 20-30°K'de (gerçek Cs kuşağı 30-45°'nin
+güneyi): kışı ılıtınca A, soğutunca BW olur; ince çözünürlükte ada arazisinin yağış gölgesi sertleşir.
