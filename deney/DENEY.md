@@ -121,3 +121,30 @@ duyarlılığı yağışın mevsimselliğini ve dolayısıyla eşiği de düşü
 `tara.py` artık `muson_doyma` yazar): 10/8 sa %42.7 (doyma %0.74), p_low 1007 + 10/8 %45.6, 12/9 sa %46.2 (%0.32), p_low 1007 + 14/10 sa %47.9 (%0.15).
 0.25°: p_low 1006 + muson 12 + sürtünme 9 bölge bozkırı **51.1**, bölge B 61.0, yağış 466, dünya B 37.7, kara yağışı 948, dışı 38.7, doyma 0.3 (SEÇİLDİ);
 p_low 1007 + 14 + 10: 51.2 / 62.4 / 429 / 39.4 / 935 / 41.7 / 0.15.
+
+## 6. Akdeniz yalnız batı kıyısında (30 Kasım, `deney-akdeniz-bati` dalı)
+
+Sahibi: "Akdeniz gerçekteki gibi sadece batı kıyısına vuracak şekilde ayarlasak ne olur". Taban yayındaki iklim. Ölçü
+`batikiyi.py`: Cs'nin okyanusa (Batı Okyanusu) bakan batı kıyısında (batıdaki denize ≤ 1000 km) olan kesri ve 30-45°K batı kıyı
+şeridinde Cs payı. 0.5° (`akdeniz_bati_1.png`, `akdeniz_bati_2.png`):
+
+| deneme | Cs | batı kıyısında | kıyı dışı Cs | 30-45°K batı şeridi Cs | ekvator Af / Aw | BSk | poligon BS |
+|---|---|---|---|---|---|---|---|
+| taban | 14.2 | %41 | 8.4 | %27 | 0 / 64 | 9.2 | 34.0 |
+| k_itcz 0.4 | 10.2 | %34 | 6.8 | %1 | 0.1 / 39 | 9.8 | 8.4 |
+| k_itcz 0.3 | 5.0 | %48 | 2.6 | %0 | 3.7 / 28 | 10.9 | 4.1 |
+| k_itcz 0.2 (Dünya) | 2.3 | %60 | 0.9 | %0 | 25 / 22 | 11.7 | 1.7 |
+| batı kıyısı akıntısı (Jir 2 doğu kenarı) −3 | 13.3 | %34 | 8.7 | %11 | 0 / 64 | 13.0 | 35.1 |
+| aynı −5, 500 km | 13.2 | %32 | 9.0 | %2 | 0 / 64 | 14.2 | 35.5 |
+| yalnız yazın −5 (kışın +1) | 13.3 | %33 | 8.9 | %10 | 0 / 64 | 13.1 | 35.4 |
+| yazın −5, kışın +3 | 13.6 | %36 | 8.8 | %16 | 0 / 64 | 12.6 | 35.4 |
+| storm_c 40 → 60 | 16.1 | %41 | 9.5 | %38 | 0 / 64 | 7.8 | 33.7 |
+| yazın −5 + storm_c 60 | 15.2 | %32 | 10.4 | %15 | 0 / 64 | 11.4 | 34.7 |
+| k_itcz 0.3 + akıntı −5 | 6.0 | %56 | 2.6 | %15 | 3.7 / 28 | 12.0 | 4.1 |
+
+Bulgular: (1) **Tuzak Çanağı'nın bozkırı ve iç kesim Akdeniz'i aynı mekanizmadan** (k_itcz 0.6, kuşakların katı kayması,
+yaz kuraklığı): k_itcz'yi indirmek kıyı dışı Cs'yi siler ama çanağın bozkırını da (%34 → %2-8) ve ekvatora yağmur ormanını
+geri getirir. (2) Soğuk batı kıyısı akıntısı motorda kıyıyı Akdeniz yapmıyor, KURUTUYOR (BSk artar): kışı ıslatan da okyanus
+nemi, soğuk su onu da keser; gerçekteki gibi kış siklonunu ayrı taşıyan bir mekanizma yok (CLAUDE.md §8). (3) Kıyıyı Akdeniz
+yapan tek kol kış fırtınası: storm_c 60'ta batı şeridi %27 → %38, küresel BSk 9.2 → 7.8, bozkır yerinde; ama kıyı dışı Cs de
+artar (8.4 → 9.5).
