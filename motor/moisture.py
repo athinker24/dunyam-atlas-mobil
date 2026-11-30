@@ -188,6 +188,13 @@ DEFAULTS = dict(
     # yanlara (blocking_spread_km olceginde) yayilir: hava sirtin etrafindan
     # dolasir, gecitlerden ve sirt uclarindan ice sizar.
     block_detour_frac=0.0,
+    # [D] BULUT SUYU DUSME SURESI, s (0 = kapali, sabit precip_efficiency).
+    # Acikken adimda yagan pay 1 - exp(-adim_suresi / tau). Sabit %6'lik
+    # verimle sirti asan bulut suyunun cogu ruzgar altinda yeniden
+    # buharlasiyordu: olculen sirt kurutma orani ~%18, gercek %30-50
+    # (izotop olcumleri, Smith 2014). Deger literaturden (Smith ve Barstad
+    # 2004, tau_c + tau_f ~ 2000 s), bozkira gore secilmedi.
+    cloud_fall_tau_s=0.0,
     # [D] FROUDE ENGELLEMESI (0 = kapali, yukaridaki esik/e-katlama semasi).
     # Acikken engelleme ayarla degil fizikten turer: Fr = U / (N h).
     # Sheppard (1956) ayirici akim cizgisi: h_d = h (1 - Fr) altindaki hava
@@ -564,6 +571,12 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
     korunum = float(p.get("conserve_moisture", 0.0)) > 0
     step_seconds = ds * 1000.0 / speed
     adim_ay = (step_seconds / SECONDS_PER_MONTH).astype(F)
+    tau = float(p.get("cloud_fall_tau_s", 0.0))
+    if tau > 0:
+        # bulut suyunun yagisa donusup dusme suresi (Smith ve Barstad 2004:
+        # tau_c + tau_f ~ 1000 + 1000 s). Adimda yagan pay adimi gecme
+        # suresinden: guclu ruzgarda az, zayifta cok. Sabit verimin yerine.
+        eff = (1.0 - np.exp(-step_seconds / tau)).astype(F)
 
     for _ in range(_needed_iters(grid, p)):
         if ed_a > 0:
