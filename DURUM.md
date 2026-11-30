@@ -285,3 +285,7 @@ Sonuç: düşüş kıyı alçaltmasından; Merak'taki bozkır ve Köprü değiş
 
 Main'deki arazi ve tektonik (kıyı düzeltmesi, Kaynak eşiği 987 m) birleştirildi; gezegen ve params Dünya değerlerinde kaldı. 12/12, 36/36, katmanlar yeniden üretildi.
 Önceki arazi → yeni arazi (alan ağırlıklı): A 13.5 → 13.9, B 29.1 → 29.5, C 22.4 → 21.9, D 27.2 → 27.2, E 7.7 → 7.4; Af 4.5 → 4.8, Aw 5.5 → 5.7, BW 11.1 → 11.2, BS 18.0 → 18.4, Cs 1.9 → 1.9; bozkır poligonunda BS %19 → %19.
+
+### Batı kıyısı Akdeniz'i (30 Kasım, `deney-dunya`)
+
+Jir 2 doğu kenarı akıntısı (27-47°K batı kıyısı) soğuk yapıldı: +3 °C / 400 km → −5 °C / 500 km (Kaliforniya benzeri). 0.25°: 30-45°K batı şeridinde Cs %6 → %38, Cs'nin %55'i batı kıyısında, kıyı dışı Cs değişmedi (%1.5), ekvator Af %43. Karada Cs 1.9 → 3.4, BW 11.2 → 12.6, BS 18.4 → 17.3; bozkır poligonunda BS %19 → %20. 12/12, 36/36, katmanlar yeniden üretildi. Ayrıntı `deney/DENEY.md` 7.
