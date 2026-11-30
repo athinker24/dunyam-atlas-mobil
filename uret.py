@@ -125,7 +125,7 @@ def bilinmeyen_params(params):
     import glob
     import importlib
     bilinen = set()
-    for m in ("circulation", "maritime", "moisture", "monsoon", "temperature"):
+    for m in ("circulation", "maritime", "moisture", "monsoon", "temperature", "yerel"):
         bilinen |= set(importlib.import_module("motor." + m).DEFAULTS)
     for f in glob.glob(os.path.join(BURASI, "motor", "*.py")):
         with open(f, encoding="utf-8") as fh:

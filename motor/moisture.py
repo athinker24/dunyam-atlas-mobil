@@ -178,6 +178,16 @@ DEFAULTS = dict(
     # en kurak ay Mart'ti (yakinsama yagisi Mayis'ta basliyor, firtina Mart'ta
     # sonuyor). 0 = KAPALI (bit-birebir eski davranis).
     storm_contrast_sigma_k=0.0,
+    # [D] ENERJIYLE SINIRLI GERI BUHARLASMA (0 = kapali, eski davranis).
+    # land_recycle sabit bir orandi: -15 C'lik kis ayinda da tropikte de ayni
+    # pay geri donuyordu. Kara buharlasmasi enerjiyle sinirlidir; geri donen
+    # pay clip(T / recycle_t_ref_c, 0, 1) ile carpilir (0 C altinda sifir).
+    recycle_t_ref_c=0.0,
+    # [D] SIRT ETRAFINDAN DOLASMA (0 = kapali). Engellenen buharin bu kesri
+    # bulut suyuna cevrilip ruzgar ustune yagmaz, BUHAR olarak kalir ve
+    # yanlara (blocking_spread_km olceginde) yayilir: hava sirtin etrafindan
+    # dolasir, gecitlerden ve sirt uclarindan ice sizar.
+    block_detour_frac=0.0,
 )
 
 # Yalniz params() disinda elle kurulan p icin yedek; motor gezegenin yilini
@@ -298,8 +308,11 @@ def _needed_iters(grid: Grid, p: dict) -> int:
     return int(np.ceil(p["reach_factor"] * reach_km / p["advect_step_km"]))
 
 
-def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
-    """Bir ay icin (yagis mm/ay, sutun su buhari mm) doner."""
+def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
+    """Bir ay icin (yagis mm/ay, sutun su buhari mm) doner.
+
+    kapi: (ny,nx) 0..1 ya da None — karada konvektif yagisin carpani (toprak
+    nemi geri beslemesi, model.run ikinci geciste verir)."""
     SECONDS_PER_MONTH = p.get("_saniye_ay", _SANIYE_AY_DUNYA)  # noqa: N806
     ds = p["advect_step_km"]
     src = _upwind_sampler(grid, u, v, ds)
@@ -370,6 +383,11 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
     block_sigma = p["blocking_spread_km"] / grid.cell_km
     evap_gain = 1.0 - np.exp(-ds / p["evap_length_km"])
     ocean = ~grid.land
+    t_ref = float(p.get("recycle_t_ref_c", 0.0))
+    recyc = (p["land_recycle"] * np.clip(np.asarray(temp) / t_ref, 0.0, 1.0)).astype(np.float32) \
+        if t_ref > 0 else p["land_recycle"]
+    detour = float(p.get("block_detour_frac", 0.0))
+    kapi32 = None if kapi is None else np.where(grid.land, kapi, 1.0).astype(np.float32)
 
     # [P] Buharlasmanin AKI SINIRI. Yukaridaki gevsemede hava dengeye ne kadar
     # HIZLI yaklastigi yazili ama okyanusun saatte kac mm verebilecegi yazili
@@ -487,6 +505,8 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
             r = r + np.maximum(0.0, p["eddy_diff_m2s"] * lap) * SECONDS_PER_MONTH
         if firtina is not None:
             r = r + firtina
+        if kapi32 is not None:
+            r = r * kapi32
         if p["conv_tau_min_days"] > 0:
             p_max = W_ * SECONDS_PER_MONTH / (p["conv_tau_min_days"] * 86400.0)
             r = np.minimum(r, p_max)
@@ -510,6 +530,14 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
         # akisin orada zorunlu yukselmesidir. Bulut suyuna cevriliyor.
         blocked = Wa * (1.0 - through)
         Wa = Wa - blocked
+        if detour > 0:
+            # dolasan kesir buhar olarak kalir, yanlara yayilir
+            dol = np.bincount(_flat, weights=(detour * blocked).ravel(),
+                              minlength=_nyx).reshape(grid.shape).astype(F, copy=False)
+            if block_sigma > 0.5:
+                dol = _boxblur(dol, block_sigma)
+            Wa = Wa + dol
+            blocked = blocked * F(1.0 - detour)
         dep = np.bincount(_flat, weights=blocked.ravel(),
                           minlength=_nyx).reshape(grid.shape).astype(F, copy=False)
         if block_sigma > 0.5:
@@ -540,6 +568,8 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
         else:
             deep = _soft_pos(W - p["moist_crit_frac"] * cap_free, crit_sig).astype(F, copy=False)
         conv_fall = p["moist_rate"] * deep * subsid_gate
+        if kapi32 is not None:
+            conv_fall = conv_fall * kapi32
         W = W - conv_fall
 
         if korunum:
@@ -550,7 +580,7 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
             fall = eff * C + conv_fall
         C = C - eff * C
         # kara ustu evapotranspirasyon: dusen yagisin bir kismi geri doner
-        W = np.where(ocean, W, W + p["land_recycle"] * fall)
+        W = np.where(ocean, W, W + recyc * fall)
 
     # yagan bulut suyu -> mm/ay. Parsel ds yolunu ds/U surede gecer.
     p_oro = fall / step_seconds * SECONDS_PER_MONTH
@@ -569,8 +599,9 @@ _PAYLAS = None
 
 
 def _ay(m):
-    grid, temp, sst, ocean_ref, u, v, p = _PAYLAS
-    return solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p)
+    grid, temp, sst, ocean_ref, u, v, p, kapi = _PAYLAS
+    return solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p,
+                       None if kapi is None else kapi[m])
 
 
 def _isci_sayisi(n):
@@ -583,7 +614,7 @@ def _isci_sayisi(n):
     return max(1, min(n, k))
 
 
-def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None):
+def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None, kapi=None):
     """(12, ny, nx) mm/ay yagis ve sutun su buhari."""
     global _PAYLAS
     p = p or params(grid.world)
@@ -593,7 +624,7 @@ def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None):
     isci = _isci_sayisi(n)
     if isci > 1:
         import multiprocessing as mp
-        _PAYLAS = (grid, temp, sst, ocean_ref, u, v, p)
+        _PAYLAS = (grid, temp, sst, ocean_ref, u, v, p, kapi)
         try:
             with mp.get_context("fork").Pool(isci) as havuz:
                 sonuc = havuz.map(_ay, range(n), chunksize=1)
@@ -603,5 +634,6 @@ def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None):
             precip[m], cwv[m] = pr, w
     else:
         for m in range(n):
-            precip[m], cwv[m] = solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p)
+            precip[m], cwv[m] = solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p,
+                                            None if kapi is None else kapi[m])
     return precip, cwv
