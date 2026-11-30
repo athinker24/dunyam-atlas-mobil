@@ -207,3 +207,23 @@ Sonuç: bozkırı kurtarmıyor. Çanak zaten karasal (kış −14.5); sorunu ya�
 yazı ısıtıyor (iç denizin serinletmesi kesiliyor), BSk dar bir şerit kazanıyor; iz çizgilerinden ince şerit desenleri çıkıyor.
 Soğuk hava kışı en çok çukurun ortasında birkaç derece soğutuyor, eşiği düşürdüğü için BS azaltıyor. `karasallik_koppen.png`,
 `karasallik_fark.png`.
+
+### 13. On yerel süreç, her biri gezegen çapında (30 Kasım; 0.25°, taban 5° kuzey + 13 °C)
+
+`motor/yerel.py` ve `motor/moisture.py`'ye anahtarlar eklendi, hepsi varsayılanda kapalı (kapalıyken 1° koşu bit bit aynı, doğrulandı).
+Çanak (BS / B / yağış / en soğuk / en sıcak ay), kara (B / BS / Cs / yağış), çanak dışında sınıf değişen, ada Cs:
+taban 4.6 / 4.6 / 964 / −14.5 / 16.5, 24.4 / 18.7 / 4.3 / 972, –, 85;
+1 enerji sınırlı geri buharlaşma (`recycle_t_ref_c` 20) 5.1 / 5.1 / 922, 24.7 / 18.7 / 4.2 / 943, 1.0, 85;
+2 toprak nemi (`soil_conv_k` 0.5, iki geçiş) 4.8 / 4.8 / 962, 27.6 / 18.6 / 3.9 / 942, 9.8, 83 (subtropik çöller genişler, 18-36°K BW 17 → 24);
+3 siklon (`storm_c` 40) 3.7 / 3.7 / 971, 23.3 / 19.0 / 4.8 / 987, 4.1, 86; aynı + `storm_reach_km` 3000 3.7 / 3.7 / 973, 23.0 / 18.9 / 4.8 / 990, 5.3, 86;
+4 föhn (`foehn_frac` 0.3) 5.9 / 5.9 / 964 / −14.1 / 17.1, 25.0 / 19.0 / 4.3 / 971, 4.3, 85;
+5 sırt etrafından dolaşma (`block_detour_frac` 0.5) 4.6 / 4.7 / 964, değişim yok (Dünya ayarında engellenme zayıf);
+6 kıyıda soğuk su (`upwell_k` 0.1) 7.0 / 7.1 / 942, 25.5 / 19.8 / 4.2 / 956, 5.0, 84 (ada A 9 → 3, Cw 6 → 11);
+7 kar albedosu (`snow_albedo_k` 4) 4.0 / 4.0 / 968 / −15.8, 24.2 / 18.5 / 4.2 / 974, 1.6, 85;
+8 kurak genlik (`dry_amp_k` 0.3) 4.6 / 4.6 / 964 / 16.6, 24.3 / 18.7 / 4.3 / 972, 1.0, 85;
+9 albedo eğrisi gezegenden: bu dalda koşulmadı (dönüş ve eğiklik Dünya'nınki, eğri aynı çıkar);
+10 plato ısıtması (`plateau_hpa_per_km` 4) 4.5 / 4.5 / 1063, 20.2 / 15.6 / 3.8 / 1054, 14.8, 85.
+Birleşik (sırt 600 + geri buharlaşma 20 + föhn 0.3 + soğuk su 0.1): 8.2 / 10.6 / 892 / −14.2 / 17.8, 27.3 / 20.8 / 4.0 / 922, 11.2, 84.
+Sonuç: hiçbiri tek başına çanağı bozkıra çevirmiyor; en büyük kazançlar soğuk su (+2.4) ve sırt engeli (+1.9), birleşik +3.6 puan.
+Çanağın yağışı 964 → 892 mm, eşik ~277 mm; bozkırı yalnız engellenme ayarı (§11b, 300/2500 ile %26) belirgin değiştiriyor.
+Plato ısıtması ve siklonlar ters yönde. Panel `yerel_koppen.png`.
