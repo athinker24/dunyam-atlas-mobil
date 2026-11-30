@@ -130,6 +130,7 @@ def bilinmeyen_params(params):
     for f in glob.glob(os.path.join(BURASI, "motor", "*.py")):
         with open(f, encoding="utf-8") as fh:
             bilinen |= set(re.findall(r"params(?:\.get\(|\[)\s*[\"'](\w+)", fh.read()))
+    bilinen.add("bolge")   # uret.bolge_uygula okur
     return sorted(k for k in params if not k.startswith("_") and k not in bilinen)
 
 
@@ -147,7 +148,7 @@ HM_ANAHTAR = {"file", "sea_level_value", "max_elev_m", "max_depth_m", "bounds", 
 
 def grid_kur(w, res):
     hm = w.heightmap
-    return G.from_heightmap(
+    g = G.from_heightmap(
         hm["file"], w,
         sea_level_value=hm["sea_level_value"],
         max_elev_m=hm["max_elev_m"],
@@ -158,6 +159,39 @@ def grid_kur(w, res):
         elev_gamma=hm.get("elev_gamma", 1.0),
         elev_curve=hm.get("elev_curve"),
     )
+    bolge_uygula(w, g)
+    return g
+
+
+def bolge_uygula(w, g):
+    """params["bolge"]: bazi motor parametrelerini yalniz bir poligonda degistirir (KURGU kurali, deney).
+
+    {"poligon": "deney/bozkir_hedef.json", "kenar_derece": 1.0, "degerler": {"convective_c": 0.15, ...}}
+    Deger poligonun icinde verilen, disinda dunyanin kendi degeri (ya da motor varsayilani); kenarda
+    kenar_derece genisliginde Gauss gecisi. Yalniz hucre basina dizi kabul eden parametreler (moisture /
+    circulation icinde dizi olarak carpilanlar: convective_c, moist_crit_frac, moist_rate, land_recycle,
+    drag_land_h). Fizik degil: motorda bu poligonun neden daha az saganak aldigini anlatan bir sey yok.
+    """
+    b = w.params.get("bolge")
+    if not b:
+        return
+    import importlib
+    from PIL import Image as _I, ImageDraw as _D
+    from scipy import ndimage as _nd
+    taban = w.params.setdefault("_bolge_taban", {})
+    yol = b["poligon"] if os.path.isabs(b["poligon"]) else os.path.join(BURASI, b["poligon"])
+    p = json.load(open(yol, encoding="utf-8"))["poligon"]
+    la, lo = np.asarray(g.lat), np.asarray(g.lon); dl = la[0] - la[1]; dg = lo[1] - lo[0]
+    im = _I.new("L", (len(lo), len(la)), 0)
+    _D.Draw(im).polygon([((x - lo[0]) / dg + 0.5, (la[0] - y) / dl + 0.5) for x, y in p], fill=1)
+    mk = _nd.gaussian_filter(np.array(im).astype(float), float(b.get("kenar_derece", 1.0)) / dl)
+    var = {}
+    for m in ("circulation", "maritime", "moisture", "monsoon", "temperature"):
+        var.update(importlib.import_module("motor." + m).DEFAULTS)
+    for k, v in b["degerler"].items():
+        if k not in taban:
+            taban[k] = float(w.params.get(k, var[k]))
+        w.params[k] = taban[k] + (v - taban[k]) * mk
 
 
 def kodla(a, lo, hi, olcek="lin"):

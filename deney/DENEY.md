@@ -173,3 +173,12 @@ A 16.4 / 11.0 / 4.7, B 17.9 / 24.6 / 32.4, C 28.7 / 22.8 / 17.3, D 29.4 / 30.8 /
 ekvator Af %26 / 1 / 0; poligon BS 13.5 / 1.6 / 0; kara yağışı 1263 / 1050 / 899.
 +5°'te batı şeridini geri getirme denemeleri (Jir 2 doğu kenarı 800 km; Jir 1 doğu kenarı −6, 500 km; ikisi): şerit %26-29, etkisiz.
 Akıntılar kaydırıldığı gibi bırakıldı.
+
+## 11. Savanı azaltmak, bozkırı geri kazanmak (30 Kasım, `deney-dunya-k5`)
+
+Taban: 5° kuzey (§10). 0.5°: kara Aw / çanak B (BS) / ada Cs / E / bölge dışı değişen:
+taban 8.3 / 1.6 (1.6) / 77 / 10.8 / –; deniz seviyesi 12 °C 5.0 / 1.5 / 82 / 13.2 / 31; 11 °C 3.9 / 1.4 / 83 / 14.8 / 44; 13 °C 6.4 / 1.6 / 82 / 11.9 / 16;
+k_itcz 0.2 7.9 / 2.7 / 70 / 10.8 / 21; kuru üçlü (p_low 1006, muson 12, sürtünme 9) 8.0 / 25 (21) / 51 / 9.5 / 38 (kara B 32);
+çanağa bölgesel kural (convective_c 0.2, moist_crit_frac 0.8) 8.3 / 25 (21) / 77 / 10.8 / 0.7; 12 °C + aynı 5.0 / 25 (21) / 82 / 13.2 / 31;
+12 °C + güçlü kural (0.15 / 0.85) 5.0 / 36 (30) / 82 / 13.2 / 31; 12 °C + 0.1 / 0.9 5.0 / 51 (40) / 82; **13 °C + 0.15 / 0.85 6.4 / 36 (30) / 82 / 11.9 / 17 (SEÇİLDİ)**.
+Bölgesel kural kalıcı olsun diye `uret.py` → `bolge_uygula` eklendi (params.bolge: poligon, kenar_derece, degerler); yalnız bu dalda.
