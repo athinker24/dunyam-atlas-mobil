@@ -2,12 +2,12 @@
  "ne": "Dünyam tarımsal verimlilik endeksi (tarim/tarim.py); yöntem TARIM.md",
  "kesit": [
   -44.47265625,
-  -7.03125,
+  -2.021484375,
   43.154296875,
-  60.029296875
+  65.0390625
  ],
- "ortalama": 53.6,
- "ortalama_yagmur": 52.2,
+ "ortalama": 46.3,
+ "ortalama_yagmur": 45.6,
  "yukseklik": 763,
  "kodlar": "tarim.png (sulamalı, varsayılan) ve tarim_yagmur.png (yalnız yağmur); tarim*_veri.png dikey 3 bölüm: 0 = R sınıf + 16 * sulanan, G puan * 2.5, B en zayıf etken (0-3); 1 = RGB ısı, su, toprak 0-255; 2 = R arazi",
  "etkenler": [
@@ -39,8 +39,8 @@
     70
    ],
    "alt": 0,
-   "pay": 0.2198,
-   "pay_yagmur": 0.2255
+   "pay": 0.2785,
+   "pay_yagmur": 0.2794
   },
   "2": {
    "ad": "Çok düşük",
@@ -52,8 +52,8 @@
     78
    ],
    "alt": 15,
-   "pay": 0.0679,
-   "pay_yagmur": 0.0714
+   "pay": 0.0831,
+   "pay_yagmur": 0.0844
   },
   "3": {
    "ad": "Düşük",
@@ -65,8 +65,8 @@
     92
    ],
    "alt": 35,
-   "pay": 0.1571,
-   "pay_yagmur": 0.16
+   "pay": 0.1285,
+   "pay_yagmur": 0.129
   },
   "4": {
    "ad": "Orta",
@@ -78,8 +78,8 @@
     100
    ],
    "alt": 55,
-   "pay": 0.275,
-   "pay_yagmur": 0.2805
+   "pay": 0.3229,
+   "pay_yagmur": 0.3317
   },
   "5": {
    "ad": "Yüksek",
@@ -91,8 +91,8 @@
     90
    ],
    "alt": 78,
-   "pay": 0.0934,
-   "pay_yagmur": 0.1062
+   "pay": 0.0612,
+   "pay_yagmur": 0.0739
   },
   "6": {
    "ad": "Çok yüksek",
@@ -104,8 +104,8 @@
     82
    ],
    "alt": 92,
-   "pay": 0.1778,
-   "pay_yagmur": 0.1472
+   "pay": 0.108,
+   "pay_yagmur": 0.0836
   },
   "7": {
    "ad": "Buz",
@@ -117,8 +117,8 @@
     240
    ],
    "alt": null,
-   "pay": 0.009,
-   "pay_yagmur": 0.009
+   "pay": 0.0179,
+   "pay_yagmur": 0.0179
   }
  }
 }
