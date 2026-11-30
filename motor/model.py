@@ -47,6 +47,7 @@ def run(grid: Grid, months: int = 12, monsoon_feedback: bool = True) -> dict:
                 u[m], v[m] = circulation.winds(grid, pressure[m], cp)
 
     temp = temperature.apply_lapse(sealevel, grid)
+    temp = temperature.cold_pool(temp, grid, u, v)  # kapaliysa aynen doner
     precip, cwv = moisture.run(grid, temp, sst, ocean_ref, u, v)
 
     # Koppen 12 aylik iklimatoloji uzerinde TANIMLIDIR (en soguk/sicak ay,
