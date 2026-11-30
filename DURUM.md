@@ -293,3 +293,9 @@ Jir 2 doğu kenarı akıntısı (27-47°K batı kıyısı) soğuk yapıldı: +3 
 ### Çöl ve ada (30 Kasım, `deney-dunya`)
 
 k_itcz 0.2 → 0.3 ve iç deniz her ay +5 °C (900 km). Karada (alan ağırlıklı) A 13.9 → 16.9, B 29.9 → 18.9, C 21.6 → 29.2, D 27.1 → 27.3; BW 12.6 → 3.7, BS 17.3 → 15.2, Cs 3.4 → 6.7, Cw 15.3 → 19.5. Ada çölü %82 → %1, 30-45°K batı şeridinde Cs %62, ekvator bandında Af 43 → 25. 12/12, 36/36, katmanlar yeniden üretildi. Ayrıntı `deney/DENEY.md` 8.
+
+## Deney: Dünya parametreleri, 5° kuzey (30 Kasım, `deney-dunya-k5` dalı, YAYINDA DEĞİL; sahibi: "5 derece kuzey olan iyi gibi")
+
+`deney-dunya`'nın son hâli (batı kıyısı soğuk akıntısı, k_itcz 0.3, iç deniz +5) ve tuval 5.01° kuzeye: kara 65°K..2°G. 0.25°, kaydırmasız → 5° kuzey (alan ağırlıklı):
+A 16.9 → 11.3, B 18.9 → 23.4, C 29.2 → 24.8, D 27.3 → 29.8, E 7.7 → 10.7; Af 4.7 → 0.2, BW 3.7 → 5.3, BS 15.2 → 18.2, Cs 6.7 → 4.4; kara yağışı 1243 → 1035 mm.
+**Ada: Cs %5 → %80** (gerisi A 16, Cw 3). Bozkır poligonunda BS %20 → %5. 12/12, 36/36, bütün katmanlar yeniden üretildi (testte dokunma enlemi +5°).
