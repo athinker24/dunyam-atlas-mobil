@@ -188,6 +188,25 @@ DEFAULTS = dict(
     # yanlara (blocking_spread_km olceginde) yayilir: hava sirtin etrafindan
     # dolasir, gecitlerden ve sirt uclarindan ice sizar.
     block_detour_frac=0.0,
+    # [D] FROUDE ENGELLEMESI (0 = kapali, yukaridaki esik/e-katlama semasi).
+    # Acikken engelleme ayarla degil fizikten turer: Fr = U / (N h).
+    # Sheppard (1956) ayirici akim cizgisi: h_d = h (1 - Fr) altindaki hava
+    # sirti asamaz. Buharin dikey dagilimi H_w olcekli ustel oldugundan
+    # asan kesir exp(-h_d / H_w). Semi-Lagrange adimda bu, her adimdaki
+    # tirmanisa dagitilir: through = exp(-max(0,dz) (1-Fr)+ / H_w); bir
+    # sirt boyunca carpim exp(-h (1-Fr) / H_w) eder, adim boyundan bagimsiz.
+    #   U  yuzey ruzgar hizi (min_wind_ms tabanli)
+    #   h  yerel sirt yuksekligi: blocking_relief_km pencerede en yuksek eksi
+    #      en alcak yuzey (okyanusta deniz seviyesine kelepceli)
+    #   N  alt troposfer kararliligi: N^2 = g/T (9.8 - G)/1000, G = etkin
+    #      lapse eksi (okyanus referansi - deniz seviyesine indirilmis kara)
+    #      / inversiyon kalinligi; soguk kara ustunde kararli, sicakta zayif
+    # Hicbir katsayi bozkira gore secilmedi: H_w su buharinin olcek yuksekligi
+    # (~2 km), inversiyon kalinligi ~1 km.
+    blocking_froude=0.0,
+    blocking_vapor_h_m=2000.0,
+    blocking_relief_km=300.0,
+    blocking_inv_depth_m=1000.0,
 )
 
 # Yalniz params() disinda elle kurulan p icin yedek; motor gezegenin yilini
@@ -308,6 +327,21 @@ def _needed_iters(grid: Grid, p: dict) -> int:
     return int(np.ceil(p["reach_factor"] * reach_km / p["advect_step_km"]))
 
 
+def _froude_blocked(grid: Grid, surf, temp, ocean_ref, p: dict):
+    """(N, h): alt troposfer kararliligi (1/s) ve yerel sirt yuksekligi (m)."""
+    lapse = temperature_lapse(grid)
+    z = surf - grid.world.sea_level_m
+    t_ds = np.asarray(temp) + lapse * z / 1000.0  # deniz seviyesine indirilmis
+    inv = np.where(grid.land, np.asarray(ocean_ref) - t_ds, 0.0)  # + = kara soguk
+    G = np.clip(lapse - inv / (p["blocking_inv_depth_m"] / 1000.0), -15.0, 8.0)  # K/km
+    T_k = np.asarray(temp) + 273.15
+    N = np.sqrt(np.maximum(9.81 / T_k * (9.8 - G) / 1000.0, 1e-6))
+    n = max(3, int(round(p["blocking_relief_km"] / grid.cell_km)) | 1)
+    mode = ["nearest", "wrap" if grid.wraps else "nearest"]
+    h = ndimage.maximum_filter(surf, size=n, mode=mode) - ndimage.minimum_filter(surf, size=n, mode=mode)
+    return N, np.maximum(h, 1.0)
+
+
 def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
     """Bir ay icin (yagis mm/ay, sutun su buhari mm) doner.
 
@@ -365,11 +399,20 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
     # (olculdu: yagis her bolgede sifira dustu).
     surf = np.maximum(np.asarray(grid.elev), grid.world.sea_level_m)
     dz = surf - grid.sample(surf, src)
-    # ESIK sart: engellenme yalnizca GERCEK bariyerlerde olmali. Esiksiz
-    # kullanmak her kucuk tumsekte carpan uyguluyor, yuzlerce adimda birikip
-    # nemi yok ediyordu (olculdu: yagis orani 0.02'ye dustu).
-    through = np.exp(
-        -np.maximum(0.0, dz - p["blocking_free_dz_m"]) / p["blocking_dz_m"])
+    froude = float(p.get("blocking_froude", 0.0)) > 0
+    if froude:
+        bf = _froude_blocked(grid, surf, temp, ocean_ref, p)
+
+        def _gecis(dz_, U_):
+            Fr = np.asarray(U_) / np.maximum(bf[0] * bf[1], 1e-6)
+            return np.exp(-np.maximum(0.0, dz_) * np.clip(1.0 - Fr, 0.0, 1.0) / p["blocking_vapor_h_m"])
+        through = _gecis(dz, speed)
+    else:
+        # ESIK sart: engellenme yalnizca GERCEK bariyerlerde olmali. Esiksiz
+        # kullanmak her kucuk tumsekte carpan uyguluyor, yuzlerce adimda birikip
+        # nemi yok ediyordu (olculdu: yagis orani 0.02'ye dustu).
+        through = np.exp(
+            -np.maximum(0.0, dz - p["blocking_free_dz_m"]) / p["blocking_dz_m"])
     # Engellenen nem, bariyerin BULUNDUGU hucreye degil YUKARI-AKIS tarafina
     # birakilir: hava o hucreye zaten varamiyor. Bariyerin etkisi yuzlerce km
     # yukari-akisa uzanir (Ganj ovasinin islakligi Himalaya'nin onunde
@@ -478,7 +521,10 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
         src2 = _upwind_sampler(grid, u_st, np.zeros(grid.shape), ds)
         ornek2 = grid.sampler(src2, dtype=F)
         dz2 = surf - grid.sample(surf, src2)
-        through2 = np.exp(-np.maximum(0.0, dz2 - p["blocking_free_dz_m"]) / p["blocking_dz_m"]).astype(F)
+        if froude:
+            through2 = _gecis(dz2, np.maximum(np.abs(u_st), p["min_wind_ms"])).astype(F)
+        else:
+            through2 = np.exp(-np.maximum(0.0, dz2 - p["blocking_free_dz_m"]) / p["blocking_dz_m"]).astype(F)
         st_decay = F(math.exp(-ds / p["storm_reach_km"]))
         S = ocean.astype(F)
         # Siklonlar ust akisa tam paralel gitmez, kuzey-guney yalpalar. Bu
