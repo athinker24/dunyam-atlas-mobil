@@ -130,3 +130,24 @@ Taban Cs %1.9-2.4, yalnız %17-19'u batı kıyısında. 0.5° (`akdeniz_dunya_1.
 soğuk akıntı kıyıyı kurutmuyor, Akdeniz yapıyor: Cs kuşak salınımından değil akıntının yaz kuraklığından geliyor, iç kesime yayılmıyor.
 0.25°: taban şerit %6, batı kıyısında %19; −5 → şerit **%38**, batı kıyısında **%55**, kıyı dışı Cs 1.5 → 1.5; + storm_c 60 → %42 / %52, kıyı dışı 2.0.
 SEÇİLDİ: −5 °C, 500 km, kış fırtınası kapalı.
+
+## 8. Çöl ve ada, Dünya parametreleriyle (30 Kasım, `deney-dunya`)
+
+Sahibi: "çöl çok dünya genelinde, adanın iklimini de düzeltmek lazım". Not: Dünya'nın aynı enlemlerinde (60°K-7°G) karanın %23'ü
+BW; bu dalda %12.6. Taban: §7'nin soğuk batı kıyısı akıntısı. Ada = iç denizdeki büyük ada (20-30°K). 0.5° (`col_ada_1.png`, `col_ada_2.png`):
+
+| deneme | kara B | ada BW / BS / C | 18-36°K BW | batı şeridi Cs | ekvator Af / Aw | dışı |
+|---|---|---|---|---|---|---|
+| taban | 27.7 | 78 / 20 / 2 | 27 | %47 | 44 / 10 | – |
+| k_itcz 0.3 | 28.0 | 71 / 26 / 3 | 29 | %37 | 26 / 24 | 25 |
+| k_itcz 0.4 | 24.7 | 56 / 21 / 23 | 19 | %40 | 13 / 41 | 37 |
+| iç deniz +5 (sabit) | 24.5 | 63 / 25 / 4 | 20 | %48 | 50 / 11 | 21 |
+| p_high 1015 | 32.6 | 97 / 3 / 0 | 30 | %27 | 21 / 41 | 32 |
+| storm_c 60 | 26.7 | 65 / 32 / 3 | 22 | %51 | 44 / 10 | 6 |
+| k 0.3 + iç deniz +5 | 19.9 | 16 / 59 / 12 | 8 | %61 | 26 / 24 | 36 |
+| k 0.4 + iç deniz +5 | 22.0 | 0 / 37 / 42 | 12 | %39 | 13 / 37 | 42 |
+| **k 0.3 + iç deniz aylık +5 (genlik korundu)** | 17.9 | 0 / 44 / 29 | 7 | %62 | 26 / 23 | 37 |
+| k 0.35 + iç deniz aylık +5 | 17.7 | 0 / 24 / 35 | 7 | %58 | 17 / 31 | 43 |
+
+0.25°: seçilen — kara B 18.9, ada BW 1 / BS 45 / C 20, 18-36°K BW 7, batı şeridi Cs %62 (Cs'nin %73'ü batı kıyısında), ekvator Af 25 / Aw 22,
+bozkır poligonu BS 19.7. SEÇİLDİ. Bedel: ekvator yağmur ormanının ~%40'ı savana döner.
