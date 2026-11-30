@@ -182,3 +182,13 @@ k_itcz 0.2 7.9 / 2.7 / 70 / 10.8 / 21; kuru üçlü (p_low 1006, muson 12, sürt
 çanağa bölgesel kural (convective_c 0.2, moist_crit_frac 0.8) 8.3 / 25 (21) / 77 / 10.8 / 0.7; 12 °C + aynı 5.0 / 25 (21) / 82 / 13.2 / 31;
 12 °C + güçlü kural (0.15 / 0.85) 5.0 / 36 (30) / 82 / 13.2 / 31; 12 °C + 0.1 / 0.9 5.0 / 51 (40) / 82; 13 °C + 0.15 / 0.85 6.4 / 36 (30) / 82 / 11.9 / 17.
 **Bölgesel kural REDDEDİLDİ** (sahibi: "o bölgeye özel bir şey uydurduysan olmaz, bir şey oluyorsa dünyanın genelinde bir kural olmalı"); `uret.bolge_uygula` geri alındı, yalnız 13 °C kaldı. Bozkır yalnız gezegen çapında geçerli kurallarla aranır. (tara.py'deki `bolge` seçeneği de bu yüzden ölçüt olarak kullanılmaz.)
+
+### 11b. Bozkır yalnız gezegen çapında kurallarla (30 Kasım; taban 5° kuzey + 13 °C)
+
+0.5° (çanak BS / çanak yağışı / kara B / bölge dışı değişen): taban 1.6 / 1074 / 25.2 / –; blocking_dz_m 600 2.8 / 990 / 25.3 / 0;
+450 4.0 / 937 / 25.4 / 4; blocking_spread_km 2000 3.2 / 788 / 25.8 / 3; 600 + 2000 6.1 / 661 / 26.5 / 4; reach_factor 1.5 3.7 / 799 / 27.3 / 11;
+land_recycle 0.15 2.4 / 1003 / 26.2 / 3; 450 + 2000 9.5 / 589 / 26.9 / 6; 450 + 3000 11.4 / 515 / 27.8 / 6; **300 + 2500 15.7 / 475 / 28.4 / 8**;
+450 + 2000 + reach 1.5 14.7 / 452 / 29.3 / 12. Savan (Aw 6.4) ve ada (Cs ~82) değişmez. `kuresel_bozkir.png`.
+0.25° (engellenme daha sert, §7.2): taban çanak BS 4.6 (yağış 964), kara B 24.4, kara yağışı 972, ada Cs 85;
+**blocking_dz_m 300 + spread 2500: çanak BS 26 (B 28, yağış 411), kara B 32.1, yağış 803, dışı 14, ada Cs 74 (BS 11)**;
+450 + 3000: çanak BS 23 (B 24, yağış 418), kara B 30.9, yağış 792, dışı 12, ada Cs 79. Henüz uygulanmadı (sahibine soruldu).
