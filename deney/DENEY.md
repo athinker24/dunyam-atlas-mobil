@@ -121,3 +121,12 @@ duyarlılığı yağışın mevsimselliğini ve dolayısıyla eşiği de düşü
 `tara.py` artık `muson_doyma` yazar): 10/8 sa %42.7 (doyma %0.74), p_low 1007 + 10/8 %45.6, 12/9 sa %46.2 (%0.32), p_low 1007 + 14/10 sa %47.9 (%0.15).
 0.25°: p_low 1006 + muson 12 + sürtünme 9 bölge bozkırı **51.1**, bölge B 61.0, yağış 466, dünya B 37.7, kara yağışı 948, dışı 38.7, doyma 0.3 (SEÇİLDİ);
 p_low 1007 + 14 + 10: 51.2 / 62.4 / 429 / 39.4 / 935 / 41.7 / 0.15.
+
+## 7. Akdeniz batı kıyısında, Dünya parametreleriyle (30 Kasım, `deney-dunya` dalı)
+
+Taban Cs %1.9-2.4, yalnız %17-19'u batı kıyısında. 0.5° (`akdeniz_dunya_1.png`): storm_c 40/60/90 30-45°K batı şeridinde Cs %7 → %8/%9/%11
+(zayıf); Jir 2 doğu kenarı akıntısı −3 → %31, −5 (500 km) → %47, −5 (700 km) %48, −7 (600 km) %47; yazın −6 kışın −1 %35;
+−5 + storm_c 60 %51 (kıyı dışı Cs 2.1 → 2.9); −5 + k_itcz 0.3 %37 (ekvator Af 44 → 26). Dünyam ayarlarının (k_itcz 0.6) tersine burada
+soğuk akıntı kıyıyı kurutmuyor, Akdeniz yapıyor: Cs kuşak salınımından değil akıntının yaz kuraklığından geliyor, iç kesime yayılmıyor.
+0.25°: taban şerit %6, batı kıyısında %19; −5 → şerit **%38**, batı kıyısında **%55**, kıyı dışı Cs 1.5 → 1.5; + storm_c 60 → %42 / %52, kıyı dışı 2.0.
+SEÇİLDİ: −5 °C, 500 km, kış fırtınası kapalı.

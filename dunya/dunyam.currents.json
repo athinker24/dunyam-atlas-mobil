@@ -161,7 +161,7 @@
       "note": "Bati (17-37N) ile dogu (37-57N) ruzgarlari arasindaki TERS donen jir. Donusu Jir 1'in tersi oldugu icin havzanin bati kenarinda soguk su asagi iner — Oyashio esdegeri."
     },
     {
-      "name": "Jir 2 dogu kenari - Batidaki Ilimanlik",
+      "name": "Jir 2 dogu kenari - Bati Kiyi Akintisi (soguk, Kaliforniya benzeri)",
       "path": [
         [
           -47.3,
@@ -200,7 +200,7 @@
           47.0
         ]
       ],
-      "anomaly_c": 3.0,
+      "anomaly_c": -5.0,
       "taper": [
         0.0,
         0.5,
@@ -209,8 +209,9 @@
         0.8,
         0.0
       ],
-      "width_km": 400,
-      "note": "Ayni ters jirin dogu kenarinda su kutuplara dogru akar ve isitir. Bati kiyisinin 27-47N arasi, hemen guneyindeki soguk akintiyla keskin bir karsitlik olusturur."
+      "width_km": 500,
+      "note": "Ayni ters jirin dogu kenarinda su kutuplara dogru akar ve isitir. Bati kiyisinin 27-47N arasi, hemen guneyindeki soguk akintiyla keskin bir karsitlik olusturur.",
+      "_not": "deney-dunya (30 Kasim): +3 C / 400 km (15 saatlik gunun uc jiri) yerine -5 C / 500 km. 24 saatlik gunde 27-47K bati kiyisi Dunya'daki gibi soguk akintili olmali; bati kiyisini Akdeniz yapar: 0.25 derecede 30-45K bati seridinde Cs %6 -> %38, Cs'nin %55'i bati kiyisinda (deney/DENEY.md 7)."
     },
     {
       "name": "Jir 3 bati kenari - Kuzeydogu Sicak Akintisi",
