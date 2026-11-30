@@ -269,3 +269,11 @@ izlenen yolların %88'i denize ulaşıyor, ama yoldaki en yüksek nokta ortanca 
 44°K kesiti (Temmuz, korunum açık): sırt önünde buhar 14.8 mm, tepede 8.9, hemen arkasında 12.2. Bulut suyunun adım başına yalnız
 %6'sı yağıyor (`precip_efficiency` 0.06); sırtı geçen bulut suyu rüzgâr altında yeniden buharlaşıyor. Sırtın buhar kaybı ~%18;
 gerçek sıradağlarda izotoplarla ölçülen kurutma oranı %30-50 (Smith 2014; Smith ve Evans 2007, Güney And'lar ~%50).
+
+### 18. Bulut suyu düşme süresi (30 Kasım)
+
+`cloud_fall_tau_s`: adımda yağan bulut suyu payı sabit %6 değil, 1 − exp(−adım süresi / τ); τ = 2000 s literatürden (Smith ve
+Barstad 2004, dönüşüm + düşme). Sırt kurutma oranı (0.5°, Temmuz, sırt önündeki en çok buhar ile 150-350 km arkası):
+Kaynak Sırası 43-46°K %23/21/19/34 → %60/51/39/42; Mor 14/20/26°D %40/44/72 → %50/56/73 (gerçek %30-50). 0.25°, korunum açık
+taban → τ 2000: çanak BS 9.7 → 12.9, B 10.8 → 14.1, yağış 591 → 547 (Temmuz 120 → 99); kara B 33.8 → 34.8, C 18.3 → 18.1,
+D 28.2 → 27.4; sınıfı değişen kara %5.6; ada Cs 77 → 77. Dünya dosyasına işlendi, zincir yeniden koşuldu (§19).
