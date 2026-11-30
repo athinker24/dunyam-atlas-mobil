@@ -192,3 +192,18 @@ land_recycle 0.15 2.4 / 1003 / 26.2 / 3; 450 + 2000 9.5 / 589 / 26.9 / 6; 450 + 
 0.25° (engellenme daha sert, §7.2): taban çanak BS 4.6 (yağış 964), kara B 24.4, kara yağışı 972, ada Cs 85;
 **blocking_dz_m 300 + spread 2500: çanak BS 26 (B 28, yağış 411), kara B 32.1, yağış 803, dışı 14, ada Cs 74 (BS 11)**;
 450 + 3000: çanak BS 23 (B 24, yağış 418), kara B 30.9, yağış 792, dışı 12, ada Cs 79. Henüz uygulanmadı (sahibine soruldu).
+
+### 12. Karasallık için iki yeni gezegen kuralı (30 Kasım; 0.25°, taban 5° kuzey + 13 °C)
+
+Motora iki anahtar eklendi, ikisi de varsayılanda kapalı (kapalıyken taban bit bit aynı, doğrulandı):
+`maritime_barrier_m` (sırt engeli: denizel iz yolundaki en yüksek yüzey eksi hücre yüzeyi `maritime_barrier_free_m` 300'ü aşınca
+yukarı-akış denizelliği exp ile söner) ve `cold_pool_k_per_100m` (kapalı havzada kış soğuk hava birikimi: öncelikli taşkın derinliği,
+tavan 500 m, kış ağırlığı = 1 − ay ışınımı / yıllık ortalama, rüzgâr sönümü exp(−|V|/5)). Çanağın %61'i 0.25°'de kapalı havza.
+Çanak (BS / B / yağış / en soğuk ay / en sıcak ay), kara (B / BS / değişen, dışı):
+taban 4.6 / 4.6 / 964 / −14.5 / 16.5, 24.4 / 18.7 / –; sırt 600 6.5 / 7.9 / 950 / −14.5 / 17.3, 25.7 / 19.9 / 6.5 (5.7);
+sırt 300 6.5 / 7.8 / 949 / −14.5 / 17.4, 25.8 / 20.0 / 7.8 (7.0); soğuk hava 3 4.4 / 4.4 / 966 / −15.0 / 16.5, 24.4 / 18.6 / 0.4;
+soğuk hava 6 3.5 / 3.5 / 968 / −15.6 / 16.5, 24.2 / 18.5 / 0.9; sırt 600 + soğuk 3 6.0 / 7.3 / 951 / −15.1 / 17.3, 25.6 / 19.8 / 6.5.
+Sonuç: bozkırı kurtarmıyor. Çanak zaten karasal (kış −14.5); sorunu yağış (964 mm, eşik ~277). Sırt engeli çanağın güney şeridinde
+yazı ısıtıyor (iç denizin serinletmesi kesiliyor), BSk dar bir şerit kazanıyor; iz çizgilerinden ince şerit desenleri çıkıyor.
+Soğuk hava kışı en çok çukurun ortasında birkaç derece soğutuyor, eşiği düşürdüğü için BS azaltıyor. `karasallik_koppen.png`,
+`karasallik_fark.png`.
