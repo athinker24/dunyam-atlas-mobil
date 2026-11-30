@@ -227,3 +227,15 @@ Birleşik (sırt 600 + geri buharlaşma 20 + föhn 0.3 + soğuk su 0.1): 8.2 / 1
 Sonuç: hiçbiri tek başına çanağı bozkıra çevirmiyor; en büyük kazançlar soğuk su (+2.4) ve sırt engeli (+1.9), birleşik +3.6 puan.
 Çanağın yağışı 964 → 892 mm, eşik ~277 mm; bozkırı yalnız engellenme ayarı (§11b, 300/2500 ile %26) belirgin değiştiriyor.
 Plato ısıtması ve siklonlar ters yönde. Panel `yerel_koppen.png`.
+
+### 14. Froude sayısına dayalı engelleme (30 Kasım; 0.25°, taban 5° kuzey + 13 °C)
+
+`blocking_froude` 1: eşik/e-katlama yerine Fr = U/(N h); ayırıcı akım çizgisi h(1−Fr) altındaki buhar geçemez, buhar ölçek
+yüksekliği 2 km, kararlılık soğuk karada inversiyondan (1 km). Katsayılar bozkıra göre seçilmedi. Dağlık hücrelerde Fr ortancası
+Ocak 0.11, Temmuz 0.37 (0.5° tanı). Çanak (BS / yağış / Haziran-Ağustos), kara (B / Cs / yağış), dışı değişen, ada Cs:
+taban 4.6 / 964 / 167-188-179, 24.4 / 4.3 / 972, –, 85; **Froude 0.8 / 1264 / 230-259-239, 25.2 / 3.6 / 994, 16.8, 81**;
+Froude + sırt 600 + geri buharlaşma 20 + föhn 0.3 + soğuk su 0.1: 3.4 / 1153, 27.5 / 3.3 / 936, 23.9, 78.
+Fizikten türetilen engelleme Dünya ayarlı eşik şemasından (300 m serbest, 900 m e-katlama) dik sırtlarda ZAYIF: 2 km'lik buhar
+sütununun yalnız alt kısmı kesiliyor. Güneydeki Mor sırtı daha az nem tutuyor, çanak ıslanıyor (yağış farkı `froude_yagis_fark.png`,
+mavi = ıslandı). Bu modelin nem taşınımıyla fizik çanağı bozkır değil ıslak çıkarıyor. Dünya'da (Tibet) doğrulanmadı.
+Panel `froude_koppen.png`.
