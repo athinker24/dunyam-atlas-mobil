@@ -290,3 +290,11 @@ Yayındaki Dünyam: 63 / 59. Fizik düzeltmeleri çanağı kurutuyor ama orman k
 Kural ve dayanak `BITKI.md` sonunda. Çanakta bitki: bozkır 10 → 18, serin karışık orman 38 → 36, tayga 36 → 32; hayvan: bozkır
 sürüleri 9 → 16. Bütün karada bozkır biyomu %4.4 → %9.6. Dönüşen yerler orman ile otlak arasındaki geçiş şeritleri
 (`yangin_otlagi.png`, kırmızı). Çanağın ortası (nem oranı ~1.0) orman kalıyor: yakıt kurumuyor. Test 36/36.
+
+### 21. Gün uzunluğu taraması (1 Aralık; 0.25°, nem korunumu + düşme süresi, diğerleri Dünya)
+
+Çanak (BS / B / yağış / Temmuz), kara (B / C / D / Cs / yağış), sınıfı değişen kara (24 saate göre), ada Cs / Cf:
+24 s 12.9 / 14.1 / 547 / 99, 34.8 / 18.1 / 27.4 / 3.4 / 720, –, 77 / 0; 20 s 7.6 / 7.6 / 521 / 88, 29.1 / 24.0 / 30.1 / 3.8 / 813, 35.6, 48 / 39;
+17 s 10.7 / 10.7 / 477 / 77, 31.1 / 30.4 / 23.3 / 4.8 / 848, 54.8, 14 / 78; **15 s 35.6 / 35.6 / 367 / 66, 38.1 / 33.6 / 12.5 / 7.5 / 822,
+64.4, 10 / 81**; 12 s 38.7 / 92.3 (çöl) / 162 / 33, 40.3 / 35.7 / 7.8 / 12.1 / 764, 70.3, 1 / 38. 15 saatte çanağın batı yarısı BSk, doğusu
+Dwb kalıyor; kıtanın kuzeybatısında 45-60°K boyunca geniş soğuk çöl (BWk) açılıyor; ada Akdeniz'den Cfa'ya dönüyor. Panel `gun_koppen.png`.
