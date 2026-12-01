@@ -333,3 +333,11 @@ Kaynak kutusu 39-51°K −9..−1°D, Mor 34-44°K 8..37°D. Çanak (BS / B / ya
 yönlü, bugünkü sırtlar 26.6 / 27.6 / 439 / 77, 38.0 / 18.0 / 24.5 / 758, 8.7; Kaynak +1000 44.5 / 45.7 / 397 / 68, 40.3 / 22.1, 8.9;
 Mor +1000 38.8 / 40.0 / 396 / 69, 39.8 / 22.1, 9.9; **ikisi +1000 57.3 / 59.1 / 355 / 60, 42.3 / 18.2 / 19.5 / 758, 10.1**. Ada Cs 81.
 Kuzeybatı ıslak kalıyor (15 saatlik gündeki kuzey çöl kuşağı yok). Panel `yonlu_sirt_koppen.png`.
+
+### 26. Kaynak Sırası +1000 m ve yönlü bırakma, zincir (1 Aralık; 0.25°)
+
+Dünya dosyasında `blocking_spread_dir` 1; arazide Kaynak Sırası (39-51°K, −9..−1°D) 1000 m üstü yamaçlar +1000 m'ye kadar (en yüksek
+3955 → 4955 m; 16k'da yaklaşık X 7713-7993, Y 2229-2610). GEÇİCİ: sahibi Merak'ta yapana kadar; kabartma görseli eski. Doğrulama: çanak
+BS 43.9, yağış 401 mm (deneme 44.5 / 397). Zincir, test 36/36. Çanakta bitki: **bozkır 18 → 46**, serin karışık orman 36 → 20, tayga
+32 → 13, ılıman yaprak döken 8, tundra 7, soğuk çöl 3; hayvan: **bozkır sürüleri 16 → 41**, ılıman orman 25, kuzey ormanı 11, dağ 9,
+sulak alan 7. Yayındaki Dünyam: 63 / 59. Haritalar `kaynak1000_bitki.png`, `kaynak1000_hayvan.png`.
