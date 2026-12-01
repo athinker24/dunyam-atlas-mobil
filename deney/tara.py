@@ -5,7 +5,7 @@ K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 import uret
 from motor import model, koppen
 ad, ek = sys.argv[1], json.loads(sys.argv[2]); res = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
-ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti", "bolge")}
+ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti", "bolge", "dag_kes")}
 w = uret.dunya_yukle()
 import dataclasses as _dc
 gz = {k: ek.pop(k) for k in list(ek) if k in [f.name for f in _dc.fields(w)]}
@@ -57,6 +57,13 @@ if "trop_taban_m" in ozel:
     import dataclasses
     bant = np.clip(1 - np.abs(LA2 - 5) / 15.0, 0, 1)
     g = dataclasses.replace(g, elev=np.where(g.land, np.maximum(g.elev, ozel["trop_taban_m"] * np.minimum(1, 2 * bant)), g.elev))
+if "dag_kes" in ozel:
+    # TESHIS: kutudaki karayi ust_m'de kirp (daglarin katkisini olcmek icin; arazi degisikligi degil)
+    import dataclasses
+    dk = ozel["dag_kes"]; a_, b_, c_, d_ = dk["kutu"]
+    kutu = (LA2 >= a_) & (LA2 <= b_) & (LO2 >= c_) & (LO2 <= d_) & g.land
+    g = dataclasses.replace(g, elev=np.where(kutu, np.minimum(g.elev, dk["ust_m"]), g.elev),
+                            relief=np.where(kutu, np.minimum(g.relief, 150.0), g.relief))
 t0 = time.time(); r = model.run(g)
 T, P, Kp = r["temp"], r["precip"], r["koppen"]; land = g.land.astype(bool); lat = np.asarray(g.lat); lon = np.asarray(g.lon)
 wt = np.cos(np.radians(lat))[:, None] * np.ones(land.shape)
