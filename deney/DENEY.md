@@ -341,3 +341,11 @@ Dünya dosyasında `blocking_spread_dir` 1; arazide Kaynak Sırası (39-51°K, �
 BS 43.9, yağış 401 mm (deneme 44.5 / 397). Zincir, test 36/36. Çanakta bitki: **bozkır 18 → 46**, serin karışık orman 36 → 20, tayga
 32 → 13, ılıman yaprak döken 8, tundra 7, soğuk çöl 3; hayvan: **bozkır sürüleri 16 → 41**, ılıman orman 25, kuzey ormanı 11, dağ 9,
 sulak alan 7. Yayındaki Dünyam: 63 / 59. Haritalar `kaynak1000_bitki.png`, `kaynak1000_hayvan.png`.
+
+### 27. Sahibin Kaynak düzenlemesi (1 Aralık; 0.25°)
+
+`kaynak_arti_16k.png` (worldinfo/dunyam_ana_16k.png yerine): 16k'da 49976 piksel (X 7794-8308, Y 1989-2613), tuvalde 5150 piksel,
+39.5-57.2°K −6.6..7.8°D, ortalama +218 m, en çok +550 m; bölgede en yüksek 3955 → 4349 m. Benim geçici +1000 m denemem geri alındı.
+Yönlü bırakma açık. Çanak (Köppen BS / yağış / Temmuz) 34.2 / 429 / 75 (eski sırt 26.6 / 439 / 77, +1000 deneme 43.9 / 401 / 68).
+Çanakta bitki: **bozkır 40**, serin karışık orman 24, tayga 18, tundra 8, ılıman yaprak döken 4, soğuk çöl 3; hayvan: **bozkır sürüleri 36**,
+ılıman orman 27, kuzey ormanı 15, dağ 9, sulak alan 8. Zincir bir kez bitki adımından sonra sessizce kesildi, kaldığı yerden sürdü.
