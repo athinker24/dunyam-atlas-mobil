@@ -307,3 +307,9 @@ Cs / yağış), ada Cs / Cf: 15 s düz 35.6 / 367 / 66, 38.1 / 33.6 / 12.5 / 24.
 **15 s ters, aynalı akıntı 69.2 / 292 / 55, 39.9 / 32.2 / 11.4 / 30.4 / 3.1 / 812, 9 / 84**; 15 s ters, akıntı aynı 72.0 / 286 / 54,
 40.2 / 32.1 / 11.2 / 30.6 / 3.5 / 849, 8 / 84. Kaynak Sırası'nın batısı (40-50°K) Dwa/Dwb'ye döndü, kuru kuşak dağların doğusunda
 kalıyor; 52°K kuzeyinde batıda soğuk çöl (BWk) şeridi sürüyor. Ada Akdeniz değil (Cfa). Panel `ters_koppen.png`.
+
+### 23. Dağların payı (1 Aralık; 0.25°, teşhis)
+
+Çevre dağlar 30-62°K, −16..42°D kutusunda 1100 m'de kırpıldı (arazi değişikliği değil, `tara.py` `dag_kes`). Çanak (BS / yağış / Temmuz):
+24 s dağlı 12.9 / 547 / 99, dağsız 2.0 / 901 / 181 (dağlar yağışın %39'unu kesiyor); 15 s ters dağlı 69.2 / 292 / 55, dağsız 53.2 / 360 / 78
+(%19). Dağlar işe yarıyor; kalan yağışı kuşak ve rüzgâr yönü belirliyor. Panel `dagsiz_koppen.png`.
