@@ -298,3 +298,12 @@ sürüleri 9 → 16. Bütün karada bozkır biyomu %4.4 → %9.6. Dönüşen yer
 17 s 10.7 / 10.7 / 477 / 77, 31.1 / 30.4 / 23.3 / 4.8 / 848, 54.8, 14 / 78; **15 s 35.6 / 35.6 / 367 / 66, 38.1 / 33.6 / 12.5 / 7.5 / 822,
 64.4, 10 / 81**; 12 s 38.7 / 92.3 (çöl) / 162 / 33, 40.3 / 35.7 / 7.8 / 12.1 / 764, 70.3, 1 / 38. 15 saatte çanağın batı yarısı BSk, doğusu
 Dwb kalıyor; kıtanın kuzeybatısında 45-60°K boyunca geniş soğuk çöl (BWk) açılıyor; ada Akdeniz'den Cfa'ya dönüyor. Panel `gun_koppen.png`.
+
+### 22. Ters dönüş, 15 saat (1 Aralık; 0.25°)
+
+`rotation_sign` −1 + 15 saat; akıntılar aynalandı (`deney/akinti_ters.json`: her jirin batı/doğu kenarı özgün 15 saatlik sıcak/soğuk
+değerini ve genişliğini değiş tokuş eder, yollar ters, ekvator soğuk dili batıda). Çanak (BS / yağış / Temmuz), kara (B / C / D / BS /
+Cs / yağış), ada Cs / Cf: 15 s düz 35.6 / 367 / 66, 38.1 / 33.6 / 12.5 / 24.4 / 7.5 / 822, 10 / 81;
+**15 s ters, aynalı akıntı 69.2 / 292 / 55, 39.9 / 32.2 / 11.4 / 30.4 / 3.1 / 812, 9 / 84**; 15 s ters, akıntı aynı 72.0 / 286 / 54,
+40.2 / 32.1 / 11.2 / 30.6 / 3.5 / 849, 8 / 84. Kaynak Sırası'nın batısı (40-50°K) Dwa/Dwb'ye döndü, kuru kuşak dağların doğusunda
+kalıyor; 52°K kuzeyinde batıda soğuk çöl (BWk) şeridi sürüyor. Ada Akdeniz değil (Cfa). Panel `ters_koppen.png`.
