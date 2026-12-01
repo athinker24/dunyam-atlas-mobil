@@ -313,3 +313,13 @@ kalıyor; 52°K kuzeyinde batıda soğuk çöl (BWk) şeridi sürüyor. Ada Akde
 Çevre dağlar 30-62°K, −16..42°D kutusunda 1100 m'de kırpıldı (arazi değişikliği değil, `tara.py` `dag_kes`). Çanak (BS / yağış / Temmuz):
 24 s dağlı 12.9 / 547 / 99, dağsız 2.0 / 901 / 181 (dağlar yağışın %39'unu kesiyor); 15 s ters dağlı 69.2 / 292 / 55, dağsız 53.2 / 360 / 78
 (%19). Dağlar işe yarıyor; kalan yağışı kuşak ve rüzgâr yönü belirliyor. Panel `dagsiz_koppen.png`.
+
+### 24. Ters dönüşte gün taraması (1 Aralık; 0.5°)
+
+Çanak (BS / yağış) | 45°K kuzeyindeki karada kurak (B) payı (BW) | kara B / D / Cs:
+24 s düz 12.7 / 568 | 4.0 (0.7) | 35.7 / 27.6 / 3.7; 15 s düz 34.8 / 404 | 62.8 (24.0) | 39.7 / 12.7 / 5.5;
+15 s ters 63.8 / 313 | 64.6 (13.5) | 40.6 / 12.1 / 3.0; 15.5 s ters 46.5 / 350 | 55.8 (11.1); 16 s ters 23.6 / 393 | 46.2 (9.2);
+17 s ters 7.9 / 486 | 32.7 (5.2); 18 s ters 5.8 / 561 | 26.5 (3.2); 20 s ters 3.2 / 593 | 13.9 (1.5); 24 s ters 7.7 / 652 | 13.0 (0.5).
+Çanağı kurutan her gün uzunluğu aynı enlem kuşağının tamamını kurutuyor (çanak 36-54°K, kuru kuşak da o enlemlerde):
+çanak BS ile kuzeyin kurak payı birlikte iniyor. Kuşaktan bağımsız ayrım ancak boylama bağlı etkenlerle (dağlar, denize uzaklık).
+Panel `gun_ters_koppen.png`.
