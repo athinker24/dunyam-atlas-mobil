@@ -5,7 +5,7 @@ K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 import uret
 from motor import model, koppen
 ad, ek = sys.argv[1], json.loads(sys.argv[2]); res = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
-ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti", "bolge", "dag_kes")}
+ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti", "bolge", "dag_kes", "dag_ekle")}
 w = uret.dunya_yukle()
 import dataclasses as _dc
 gz = {k: ek.pop(k) for k in list(ek) if k in [f.name for f in _dc.fields(w)]}
@@ -64,6 +64,15 @@ if "dag_kes" in ozel:
     kutu = (LA2 >= a_) & (LA2 <= b_) & (LO2 >= c_) & (LO2 <= d_) & g.land
     g = dataclasses.replace(g, elev=np.where(kutu, np.minimum(g.elev, dk["ust_m"]), g.elev),
                             relief=np.where(kutu, np.minimum(g.relief, 150.0), g.relief))
+if "dag_ekle" in ozel:
+    # DENEME: kutulardaki sirtlari yukselt; 1000 m'de 0, 2000 m ve ustunde tam ek (cukur ve taban degismez)
+    import dataclasses
+    yuz = np.maximum(g.elev, 0.0); ek_z = np.zeros(g.elev.shape)
+    for kt in ozel["dag_ekle"]:
+        a_, b_, c_, d_ = kt["kutu"]
+        kutu = (LA2 >= a_) & (LA2 <= b_) & (LO2 >= c_) & (LO2 <= d_) & g.land
+        ek_z = np.maximum(ek_z, np.where(kutu, kt["m"] * np.clip((yuz - 1000.0) / 1000.0, 0, 1), 0.0))
+    g = dataclasses.replace(g, elev=g.elev + ek_z, relief=g.relief + 0.5 * ek_z)
 t0 = time.time(); r = model.run(g)
 T, P, Kp = r["temp"], r["precip"], r["koppen"]; land = g.land.astype(bool); lat = np.asarray(g.lat); lon = np.asarray(g.lon)
 wt = np.cos(np.radians(lat))[:, None] * np.ones(land.shape)
