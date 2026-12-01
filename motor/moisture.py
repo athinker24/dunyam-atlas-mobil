@@ -195,6 +195,16 @@ DEFAULTS = dict(
     # (izotop olcumleri, Smith 2014). Deger literaturden (Smith ve Barstad
     # 2004, tau_c + tau_f ~ 2000 s), bozkira gore secilmedi.
     cloud_fall_tau_s=0.0,
+    # [D] ENGELLENEN NEMIN YONLU BIRAKILMASI (0 = kapali, izotrop yumusatma).
+    # Engellenen nem bariyerin ruzgar ustune birakilir ve blocking_spread_km
+    # olceginde yayilir. Izotrop Gauss yumusatmasi bunu sirtin ARKASINA da
+    # tasiyordu: dar bir sirtta (Mor ~100-200 km) 800 km'lik yayilma birakilan
+    # nemin buyuk kismini ruzgar altina, korunan havzaya koyuyordu; sirt
+    # yukseldikce daha cok nem engelleniyor ve daha cok nem arkaya sizdiriliyordu
+    # (0.25 derece: iki sirt +2000 m, canak yagisi yalniz 547 -> 480 mm).
+    # Acikken yayilma yalniz ruzgarin GELDIGI yone, ustel cekirdekle
+    # (e-katlama blocking_spread_km) yapilir.
+    blocking_spread_dir=0.0,
     # [D] FROUDE ENGELLEMESI (0 = kapali, yukaridaki esik/e-katlama semasi).
     # Acikken engelleme ayarla degil fizikten turer: Fr = U / (N h).
     # Sheppard (1956) ayirici akim cizgisi: h_d = h (1 - Fr) altindaki hava
@@ -424,6 +434,12 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
     # birakilir: hava o hucreye zaten varamiyor. Bariyerin etkisi yuzlerce km
     # yukari-akisa uzanir (Ganj ovasinin islakligi Himalaya'nin onunde
     # zorlanmis yukselistendir), o yuzden birakim ayrica yumusatilir.
+    yonlu = float(p.get("blocking_spread_dir", 0.0)) > 0
+    if yonlu:
+        # ruzgar ALTI noktadan ornekleme alani bir adim ruzgar USTUNE tasir
+        ornek_alt = grid.sampler(_upwind_sampler(grid, -np.asarray(u), -np.asarray(v), ds), dtype=np.float32)
+        r_yay = np.float32(math.exp(-ds / max(p["blocking_spread_km"], 1e-6)))
+        Q = np.zeros(grid.shape, dtype=np.float32)
     si = np.clip(np.round(src[0]).astype(int), 0, grid.shape[0] - 1)
     sj = grid.wrap_j(np.round(src[1]).astype(int))
     # Sacilma-toplama duz indeksle: np.add.at yavastir, bincount 5.2 kat hizli
@@ -599,7 +615,12 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
             blocked = blocked * F(1.0 - detour)
         dep = np.bincount(_flat, weights=blocked.ravel(),
                           minlength=_nyx).reshape(grid.shape).astype(F, copy=False)
-        if block_sigma > 0.5:
+        if yonlu:
+            # ozyinelemeli ruzgar-ustu cekirdek: Q = dep + r * Q(ruzgar alti); dongu
+            # boyunca dengeye gelir, birakilan (1-r) Q ~ dep'in ruzgar ustune ustel yayilimi
+            Q = dep + r_yay * ornek_alt(Q)
+            dep = (1.0 - r_yay) * Q
+        elif block_sigma > 0.5:
             dep = _boxblur(dep, block_sigma)
         Ca = Ca + dep
         ekle = (w_eq32 - Wa) * evap_gain
