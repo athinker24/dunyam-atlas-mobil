@@ -349,3 +349,15 @@ sulak alan 7. Yayındaki Dünyam: 63 / 59. Haritalar `kaynak1000_bitki.png`, `ka
 Yönlü bırakma açık. Çanak (Köppen BS / yağış / Temmuz) 34.2 / 429 / 75 (eski sırt 26.6 / 439 / 77, +1000 deneme 43.9 / 401 / 68).
 Çanakta bitki: **bozkır 40**, serin karışık orman 24, tayga 18, tundra 8, ılıman yaprak döken 4, soğuk çöl 3; hayvan: **bozkır sürüleri 36**,
 ılıman orman 27, kuzey ormanı 15, dağ 9, sulak alan 8. Zincir bir kez bitki adımından sonra sessizce kesildi, kaldığı yerden sürdü.
+
+### 28. Kurak mevsim yağışı (1 Aralık; 0.5°)
+
+Savan teşhisi (0.5°, şimdiki deney): Aw karanın %7.1'i, %78'i güneybatı kıtasında 0-15°K, kıyıya ortanca 78 km. Aw'de yıllık 1260 mm,
+en kurak ay 3.8 mm, 5 ay < 60 mm (Am için en kurak ay ≥ 50 gerekir). ITCZ −7..+7°; Ocak'ta rüzgâr kıtadan denize (v −6.2 m/s),
+Temmuz'da denizden (+2.6). Kara min/max ay oranı 0.044 (Dünya gözlemi 0.249).
+Denemeler (Aw / Am / Af / min-max, kara B / C / yağış, çanak BS / yağış): taban 7.1 / 0.6 / 0.1 / 0.044, 37.3 / 17.8 / 790, 22.9 / 520;
+`moist_crit_soft` 0.1 7.0 / 0.9 / 0.5 / 0.070, 32.4 / 21.7 / 822, 24.3 / 507; `div_var_frac` 0.15 değişim yok;
+yeni `coast_moist_frac` 0.6 (deniz meltemi nemi, sıcaklıktaki yerel terimle aynı katsayılar) 6.6 / 1.2 / 0.7 / 0.073, 29.7 / 22.3 / 987,
+13.3 / 609; ikisi 4.9 / 1.7 / 2.5 / 0.110, 23.4 / 27.4 / 1047, 11.4 / 611. Meltem tabanı her adımda yeniden uygulandığı için kıyı
+sınırsız bir nem kaynağı gibi davranıyor, nem içeri taşınıp bütün kıtayı ıslatıyor (kara yağışı +25 %, çanak bozkırı kayboluyor);
+savan ise az azalıyor. Hiçbiri uygulanmadı.

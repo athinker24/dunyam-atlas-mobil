@@ -97,6 +97,8 @@ out = dict(ad=ad, params={**ek, **ozel}, res=res, sure_s=round(time.time() - t0)
            bolge_P_ay=[round(ort(P[i], m)) for i in range(12)], bolge_T=round(ort(Ty, m), 1), bolge_esik=round(ort(esik, m)),
            bolge_Tmin=round(ort(T.min(0), m), 1), bolge_Tmax=round(ort(T.max(0), m), 1),
            kara_Tmin=round(ort(T.min(0), land), 1), kara_genlik=round(ort(T.max(0) - T.min(0), land), 1),
+           kara_minmax=round(ort(P.min(0) / np.maximum(P.max(0), 1e-6), land), 3),
+           Am=round(pay(land & (Kp == 2), land), 1), Af=round(pay(land & (Kp == 1), land), 1),
            muson_doyma=round(100 * float((np.abs(r['pressure_anomaly']) >= w.params.get('monsoon_max_hpa', 25.0) - 1e-9).mean()), 2))
 np.savez_compressed(os.path.join(os.path.dirname(__file__), "k_%s_%s.npz" % (ad, res)), K=Kp, Py=Py.astype(np.float32), esik=esik.astype(np.float32), Tmin=T.min(0).astype(np.float32), Tmax=T.max(0).astype(np.float32), Ty=Ty.astype(np.float32), m=m, land=land, lat=lat, lon=lon)
 taban = os.path.join(os.path.dirname(__file__), "k_taban_%s.npz" % res)

@@ -205,6 +205,15 @@ DEFAULTS = dict(
     # Acikken yayilma yalniz ruzgarin GELDIGI yone, ustel cekirdekle
     # (e-katlama blocking_spread_km) yapilir.
     blocking_spread_dir=0.0,
+    # [D] DENIZ MELTEMI NEMI (0 = kapali). Nem yalniz ruzgar yorungesiyle
+    # tasiniyordu: ruzgari karadan esen kiyi (tropikte kurak mevsim) kita
+    # icinin kuru havasini aliyordu. Sicaklikta ayni sorun maritime.py'nin
+    # yonden bagimsiz yerel terimiyle (maritime_local_frac 0.6, 130 km)
+    # cozulmustu; burada nem icin ayni terim: kara hucresinde buhar en az
+    # coast_moist_frac * exp(-kiyi_km / coast_moist_km) * (en yakin denizin
+    # denge buhari). Katsayilar sicaklik teriminden, ayarlanmadi.
+    coast_moist_frac=0.0,
+    coast_moist_km=130.0,
     # [D] FROUDE ENGELLEMESI (0 = kapali, yukaridaki esik/e-katlama semasi).
     # Acikken engelleme ayarla degil fizikten turer: Fr = U / (N h).
     # Sheppard (1956) ayirici akim cizgisi: h_d = h (1 - Fr) altindaki hava
@@ -449,6 +458,12 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
     block_sigma = p["blocking_spread_km"] / grid.cell_km
     evap_gain = 1.0 - np.exp(-ds / p["evap_length_km"])
     ocean = ~grid.land
+    meltem = None
+    if float(p.get("coast_moist_frac", 0.0)) > 0 and ocean.any():
+        dist, (ki, kj) = ndimage.distance_transform_edt(
+            grid.land, sampling=(grid.dy_m / 1000.0, float(grid.dx_m.mean()) / 1000.0), return_indices=True)
+        meltem = np.where(grid.land, p["coast_moist_frac"] * np.exp(-dist / p["coast_moist_km"])
+                          * np.asarray(w_eq)[ki, kj], 0.0).astype(np.float32)
     t_ref = float(p.get("recycle_t_ref_c", 0.0))
     recyc = (p["land_recycle"] * np.clip(np.asarray(temp) / t_ref, 0.0, 1.0)).astype(np.float32) \
         if t_ref > 0 else p["land_recycle"]
@@ -629,6 +644,8 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
             # havanin yuzeye nem birakmasidir ve enerji sinirina tabi degil
             ekle = np.minimum(ekle, adim_tavan)
         Wa = np.where(ocean, Wa + ekle, Wa)
+        if meltem is not None:
+            Wa = np.maximum(Wa, meltem)
 
         # doygunlugu asan buhar yogusur; eksik kalirsa bulut suyu buharlasir
         excess = Wa - cap
