@@ -323,3 +323,13 @@ kalıyor; 52°K kuzeyinde batıda soğuk çöl (BWk) şeridi sürüyor. Ada Akde
 Çanağı kurutan her gün uzunluğu aynı enlem kuşağının tamamını kurutuyor (çanak 36-54°K, kuru kuşak da o enlemlerde):
 çanak BS ile kuzeyin kurak payı birlikte iniyor. Kuşaktan bağımsız ayrım ancak boylama bağlı etkenlerle (dağlar, denize uzaklık).
 Panel `gun_ters_koppen.png`.
+
+### 25. Yönlü bırakma ve sırt yükseltme (1 Aralık; 0.25°)
+
+Teşhis: sırtları yükseltmek (izotrop yayılmayla) çanağı kurutmuyordu: Kaynak +1000 516 mm, Mor +1000 540, ikisi +1000 503, ikisi
++2000 480 (taban 547). Sebep engellenen nemin her yöne 800 km yayılması: dar sırtta tutulan nem arkaya sızıyor. `blocking_spread_dir`
+yayılmayı yalnız rüzgâr üstüne yapar (özyinelemeli üstel çekirdek). Sırt ekleme: 1000 m'de 0, 2000 m ve üstünde tam (`dag_ekle`);
+Kaynak kutusu 39-51°K −9..−1°D, Mor 34-44°K 8..37°D. Çanak (BS / B / yağış / Temmuz), kara (B / C / D / yağış), çanak dışı değişen:
+yönlü, bugünkü sırtlar 26.6 / 27.6 / 439 / 77, 38.0 / 18.0 / 24.5 / 758, 8.7; Kaynak +1000 44.5 / 45.7 / 397 / 68, 40.3 / 22.1, 8.9;
+Mor +1000 38.8 / 40.0 / 396 / 69, 39.8 / 22.1, 9.9; **ikisi +1000 57.3 / 59.1 / 355 / 60, 42.3 / 18.2 / 19.5 / 758, 10.1**. Ada Cs 81.
+Kuzeybatı ıslak kalıyor (15 saatlik gündeki kuzey çöl kuşağı yok). Panel `yonlu_sirt_koppen.png`.
