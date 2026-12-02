@@ -38,21 +38,38 @@ sınırları, Smithsonian GVP Holocene volkanları (30 km). Izgara 2.5′ (~4.6 
 cinsinden yarıçapları (~9.7 km) km'ye çevrildi, uzaklıklar küre üstünde. Harita z3 (~4.9 km),
 kartın sınıf ve puanı z3, etkenleri z2 (~9.8 km). İki nehir çevresi seçeneği Dünyam'daki gibi.
 
-Sonuç (kara alanına göre): yaşanmaz %41.6, çok zor %12.0, zor %15.5, orta %15.6, elverişli %4.2,
-çok elverişli %1.2, buz %10.0; kara ortalaması 30.1 (Dünyam 56.0).
+**Tek fark: arazi etkeninin eğim eğrisi.** Dünyam'da 40 → 1, 300 → 0 (m / 9.7 km). Gerçek Dünya'da
+GHS-POP 2020 nüfus ızgarasıyla (JRC) ölçüldü: iklimi uygun karada (500-2500 mm, en soğuk ay > −15,
+en sıcak > 10 °C, < 2000 m) yoğunluk eğim 0-100'de 105, 100-300'de 107, 300-500'de 87, 500-700'de
+98 kişi/km²; düşüş yok. Dünyam eğrisiyle 1.23 milyar kişinin (%16) yaşadığı hücre "yaşanmaz"
+çıkıyordu, 723 milyonunda en zayıf etken araziydi (Los Angeles, Tahran, Java, Etiyopya, Güney
+Hindistan, Kayseri). Eğimin yumuşatma ölçeğini 19 km'den 5 km'ye indirmek bunu yalnız 1.15 milyara
+düşürdü; sorun ölçek değil eşikti. Eğri veriye göre 500 → 1, 1500 → 0 (1500 seçim; 700 üstünde örnek
+yok denecek kadar az). Yükseklik eğrisi (2000 → 1, 5000 → 0) veriyle uyumlu (yoğunluk ~3000 m üstünde
+düşüyor), değişmedi. Dünyam'da bu eğri pek devreye girmez (Dünyam kara eğiminin 90. yüzdeliği 142).
+
+Sonuç (kara alanına göre): yaşanmaz %35.9, çok zor %10.4, zor %15.8, orta %19.9, elverişli %6.2,
+çok elverişli %1.7, buz %10.0; kara ortalaması 34.8 (Dünyam 56.0). Dünya nüfusunun sınıflara
+dağılımı (GHS-POP 2020): yaşanmaz %6.6, çok zor %11.5, zor %20.2, orta %36.5, elverişli %19.9,
+çok elverişli %5.3. Gerçekte buzsuz karanın %68'inde yoğunluk 1 kişi/km²'nin altında; geniş
+yaşanmaz pay bu yüzden gerçekçi.
+
+Yaşanmaz sınıfta kalan 514 milyon kişinin 310 milyonunda en zayıf etken su (kurak ovalarda kanal ve
+yeraltı suyu sulaması: modelde su erişimi yalnız debisi ≥ 10 m³/s nehir ve göl kıyısından),
+188 milyonunda sıcaklık (en sıcak ay 33-40 °C'de sönme: Sahel, Sind, Körfez).
 
 Sağlama (Dünyam'ın YASAM.md'deki bölgeleri, bu kez gerçek ızgaradan):
 
 | bölge | Dünyam'daki ezbere sağlama | gerçek veriyle |
 |---|---|---|
-| Po ovası | 96 | 88 |
+| Po ovası | 96 | 91 |
 | Kuzey Çin ovası | 96 | 92 |
 | Paris havzası | 91 | 91 |
 | Ukrayna bozkırı | 85 | 87 |
 | Nil vadisi | 83 | 83 |
 | Mezopotamya | 82 | 83 |
-| Etiyopya yaylası | 80 | 58 |
-| Yunnan yaylası | 72 | 83 |
+| Etiyopya yaylası | 80 | 85 |
+| Yunnan yaylası | 72 | 85 |
 | Ganj ovası | 67 | 59 |
 | Amazon | 42 | 32 |
 | Kanada kalkanı | 21 | 17 |
@@ -60,16 +77,10 @@ Sağlama (Dünyam'ın YASAM.md'deki bölgeleri, bu kez gerçek ızgaradan):
 | Sahra içi | 0 | 0 |
 | Tibet platosu | 0 | 0 |
 
-Ek noktalar: ABD Ortabatı 92, Pampa 90, Konya ovası 97, Meksika yaylası 78, Polatlı 72, İsfahan 63,
-Kongo havzası 61, Bengal deltası 57, Java 42, Kayseri 15.
+Ek noktalar: ABD Ortabatı 92, Pampa 90, Konya ovası 97, Meksika yaylası 79, Kayseri 74, Polatlı 74,
+İsfahan 64, Kongo havzası 61, Bengal deltası 57, Java 48.
 
 Bilinen sapmalar (düzeltilmedi; modeli bölgelere uydurmak olurdu):
-- **Eğim gerçek arazide daha sert işler.** Aynı ölçüyle (m / 9.7 km, ~19 km yumuşatma) kara
-  eğiminin medyanı Dünya'da 40, Dünyam'da 29; 90. yüzdelik 212 ve 142. Arazi etkeni 0.5'in altında
-  kalan kara Dünya'da %16, Dünyam'da %8. Dağlık platolar (Anadolu'nun kenarları, İran, Etiyopya)
-  bu yüzden sert. Yumuşatma yarıçapı tek bir yanardağın yamacını çevresindeki ovaya yayıyor:
-  Kayseri, Erciyes'in eteğinde, 15 puanla "yaşanmaz" (arazi etkeni 0.05); 60 km batıdaki düz
-  ovalar orta ve elverişli.
 - **Sıcak ve nemli yoğun bölgeler düşük.** Ganj 59, Bengal 57, Java 42: Dünyam'ın modelinde de
   bilinen sapma (YASAM.md): sıcaklık nişinin kenarı ve sıtma mevsimi; yılda iki ürünlük pirinç
   tarımı modelde yok.

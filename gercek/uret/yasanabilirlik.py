@@ -56,6 +56,16 @@ KM = 111.195 * DLAT                   # enlem yönünde hücre, km
 DUNYAM_HUCRE = 9.7                    # Dünyam yarıçapları bu hücreyle verilmiş
 AY_GUN = 365.2422 / 12
 UST = 3                               # sınıf döşemeleri z0-z3; kart z2
+# Arazi etkeninin eğim eğrisi. Dünyam: 40 → 1, 300 → 0 (m / 9.7 km; Dünyam'ın arazisi düzgün, 90.
+# yüzdelik 142, eğri neredeyse hiç devreye girmiyordu). Gerçek Dünya'da GHS-POP 2020 ile ölçüldü (iklimi
+# uygun karada, 500-2500 mm, en soğuk ay > −15, en sıcak > 10 °C, < 2000 m): yoğunluk eğim 0-100'de 105,
+# 100-300'de 107, 300-500'de 87, 500-700'de 98 kişi/km²; düşüş görülmüyor, 700 üstünde örnek yok
+# denecek kadar az. Dünyam eğrisi 1.2 milyar kişinin yaşadığı hücreyi "yaşanmaz" yapıyordu (723
+# milyonunda en zayıf etken arazi). Eğri veriye göre: 500 → 1, 1500 → 0 (1500 seçim). Yükseklik
+# eğrisi (2000 → 1, 5000 → 0) veriyle uyumlu (yoğunluk ~3000 m üstünde düşüyor), değişmedi.
+EGIM_ESIK = (float(os.environ.get("EGIM_ALT", "500")), float(os.environ.get("EGIM_UST", "1500")))
+EGIM_SIGMA = float(os.environ.get("EGIM_SIGMA", "2"))   # eğim yumuşatması, Dünyam hücresi (Dünyam: 2)
+YAZMA = os.environ.get("YAZMA") == "1"                  # yalnız ölç, döşeme yazma
 
 # HWSD v2 WRB2 kodu -> verimlilik 0-1. Dünyam'ın 14 türü yasam.TOPRAK_VERIM'den aynen
 # (toprak/toprak.py kodları); Dünyam'da olmayanlar aynı ölçekte yargı (WRB 2014 tanımları):
@@ -192,6 +202,31 @@ def levha_ve_volkan():
     return sis, nok
 
 
+def nufus():
+    """GHS-POP 2020 (JRC, 30″) 2.5′ ızgaraya toplanmış kişi sayısı; yalnız sağlama için (yoksa None)."""
+    import glob
+    onb = os.path.join(O.HAM, "nufus25.npy")
+    if os.path.exists(onb):
+        return np.load(onb)
+    t = glob.glob(os.path.join(O.HAM, "ghspop", "*.tif"))
+    if not t:
+        return None
+    import tifffile
+    tf = tifffile.TiffFile(t[0]); pg = tf.pages[0]
+    _, _, _, x0, y0, _ = pg.tags["ModelTiepointTag"].value
+    dx, dy, _ = pg.tags["ModelPixelScaleTag"].value
+    a = tifffile.imread(t[0], out="memmap"); sh, sw = a.shape
+    cols = np.clip(((x0 + (np.arange(sw) + 0.5) * dx + 180) / DLAT).astype(np.int64), 0, W - 1)
+    pop = np.zeros(H * W)
+    for r0 in range(0, sh, 1200):
+        b = np.asarray(a[r0:r0 + 1200], np.float64); b[b < 0] = 0
+        rows = np.clip(((90 - (y0 - (np.arange(r0, r0 + b.shape[0]) + 0.5) * dy)) / DLAT).astype(np.int64), 0, H - 1)
+        pop += np.bincount((rows[:, None] * W + cols[None, :]).ravel(), weights=b.ravel(), minlength=H * W)
+    pop = pop.reshape(H, W).astype(np.float32)
+    np.save(onb, pop)
+    return pop
+
+
 def km_uzaklik(maske):
     """Her hücreden maskenin en yakın hücresine büyük daire uzaklığı (km) ve o hücrenin indisleri.
     En yakın hücre ızgara (EDT) ile bulunur, uzaklık gerçek küre üstünde ölçülür."""
@@ -268,7 +303,8 @@ def main():
     zs = ndimage.gaussian_filter(np.maximum(z, 0), 1.0)
     gy, gx = np.gradient(zs)
     gx = gx / np.maximum(np.cos(np.radians(LAT)), 0.05)[:, None]
-    egim = ndimage.gaussian_filter(np.hypot(gx, gy) * (DUNYAM_HUCRE / KM), 2 * DUNYAM_HUCRE / KM)
+    egim = ndimage.gaussian_filter(np.hypot(gx, gy) * (DUNYAM_HUCRE / KM), EGIM_SIGMA * DUNYAM_HUCRE / KM)
+    log("eğim yumuşatması %.1f Dünyam hücresi (%.0f km)" % (EGIM_SIGMA, EGIM_SIGMA * DUNYAM_HUCRE))
     del zs, gx, gy
     # --- toprak
     tf = toprak_verim()
@@ -318,8 +354,12 @@ def main():
         for c in (1, 2, 3):
             w = np.maximum(w, Y._profil(nehir_uz[c] / DUNYAM_HUCRE, R[c], genis))
         w = np.maximum(w, Y._profil(gol_uz / DUNYAM_HUCRE, Y.GOL_GENIS if genis else Y.GOL_DAR, genis)) * kara
+        # Dünyam'ın etkenler() eğimi 40-300 aralığıyla okur; aynı fonksiyon değişmeden kalsın diye eğim
+        # o aralığa doğrusal eşlenir: ss(eşlenmiş, 40, 300) == ss(eğim, EGIM_ESIK)
+        a0, a1 = EGIM_ESIK
+        egim_e = np.maximum(40 + (G["egim"] - a0) * (260.0 / (a1 - a0)), 0)
         f = Y.etkenler(G["T"], G["Tc"], G["Tw"], G["gdd5"], G["alfa"], G["P"], G["aet"], G["pe"], G["kuru_ay"], G["pay3"],
-                       G["egim"], G["z"], G["toprak_f"], G["kiyi_km"], G["tehlike"], w, G["hastalik_ay"], G["taskin"])
+                       egim_e, G["z"], G["toprak_f"], G["kiyi_km"], G["tehlike"], w, G["hastalik_ay"], G["taskin"])
         S0 = Y.birlestir(f)
         # alan etkeni: ~50 km'de elverişli kara payı (Dünyam Gauss 5 hücre)
         sg = 5 * DUNYAM_HUCRE / KM
@@ -338,6 +378,15 @@ def main():
         log("== nehir çevresi", "geniş" if genis else "dar", "kara ortalaması %.1f" % ort,
             " ".join("%s %.1f" % (Y.SINIF[c][0], 100 * pay_c[c]) for c in Y.SINIF))
         if genis:
+            pop = nufus()
+            if pop is not None:
+                tp = float(pop[kara].sum())
+                log("nüfus (GHS-POP 2020) sınıflarda: " + " ".join("%s %.1f%%" % (Y.SINIF[c][0], 100 * pop[kara & (k == c)].sum() / tp) for c in range(1, 8)))
+                yas = kara & (k == 1)
+                en = np.argmin(np.stack([f[0], f[1], f[2], f[4]]), 0)
+                log("yaşanmaz sınıfta %.0f milyon kişi; en zayıf kritik etken: " % (pop[yas].sum() / 1e6)
+                    + " ".join("%s %.0f" % (n, pop[yas & (en == i)].sum() / 1e6) for i, n in enumerate(["sıcaklık", "su", "gıda", "arazi"])))
+                del en, pop
             et_ort = {n: round(float((x * wgt).sum() / wgt.sum()), 3) for n, x in zip([e[0] for e in Y.ETKEN] + ["Alan"], f)}
             log("etken ortalamaları", et_ort)
             nokta = {}
@@ -346,7 +395,10 @@ def main():
                 nokta[n] = {"puan": round(float(S[i, j]), 1), "sinif": Y.SINIF[int(k[i, j])][0] if k[i, j] else "deniz",
                             "etken": [round(float(e[i, j]), 2) for e in f]}
                 log("  %-32s %5.1f %-14s %s  eğim %.0f z %.0f" % (n, S[i, j], nokta[n]["sinif"], " ".join("%.2f" % v for v in nokta[n]["etken"]), egim[i, j], z[i, j]))
-        yaz(ad, k, S, sulak, f)
+        if not YAZMA:
+            yaz(ad, k, S, sulak, f)
+        elif not genis:
+            return
         sonuc[ad] = (pay_c, ort)
         del w, f, S0, S, k, alan, iyi, pay
     js = dict(ne="Dünyam'ın yaşanabilirlik endeksi gerçek Dünya verisiyle (gercek/uret/yasanabilirlik.py; yöntem YASAM.md)",
