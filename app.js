@@ -867,12 +867,13 @@ function baslat(J, resimler){
      akış yönünde artar. Önce koyu bir kılıf, üstünde su rengi: renkli
      iklim zemininde de seçilir. */
   const SU = D.su, suCv = $("#su"), suC = suCv.getContext("2d");
-  // Su (2 Aralik, 4. asama): nehir ve gol tek bir mavi ailesiyle, zeminden ayrissin (koyu temada
-  // en sik bozulan su rengidir, Stamen). Once denizin sig/kopuk tonlariyla gri turkuaz
-  // ciziliyordu; sari Koppen ve yesil Yasam zemininde zor seciliyordu. Kollar
-  // debiyle kalinlasir (Esri akarsu inceltme); buyuk kollarda ince koyu kilif acik
-  // renkli siniflarda (Dfb camgobegi) kenari ayirir. Gollerde kopuk yok.
-  const DZ = {su:[52,118,184], suKoyu:[34,88,146], kilif:[11,17,22], kiyi:[96,150,204], tuz:[168,160,128]};
+  // Su (2 Aralik): nehir ve gol DENIZLE AYNI renkte, kiyi seridinin tonu (KIYI_SERIT). Sahibi
+  // parlak maviyi begenmedi ("gercek uygulamalar nasil yapiyor ona bak"): acik kaynak harita
+  // stillerinde su tek renk ailesidir, nehir cizgisi deniz dolgusuyla ayni (OpenMapTiles Dark
+  // Matter: su ve nehir rgb(27,27,29); Positron, OSM Bright de ayni aile). Esri: koyu zeminde
+  // ikincil ogeler koyu tutulur, geri planda kalir. Kollar debiyle kalinlasir; kilif ve kopuk yok.
+  const SU_RENK = [22, 45, 62];
+  const DZ = {su:SU_RENK, suKoyu:SU_RENK, kilif:[11,17,22], kiyi:SU_RENK, tuz:[120,116,96]};
   const rgb = (c, a=1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const karis = (x, y, t) => x.map((v, i) => Math.round(v + (y[i]-v)*t));
   const COKEL = "150,140,100";   // delta ovasi ve denizdeki cokel bulutu (koyu zemine gore bastirilmis)
@@ -935,7 +936,7 @@ function baslat(J, resimler){
     for(const [n, a] of cizilecek) for(const [g, yol] of n.parcalar) kollar.push([g, yol, a]);
     // once kilif (yalniz kalin kollarda; kucuklerde gorunmuyor, maliyeti iki katti), sonra su
     for(const kilif of [true, false]) for(const [g, yol, a] of kollar){
-      if(kilif && g < 1) continue;
+      if(kilif) continue;   // kilif yok (su deniz renginde; kontrasti zemin veriyor)
       const w = g*zf;
       if(kilif){ suC.globalAlpha = a*soluk*0.45; suC.strokeStyle = rgb(DZ.kilif); suC.lineWidth = (w + 1.4)*birim; }
       else { suC.globalAlpha = a*soluk; suC.strokeStyle = rgb(karis(DZ.su, DZ.kiyi, 0.25*parlak(g))); suC.lineWidth = w*birim; }
