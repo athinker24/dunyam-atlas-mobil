@@ -273,13 +273,13 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
       g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.75)" : "rgba(126,178,196,.8)";
       g.lineWidth = dpr*Math.max(0.5, 1.9 - kd*0.15)*Math.min(1, 0.35 + V.k/40); g.stroke(); } }
   const idari = S.sinir ? idariCiz(g, gor) : [];
-  if(S.sinir && VEK.sinir){   // OSM benzeri: geniş yarı saydam eflatun kuşak, üstünde ince açık çizgi
+  if(S.sinir && VEK.sinir){   // tek, mat çizgi; altında ince koyu kenar (açık zeminde de okunur), parlama yok
     const yakin = Math.min(1, Math.max(0, (V.k - 2)/12));
     g.save(); g.lineJoin = g.lineCap = "round";
     const yol = t => { g.beginPath(); for(const o of VEK.sinir.sinir) if(o.t === t && gor(o.kutu)) yolCiz(g, o.p, false); };
-    yol(0); g.strokeStyle = `rgba(190,150,215,${0.18 + 0.17*yakin})`; g.lineWidth = dpr*(2 + 4*yakin); g.stroke();
-    g.strokeStyle = `rgba(238,228,244,${0.55 + 0.3*yakin})`; g.lineWidth = dpr*(0.7 + 0.5*yakin); g.stroke();
-    yol(1); g.setLineDash([4*dpr, 3*dpr]); g.strokeStyle = "rgba(238,228,244,.7)"; g.lineWidth = dpr*(0.7 + 0.4*yakin); g.stroke();
+    yol(0); g.strokeStyle = "rgba(10,12,16,.35)"; g.lineWidth = dpr*(1.6 + 0.8*yakin); g.stroke();
+    g.strokeStyle = `rgba(196,178,206,${0.6 + 0.2*yakin})`; g.lineWidth = dpr*(0.8 + 0.5*yakin); g.stroke();
+    yol(1); g.setLineDash([4*dpr, 3*dpr]); g.strokeStyle = "rgba(196,178,206,.65)"; g.lineWidth = dpr*(0.8 + 0.3*yakin); g.stroke();
     g.restore(); }
   etiketKutu = [];
   if(S.ad && ETIKET) etiketCiz(g, l0, l1, a0, a1);
