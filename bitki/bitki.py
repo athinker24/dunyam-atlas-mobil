@@ -169,6 +169,13 @@ def siniflandir(Tc, Tw, gdd5, gdd0, alfa, buz, K=None):
         f = np.isin(K, (14, 15, 16, 25, 26, 27, 28))
         k[(k == 10) & f & (Tc >= 5)] = 4
         k[(k == 10) & f & (Tc < 5)] = 5
+        # 7) "Kurak çalılık ve dikenli savan" SICAK kurak iklimin örtüsüdür (Köppen h: yıllık
+        #    ortalama >= 18 °C). BIOME1 sıcak otu yalnız en sıcak aya bakar (Tw >= 22), kışı
+        #    soğuk yarı kuraklar da girer: bu biyomun %43'ü BSk'deydi, hayvan katmanında savan
+        #    sürüsü, toprakta Kastanozem olarak görünüyordu (2 Aralık, sahibi: "toprak iklimle,
+        #    hayvan sürüleri iklimle uyuşmuyor"). Soğuk kurakta (k): BSk bozkır, BWk soğuk çöl.
+        k[(k == 10) & (K == 7)] = 11
+        k[(k == 10) & (K == 5)] = 14
     k[buz] = 15
     return k
 
@@ -204,7 +211,10 @@ def yangin_otlagi(k, alfa, Tc, d):
     n = max(3, int(round(YANGIN_PENCERE_KM / hucre_km)) | 1)
     rolyef = ndimage.maximum_filter(z, n) - ndimage.minimum_filter(z, n)
     kuru_ay = ((d["Tay"] > 5) & (d["Pay"] < 0.5 * d["PEay"])).any(axis=0)
-    orman = np.isin(k, (5, 6, 7, 8, 16))
+    # tayga (7) ve soğuk yaprak döken orman (8) dışarıda: kuzey ormanı yanar ama yeniden
+    # ormanlaşır, otlağa dönmez; kural tayga düzlüklerini bozkır yapıyordu (2 Aralık:
+    # bozkır biyomunun %17'si Dfc/Dwc/Dsc'deydi)
+    orman = np.isin(k, (5, 6, 16))
     return orman & (Tc < 5) & (alfa < YANGIN_ALFA) & kuru_ay & (rolyef < YANGIN_ROLYEF)
 
 

@@ -326,3 +326,14 @@ karekökü kadar aşınır (1000 m³/s → 100 m, Bonneville'in Red Rock geçidi
 792 → 670 m, 652 → 288 bin km²; doğu yarısı kurudu, oradaki nehirler gölden geçip güneybatıdan
 ~25.000 m³/s'lik ana kolla denize akıyor. Bağlı katmanlar (rejim, delta, bitki, toprak, tarım,
 hayvan) yeniden üretildi. Main'de kural yok (orada çanak gölü kapalı, tuzlu, 87 bin km²).
+
+### Toprak ve hayvanlar iklimle uyumlu (2 Aralık, `deney-dunya-k5`)
+
+Sahibi: "bazı yerlerde toprak iklimle, hayvan sürüleri iklimle uyuşmuyor". Uygulamanın Köppen'iyle
+çapraz tablo: savan sürülerinin %29'u soğuk bozkırda (BSk), bozkır otlağının %17'si subarktik ormanda,
+Kastanozem'in %36'sı sıcak kurakta. Üç gezegen çapında kural: (1) bitki: "kurak çalılık ve dikenli
+savan" yalnız sıcak kurakta, BSk → bozkır, BWk → soğuk çöl; (2) yangın otlağı tayga ve soğuk yaprak
+döken ormana uygulanmaz; (3) toprak: sıcak kurak çalılık Kastanozem değil, < 500 mm Calcisol, üstü
+Lixisol. Sonra: savan sürüleri BSh %44, Aw %29, Cw %19, BSk %1; bozkır sürüleri BSk %76; Kastanozem
+BSk %88. Bozkır poligonunda bozkır biyomu %43.7 → %40.9, bozkır sürüleri %39.2 → %36.8 (tayga
+düzlüklerinin yangın otlağı sayılması bitti).
