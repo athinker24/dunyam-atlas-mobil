@@ -5,7 +5,7 @@ K = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 import uret
 from motor import model, koppen
 ad, ek = sys.argv[1], json.loads(sys.argv[2]); res = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
-ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti", "bolge")}
+ozel = {k: ek.pop(k) for k in list(ek) if k in ("bolge_recycle", "sirt_m", "trop_taban_m", "akinti", "bolge", "dag_kes", "dag_ekle")}
 w = uret.dunya_yukle()
 import dataclasses as _dc
 gz = {k: ek.pop(k) for k in list(ek) if k in [f.name for f in _dc.fields(w)]}
@@ -57,6 +57,22 @@ if "trop_taban_m" in ozel:
     import dataclasses
     bant = np.clip(1 - np.abs(LA2 - 5) / 15.0, 0, 1)
     g = dataclasses.replace(g, elev=np.where(g.land, np.maximum(g.elev, ozel["trop_taban_m"] * np.minimum(1, 2 * bant)), g.elev))
+if "dag_kes" in ozel:
+    # TESHIS: kutudaki karayi ust_m'de kirp (daglarin katkisini olcmek icin; arazi degisikligi degil)
+    import dataclasses
+    dk = ozel["dag_kes"]; a_, b_, c_, d_ = dk["kutu"]
+    kutu = (LA2 >= a_) & (LA2 <= b_) & (LO2 >= c_) & (LO2 <= d_) & g.land
+    g = dataclasses.replace(g, elev=np.where(kutu, np.minimum(g.elev, dk["ust_m"]), g.elev),
+                            relief=np.where(kutu, np.minimum(g.relief, 150.0), g.relief))
+if "dag_ekle" in ozel:
+    # DENEME: kutulardaki sirtlari yukselt; 1000 m'de 0, 2000 m ve ustunde tam ek (cukur ve taban degismez)
+    import dataclasses
+    yuz = np.maximum(g.elev, 0.0); ek_z = np.zeros(g.elev.shape)
+    for kt in ozel["dag_ekle"]:
+        a_, b_, c_, d_ = kt["kutu"]
+        kutu = (LA2 >= a_) & (LA2 <= b_) & (LO2 >= c_) & (LO2 <= d_) & g.land
+        ek_z = np.maximum(ek_z, np.where(kutu, kt["m"] * np.clip((yuz - 1000.0) / 1000.0, 0, 1), 0.0))
+    g = dataclasses.replace(g, elev=g.elev + ek_z, relief=g.relief + 0.5 * ek_z)
 t0 = time.time(); r = model.run(g)
 T, P, Kp = r["temp"], r["precip"], r["koppen"]; land = g.land.astype(bool); lat = np.asarray(g.lat); lon = np.asarray(g.lon)
 wt = np.cos(np.radians(lat))[:, None] * np.ones(land.shape)
@@ -79,8 +95,12 @@ out = dict(ad=ad, params={**ek, **ozel}, res=res, sure_s=round(time.time() - t0)
            Aw=round(pay(land & (Kp == 3), land), 1), BS=round(pay(land & np.isin(Kp, [6, 7]), land), 1),
            Cs=round(pay(land & np.isin(Kp, [8, 9, 10]), land), 1), kara_yagis=round(ort(Py, land)),
            bolge_P_ay=[round(ort(P[i], m)) for i in range(12)], bolge_T=round(ort(Ty, m), 1), bolge_esik=round(ort(esik, m)),
+           bolge_Tmin=round(ort(T.min(0), m), 1), bolge_Tmax=round(ort(T.max(0), m), 1),
+           kara_Tmin=round(ort(T.min(0), land), 1), kara_genlik=round(ort(T.max(0) - T.min(0), land), 1),
+           kara_minmax=round(ort(P.min(0) / np.maximum(P.max(0), 1e-6), land), 3),
+           Am=round(pay(land & (Kp == 2), land), 1), Af=round(pay(land & (Kp == 1), land), 1),
            muson_doyma=round(100 * float((np.abs(r['pressure_anomaly']) >= w.params.get('monsoon_max_hpa', 25.0) - 1e-9).mean()), 2))
-np.savez_compressed(os.path.join(os.path.dirname(__file__), "k_%s_%s.npz" % (ad, res)), K=Kp, Py=Py.astype(np.float32), esik=esik.astype(np.float32), m=m, land=land, lat=lat, lon=lon)
+np.savez_compressed(os.path.join(os.path.dirname(__file__), "k_%s_%s.npz" % (ad, res)), K=Kp, Py=Py.astype(np.float32), esik=esik.astype(np.float32), Tmin=T.min(0).astype(np.float32), Tmax=T.max(0).astype(np.float32), Ty=Ty.astype(np.float32), m=m, land=land, lat=lat, lon=lon)
 taban = os.path.join(os.path.dirname(__file__), "k_taban_%s.npz" % res)
 if ad != "taban" and os.path.exists(taban):
     out["sinif_degisen"] = round(pay(land & (np.load(taban)["K"] != Kp), land), 1)

@@ -108,8 +108,14 @@ def agac(z, deniz):
                 ebeveyn=np.array(ebeveyn), kardes_giris=kardes_giris, deniz_giris=deniz_giris)
 
 
-def coz(z, deniz, R, P, E, alan, asinma=0.0):
-    """R, P, E mm/yıl; alan m2. Döner: göl maskesi, seviye, göl listesi."""
+def coz(z, deniz, R, P, E, alan, asinma=0.0, asinma_q=0.0):
+    """R, P, E mm/yıl; alan m2. Döner: göl maskesi, seviye, göl listesi.
+
+    asinma_q: taşan gölün çıkış eşiği, taşan debiyle aşınır (2 Aralık, sahibi:
+    "bozkırın su kaynaklarının dışarı çıkmasını sağlamak lazım"). Aşınma
+    derinliği = asinma_q × kök(Q_taşma / 1000 m³/s); göl seviyesi o kadar iner,
+    eşiğin altındaki çanak kurur, su dolgu yüzeyinden (nehir.yonlendir) dışarı
+    akar. Gezegen çapında kural, her taşan göle aynı. 0 = kapalı (eski)."""
     t0 = time.time()
     A = agac(z, deniz)
     print("  ağaç: %d düğüm, %.0fs" % (len(A["cocuk"]), time.time() - t0), flush=True)
@@ -298,8 +304,15 @@ def coz(z, deniz, R, P, E, alan, asinma=0.0):
     for n in gol_dugum:
         h = alt(n)
         h = h[np.argsort(zf[h], kind="stable")]
+        asin = 0.0
         if dolu[n]:
             m = len(h); lvl = A["esik_z"][n]
+            if asinma_q > 0 and np.isfinite(lvl):
+                asin = asinma_q * np.sqrt(max(fazla[n], 0.0) / 3.15576e7 / 1000.0)
+                lvl = lvl - asin
+                m = int(np.searchsorted(zf[h], lvl))
+                if m == 0:
+                    continue
         else:
             cs = np.cumsum(Kv[h])
             m = int(np.searchsorted(cs, Q[n]))
@@ -314,7 +327,7 @@ def coz(z, deniz, R, P, E, alan, asinma=0.0):
         goller.append(dict(dugum=n, seviye=float(lvl), alan_km2=float(alanf[g].sum() / 1e6),
                            hacim_km3=float((alanf[g] * derin).sum() / 1e9), derin_m=float(derin.max()),
                            cikisli=bool(dolu[n]), cikis_hucre=int(A["esik_h"][n]) if dolu[n] else -1,
-                           giren_km3_yil=float(Q[n] / 1e9), fazla_km3_yil=float(fazla[n] / 1e9),
+                           giren_km3_yil=float(Q[n] / 1e9), fazla_km3_yil=float(fazla[n] / 1e9), asinma_m=float(asin),
                            hucreler=g))
     return seviye.reshape(ny, nx), goller, A
 
