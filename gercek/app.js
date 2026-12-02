@@ -273,13 +273,16 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
       g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.75)" : "rgba(126,178,196,.8)";
       g.lineWidth = dpr*Math.max(0.5, 1.9 - kd*0.15)*Math.min(1, 0.35 + V.k/40); g.stroke(); } }
   const idari = S.sinir ? idariCiz(g, gor) : [];
-  if(S.sinir && VEK.sinir){   // tek, mat çizgi; altında ince koyu kenar (açık zeminde de okunur), parlama yok
+  if(S.sinir && VEK.sinir){
+    // koyu tema haritalarındaki gibi renksiz (CARTO Dark Matter, Esri koyu gri, OpenFreeMap dark): ülke düz ve en
+    // kalın, il kesik, ilçe ince kesik ve soluk; ayrım renkle değil kalınlık ve kesikle. Renkli zeminde okunsun diye
+    // gri yerine yarı saydam beyaz, altında ince koyu kenar (karlı, açık zeminde de görünür)
     const yakin = Math.min(1, Math.max(0, (V.k - 2)/12));
     g.save(); g.lineJoin = g.lineCap = "round";
     const yol = t => { g.beginPath(); for(const o of VEK.sinir.sinir) if(o.t === t && gor(o.kutu)) yolCiz(g, o.p, false); };
-    yol(0); g.strokeStyle = "rgba(10,12,16,.35)"; g.lineWidth = dpr*(1.6 + 0.8*yakin); g.stroke();
-    g.strokeStyle = `rgba(196,178,206,${0.6 + 0.2*yakin})`; g.lineWidth = dpr*(0.8 + 0.5*yakin); g.stroke();
-    yol(1); g.setLineDash([4*dpr, 3*dpr]); g.strokeStyle = "rgba(196,178,206,.65)"; g.lineWidth = dpr*(0.8 + 0.3*yakin); g.stroke();
+    yol(0); g.strokeStyle = "rgba(0,0,0,.28)"; g.lineWidth = dpr*(1.8 + 0.8*yakin); g.stroke();
+    g.strokeStyle = `rgba(255,255,255,${0.65 + 0.2*yakin})`; g.lineWidth = dpr*(0.8 + 0.6*yakin); g.stroke();
+    yol(1); g.setLineDash([4*dpr, 3*dpr]); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = dpr*(0.8 + 0.4*yakin); g.stroke();
     g.restore(); }
   etiketKutu = [];
   if(S.ad && ETIKET) etiketCiz(g, l0, l1, a0, a1);
@@ -350,9 +353,9 @@ function idariCiz(g, gor){ if(!IDARI) return [];
     const x0 = Math.max(0, Math.floor((l0+180)/dd)), x1 = Math.min(2*n-1, Math.floor((l1+180)/dd));
     const y0 = Math.max(0, Math.floor((90-a1)/dd)), y1 = Math.min(n-1, Math.floor((90-a0)/dd));
     const ka = kad === 1 ? Math.min(1, (V.k - IDARI_K[1])/6 + 0.4) : Math.min(1, (V.k - IDARI_K[2])/40 + 0.35);
-    g.save(); g.setLineDash(kad === 1 ? [7*dpr, 3*dpr, 1.5*dpr, 3*dpr] : [3*dpr, 3*dpr]);
-    g.strokeStyle = kad === 1 ? `rgba(214,178,226,${0.8*ka})` : `rgba(214,178,226,${0.55*ka})`;
-    g.lineWidth = dpr*(kad === 1 ? 1.0 : 0.75); g.beginPath();
+    g.save(); g.setLineDash(kad === 1 ? [6*dpr, 4*dpr] : [2*dpr, 3*dpr]);
+    g.strokeStyle = kad === 1 ? `rgba(255,255,255,${0.6*ka})` : `rgba(255,255,255,${0.38*ka})`;
+    g.lineWidth = dpr*(kad === 1 ? 1.0 : 0.7); g.beginPath();
     for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const d = idariDoseme(kad, x, y);
       for(const l of d.c) if(gor(l.b)) yolCiz(g, l.p, false);                 // iç sınırlar (kıyı ve ülke sınırı yok)
       for(const f of d.f){ if(gorulen.has(f.an) || !gor(f.b)) continue; gorulen.add(f.an); cizilen.push([kad, f]); } }
@@ -369,7 +372,7 @@ function idariAdCiz(g, cizilen){ const gg = gorunen();
     const w = g.measureText(s).width/dpr, k = [sx - w/2 - 6, sy - boy - 4, sx + w/2 + 6, sy + 6];
     if(etiketKutu.some(b => !(k[2] < b[0] || k[0] > b[2] || k[3] < b[1] || k[1] > b[3]))){ g.letterSpacing = "0px"; continue; }
     etiketKutu.push(k); g.textAlign = "center";
-    yaziCiz(g, s, sx*dpr, sy*dpr, boy, kad === 1 ? "#dcc4e6" : "#cdbfd3", kad === 1 ? 600 : 500);
+    yaziCiz(g, s, sx*dpr, sy*dpr, boy, kad === 1 ? "#dedad2" : "#c4c0b8", kad === 1 ? 600 : 500);
     g.textAlign = "start"; g.letterSpacing = "0px"; } }
 
 /* ---- arama ---- */
