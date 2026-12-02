@@ -20,7 +20,13 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 | okyanus akıntıları | 0.5° | ~55 km | NOAA GDP şamandıra iklimsel ortalaması (Laurindo vd. 2017) |
 | rüzgâr | 1° (kaynak ~1.9°) | ~110 km | NCEP/NCAR Reanalysis 1, 10 m, 1991-2020 |
 | göller, nehirler, buzullar, sınırlar | çizgi | 1:10 milyon | Natural Earth |
+| il sınırları | çizgi, 0.005° | | Natural Earth 10m admin-1 |
+| ilçe sınırları | çizgi, 0.001° | | geoBoundaries CGAZ ADM2 (~49 bin birim) |
 | yer adları, çevrimdışı arama | ~40 bin yer | | Natural Earth (Türkçe adlar) ve GeoNames cities15000 |
+
+## Sınırlar
+
+Ayarlardaki "Sınırlar" açıkken ülke sınırları her ölçekte, il ve eyalet sınırları (kesik çizgi) ~8 km/piksel yakınında, ilçe sınırları ~2 km/piksel yakınında çizilir; il adları büyük harfle, ilçe adları daha yakında. Döşemeli (`veri/idari/1/` 45°, `veri/idari/2/` 22,5°), yalnız ekrandaki döşemeler yüklenir; en büyük ilçe döşemesi 1,6 MB (sıkıştırılınca ~0,6 MB). Kartta "Yer:" satırı ilçe, il ve ülkeyi verir. İki kademe farklı kaynaklardan geldiği için il çizgisi ile ilçe çizgisi bazı yerlerde birkaç yüz metre ayrışır.
 
 ## Yer arama
 
@@ -46,6 +52,7 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
     python gercek/uret/iklim.py        # aylık sıcaklık, yağış, kar (~3 dk)
     python gercek/uret/deniz_hava.py   # rüzgâr, akıntı, deniz sıcaklığı ve buz
     python gercek/uret/vektor.py       # göl, nehir, buzul, sınır
+    python gercek/uret/idari.py        # il ve ilçe sınırları (pyarrow, shapely ister)
     python gercek/uret/yerler.py       # yer adı dizini ve harita etiketleri
     python gercek/uret/dizin.py        # hangi döşemelerin var olduğu
 
@@ -55,4 +62,4 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 
 Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
 kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
-kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. GeoNames: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. GeoNames ve geoBoundaries: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.

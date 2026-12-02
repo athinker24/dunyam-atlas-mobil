@@ -271,20 +271,25 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
       if(!var2) continue;
       g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.75)" : "rgba(126,178,196,.8)";
       g.lineWidth = dpr*Math.max(0.5, 1.9 - kd*0.15)*Math.min(1, 0.35 + V.k/40); g.stroke(); } }
-  if(S.sinir && VEK.sinir){ g.strokeStyle = "rgba(240,236,226,.55)"; g.lineWidth = dpr*0.7; g.beginPath();
+  const idari = S.sinir ? idariCiz(g, gor) : [];
+  if(S.sinir && VEK.sinir){ g.strokeStyle = V.k > 10 ? "rgba(240,236,226,.75)" : "rgba(240,236,226,.55)"; g.lineWidth = dpr*(V.k > 10 ? 1.3 : 0.7); g.beginPath();
     for(const o of VEK.sinir.sinir) if(gor(o.kutu)) yolCiz(g, o.p, true); g.stroke(); }
+  etiketKutu = [];
   if(S.ad && ETIKET) etiketCiz(g, l0, l1, a0, a1);
+  if(S.ad) idariAdCiz(g, idari);
   if(isaret){ const [a, b] = ekranA(isaret[0], isaret[1]); g.strokeStyle = "#d2a45c"; g.lineWidth = 2*dpr;
     g.beginPath(); g.arc(a*dpr, b*dpr, 7*dpr, 0, 2*Math.PI); g.stroke();
     if(aranan && aranan.lon === isaret[0] && aranan.lat === isaret[1]) yaziCiz(g, aranan.ad, a*dpr + 11*dpr, b*dpr + 4*dpr, 13, "#f0d8a8", 600); }
 }
 /* ---- yer adları ---- */
 let ETIKET = null, aranan = null;
-function yaziCiz(g, s, x, y, boy, renk, kalin = 500){ g.font = `${kalin} ${boy*dpr}px ${getComputedStyle(document.body).getPropertyValue("--sans") || "sans-serif"}`;
+let YAZI_AILE = null;
+function yaziCiz(g, s, x, y, boy, renk, kalin = 500){ YAZI_AILE ??= (getComputedStyle(document.documentElement).getPropertyValue("--sans").trim() || "sans-serif");
+  g.font = `${kalin} ${boy*dpr}px ${YAZI_AILE}`;
   g.lineJoin = "round"; g.lineWidth = 3*dpr; g.strokeStyle = "rgba(8,12,15,.82)"; g.strokeText(s, x, y); g.fillStyle = renk; g.fillText(s, x, y); }
 function etiketCiz(g, l0, l1, a0, a1){
   // Natural Earth MIN_ZOOM web haritası yakınlaştırma düzeyidir; bizim ölçeğimizden eşdeğeri
-  const zd = Math.log2(V.k*360/256) + 0.6, gg = gorunen(), kutular = [];
+  const zd = Math.log2(V.k*360/256) + 0.6, gg = gorunen(), kutular = etiketKutu;
   g.textBaseline = "alphabetic"; let n = 0;
   for(const [ad, x, y, mz, bas] of ETIKET){ if(mz > zd) continue;
     const lon = x/100, lat = y/100; if(lon < l0 || lon > l1 || lat < a0 || lat > a1) continue;
@@ -298,6 +303,64 @@ function etiketCiz(g, l0, l1, a0, a1){
     g.fillStyle = bas ? "#f3e6c8" : "#e8e4da"; g.fillRect(sx*dpr - 1.5*dpr, sy*dpr - 1.5*dpr, 3*dpr, 3*dpr);
     yaziCiz(g, ad, sx*dpr + 5*dpr, sy*dpr + 4*dpr, boy, bas ? "#f3e6c8" : "#e8e4da", bas ? 600 : 500);
     if(++n > 260) break; } }
+
+/* ---- idari sınırlar (il, ilçe) ---- */
+let IDARI = null, etiketKutu = [];
+const idariOnbellek = new Map();
+const IDARI_K = {1: 9, 2: 55};                     // bu ölçekten (V.k) yakında çizilir
+function idariDoseme(kad, x, y){ const a = kad + "/" + x + "_" + y; let o = idariOnbellek.get(a); if(o) return o;
+  o = {hazir:false, f:[]}; idariOnbellek.set(a, o);
+  if(!IDARI[kad].set.has(x + "_" + y)){ o.hazir = true; o.soz = Promise.resolve(o); return o; }
+  o.soz = fetch(`veri/idari/${a}.json`).then(r => r.json()).then(d => { const s = 1/d.o;
+    o.f = d.f.map(([ad, ulke, lp, hs]) => { let b = [180, 90, -180, -90];
+      const rs = hs.map(h => { const p = new Float32Array(h.length); let x = 0, y = 0;
+        for(let i=0;i<h.length;i+=2){ x += h[i]; y += h[i+1]; p[i] = x*s; p[i+1] = y*s;
+          if(p[i] < b[0]) b[0] = p[i]; if(p[i] > b[2]) b[2] = p[i]; if(p[i+1] < b[1]) b[1] = p[i+1]; if(p[i+1] > b[3]) b[3] = p[i+1]; }
+        return p; });
+      return {ad, ulke, lp, rs, b, an: ad + "|" + lp[0] + "|" + lp[1]}; });
+    o.hazir = true; cizIste(); return o; }).catch(() => { o.hazir = true; return o; });
+  return o; }
+function icinde(f, lon, lat){ if(lon < f.b[0] || lon > f.b[2] || lat < f.b[1] || lat > f.b[3]) return false;
+  let ic = false;
+  for(const p of f.rs){ const n = p.length/2;
+    for(let i=0, j=n-1; i<n; j=i++){ const xi = p[2*i], yi = p[2*i+1], xj = p[2*j], yj = p[2*j+1];
+      if((yi > lat) !== (yj > lat) && lon < (xj - xi)*(lat - yi)/(yj - yi) + xi) ic = !ic; } }
+  return ic; }
+async function idariBul(lon, lat){ if(!IDARI) return [];
+  const sonuc = [];
+  for(const kad of [2, 1]){ const n = 2**IDARI[kad].z, dd = 180/n, x = Math.floor((lon+180)/dd), y = Math.floor((90-lat)/dd);
+    const d = await idariDoseme(kad, Math.min(2*n-1, x), Math.min(n-1, y)).soz;
+    const f = d.f.find(f => icinde(f, lon, lat)); sonuc.push(f || null); }
+  return sonuc; }   // [ilçe, il]
+function idariCiz(g, gor){ if(!IDARI) return [];
+  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight), cizilen = [];
+  for(const kad of [1, 2]){ if(V.k < IDARI_K[kad]) continue;
+    const n = 2**IDARI[kad].z, dd = 180/n, gorulen = new Set();
+    const x0 = Math.max(0, Math.floor((l0+180)/dd)), x1 = Math.min(2*n-1, Math.floor((l1+180)/dd));
+    const y0 = Math.max(0, Math.floor((90-a1)/dd)), y1 = Math.min(n-1, Math.floor((90-a0)/dd));
+    const ka = kad === 1 ? Math.min(1, (V.k - IDARI_K[1])/6 + 0.4) : Math.min(1, (V.k - IDARI_K[2])/40 + 0.35);
+    g.save(); g.setLineDash(kad === 1 ? [7*dpr, 3*dpr, 1.5*dpr, 3*dpr] : [3*dpr, 3*dpr]);
+    g.strokeStyle = kad === 1 ? `rgba(214,178,226,${0.8*ka})` : `rgba(214,178,226,${0.55*ka})`;
+    g.lineWidth = dpr*(kad === 1 ? 1.0 : 0.75); g.beginPath();
+    for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const d = idariDoseme(kad, x, y);
+      for(const f of d.f){ if(gorulen.has(f.an) || !gor(f.b)) continue; gorulen.add(f.an); cizilen.push([kad, f]);
+        for(const p of f.rs){ g.moveTo(((p[0]+180)*V.k + V.ox)*dpr, ((90-p[1])*V.k + V.oy)*dpr);
+          for(let i=2;i<p.length;i+=2) g.lineTo(((p[i]+180)*V.k + V.ox)*dpr, ((90-p[i+1])*V.k + V.oy)*dpr); g.closePath(); } } }
+    g.stroke(); g.restore(); }
+  return cizilen; }
+function idariAdCiz(g, cizilen){ const gg = gorunen();
+  // il adları uzakta, ilçe adları yakında; şehir adlarıyla çakışan atlanır
+  const ilce = V.k >= IDARI_K[2] + 45;
+  for(const [kad, f] of cizilen){ if(kad === 1 && ilce && V.k > 160) continue; if(kad === 2 && !ilce) continue;
+    const [sx, sy] = ekranA(f.lp[0], f.lp[1]); if(sy < 96 || sy > gg.h - 6 || sx < 4 || sx > gg.w - 20) continue;
+    const alan = (f.b[2] - f.b[0])*(f.b[3] - f.b[1])*V.k*V.k; if(alan < (kad === 1 ? 2500 : 1800)) continue;   // ekranda küçük birime yazma
+    const s = kad === 1 ? f.ad.toLocaleUpperCase("tr") : f.ad, boy = kad === 1 ? 10.5 : 10.5;
+    g.font = `${kad === 1 ? 600 : 500} ${boy*dpr}px sans-serif`; if(kad === 1) g.letterSpacing = 1.2*dpr + "px";
+    const w = g.measureText(s).width/dpr, k = [sx - w/2 - 6, sy - boy - 4, sx + w/2 + 6, sy + 6];
+    if(etiketKutu.some(b => !(k[2] < b[0] || k[0] > b[2] || k[3] < b[1] || k[1] > b[3]))){ g.letterSpacing = "0px"; continue; }
+    etiketKutu.push(k); g.textAlign = "center";
+    yaziCiz(g, s, sx*dpr, sy*dpr, boy, kad === 1 ? "#dcc4e6" : "#cdbfd3", kad === 1 ? 600 : 500);
+    g.textAlign = "start"; g.letterSpacing = "0px"; } }
 
 /* ---- arama ---- */
 let YER = null;
@@ -441,6 +504,9 @@ async function kartAc(sx, sy){ const [lon, lat] = ekranDen(sx, sy); if(lat > 90 
     if(kp && kp[3]) for(const [k, c] of Object.entries(KPAL)){ const h = hex(c); if(h[0] === kp[0] && h[1] === kp[1] && h[2] === kp[2]){ ad = k; break; } }
     const kr = await pikselOku("kar", lon, lat); const ortu = kr ? (kr[0] | ((kr[1] & 15) << 8)) : 0, kalici = kr ? !!(kr[2] & 2) : false;
     const yil = T.reduce((a, b) => a + b, 0)/12, pyil = P.reduce((a, b) => a + b, 0), sicak = T.indexOf(Math.max(...T)), soguk = T.indexOf(Math.min(...T)), r = v => eksi(Math.round(v));
+    const [ilce, il] = await idariBul(lon, lat);
+    const yerAdi = [ilce && ilce.ad, il && il.ad, (il || ilce) && (il || ilce).ulke].filter((v, i, a) => v && a.indexOf(v) === i);
+    if(isaret[0] !== lon || isaret[1] !== lat) return;
     let kar = ""; const n = [...Array(12).keys()].filter(m => ortu >> m & 1);
     if(kalici) kar = `<div class="k-satir"><b>Kar:</b> kalıcı (hiç erimiyor, buzul)</div>`;
     else if(n.length) kar = `<div class="k-satir"><b>Kar örtüsü:</b> ${n.length} ay (${n.map(m => AYLAR[m].slice(0,3)).join(", ")})</div>`;
@@ -448,6 +514,7 @@ async function kartAc(sx, sy){ const [lon, lat] = ekranDen(sx, sy); if(lat > 90 
       + `<small><b>${ad || ""}</b>${konumYaz(lon, lat)}${yuk !== null ? " · " + Math.round(yuk).toLocaleString("tr-TR") + " m" : ""}</small></div></div>`
       + `<div class="k-sayilar"><div><em>${r(yil)}°</em><span>ortalama</span></div><div><em>${r(T[sicak])}°</em><span>${AYLAR[sicak]}</span></div>`
       + `<div><em>${r(T[soguk])}°</em><span>${AYLAR[soguk]}</span></div><div><em>${Math.round(pyil).toLocaleString("tr-TR")}</em><span>mm/yıl</span></div></div>`
+      + (yerAdi.length ? `<div class="k-satir"><b>Yer:</b> ${yerAdi.map(esc).join(", ")}</div>` : "")
       + klimagram(T, P, S.ay, ortu) + kar
       + `<div class="k-alt"><span>Sınıf: Beck vd. 1991-2020 (1 km)</span><span>İklim: WorldClim 1970-2000 (4,6 km)</span></div>`;
     return; }
@@ -545,6 +612,7 @@ function kaynaklarYaz(){ const k = [
   ["Deniz yüzeyi sıcaklığı ve buz", "NOAA OISST v2.1, 1991-2020 aylık uzun dönem ortalaması", "https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html"],
   ["Kara, göller, nehirler, buzullar, sınırlar", "Natural Earth 1:10 milyon (kamu malı)", "https://www.naturalearthdata.com/"],
   ["Yer adları ve çevrimdışı arama", "Natural Earth yerleşim ve coğrafi adları (Türkçe adlarıyla); GeoNames, nüfusu 15 binden büyük yerleşimler (CC BY 4.0)", "https://www.geonames.org/"],
+  ["İl ve ilçe sınırları", "İller: Natural Earth 10m admin-1 (kamu malı); ilçeler: geoBoundaries CGAZ ADM2 (Runfola vd. 2020, CC BY 4.0)", "https://www.geoboundaries.org/"],
   ["Çevrimiçi arama", "OpenStreetMap Nominatim; veri © OpenStreetMap katkıcıları (ODbL)", "https://www.openstreetmap.org/copyright"]];
   $("#kaynaklar").innerHTML = k.map(([a, b, u]) => `<p><b>${a}</b>${b}${u ? ` · <a href="${u}" target="_blank" rel="noopener">kaynak</a>` : ""}</p>`).join(""); }
 
@@ -556,6 +624,7 @@ async function baslat(){
   addEventListener("resize", () => { boyutla(); }); boyutla(); sigdir(); arayuz();
   $("#yukleniyor").hidden = true;
   vektorYukle("su"); vektorYukle("buz"); if(S.sinir) vektorYukle("sinir");
+  fetch("veri/idari.json").then(r => r.json()).then(d => { for(const k of ["1","2"]) d[k].set = new Set(d[k].var); IDARI = d; cizIste(); });
   fetch("veri/etiket.json").then(r => r.json()).then(e => { ETIKET = e.sort((a, b) => (a[3] - 1.5*a[4]) - (b[3] - 1.5*b[4])); cizIste(); });   // başkentler önce
 }
 baslat().catch(e => { $("#yukleniyor").textContent = "Yüklenemedi: " + e.message; });
