@@ -145,11 +145,36 @@ const OLC = () => {
           sec: document.querySelectorAll("#kart .klimagram .k-ys").length }));
         denetle("klimagram: iki panel, aya dokununca o ay okunur; yari durakta dok kucuk",
           /^Temmuz/.test(ok.oku) && /mm/.test(ok.oku) && ok.panel === 12 && ok.sec === 1 && t.cipler === "none", JSON.stringify({ ...ok, cipler: t.cipler })); }
+      // ince secim (3. asama): halka ve tutamak; tutamak surukulunce buyutec acilir, birakinca
+      // kartin konumu degisir. Uzun basis da buyuteci acar.
+      { await p.evaluate(() => { const k = document.querySelector("#kart"); if (k.dataset.durak !== "ozet") document.querySelector("#kart-tutamak").click(); });
+        const once = await p.evaluate(() => { const t = document.querySelector("#secim-tutamak"), r = t.getBoundingClientRect();
+          return { gizli: t.hidden, x: r.left + r.width/2, y: r.top + r.height/2, halka: document.querySelectorAll("#kaplama circle[r='10']").length,
+            konum: document.querySelector("#kart [data-kb=yeryuzu]")?.textContent.match(/Konum ([^·]+)/)?.[1] || "" }; });
+        let buy = null, sonra = null;
+        if (!once.gizli) {
+          await p.mouse.move(once.x, once.y); await p.mouse.down(); await p.mouse.move(once.x + 4, once.y - 3, { steps: 4 }); await bekle(150);
+          buy = await p.evaluate(() => ({ acik: !document.querySelector("#buyutec").hidden, yazi: document.querySelector("#buyutec span").textContent }));
+          await p.mouse.up(); await bekle(400);
+          sonra = await p.evaluate(() => ({ buyutec: !document.querySelector("#buyutec").hidden,
+            konum: document.querySelector("#kart-icerik")?.textContent.match(/Konum ([^·]+)/)?.[1] || "" })); }
+        denetle("ince secim: halka ve tutamak; surukleyince buyutec, birakinca konum degisir",
+          !once.gizli && once.halka >= 2 && buy && buy.acik && /°K|°G/.test(buy.yazi) && !sonra.buyutec && sonra.konum && sonra.konum !== once.konum,
+          JSON.stringify({ once, buy, sonra })); }
       // Android geri tusu acik karti kapatmali, uygulamadan cikmamali (gece denetimi)
       await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(400);
       const geri = await p.evaluate(() => ({ kart: !document.querySelector("#kart").hidden, yol: location.pathname, acik: !!window.__atlas }));
       denetle("geri tusu karti kapatir, sayfada kalir", !geri.kart && geri.acik && /index\.html$|\/$/.test(geri.yol), JSON.stringify(geri));
     } else denetle("karaya dokununca kart aciliyor", false, "ekranda uygun kara hucresi yok");
+    // uzun basis: haritada ~300 ms basili tutunca buyutec, birakinca kart
+    if (yum.hedef) {
+      await p.mouse.move(yum.hedef.x, yum.hedef.y); await p.mouse.down(); await bekle(500);
+      const ub = await p.evaluate(() => !document.querySelector("#buyutec").hidden);
+      await p.mouse.up(); await bekle(500);
+      const uk = await p.evaluate(() => ({ kart: !document.querySelector("#kart").hidden, buyutec: !document.querySelector("#buyutec").hidden }));
+      denetle("uzun basis buyuteci acar, birakinca kart", ub && uk.kart && !uk.buyutec, JSON.stringify({ ub, ...uk }));
+      await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(400);
+    }
     // denize dokununca Iklim sekmesinde de deniz karti (ruzgar, Beaufort, buz)
     if (yum.denizHedef) {
       await p.touchscreen.tap(yum.denizHedef.x, yum.denizHedef.y); await bekle(700);

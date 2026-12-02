@@ -299,7 +299,12 @@ dokunma alanları. Test 37/37.
 
 **2. aşama bitti** (aynı dal): iki panelli klimagram, "su açığı" gölgesi, kar ve kar örtüsü,
 dokununca/kaydırınca ay okuması; kart yarı/tamken dok küçülür, yarıda özet cümlesi gizli.
-Test 38/38. Sıradaki: 3. aşama (seçim ve büyüteç).
+Test 38/38.
+
+**3. aşama bitti** (aynı dal): nokta seçimi, halka ve tutamak, büyüteç (tutamak ya da uzun
+basış), kart ince pikselin sınıfı ve yüksekliğiyle; sıcaklık o yüksekliğe indirilmiş.
+`uret.py` veriye `lapse_k_per_km` ve `deniz_seviyesi_m` yazıyor; veri yeniden üretildi
+(surum 764d6c5a05, iklim sayıları aynı). Test 40/40. Sıradaki: 4. aşama (su ve okyanus).
 
 ## Yaşanabilirlik katmanı kaldırıldı (2 Aralık)
 

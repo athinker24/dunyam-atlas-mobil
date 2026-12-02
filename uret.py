@@ -442,7 +442,10 @@ def main():
     # uclari) gunes isinimini ve gun uzunlugunu bu degerlerden hesaplar
     gezegen = {"eksen_deg": w.axial_tilt_deg, "gun_saat": w.rotation_period_h,
                "yil_gun": w.year_length_days, "ekinoks_gun": w.northward_equinox_doy}
-    veri = {"world": w.name, "fictional": True, "radius_km": w.radius_km, "gezegen": gezegen, "regions": {"global": bolge},
+    # lapse: uygulama dokunulan pikselin sicakligini ince yukseklige indirir (hucre
+    # ortalamasi yerine; arayuz yenileme 3. asama). Ince Koppen dokusuyla ayni hesap.
+    veri = {"world": w.name, "fictional": True, "radius_km": w.radius_km, "gezegen": gezegen,
+            "lapse_k_per_km": float(_lapse), "deniz_seviyesi_m": float(w.sea_level_m), "regions": {"global": bolge},
             "koppen_colors": {v[0]: "#%02x%02x%02x" % v[1] for v in LEG.values()},
             "koppen_names": {v[0]: v[2] for v in LEG.values()},
             "koppen_code": {str(k): v[0] for k, v in LEG.items()}}
