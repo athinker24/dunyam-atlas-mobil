@@ -17,22 +17,22 @@ const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağus
 const AY_HARF = ["O","Ş","M","N","M","H","T","A","E","E","K","A"];
 
 /* ---- renkler ----
-   Koppen paleti KOYU ZEMIN icin yeniden kuruldu (Eylul 2026). Ana gruplar ton
-   ailesi olarak korunur: A yesil-turkuaz, B toprak/kum, C zeytin-yesil,
-   D arduvaz-mavi (Ds morumsu, Dw mavi, Df camgobegi), E gri. Doygunluk dusuk,
-   parlaklik dengeli: kabartma golgesiyle birlikte okunur. Aw bilerek ayri
-   ton (tozlu gul): savan turkuazda Af/Am'den secilmiyor, sari-kahvede bozkirla
-   karisiyordu. MASAUSTU SABLONUNDAN AYRISTI, bkz CLAUDE.md 7.4. */
+   Koppen paleti Beck vd.'nin yayimladigi renkler (legend.txt), uretici uret.LEG
+   ve deney panelleriyle ayni; gercek Dunya haritalariyla birebir karsilastirilir.
+   Eylul 2026'daki koyu zemin paleti (dusuk doygunluk, Aw tozlu gul) 2 Aralik'ta
+   birakildi, bkz CLAUDE.md 7.4. */
+// Beck vd. (2018, 2023) Koppen-Geiger paleti, uret.LEG ile ayni (2 Aralik, sahibi:
+// "bizim renkleri bunun ile ayni yap"). Onceki koyu arayuz paleti (Eylul) birakildi.
 const KPAL = {
-  Af:"#2e7466", Am:"#3f8c7c", Aw:"#a97d8c",
-  BWh:"#c47552", BWk:"#b59584", BSh:"#cf9a57", BSk:"#c9ae7b",
-  Csa:"#b4a44c", Csb:"#9f9b55", Csc:"#88885f",
-  Cwa:"#71994c", Cwb:"#618752", Cwc:"#5a7658",
-  Cfa:"#428b58", Cfb:"#3b7852", Cfc:"#4d6c58",
-  Dsa:"#7b6b9c", Dsb:"#6e6692", Dsc:"#646083", Dsd:"#5b5b74",
-  Dwa:"#5c80b6", Dwb:"#52709f", Dwc:"#4b6389", Dwd:"#465771",
-  Dfa:"#5294a9", Dfb:"#4b8297", Dfc:"#4b7183", Dfd:"#47606e",
-  ET:"#99a2a5", EF:"#d5d9da",
+  Af:"#0000ff", Am:"#0078ff", Aw:"#46aafa",
+  BWh:"#ff0000", BWk:"#ff9696", BSh:"#f5a500", BSk:"#ffdc64",
+  Csa:"#ffff00", Csb:"#c8c800", Csc:"#969600",
+  Cwa:"#96ff96", Cwb:"#64c864", Cwc:"#329632",
+  Cfa:"#c8ff50", Cfb:"#64ff50", Cfc:"#32c800",
+  Dsa:"#ff00ff", Dsb:"#c800c8", Dsc:"#963296", Dsd:"#966496",
+  Dwa:"#aaafff", Dwb:"#5a78dc", Dwc:"#4b50b4", Dwd:"#320087",
+  Dfa:"#00ffff", Dfb:"#37c8ff", Dfc:"#007d7d", Dfd:"#00465f",
+  ET:"#b2b2b2", EF:"#666666",
 };
 // Dunya'da ayni sinifin dustugu yerler: "BSk" degil, "Mogolistan bozkiri".
 const KREF = {
@@ -53,7 +53,7 @@ const KREF = {
   ET:"Kutup tundrası, İzlanda yaylası", EF:"Grönland ve Antarktika buzulu",
 };
 const GRUP = {A:"Tropikal", B:"Kurak", C:"Ilıman", D:"Soğuk", E:"Kutup"};
-const GRUP_RENK = {A:"#3f8c7c", B:"#c9ae7b", C:"#6e9650", D:"#5780ad", E:"#b8bec0"};
+const GRUP_RENK = {A:"#0078ff", B:"#ffdc64", C:"#64ff50", D:"#37c8ff", E:"#b2b2b2"};
 // Gokkusagi degil; koyu zeminde iki ucu da secilir kalir.
 const RAMPA = {
   sicaklik:["#2b3a6e","#34599a","#4c84ae","#83aec0","#c3d3cb","#e3d4a3","#e0ab67","#cf7c46","#b0503a","#852d33"],

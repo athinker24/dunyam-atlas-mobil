@@ -339,18 +339,18 @@ bakmak bu yüzden her zaman "evet" der ve 2 MB'lık boş commit'ler birikir.
 (viewer.json'dan) ve buradaki `uret.py` (kendi koşusundan) aynı içerik özetini
 üretti, yalnız zaman damgası farklıydı.
 
-### 7.4 Palet iki yerde duruyor — ŞU AN AYRIŞIK
+### 7.4 Palet iki yerde duruyor
 
 `app.js` içindeki `KPAL` (renkler) ve `KREF` (Dünya karşılıkları) blokları
 masaüstü şablonuyla birebir aynı olmalıydı; asıl projedeki `_atlas.py` ikisini
 karşılaştırır ve farklıysa durur. İki kopyanın sessizce ayrışması bu projede
 zaten bir kez gerçek bir hataya yol açtı.
 
-**Eylül 2026'da bilerek ayrıştırıldı:** yeni koyu arayüz için `KPAL` yeniden
-kuruldu (düşük doygunluk, kabartmayla okunur; ana grup ton aileleri aynı).
-`KREF` değişmedi. Masaüstü şablonu yeni palete taşınana kadar `_atlas.py`'nin
-palet karşılaştırması DURACAK; bu beklenen bir sonuç, hata değil. Karar:
-dünyanın sahibi onayladı.
+Eylül 2026'da koyu arayüz için `KPAL` düşük doygunluklu bir palete çevrilmişti.
+**2 Aralık'ta (sahibi: "bizim renkleri bunun ile aynı yap")
+`KPAL` yeniden Beck vd.'nin yayımladığı palete döndü**; `uret.py` `LEG` ve deney
+panelleriyle aynı, gerçek Dünya haritalarıyla birebir karşılaştırılabilir.
+`GRUP_RENK` de bu paletten (Am, BSk, Cfb, Dfb, ET). `KREF` değişmedi.
 
 ### 7.5 Kurulu PWA kurulduğu adrese bağlıdır
 
