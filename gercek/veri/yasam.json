@@ -1,0 +1,569 @@
+{
+ "ne": "Dünyam'ın yaşanabilirlik endeksi gerçek Dünya verisiyle (gercek/uret/yasanabilirlik.py; yöntem YASAM.md)",
+ "ortalama": 30.1,
+ "ortalama_dar": 29.2,
+ "ust": 3,
+ "kart_z": 2,
+ "puan_z": 3,
+ "etkenler": [
+  {
+   "ad": "Sıcaklık",
+   "ne": "yıllık ortalama, en soğuk ve en sıcak ay",
+   "agirlik": 3.0
+  },
+  {
+   "ad": "Su",
+   "ne": "nem oranı, nehir ve göl erişimi",
+   "agirlik": 3.0
+  },
+  {
+   "ad": "Gıda",
+   "ne": "bitki üretimi ve büyüme sezonu",
+   "agirlik": 2.0
+  },
+  {
+   "ad": "Mevsimsellik",
+   "ne": "sıcaklık aralığı, kurak ay sayısı ve yağışın yığılması",
+   "agirlik": 1.5
+  },
+  {
+   "ad": "Arazi",
+   "ne": "eğim ve yükseklik",
+   "agirlik": 1.5
+  },
+  {
+   "ad": "Toprak",
+   "ne": "toprak türünün verimliliği (gıdanın içinde)",
+   "agirlik": 0.0
+  },
+  {
+   "ad": "Deniz",
+   "ne": "kıyıya uzaklık",
+   "agirlik": 0.5
+  },
+  {
+   "ad": "Tehlike",
+   "ne": "deprem ve volkan",
+   "agirlik": 1.0
+  },
+  {
+   "ad": "Hastalık",
+   "ne": "sivrisinek kaynaklı hastalık mevsimi",
+   "agirlik": 2.0
+  },
+  {
+   "ad": "Taşkın",
+   "ne": "nehir taşkın ovası ve alçak kıyı",
+   "agirlik": 0.5
+  },
+  {
+   "ad": "Alan",
+   "ne": "çevredeki elverişli kara genişliği",
+   "agirlik": 0
+  }
+ ],
+ "siniflar": {
+  "1": {
+   "ad": "Yaşanmaz",
+   "ne": "Bir ya da birkaç etken tek başına yaşamı engelliyor: ölümcül soğuk ya da sıcak, susuzluk, yüksek dağ.",
+   "ornek": "Sahra'nın içi, Tibet'in yüksek platosu, Antarktika",
+   "renk": [
+    96,
+    62,
+    62
+   ],
+   "alt": 0,
+   "pay": 0.4157,
+   "pay_dar": 0.4294
+  },
+  "2": {
+   "ad": "Çok zor",
+   "ne": "Çok seyrek yaşam; geçim zor, insan yerleşimi küçük ve dağınık.",
+   "ornek": "Sahel'in kuzeyi, Yakutya, Patagonya",
+   "renk": [
+    176,
+    92,
+    64
+   ],
+   "alt": 25,
+   "pay": 0.1199,
+   "pay_dar": 0.1195
+  },
+  "3": {
+   "ad": "Zor",
+   "ne": "Yaşanır ama bir ya da iki ağır kısıt var: soğuk kış, kuraklık, dik arazi ya da kıtanın içi.",
+   "ornek": "Orta Asya bozkırı, İç Moğolistan, Anadolu platosu",
+   "renk": [
+    214,
+    160,
+    78
+   ],
+   "alt": 45,
+   "pay": 0.1549,
+   "pay_dar": 0.1518
+  },
+  "4": {
+   "ad": "Orta",
+   "ne": "Kabul edilebilir koşullar, belirgin zayıf yönlerle; tarım mümkün ama güvenli değil.",
+   "ornek": "Doğu Avrupa, Orta Anadolu, Kuzey Hindistan",
+   "renk": [
+    220,
+    208,
+    104
+   ],
+   "alt": 62,
+   "pay": 0.1561,
+   "pay_dar": 0.1476
+  },
+  "5": {
+   "ad": "Elverişli",
+   "ne": "Çoğu etken iyi: ılıman, yeterli su, düz ya da hafif eğimli, verimli toprak.",
+   "ornek": "Batı Avrupa, Kuzey Çin ovası, Kuzeydoğu ABD",
+   "renk": [
+    132,
+    186,
+    88
+   ],
+   "alt": 78,
+   "pay": 0.0416,
+   "pay_dar": 0.0404
+  },
+  "6": {
+   "ad": "Çok elverişli",
+   "ne": "Hemen her etken uygun, geniş ve düz alan: dünyanın en yoğun yerleşilen bölgeleri.",
+   "ornek": "Ganj ovası, Yangtze deltası, Po ovası",
+   "renk": [
+    40,
+    142,
+    84
+   ],
+   "alt": 90,
+   "pay": 0.0123,
+   "pay_dar": 0.0118
+  },
+  "7": {
+   "ad": "Buz",
+   "ne": "Kalıcı buz örtüsü.",
+   "ornek": "Antarktika, Grönland",
+   "renk": [
+    232,
+    236,
+    240
+   ],
+   "alt": null,
+   "pay": 0.0996,
+   "pay_dar": 0.0996
+  }
+ },
+ "noktalar": {
+  "Po ovası (Bologna)": {
+   "puan": 87.7,
+   "sinif": "Elverişli",
+   "etken": [
+    1.0,
+    1.0,
+    0.88,
+    1.0,
+    0.85,
+    0.8,
+    0.93,
+    1.0,
+    0.91,
+    1.0,
+    1.0
+   ]
+  },
+  "Kuzey Çin ovası (Zhengzhou)": {
+   "puan": 92.0,
+   "sinif": "Çok elverişli",
+   "etken": [
+    0.98,
+    1.0,
+    0.97,
+    1.0,
+    1.0,
+    0.95,
+    0.7,
+    1.0,
+    0.69,
+    1.0,
+    1.0
+   ]
+  },
+  "Paris havzası": {
+   "puan": 91.2,
+   "sinif": "Çok elverişli",
+   "etken": [
+    0.99,
+    1.0,
+    0.88,
+    1.0,
+    1.0,
+    0.8,
+    0.87,
+    1.0,
+    1.0,
+    0.85,
+    1.0
+   ]
+  },
+  "Ukrayna bozkırı (Harkov)": {
+   "puan": 87.3,
+   "sinif": "Elverişli",
+   "etken": [
+    0.85,
+    1.0,
+    0.97,
+    1.0,
+    1.0,
+    0.95,
+    0.77,
+    1.0,
+    0.98,
+    0.92,
+    1.0
+   ]
+  },
+  "Etiyopya yaylası (Addis Ababa)": {
+   "puan": 58.3,
+   "sinif": "Zor",
+   "etken": [
+    0.9,
+    1.0,
+    0.82,
+    0.97,
+    0.49,
+    0.7,
+    0.71,
+    0.92,
+    1.0,
+    1.0,
+    0.95
+   ]
+  },
+  "Ganj ovası (Lucknow)": {
+   "puan": 59.4,
+   "sinif": "Zor",
+   "etken": [
+    0.56,
+    1.0,
+    0.82,
+    1.0,
+    1.0,
+    0.7,
+    0.65,
+    1.0,
+    0.63,
+    0.83,
+    1.0
+   ]
+  },
+  "Yunnan yaylası (Kunming)": {
+   "puan": 82.8,
+   "sinif": "Elverişli",
+   "etken": [
+    0.96,
+    1.0,
+    0.81,
+    1.0,
+    0.82,
+    0.68,
+    0.68,
+    1.0,
+    0.94,
+    0.97,
+    1.0
+   ]
+  },
+  "Amazon ormanı (Manaus)": {
+   "puan": 32.4,
+   "sinif": "Çok zor",
+   "etken": [
+    0.4,
+    1.0,
+    0.7,
+    1.0,
+    1.0,
+    0.5,
+    0.63,
+    1.0,
+    0.5,
+    0.94,
+    0.72
+   ]
+  },
+  "Nil vadisi (Kahire)": {
+   "puan": 82.5,
+   "sinif": "Elverişli",
+   "etken": [
+    0.78,
+    1.0,
+    0.97,
+    1.0,
+    0.98,
+    0.95,
+    0.9,
+    1.0,
+    1.0,
+    0.7,
+    1.0
+   ]
+  },
+  "Mezopotamya (Bağdat)": {
+   "puan": 83.4,
+   "sinif": "Elverişli",
+   "etken": [
+    0.8,
+    1.0,
+    0.97,
+    1.0,
+    1.0,
+    0.95,
+    0.71,
+    1.0,
+    1.0,
+    0.81,
+    1.0
+   ]
+  },
+  "Kanada kalkanı (Thompson)": {
+   "puan": 17.3,
+   "sinif": "Yaşanmaz",
+   "etken": [
+    0.18,
+    1.0,
+    0.28,
+    0.82,
+    1.0,
+    0.3,
+    0.74,
+    1.0,
+    1.0,
+    0.91,
+    0.7
+   ]
+  },
+  "Sibirya taygası (Yakutsk)": {
+   "puan": 0.4,
+   "sinif": "Yaşanmaz",
+   "etken": [
+    0.0,
+    1.0,
+    0.05,
+    0.19,
+    1.0,
+    0.3,
+    0.64,
+    1.0,
+    1.0,
+    0.76,
+    0.7
+   ]
+  },
+  "Sahra içi": {
+   "puan": 0.0,
+   "sinif": "Yaşanmaz",
+   "etken": [
+    0.66,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.4,
+    0.62,
+    1.0,
+    1.0,
+    1.0,
+    0.7
+   ]
+  },
+  "Tibet platosu (Nagqu)": {
+   "puan": 0.0,
+   "sinif": "Yaşanmaz",
+   "etken": [
+    0.27,
+    1.0,
+    0.0,
+    1.0,
+    0.06,
+    0.17,
+    0.64,
+    1.0,
+    1.0,
+    1.0,
+    0.7
+   ]
+  },
+  "Orta Anadolu (Kayseri)": {
+   "puan": 14.6,
+   "sinif": "Yaşanmaz",
+   "etken": [
+    0.96,
+    1.0,
+    0.65,
+    1.0,
+    0.05,
+    0.41,
+    0.84,
+    0.85,
+    1.0,
+    1.0,
+    0.99
+   ]
+  },
+  "Bengal deltası (Dakka)": {
+   "puan": 57.0,
+   "sinif": "Zor",
+   "etken": [
+    0.53,
+    1.0,
+    0.88,
+    1.0,
+    1.0,
+    0.8,
+    0.93,
+    1.0,
+    0.5,
+    0.78,
+    1.0
+   ]
+  },
+  "Java (Yogyakarta)": {
+   "puan": 42.4,
+   "sinif": "Çok zor",
+   "etken": [
+    0.43,
+    1.0,
+    0.64,
+    1.0,
+    0.64,
+    0.4,
+    0.97,
+    0.92,
+    0.5,
+    1.0,
+    0.93
+   ]
+  },
+  "Kongo havzası (Mbandaka)": {
+   "puan": 60.6,
+   "sinif": "Zor",
+   "etken": [
+    0.62,
+    1.0,
+    0.7,
+    1.0,
+    1.0,
+    0.5,
+    0.64,
+    1.0,
+    0.5,
+    0.79,
+    1.0
+   ]
+  },
+  "ABD Ortabatı (Iowa)": {
+   "puan": 91.9,
+   "sinif": "Çok elverişli",
+   "etken": [
+    0.95,
+    1.0,
+    0.97,
+    0.97,
+    1.0,
+    0.95,
+    0.61,
+    1.0,
+    0.86,
+    0.91,
+    1.0
+   ]
+  },
+  "Pampa (Buenos Aires batısı)": {
+   "puan": 90.1,
+   "sinif": "Çok elverişli",
+   "etken": [
+    0.92,
+    1.0,
+    0.97,
+    1.0,
+    1.0,
+    0.95,
+    0.85,
+    1.0,
+    0.77,
+    0.92,
+    1.0
+   ]
+  },
+  "Konya ovası": {
+   "puan": 96.9,
+   "sinif": "Çok elverişli",
+   "etken": [
+    0.98,
+    1.0,
+    0.97,
+    1.0,
+    1.0,
+    0.95,
+    0.87,
+    1.0,
+    1.0,
+    0.93,
+    1.0
+   ]
+  },
+  "İç Anadolu (Polatlı)": {
+   "puan": 72.1,
+   "sinif": "Orta",
+   "etken": [
+    0.99,
+    1.0,
+    0.62,
+    1.0,
+    0.81,
+    0.38,
+    0.85,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "İran platosu (İsfahan)": {
+   "puan": 63.4,
+   "sinif": "Orta",
+   "etken": [
+    0.96,
+    1.0,
+    0.52,
+    1.0,
+    0.95,
+    0.2,
+    0.78,
+    1.0,
+    1.0,
+    0.92,
+    0.98
+   ]
+  },
+  "Meksika yaylası (Bajío)": {
+   "puan": 78.1,
+   "sinif": "Elverişli",
+   "etken": [
+    0.78,
+    1.0,
+    0.82,
+    1.0,
+    0.9,
+    0.7,
+    0.79,
+    1.0,
+    0.82,
+    0.93,
+    1.0
+   ]
+  }
+ },
+ "kaynak": "WorldClim 2.1; ETOPO 2022; HWSD v2 (FAO/IIASA 2023); HydroRIVERS v1.0 (Lehner ve Grill 2013); PB2002 (Bird 2003); Smithsonian GVP Holocene; Natural Earth"
+}

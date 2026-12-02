@@ -24,6 +24,59 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 | ilçe sınırları | çizgi, 0.001° | | geoBoundaries CGAZ ADM2 (~49 bin birim) |
 | yer adları, çevrimdışı arama | ~40 bin yer | | Natural Earth (Türkçe adlar) ve GeoNames cities15000 |
 
+## Yaşanabilirlik (`gercek-yasam` dalı)
+
+Yaşam sekmesi → Yaşanabilirlik. Dünyam'ın endeksi (`YASAM.md`, `yasam/yasam.py`) gerçek Dünya
+verisiyle: etkenler, ağırlıklar, eşikler ve birleşim AYNI (üretici `gercek/uret/yasanabilirlik.py`
+Dünyam'ın `etkenler()`, `birlestir()`, `hastalik_aylari()` fonksiyonlarını doğrudan çağırır).
+Değişen yalnız girdiler: WorldClim 2.1 aylık iklim, ETOPO 2022 30″ yükseklik, aynı su dengesi
+(Oudin PE, kar ve 150 mm toprak kovası; Dünya'nın atmosfer üstü ışınımıyla), HWSD v2 toprak
+türleri (birim bileşenlerinin paylarıyla; kent toprağı Technosol en yakın doğal toprakla
+doldurulur; Dünyam'da olmayan WRB türlerinin verimliliği aynı ölçekte yargı), HydroRIVERS
+nehirleri (ortalama debi ≥ 10 m³/s; sınıf 200 ve 2000 m³/s), Natural Earth gölleri, PB2002 levha
+sınırları, Smithsonian GVP Holocene volkanları (30 km). Izgara 2.5′ (~4.6 km); Dünyam'ın hücre
+cinsinden yarıçapları (~9.7 km) km'ye çevrildi, uzaklıklar küre üstünde. Harita z3 (~4.9 km),
+kartın sınıf ve puanı z3, etkenleri z2 (~9.8 km). İki nehir çevresi seçeneği Dünyam'daki gibi.
+
+Sonuç (kara alanına göre): yaşanmaz %41.6, çok zor %12.0, zor %15.5, orta %15.6, elverişli %4.2,
+çok elverişli %1.2, buz %10.0; kara ortalaması 30.1 (Dünyam 56.0).
+
+Sağlama (Dünyam'ın YASAM.md'deki bölgeleri, bu kez gerçek ızgaradan):
+
+| bölge | Dünyam'daki ezbere sağlama | gerçek veriyle |
+|---|---|---|
+| Po ovası | 96 | 88 |
+| Kuzey Çin ovası | 96 | 92 |
+| Paris havzası | 91 | 91 |
+| Ukrayna bozkırı | 85 | 87 |
+| Nil vadisi | 83 | 83 |
+| Mezopotamya | 82 | 83 |
+| Etiyopya yaylası | 80 | 58 |
+| Yunnan yaylası | 72 | 83 |
+| Ganj ovası | 67 | 59 |
+| Amazon | 42 | 32 |
+| Kanada kalkanı | 21 | 17 |
+| Sibirya taygası | 2 | 0 |
+| Sahra içi | 0 | 0 |
+| Tibet platosu | 0 | 0 |
+
+Ek noktalar: ABD Ortabatı 92, Pampa 90, Konya ovası 97, Meksika yaylası 78, Polatlı 72, İsfahan 63,
+Kongo havzası 61, Bengal deltası 57, Java 42, Kayseri 15.
+
+Bilinen sapmalar (düzeltilmedi; modeli bölgelere uydurmak olurdu):
+- **Eğim gerçek arazide daha sert işler.** Aynı ölçüyle (m / 9.7 km, ~19 km yumuşatma) kara
+  eğiminin medyanı Dünya'da 40, Dünyam'da 29; 90. yüzdelik 212 ve 142. Arazi etkeni 0.5'in altında
+  kalan kara Dünya'da %16, Dünyam'da %8. Dağlık platolar (Anadolu'nun kenarları, İran, Etiyopya)
+  bu yüzden sert. Yumuşatma yarıçapı tek bir yanardağın yamacını çevresindeki ovaya yayıyor:
+  Kayseri, Erciyes'in eteğinde, 15 puanla "yaşanmaz" (arazi etkeni 0.05); 60 km batıdaki düz
+  ovalar orta ve elverişli.
+- **Sıcak ve nemli yoğun bölgeler düşük.** Ganj 59, Bengal 57, Java 42: Dünyam'ın modelinde de
+  bilinen sapma (YASAM.md): sıcaklık nişinin kenarı ve sıtma mevsimi; yılda iki ürünlük pirinç
+  tarımı modelde yok.
+- **İklim 1970-2000.** WorldClim normalleri; Köppen katmanı 1991-2020.
+- Tehlike etkeni yalnız levha sınırına ve volkana bakar (Dünyam'daki gibi); gerçek sismik tehlike
+  haritası (GEM) değil.
+
 ## Sınırlar
 
 Ayarlardaki "Sınırlar" açıkken ülke sınırları her ölçekte (Natural Earth kara sınırı çizgileri, 0.001°; kıyı çizgisi sınır diye çizilmez, tartışmalı sınırlar kesik), il ve eyalet sınırları (kesik çizgi) ~8 km/piksel yakınında, ilçe sınırları ~2 km/piksel yakınında çizilir; il adları büyük harfle, ilçe adları daha yakında. Döşemeli (`veri/idari/1/` 45°, `veri/idari/2/` 22,5°), yalnız ekrandaki döşemeler yüklenir; en büyük ilçe döşemesi 1,6 MB (sıkıştırılınca ~0,6 MB). Kartta "Yer:" satırı ilçe, il ve ülkeyi verir. İl ve ilçe çizgileri yalnız iç sınırlardır (aynı ülkedeki iki birimin ortak kenarı); kıyı ve ülke sınırı bu katmanda yok. İki kademe farklı kaynaklardan geldiği için il çizgisi ile ilçe çizgisi bazı yerlerde birkaç yüz metre ayrışır.
@@ -52,6 +105,7 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
     python gercek/uret/iklim.py        # aylık sıcaklık, yağış, kar (~3 dk)
     python gercek/uret/deniz_hava.py   # rüzgâr, akıntı, deniz sıcaklığı ve buz
     python gercek/uret/vektor.py       # göl, nehir, buzul, sınır
+    python gercek/uret/yasanabilirlik.py # Dünyam'ın yaşanabilirlik endeksi (~12 dk, ~9 GB; pyogrio, shapely)
     python gercek/uret/idari.py        # il ve ilçe sınırları (pyarrow, shapely ister)
     python gercek/uret/yerler.py       # yer adı dizini ve harita etiketleri
     python gercek/uret/dizin.py        # hangi döşemelerin var olduğu

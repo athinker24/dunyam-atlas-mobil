@@ -19,6 +19,14 @@ for f in physical/ne_10m_glaciated_areas physical/ne_10m_rivers_lake_centerlines
   dl https://naciscdn.org/naturalearth/10m/$f.zip "$(basename $f).zip"; done
 dl https://data.source.coop/tge-labs/admin-boundaries/geoBoundaries/geoBoundariesCGAZ_ADM2.parquet gb_ADM2.parquet
 dl https://download.geonames.org/export/dump/cities15000.zip cities15000.zip
+# yaşanabilirlik girdileri
+dl https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/HWSD/HWSD2_RASTER.zip HWSD2_RASTER.zip
+dl https://s3.eu-west-1.amazonaws.com/data.gaezdev.aws.fao.org/HWSD/HWSD2_DB.zip HWSD2_DB.zip
+mkdir -p hwsd && unzip -o -q HWSD2_RASTER.zip -d hwsd && unzip -o -q HWSD2_DB.zip -d hwsd
+(cd hwsd && mdb-export HWSD2.mdb HWSD2_SMU > smu.csv)      # mdbtools
+dl https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_shp.zip HydroRIVERS.zip
+dl https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_steps.json PB2002_steps.json
+dl "https://webservices.volcano.si.edu/geoserver/GVP-VOTW/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=GVP-VOTW:Smithsonian_VOTW_Holocene_Volcanoes&outputFormat=application/json" volkan.json
 # Beck vd. 2023 Köppen-Geiger (figshare 21789074): koppen_geiger_tif.zip içinden
 # 1991_2020/koppen_geiger_0p00833333.tif bu klasöre konur
 echo "Beck haritası: https://figshare.com/articles/dataset/21789074 (koppen_geiger_tif.zip) -> $H/koppen_geiger_0p00833333.tif"

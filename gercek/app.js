@@ -35,9 +35,10 @@ const BFT = [0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
 const KATMANLAR = {
   iklim: [["kop","Köppen"],["sicaklik","Sıcaklık"],["yagis","Yağış"],["kar","Kar"],["dolasim","Rüzgâr, akıntı"]],
   yeryuzu: [["yukseklik","Yükseklik"]],
+  yasam: [["yasam","Yaşanabilirlik"]],
 };
 const ALTBASLIK = {kop:"İklim sınıfları, Köppen-Geiger", sicaklik:"Sıcaklık", yagis:"Yağış", kar:"Kar örtüsü",
-  dolasim:"Rüzgâr, akıntı ve deniz sıcaklığı", yukseklik:"Yükseklik ve deniz tabanı"};
+  dolasim:"Rüzgâr, akıntı ve deniz sıcaklığı", yukseklik:"Yükseklik ve deniz tabanı", yasam:"Yaşanabilirlik, Dünyam'ın on bir etkenli puanı"};
 const DEG = Math.PI/180, R_KM = 6371.0;
 
 const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
@@ -57,10 +58,10 @@ const yone = (u, v) => YONE[Math.round(((Math.atan2(u, v)*180/Math.PI) + 360) % 
 const bofor = h => { let b = 0; while(b < BFT.length && h >= BFT[b]) b++; return b; };
 
 /* ---- durum ---- */
-const S = {g:"iklim", katman:"kop", son:{iklim:"kop", yeryuzu:"yukseklik"}, ay:-1, kabartma:true, su:true, buz:true, ad:true,
+const S = {g:"iklim", katman:"kop", son:{iklim:"kop", yeryuzu:"yukseklik", yasam:"yasam"}, ay:-1, yasamKiyi:"genis", kabartma:true, su:true, buz:true, ad:true,
   sinir:false, piksel:false, izole:null, akim:"ruzgar"};
-try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","piksel","ad"]) if(a in k) S[a] = k[a]; } catch(e){}
-const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, piksel:S.piksel, ad:S.ad})); } catch(e){} };
+try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","piksel","ad","yasamKiyi"]) if(a in k) S[a] = k[a]; } catch(e){}
+const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, piksel:S.piksel, ad:S.ad, yasamKiyi:S.yasamKiyi})); } catch(e){} };
 let D = null;                    // dizin, kop.json, iklim.json, deniz_hava.json
 const V = {k: 3, ox: 0, oy: 0};  // ekran = (boylam+180)*k + ox, (90-enlem)*k + oy (CSS piksel)
 let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -237,6 +238,7 @@ function ciz(){
   const zz = dosemeleriCiz("zemin", D.dizin.zemin.ust, hamAl("zemin"), true);
   let zKat = zz;
   const k = S.katman;
+  if(k === "yasam" && D.yasam) zKat = dosemeleriCiz(yasamKat(), D.yasam.ust, hamAl(yasamKat()));
   if(k === "kop") zKat = dosemeleriCiz("kop", D.dizin.kop.ust, S.izole ? (z, x, y) => { const o = doseme("kop", z, x, y); if(o.durum === -1) return false; return izoleDoseme(z, x, y); } : hamAl("kop"));
   else if(k === "sicaklik" || k === "yagis" || k === "kar") zKat = dosemeleriCiz(k === "kar" ? "kar" : (k === "sicaklik" ? "t0" : "p0"), 3, (z, x, y) => renkliDoseme(k, z, x, y));
   else if(k === "dolasim"){ zx.fillStyle = "rgba(11,17,22,.45)"; zx.fillRect(0, 0, W, H);
@@ -259,7 +261,7 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
   const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
   const gor = b => !(b[2] < l0 || b[0] > l1 || b[3] < a0 || b[1] > a1);
   const kmpx = 111.32/V.k;                       // ekranda bir CSS pikselin km'si (ekvator)
-  if(S.buz && VEK.buz && (S.katman === "kar" || S.katman === "kop" || S.katman === "yukseklik")){
+  if(S.buz && VEK.buz && (S.katman === "kar" || S.katman === "kop" || S.katman === "yukseklik" || S.katman === "yasam")){
     g.fillStyle = S.katman === "kop" ? "rgba(236,242,246,.0)" : "rgba(236,242,246,.55)";
     if(S.katman !== "kop"){ g.beginPath(); for(const o of VEK.buz.buz) if(gor(o.kutu)) yolCiz(g, o.p, true); g.fill("evenodd"); } }
   if(S.su && VEK.su){
@@ -374,6 +376,24 @@ function idariAdCiz(g, cizilen){ const gg = gorunen();
     etiketKutu.push(k); g.textAlign = "center";
     yaziCiz(g, s, sx*dpr, sy*dpr, boy, kad === 1 ? "#dedad2" : "#c4c0b8", kad === 1 ? 600 : 500);
     g.textAlign = "start"; g.letterSpacing = "0px"; } }
+
+/* ---- yaşanabilirlik (gercek/uret/yasanabilirlik.py: Dünyam'ın modeli, gerçek veriyle) ---- */
+const yasamKat = () => S.yasamKiyi === "dar" ? "yasamd" : "yasam";
+async function yasamSatiri(lon, lat){ if(!D.yasam) return "";
+  const on = S.yasamKiyi === "dar" ? "yvd" : "yv", kz = D.yasam.kart_z;
+  const px = await Promise.all([0, 1, 2, 3, 4].map(i => pikselOku(on + i, lon, lat, kz)));
+  const pp = D.dizin[S.yasamKiyi === "dar" ? "ypd" : "yp"] ? await pikselOku(S.yasamKiyi === "dar" ? "ypd" : "yp", lon, lat, D.yasam.puan_z) : null;
+  if(pp && pp[3]){ if(!pp[0]) return ""; px[0] = [pp[0], pp[1], px[0] ? px[0][2] : 0, 255]; }   // sınıf ve puan haritanın seviyesinden
+  if(!px[0] || !px[0][3] || !px[1]) return "";
+  const kod = px[0][0] & 15, c = D.yasam.siniflar[kod]; if(!c) return "";
+  if(kod === 7) return `<div class="k-bk"><b>Yaşanabilirlik</b> ${c.ad} · ${c.ne}</div>`;
+  const f = [px[0][2]/250]; for(let i=1;i<=3;i++) f.push(px[i][0]/250, px[i][1]/250, px[i][2]/250); f.push(px[4][0]/250);   // etkenler × 250 (1/50 adım)
+  const E = D.yasam.etkenler, yuz = v => "%" + Math.round(v*100), puan = Math.round(px[0][1]/2.5);
+  const sirali = E.map((e, i) => ({ad:e.ad, v:f[i]})).sort((a, b) => a.v - b.v);
+  const zayif = sirali.filter(e => e.v < 0.75), iyi = sirali.filter(e => e.v >= 0.75);
+  return `<div class="k-bk"><b>Yaşanabilirlik</b> ${c.ad} · ${puan}/100 <small>${c.ne}</small></div>`
+    + (zayif.length ? `<div class="k-bk"><b>Zayıf yönler</b> ${zayif.map(e => `${e.ad} ${yuz(e.v)}`).join(" · ")}</div>` : "")
+    + (iyi.length ? `<div class="k-bk"><b>İyi yönler</b> ${iyi.map(e => `${e.ad} ${yuz(e.v)}`).join(" · ")}${(px[0][0] >> 4) & 1 ? " · nehir ya da göl kıyısı: su erişimi var" : ""}</div>` : ""); }
 
 /* ---- arama ---- */
 let YER = null;
@@ -518,6 +538,7 @@ async function kartAc(sx, sy){ const [lon, lat] = ekranDen(sx, sy); if(lat > 90 
     const kr = await pikselOku("kar", lon, lat); const ortu = kr ? (kr[0] | ((kr[1] & 15) << 8)) : 0, kalici = kr ? !!(kr[2] & 2) : false;
     const yil = T.reduce((a, b) => a + b, 0)/12, pyil = P.reduce((a, b) => a + b, 0), sicak = T.indexOf(Math.max(...T)), soguk = T.indexOf(Math.min(...T)), r = v => eksi(Math.round(v));
     const [ilce, il] = await idariBul(lon, lat);
+    const yasamH = S.katman === "yasam" ? await yasamSatiri(lon, lat) : "";
     const yerAdi = [ilce && ilce.ad, il && il.ad, (il || ilce) && (il || ilce).ulke].filter((v, i, a) => v && a.indexOf(v) === i);
     if(isaret[0] !== lon || isaret[1] !== lat) return;
     let kar = ""; const n = [...Array(12).keys()].filter(m => ortu >> m & 1);
@@ -528,7 +549,7 @@ async function kartAc(sx, sy){ const [lon, lat] = ekranDen(sx, sy); if(lat > 90 
       + `<div class="k-sayilar"><div><em>${r(yil)}°</em><span>ortalama</span></div><div><em>${r(T[sicak])}°</em><span>${AYLAR[sicak]}</span></div>`
       + `<div><em>${r(T[soguk])}°</em><span>${AYLAR[soguk]}</span></div><div><em>${Math.round(pyil).toLocaleString("tr-TR")}</em><span>mm/yıl</span></div></div>`
       + (yerAdi.length ? `<div class="k-satir"><b>Yer:</b> ${yerAdi.map(esc).join(", ")}</div>` : "")
-      + klimagram(T, P, S.ay, ortu) + kar
+      + yasamH + klimagram(T, P, S.ay, ortu) + kar
       + `<div class="k-alt"><span>Sınıf: Beck vd. 1991-2020 (1 km)</span><span>İklim: WorldClim 1970-2000 (4,6 km)</span></div>`;
     return; }
   // deniz (ya da veri dışı kara: buz örtüsü)
@@ -580,6 +601,12 @@ function aciklamaYaz(){ const el = $("#aciklama"), k = S.katman, yil = S.ay < 0;
     : `<div class="dol-not"><span><i style="background:#e8eef3;height:8px"></i>${AYLAR[S.ay]} ortasında kar örtüsü</span><span><i style="background:#343a3e;height:8px"></i>örtü yok</span></div>`;
   else if(k === "dolasim") el.innerHTML = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup"><button role="radio" data-akim="ruzgar" aria-checked="${S.akim === "ruzgar"}">Rüzgâr</button><button role="radio" data-akim="akinti" aria-checked="${S.akim === "akinti"}">Akıntı</button></div></div>`
     + olcekHtml(RAMPA.sicaklik, [[0,"−2°"],[.5,"15°"],[1,"32°"]], "deniz yüzeyi sıcaklığı; beyaz: deniz buzu" + (yil ? " (yıllık; parçacıklar bu ayın)" : ""));
+  else if(k === "yasam" && D.yasam){ const pk = S.yasamKiyi === "dar" ? "pay_dar" : "pay";
+    el.innerHTML = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Nehir çevresi">`
+      + [["genis","Geniş, yumuşak"],["dar","Nehrin yanı"]].map(([a, t]) => `<button role="radio" data-yasamkiyi="${a}" aria-checked="${S.yasamKiyi === a}">${t}</button>`).join("") + `</div></div>`
+      + `<div class="dol-not">` + Object.values(D.yasam.siniflar).filter(c => c[pk] >= 0.005).map(c =>
+        `<span><i style="background:rgb(${c.renk.join(",")});height:8px"></i>${c.ad} <b>%${Math.round(c[pk]*100)}</b></span>`).join("") + `</div>`;
+    el.querySelectorAll("[data-yasamkiyi]").forEach(b => b.onclick = () => { S.yasamKiyi = b.dataset.yasamkiyi; kaydet(); arayuz(); }); }
   else if(k === "yukseklik") el.innerHTML = olcekHtml(ARAZI_DURAK.map(d => d[1]), [[0,"0"],[.25,"500"],[.5,"1500"],[.75,"3500"],[1,"6000 m"]], "")
     + olcekHtml(["#224d52","#0f252f","#070f16"], [[0,"0"],[.5,"~400"],[1,"6000 m"]], "deniz derinliği; ETOPO 2022, karada ~1,2 km'ye kadar");
   el.querySelectorAll("[data-akim]").forEach(b => b.onclick = () => { S.akim = b.dataset.akim; aciklamaYaz(); parcacikBaslat(); });
@@ -626,12 +653,15 @@ function kaynaklarYaz(){ const k = [
   ["Kara, göller, nehirler, buzullar, sınırlar", "Natural Earth 1:10 milyon (kamu malı)", "https://www.naturalearthdata.com/"],
   ["Yer adları ve çevrimdışı arama", "Natural Earth yerleşim ve coğrafi adları (Türkçe adlarıyla); GeoNames, nüfusu 15 binden büyük yerleşimler (CC BY 4.0)", "https://www.geonames.org/"],
   ["İl ve ilçe sınırları", "İller: Natural Earth 10m admin-1 (kamu malı); ilçeler: geoBoundaries CGAZ ADM2 (Runfola vd. 2020, CC BY 4.0)", "https://www.geoboundaries.org/"],
+  ["Yaşanabilirlik", "Dünyam'ın modeli (YASAM.md) gerçek girdilerle: WorldClim, ETOPO, HWSD v2 toprak (FAO/IIASA 2023), HydroRIVERS nehir debisi (Lehner ve Grill 2013), PB2002 levha sınırları (Bird 2003), Smithsonian GVP volkanları", "https://www.fao.org/soils-portal/data-hub/soil-maps-and-databases/harmonized-world-soil-database-v20/en/"],
   ["Çevrimiçi arama", "OpenStreetMap Nominatim; veri © OpenStreetMap katkıcıları (ODbL)", "https://www.openstreetmap.org/copyright"]];
   $("#kaynaklar").innerHTML = k.map(([a, b, u]) => `<p><b>${a}</b>${b}${u ? ` · <a href="${u}" target="_blank" rel="noopener">kaynak</a>` : ""}</p>`).join(""); }
 
 async function baslat(){
   const [dizin, kop, zemin, iklim, dh] = await Promise.all(["dizin","kop","zemin","iklim","deniz_hava"].map(a => fetch(`veri/${a}.json`).then(r => r.json())));
-  D = {dizin, kop, zemin, iklim, dh};
+  const yasam = await fetch("veri/yasam.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  D = {dizin, kop, zemin, iklim, dh, yasam};
+  if(!yasam) document.querySelector('#sekmeler [data-g="yasam"]').hidden = true;
   kop.adlar.forEach((a, i) => { if(i) KPAL[a] = "#" + kop.renkler[i].map(v => v.toString(16).padStart(2, "0")).join(""); });
   kaynaklarYaz(); sinifListesi();
   addEventListener("resize", () => { boyutla(); }); boyutla(); sigdir(); arayuz();
