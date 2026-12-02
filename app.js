@@ -1451,6 +1451,7 @@ function baslat(J, resimler){
   $("#cipler").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if(b) katmanAc(KATMANLAR[+b.dataset.c]); });
   $("#sekmeler").addEventListener("click", e => { const b = e.target.closest("button[data-g]");
     if(!b || b.getAttribute("aria-disabled") === "true") return;
+    if(!kartEl.hidden && kartDurak !== "ozet") kartDurakla("ozet");   // çipler yeniden görünsün
     const c = grupSon[b.dataset.g] || KATMANLAR.find(x => x.g === b.dataset.g); if(c) katmanAc(c); });
 
   /* --- ince kar dokusu (doku.py _kar_yaz, ~0.033°): hücre alanının yerine; ilk istekte yüklenir,
@@ -1489,7 +1490,7 @@ function baslat(J, resimler){
       dolasim:"Rüzgâr ve akıntılar, "+(donem<0 ? "yıllık net rüzgâr" : AYLAR[donem])}[k];
     aciklamaYaz(); boyut();
     // ay seridi acilinca dok ve kart yukselir; secili hucre kartin altinda kalmasin
-    if(sec!==null && !D.land[sec] && k!=="dolasim"){ sec = null; $("#kart").hidden = true; }
+    if(sec!==null && !D.land[sec] && k!=="dolasim") kartKapat();
     if(sec!==null) D.land[sec] ? kartYaz() : denizKartYaz();
   }
   $("#donem").innerHTML = `<button role="radio" data-d="-1" aria-checked="true">Yıl</button>` +
@@ -1688,8 +1689,17 @@ function baslat(J, resimler){
     return {ozet, yari: Math.min(tam, Math.max(ozet + 80, Math.round(ekran*0.62))), tam};
   }
   function kartBoy(h, anim){ kartHedefH = Math.round(h); kartEl.style.transition = anim ? "height .22s ease" : "none"; kartEl.style.height = kartHedefH + "px"; }
+  // Kart yarı ya da tama açılınca alttaki bölümün katman denetimleri (çipler, lejant, ay
+  // şeridi) gizlenir, yalnız bölüm sekmeleri kalır: aylık katmanda dok ~380 px tutup
+  // klimagramı ekran dışına itiyordu (Google Haritalar'da da açık sayfa alt çubuğa yaslanır).
+  function dokKucult(evet){
+    if(document.body.classList.contains("dok-kucuk") === evet) return;
+    document.body.classList.toggle("dok-kucuk", evet);
+    document.documentElement.style.setProperty("--dok-h", $("#dok").getBoundingClientRect().height+"px");
+    ciz(); }
   function kartDurakla(d, anim = true){
     kartDurak = d; kartEl.dataset.durak = d;
+    dokKucult(!yanEkran() && d !== "ozet");
     if(yanEkran()){ kartEl.style.height = ""; kartHedefH = 0; return; }
     kartBoy(kartDuraklar()[d], anim);
     if(d === "ozet") kartIc.scrollTop = 0;
@@ -1711,6 +1721,19 @@ function baslat(J, resimler){
     kartDurakla(kartDurak, yeni);
     if(!yeni && kartDurak !== "ozet") kartIc.scrollTop = ust;
   }
+  /* Klimagramda ay secimi: parmak grafigin ustunde yatay kaydirilinca ya da bir aya
+     dokununca o ayin degerleri ustte yazar. Yalniz kartin icinde; haritanin ayi
+     degismez (katman yillik olabilir). touch-action pan-y: dikey kaydirma kartin. */
+  let klimV = null, klimAy = -1, klimTut = null;
+  function klimSec(e){ const kutu = kartIc.querySelector(".klim-svg"); if(!kutu || !klimV) return;
+    const r = kutu.getBoundingClientRect(), k = r.width/KLIM.w, x = (e.clientX - r.left)/k;
+    const m = Math.max(0, Math.min(11, Math.floor((x - KLIM.sol)/((KLIM.w - KLIM.sol - KLIM.sag)/12))));
+    if(m === klimAy) return; klimAy = m;
+    kutu.innerHTML = klimagram(klimV, m); kartIc.querySelector(".klim-oku").innerHTML = klimOku(klimV, m); }
+  kartIc.addEventListener("pointerdown", e => { if(!e.target.closest(".klim-svg")) return; klimTut = e.pointerId;
+    try{ e.target.closest(".klim-svg").setPointerCapture(e.pointerId); }catch(_){} klimSec(e); });
+  kartIc.addEventListener("pointermove", e => { if(klimTut === e.pointerId) klimSec(e); });
+  for(const t of ["pointerup", "pointercancel"]) kartIc.addEventListener(t, e => { if(klimTut === e.pointerId) klimTut = null; });
   kartIc.addEventListener("click", e => { const b = e.target.closest("[data-ks]"); if(!b) return;
     kartSekme = {g: simdiki().g, s: b.dataset.ks};
     for(const x of kartIc.querySelectorAll("[data-ks]")) x.setAttribute("aria-selected", String(x === b));
@@ -1794,7 +1817,7 @@ function baslat(J, resimler){
       + `<div><em>${r(gun ? gun[soguk].gece : T[soguk])}°</em><span>${kisa(soguk)}${gun ? " gece" : ""}</span></div>`
       + `<div><em>${Math.round(D.pYil[j]).toLocaleString("tr-TR")}</em><span>mm / yıl</span></div></div>`;
     kartKur(ozet, [
-      {s:"iklim", ad:"İklim", html: klimagram(T, P, donem, karAl(D).ortuAy[j], karAl(D).kar.map(a=>a[j]), gun) + gunSatiri(gun) + karSatiri(j)},
+      {s:"iklim", ad:"İklim", html: klimKutu(klimV = {T, P, gun, kar: karAl(D).kar.map(a=>a[j]), ortuAy: karAl(D).ortuAy[j]}, klimAy = donem) + gunSatiri(gun) + karSatiri(j)},
       {s:"yeryuzu", ad:"Yeryüzü", html: `<div class="k-gun"><b>Konum</b> ${konum} · ${eksi(Math.round(D.elev[i]).toLocaleString("tr-TR"))} m</div>` + tektSatiri(lon, lat)},
       {s:"yasam", ad:"Yaşam", html: bitkiSatiri(lon, lat) + toprakSatiri(lon, lat) + tarimSatiri(lon, lat) + hayvanSatiri(lon, lat)},
       {s:"su", ad:"Su", html: suSatiri(lon, lat)}]);
@@ -1928,7 +1951,7 @@ function baslat(J, resimler){
         + `<div class="k-gun"><b>Konum</b> ${konum} · derinlik verisi yok</div>`},
       {s:"yeryuzu", ad:"Yeryüzü", html: tektSatiri(lon, lat)}]);
   }
-  function kartKapat(){ sec = null; kartEl.hidden = true; kartEl.style.height = ""; ciz(); }
+  function kartKapat(){ sec = null; kartEl.hidden = true; kartEl.style.height = ""; dokKucult(false); ciz(); }
   // secilen hucre acilan kartin altinda kaldiysa haritayi yukari kaydir. Kartin
   // ust kenari animasyon bitmeden olculemez: hedef yukseklikten hesaplanir.
   function gorunurYap(y){ const dokH = $("#dok").getBoundingClientRect().height;
@@ -1960,7 +1983,7 @@ function baslat(J, resimler){
       // dokunusun etkisi (secim, kart, kaydirma) geri alinir ve yakinlastirilir.
       if(sonDokun && now-sonDokun.t < 300 && Math.hypot(q.x-sonDokun.x, q.y-sonDokun.y) < 30){
         const o = sonDokun.once; ox = o.ox; oy = o.oy; sec = o.sec;
-        if(sec === null) $("#kart").hidden = true; else (D.land[sec] ? kartYaz() : denizKartYaz());
+        if(sec === null) kartKapat(); else (D.land[sec] ? kartYaz() : denizKartYaz());
         yakinlas(q.x, q.y, 2); sonDokun = null; }
       else {
         sonDokun = {...q, t:now, once:{ox, oy, sec}};
@@ -2011,34 +2034,62 @@ function baslat(J, resimler){
   window.__atlas = {D, durum:()=>({katman, donem, ox, oy, olcek, sec, webgl:!!G})};   // dogrulama betikleri icin
 }
 
-/* 12 aylik iklim grafigi: cubuk yagis, cizgi sicaklik. Secili ay vurgulu. */
-function klimagram(T, P, secili, ortuAy = 0, kar = null, gun = null){
-  const w = 330, h = 92, sol = 28, sag = 34, ust = 6, alt = 16, iw = w-sol-sag, ih = h-ust-alt;
-  const guzel = v => { for(const x of [10,20,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,3000]) if(v <= x) return x;
-    return Math.ceil(v/1000)*1000; };
-  const pm = guzel(Math.max(40, ...P));
-  // gunduz-gece bandi varsa olcek onu da kapsar
-  const tAlt = gun ? Math.min(...gun.map(o=>o.gece)) : Math.min(...T), tUst = gun ? Math.max(...gun.map(o=>o.gunduz)) : Math.max(...T);
-  const t0 = Math.floor((tAlt-1)/5)*5, t1 = Math.ceil((tUst+1)/5)*5;
-  const X = i => sol + (i+0.5)*iw/12, Yt = t => ust + (t1-t)/(t1-t0)*ih, bw = iw/12*0.58;
+/* Klimagram (2 Aralik, arayuz yenileme 2. asama; sahibi B'yi secti): iki panel,
+   ortak ay ekseni. Ustte sicaklik (cizgi aylik ortalama, bant gece ile gunduz),
+   altta yagis cubuklari (beyaz kisim o ay yagan kar), ay adlarinin altinda kar
+   ortusu seridi. Iki eksen tek alana bindirilmez: cift eksen okunmayi zorlastirir
+   (Schwabish, PolicyViz 2022); Weather Spark da sicaklik ve yagisi ayirir.
+   Kuraklik Walter-Lieth/Gaussen olcutuyle (yagis < 2 x sicaklik, yalniz 0 °C ustu
+   aylar) iki paneli birden kesen "su acigi" golgesi; Koppen'in "kurak mevsim"
+   tanimindan farkli oldugu icin adi bilerek baska (sahibi secti). Secili ay:
+   kartta grafigin ustunde degerleri yazar (klimOku). V = {T, P, gun, kar, ortuAy}. */
+const KLIM = {w: 360, sol: 34, sag: 8, tUst: 6, tH: 118, ara: 30, pH: 80};
+const suAcigi = (T, P) => T.map((t, m) => t > 0 && P[m] < 2*t);
+function klimagram(V, secili){
+  const {T, P, gun, kar, ortuAy} = V, {w, sol, sag, tUst, tH, ara, pH} = KLIM, iw = w - sol - sag, bw = iw/12;
+  const X = i => sol + (i + 0.5)*bw, f = v => v.toFixed(1);
+  const tA = gun ? Math.min(...gun.map(o => o.gece)) : Math.min(...T), tU = gun ? Math.max(...gun.map(o => o.gunduz)) : Math.max(...T);
+  let t0 = Math.floor((tA - 2)/10)*10, t1 = Math.ceil((tU + 2)/10)*10; if(t1 - t0 < 20) t1 = t0 + 20;
+  const Yt = t => tUst + (t1 - t)/(t1 - t0)*tH;
+  const pTep = tUst + tH + ara, pm = [20, 50, 100, 150, 200, 300, 400, 500, 750, 1000].find(x => x >= Math.max(...P)) || Math.ceil(Math.max(...P)/500)*500;
+  const Yp = p => pTep + (1 - p/pm)*pH, alt = pTep + pH, h = alt + 30;
   let s = `<svg class="klimagram" viewBox="0 0 ${w} ${h}" role="img" aria-label="Aylık sıcaklık ve yağış">`;
-  for(const t of [t0, t1]) s += `<line x1="${sol}" x2="${w-sag}" y1="${Yt(t)}" y2="${Yt(t)}" stroke="rgba(214,205,186,.10)"/>`;
-  if(t0 < 0 && t1 > 0) s += `<line x1="${sol}" x2="${w-sag}" y1="${Yt(0)}" y2="${Yt(0)}" stroke="rgba(214,205,186,.28)" stroke-dasharray="2 3"/>`;
-  P.forEach((p,i) => { const bh = p/pm*ih;
-    s += `<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(ust+ih-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(bh,0.5).toFixed(1)}" fill="#3f7f8c" fill-opacity="${i===secili?1:.72}"${i===secili?' stroke="#d2a45c" stroke-width="1.2"':""}/>`; });
-  // yagisin kar olan kismi cubugun ustunde beyaz; kar ortusu aylarin altinda serit
-  if(kar) kar.forEach((k,i) => { const kh = Math.min(k, P[i])/pm*ih; if(kh < 0.5) return;
-    s += `<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(ust+ih-P[i]/pm*ih).toFixed(1)}" width="${bw.toFixed(1)}" height="${kh.toFixed(1)}" fill="#e8eef3" fill-opacity=".82"/>`; });
-  for(let i=0;i<12;i++) if(ortuAy>>i & 1)
-    s += `<rect x="${(X(i)-iw/24).toFixed(1)}" y="${ust+ih+1}" width="${(iw/12).toFixed(1)}" height="2" fill="#e8eef3" fill-opacity=".7"/>`;
-  // gunduz (ust kenar) ile gece (alt kenar) arasi soluk bant
-  if(gun) s += `<polygon points="${[...gun.map((o,i)=>`${X(i).toFixed(1)},${Yt(o.gunduz).toFixed(1)}`), ...gun.map((o,i)=>`${X(i).toFixed(1)},${Yt(o.gece).toFixed(1)}`).reverse()].join(" ")}" fill="#d2a45c" fill-opacity=".16" stroke="#d2a45c" stroke-opacity=".35" stroke-width=".6"/>`;
-  s += `<polyline fill="none" stroke="#d2a45c" stroke-width="1.7" stroke-linejoin="round" points="${T.map((t,i)=>`${X(i).toFixed(1)},${Yt(t).toFixed(1)}`).join(" ")}"/>`;
-  T.forEach((t,i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Yt(t).toFixed(1)}" r="${i===secili?3:1.8}" fill="#d2a45c"/>`; });
-  s += `<text x="${sol-5}" y="${Yt(t1)+3}" text-anchor="end">${eksi(t1)}°</text><text x="${sol-5}" y="${Yt(t0)+3}" text-anchor="end">${eksi(t0)}°</text>`;
-  s += `<text x="${w-sag+5}" y="${ust+3}">${pm}</text><text x="${w-sag+5}" y="${ust+ih+3}">0</text>`;
-  AY_HARF.forEach((a,i) => { s += `<text x="${X(i).toFixed(1)}" y="${h-4}" text-anchor="middle"${i===secili?' style="fill:#e4dfd3"':""}>${a}</text>`; });
+  // su acigi: iki paneli birden kesen golge
+  suAcigi(T, P).forEach((k, m) => { if(k) s += `<rect class="k-sa" x="${f(sol + m*bw)}" y="${tUst}" width="${f(bw)}" height="${alt - tUst}"/>`; });
+  for(let t = t0; t <= t1; t += 10)
+    s += `<line x1="${sol}" x2="${w-sag}" y1="${f(Yt(t))}" y2="${f(Yt(t))}" class="${t === 0 ? "k-sifir" : "k-iz"}"/><text x="${sol-5}" y="${f(Yt(t)+3.5)}" text-anchor="end" class="k-te">${eksi(t)}°</text>`;
+  for(const p of [0, pm/2, pm])
+    s += `<line x1="${sol}" x2="${w-sag}" y1="${f(Yp(p))}" y2="${f(Yp(p))}" class="k-iz"/><text x="${sol-5}" y="${f(Yp(p)+3.5)}" text-anchor="end" class="k-pe">${p}</text>`;
+  s += `<text x="${sol}" y="${pTep - 8}" class="k-pe">yağış, mm</text>`;
+  // yagis ve kar
+  P.forEach((p, m) => { const y = Yp(p), x = X(m) - bw*0.32;
+    s += `<rect x="${f(x)}" y="${f(y)}" width="${f(bw*0.64)}" height="${f(Math.max(0.8, alt - y))}" class="${m === secili ? "k-ys" : "k-y"}"/>`;
+    const k = kar ? Math.min(kar[m], p) : 0;
+    if(k >= 1) s += `<rect x="${f(x)}" y="${f(y)}" width="${f(bw*0.64)}" height="${f(Math.max(1.2, k/pm*pH))}" class="k-k"/>`; });
+  // sicaklik bandi ve cizgisi
+  if(gun) s += `<polygon class="k-bant" points="${[...gun.map((o, m) => `${f(X(m))},${f(Yt(o.gunduz))}`), ...gun.map((o, m) => `${f(X(m))},${f(Yt(o.gece))}`).reverse()].join(" ")}"/>`;
+  s += `<polyline class="k-t" points="${T.map((t, m) => `${f(X(m))},${f(Yt(t))}`).join(" ")}"/>`;
+  T.forEach((t, m) => { s += m === secili ? `<circle cx="${f(X(m))}" cy="${f(Yt(t))}" r="4.5" class="k-tn-s"/>` : `<circle cx="${f(X(m))}" cy="${f(Yt(t))}" r="2.2" class="k-tn"/>`; });
+  if(secili >= 0) s += `<line x1="${f(X(secili))}" x2="${f(X(secili))}" y1="${tUst}" y2="${alt}" class="k-kilavuz"/>`;
+  // ay adlari ve kar ortusu seridi
+  AYLAR.forEach((a, m) => { s += `<text x="${f(X(m))}" y="${alt + 14}" text-anchor="middle" class="${m === secili ? "k-ay-s" : "k-ay"}">${a.slice(0, 3)}</text>`;
+    if(ortuAy >> m & 1) s += `<rect x="${f(sol + m*bw + 1)}" y="${alt + 21}" width="${f(bw - 2)}" height="4" class="k-ortu"/>`; });
   return s + `</svg>`;
+}
+// grafigin ustundeki okuma satiri: secili ay ya da yil
+function klimOku(V, m){
+  const {T, P, gun, kar} = V, r = v => eksi(Math.round(v)), mm = v => Math.round(v).toLocaleString("tr-TR");
+  if(m < 0){ const ort = T.reduce((a, b) => a + b, 0)/12;
+    return `<b>Yıl</b><span><em class="t">${r(ort)}°</em> ort. · <em class="p">${mm(P.reduce((a, b) => a + b, 0))} mm</em> <small>· bir aya dokun</small></span>`; }
+  const k = kar ? Math.min(kar[m], P[m]) : 0, sa = suAcigi(T, P)[m];
+  return `<b>${AYLAR[m]}</b><span><em class="t">${r(T[m])}°</em>${gun ? ` <small>gündüz ${r(gun[m].gunduz)}° · gece ${r(gun[m].gece)}°</small>` : ""}`
+    + ` · <em class="p">${mm(P[m])} mm</em>${k >= 1 ? ` <small>(${mm(k)} mm kar)</small>` : ""}${sa ? ` <small class="sa">· su açığı</small>` : ""}</span>`;
+}
+// kart icin: okuma satiri + grafik + aciklama; .klim kutusu kalici, ici ay secilince yenilenir
+function klimKutu(V, secili){
+  return `<div class="klim"><div class="klim-oku">${klimOku(V, secili)}</div><div class="klim-svg">${klimagram(V, secili)}</div>`
+    + `<div class="klim-not"><span><i class="t"></i>ortalama</span>${V.gun ? `<span><i class="bant"></i>gece–gündüz</span>` : ""}`
+    + `<span><i class="y"></i>yağış</span><span><i class="k"></i>kar</span><span><i class="o"></i>kar örtüsü</span><span><i class="sa"></i>su açığı</span></div></div>`;
 }
 
 /* ---- acilis ve guncelleme ---- */

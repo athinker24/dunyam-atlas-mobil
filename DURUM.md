@@ -295,7 +295,11 @@ ayarlarda kaldı.
 
 **1. aşama bitti** (bu dal): kalıcı alt sayfa (özet/yarı/tam), özet cümlesi, İklim/Yeryüzü/Yaşam/Su
 sekmeleri, Hakkında sayfası, piksel görünüm ve ızgara kalktı, Sıcaklık haritasında üç mod, 48 px
-dokunma alanları. Test 37/37. Klimagram henüz eski; 2. aşamada değişecek.
+dokunma alanları. Test 37/37.
+
+**2. aşama bitti** (aynı dal): iki panelli klimagram, "su açığı" gölgesi, kar ve kar örtüsü,
+dokununca/kaydırınca ay okuması; kart yarı/tamken dok küçülür, yarıda özet cümlesi gizli.
+Test 38/38. Sıradaki: 3. aşama (seçim ve büyüteç).
 
 ## Yaşanabilirlik katmanı kaldırıldı (2 Aralık)
 

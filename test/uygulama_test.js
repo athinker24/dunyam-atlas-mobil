@@ -134,7 +134,17 @@ const OLC = () => {
         metin: document.querySelector("#kart [data-kb=yeryuzu]")?.textContent || "" }));
       denetle("tutamaga dokununca yari durak; Yeryuzu sekmesi yalniz kendi bolmesini gosterir",
         yari.durak === "yari" && yari.h > oz.h + 60 && yer.gorunen.join() === "yeryuzu" && /Konum/.test(yer.metin), JSON.stringify({yari, yer}));
-      await p.evaluate(() => document.querySelector("#kart [data-ks=iklim]")?.click());
+      await p.evaluate(() => document.querySelector("#kart [data-ks=iklim]")?.click()); await bekle(200);
+      // klimagram (2 Aralik, iki panel): bir aya dokununca okuma satiri o ayi yazar; kart yari
+      // durakta iken dok yalniz bolum sekmeleri (grafik ekranda kalsin)
+      { const t = await p.evaluate(() => { const r = document.querySelector("#kart .klim-svg").getBoundingClientRect(), k = r.width / 360;
+          return { x: r.left + (34 + 6.5 * 318 / 12) * k, y: r.top + 60 * k, alt: r.bottom, dok: document.querySelector("#dok").getBoundingClientRect().top,
+            cipler: getComputedStyle(document.querySelector("#cipler")).display }; });
+        await p.touchscreen.tap(t.x, t.y); await bekle(300);
+        const ok = await p.evaluate(() => ({ oku: document.querySelector("#kart .klim-oku").textContent, panel: document.querySelectorAll("#kart .klimagram .k-y, #kart .klimagram .k-ys").length,
+          sec: document.querySelectorAll("#kart .klimagram .k-ys").length }));
+        denetle("klimagram: iki panel, aya dokununca o ay okunur; yari durakta dok kucuk",
+          /^Temmuz/.test(ok.oku) && /mm/.test(ok.oku) && ok.panel === 12 && ok.sec === 1 && t.cipler === "none", JSON.stringify({ ...ok, cipler: t.cipler })); }
       // Android geri tusu acik karti kapatmali, uygulamadan cikmamali (gece denetimi)
       await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(400);
       const geri = await p.evaluate(() => ({ kart: !document.querySelector("#kart").hidden, yol: location.pathname, acik: !!window.__atlas }));
