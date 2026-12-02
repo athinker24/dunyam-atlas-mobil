@@ -147,8 +147,35 @@ def _kabartma_yaz(k, kara_hi, yol):
     Image.fromarray(np.clip(np.round(128 + (k - 1.0) * 255), 0, 255).astype(np.uint8)).save(yol, quality=86)
 
 
-def uret(w, bolge: dict, K: np.ndarray, pencere, cikti_dir: str, olcek: int = OLCEK) -> dict:
-    """bolge: kirpilmis bolge (bounds, w, h). K: kirpilmis sinif dizisi (h, w)."""
+def _ince_koppen(iklim, metre, cy, cx, olcek, H, W):
+    """Iklimi doku cozunurlugune indirip Koppen'i piksel basina yeniden hesaplar.
+
+    iklim = (T0, P, lapse): T0 (12,h,w) deniz seviyesine indirgenmis sicaklik
+    (motorun kendi lapse'iyla), P (12,h,w) yagis, lapse K/km. Sicaklik hucre
+    merkezleri arasinda dogrusal ara degerlenir ve tuvalin (~0.088 derece)
+    yuksekligiyle yeniden kaldirilir: daglarda sinif yukseklige gore degisir
+    (agac siniri, ET, Ds/Df). Yagis yalniz ara degerlenir; yagisin yer
+    bilgisi modelin hucresinden (~0.26 derece) ince DEGILDIR.
+    """
+    from motor import koppen
+    T0, P, lapse = iklim
+    h, w = T0.shape[1:]
+    yy = (np.arange(H) + 0.5) / olcek - 0.5
+    xx = (np.arange(W) + 0.5) / olcek - 0.5
+    YY, XX = np.meshgrid(yy, xx, indexing="ij")
+    z = np.maximum(ndimage.map_coordinates(metre.astype(np.float32), [cy, cx], order=1, mode="nearest"), 0.0)
+    Tf = np.empty((12, H, W), np.float32); Pf = np.empty((12, H, W), np.float32)
+    for m in range(12):
+        Tf[m] = ndimage.map_coordinates(T0[m].astype(np.float32), [YY, XX], order=1, mode="nearest") - lapse * z / 1000.0
+        Pf[m] = np.maximum(ndimage.map_coordinates(P[m].astype(np.float32), [YY, XX], order=1, mode="nearest"), 0.0)
+    return koppen.classify(Tf, Pf).astype(np.uint8)
+
+
+def uret(w, bolge: dict, K: np.ndarray, pencere, cikti_dir: str, olcek: int = OLCEK, iklim=None) -> dict:
+    """bolge: kirpilmis bolge (bounds, w, h). K: kirpilmis sinif dizisi (h, w).
+    iklim: (T0, P, lapse) verilirse Koppen dokusu araziye indirilmis iklimden
+    piksel basina hesaplanir (_ince_koppen); verilmezse hucre sinifinin
+    yumusatilmis hali."""
     h, wd = bolge["h"], bolge["w"]
     B = bolge["bounds"]
     H, W = h * olcek, wd * olcek
@@ -168,14 +195,16 @@ def uret(w, bolge: dict, K: np.ndarray, pencere, cikti_dir: str, olcek: int = OL
     uzak = ndimage.distance_transform_edt(okyanus)
     G_ = np.clip(np.round(np.sqrt(np.clip(uzak / (60.0 * olcek / 4), 0, 1)) * 255), 0, 255).astype(np.uint8)
 
-    # yumusak Koppen
-    Ku = np.kron(K, np.ones((olcek, olcek), np.uint8))
+    # yumusak Koppen: ince iklimden (varsa) ya da hucre sinifindan
+    Ku = (_ince_koppen(iklim, metre, cy, cx, olcek, H, W) if iklim is not None
+          else np.kron(K, np.ones((olcek, olcek), np.uint8)))
+    sig = 0.8 if iklim is not None else olcek * 0.9   # ince sinif yalniz pikselden yumusatilir
     en = np.zeros((H, W), np.float32)
     sinif = np.zeros((H, W), np.uint8)
-    for kod in np.unique(K):
+    for kod in np.unique(Ku):
         if kod == 0:
             continue
-        p = ndimage.gaussian_filter((Ku == kod).astype(np.float32), olcek * 0.9)
+        p = ndimage.gaussian_filter((Ku == kod).astype(np.float32), sig)
         m = p > en
         en[m] = p[m]
         sinif[m] = kod
