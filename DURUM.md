@@ -304,7 +304,12 @@ Test 38/38.
 **3. aşama bitti** (aynı dal): nokta seçimi, halka ve tutamak, büyüteç (tutamak ya da uzun
 basış), kart ince pikselin sınıfı ve yüksekliğiyle; sıcaklık o yüksekliğe indirilmiş.
 `uret.py` veriye `lapse_k_per_km` ve `deniz_seviyesi_m` yazıyor; veri yeniden üretildi
-(surum 764d6c5a05, iklim sayıları aynı). Test 40/40. Sıradaki: 4. aşama (su ve okyanus).
+(surum 764d6c5a05, iklim sayıları aynı). Test 40/40.
+
+**4. aşama bitti** (aynı dal): deniz düz koyu, kıyıda ~9 px'lik dar geçiş; eşderinlik halkaları,
+neon hale ve "Deniz dokusu" anahtarı kalktı; harita dışı da aynı renk (üst bant). Nehir ve göller
+mavi, kol kalınlığı √Q, göllerde köpük yok. Test 40/40. Sıradaki: 5. aşama (Yaşam katmanları
+0,033° ızgarada; Tarım sürekli puan, rampa yönü ve kabartma karışımı görselle seçilecek).
 
 ## Yaşanabilirlik katmanı kaldırıldı (2 Aralık)
 

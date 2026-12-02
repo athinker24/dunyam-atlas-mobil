@@ -232,13 +232,15 @@ function suHazirla(S){
   // yalniz donusumle cizilir (her karede kurmak "butun kollar"da kaydirmayi
   // telefonda kare basina ~250 ms yavaslatiyordu, CPU x4 olcumu). Kol,
   // taban kalinligi ayni kalan parcalara bolunur (kalinlik debiyle artar).
-  // kalinlik debinin logaritmasiyla: kaynak ~0.5 px, 20.000 m3/s ~2.2 px
-  const tabanK = q => Math.max(0.5, 0.3 + 0.62*Math.log10(Math.max(q, 50)/50));
+  // kalinlik debinin karekokuyle (2 Aralik, 4. asama; once logaritmayla, buyuk ve kucuk kol
+  // az ayrisiyordu): akarsu genisligi debinin ~0.5 kuvvetiyle artar (hidrolik geometri;
+  // Britannica: us nehirden nehre degisir, yaklasik). 50 m3/s ~0.6 px, 2.000 ~1.3, 20.000 ~3 px
+  const tabanK = q => Math.max(0.5, 0.45 + 2.6*Math.sqrt(Math.max(q, 0)/20000));
   const nehirler = S.nehirler.map(n => { const p = coz(n.p), m = p.length/2;
     const q = Float32Array.from(n.q, v => Math.pow(10, v/10)), parcalar = [];
     const x = i => p[2*i], y = i => p[2*i+1];
     let yol = null, gen = -1;
-    for(let i=0;i<m-1;i++){ const g = Math.round(tabanK(q[Math.min(i+1, m-1)])*4)/4;
+    for(let i=0;i<m-1;i++){ const g = Math.round(tabanK(q[Math.min(i+1, m-1)])*6)/6;
       if(g !== gen){ yol = new Path2D(); yol.moveTo(x(i), y(i)); gen = g; parcalar.push([g, yol]); }
       const i0 = Math.max(0, i-1), i3 = Math.min(m-1, i+2);
       yol.bezierCurveTo(x(i) + (x(i+1)-x(i0))/6, y(i) + (y(i+1)-y(i0))/6,
@@ -543,51 +545,15 @@ const FS = `
 precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds;
 uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab;
-uniform int uMod; uniform float uPiksel, uKabartma, uIzgara, uIzole, uOlcek, uZemin, uDeniz;
+uniform int uMod; uniform float uPiksel, uKabartma, uIzgara, uIzole, uOlcek, uZemin;
 const vec3 DERIN = vec3(${vec3s(OKYANUS_DERIN)});
 const vec3 KIYI = vec3(${vec3s(OKYANUS_KIYI)});
-// deniz dokusu (yalniz gorunus, veri degil): kiyiya uzakliktan sig/derin
-// tonu, esderinlik cizgileri, kiyi kopugu, enleme gore hafif ton ve durgun
-// su grenli. Derinlik gercek batimetri degil, kiyiya uzakliktir.
-float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float gurultu(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f);
-  return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y); }
-// kaba derinlik tKop alfasinda, en yakin ornekleme: elle cift dogrusal
-float kabaDerin(vec2 uv){ vec2 p = uv * uGrid - 0.5, i = floor(p), f = p - i;
-  float a = texture2D(tKop, (i + vec2(0.5, 0.5)) / uGrid).a, b = texture2D(tKop, (i + vec2(1.5, 0.5)) / uGrid).a;
-  float c = texture2D(tKop, (i + vec2(0.5, 1.5)) / uGrid).a, d = texture2D(tKop, (i + vec2(1.5, 1.5)) / uGrid).a;
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
-// t: 0 kiyi .. 1 acik okyanus
-float denizT(vec2 uv, vec2 derece){
-  if(uv.x < 0.0 || uv.y < 0.0 || uv.x >= 1.0 || uv.y >= 1.0) return 1.0;
-  // doku.png G = karekok(uzaklik/60 teksel): karesi dogrusal, ~450 km'de doyar
-  float g = texture2D(tDoku, uv).g;
-  // ince alan ~450 km'de doyar; doyma noktasinda kirilmasin diye egimi
-  // sifira yumusakca iner (yoksa kiyiya paralel bir ton siniri gorunuyordu)
-  float f = g * g; f = f * (2.0 - f);
-  float t = 0.5 * f + 0.5 * kabaDerin(uv);
-  // havzalar ve sirtlar: derinde buyuk olcekli dalgalanma
-  float n = gurultu(derece / 9.0) - 0.5;
-  return clamp(t + n * 0.16 * smoothstep(0.3, 0.9, t), 0.0, 1.0); }
-vec3 deniz(float t, vec2 derece, float grad){
-  vec3 sig = vec3(0.135, 0.300, 0.320), orta = vec3(0.060, 0.145, 0.185), derin = vec3(0.028, 0.058, 0.085);
-  // sahanliktan derine tek surekli gecis (iki basamak degil): sig -> orta
-  // genis bir aralikta, orta -> derin daha da genis, ikisi ust uste biner
-  vec3 c = mix(sig, orta, smoothstep(0.0, 0.45, t));
-  c = mix(c, derin, smoothstep(0.2, 1.0, t));
-  // tropik sular biraz turkuaz, yuksek enlem griye
-  float e = clamp(abs(derece.y) / 60.0, 0.0, 1.0);
-  c = mix(c * vec3(0.90, 1.07, 1.05), c * vec3(1.03, 0.98, 0.95), e);
-  // durgun su greni, +-%4
-  float n = gurultu(derece * 1.3) * 0.5 + gurultu(derece * 5.1) * 0.5;
-  c *= 0.96 + 0.08 * n;
-  // esderinlik cizgileri, ekranda ~1 piksel
-  if(grad > 1e-6){ float k = t * 6.0, d = abs(fract(k + 0.5) - 0.5) / (grad * 6.0);
-    c += vec3(0.35, 0.50, 0.52) * 0.04 * (1.0 - smoothstep(0.3, 1.6, d)) * smoothstep(0.03, 0.12, t) * (1.0 - smoothstep(0.85, 0.98, t)); }
-  // kiyi kopugu
-  c += vec3(0.07, 0.12, 0.13) * (1.0 - smoothstep(0.0, 0.12, t));
-  return c;
-}
+// Deniz (2 Aralik, arayuz yenileme 4. asama; sahibi "duz koyu deniz" secti): esderinlik
+// halkalari (kiyiya uzakliktan cizilip batimetri gibi duruyordu) ve kiyidan ~450 km
+// acigina yayilan acik turkuaz ton + kopuk (neon hale) kalkti. Yerine kiyi vinyeti:
+// ekranda ~9 px'lik dar, yumusak bir koyu mavi serit (Esri "coastal vignette").
+// Genisligi ekran pikselinde sabit: yakinlasinca kalinlasip yeniden haleye donmez.
+const vec3 KIYI_SERIT = vec3(0.085, 0.175, 0.245);
 void main(){
   vec2 ekran = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
   vec2 hucre = (ekran - uView.xy) / uView.z;
@@ -595,14 +561,11 @@ void main(){
   vec2 muv = (floor(hucre) + 0.5) / uGrid;
   bool icinde = uv.x >= 0.0 && uv.y >= 0.0 && uv.x < 1.0 && uv.y < 1.0;
   vec4 dk = texture2D(tDoku, uv);
-  vec3 renk = icinde ? mix(KIYI, DERIN, dk.g) : DERIN;
-  if(uDeniz > 0.5){
-    float dlon = (uBounds.z - uBounds.x) / uGrid.x, dlat = (uBounds.w - uBounds.y) / uGrid.y;
-    vec2 derece = vec2(uBounds.x + hucre.x * dlon, uBounds.w - hucre.y * dlat);
-    vec2 o = 1.0 / uView.z / uGrid, od = vec2(dlon, dlat) / uView.z;
-    float t = denizT(uv, derece);
-    float grad = length(vec2(denizT(uv + vec2(o.x, 0.0), derece + vec2(od.x, 0.0)) - t, denizT(uv + vec2(0.0, o.y), derece - vec2(0.0, od.y)) - t));
-    renk = deniz(t, derece, grad);
+  vec3 renk = DERIN;
+  if(icinde){
+    // doku.png G = karekok(kiyiya uzaklik / 120 ince teksel); ince teksel ekranda uView.z/uOlcek px
+    float px = dk.g * dk.g * 120.0 * uView.z / uOlcek, v = 1.0 - smoothstep(0.0, 9.0, px);
+    renk = mix(DERIN, KIYI_SERIT, v * v);
   }
   if(uMod == 3 && icinde){   // dolasim: okyanus deniz yuzeyi sicakligiyla
     float sv = uPiksel > 0.5 ? texture2D(tAlan, muv).r : texture2D(tAlan, uv).r;
@@ -673,7 +636,7 @@ function glKur(canvas){
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const U = {}; for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAlan","tLut","tKop","tPal","tDoku","tDokuN","tYuk","tKab",
-    "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","uDeniz"]) U[ad] = gl.getUniformLocation(pr, ad);
+    "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin"]) U[ad] = gl.getUniformLocation(pr, ad);
   const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7};
   const doku = {};
   function kur(ad, veri, w, h, bicim, suz){
@@ -818,7 +781,6 @@ function baslat(J, resimler){
         gl.uniform1f(U.uPiksel, ayar.piksel ? 1 : 0);
         gl.uniform1f(U.uKabartma, ayar.kabartma ? (katman==="arazi" || katman==="dolasim" ? 0.8 : 0.5) : 0);
         gl.uniform1f(U.uIzgara, ayar.izgara ? 1 : 0);
-        gl.uniform1f(U.uDeniz, ayar.deniz ? 1 : 0);
         gl.uniform1f(U.uIzole, izole ? kodNo[izole] : 0);
         gl.uniform1f(U.uOlcek, D.doku.olcek);
         gl.uniform1f(U.uZemin, ayar.dolZemin==="hiz" ? 1 : 0);
@@ -905,13 +867,12 @@ function baslat(J, resimler){
      akış yönünde artar. Önce koyu bir kılıf, üstünde su rengi: renkli
      iklim zemininde de seçilir. */
   const SU = D.su, suCv = $("#su"), suC = suCv.getContext("2d");
-  // Su, denizin kendi malzemesiyle çizilir (shader'daki deniz(): sığ
-  // sahanlık tonu, orta, derin, kıyı köpüğü). Ayrı parlak mavi bir katman
-  // haritanın üstünde yapıştırma gibi duruyordu. Göl: kıyıda sığ ton +
-  // köpük, içe doğru denizin orta/derin tonu (kıyı ışıltısı denizdekiyle
-  // aynı). Nehir: sığ-köpük tonu, altında aynı tonda yumuşak bir ışıltı
-  // (kıta kıyısındaki ışıltının küçüğü); büyük kollar biraz daha açık.
-  const DZ = {sig:[34,77,82], orta:[15,37,47], derin:[7,15,22], kopuk:[52,107,115], isik:[74,138,146]};
+  // Su (2 Aralik, 4. asama): nehir ve gol tek bir mavi ailesiyle, zeminden ayrissin (koyu temada
+  // en sik bozulan su rengidir, Stamen). Once denizin sig/kopuk tonlariyla gri turkuaz
+  // ciziliyordu; sari Koppen ve yesil Yasam zemininde zor seciliyordu. Kollar
+  // debiyle kalinlasir (Esri akarsu inceltme); buyuk kollarda ince koyu kilif acik
+  // renkli siniflarda (Dfb camgobegi) kenari ayirir. Gollerde kopuk yok.
+  const DZ = {su:[52,118,184], suKoyu:[34,88,146], kilif:[11,17,22], kiyi:[96,150,204], tuz:[168,160,128]};
   const rgb = (c, a=1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const karis = (x, y, t) => x.map((v, i) => Math.round(v + (y[i]-v)*t));
   const COKEL = "150,140,100";   // delta ovasi ve denizdeki cokel bulutu (koyu zemine gore bastirilmis)
@@ -957,15 +918,13 @@ function baslat(J, resimler){
       const a0 = Math.min(0.28, 0.08 + 0.04*Math.log10(1 + d.Qs)) * suGorunurluk(d.k) * soluk;
       g.addColorStop(0, `rgba(${COKEL},${a0.toFixed(3)})`); g.addColorStop(1, `rgba(${COKEL},0)`);
       suC.globalAlpha = 1; suC.fillStyle = g; suC.beginPath(); suC.arc(x, y, r, 0, Math.PI*2); suC.fill(); }
-    // goller: denizle ayni malzeme. Dolgu derin/orta ton; icten kiyiya dogru
-    // sig ton ve kopuk (genisten dara ust uste bindirilmis cizgiler)
+    // goller: nehirle ayni mavi (buyuk gol bir ton koyu), ince acik kiyi cizgisi; tuz golu
+    // kurumus kiyi rengiyle karisik
     for(const L of SU.goller){ if(!icinde(L.kutu)) continue;
       suC.globalAlpha = soluk;
-      suC.fillStyle = rgb(L.tuz ? karis(DZ.sig, [150,142,112], 0.5) : (L.alan > 20000 ? DZ.orta : karis(DZ.orta, DZ.sig, 0.35))); suC.fill(L.yol, "evenodd");
+      suC.fillStyle = rgb(L.tuz ? karis(DZ.suKoyu, DZ.tuz, 0.45) : (L.alan > 20000 ? DZ.suKoyu : DZ.su)); suC.fill(L.yol, "evenodd");
       suC.save(); suC.clip(L.yol, "evenodd");
-      const kiyi = L.tuz ? [176,168,136] : DZ.sig;   // tuz golu: kurumus kiyi tuz/kum rengi
-      for(const [gen, al] of [[10, 0.25], [4, 0.45]]){ suC.globalAlpha = al*soluk; suC.strokeStyle = rgb(kiyi); suC.lineWidth = gen*zf*birim; suC.stroke(L.yol); }
-      suC.globalAlpha = (L.tuz ? 0.55 : 0.8)*soluk; suC.strokeStyle = rgb(L.tuz ? [196,188,154] : DZ.kopuk); suC.lineWidth = 1.6*zf*birim; suC.stroke(L.yol);
+      suC.globalAlpha = 0.9*soluk; suC.strokeStyle = rgb(L.tuz ? DZ.tuz : DZ.kiyi); suC.lineWidth = 1.2*birim; suC.stroke(L.yol);
       suC.restore(); }
     suC.lineCap = "round"; suC.lineJoin = "round";
     const parlak = g => Math.max(0, Math.min(1, (g - 0.5)/1.6));
@@ -974,12 +933,12 @@ function baslat(J, resimler){
     const kollar = [];
     for(const d of SU.deltalar){ const a = suGorunurluk(d.k); if(a > 0.02 && icinde(d.kutu)) for(const yol of d.yollar) kollar.push([d.g, yol, a]); }
     for(const [n, a] of cizilecek) for(const [g, yol] of n.parcalar) kollar.push([g, yol, a]);
-    // once isilti (genis, soluk), sonra su
-    for(const isilti of [true, false]) for(const [g, yol, a] of kollar){
-      if(isilti && g < 1) continue;     // isilti yalniz buyuk kollarda: kucuklerde gorunmuyor, maliyeti iki katti
-      const t = parlak(g), w = g*zf;
-      if(isilti){ suC.globalAlpha = a*soluk*0.16; suC.strokeStyle = rgb(DZ.isik); suC.lineWidth = (w*2.6 + 1.5)*birim; }
-      else { suC.globalAlpha = a*soluk*(0.75 + 0.25*t); suC.strokeStyle = rgb(karis(DZ.kopuk, DZ.isik, 0.35 + 0.65*t)); suC.lineWidth = w*birim; }
+    // once kilif (yalniz kalin kollarda; kucuklerde gorunmuyor, maliyeti iki katti), sonra su
+    for(const kilif of [true, false]) for(const [g, yol, a] of kollar){
+      if(kilif && g < 1) continue;
+      const w = g*zf;
+      if(kilif){ suC.globalAlpha = a*soluk*0.45; suC.strokeStyle = rgb(DZ.kilif); suC.lineWidth = (w + 1.4)*birim; }
+      else { suC.globalAlpha = a*soluk; suC.strokeStyle = rgb(karis(DZ.su, DZ.kiyi, 0.25*parlak(g))); suC.lineWidth = w*birim; }
       suC.stroke(yol); }
     suC.globalAlpha = 1;
   }
@@ -1663,7 +1622,7 @@ function baslat(J, resimler){
   for(const b of suKolDugme) b.addEventListener("click", () => { ayar.suKol = b.dataset.sukol; ayarYaz(); suKolYaz(); ciz(); });
   if(!D.su){ $("#ay-su").closest("label").hidden = true; $("#su-kollar").hidden = true; }
   suKolYaz();
-  for(const [id, k] of [["ay-kabartma","kabartma"],["ay-deniz","deniz"],["ay-bant","bant"],["ay-su","su"]]){
+  for(const [id, k] of [["ay-kabartma","kabartma"],["ay-bant","bant"],["ay-su","su"]]){
     const el = $("#"+id); el.checked = ayar[k];
     el.addEventListener("change", () => { ayar[k] = el.checked; ayarYaz(); kaynakYaz(); suKolYaz(); if(k==="kabartma"){ BK = null; TPK = null; TRK = null; HYK = null; } katmanSec(katman); });
   }
