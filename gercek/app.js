@@ -57,10 +57,10 @@ const yone = (u, v) => YONE[Math.round(((Math.atan2(u, v)*180/Math.PI) + 360) % 
 const bofor = h => { let b = 0; while(b < BFT.length && h >= BFT[b]) b++; return b; };
 
 /* ---- durum ---- */
-const S = {g:"iklim", katman:"kop", son:{iklim:"kop", yeryuzu:"yukseklik"}, ay:-1, kabartma:true, su:true, buz:true,
+const S = {g:"iklim", katman:"kop", son:{iklim:"kop", yeryuzu:"yukseklik"}, ay:-1, kabartma:true, su:true, buz:true, ad:true,
   sinir:false, piksel:false, izole:null, akim:"ruzgar"};
-try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","piksel"]) if(a in k) S[a] = k[a]; } catch(e){}
-const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, piksel:S.piksel})); } catch(e){} };
+try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","piksel","ad"]) if(a in k) S[a] = k[a]; } catch(e){}
+const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, piksel:S.piksel, ad:S.ad})); } catch(e){} };
 let D = null;                    // dizin, kop.json, iklim.json, deniz_hava.json
 const V = {k: 3, ox: 0, oy: 0};  // ekran = (boylam+180)*k + ox, (90-enlem)*k + oy (CSS piksel)
 let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -273,9 +273,98 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
       g.lineWidth = dpr*Math.max(0.5, 1.9 - kd*0.15)*Math.min(1, 0.35 + V.k/40); g.stroke(); } }
   if(S.sinir && VEK.sinir){ g.strokeStyle = "rgba(240,236,226,.55)"; g.lineWidth = dpr*0.7; g.beginPath();
     for(const o of VEK.sinir.sinir) if(gor(o.kutu)) yolCiz(g, o.p, true); g.stroke(); }
+  if(S.ad && ETIKET) etiketCiz(g, l0, l1, a0, a1);
   if(isaret){ const [a, b] = ekranA(isaret[0], isaret[1]); g.strokeStyle = "#d2a45c"; g.lineWidth = 2*dpr;
-    g.beginPath(); g.arc(a*dpr, b*dpr, 7*dpr, 0, 2*Math.PI); g.stroke(); }
+    g.beginPath(); g.arc(a*dpr, b*dpr, 7*dpr, 0, 2*Math.PI); g.stroke();
+    if(aranan && aranan.lon === isaret[0] && aranan.lat === isaret[1]) yaziCiz(g, aranan.ad, a*dpr + 11*dpr, b*dpr + 4*dpr, 13, "#f0d8a8", 600); }
 }
+/* ---- yer adları ---- */
+let ETIKET = null, aranan = null;
+function yaziCiz(g, s, x, y, boy, renk, kalin = 500){ g.font = `${kalin} ${boy*dpr}px ${getComputedStyle(document.body).getPropertyValue("--sans") || "sans-serif"}`;
+  g.lineJoin = "round"; g.lineWidth = 3*dpr; g.strokeStyle = "rgba(8,12,15,.82)"; g.strokeText(s, x, y); g.fillStyle = renk; g.fillText(s, x, y); }
+function etiketCiz(g, l0, l1, a0, a1){
+  // Natural Earth MIN_ZOOM web haritası yakınlaştırma düzeyidir; bizim ölçeğimizden eşdeğeri
+  const zd = Math.log2(V.k*360/256) + 0.6, gg = gorunen(), kutular = [];
+  g.textBaseline = "alphabetic"; let n = 0;
+  for(const [ad, x, y, mz, bas] of ETIKET){ if(mz > zd) continue;
+    const lon = x/100, lat = y/100; if(lon < l0 || lon > l1 || lat < a0 || lat > a1) continue;
+    const [sx, sy] = ekranA(lon, lat), boy = bas ? 12.5 : mz < zd - 2 ? 12 : 11;
+    if(sy < 96 || sy > gg.h - 6 || sx > gg.w - 20 || (aranan && aranan.ad === ad)) continue;   // başlığın ve panelin altına yazma
+    g.font = `${bas ? 600 : 500} ${boy*dpr}px sans-serif`; const w = g.measureText(ad).width/dpr + 8;
+    const k = [sx - 8, sy - boy - 6, sx + w + 6, sy + 8];   // aralarında boşluk kalsın
+    if(kutular.some(b => !(k[2] < b[0] || k[0] > b[2] || k[3] < b[1] || k[1] > b[3]))) continue;
+    kutular.push(k);
+    g.fillStyle = "rgba(8,12,15,.8)"; g.fillRect(sx*dpr - 2.5*dpr, sy*dpr - 2.5*dpr, 5*dpr, 5*dpr);
+    g.fillStyle = bas ? "#f3e6c8" : "#e8e4da"; g.fillRect(sx*dpr - 1.5*dpr, sy*dpr - 1.5*dpr, 3*dpr, 3*dpr);
+    yaziCiz(g, ad, sx*dpr + 5*dpr, sy*dpr + 4*dpr, boy, bas ? "#f3e6c8" : "#e8e4da", bas ? 600 : 500);
+    if(++n > 260) break; } }
+
+/* ---- arama ---- */
+let YER = null;
+const katla = s => s.replace(/ı/g, "i").replace(/İ/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+async function yerYukle(){ if(YER) return YER;
+  const d = await fetch("veri/yerler.json").then(r => r.json());
+  d.ad = d.y.map(e => katla(e[0])); d.anahtar = d.y.map(e => e[6] ? katla(e[6]) : "");
+  return YER = d; }
+function yerAra(q){ const d = YER, k = katla(q); if(!k) return [];
+  const sonuc = [];
+  for(let i=0;i<d.y.length;i++){ const a = d.ad[i]; let p = 0;
+    if(a === k) p = 4; else if(a.startsWith(k)) p = 3; else if(a.includes(" " + k) || a.includes("-" + k)) p = 2;
+    else { const n = d.anahtar[i]; if(n){ if(("|" + n + "|").includes("|" + k + "|")) p = 2.5; else if(("|" + n).includes("|" + k)) p = 1.5; else if(n.includes(" " + k)) p = 1; } }
+    if(p) sonuc.push([p*100 + d.y[i][4], i]); }
+  return sonuc.sort((a, b) => b[0] - a[0]).slice(0, 40).map(s => s[1]); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function aramaYaz(){ const q = $("#ara-kutu").value.trim(), el = $("#ara-sonuc"), osm = $("#ara-osm");
+  $("#osm-sonuc").innerHTML = ""; $("#osm-not").hidden = true;
+  osm.hidden = q.length < 2; osm.textContent = `OpenStreetMap'te ara: “${q}”`;
+  $("#ara-not").hidden = !!q;
+  if(!YER || !q){ el.innerHTML = ""; return; }
+  const s = yerAra(q);
+  el.innerHTML = s.length ? s.map(i => { const e = YER.y[i], ulke = YER.ulke[e[5]], tip = YER.tip[e[3]];
+    const ek = e[6] && e[3] > 1 ? e[6].split("|").find(x => / m$/.test(x)) : "";
+    return `<button class="yer" role="option" data-i="${i}">${esc(e[0])}<small>${tip}${ek ? " · " + ek : ""}${ulke ? " · " + esc(ulke) : ""} · ${konumYaz(e[1]/100, e[2]/100)}</small></button>`; }).join("")
+    : `<p class="not">Dizinde yok.</p>`;
+  el.querySelectorAll(".yer").forEach(b => b.onclick = () => { const e = YER.y[+b.dataset.i];
+    yereGit(e[0], e[1]/100, e[2]/100, e[7] ? e[7].map(v => v/100) : null, YER.tip[e[3]]); }); }
+let osmSon = 0; const osmOnbellek = new Map();
+async function osmAra(){ const q = $("#ara-kutu").value.trim(); if(q.length < 2) return;
+  const el = $("#osm-sonuc");
+  let s = osmOnbellek.get(q);
+  if(!s){ const bekle = osmSon + 1100 - Date.now(); if(bekle > 0) await new Promise(r => setTimeout(r, bekle));   // Nominatim: saniyede en çok 1 istek
+    osmSon = Date.now(); el.innerHTML = `<p class="not">OpenStreetMap'te aranıyor…</p>`;
+    try { const u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&accept-language=tr&q=" + encodeURIComponent(q);
+      s = await fetch(u, {headers:{"Accept":"application/json"}}).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); });
+      osmOnbellek.set(q, s); }
+    catch(e){ el.innerHTML = `<p class="not">OpenStreetMap'e ulaşılamadı (${esc(e.message)}). İnternet yoksa yalnız çevrimdışı dizin çalışır.</p>`; return; } }
+  if($("#ara-kutu").value.trim() !== q) return;
+  $("#osm-not").hidden = false;
+  el.innerHTML = s.length ? s.map((o, i) => `<button class="yer" role="option" data-i="${i}">${esc(o.name || o.display_name.split(",")[0])}<small>${esc(o.display_name)}</small></button>`).join("")
+    : `<p class="not">OpenStreetMap'te de bulunamadı.</p>`;
+  el.querySelectorAll(".yer").forEach(b => b.onclick = () => { const o = s[+b.dataset.i], bb = o.boundingbox.map(Number);
+    yereGit(o.name || o.display_name.split(",")[0], +o.lon, +o.lat, [bb[2], bb[0], bb[3], bb[1]], o.addresstype || o.type); }); }
+function yereGit(ad, lon, lat, kutu, tip){
+  $("#sayfa-ara").hidden = true; $("#ara-kutu").blur();
+  const g = gorunen(), ust = 80, alt = 20;
+  let k;
+  if(kutu && (kutu[2] - kutu[0] > 0.02 || kutu[3] - kutu[1] > 0.02)){
+    const gw = Math.max(0.05, kutu[2] - kutu[0]), gh = Math.max(0.05, kutu[3] - kutu[1]);
+    k = Math.min((g.w - 40)/gw, (g.h - ust - alt - 260)/gh); }
+  else k = /doruk|peak|volcano/.test(tip) ? 260 : /şehir|başkent|city|town/.test(tip) ? 160 : 400;
+  k = Math.max(4, Math.min(k, 600));
+  const hedef = {k, lon, lat}, bas = {k: V.k, lon: ekranDen(g.w/2, g.h/2)[0], lat: ekranDen(g.w/2, g.h/2)[1]}, t0 = performance.now(), sure = 700;
+  aranan = {ad, lon, lat}; isaret = null; $("#kart").hidden = true;
+  const adim = now => { let t = Math.min(1, (now - t0)/sure); t = t < .5 ? 2*t*t : 1 - (-2*t + 2)**2/2;
+    V.k = Math.exp(Math.log(bas.k) + (Math.log(hedef.k) - Math.log(bas.k))*t);
+    const clon = bas.lon + (hedef.lon - bas.lon)*t, clat = bas.lat + (hedef.lat - bas.lat)*t;
+    const gg = gorunen(); V.ox = gg.w/2 - (clon + 180)*V.k; V.oy = (gg.h - 260)/2 + 40 - (90 - clat)*V.k; sinirla(); cizIste();
+    if(t < 1) requestAnimationFrame(adim);
+    else { const [x, y] = ekranA(lon, lat); kartAc(x, y).then(() => { aranan = {ad, lon: isaret[0], lat: isaret[1]}; cizIste(); }); } };
+  requestAnimationFrame(adim); }
+$("#ara-ac").onclick = () => { sayfaAc("#sayfa-ara"); yerYukle().then(aramaYaz); setTimeout(() => $("#ara-kutu").focus(), 50); };
+$("#ara-kutu").addEventListener("input", aramaYaz);
+$("#ara-form").onsubmit = e => { e.preventDefault(); osmAra(); };
+$("#ara-osm").onclick = osmAra;
+
 function olcekCubugu(){ const g = gorunen(); const [, lat] = ekranDen(g.w/2, g.h/2);
   const kmPx = 111.32*Math.cos(lat*DEG)/V.k; const hedef = kmPx*110;
   const adim = [1,2,5,10,20,50,100,200,500,1000,2000,5000].find(a => a >= hedef*0.5) || 5000;
@@ -435,7 +524,7 @@ document.querySelectorAll("[data-kapat]").forEach(b => b.onclick = () => b.close
 $("#kart-kapat").onclick = () => { $("#kart").hidden = true; isaret = null; cizIste(); };
 $("#menu").onclick = () => sayfaAc("#sayfa-ayar");
 $("#sigdir").onclick = sigdir;
-for(const [id, a] of [["#ay-kabartma","kabartma"],["#ay-su","su"],["#ay-buz","buz"],["#ay-sinir","sinir"],["#ay-piksel","piksel"]]){
+for(const [id, a] of [["#ay-kabartma","kabartma"],["#ay-su","su"],["#ay-buz","buz"],["#ay-sinir","sinir"],["#ay-piksel","piksel"],["#ay-ad","ad"]]){
   const el = $(id); el.checked = S[a]; el.onchange = () => { S[a] = el.checked; kaydet();
     if(a === "sinir" && S.sinir) vektorYukle("sinir"); cizIste(); }; }
 function sinifListesi(){ const pay = D.kop.pay; let h = "";
@@ -454,7 +543,9 @@ function kaynaklarYaz(){ const k = [
   ["Rüzgâr", "NCEP/NCAR Reanalysis 1, 10 m rüzgârı, 1991-2020 aylık uzun dönem ortalaması (NOAA PSL)", "https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.derived.html"],
   ["Okyanus akıntıları", "NOAA Küresel Sürüklenen Şamandıra Programı, aylık iklimsel ortalama (Laurindo, Mariano ve Lumpkin 2017)", "https://www.aoml.noaa.gov/phod/gdp/"],
   ["Deniz yüzeyi sıcaklığı ve buz", "NOAA OISST v2.1, 1991-2020 aylık uzun dönem ortalaması", "https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html"],
-  ["Kara, göller, nehirler, buzullar, sınırlar", "Natural Earth 1:10 milyon (kamu malı)", "https://www.naturalearthdata.com/"]];
+  ["Kara, göller, nehirler, buzullar, sınırlar", "Natural Earth 1:10 milyon (kamu malı)", "https://www.naturalearthdata.com/"],
+  ["Yer adları ve çevrimdışı arama", "Natural Earth yerleşim ve coğrafi adları (Türkçe adlarıyla); GeoNames, nüfusu 15 binden büyük yerleşimler (CC BY 4.0)", "https://www.geonames.org/"],
+  ["Çevrimiçi arama", "OpenStreetMap Nominatim; veri © OpenStreetMap katkıcıları (ODbL)", "https://www.openstreetmap.org/copyright"]];
   $("#kaynaklar").innerHTML = k.map(([a, b, u]) => `<p><b>${a}</b>${b}${u ? ` · <a href="${u}" target="_blank" rel="noopener">kaynak</a>` : ""}</p>`).join(""); }
 
 async function baslat(){
@@ -465,5 +556,6 @@ async function baslat(){
   addEventListener("resize", () => { boyutla(); }); boyutla(); sigdir(); arayuz();
   $("#yukleniyor").hidden = true;
   vektorYukle("su"); vektorYukle("buz"); if(S.sinir) vektorYukle("sinir");
+  fetch("veri/etiket.json").then(r => r.json()).then(e => { ETIKET = e.sort((a, b) => (a[3] - 1.5*a[4]) - (b[3] - 1.5*b[4])); cizIste(); });   // başkentler önce
 }
 baslat().catch(e => { $("#yukleniyor").textContent = "Yüklenemedi: " + e.message; });

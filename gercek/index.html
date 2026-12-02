@@ -26,6 +26,9 @@
     <a class="ikon" href="../" aria-label="Dünyam'a dön" title="Dünyam'a dön">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     </a>
+    <button class="ikon" id="ara-ac" aria-label="Yer ara" title="Yer ara">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+    </button>
     <button class="ikon" id="sigdir" aria-label="Dünyaya sığdır">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
@@ -60,6 +63,18 @@
   <div id="sinif-listesi"></div>
 </section>
 
+<section class="sayfa" id="sayfa-ara" aria-label="Yer ara" hidden>
+  <header><h2>Yer ara</h2><button class="ikon kapat" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <form id="ara-form" role="search" autocomplete="off">
+    <input id="ara-kutu" type="search" enterkeyhint="search" placeholder="Şehir, dağ, göl, deniz, nehir…" aria-label="Yer adı">
+  </form>
+  <p class="not" id="ara-not">Yazdıkça çevrimdışı dizinde arar (Natural Earth ve GeoNames, ~40 bin yer). Bulamadığın yer için ara tuşuyla OpenStreetMap'te (Nominatim) arayabilirsin.</p>
+  <div id="ara-sonuc" role="listbox" aria-label="Sonuçlar"></div>
+  <button class="genis" id="ara-osm" hidden></button>
+  <div id="osm-sonuc" role="listbox" aria-label="OpenStreetMap sonuçları"></div>
+  <p class="not kucuk-not" id="osm-not" hidden>Arama sonuçları © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a>, Nominatim ile.</p>
+</section>
+
 <section class="sayfa cekmece" id="sayfa-ayar" aria-label="Ayarlar ve kaynaklar" hidden>
   <div class="tutamak" aria-hidden="true"></div>
   <header><h2>Görünüm ve kaynaklar</h2><button class="ikon kapat" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -67,6 +82,7 @@
   <label class="anahtar"><span>Kabartma gölgesi<small>ETOPO 2022 yüksekliğinden, kara ve deniz tabanı</small></span><input type="checkbox" id="ay-kabartma" checked><i></i></label>
   <label class="anahtar"><span>Göller ve nehirler<small>Natural Earth 1:10 milyon; yakınlaştıkça küçük kollar belirir</small></span><input type="checkbox" id="ay-su" checked><i></i></label>
   <label class="anahtar"><span>Buzullar<small>Natural Earth buzul ve buz sahanlıkları</small></span><input type="checkbox" id="ay-buz" checked><i></i></label>
+  <label class="anahtar"><span>Yer adları<small>Şehirler, Natural Earth; yakınlaştıkça küçükleri belirir</small></span><input type="checkbox" id="ay-ad" checked><i></i></label>
   <label class="anahtar"><span>Ülke sınırları</span><input type="checkbox" id="ay-sinir"><i></i></label>
   <label class="anahtar"><span>Piksel görünümü<small>Yumuşatma yok, verinin pikselleri olduğu gibi</small></span><input type="checkbox" id="ay-piksel"><i></i></label>
   <h3>Çözünürlük</h3>

@@ -20,6 +20,11 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 | okyanus akıntıları | 0.5° | ~55 km | NOAA GDP şamandıra iklimsel ortalaması (Laurindo vd. 2017) |
 | rüzgâr | 1° (kaynak ~1.9°) | ~110 km | NCEP/NCAR Reanalysis 1, 10 m, 1991-2020 |
 | göller, nehirler, buzullar, sınırlar | çizgi | 1:10 milyon | Natural Earth |
+| yer adları, çevrimdışı arama | ~40 bin yer | | Natural Earth (Türkçe adlar) ve GeoNames cities15000 |
+
+## Yer arama
+
+Büyüteç düğmesi. Yazdıkça `veri/yerler.json`'da arar (~40 bin yer: Natural Earth yerleşimleri Türkçe adlarıyla, GeoNames'te nüfusu 15 binden büyük yerleşimler, Natural Earth dağ, doruk, deniz, göl, nehir, çöl, ada adları; Türkçe karakter ve aksan duyarsız). Ara tuşu ya da "OpenStreetMap'te ara" düğmesi aynı sözcüğü OpenStreetMap'in Nominatim hizmetine sorar (köy, mahalle, doruk, her şey). Nominatim kullanım kuralları gereği yazdıkça sorulmaz (otomatik tamamlama yasak), istekler en az 1,1 saniye arayla gider ve sonuçlar oturum boyunca önbelleğe alınır; OSM atfı sonuçların altında. Sonuca dokununca harita oraya uçar ve hücre kartı açılır. Haritadaki şehir adları `veri/etiket.json` (Natural Earth, MIN_ZOOM'a göre yakınlaştıkça belirir; ayarlardan kapatılır).
 
 Kar örtüsü ölçülmüş değil: WorldClim'in aylık sıcaklık ve yağışından Dünyam'ın
 kar modeliyle (app.js `karHesapla`; −2..+4 °C kar payı, 75 mm/°C/ay erime,
@@ -41,6 +46,7 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
     python gercek/uret/iklim.py        # aylık sıcaklık, yağış, kar (~3 dk)
     python gercek/uret/deniz_hava.py   # rüzgâr, akıntı, deniz sıcaklığı ve buz
     python gercek/uret/vektor.py       # göl, nehir, buzul, sınır
+    python gercek/uret/yerler.py       # yer adı dizini ve harita etiketleri
     python gercek/uret/dizin.py        # hangi döşemelerin var olduğu
 
 `yayinla.sh` ve `tunel.bat` `gercek/` klasörünü `site/`ye kopyalar (iki liste aynı).
@@ -49,4 +55,4 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 
 Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
 kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
-kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı.
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. GeoNames: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
