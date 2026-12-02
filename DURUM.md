@@ -316,3 +316,13 @@ dalındaki `_ince_koppen` yöntemi, ana dala taşındı). Kar katmanı `data/kar
 `kar_01..12.png`'den (ilk istekte yüklenir, yalnız sonuncusu bellekte); kart hâlâ hücreden.
 Doku MAX_TEXTURE_SIZE'ı aşarsa `dokuSigdir` küçültür (önceden GL kapanıp Canvas2D'ye düşüyordu).
 İklim verisi değişmedi (surum yalnız doku bilgisinden). SW v16.
+
+### Taşan gölün eşiği aşınır (2 Aralık, `deney-dunya-k5`)
+
+Sahibi: "bozkırın su kaynaklarının dışarı çıkmasını sağlamak lazım". Deney iklimi çanağı 792 m'deki
+tatlı göl eşiğine kadar dolduruyordu (652 bin km² tek göl). Gezegen çapında kural eklendi
+(`su/gol.py` `asinma_q`, `su/uret_su.py` `ASINMA_Q` 100): taşan her gölün çıkış eşiği taşan debinin
+karekökü kadar aşınır (1000 m³/s → 100 m, Bonneville'in Red Rock geçidi ~110 m). Çanak gölü
+792 → 670 m, 652 → 288 bin km²; doğu yarısı kurudu, oradaki nehirler gölden geçip güneybatıdan
+~25.000 m³/s'lik ana kolla denize akıyor. Bağlı katmanlar (rejim, delta, bitki, toprak, tarım,
+hayvan) yeniden üretildi. Main'de kural yok (orada çanak gölü kapalı, tuzlu, 87 bin km²).
