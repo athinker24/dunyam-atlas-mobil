@@ -484,6 +484,40 @@ const OLC = () => {
       denetle("guncelleme denetimi yeni veride yeniler ve bildirir", /Yeni veri/.test(t), t);
       await g.close(); }
 
+    // ikinci tasarim (b/, 2 Aralik gecesi): ayni app.js, baska yerlesim. Katman tek listeden
+    // secilir, ay seridinde oynat dugmesi, kart sekmesiz tek kaydirma. Service worker kaydetmez.
+    { const bc = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+      const y = await bc.newPage(), bh = []; y.on("pageerror", e => bh.push(e.message));
+      y.on("response", r => { if (r.status() >= 400 && !ISTEGE_BAGLI.test(r.url())) bh.push(`${r.status()} ${r.url()}`); });
+      await y.goto(`http://127.0.0.1:${port}/b/`, { waitUntil: "load" });
+      const ac = await y.waitForFunction(() => document.querySelector("#yukleniyor").hidden && window.__atlas, null, { timeout: 60000 }).then(() => true, () => false);
+      denetle("B: aciliyor, WebGL, service worker yok", ac && await y.evaluate(() => window.__atlas.durum().webgl && window.TASARIM === "b"));
+      if (ac) {
+        denetle("B: bolum sekmeleri ve cipler gizli", await y.evaluate(() => getComputedStyle(document.querySelector("#sekmeler")).display === "none" && getComputedStyle(document.querySelector("#cipler")).display === "none"));
+        await y.tap("#b-katmanlar-dugme"); await y.waitForTimeout(300);
+        const ls = await y.evaluate(() => ({ acik: !document.querySelector("#b-katmanlar").hidden, n: document.querySelectorAll(".b-satir").length,
+          sec: document.querySelector('.b-satir[aria-pressed="true"]')?.textContent || "" }));
+        denetle("B: katman listesi aciliyor, Koppen secili", ls.acik && ls.n >= 5 && /Köppen/.test(ls.sec), JSON.stringify(ls));
+        await y.evaluate(() => [...document.querySelectorAll(".b-satir")].find(b => /Sıcaklık/.test(b.textContent)).click()); await y.waitForTimeout(400);
+        const sc = await y.evaluate(() => ({ k: window.__atlas.durum().katman, kapali: document.querySelector("#b-katmanlar").hidden,
+          zaman: getComputedStyle(document.querySelector("#b-zaman")).display !== "none", bas: document.querySelector("#altbaslik").textContent }));
+        denetle("B: listeden Sicaklik aciliyor, zaman cubugu gorunur", sc.k === "sicaklik" && sc.kapali && sc.zaman && /Sıcaklık/.test(sc.bas), JSON.stringify(sc));
+        await y.tap("#b-oynat"); await y.waitForTimeout(2700);
+        const d1 = await y.evaluate(() => window.__atlas.durum().donem); await y.tap("#b-oynat");
+        const d2 = await y.evaluate(() => window.__atlas.durum().donem); await y.waitForTimeout(1500);
+        const d3 = await y.evaluate(() => window.__atlas.durum().donem);
+        denetle("B: oynat aylari ilerletiyor, durdur durduruyor", d1 >= 1 && d2 === d3, `${d1} ${d2} ${d3}`);
+        const hd = await y.evaluate(OLC);
+        if (hd.hedef) { await y.touchscreen.tap(hd.hedef.x, hd.hedef.y); await y.waitForTimeout(700);
+          const kb = await y.evaluate(() => ({ acik: !document.querySelector("#kart").hidden,
+            gorunen: [...document.querySelectorAll("#kart .k-bolme")].filter(b => getComputedStyle(b).display !== "none").length,
+            hepsi: document.querySelectorAll("#kart .k-bolme").length, sekme: getComputedStyle(document.querySelector("#kart .k-sekmeler") || document.body).display }));
+          denetle("B: kart sekmesiz, butun bolmeler alt alta", kb.acik && kb.hepsi >= 2 && kb.gorunen === kb.hepsi && kb.sekme === "none", JSON.stringify(kb)); }
+        else denetle("B: kart icin kara hedefi bulundu", false);
+      }
+      denetle("B: sayfa hatasi yok", bh.length === 0, bh.join(" | "));
+      await bc.close(); }
+
     // cevrimdisi: service worker her seyi onbellege almis olmali
     await p.evaluate(() => navigator.serviceWorker.ready); await bekle(2500);
     // Gercek kesinti: tarayicinin cevrimdisi taklidi yeniden baslayan service

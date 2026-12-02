@@ -322,6 +322,30 @@ otlağı ve sıcak kurak toprak kuralları ince yola da taşındı.
 
 **Arayüz yenilemenin beş aşaması bitti; main'e birleştirme sahibinin onayını bekliyor.**
 
+### B tasarımı (2 Aralık gecesi, sahibi: "UI için sıfırdan bir tasarım daha yap", aynı dal)
+
+Önizleme: dalın Cloudflare adresinin sonuna `/b/`. A (kök) hiç değişmedi; B aynı `app.js`'i
+ve aynı veriyi kullanır, yalnız yerleşimi değiştirir (`b/index.html`, `b/b.css`, `b/b.js`;
+`app.js`'te üç kanca: `atlas-katman` ve `atlas-hazir` olayları, kart bölmesinde `data-ad`,
+B'de service worker kaydı yok). Kurulmaz (manifest yok); karar verilirse kazanan köke taşınır.
+
+Farklar: (1) bölüm sekmeleri ve çip satırı yok; katman üstteki başlık düğmesinden ya da sağ
+alttaki katman düğmesinden açılan tek, gruplu listeden seçilir, her satırda katmanın renk
+şeridi ve bir satırlık açıklaması. (2) Sığdır, ayarlar ve katman düğmeleri sağ altta, başparmak
+bölgesinde dikey sütun (Hoober 2013, UXmatters: dokunanların %49'u tek elle); özet kart açıkken
+kartın üstüne oturur, yarı/tamda gizlenir. (3) Aylık katmanlarda ay şeridinin solunda oynat
+düğmesi (1,2 s/ay); şeride dokununca durur. (4) Kart sekmesiz: dört bölme başlıklı, alt alta,
+tek kaydırma. (5) Tek yazı ailesi (sans), okra yerine buz mavisi vurgu, köşe 2 px.
+
+Ölçüldü (390×852 dikey, haritaya kalan alan, başlığın altı ile dokun üstü arası): Köppen A
+%75 / B %86, aylık Sıcaklık A %65 / B %75. Yatayda ikisi aynı (~%50, dok sağ sütunda).
+Bedeli: katman değiştirmek A'da bir dokunuş (aynı bölümde), B'de iki (listeyi aç, seç);
+düğme sütunu haritanın sağ kenarında ~60 px'i örter. Test 47/47 (B için 7 denetim).
+
+Bilinen, B'ye özgü olmayan: bulut tarayıcısında katman değişince haritanın üstünde dok
+yüksekliği kadar siyah bant görünüyor; WebGL tamponu o satırlarda doğru (readPixels: deniz
+11,20,26), kusur başsız Chromium'un birleştirmesinde. Telefonda doğrulanmadı.
+
 
 ## Deney: Dünya parametreleri, yeni arazi (29 Kasım, `deney-dunya` dalı, YAYINDA DEĞİL)
 

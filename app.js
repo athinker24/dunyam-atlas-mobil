@@ -1467,6 +1467,8 @@ function baslat(J, resimler){
     // ay seridi acilinca dok ve kart yukselir; secili hucre kartin altinda kalmasin
     if(sec!==null && !D.land[sec] && k!=="dolasim") kartKapat();
     if(sec!==null) D.land[sec] ? kartYaz() : denizKartYaz();
+    // ikinci tasarım (b/b.js) katman ve ayı buradan izler; A'da dinleyen yok
+    dispatchEvent(new CustomEvent("atlas-katman", {detail: {katman, donem, aylik: !$("#donem").hidden}}));
   }
   $("#donem").innerHTML = `<button role="radio" data-d="-1" aria-checked="true">Yıl</button>` +
     AY_HARF.map((h,m)=>`<button role="radio" data-d="${m}" aria-checked="false" aria-label="${AYLAR[m]}">${h}</button>`).join("");
@@ -1771,7 +1773,7 @@ function baslat(J, resimler){
     kartIc.innerHTML = `<div class="k-ozet">${ozet}</div>`
       + (var_.length > 1 ? `<div class="k-sekmeler" role="tablist" aria-label="Kart bölümü">${var_.map(b =>
         `<button role="tab" data-ks="${b.s}" aria-selected="${b.s === s}">${b.ad}</button>`).join("")}</div>` : "")
-      + var_.map(b => `<div class="k-bolme" data-kb="${b.s}"${b.s === s ? "" : " hidden"}>${b.html}</div>`).join("");
+      + var_.map(b => `<div class="k-bolme" data-kb="${b.s}" data-ad="${b.ad}"${b.s === s ? "" : " hidden"}>${b.html}</div>`).join("");
     if(yeni) kartEl.getBoundingClientRect();
     kartDurakla(kartDurak, yeni);
     if(!yeni && kartDurak !== "ozet") kartIc.scrollTop = ust;
@@ -2101,6 +2103,7 @@ function baslat(J, resimler){
       if(!itildi) return;
       itildi = false; sayfaKapat(); if(!$("#kart").hidden) kartKapat(); }); }
   window.__atlas = {D, durum:()=>({katman, donem, ox, oy, olcek, sec, webgl:!!G})};   // dogrulama betikleri icin
+  dispatchEvent(new Event("atlas-hazir"));
 }
 
 /* Klimagram (2 Aralik, arayuz yenileme 2. asama; sahibi B'yi secti): iki panel,
@@ -2211,7 +2214,8 @@ async function acilis(){
   catch(e){ console.error(e); $("#yukleniyor").innerHTML = `<span>Atlas açılamadı<br><small style="text-transform:none;letter-spacing:0">${e.message}</small></span>`; }
 }
 
-if("serviceWorker" in navigator){
+// ikinci tasarım (b/index.html) önizlemedir: kurulmaz, service worker kaydetmez
+if("serviceWorker" in navigator && window.TASARIM !== "b"){
   // Yalniz ESKI bir service worker'in yerine yenisi gecince yenile. Ilk
   // kurulumda da controllerchange atesleniyor (clients.claim) ve olay anında
   // controller dolu oldugu icin eski kontrol ilk acilisi da yeniliyordu:
