@@ -6,7 +6,8 @@
   su.json      nehirler (ne_10m_rivers_lake_centerlines: ad, kademe = scalerank)
                ve göller (ne_10m_lakes: ad, kademe)
   buz.json     buzullar (ne_10m_glaciated_areas) ve Antarktika buz sahanlıkları
-  sinir.json   ülke sınırları (ne_10m_admin_0_countries dış halkaları, ad)
+  sinir.json   ülke sınırları: kara sınırı çizgileri (ne_10m_admin_0_boundary_lines_land),
+               t = 1 tartışmalı (…_disputed_areas); koordinat 0.001°, "olcek": 1000
 Koordinatlar 0.01 dereceye yuvarlanır ve fark kodlanır: [x0, y0, dx1, dy1, ...]
 (tamsayı, 0.01°). Çizgiler 0.01°'lik Douglas-Peucker ile seyreltilir.
 """
@@ -62,9 +63,9 @@ def dp(a, eps):
     return a[keep]
 
 
-def kodla(h, eps=0.01):
+def kodla(h, eps=0.01, olcek=100):
     a = dp(np.asarray(h, float), eps)
-    q = np.round(a * 100).astype(np.int64)
+    q = np.round(a * olcek).astype(np.int64)
     if len(q) < 2:
         return None
     d = np.vstack([q[:1], np.diff(q, axis=0)])
@@ -103,13 +104,16 @@ def main():
                 c = kodla(h, 0.01)
                 if c:
                     buz.append({"a": ad_al(rec), "s": 1 if "shelves" in zad else 0, "p": c})
+    # ülke sınırları: yalnız kara sınırı çizgileri (kıyı çizgisi değil), 0.001° ve 0.002° seyreltme;
+    # tartışmalı sınırlar ayrı (kesik çizilir)
     sinir = []
-    for rec, hs in oku("ne_10m_admin_0_countries.zip"):
-        for h in hs:
-            c = kodla(h, 0.02)
-            if c:
-                sinir.append({"a": ad_al(rec), "p": c})
-    for ad, v in (("su", {"nehirler": nehir, "goller": gol}), ("buz", {"buz": buz}), ("sinir", {"sinir": sinir})):
+    for zad, t in (("ne_10m_admin_0_boundary_lines_land.zip", 0), ("ne_10m_admin_0_boundary_lines_disputed_areas.zip", 1)):
+        for rec, hs in oku(zad):
+            for h in hs:
+                c = kodla(h, 0.002, 1000)
+                if c:
+                    sinir.append({"a": ad_al(rec), "t": t, "p": c})
+    for ad, v in (("su", {"nehirler": nehir, "goller": gol}), ("buz", {"buz": buz}), ("sinir", {"olcek": 1000, "sinir": sinir})):
         yol = os.path.join(O.VERI, ad + ".json")
         with open(yol, "w", encoding="utf-8") as f:
             json.dump(v, f, ensure_ascii=False, separators=(",", ":"))

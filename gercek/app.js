@@ -197,8 +197,9 @@ function sstAy(ay){ if(sstTuval.has(ay)) return sstTuval.get(ay); const r = IZ.d
 const VEK = {};
 async function vektorYukle(ad){ if(VEK[ad]) return VEK[ad];
   const j = await (await fetch(`veri/${ad}.json`)).json();
+  const olc = j.olcek || 100; delete j.olcek;
   const coz = p => { const a = new Float32Array(p.length); let x = 0, y = 0;
-    for(let i=0;i<p.length;i+=2){ x += p[i]; y += p[i+1]; a[i] = x/100; a[i+1] = y/100; } return a; };
+    for(let i=0;i<p.length;i+=2){ x += p[i]; y += p[i+1]; a[i] = x/olc; a[i+1] = y/olc; } return a; };
   const kut = a => { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(let i=0;i<a.length;i+=2){ x0=Math.min(x0,a[i]); x1=Math.max(x1,a[i]); y0=Math.min(y0,a[i+1]); y1=Math.max(y1,a[i+1]); } return [x0,y0,x1,y1]; };
   for(const k in j) j[k] = j[k].map(o => { const p = coz(o.p); return {...o, p, kutu: kut(p)}; });
   cizIste(); return VEK[ad] = j; }
@@ -272,8 +273,14 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
       g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.75)" : "rgba(126,178,196,.8)";
       g.lineWidth = dpr*Math.max(0.5, 1.9 - kd*0.15)*Math.min(1, 0.35 + V.k/40); g.stroke(); } }
   const idari = S.sinir ? idariCiz(g, gor) : [];
-  if(S.sinir && VEK.sinir){ g.strokeStyle = V.k > 10 ? "rgba(240,236,226,.75)" : "rgba(240,236,226,.55)"; g.lineWidth = dpr*(V.k > 10 ? 1.3 : 0.7); g.beginPath();
-    for(const o of VEK.sinir.sinir) if(gor(o.kutu)) yolCiz(g, o.p, true); g.stroke(); }
+  if(S.sinir && VEK.sinir){   // OSM benzeri: geniş yarı saydam eflatun kuşak, üstünde ince açık çizgi
+    const yakin = Math.min(1, Math.max(0, (V.k - 2)/12));
+    g.save(); g.lineJoin = g.lineCap = "round";
+    const yol = t => { g.beginPath(); for(const o of VEK.sinir.sinir) if(o.t === t && gor(o.kutu)) yolCiz(g, o.p, false); };
+    yol(0); g.strokeStyle = `rgba(190,150,215,${0.18 + 0.17*yakin})`; g.lineWidth = dpr*(2 + 4*yakin); g.stroke();
+    g.strokeStyle = `rgba(238,228,244,${0.55 + 0.3*yakin})`; g.lineWidth = dpr*(0.7 + 0.5*yakin); g.stroke();
+    yol(1); g.setLineDash([4*dpr, 3*dpr]); g.strokeStyle = "rgba(238,228,244,.7)"; g.lineWidth = dpr*(0.7 + 0.4*yakin); g.stroke();
+    g.restore(); }
   etiketKutu = [];
   if(S.ad && ETIKET) etiketCiz(g, l0, l1, a0, a1);
   if(S.ad) idariAdCiz(g, idari);
@@ -309,9 +316,13 @@ let IDARI = null, etiketKutu = [];
 const idariOnbellek = new Map();
 const IDARI_K = {1: 9, 2: 55};                     // bu ölçekten (V.k) yakında çizilir
 function idariDoseme(kad, x, y){ const a = kad + "/" + x + "_" + y; let o = idariOnbellek.get(a); if(o) return o;
-  o = {hazir:false, f:[]}; idariOnbellek.set(a, o);
+  o = {hazir:false, f:[], c:[]}; idariOnbellek.set(a, o);
   if(!IDARI[kad].set.has(x + "_" + y)){ o.hazir = true; o.soz = Promise.resolve(o); return o; }
-  o.soz = fetch(`veri/idari/${a}.json`).then(r => r.json()).then(d => { const s = 1/d.o;
+  o.soz = fetch(`veri/idari/${a}.json`).then(r => r.json()).then(d => { const s = 1/d.q, sc = 1/d.o;
+    o.c = d.c.map(h => { const p = new Float32Array(h.length); let x = 0, y = 0, b = [180, 90, -180, -90];
+      for(let i=0;i<h.length;i+=2){ x += h[i]; y += h[i+1]; p[i] = x*sc; p[i+1] = y*sc;
+        if(p[i] < b[0]) b[0] = p[i]; if(p[i] > b[2]) b[2] = p[i]; if(p[i+1] < b[1]) b[1] = p[i+1]; if(p[i+1] > b[3]) b[3] = p[i+1]; }
+      return {p, b}; });
     o.f = d.f.map(([ad, ulke, lp, hs]) => { let b = [180, 90, -180, -90];
       const rs = hs.map(h => { const p = new Float32Array(h.length); let x = 0, y = 0;
         for(let i=0;i<h.length;i+=2){ x += h[i]; y += h[i+1]; p[i] = x*s; p[i+1] = y*s;
@@ -343,9 +354,8 @@ function idariCiz(g, gor){ if(!IDARI) return [];
     g.strokeStyle = kad === 1 ? `rgba(214,178,226,${0.8*ka})` : `rgba(214,178,226,${0.55*ka})`;
     g.lineWidth = dpr*(kad === 1 ? 1.0 : 0.75); g.beginPath();
     for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const d = idariDoseme(kad, x, y);
-      for(const f of d.f){ if(gorulen.has(f.an) || !gor(f.b)) continue; gorulen.add(f.an); cizilen.push([kad, f]);
-        for(const p of f.rs){ g.moveTo(((p[0]+180)*V.k + V.ox)*dpr, ((90-p[1])*V.k + V.oy)*dpr);
-          for(let i=2;i<p.length;i+=2) g.lineTo(((p[i]+180)*V.k + V.ox)*dpr, ((90-p[i+1])*V.k + V.oy)*dpr); g.closePath(); } } }
+      for(const l of d.c) if(gor(l.b)) yolCiz(g, l.p, false);                 // iç sınırlar (kıyı ve ülke sınırı yok)
+      for(const f of d.f){ if(gorulen.has(f.an) || !gor(f.b)) continue; gorulen.add(f.an); cizilen.push([kad, f]); } }
     g.stroke(); g.restore(); }
   return cizilen; }
 function idariAdCiz(g, cizilen){ const gg = gorunen();
