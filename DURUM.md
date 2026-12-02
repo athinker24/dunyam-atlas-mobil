@@ -280,3 +280,11 @@ Aynı yöntem (uret.py 0.25°, alan ağırlıklı, bozkır poligonu): önceki ya
 Poligonda BS 43.0 / 43.8 / 41.3 / 41.3; poligon yağışı 492 / 489 / 477 / 477 mm; kara yağışı 938 / 939 / 959 / 959 mm.
 A 11.7 / 11.8 / 12.2 / 12.2; B 13.8 / 13.9 / 12.0 / 12.0; C 44.1 / 44.2 / 44.5 / 44.5; D 27.0 / 26.7 / 27.7 / 27.7; E 3.5 / 3.4 / 3.5 / 3.5; BS 13.4 / 13.6 / 11.7 / 11.7; Cs 14.9 / 15.2 / 14.2 / 14.2; Cw 28.8 / 28.6 / 29.9 / 29.9.
 Sonuç: düşüş kıyı alçaltmasından; Merak'taki bozkır ve Köprü değişikliği bozkırı biraz artırdı (+0.8). Kıyısız tuvalde eşik 873 m (sahibin 881 m, 36.4°K 0.5°D).
+
+## Gerçek Dünya atlası (2 Aralık, `gercek-dunya` dalı, main'e GİRMEDİ)
+
+Sahibi: "bizim uygulamanın aynısını gerçek dünya için yap". `gercek/` ayrı uygulama, Dünyam ayarlarında
+"Gerçek Dünya atlası" bağlantısı. Köppen Beck 2023 ~1.2 km/piksel (z5), zemin ve kabartma ETOPO 2022 ~2.4 km,
+aylık sıcaklık/yağış/kar WorldClim 2.1 ~4.9 km, rüzgâr NCEP 1°, akıntı GDP 0.5°, deniz sıcaklığı ve buz OISST 0.5°,
+göl/nehir/buzul/sınır Natural Earth 10m. Veri ~120 MB döşeme, git'te; ham veri değil (`gercek/uret/indir.sh`).
+Ayrıntı `gercek/README.md`. Önizleme: dalın Cloudflare önizleme adresi + `/gercek/`.

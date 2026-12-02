@@ -1,0 +1,13 @@
+/* Gerçek Dünya atlası: Dünyam'ın style.css'i üzerine yalnız farklar */
+#zemin,#cizgi,#parcacik{position:absolute;inset:0;width:100%;height:100%}
+#cizgi,#parcacik{pointer-events:none}
+a.ikon{text-decoration:none}
+#olcekcubugu{position:fixed;left:calc(var(--sol) + 16px);bottom:calc(var(--dok-h) + 12px);z-index:4;
+  font-size:11px;color:var(--yazi-2);pointer-events:none;display:flex;flex-direction:column;gap:3px}
+#olcekcubugu i{display:block;height:5px;border:1px solid rgba(228,223,211,.7);border-top:0}
+body:has(#kart:not([hidden])) #olcekcubugu{display:none}
+.k-satir{font-size:12px;color:var(--soluk);margin:2px 0 2px}
+.k-satir b{color:var(--yazi);font-weight:500;margin-right:2px}
+#kaynaklar p{margin:0;padding:8px 0;border-bottom:1px solid var(--cizgi);font-size:13px;color:var(--yazi-2)}
+#kaynaklar p b{display:block;color:var(--yazi);font-weight:500;font-size:14px;margin-bottom:2px}
+#kaynaklar a{color:var(--vurgu)}

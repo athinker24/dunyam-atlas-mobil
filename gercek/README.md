@@ -1,0 +1,50 @@
+# Gerçek Dünya atlası
+
+Dünyam uygulamasının görünümünde, gerçek Dünya'nın atlası. Açmak: `gercek/`
+(yayında `.../gercek/`, Dünyam'ın ayarlarında "Gerçek Dünya atlası").
+Uygulama `gercek/index.html`, `app.js`, `gercek.css`; görünüm Dünyam'ın
+`style.css`'inden. Veri `gercek/veri/`, önceden üretilmiş döşemeler.
+
+## Çözünürlük
+
+Harita eşit dereceli döşemelerden çizilir (seviye z'de dünya 1024·2^z piksel,
+döşeme 512 piksel). Ekvatorda bir piksel:
+
+| katman | en ince seviye | piksel | kaynak |
+|---|---|---|---|
+| Köppen-Geiger | z5 | ~1.2 km (~1.5 km²) | Beck vd. 2023, 1991-2020, 1 km |
+| zemin (deniz derinliği, arazi rengi), kabartma | z4 | ~2.4 km | ETOPO 2022, 60″ (~1.85 km) |
+| aylık sıcaklık, yağış, kar örtüsü | z3 | ~4.9 km | WorldClim 2.1, 1970-2000, 2.5′ (~4.6 km) |
+| kart için yükseklik | z2 | ~9.8 km | ETOPO 2022 |
+| deniz yüzeyi sıcaklığı ve buz | 0.5° | ~55 km | NOAA OISST v2.1, 1991-2020 |
+| okyanus akıntıları | 0.5° | ~55 km | NOAA GDP şamandıra iklimsel ortalaması (Laurindo vd. 2017) |
+| rüzgâr | 1° (kaynak ~1.9°) | ~110 km | NCEP/NCAR Reanalysis 1, 10 m, 1991-2020 |
+| göller, nehirler, buzullar, sınırlar | çizgi | 1:10 milyon | Natural Earth |
+
+Kar örtüsü ölçülmüş değil: WorldClim'in aylık sıcaklık ve yağışından Dünyam'ın
+kar modeliyle (app.js `karHesapla`; −2..+4 °C kar payı, 75 mm/°C/ay erime,
+ay ortasında 10 mm su eşiği) hesaplanır. Sınıflar 1991-2020'den, aylık iklim
+1970-2000'den: kartta sınıf ile klimagram bazen birbirini tam tutmaz.
+
+## Yeniden üretmek
+
+Ham veri git'te değil (~2.5 GB). `gercek/uret/indir.sh` indirir (Beck haritası
+figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
+`tifffile`, `imagecodecs`, `pyshp` (yalnız üretim için; uygulama bunları istemez).
+
+    export GERCEK_HAM=/ham/klasor
+    sh gercek/uret/indir.sh
+    python gercek/uret/kop.py          # Köppen döşemeleri (~1 dk)
+    python gercek/uret/zemin.py        # zemin, kabartma, yükseklik (~3 dk, ~8 GB bellek)
+    python gercek/uret/iklim.py        # aylık sıcaklık, yağış, kar (~3 dk)
+    python gercek/uret/deniz_hava.py   # rüzgâr, akıntı, deniz sıcaklığı ve buz
+    python gercek/uret/vektor.py       # göl, nehir, buzul, sınır
+    python gercek/uret/dizin.py        # hangi döşemelerin var olduğu
+
+`yayinla.sh` ve `tunel.bat` `gercek/` klasörünü `site/`ye kopyalar (iki liste aynı).
+
+## Lisanslar
+
+Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
+kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı.

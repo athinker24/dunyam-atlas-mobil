@@ -11,4 +11,8 @@ mkdir -p site/data
 cp index.html app.js style.css sw.js manifest.webmanifest site/
 cp -R icons site/
 cp data/atlas.json data/doku.png data/yukseklik.png data/kabartma.jpg data/kabartma_gri.jpg data/kabartma_bir.jpg data/dolasim.png data/su.json data/tektonik.json data/levha.png data/bitki.json data/bitki.png data/bitki_veri.png data/toprak.json data/toprak.png data/toprak_veri.png data/yasam.json data/yasam.png data/yasam_veri.png data/yasam_dar.png data/yasam_dar_veri.png data/tarim.json data/tarim.png data/tarim_veri.png data/tarim_yagmur.png data/tarim_yagmur_veri.png data/hayvan.json data/hayvan.png data/hayvan_zengin.png data/hayvan_veri.png site/data/
+# gercek Dunya atlasi (gercek/README.md): uygulama ve on-uretilmis dosemeler
+mkdir -p site/gercek
+cp gercek/index.html gercek/app.js gercek/gercek.css site/gercek/
+cp -R gercek/veri site/gercek/
 echo "site/ hazir: $(find site -type f | wc -l) dosya"
