@@ -109,6 +109,15 @@ if(ayar.kabSurum !== 2){ if(ayar.kabartmaKaynak === "editor") ayar.kabartmaKayna
 if(ayar.araziMod === "yasam") ayar.araziMod = "bitki";   // yaşanabilirlik katmanı kaldırıldı (2 Aralık); eski ayar Bitki örtüsüne düşer
 const ayarYaz = () => { try{ localStorage.setItem(AYAR_ANAHTAR, JSON.stringify(ayar)); }catch(_){} };
 
+// GL dokusu telefonun MAX_TEXTURE_SIZE'ını aşarsa tuvalde küçültülür (2 Aralık'tan beri dokular
+// ~3900 piksel; eski telefonlarda sınır 4096'nın altında olabilir). yumusak=false: sınıf kodu gibi
+// en yakın örneklenmesi gereken doku
+function dokuSigdir(im, enBuyuk, yumusak = true){
+  if(!im || !enBuyuk || Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height) <= enBuyuk) return im;
+  const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, f = enBuyuk / Math.max(w0, h0);
+  const c = document.createElement("canvas"); c.width = Math.floor(w0*f); c.height = Math.floor(h0*f);
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = yumusak; g.drawImage(im, 0, 0, c.width, c.height); return c;
+}
 function resimYukle(src){
   return new Promise((ok, hata) => { const im = new Image(); im.onload = () => ok(im);
     im.onerror = () => hata(new Error(src+" okunamadı")); im.src = src; });
@@ -667,7 +676,8 @@ function baslat(J, resimler){
   if(!KAB[ayar.kabartmaKaynak]) ayar.kabartmaKaynak = KAB.bir ? "bir" : "editor";
   const canvas = $("#gl"), kaplama = $("#kaplama");
   let G = null;
-  try { G = glKur(canvas); if(G && G.enBuyuk < Math.max(D.doku.w, D.doku.h)) G = null; }
+  // doku telefonun en büyük doku boyunu aşarsa GL kapatılmaz, doku küçültülür (dokuSigdir)
+  try { G = glKur(canvas); }
   catch(e){ console.error(e); G = null; }
   const yedek = G ? null : canvas.getContext("2d");
   // Android arka plandaki sekmenin GPU bagini koparabilir (context lost);
@@ -692,9 +702,9 @@ function baslat(J, resimler){
     for(let i=0;i<N;i++){ if(D.land[i]) kopKara[2*i] = D.kop[i]; kopKara[2*i+1] = dz[i]; }
     G.kur("tKop", kopKara, W, H, "LA", false);
     G.kur("tPal", palet, 32, 1, "RGBA", false);
-    G.kur("tDoku", resimler.doku, 0, 0, "RGB", true);
-    G.kur("tDokuN", resimler.doku, 0, 0, "RGB", false);
-    G.kur("tYuk", resimler.yukseklik, 0, 0, "L", true);
+    G.kur("tDoku", dokuSigdir(resimler.doku, G.enBuyuk), 0, 0, "RGB", true);
+    G.kur("tDokuN", dokuSigdir(resimler.doku, G.enBuyuk, false), 0, 0, "RGB", false);
+    G.kur("tYuk", dokuSigdir(resimler.yukseklik, G.enBuyuk), 0, 0, "L", true);
     kabartmaKur();
     // WebGL1 her ornekleyicinin bir dokusu olmasini ister; alan dokulari
     // katman secilince dolar, o zamana kadar bos durur
@@ -1430,6 +1440,19 @@ function baslat(J, resimler){
     if(!b || b.getAttribute("aria-disabled") === "true") return;
     const c = grupSon[b.dataset.g] || KATMANLAR.find(x => x.g === b.dataset.g); if(c) katmanAc(c); });
 
+  /* --- ince kar dokusu (doku.py _kar_yaz, ~0.033°): hücre alanının yerine; ilk istekte yüklenir,
+     gelince yeniden çizilir. Telefonda belleği korumak için yalnız son açılan tutulur. Yoksa hücre alanı. */
+  const karOnb = new Map();
+  const karAd = d => d < 0 ? "kar_yil" : "kar_" + String(d + 1).padStart(2, "0");
+  function karInce(d){
+    if(!G || !D.doku || !D.doku.kar) return null;
+    const ad = karAd(d), o = karOnb.get(ad); if(o) return o.im;
+    const k = {im:null}; karOnb.set(ad, k);
+    resimYukle(`data/${ad}.png`).then(im => { k.im = im;
+      for(const [a2] of karOnb) if(a2 !== ad) karOnb.delete(a2);
+      if(katman === "kar" && karAd(donem) === ad){ katmanSec("kar"); ciz(); } }).catch(() => {});
+    return null; }
+
   /* --- katman ve donem --- */
   function katmanSec(k, d){
     katman = k; if(d !== undefined) donem = d;
@@ -1439,7 +1462,9 @@ function baslat(J, resimler){
     $("#donem").hidden = !(k==="sicaklik" || k==="yagis" || k==="kar" || k==="dolasim");
     for(const b of $("#donem").children) b.setAttribute("aria-checked", String(+b.dataset.d===donem));
     if(k!=="iklim"){ gor = gorunumKur(D, k, donem, ayar.bant);
-      if(G){ G.kur("tAlan", gor.a, W, H, "L", true); G.kur("tLut", gor.lut, 256, 1, "RGB", true); } }
+      if(G){ const ince = k === "kar" ? karInce(donem) : null;   // ince kar dokusu (doku.py), yoksa hücre alanı
+        if(ince) G.kur("tAlan", dokuSigdir(ince, G.enBuyuk), 0, 0, "L", true); else G.kur("tAlan", gor.a, W, H, "L", true);
+        G.kur("tLut", gor.lut, 256, 1, "RGB", true); } }
     if(!G) yedekBoya();
     $("#altbaslik").textContent = {iklim:"İklim sınıfları, Köppen-Geiger", arazi: TK && ayar.araziMod==="levha" ? "Levhalar, sınırlar ve volkan kuşakları" : BI && ayar.araziMod==="bitki" ? "Doğal bitki örtüsü, iklimden" : TP && ayar.araziMod==="toprak" ? "Toprak türleri, WRB" : TR && ayar.araziMod==="tarim" ? "Tarımsal verimlilik, dört etkenli puan" : HY && ayar.araziMod==="hayvan" ? (ayar.hayvanMod==="zengin" ? "Tür zenginliği" : "Hayvan toplulukları") : "Arazi, yükseklik",
       sicaklik: ayar.sicMod!=="ort" && gunlukAl(D) ? "Sıcaklık, "+SIC_MOD[ayar.sicMod]+", "+(donem<0 ? (ayar.sicMod==="tepe" ? "yılın en sıcak ayı" : ayar.sicMod==="dip" ? "yılın en soğuk ayı" : "yıllık ortalama") : AYLAR[donem])

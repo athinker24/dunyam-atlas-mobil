@@ -288,3 +288,13 @@ Sahibi: "bunu boşver, bu katmanı tamamen kaldıralım, hem buradan hem de dün
 çıktı; SW önbelleği v15. Eski ayarı "yasam" olan telefon Bitki örtüsüne düşer. `yasam/yasam.py`
 duruyor (Tarım ve Hayvanlar ortak fonksiyonlarını oradan alır), `YASAM.md` başında not. Gerçek
 Dünya sürümü yalnız `gercek-yasam` dalında, birleşmedi; `gercek-dunya` dalında katman yok.
+
+## İnce dokular (2 Aralık, `ince-goruntu` dalı)
+
+Sahibi telefonda "görüntü blurlu" dedi (Yükseklik ve Kar, yakında). Dokular 0.066° → 0.033°
+(3984×3360). Yükseklik tuvalin ara değeri + 16k Merak haritasının ince ayrıntısı; kabartma
+"gri" ince yükseklikten. Köppen ve kar piksel başına, iklim yükseklikle indirilmiş (deney
+dalındaki `_ince_koppen` yöntemi, ana dala taşındı). Kar katmanı `data/kar_yil.png` ve
+`kar_01..12.png`'den (ilk istekte yüklenir, yalnız sonuncusu bellekte); kart hâlâ hücreden.
+Doku MAX_TEXTURE_SIZE'ı aşarsa `dokuSigdir` küçültür (önceden GL kapanıp Canvas2D'ye düşüyordu).
+İklim verisi değişmedi (surum yalnız doku bilgisinden). SW v16.
