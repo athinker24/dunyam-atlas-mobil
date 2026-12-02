@@ -1740,7 +1740,7 @@ function baslat(J, resimler){
     const tam = Math.max(160, ekran - ($(".marka").getBoundingClientRect().bottom + 6));
     const oz = kartIc.querySelector(".k-ozet"), sk = kartIc.querySelector(".k-sekmeler");
     const ozet = Math.min(tam, 22 + (oz ? oz.offsetHeight : 120) + (sk ? sk.offsetHeight : 0) + 2);
-    return {ozet, yari: Math.min(tam, Math.max(ozet + 80, Math.round(ekran*0.62))), tam};
+    return {ozet, yari: Math.min(tam, Math.max(ozet + 80, Math.round(ekran*0.68))), tam};
   }
   function kartBoy(h, anim){ kartHedefH = Math.round(h); kartEl.style.transition = anim ? "height .22s ease" : "none"; kartEl.style.height = kartHedefH + "px"; }
   // Kart yarı ya da tama açılınca alttaki bölümün katman denetimleri (çipler, lejant, ay
@@ -1868,15 +1868,15 @@ function baslat(J, resimler){
     const K1 = karHesapla(T.map(t => [t]), P.map(p => [p]), 1);   // kar bu noktanin sicakligiyla
     const sicak = T.indexOf(Math.max(...T)), soguk = T.indexOf(Math.min(...T)), r = v => eksi(Math.round(v));
     const kisa = m => AYLAR[m].slice(0, 3), bin = v => eksi(Math.round(v).toLocaleString("tr-TR"));
+    // Özet yalnız iki satır (2 Aralık, sahibi telefonda: "çok fazla bilgi var burda"): sınıf adı,
+    // kod, yıllık ortalama ve yağış. Cümle ve Dünya örneği İklim sekmesinin başında; dört sayılık
+    // satır kalktı (cümle ve klimagramın okuma satırı aynı bilgiyi veriyor).
     const ozet = `<div class="k-ust"><i style="background:${KPAL[ad]||"#888"}"></i><div><h3>${D.KNAME[ad]||"—"}</h3>`
-      + `<small><b>${ad||""}</b>${KREF[ad] ? "Dünya'da: "+KREF[ad] : ""}</small></div></div>`
-      + `<p class="k-cumle">${iklimCumlesi(T, P, gun, K1, 0)}</p>`
-      + `<div class="k-sayilar"><div><em>${r(D.tYil[j] + dT)}°</em><span>yıllık ort.</span></div>`
-      + `<div><em>${r(gun ? gun[sicak].gunduz : T[sicak])}°</em><span>${kisa(sicak)}${gun ? " gündüz" : ""}</span></div>`
-      + `<div><em>${r(gun ? gun[soguk].gece : T[soguk])}°</em><span>${kisa(soguk)}${gun ? " gece" : ""}</span></div>`
-      + `<div><em>${Math.round(D.pYil[j]).toLocaleString("tr-TR")}</em><span>mm / yıl</span></div></div>`;
+      // aynı kartta tek sayı: cümle ve klimagram 12 ayın toplamını/ortalamasını kullanır, özet de
+      + `<small><b>${ad||""}</b>${r(T.reduce((a, b) => a + b, 0)/12)}° ortalama · ${Math.round(P.reduce((a, b) => a + b, 0)).toLocaleString("tr-TR")} mm/yıl</small></div></div>`;
     kartKur(ozet, [
-      {s:"iklim", ad:"İklim", html: klimKutu(klimV = {T, P, gun, kar: K1.kar.map(a=>a[0]), ortuAy: K1.ortuAy[0]}, klimAy = donem) + gunSatiri(gun) + karSatiri(K1, 0)
+      {s:"iklim", ad:"İklim", html: `<p class="k-cumle">${iklimCumlesi(T, P, gun, K1, 0)}</p>`
+        + (KREF[ad] ? `<div class="k-gun k-ref"><b>Dünya'da</b> ${KREF[ad]}</div>` : "") + klimKutu(klimV = {T, P, gun, kar: K1.kar.map(a=>a[0]), ortuAy: K1.ortuAy[0]}, klimAy = donem) + gunSatiri(gun) + karSatiri(K1, 0)
         + `<div class="k-gun k-not">${Math.abs(zI - zH) >= 20 && LAPSE ? `Sıcaklıklar bu noktanın yüksekliğine (${bin(zI)} m) göre; hücre ortalaması ${bin(zH)} m. ` : ""}`
         + `Yağış ~${virgul(((B[2]-B[0])/W).toFixed(2))}°'lik iklim hücresinden.</div>`},
       {s:"yeryuzu", ad:"Yeryüzü", html: `<div class="k-gun"><b>Konum</b> ${konum} · ${bin(zI)} m${Math.abs(zI - zH) >= 20 ? ` <small>(hücre ortalaması ${bin(zH)} m)</small>` : ""}</div>` + tektSatiri(lon, lat)},
@@ -2006,9 +2006,8 @@ function baslat(J, resimler){
     if(D.pyil.a[i]) satirlar.push(`<b>Yağış</b> ${Math.round(kodCoz(D.pyil, D.pyil.a[i])).toLocaleString("tr-TR")} mm/yıl, denize düşen`);
     satirlar.push(`<b>En yakın kara</b> ${km < 30 ? "hemen yanında" : `~${kmYaz(km)} km ${karaYon}`} · ${D.KNAME[karaSinif] || karaSinif} (${karaSinif})`);
     kartKur(`<div class="k-ust"><i style="background:#2b4a5a"></i><div><h3>Deniz</h3>`
-      + `<small>${donem<0 ? "yıllık ortalama" : AYLAR[donem]} · ${kiyi}</small></div></div>`
-      + (sayilar ? `<div class="k-sayilar">${sayilar}</div>` : ""), [
-      {s:"deniz", ad:"Deniz", html: serit + satirlar.map(t => `<div class="k-gun">${t}</div>`).join("")
+      + `<small>${donem<0 ? "yıllık ortalama" : AYLAR[donem]} · ${kiyi}</small></div></div>`, [
+      {s:"deniz", ad:"Deniz", html: (sayilar ? `<div class="k-sayilar">${sayilar}</div>` : "") + serit + satirlar.map(t => `<div class="k-gun">${t}</div>`).join("")
         + `<div class="k-gun"><b>Konum</b> ${konum} · derinlik verisi yok</div>`},
       {s:"yeryuzu", ad:"Yeryüzü", html: tektSatiri(lon, lat)}]);
   }

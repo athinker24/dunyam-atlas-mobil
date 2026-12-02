@@ -123,9 +123,11 @@ const OLC = () => {
       // tutamaga dokununca yariya, sekmeye dokununca o bolme gorunur
       const oz = await p.evaluate(() => { const k = document.querySelector("#kart"), r = k.getBoundingClientRect();
         return { durak: k.dataset.durak, h: r.height, ekran: innerHeight, cumle: document.querySelector("#kart .k-cumle")?.textContent || "",
-          sekme: [...document.querySelectorAll("#kart [data-ks]")].map(b => b.textContent), sayi: document.querySelectorAll("#kart .k-sayilar em").length }; });
-      denetle("kart ozet durakta: cumle, dort sayi, sekmeler; haritayi yarisindan az ortuyor",
-        oz.durak === "ozet" && /\.\s/.test(oz.cumle) && /Kar|kar/.test(oz.cumle) && oz.sayi === 4 && oz.sekme.includes("İklim") && oz.h < oz.ekran*0.45, JSON.stringify(oz));
+          sekme: [...document.querySelectorAll("#kart [data-ks]")].map(b => b.textContent), ozetSayi: document.querySelectorAll("#kart .k-ozet .k-sayilar").length,
+          kucuk: document.querySelector("#kart .k-ozet small")?.textContent || "" }; });
+      // özet yalnız iki satır (2 Aralık, sahibi: "çok fazla bilgi var"); cümle İklim sekmesinde
+      denetle("kart ozet durakta: iki satir ve sekmeler, ekranin dortte birinden az; cumle Iklim sekmesinde",
+        oz.durak === "ozet" && /\.\s/.test(oz.cumle) && /Kar|kar/.test(oz.cumle) && oz.ozetSayi === 0 && /ortalama/.test(oz.kucuk) && oz.sekme.includes("İklim") && oz.h < oz.ekran*0.25, JSON.stringify(oz));
       { const t = await p.evaluate(() => { const r = document.querySelector("#kart-tutamak").getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2 }; });
         await p.touchscreen.tap(t.x, t.y); await bekle(450); }
       const yari = await p.evaluate(() => ({ durak: document.querySelector("#kart").dataset.durak, h: document.querySelector("#kart").getBoundingClientRect().height }));

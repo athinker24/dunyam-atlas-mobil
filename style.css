@@ -150,8 +150,6 @@ svg{display:block}
 #kart-icerik{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   padding:0 calc(var(--sag) + 16px) 14px calc(var(--sol) + 16px)}
 #kart[data-durak="ozet"] #kart-icerik{overflow:hidden}
-/* yarida cumle gizli (ozette okundu): grafik bu durakta butunuyle gorunsun */
-#kart[data-durak="yari"] .k-cumle{display:none}
 /* kart yari/tamken dok yalniz bolum sekmeleri (app.js dokKucult) */
 body.dok-kucuk #cipler,body.dok-kucuk #aciklama,body.dok-kucuk #donem{display:none!important}
 body.dok-kucuk #dok{padding-top:0}
@@ -162,13 +160,13 @@ body.dok-kucuk #sekmeler{margin-top:0;border-top:0}
 .k-ust h3{margin:0;font:500 19px/1.15 var(--serif)}
 .k-ust small{display:block;margin-top:3px;font-size:12.5px;color:var(--yazi-2)}
 .k-ust small b{font-weight:600;color:var(--vurgu);letter-spacing:.04em;margin-right:6px}
-.k-cumle{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--yazi)}
-.k-sayilar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px 0 0;
-  border-top:1px solid var(--cizgi);padding:8px 0 4px}
+.k-cumle{margin:2px 0 6px;font-size:14px;line-height:1.45;color:var(--yazi)}
+.k-sayilar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 8px;
+  border-bottom:1px solid var(--cizgi);padding:2px 0 8px}
 .k-sayilar div{display:flex;flex-direction:column;gap:1px;min-width:0}
 .k-sayilar em{font-style:normal;font-size:18px;line-height:1.15}
 .k-sayilar span{font-size:11px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k-sekmeler{position:sticky;top:0;z-index:1;display:flex;margin:4px calc(-16px - var(--sag)) 10px calc(-16px - var(--sol));
+.k-sekmeler{position:sticky;top:0;z-index:1;display:flex;margin:8px calc(-16px - var(--sag)) 10px calc(-16px - var(--sol));
   padding:0 calc(var(--sag) + 8px) 0 calc(var(--sol) + 8px);background:var(--yuzey);border-bottom:1px solid var(--cizgi)}
 .k-sekmeler button{position:relative;height:44px;padding:0 12px;font-size:13.5px;color:var(--soluk)}
 .k-sekmeler button[aria-selected="true"]{color:var(--yazi)}

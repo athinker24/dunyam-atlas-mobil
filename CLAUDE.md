@@ -49,9 +49,11 @@ Kurgusal bir gezegenin iklim atlası. İki parçası var:
   tropikte ve çok yüksekte kaba. Sıcaklık haritasında Ortalama/Gündüz/Gece
   seçimi (Tepe/Dip 2 Aralık'tan beri yalnız kartta), kartta klimagram bandı ve satırı.
   **Kart (2 Aralık, arayüz yenileme 1. aşama):** dokun üstüne oturan kalıcı alt sayfa,
-  üç durak (özet, yarı, tam; `kartDurakla`). Özette sınıf, veriden kurallarla
-  üretilen tek cümle (`iklimCumlesi`; kuruluk Gaussen, yağış < 2 × sıcaklık, yalnız
-  0 °C üstü aylar) ve dört sayı; altında İklim / Yeryüzü / Yaşam / Su sekmeleri.
+  üç durak (özet, yarı, tam; `kartDurakla`). Özet yalnız iki satır: sınıf adı, kod, yıllık
+  ortalama ve yağış (2 Aralık, sahibi telefonda: "çok fazla bilgi var burda"; önce cümle ve dört
+  sayı da özetteydi, ekranın yarısını tutuyordu); altında İklim / Yeryüzü / Yaşam / Su sekmeleri.
+  İklim sekmesinin başında veriden kurallarla üretilen tek cümle (`iklimCumlesi`; kuruluk
+  Gaussen, yağış < 2 × sıcaklık, yalnız 0 °C üstü aylar) ve Dünya örneği, sonra klimagram.
   Yaşam sekmesi dört katmanın satırını birden gösterir (katman açık olmasa da;
   `pikselOku` veri görselinden tek piksel okur). Piksel görünüm ve enlem/boylam
   ızgarası kalktı; künye, iç tutarlılık ve sürüm ayar çekmecesinden "Hakkında"
