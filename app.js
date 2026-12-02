@@ -34,23 +34,26 @@ const KPAL = {
   Dfa:"#00ffff", Dfb:"#37c8ff", Dfc:"#007d7d", Dfd:"#00465f",
   ET:"#b2b2b2", EF:"#666666",
 };
-// Dunya'da ayni sinifin dustugu yerler: "BSk" degil, "Mogolistan bozkiri".
+// Dunya'da ayni sinifin dustugu yerler: "BSk" degil, "Konya, Kayseri". Turkiye'de olan
+// siniflarda once Turkiye'den ornek (2 Aralik, sahibi: "Great Basin yerine dogu Anadolu de,
+// daha iyi anlarim"); siniflar Beck vd. 2023 1 km haritasindan, sehirlerin 5 km cevresinde
+// en cok gorulen sinif olarak olculdu.
 const KREF = {
   Af:"Amazon, Kongo Havzası", Am:"Batı Hindistan kıyısı, Miami",
   Aw:"Serengeti, Kuzey Avustralya", BWh:"Sahra, Arabistan",
-  BWk:"Gobi, Taklamakan", BSh:"Sahel, Kalahari kenarı",
-  BSk:"Moğolistan ve Kazakistan bozkırı", Csa:"Akdeniz kıyıları, Kaliforniya",
-  Csb:"Portekiz, orta Şili", Csc:"Yüksek And ve Kaskad yamaçları",
+  BWk:"Gobi, Taklamakan", BSh:"Akçakale, Ceylanpınar (Urfa'nın güneyi); Sahel",
+  BSk:"Konya, Kayseri, Eskişehir; Moğolistan bozkırı", Csa:"İstanbul, İzmir, Adana, Ankara; Akdeniz kıyıları",
+  Csb:"Kütahya, Tavşanlı, Bozüyük; Portekiz", Csc:"Yüksek And ve Kaskad yamaçları",
   Cwa:"Kuzey Hindistan, Güney Çin", Cwb:"Meksika ve Etiyopya yaylaları",
-  Cwc:"And yüksek yaylaları", Cfa:"Karadeniz kıyısı, güneydoğu ABD",
-  Cfb:"Batı Avrupa, Yeni Zelanda", Cfc:"İzlanda ve Faroe kıyıları",
-  Dsa:"Doğu Anadolu havzaları, İran yaylası", Dsb:"Great Basin dağları",
-  Dsc:"Yüksek Sierra Nevada", Dsd:"Doğu Sibirya yükseltileri (çok nadir)",
+  Cwc:"And yüksek yaylaları", Cfa:"Samsun, Ordu, Sakarya, Düzce; güneydoğu ABD",
+  Cfb:"Kastamonu; Batı Avrupa", Cfc:"İzlanda ve Faroe kıyıları",
+  Dsa:"Van, Muş, Erzincan, Bingöl; İran yaylası", Dsb:"Sivas, Ağrı, Yozgat, Bayburt (Doğu Anadolu yaylaları)",
+  Dsc:"Erciyes, Uludağ, Süphan yamaçları; Gümüşhane yaylaları", Dsd:"Doğu Sibirya yükseltileri (çok nadir)",
   Dwa:"Pekin, Kuzey Çin ovası", Dwb:"Vladivostok, Kuzey Kore dağları",
   Dwc:"Transbaykal, kuzey Moğolistan taygası", Dwd:"Oymyakon, Verhoyansk",
-  Dfa:"Ukrayna, Chicago", Dfb:"Moskova, Toronto",
-  Dfc:"Sibirya ve Finlandiya taygası", Dfd:"Yakutistan",
-  ET:"Kutup tundrası, İzlanda yaylası", EF:"Grönland ve Antarktika buzulu",
+  Dfa:"Kağızman (Aras vadisi); Ukrayna, Chicago", Dfb:"Erzurum, Kars, Ardahan; Moskova",
+  Dfc:"Ardahan ve Kars yaylalarının yüksek kesimi; Sibirya taygası", Dfd:"Yakutistan",
+  ET:"Ağrı Dağı, Kaçkarlar, Aladağlar zirveleri; kutup tundrası", EF:"Grönland ve Antarktika buzulu",
 };
 const GRUP = {A:"Tropikal", B:"Kurak", C:"Ilıman", D:"Soğuk", E:"Kutup"};
 const GRUP_RENK = {A:"#0078ff", B:"#ffdc64", C:"#64ff50", D:"#37c8ff", E:"#b2b2b2"};

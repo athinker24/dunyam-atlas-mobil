@@ -349,7 +349,7 @@ Eylül 2026'da koyu arayüz için `KPAL` düşük doygunluklu bir palete çevril
 **2 Aralık'ta (sahibi: "bizim renkleri bunun ile aynı yap")
 `KPAL` yeniden Beck vd.'nin yayımladığı palete döndü**; `uret.py` `LEG` ve deney
 panelleriyle aynı, gerçek Dünya haritalarıyla birebir karşılaştırılabilir.
-`GRUP_RENK` de bu paletten (Am, BSk, Cfb, Dfb, ET). `KREF` değişmedi.
+`GRUP_RENK` de bu paletten (Am, BSk, Cfb, Dfb, ET). `KREF` 2 Aralık'tan beri Türkiye'de olan sınıflarda önce Türkiye örneği verir (Beck 1 km haritasından şehir çevresinde ölçüldü; sahibi: "Great Basin yerine doğu Anadolu de").
 
 ### 7.5 Kurulu PWA kurulduğu adrese bağlıdır
 
