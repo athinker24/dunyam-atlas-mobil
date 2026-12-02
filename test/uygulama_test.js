@@ -8,7 +8,8 @@
 //
 // Neden var: iki hata (piksel gorunumde okyanusun sinif rengine boyanmasi,
 // yumusak gorunumun %28 karanlik olmasi) elle cekilen ekran goruntulerinden
-// kacip telefonda bulundu. Buradaki denetimler o ikisini ve temel akisi
+// kacip telefonda bulundu. Piksel gorunum 2 Aralik'ta kalkti (arayuz
+// yenileme); yumusak gorunumun denetimi duruyor. Buradaki denetimler o ikisini ve temel akisi
 // yakalar. Olcumler ekran goruntusunden degil dogrudan WebGL tamponundan.
 // Sayilar ASAGIDA; esikler bilerek genis, amac bozulmayi yakalamak.
 "use strict";
@@ -103,18 +104,13 @@ const OLC = () => {
 
     await bekle(600);
     const yum = await p.evaluate(OLC);
-    await p.evaluate(() => document.querySelector("#ay-piksel").click()); await bekle(600);
-    const pik = await p.evaluate(OLC);
-    await p.evaluate(() => document.querySelector("#ay-piksel").click()); await bekle(300);
     const f = v => v.toFixed(1);
     denetle("orneklem yeterli", yum.nk > 50 && yum.nd > 50, `kara ${yum.nk}, okyanus ${yum.nd}`);
     // okyanus zemini ~#0b141a..#11232c (parlaklik ~18-30); sinif rengi 90+
     denetle("yumusak: okyanus koyu", yum.deniz < 50, `parlaklik ${f(yum.deniz)}`);
-    denetle("piksel: okyanus koyu", pik.deniz < 50, `parlaklik ${f(pik.deniz)}`);
     denetle("kara okyanustan belirgin", yum.kara > yum.deniz + 40, `kara ${f(yum.kara)}`);
-    // olculdu: duzeltmeden sonra 127.1 / 127.8; hata varken 91.6 / 127.8
-    const oran = yum.kara / Math.max(pik.kara, 1);
-    denetle("yumusak ve piksel kara parlakligi esit", oran > 0.9 && oran < 1.1, `${f(yum.kara)} / ${f(pik.kara)}`);
+    // ayarlarda piksel gorunum ve izgara yok (2 Aralik); Sicaklik modlari uc
+    denetle("ayarlarda piksel ve izgara anahtari yok", await p.evaluate(() => !document.querySelector("#ay-piksel") && !document.querySelector("#ay-izgara")));
 
     if (yum.hedef) {
       await p.touchscreen.tap(yum.hedef.x, yum.hedef.y); await bekle(700);
@@ -123,6 +119,22 @@ const OLC = () => {
       denetle("karaya dokununca kart aciliyor", kart.acik && kart.sec === yum.hedef.i && /\d/.test(kart.metin) && /Kar/.test(kart.metin));
       if (await p.evaluate(() => !!window.__atlas.D.J.data.gezegen))
         denetle("kartta gunduz-gece satiri ve bant", /gündüz-gece farkı/.test(kart.metin) && await p.evaluate(() => !!document.querySelector("#kart .klimagram polygon")));
+      // alt sayfa: ozet durakta acilir (cumle, dort sayi, sekmeler), harita ustte gorunur kalir;
+      // tutamaga dokununca yariya, sekmeye dokununca o bolme gorunur
+      const oz = await p.evaluate(() => { const k = document.querySelector("#kart"), r = k.getBoundingClientRect();
+        return { durak: k.dataset.durak, h: r.height, ekran: innerHeight, cumle: document.querySelector("#kart .k-cumle")?.textContent || "",
+          sekme: [...document.querySelectorAll("#kart [data-ks]")].map(b => b.textContent), sayi: document.querySelectorAll("#kart .k-sayilar em").length }; });
+      denetle("kart ozet durakta: cumle, dort sayi, sekmeler; haritayi yarisindan az ortuyor",
+        oz.durak === "ozet" && /\.\s/.test(oz.cumle) && /Kar|kar/.test(oz.cumle) && oz.sayi === 4 && oz.sekme.includes("İklim") && oz.h < oz.ekran*0.45, JSON.stringify(oz));
+      { const t = await p.evaluate(() => { const r = document.querySelector("#kart-tutamak").getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2 }; });
+        await p.touchscreen.tap(t.x, t.y); await bekle(450); }
+      const yari = await p.evaluate(() => ({ durak: document.querySelector("#kart").dataset.durak, h: document.querySelector("#kart").getBoundingClientRect().height }));
+      await p.evaluate(() => document.querySelector("#kart [data-ks=yeryuzu]")?.click()); await bekle(200);
+      const yer = await p.evaluate(() => ({ gorunen: [...document.querySelectorAll("#kart [data-kb]")].filter(b => !b.hidden).map(b => b.dataset.kb),
+        metin: document.querySelector("#kart [data-kb=yeryuzu]")?.textContent || "" }));
+      denetle("tutamaga dokununca yari durak; Yeryuzu sekmesi yalniz kendi bolmesini gosterir",
+        yari.durak === "yari" && yari.h > oz.h + 60 && yer.gorunen.join() === "yeryuzu" && /Konum/.test(yer.metin), JSON.stringify({yari, yer}));
+      await p.evaluate(() => document.querySelector("#kart [data-ks=iklim]")?.click());
       // Android geri tusu acik karti kapatmali, uygulamadan cikmamali (gece denetimi)
       await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(400);
       const geri = await p.evaluate(() => ({ kart: !document.querySelector("#kart").hidden, yol: location.pathname, acik: !!window.__atlas }));
@@ -161,8 +173,10 @@ const OLC = () => {
       const gs = await p.evaluate(() => { const c = document.getElementById("gl"), gl = c.getContext("webgl"), px = new Uint8Array(4), r = new Set();
         for (let i = 0; i < 80; i++) { gl.readPixels(Math.floor(c.width * (0.1 + 0.8 * (i % 10 + 0.5) / 10)), Math.floor(c.height * (0.35 + 0.45 * (((i / 10) | 0) + 0.5) / 8)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); r.add(px.join()); }
         return { renk: r.size, alt: document.querySelector("#altbaslik").textContent }; });
+      const modlar = await p.evaluate(() => [...document.querySelectorAll("[data-sicmod]")].map(b => b.dataset.sicmod).join());
       await p.evaluate(() => document.querySelector("[data-sicmod=ort]").click()); await bekle(250);
       denetle("gunduz sicakligi katmani ciziliyor", gs.renk > 5 && /gündüz/.test(gs.alt), `${gs.renk} farkli renk`);
+      denetle("sicaklik haritasinda uc mod (tepe/dip yalniz kartta)", modlar === "ort,gunduz,gece", modlar);
     }
     // kar katmani: kar hesabi tembel; sekme acilinca cizilmeli, tuval tek renk kalmamali
     await p.evaluate(() => document.querySelector("[data-k=kar]").click()); await bekle(400);
@@ -370,6 +384,17 @@ const OLC = () => {
     if (kaynak) { await p.evaluate(() => document.querySelector("[data-kaynak=gri]").click()); await bekle(250);
       await p.evaluate(() => document.querySelector("[data-kaynak=editor]").click()); await bekle(250);
       await p.evaluate(() => document.querySelector("[data-kaynak=bir]")?.click()); }
+    // Hakkinda: kunye ve tutarlilik ayar cekmecesinden ayri sayfada; kapaninca cekmece acik kalir
+    { await p.evaluate(() => document.querySelector("#menu").click()); await bekle(350);
+      await p.evaluate(() => document.querySelector("#hakkinda-ac").click()); await bekle(250);
+      const h = await p.evaluate(() => ({ acik: !document.querySelector("#sayfa-hakkinda").hidden,
+        denetim: document.querySelectorAll("#sayfa-hakkinda .denetim").length, kunye: document.querySelectorAll("#sayfa-hakkinda #kunye dt").length,
+        cekmecede: !!document.querySelector("#sayfa-ayar #tutarlilik") }));
+      await p.evaluate(() => document.querySelector("#sayfa-hakkinda [data-kapat]").click()); await bekle(200);
+      const cek = await p.evaluate(() => !document.querySelector("#sayfa-ayar").hidden);
+      await p.evaluate(() => document.querySelector("#sayfa-ayar [data-kapat]").click()); await bekle(200);
+      denetle("Hakkinda sayfasi: kunye ve tutarlilik orada, kapaninca cekmeceye donulur",
+        h.acik && h.denetim > 5 && h.kunye > 3 && !h.cekmecede && cek, JSON.stringify({...h, cek})); }
     denetle("katman, ay ve kabartma gecisleri hatasiz", hatalar.length === 0, hatalar.slice(0, 3).join(" | "));
 
     // pan siniri: cok yakinken uzaga surukleyince ekran bos okyanusa/verinin

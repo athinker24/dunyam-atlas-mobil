@@ -281,6 +281,22 @@ Poligonda BS 43.0 / 43.8 / 41.3 / 41.3; poligon yağışı 492 / 489 / 477 / 477
 A 11.7 / 11.8 / 12.2 / 12.2; B 13.8 / 13.9 / 12.0 / 12.0; C 44.1 / 44.2 / 44.5 / 44.5; D 27.0 / 26.7 / 27.7 / 27.7; E 3.5 / 3.4 / 3.5 / 3.5; BS 13.4 / 13.6 / 11.7 / 11.7; Cs 14.9 / 15.2 / 14.2 / 14.2; Cw 28.8 / 28.6 / 29.9 / 29.9.
 Sonuç: düşüş kıyı alçaltmasından; Merak'taki bozkır ve Köprü değişikliği bozkırı biraz artırdı (+0.8). Kıyısız tuvalde eşik 873 m (sahibin 881 m, 36.4°K 0.5°D).
 
+## Arayüz yenileme (2 Aralık, `claude/repo-access-check-2kwdm0` dalı, main'e geçmedi)
+
+Sahibi: "komple baştan UI tasarımı… UX tarafında özellikle". Araştırma ve plan onaylandı, beş aşama:
+(1) alt sayfa kart, sekmeler, ayar temizliği; (2) klimagram: iki panel (sıcaklık üstte, yağış altta,
+ortak ay ekseni), kuraklık "su açığı" gölgesi; (3) seçim: dokun + tutamaklı halka, sürükleyince
+büyüteç, uzun basış kısayol; görünen katmanın en ince pikseli; (4) su ve okyanus: eşderinlik
+halkaları ve neon hale kalkar, dar kıyı geçişi, nehirler √Q kalınlıkta mavi, göllerde köpük yok;
+(5) Yaşam katmanları 0,033° ızgarada yeniden üretilir, Tarım sürekli puan + sıralı rampa (yön ve
+kabartma karışımı görselle seçilecek). Ek: lejantta dokununca sınıf vurgusu. Seçilmeyenler: 12 ay
+küçük harita ızgarası, Köppen sınırına çizgi, sözcüklü sıcaklık lejantı. Kabartma kaynağı seçimi
+ayarlarda kaldı.
+
+**1. aşama bitti** (bu dal): kalıcı alt sayfa (özet/yarı/tam), özet cümlesi, İklim/Yeryüzü/Yaşam/Su
+sekmeleri, Hakkında sayfası, piksel görünüm ve ızgara kalktı, Sıcaklık haritasında üç mod, 48 px
+dokunma alanları. Test 37/37. Klimagram henüz eski; 2. aşamada değişecek.
+
 ## Yaşanabilirlik katmanı kaldırıldı (2 Aralık)
 
 Sahibi: "bunu boşver, bu katmanı tamamen kaldıralım, hem buradan hem de dünyamdan". Uygulamadan
