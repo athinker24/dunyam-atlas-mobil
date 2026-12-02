@@ -104,43 +104,56 @@ def main():
     top[~kara] = 0
     zc = np.clip(np.digitize(R, ZENGIN_ESIK) + 1, 1, 5).astype(np.uint8)
     zc[buz] = 6; zc[~kara] = 0
-    wgt = np.cos(np.radians(lat))[:, None] * kara
+    # İnce ızgara (2 Aralık, 5. aşama; yasam/ince.py): topluluk ince biyomdan, dağ ince yükseklikten
+    # (eğim kaba ızgarada kalibre eşikle, büyütülür), sulak alan su.json'un ince nehir çizgisinden;
+    # hücre sayısıyla tanımlı uzaklıklar F ile çarpılır. Zenginlikte arazi çeşitliliği kaba (7 hücre
+    # penceresi, Rahbek vd. ölçeği) ara değerle.
+    sys.path.insert(0, os.path.join(KOK, "yasam"))
+    import ince
+    Gz = ince.Izgara(lat, lon, kara)
+    I = ince.ince_oku()
+    assert I["k"].shape == Gz.shape, "bitki/_bitki_ince.npz eski: önce bitki/bitki.py"
+    F = Gz.F
+    kbf, zf, karaf, golf = I["k"], I["z"], I["kara"], I["gol"]
+    egimf = Gz.ara(egim, doldur=False)
+    sinf = ince.nehirler(Gz, (0.0, 200.0, 2000.0))
+    sulakf = (ndimage.binary_dilation(sinf >= 2, iterations=int(round(F))) | (ndimage.distance_transform_edt(~golf) <= 1.5 * F)) & karaf & (zf < 1200) & (egimf < 80)
+    buzf = (kbf == 15) | I["buzul"]
+    wk = np.cos(np.radians(lat))[:, None] * kara
+    pay_t_kaba = {c: float(wk[top == c].sum() / wk.sum()) for c in TOPLULUK}
+    R = zenginlik(I["AET"], I["T"], Gz.ara(het), ndimage.gaussian_filter(sulakf.astype(np.float32), 1.5 * F))
+    top = np.zeros(Gz.shape, np.uint8)
+    for c, bs in BIYOM_TOPLULUK.items():
+        for b_ in bs:
+            top[kbf == b_] = c
+    top[(zf >= 2200) & (egimf >= 120) & ~buzf] = 9
+    top[sulakf & ~buzf] = 10
+    top[buzf] = 11
+    top[~karaf] = 0
+    top = ince.yumusak_argmax(top); top[~karaf] = 0
+    zc = np.clip(np.digitize(R, ZENGIN_ESIK) + 1, 1, 5).astype(np.uint8)
+    zc[buzf] = 6; zc[~karaf] = 0
+    zc = ince.yumusak_argmax(zc); zc[~karaf] = 0
+    wgt = Gz.wgt(karaf)
     pay_t = {c: float(wgt[top == c].sum() / wgt.sum()) for c in TOPLULUK}
     pay_z = {c: float(wgt[zc == c].sum() / wgt.sum()) for c in ZENGIN}
-    print("topluluklar:", " ".join("%s %%%.1f" % (TOPLULUK[c][0], 100 * p) for c, p in pay_t.items()))
+    print("topluluklar (ince, kaba):", " ".join("%s %%%.1f (%.1f)" % (TOPLULUK[c][0], 100 * p, 100 * pay_t_kaba[c]) for c, p in pay_t.items()))
     print("zenginlik:", " ".join("%s %%%.1f" % (ZENGIN[c][0], 100 * p) for c, p in pay_z.items()))
-    ii, jj = np.where(kara)
-    i0, i1, j0, j1 = ii.min(), ii.max() + 1, jj.min(), jj.max() + 1
-    F = 2
-    zc2 = ndimage.zoom(z[i0:i1, j0:j1].astype(np.float32), F, order=1)
-    gc2 = ndimage.zoom(gol[i0:i1, j0:j1].astype(np.float32), F, order=1)
 
     def yaz(k, renkler, ad):
-        kc = k[i0:i1, j0:j1]
-        en = None; secim = None
-        for c in np.unique(kc):
-            if c == 0:
-                continue
-            g = ndimage.gaussian_filter(ndimage.zoom((kc == c).astype(np.float32), F, order=1), 0.9)
-            if en is None:
-                en = g; secim = np.full(g.shape, c, np.uint8)
-            else:
-                m = g > en; en[m] = g[m]; secim[m] = c
-        secim[(zc2 < 0) | (gc2 >= 0.5)] = 0
-        im = Image.fromarray(secim, "P")
+        im = Image.fromarray(k, "P")
         pal = [12, 24, 34] * 256
         for c, r in renkler.items():
             pal[3 * c:3 * c + 3] = list(r)
         im.putpalette(pal)
         im.save(os.path.join(KOK, "data", ad), optimize=True, transparency=0)
-        return secim.shape
+        return k.shape
     sek = yaz(top, {c: v[4] for c, v in TOPLULUK.items()}, "hayvan.png")
     yaz(zc, {c: v[1] for c, v in ZENGIN.items()}, "hayvan_zengin.png")
-    # kart verisi (kaynak çözünürlükte): R = topluluk, G = zenginlik sınıfı, B = zenginlik × 250
-    v = np.stack([top[i0:i1, j0:j1], zc[i0:i1, j0:j1], np.clip(np.round(R[i0:i1, j0:j1] * 250), 0, 250).astype(np.uint8)], -1)
+    # kart verisi (aynı ızgarada): R = topluluk, G = zenginlik sınıfı, B = zenginlik × 250
+    v = np.stack([top, zc, np.clip(np.round(R * 250), 0, 250).astype(np.uint8)], -1)
     Image.fromarray(v.astype(np.uint8), "RGB").save(os.path.join(KOK, "data", "hayvan_veri.png"), optimize=True)
-    dl, dn = lat[1] - lat[0], lon[1] - lon[0]
-    kesit = [float(lon[j0] - dn / 2), float(lat[i1 - 1] + dl / 2), float(lon[j1 - 1] + dn / 2), float(lat[i0] - dl / 2)]
+    kesit = Gz.kesit
     veri = dict(ne="Dünyam hayvan toplulukları ve tür zenginliği (hayvan/hayvan.py); yöntem HAYVAN.md",
                 kesit=kesit, kodlar="hayvan.png (topluluk), hayvan_zengin.png (zenginlik sınıfı); hayvan_veri.png R topluluk, G zenginlik sınıfı, B zenginlik × 250",
                 topluluklar={str(c): dict(ad=a, kisa=KISA.get(c, a), ne=n, hayvanlar=h, ornek=o, renk=list(r), pay=round(pay_t[c], 4))

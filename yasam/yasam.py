@@ -166,14 +166,16 @@ def _profil(dist, r, genis):
     return np.where(dist < r, 0.5 * (1 + np.cos(np.pi * dist / r)), 0).astype(np.float32)
 
 
-def su_agirligi(sinif, gol, genis):
-    """0..1 su erişimi ağırlığı: nehir ve göl kıyısına uzaklığa göre."""
+def su_agirligi(sinif, gol, genis, olcek=1.0):
+    """0..1 su erişimi ağırlığı: nehir ve göl kıyısına uzaklığa göre. olcek: kaba hücre başına
+    ızgara hücresi (ince ızgarada ~2,67; yarıçaplar kaba hücreyle tanımlı, yasam/ince.py)."""
     R = GENIS_R if genis else DAR_R
     w = np.zeros(sinif.shape, np.float32)
     for c in (1, 2, 3):
-        w = np.maximum(w, _profil(ndimage.distance_transform_edt(~(sinif >= c)), R[c], genis))
+        if (sinif >= c).any():
+            w = np.maximum(w, _profil(ndimage.distance_transform_edt(~(sinif >= c)), R[c] * olcek, genis))
     dg = ndimage.distance_transform_edt(~gol)
-    return np.maximum(w, _profil(dg, GOL_GENIS if genis else GOL_DAR, genis))
+    return np.maximum(w, _profil(dg, (GOL_GENIS if genis else GOL_DAR) * olcek, genis))
 
 
 def hastalik_aylari(Tay, Pay):

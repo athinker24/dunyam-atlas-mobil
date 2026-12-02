@@ -308,8 +308,16 @@ basış), kart ince pikselin sınıfı ve yüksekliğiyle; sıcaklık o yüksekl
 
 **4. aşama bitti** (aynı dal): deniz düz koyu, kıyıda ~9 px'lik dar geçiş; eşderinlik halkaları,
 neon hale ve "Deniz dokusu" anahtarı kalktı; harita dışı da aynı renk (üst bant). Nehir ve göller
-mavi, kol kalınlığı √Q, göllerde köpük yok. Test 40/40. Sıradaki: 5. aşama (Yaşam katmanları
-0,033° ızgarada; Tarım sürekli puan, rampa yönü ve kabartma karışımı görselle seçilecek).
+mavi, kol kalınlığı √Q, göllerde köpük yok. Test 40/40.
+
+**5. aşama bitti** (aynı dal): dört Yaşam katmanı ~0,033° ince ızgarada (`yasam/ince.py`); Tarım
+sürekli puan, viridis rampası ve çarpma karışımı (sahibi görselden seçti). Kara geneli paylar
+eskiyle ~1 puan içinde (Fluvisol %16,3 → %16,8; Sulak alan topluluğu %7,7 → %6,5). Önbellekler
+main'in iklimiyle yeniden kuruldu (yeniden üretilen nehir ve göller main'deki `su.json`'la birebir
+aynı çıktı); bu makinedeki deney dalı önbellekleri oturumun geçici klasörüne alındı, deney dalına
+dönülürse `SU.md` zinciri o dalda yeniden koşulmalı. Test 40/40.
+
+**Arayüz yenilemenin beş aşaması bitti; main'e birleştirme sahibinin onayını bekliyor.**
 
 ## Yaşanabilirlik katmanı kaldırıldı (2 Aralık)
 

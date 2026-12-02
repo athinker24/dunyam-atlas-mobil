@@ -54,3 +54,7 @@ eteği dünyanın sıcak noktaları, Avrupa tropiklerin çok gerisinde).
 - Ada etkisi (izole adada az tür, endemizm) ve göç engelleri (Büyük Duvar gibi) yok.
 - Tür zenginliği bir göreli endeks, tür sayısı değil.
 - Okyanus ve kıyı faunası yok.
+
+## İnce ızgara (2 Aralık)
+
+Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.

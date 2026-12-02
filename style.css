@@ -113,6 +113,8 @@ svg{display:block}
 .bk-not span{display:flex;align-items:center;gap:5px}
 .bk-not i{display:block;flex:none;width:11px;height:11px;border-radius:2px}
 .bk-not b{font-weight:500;color:var(--soluk)}
+.tr-pay{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:5px;font-size:11px;color:var(--yazi-2)}
+.tr-pay b{font-weight:500;color:var(--soluk)}
 .gruplar{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
 .gruplar .cubuk{flex:1;display:flex;height:7px;border-radius:1px;overflow:hidden}
 .gruplar .cubuk i{display:block;height:100%}

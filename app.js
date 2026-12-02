@@ -949,7 +949,14 @@ function baslat(J, resimler){
      yol ilk açılışta CPU x4'te ~0.9 s sürüyordu). Kartın değerleri
      data/bitki_veri.png'den (R = kod, G = alfa*200, B = en soğuk ay + 100),
      dokunulan nokta için tek piksel okunur. Kaydırırken CSS ile kayar. */
-  const BJ = resimler.bitkiJ, BI = BJ && resimler.bitki ? resimler.bitki : null, BV = resimler.bitkiVeri;
+  // Kartın veri görselleri (ince ızgarada toplam ~8 MB, 5. aşama) açılışta değil ilk istekte yüklenir;
+  // gelince açık kart yenilenir. Service worker kurulumda yine hepsini önbelleğe alır.
+  const veriOnb = {};
+  function veriGorsel(ad){ if(!ad) return null; let o = veriOnb[ad]; if(o) return o.im;
+    o = veriOnb[ad] = {im: null};
+    resimYukle(`data/${ad}.png`).then(im => { o.im = im; if(sec !== null && !$("#kart").hidden && D.land[sec]) kartYaz(); }).catch(() => {});
+    return null; }
+  const BJ = resimler.bitkiJ, BI = BJ && resimler.bitki ? resimler.bitki : null;
   const bkCv = $("#bitki"), bkC = bkCv.getContext("2d");
   let BK = null;     // {tuval}; kart pikseli pikselOku ile
   function bitkiKur(){
@@ -980,7 +987,8 @@ function baslat(J, resimler){
       return; }
     bkCv.style.transform = ""; bkCizilen = {ox, oy, olcek, imza};
     // kapalıyken sıfırlanıp gizlenir (tektonik katmanındaki headless okuma sorunu)
-    if(!bitkiModu()){ if(!bkCv.hidden){ bkCv.width = bkCv.width; bkCv.hidden = true; } return; }
+    // kapaliyken gölgeli tuval birakilir (ince izgarada ~21 MB; telefonda dort katman birden tutulmasin)
+    if(!bitkiModu()){ BK = null; if(!bkCv.hidden){ bkCv.width = bkCv.width; bkCv.hidden = true; } return; }
     bkCv.hidden = false; bitkiKur();
     const r = bkCv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
     if(bkCv.width !== w || bkCv.height !== h){ bkCv.width = w; bkCv.height = h; }
@@ -991,7 +999,7 @@ function baslat(J, resimler){
     bkC.drawImage(BK.tuval, K[0], -K[3], K[2]-K[0], K[3]-K[1]);
   }
   function bitkiSatiri(lon, lat){
-    if(!BI || !BV) return "";
+    const BV = BI && veriGorsel("bitki_veri"); if(!BV) return "";
     const K = BJ.kesit, W2 = BV.naturalWidth, H2 = BV.naturalHeight;
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
@@ -1003,7 +1011,7 @@ function baslat(J, resimler){
   /* --- toprak türleri (Arazi > Toprak): toprak/toprak.py'nin WRB sınıfları.
      Bitki örtüsüyle birebir aynı çizim yolu: data/toprak.png paletli, kabartma
      "multiply" ile çarpılır, kart data/toprak_veri.png'den (R = kod) okunur. */
-  const TPJ = resimler.toprakJ, TP = TPJ && resimler.toprak ? resimler.toprak : null, TPV = resimler.toprakVeri;
+  const TPJ = resimler.toprakJ, TP = TPJ && resimler.toprak ? resimler.toprak : null;
   const tpCv = $("#toprak"), tpC = tpCv.getContext("2d");
   let TPK = null;     // {tuval}; kart pikseli pikselOku ile
   function toprakKur(){
@@ -1029,7 +1037,8 @@ function baslat(J, resimler){
       tpCv.style.transform = `translate(${(ox - tpCizilen.ox*k).toFixed(2)}px,${(oy - tpCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
       return; }
     tpCv.style.transform = ""; tpCizilen = {ox, oy, olcek, imza};
-    if(!toprakModu()){ if(!tpCv.hidden){ tpCv.width = tpCv.width; tpCv.hidden = true; } return; }
+    // kapaliyken gölgeli tuval birakilir (ince izgarada ~21 MB; telefonda dort katman birden tutulmasin)
+    if(!toprakModu()){ TPK = null; if(!tpCv.hidden){ tpCv.width = tpCv.width; tpCv.hidden = true; } return; }
     tpCv.hidden = false; toprakKur();
     const r = tpCv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
     if(tpCv.width !== w || tpCv.height !== h){ tpCv.width = w; tpCv.height = h; }
@@ -1040,7 +1049,7 @@ function baslat(J, resimler){
     tpC.drawImage(TPK.tuval, K[0], -K[3], K[2]-K[0], K[3]-K[1]);
   }
   function toprakSatiri(lon, lat){
-    if(!TP || !TPV) return "";
+    const TPV = TP && veriGorsel("toprak_veri"); if(!TPV) return "";
     const K = TPJ.kesit, W2 = TPV.naturalWidth, H2 = TPV.naturalHeight;
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
@@ -1052,10 +1061,10 @@ function baslat(J, resimler){
      Bitki örtüsüyle aynı çizim yolu: data/tarim.png paletli, kabartma "multiply" ile çarpılır, kart
      data/tarim_veri.png'den okunur (dikey 3 bölüm: 0 = R sınıf + 16 × sulanan, G puan × 2.5, B en zayıf etken;
      1 = RGB ısı, su, toprak; 2 = R arazi). İki varyant: sulamalı (varsayılan) ve yalnız yağmur. */
-  const TRJ = resimler.tarimJ, TR = TRJ && resimler.tarim ? resimler.tarim : null, TRV = resimler.tarimVeri;
+  const TRJ = resimler.tarimJ, TR = TRJ && resimler.tarim ? resimler.tarim : null;
   const trCv = $("#tarim"), trC = trCv.getContext("2d");
   let TRK = null;     // {tuval}; kart pikseli pikselOku ile
-  const tarimRes = () => ayar.tarimSu === "yagmur" && resimler.tarimYagmur && resimler.tarimYagmurVeri ? [resimler.tarimYagmur, resimler.tarimYagmurVeri] : [TR, TRV];
+  const tarimRes = () => ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? [resimler.tarimYagmur, "tarim_yagmur_veri"] : [TR, "tarim_veri"];
   function tarimKur(){
     if(TRK || !TR) return TRK;
     const [Y] = tarimRes();
@@ -1080,7 +1089,8 @@ function baslat(J, resimler){
       trCv.style.transform = `translate(${(ox - trCizilen.ox*k).toFixed(2)}px,${(oy - trCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
       return; }
     trCv.style.transform = ""; trCizilen = {ox, oy, olcek, imza};
-    if(!tarimModu()){ if(!trCv.hidden){ trCv.width = trCv.width; trCv.hidden = true; } return; }
+    // kapaliyken gölgeli tuval birakilir (ince izgarada ~21 MB; telefonda dort katman birden tutulmasin)
+    if(!tarimModu()){ TRK = null; if(!trCv.hidden){ trCv.width = trCv.width; trCv.hidden = true; } return; }
     trCv.hidden = false; tarimKur();
     const r = trCv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
     if(trCv.width !== w || trCv.height !== h){ trCv.width = w; trCv.height = h; }
@@ -1091,8 +1101,8 @@ function baslat(J, resimler){
     trC.drawImage(TRK.tuval, K[0], -K[3], K[2]-K[0], K[3]-K[1]);
   }
   function tarimSatiri(lon, lat){
-    if(!TR || !tarimRes()[1]) return "";
-    const K = TRJ.kesit, V = tarimRes()[1], W2 = V.naturalWidth, H2 = TRJ.yukseklik;
+    const V = TR && veriGorsel(tarimRes()[1]); if(!V) return "";
+    const K = TRJ.kesit, W2 = V.naturalWidth, H2 = TRJ.yukseklik;
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
     const p = pikselOku(V, x, y), c = TRJ.siniflar[p[0] & 15]; if(!c) return "";
@@ -1109,7 +1119,7 @@ function baslat(J, resimler){
   /* --- hayvanlar (Yaşam > Hayvanlar): hayvan/hayvan.py. İki okuma: topluluk (biyom + dağ +
      sulak alan; Dünya'dan tipik hayvanlar) ve tür zenginliği (su-enerji, arazi çeşitliliği).
      Tarımla aynı çizim yolu; kart data/hayvan_veri.png'den (R topluluk, G zenginlik sınıfı, B zenginlik × 250). */
-  const HYJ = resimler.hayvanJ, HY = HYJ && resimler.hayvan ? resimler.hayvan : null, HYV = resimler.hayvanVeri;
+  const HYJ = resimler.hayvanJ, HY = HYJ && resimler.hayvan ? resimler.hayvan : null;
   const hyCv = $("#hayvan"), hyC = hyCv.getContext("2d");
   let HYK = null;
   const hayvanRes = () => ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? resimler.hayvanZengin : HY;
@@ -1136,7 +1146,8 @@ function baslat(J, resimler){
       hyCv.style.transform = `translate(${(ox - hyCizilen.ox*k).toFixed(2)}px,${(oy - hyCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
       return; }
     hyCv.style.transform = ""; hyCizilen = {ox, oy, olcek, imza};
-    if(!hayvanModu()){ if(!hyCv.hidden){ hyCv.width = hyCv.width; hyCv.hidden = true; } return; }
+    // kapaliyken gölgeli tuval birakilir (ince izgarada ~21 MB; telefonda dort katman birden tutulmasin)
+    if(!hayvanModu()){ HYK = null; if(!hyCv.hidden){ hyCv.width = hyCv.width; hyCv.hidden = true; } return; }
     hyCv.hidden = false; hayvanKur();
     const r = hyCv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
     if(hyCv.width !== w || hyCv.height !== h){ hyCv.width = w; hyCv.height = h; }
@@ -1147,7 +1158,7 @@ function baslat(J, resimler){
     hyC.drawImage(HYK.tuval, K[0], -K[3], K[2]-K[0], K[3]-K[1]);
   }
   function hayvanSatiri(lon, lat){
-    if(!HY || !HYV) return "";
+    const HYV = HY && veriGorsel("hayvan_veri"); if(!HYV) return "";
     const K = HYJ.kesit, W2 = HYV.naturalWidth, H2 = HYV.naturalHeight;
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
@@ -1503,6 +1514,14 @@ function baslat(J, resimler){
       const suSec = resimler.tarimYagmur ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Su">`
         + [["sulamali","Nehirle sulamalı"],["yagmur","Yalnız yağmur"]].map(([k, t]) =>
           `<button role="radio" data-tarimsu="${k}" aria-checked="${yag ? k==="yagmur" : k==="sulamali"}">${t}</button>`).join("") + `</div></div>` : "";
+      // sürekli puan (2 Aralık, 5. aşama): rampa şeridi, sınıf eşikleri üstünde, payları altında
+      if(TRJ.rampa){
+        const ser = `linear-gradient(to right, ${TRJ.rampa.map(([v, c]) => `rgb(${c.join(",")}) ${v}%`).join(", ")})`;
+        const es = Object.values(TRJ.siniflar).filter(c => c.alt != null);
+        el.innerHTML = araziSec + suSec + `<div class="olcek"><div class="serit" style="background:${ser}"></div><div class="etiketler">`
+          + es.map(c => `<span style="left:${c.alt}%">${c.alt}</span>`).join("") + `<span style="left:100%">100 <span class="birim">puan</span></span></div></div>`
+          + `<div class="tr-pay">` + es.filter(c => c[pk] >= 0.005).map(c => `<span>${c.ad} <b>%${Math.round(c[pk]*100)}</b></span>`).join("") + `</div>`;
+        etiketCakismasi(); return; }
       el.innerHTML = araziSec + suSec + `<div class="bk-not">` + Object.entries(TRJ.siniflar).filter(([, c]) => c[pk] >= 0.005).map(([, c]) =>
         `<span><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>%${Math.round(c[pk]*100)}</b></span>`).join("") + `</div>`;
       return; }
@@ -2167,22 +2186,22 @@ async function acilis(){
       // bitki örtüsü de isteğe bağlı (bitki/bitki.py)
       fetch("data/bitki.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/bitki.png").catch(() => null),
-      resimYukle("data/bitki_veri.png").catch(() => null),
+      null /* bitki_veri: ilk istekte (veriGorsel) */,
       // toprak türleri de isteğe bağlı (toprak/toprak.py)
       fetch("data/toprak.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/toprak.png").catch(() => null),
-      resimYukle("data/toprak_veri.png").catch(() => null),
+      null /* toprak_veri: ilk istekte (veriGorsel) */,
       // tarımsal verimlilik de isteğe bağlı (tarim/tarim.py)
       fetch("data/tarim.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/tarim.png").catch(() => null),
-      resimYukle("data/tarim_veri.png").catch(() => null),
+      null /* tarim_veri: ilk istekte (veriGorsel) */,
       resimYukle("data/tarim_yagmur.png").catch(() => null),
-      resimYukle("data/tarim_yagmur_veri.png").catch(() => null),
+      null /* tarim_yagmur_veri: ilk istekte (veriGorsel) */,
       // hayvanlar da isteğe bağlı (hayvan/hayvan.py)
       fetch("data/hayvan.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/hayvan.png").catch(() => null),
       resimYukle("data/hayvan_zengin.png").catch(() => null),
-      resimYukle("data/hayvan_veri.png").catch(() => null)]);
+      null /* hayvan_veri: ilk istekte (veriGorsel) */]);
     resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekli; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
