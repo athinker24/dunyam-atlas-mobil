@@ -13,9 +13,9 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 | katman | en ince seviye | piksel | kaynak |
 |---|---|---|---|
 | Köppen-Geiger | z5 | ~1.2 km (~1.5 km²) | Beck vd. 2023, 1991-2020, 1 km |
-| zemin (deniz derinliği, arazi rengi), kabartma | z4 | ~2.4 km | ETOPO 2022, 60″ (~1.85 km) |
+| zemin (arazi rengi, deniz derinliği), kabartma | karada z5, denizde z4 | ~1.2 km, denizde ~2.4 km | ETOPO 2022, 30″ (~0.93 km) ve 60″ |
 | aylık sıcaklık, yağış, kar örtüsü | z3 | ~4.9 km | WorldClim 2.1, 1970-2000, 2.5′ (~4.6 km) |
-| kart için yükseklik | z2 | ~9.8 km | ETOPO 2022 |
+| kart için yükseklik | karada z4, denizde z2 | ~2.4 km, denizde ~9.8 km | ETOPO 2022 30″, 4 m adım |
 | deniz yüzeyi sıcaklığı ve buz | 0.5° | ~55 km | NOAA OISST v2.1, 1991-2020 |
 | okyanus akıntıları | 0.5° | ~55 km | NOAA GDP şamandıra iklimsel ortalaması (Laurindo vd. 2017) |
 | rüzgâr | 1° (kaynak ~1.9°) | ~110 km | NCEP/NCAR Reanalysis 1, 10 m, 1991-2020 |
@@ -28,14 +28,16 @@ ay ortasında 10 mm su eşiği) hesaplanır. Sınıflar 1991-2020'den, aylık ik
 
 ## Yeniden üretmek
 
-Ham veri git'te değil (~2.5 GB). `gercek/uret/indir.sh` indirir (Beck haritası
+Ham veri git'te değil (~4 GB). `gercek/uret/indir.sh` indirir (Beck haritası
 figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 `tifffile`, `imagecodecs`, `pyshp` (yalnız üretim için; uygulama bunları istemez).
 
     export GERCEK_HAM=/ham/klasor
     sh gercek/uret/indir.sh
     python gercek/uret/kop.py          # Köppen döşemeleri (~1 dk)
-    python gercek/uret/zemin.py        # zemin, kabartma, yükseklik (~3 dk, ~8 GB bellek)
+    python gercek/uret/zemin.py        # zemin, kabartma, yükseklik z0-z4 (~3 dk, ~8 GB bellek)
+    python gercek/uret/ince.py         # karada z5 zemin ve kabartma, z4 kart yüksekliği (~12 dk, ~9 GB)
+    python gercek/uret/yuk_webp.py     # kart yüksekliği kayıpsız WebP'ye (~15 dk)
     python gercek/uret/iklim.py        # aylık sıcaklık, yağış, kar (~3 dk)
     python gercek/uret/deniz_hava.py   # rüzgâr, akıntı, deniz sıcaklığı ve buz
     python gercek/uret/vektor.py       # göl, nehir, buzul, sınır

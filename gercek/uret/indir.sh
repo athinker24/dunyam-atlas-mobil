@@ -1,9 +1,11 @@
 #!/bin/sh
-# Gerçek Dünya atlasının ham verilerini indirir (git'e girmez; ~2.5 GB).
+# Gerçek Dünya atlasının ham verilerini indirir (git'e girmez; ~4 GB).
 #   GERCEK_HAM=/bir/klasor sh gercek/uret/indir.sh
 set -eu
 H="${GERCEK_HAM:-$(dirname "$0")/../_ham}"; mkdir -p "$H"; cd "$H"
-dl(){ [ -s "$2" ] || curl -sL --fail -o "$2" "$1"; }
+# NOAA sunucusu büyük dosyada bağlantıyı kesebiliyor: kaldığı yerden sürdürülür
+dl(){ for i in 1 2 3 4 5 6 7 8; do curl -sL -C - --fail -o "$2" "$1" && return 0; sleep 5; done; return 1; }
+dl https://www.ngdc.noaa.gov/thredds/fileServer/global/ETOPO2022/30s/30s_surface_elev_netcdf/ETOPO_2022_v1_30s_N90W180_surface.nc etopo30s.nc
 dl https://www.ngdc.noaa.gov/thredds/fileServer/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc etopo60s.nc
 dl https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_2.5m_prec.zip wc_prec.zip
 dl https://geodata.ucdavis.edu/climate/worldclim/2_1/base/wc2.1_2.5m_tavg.zip wc_tavg.zip

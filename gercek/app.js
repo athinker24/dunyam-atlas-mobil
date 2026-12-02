@@ -2,7 +2,7 @@
    Veri gercek/veri/ altında, gercek/uret/ betikleri üretir (README.md).
    Harita eşit dereceli döşemelerden çizilir: seviye z'de dünya 1024*2^z
    piksel, döşeme 512 piksel. Katmanların en ince seviyeleri: Köppen z5
-   (~1.2 km, Beck vd. 2023 1 km), zemin ve kabartma z4 (~2.4 km, ETOPO 2022),
+   (~1.2 km, Beck vd. 2023 1 km), zemin ve kabartma karada z5 (ETOPO 2022 30″), denizde z4 (~2.4 km),
    sıcaklık-yağış-kar z3 (~4.9 km, WorldClim 2.1). Rüzgâr, akıntı, deniz
    sıcaklığı ve buz tek parça dünya ızgaraları (1° ve 0.5°). */
 "use strict";
@@ -209,7 +209,8 @@ function yolCiz(g, p, kapat){ g.moveTo((p[0]+180)*V.k*dpr + V.ox*dpr, (90-p[1])*
 let istek = 0;
 function cizIste(){ if(!istek) istek = requestAnimationFrame(() => { istek = 0; ciz(); }); }
 function seviye(ust){ return Math.max(0, Math.min(ust, Math.ceil(Math.log2(V.k*dpr/(1024/360)) - 0.15))); }
-function dosemeleriCiz(kat, ust, al){ const z = seviye(ust), n = 2**z, dd = 180/n, g = gorunen();
+// seyrek: en ince seviyede döşeme yalnız karada; olmayan yerde kaba seviye büyütülür
+function dosemeleriCiz(kat, ust, al, seyrek){ const z = seviye(ust), n = 2**z, dd = 180/n, g = gorunen();
   const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
   const x0 = Math.max(0, Math.floor((l0+180)/dd)), x1 = Math.min(2*n-1, Math.floor((l1+180)/dd));
   const y0 = Math.max(0, Math.floor((90-a1)/dd)), y1 = Math.min(n-1, Math.floor((90-a0)/dd));
@@ -219,7 +220,7 @@ function dosemeleriCiz(kat, ust, al){ const z = seviye(ust), n = 2**z, dd = 180/
     const ex = Math.floor((((x+1)*dd)*V.k + V.ox)*dpr), ey = Math.floor((((y+1)*dd)*V.k + V.oy)*dpr);
     let c = al(z, x, y);
     if(c){ zx.drawImage(c, sx, sy, ex - sx, ey - sy); continue; }
-    if(c === false) continue;
+    if(c === false && !seyrek) continue;
     // henüz yok: daha kaba seviyeden ilgili parça
     for(let zz=z-1; zz>=0; zz--){ const f = 2**(z-zz), px_ = Math.floor(x/f), py_ = Math.floor(y/f);
       const cc_ = al(zz, px_, py_, true); if(cc_ === false) break; if(!cc_) continue;
@@ -232,7 +233,7 @@ function ciz(){
   zx.setTransform(1, 0, 0, 1, 0, 0); zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1;
   zx.fillStyle = "#0b141a"; zx.fillRect(0, 0, W, H);
   zx.imageSmoothingEnabled = !S.piksel; zx.imageSmoothingQuality = "high";
-  const zz = dosemeleriCiz("zemin", D.dizin.zemin.ust, hamAl("zemin"));
+  const zz = dosemeleriCiz("zemin", D.dizin.zemin.ust, hamAl("zemin"), true);
   let zKat = zz;
   const k = S.katman;
   if(k === "kop") zKat = dosemeleriCiz("kop", D.dizin.kop.ust, S.izole ? (z, x, y) => { const o = doseme("kop", z, x, y); if(o.durum === -1) return false; return izoleDoseme(z, x, y); } : hamAl("kop"));
@@ -244,7 +245,7 @@ function ciz(){
     // kara üstte koyu zemin: deniz sıcaklığı yalnız denizde
     zx.globalAlpha = 0.85; dosemeleriCiz("kop", 2, (z, x, y) => karaMaske(z, x, y)); zx.globalAlpha = 1; }
   if(S.kabartma){ zx.globalCompositeOperation = "soft-light"; zx.globalAlpha = k === "yukseklik" ? 1 : 0.9;
-    dosemeleriCiz("golge", D.dizin.golge.ust, hamAl("golge")); zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1; }
+    dosemeleriCiz("golge", D.dizin.golge.ust, hamAl("golge"), true); zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1; }
   cizgiCiz(); olcekCubugu(); cozunurlukYaz(Math.max(zz, zKat));
 }
 function karaMaske(z, x, y){ const a = `karam|${z}/${x}_${y}`; if(renkli.has(a)) return renkli.get(a);
@@ -282,7 +283,7 @@ function olcekCubugu(){ const g = gorunen(); const [, lat] = ekranDen(g.w/2, g.h
   el.querySelector("span").textContent = adim.toLocaleString("tr-TR") + " km"; }
 function cozunurlukYaz(z){ const g = gorunen(); const [, lat] = ekranDen(g.w/2, g.h/2);
   const km = 180/(512*2**z)*111.32, kmc = km*Math.cos(lat*DEG);
-  $("#cozunurluk-not").textContent = `Şu an çizilen en ince seviye z${z}: bir piksel ekvatorda ${virgul(km.toFixed(km < 10 ? 1 : 0))} km, ekran ortasının enleminde ${virgul(kmc.toFixed(1))} × ${virgul(km.toFixed(1))} km (${virgul((km*kmc).toFixed(km*kmc < 10 ? 1 : 0))} km²). En ince seviyeler: Köppen z5 (~1,2 km), zemin ve kabartma z4 (~2,4 km), sıcaklık, yağış ve kar z3 (~4,9 km).`; }
+  $("#cozunurluk-not").textContent = `Şu an çizilen en ince seviye z${z}: bir piksel ekvatorda ${virgul(km.toFixed(km < 10 ? 1 : 0))} km, ekran ortasının enleminde ${virgul(kmc.toFixed(1))} × ${virgul(km.toFixed(1))} km (${virgul((km*kmc).toFixed(km*kmc < 10 ? 1 : 0))} km²). En ince seviyeler: Köppen z5 (~1,2 km), zemin, kabartma ve yükseklik z5 karada (~1,2 km; denizde z4, ~2,4 km), sıcaklık, yağış ve kar z3 (~4,9 km).`; }
 
 /* ---- parçacıklar (rüzgâr, akıntı) ---- */
 let parc = [], animasyon = 0;
@@ -340,7 +341,8 @@ async function pikselOku(kat, lon, lat, zIst){ const d = D.dizin[kat]; if(!d) re
 const konumYaz = (lon, lat) => virgul(`${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "K" : "G"} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? "D" : "B"}`);
 async function kartAc(sx, sy){ const [lon, lat] = ekranDen(sx, sy); if(lat > 90 || lat < -90 || lon < -180 || lon > 180) return;
   isaret = [lon, lat]; cizIste(); const el = $("#kart-icerik"); $("#kart").hidden = false; el.innerHTML = `<div class="k-satir">${konumYaz(lon, lat)}</div>`;
-  const yk = await pikselOku("yuk", lon, lat); const yuk = yk ? (yk[0]*256 + yk[1] - D.zemin.yuk_ofset) : null;
+  let yk = await pikselOku("yuk", lon, lat); if(!yk || !(yk[2] & 128)) yk = await pikselOku("yuk", lon, lat, 2);   // ince seviye yalnız karada
+  const yuk = yk ? (yk[0]*256 + yk[1] - D.zemin.yuk_ofset) : null;
   const kara = yk ? (yk[2] & 128) && !(yk[2] & 64) : false, gol = yk ? !!(yk[2] & 64) : false;
   const tp = await Promise.all(["t0","t1","t2","t3","p0","p1","p2","p3"].map(k => pikselOku(k, lon, lat)));
   const T = [], P = []; let veri = true;
@@ -409,7 +411,8 @@ function aciklamaYaz(){ const el = $("#aciklama"), k = S.katman, yil = S.ay < 0;
     : `<div class="dol-not"><span><i style="background:#e8eef3;height:8px"></i>${AYLAR[S.ay]} ortasında kar örtüsü</span><span><i style="background:#343a3e;height:8px"></i>örtü yok</span></div>`;
   else if(k === "dolasim") el.innerHTML = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup"><button role="radio" data-akim="ruzgar" aria-checked="${S.akim === "ruzgar"}">Rüzgâr</button><button role="radio" data-akim="akinti" aria-checked="${S.akim === "akinti"}">Akıntı</button></div></div>`
     + olcekHtml(RAMPA.sicaklik, [[0,"−2°"],[.5,"15°"],[1,"32°"]], "deniz yüzeyi sıcaklığı; beyaz: deniz buzu" + (yil ? " (yıllık; parçacıklar bu ayın)" : ""));
-  else if(k === "yukseklik") el.innerHTML = olcekHtml(ARAZI_DURAK.map(d => d[1]), [[0,"0"],[.25,"900"],[.5,"2500"],[1,"6000 m"]], "ETOPO 2022; deniz derinliği renk tonuyla");
+  else if(k === "yukseklik") el.innerHTML = olcekHtml(ARAZI_DURAK.map(d => d[1]), [[0,"0"],[.25,"500"],[.5,"1500"],[.75,"3500"],[1,"6000 m"]], "")
+    + olcekHtml(["#224d52","#0f252f","#070f16"], [[0,"0"],[.5,"~400"],[1,"6000 m"]], "deniz derinliği; ETOPO 2022, karada ~1,2 km'ye kadar");
   el.querySelectorAll("[data-akim]").forEach(b => b.onclick = () => { S.akim = b.dataset.akim; aciklamaYaz(); parcacikBaslat(); });
 }
 function arayuz(){
