@@ -169,8 +169,53 @@ def siniflandir(Tc, Tw, gdd5, gdd0, alfa, buz, K=None):
         f = np.isin(K, (14, 15, 16, 25, 26, 27, 28))
         k[(k == 10) & f & (Tc >= 5)] = 4
         k[(k == 10) & f & (Tc < 5)] = 5
+        # 7) "Kurak çalılık ve dikenli savan" SICAK kurak iklimin örtüsüdür (Köppen h: yıllık
+        #    ortalama >= 18 °C). BIOME1 sıcak otu yalnız en sıcak aya bakar (Tw >= 22), kışı
+        #    soğuk yarı kuraklar da girer: bu biyomun %43'ü BSk'deydi, hayvan katmanında savan
+        #    sürüsü, toprakta Kastanozem olarak görünüyordu (2 Aralık, sahibi: "toprak iklimle,
+        #    hayvan sürüleri iklimle uyuşmuyor"). Soğuk kurakta (k): BSk bozkır, BWk soğuk çöl.
+        k[(k == 10) & (K == 7)] = 11
+        k[(k == 10) & (K == 5)] = 14
     k[buz] = 15
     return k
+
+
+# YANGINLA AYAKTA KALAN OTLAK (30 Kasım, deney). BIOME1 potansiyel örtüdür,
+# yangını bilmez. Gerçekte nemli otlakların büyük kısmı yangınla ayakta kalır:
+# yangınsız bir dünyada kapalı orman bitkili alanın %27'sinden %56'sına çıkar
+# (Bond, Woodward ve Midgley 2005); Kuzey Amerika'nın uzun otlu çayırı
+# 625-1200 mm yağışta, ormanın yetişebileceği iklimde, yangın sıklığıyla
+# (10 yılda bir ya da daha sık) otlak kalır; orman yangından korunan dere
+# yataklarında ve yarlarda tutunur (USDA FEIS). Gezegen çapında kural; bir
+# orman hücresi şu üçü birlikteyse otlak (bozkır) olur:
+#  - nem oranı < YANGIN_ALFA: yakıt kuruyabiliyor (0.90, çayır yarımadası
+#    gibi nemli çayırların üst sınırı; çıkarım, ölçülmüş eşik değil)
+#  - en az bir büyüme ayında (T > 5 °C) yağış < potansiyel buharlaşmanın yarısı:
+#    ot kurur, yanar
+#  - düz arazi: ~50 km pencerede yükseklik farkı < YANGIN_ROLYEF; yangın
+#    kesintisiz düzlükte yayılır, yarlar ve sırtlar onu keser
+# Kışı ılık (Tc >= 5) iklimlere uygulanmaz: oradaki yangın savanı BIOME1'in
+# tropik/kurak dalları zaten veriyor.
+YANGIN = True
+YANGIN_ALFA = 0.90
+YANGIN_ROLYEF = 300.0
+YANGIN_PENCERE_KM = 50.0
+
+
+def yangin_otlagi(k, alfa, Tc, d):
+    if not YANGIN:
+        return np.zeros(k.shape, bool)
+    from scipy import ndimage
+    z = np.maximum(d["z"], 0.0)
+    hucre_km = abs(float(d["lat"][0] - d["lat"][1])) * 111.0
+    n = max(3, int(round(YANGIN_PENCERE_KM / hucre_km)) | 1)
+    rolyef = ndimage.maximum_filter(z, n) - ndimage.minimum_filter(z, n)
+    kuru_ay = ((d["Tay"] > 5) & (d["Pay"] < 0.5 * d["PEay"])).any(axis=0)
+    # tayga (7) ve soğuk yaprak döken orman (8) dışarıda: kuzey ormanı yanar ama yeniden
+    # ormanlaşır, otlağa dönmez; kural tayga düzlüklerini bozkır yapıyordu (2 Aralık:
+    # bozkır biyomunun %17'si Dfc/Dwc/Dsc'deydi)
+    orman = np.isin(k, (5, 6, 16))
+    return orman & (Tc < 5) & (alfa < YANGIN_ALFA) & kuru_ay & (rolyef < YANGIN_ROLYEF)
 
 
 def main():
@@ -182,6 +227,9 @@ def main():
     from motor import koppen
     K = koppen.classify(d["Tay"], d["Pay"])
     k = siniflandir(Tc, Tw, gdd5, gdd0, alfa, d["buzul"], K)
+    yo = yangin_otlagi(k, alfa, Tc, d)
+    k[yo] = 11
+    print("yangınla ayakta kalan otlak: %d hücre" % int(yo.sum()))
     z, lat, lon = d["z"], d["lat"], d["lon"]
     su = np.load(os.path.join(KOK, "su", "_su.npz"))
     gol = np.isfinite(su["sev"])
@@ -204,6 +252,9 @@ def main():
     g5 = (np.maximum(T - 5, 0) * ay_gun).sum(0); g0 = (np.maximum(T, 0) * ay_gun).sum(0)
     Kf = koppen.classify(T, I["Pay"])
     kf = siniflandir(Tcf, Twf, g5, g0, I["alfa"], I["buzul"], Kf)
+    # yangınla ayakta kalan otlak: komşuluk (~50 km rölyef penceresi) kaba ızgarada, maske
+    # büyütülür; ince ızgarada da yalnız ılıman orman ve kışı soğuk (Tc < 5) piksellere uygulanır
+    kf[G.maske(yo) & np.isin(kf, (5, 6, 16)) & (Tcf < 5)] = 11
     kf[~karaf] = 0
     kf = ince.yumusak_argmax(kf)
     kf[~karaf] = 0

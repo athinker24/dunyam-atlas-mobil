@@ -19,6 +19,9 @@ import gol, nehir, duzelt
 from ciz import golge
 
 ASINMA = 200.0
+# Taşan gölün eşiği debiyle aşınır (gol.coz asinma_q; 2 Aralık, deney-dunya-k5). 1000 m³/s'lik
+# taşma eşiği 100 m kazar (Bonneville'in Red Rock geçidi ~110 m), kök ölçek: 10.000 m³/s ~316 m.
+ASINMA_Q = float(os.environ.get("ASINMA_Q", "100"))
 EN_KUCUK_GOL, EN_KUCUK_BUZUL_GOLU = 300.0, 100.0
 NEHIR_Q = 50.0          # m3/s: veri olarak nehir sayılan en küçük debi
 PARALEL_TUR = 4        # paralel dere birleştirme turu (0 = kapalı)
@@ -42,7 +45,7 @@ def hazirla():
 
 def coz(k, z, zr, kim, alan):
     deniz = z < 0
-    seviye, goller, A = gol.coz(zr, deniz, k["R"], k["P"], k["Egol"], alan, ASINMA)
+    seviye, goller, A = gol.coz(zr, deniz, k["R"], k["P"], k["Egol"], alan, ASINMA, ASINMA_Q)
     kimf = kim.ravel()
     tut = []
     for g in goller:

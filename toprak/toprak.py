@@ -189,6 +189,13 @@ def siniflandir(kb, alfa, P, z, q, kapali, lat, lon):
     step = kb == 11
     k[step & (P >= 400)] = 7
     k[step & (P < 400)] = 8
+    # sıcak kurak çalılık (10, yalnız Köppen BSh/BWh): Kastanozem serin bozkırın toprağıdır,
+    # sıcak yarı kurakta değil (2 Aralık: Kastanozem'in %36'sı BSh/BWh'deydi). WRB: sıcak
+    # kurak-yarı kurakta 500 mm altı Calcisol (kireç birikimi), üstü Lixisol (Sahel, Doğu
+    # Afrika dikenli savanı)
+    sicak_kurak = kb == 10
+    k[sicak_kurak & (P < 500)] = 10
+    k[sicak_kurak & (P >= 500)] = 2
     # 2) örtüler: sırayla, sonraki önceki geçersiz kılar
     egim = _egim(z)
     k[egim >= EGIM_ESIK] = 11                                    # dağlık
@@ -218,6 +225,9 @@ def ince_siniflandir(G, I, nehir, z, q, kapali, alfa, lat, lon):
     step = kb == 11
     k[step & (P >= 400)] = 7
     k[step & (P < 400)] = 8
+    sicak_kurak = kb == 10                      # kaba siniflandir ile aynı (K-5, 2 Aralık)
+    k[sicak_kurak & (P < 500)] = 10
+    k[sicak_kurak & (P >= 500)] = 2
     egim = _egim(z)
     egimf = G.ara(egim, doldur=False)
     k[egimf >= EGIM_ESIK] = 11

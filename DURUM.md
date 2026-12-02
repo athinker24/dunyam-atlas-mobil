@@ -312,13 +312,35 @@ mavi, kol kalınlığı √Q, göllerde köpük yok. Test 40/40.
 
 **5. aşama bitti** (aynı dal): dört Yaşam katmanı ~0,033° ince ızgarada (`yasam/ince.py`); Tarım
 sürekli puan, viridis rampası ve çarpma karışımı (sahibi görselden seçti). Kara geneli paylar
-eskiyle ~1 puan içinde (Fluvisol %16,3 → %16,8; Sulak alan topluluğu %7,7 → %6,5). Önbellekler
-main'in iklimiyle yeniden kuruldu (yeniden üretilen nehir ve göller main'deki `su.json`'la birebir
-aynı çıktı); bu makinedeki deney dalı önbellekleri oturumun geçici klasörüne alındı, deney dalına
-dönülürse `SU.md` zinciri o dalda yeniden koşulmalı. Test 40/40.
+eskiyle ~1 puan içinde (Fluvisol %16,3 → %16,8; Sulak alan topluluğu %7,7 → %6,5). Test 40/40.
+
+**K-5 main'e birleşti (2 Aralık, sahibi: "K-5 denemesini ana dala al"); arayüz dalına alındı.**
+Yaşam katmanları K-5 iklimiyle ince ızgarada yeniden üretildi. Önbellekler (`buzul/_iklim_bugun025.npz`,
+`su/_akim.npz`, `su/_su.npz`, `su/_disa.pkl`) K-5'inkiler: kaba üreticiler bunlarla K-5'in
+commit'li bitki, toprak, tarım ve hayvan haritalarını piksel piksel aynen üretti. K-5'in yangın
+otlağı ve sıcak kurak toprak kuralları ince yola da taşındı.
 
 **Arayüz yenilemenin beş aşaması bitti; main'e birleştirme sahibinin onayını bekliyor.**
 
+
+## Deney: Dünya parametreleri, yeni arazi (29 Kasım, `deney-dunya` dalı, YAYINDA DEĞİL)
+
+Main'deki arazi ve tektonik (kıyı düzeltmesi, Kaynak eşiği 987 m) birleştirildi; gezegen ve params Dünya değerlerinde kaldı. 12/12, 36/36, katmanlar yeniden üretildi.
+Önceki arazi → yeni arazi (alan ağırlıklı): A 13.5 → 13.9, B 29.1 → 29.5, C 22.4 → 21.9, D 27.2 → 27.2, E 7.7 → 7.4; Af 4.5 → 4.8, Aw 5.5 → 5.7, BW 11.1 → 11.2, BS 18.0 → 18.4, Cs 1.9 → 1.9; bozkır poligonunda BS %19 → %19.
+
+### Batı kıyısı Akdeniz'i (30 Kasım, `deney-dunya`)
+
+Jir 2 doğu kenarı akıntısı (27-47°K batı kıyısı) soğuk yapıldı: +3 °C / 400 km → −5 °C / 500 km (Kaliforniya benzeri). 0.25°: 30-45°K batı şeridinde Cs %6 → %38, Cs'nin %55'i batı kıyısında, kıyı dışı Cs değişmedi (%1.5), ekvator Af %43. Karada Cs 1.9 → 3.4, BW 11.2 → 12.6, BS 18.4 → 17.3; bozkır poligonunda BS %19 → %20. 12/12, 36/36, katmanlar yeniden üretildi. Ayrıntı `deney/DENEY.md` 7.
+
+### Çöl ve ada (30 Kasım, `deney-dunya`)
+
+k_itcz 0.2 → 0.3 ve iç deniz her ay +5 °C (900 km). Karada (alan ağırlıklı) A 13.9 → 16.9, B 29.9 → 18.9, C 21.6 → 29.2, D 27.1 → 27.3; BW 12.6 → 3.7, BS 17.3 → 15.2, Cs 3.4 → 6.7, Cw 15.3 → 19.5. Ada çölü %82 → %1, 30-45°K batı şeridinde Cs %62, ekvator bandında Af 43 → 25. 12/12, 36/36, katmanlar yeniden üretildi. Ayrıntı `deney/DENEY.md` 8.
+
+## Deney: Dünya parametreleri, 5° kuzey (30 Kasım, `deney-dunya-k5` dalı, YAYINDA DEĞİL; sahibi: "5 derece kuzey olan iyi gibi")
+
+`deney-dunya`'nın son hâli (batı kıyısı soğuk akıntısı, k_itcz 0.3, iç deniz +5) ve tuval 5.01° kuzeye: kara 65°K..2°G. 0.25°, kaydırmasız → 5° kuzey (alan ağırlıklı):
+A 16.9 → 11.3, B 18.9 → 23.4, C 29.2 → 24.8, D 27.3 → 29.8, E 7.7 → 10.7; Af 4.7 → 0.2, BW 3.7 → 5.3, BS 15.2 → 18.2, Cs 6.7 → 4.4; kara yağışı 1243 → 1035 mm.
+**Ada: Cs %5 → %80** (gerisi A 16, Cw 3). Bozkır poligonunda BS %20 → %5. 12/12, 36/36, bütün katmanlar yeniden üretildi (testte dokunma enlemi +5°).
 ## Yaşanabilirlik katmanı kaldırıldı (2 Aralık)
 
 Sahibi: "bunu boşver, bu katmanı tamamen kaldıralım, hem buradan hem de dünyamdan". Uygulamadan
@@ -336,3 +358,24 @@ dalındaki `_ince_koppen` yöntemi, ana dala taşındı). Kar katmanı `data/kar
 `kar_01..12.png`'den (ilk istekte yüklenir, yalnız sonuncusu bellekte); kart hâlâ hücreden.
 Doku MAX_TEXTURE_SIZE'ı aşarsa `dokuSigdir` küçültür (önceden GL kapanıp Canvas2D'ye düşüyordu).
 İklim verisi değişmedi (surum yalnız doku bilgisinden). SW v16.
+
+### Taşan gölün eşiği aşınır (2 Aralık, `deney-dunya-k5`)
+
+Sahibi: "bozkırın su kaynaklarının dışarı çıkmasını sağlamak lazım". Deney iklimi çanağı 792 m'deki
+tatlı göl eşiğine kadar dolduruyordu (652 bin km² tek göl). Gezegen çapında kural eklendi
+(`su/gol.py` `asinma_q`, `su/uret_su.py` `ASINMA_Q` 100): taşan her gölün çıkış eşiği taşan debinin
+karekökü kadar aşınır (1000 m³/s → 100 m, Bonneville'in Red Rock geçidi ~110 m). Çanak gölü
+792 → 670 m, 652 → 288 bin km²; doğu yarısı kurudu, oradaki nehirler gölden geçip güneybatıdan
+~25.000 m³/s'lik ana kolla denize akıyor. Bağlı katmanlar (rejim, delta, bitki, toprak, tarım,
+hayvan) yeniden üretildi. Main'de kural yok (orada çanak gölü kapalı, tuzlu, 87 bin km²).
+
+### Toprak ve hayvanlar iklimle uyumlu (2 Aralık, `deney-dunya-k5`)
+
+Sahibi: "bazı yerlerde toprak iklimle, hayvan sürüleri iklimle uyuşmuyor". Uygulamanın Köppen'iyle
+çapraz tablo: savan sürülerinin %29'u soğuk bozkırda (BSk), bozkır otlağının %17'si subarktik ormanda,
+Kastanozem'in %36'sı sıcak kurakta. Üç gezegen çapında kural: (1) bitki: "kurak çalılık ve dikenli
+savan" yalnız sıcak kurakta, BSk → bozkır, BWk → soğuk çöl; (2) yangın otlağı tayga ve soğuk yaprak
+döken ormana uygulanmaz; (3) toprak: sıcak kurak çalılık Kastanozem değil, < 500 mm Calcisol, üstü
+Lixisol. Sonra: savan sürüleri BSh %44, Aw %29, Cw %19, BSk %1; bozkır sürüleri BSk %76; Kastanozem
+BSk %88. Bozkır poligonunda bozkır biyomu %43.7 → %40.9, bozkır sürüleri %39.2 → %36.8 (tayga
+düzlüklerinin yangın otlağı sayılması bitti).

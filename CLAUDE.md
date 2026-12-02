@@ -319,6 +319,13 @@ Bu sayılar dünyanın kendisidir; değiştirmek başka bir gezegen yapar.
   uzaklık belirler. Kıyı alçaltması (29 Kasım) poligonda BS'yi ~2.5 puan düşürdü, Merak'taki bozkır ve Köprü düzenlemesi
   ~0.8 artırdı. Gerçek bozkırlar da çoğunlukla BSk değil: Avrasya bozkır ekobölgelerinin %25'i, Orta Anadolu bozkırının %68'i
   BSk (Beck 1991-2020 × RESOLVE 2017); tamamen BSk bir çanak hedeflemek gerçekçi değil.
+- **Bölgeye özel kural YOK (sahibi, 30 Kasım):** "o bölgeye özel bir şey uydurduysan olmaz… bir şey oluyorsa dünyanın genelinde bir kural
+  olmalı. Yoksa istediğim şeyi istediğim yere koymayı ben de biliyorum." Bir poligonda parametre değiştirmek (deney/tara.py `bolge`,
+  `bolge_recycle`) ya da araziyi elle sırt eklemek ölçüt değildir; iklim yalnız gezegen çapında geçerli kurallarla değiştirilir.
+- **Ölçüt (sahibi, 30 Kasım): "tamamen bozkır olmasına gerek yok, bozkır kültürü ağırlıklı olsun yeter".** Köppen BSk payı değil,
+  poligonda açık otlak ve sürü hayvancılığının ağırlığı: bitki katmanında "Bozkır (serin otlak)", hayvan katmanında "Bozkır sürüleri"
+  payı. Moğolistan Platosu da yalnız ~%34 BSk (%38 BWk, gerisi Dw). Ölçüldü: yayındaki iklimde poligonda bozkır biyomu %63,
+  bozkır sürüleri %59; Dünya parametreleriyle (`deney-dunya`) %19 / %18, yerine serin karışık orman %59.
 
 Akıntılar: 15 saatlik gün gezegeni çok hücreli yapıyor (ölçülen kuşak
 sınırları 17°K/37°K/57°K), o yüzden Dünya'daki tek subtropikal jir yerine
@@ -368,7 +375,7 @@ karşılaştırır ve farklıysa durur. İki kopyanın sessizce ayrışması bu 
 zaten bir kez gerçek bir hataya yol açtı.
 
 Eylül 2026'da koyu arayüz için `KPAL` düşük doygunluklu bir palete çevrilmişti.
-**2 Aralık'ta (sahibi: "bizim renkleri bunun ile aynı yap")
+**2 Aralık'ta (deney-dunya-k5, sahibi: "bizim renkleri bunun ile aynı yap")
 `KPAL` yeniden Beck vd.'nin yayımladığı palete döndü**; `uret.py` `LEG` ve deney
 panelleriyle aynı, gerçek Dünya haritalarıyla birebir karşılaştırılabilir.
 `GRUP_RENK` de bu paletten (Am, BSk, Cfb, Dfb, ET). `KREF` 2 Aralık'tan beri Türkiye'de olan sınıflarda önce Türkiye örneği verir (Beck 1 km haritasından şehir çevresinde ölçüldü; sahibi: "Great Basin yerine doğu Anadolu de").

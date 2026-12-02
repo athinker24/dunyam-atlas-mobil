@@ -118,6 +118,15 @@ Yakutya karaçam ormanıdır). Karşılaştırma görseli `bitki/denetim_kiyas.p
 - Toprak (sahibinin sırası: bitki → toprak → yaşanabilirlik → sonra kurgu
   etiketli toplumlar).
 
+## Yangınla ayakta kalan otlak (30 Kasım, deney-dunya-k5)
+
+BIOME1 potansiyel örtüdür, yangını bilmez. `bitki.py` `yangin_otlagi`: Tc < 5 °C bir orman hücresi, nem oranı < 0.90,
+en az bir büyüme ayında (T > 5 °C) yağış < potansiyel buharlaşmanın yarısı ve ~50 km pencerede yükseklik farkı < 300 m ise
+bozkır (11) olur. Dayanak: yangınsız dünyada kapalı orman %27 → %56 (Bond, Woodward ve Midgley 2005); uzun otlu çayır 625-1200 mm
+yağışta yangınla otlak kalır, orman yangından korunan yarlarda tutunur (USDA FEIS). 0.90 ve 300 m çıkarımdır, ölçülmüş eşik değil.
+Kapatmak: `YANGIN = False`. Etki (deney-dunya-k5): kara bozkır payı %4.4 → %9.6, çoğu orman-otlak geçiş şeritlerinde.
+
 ## İnce ızgara (2 Aralık)
 
 Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
+Yangın otlağı maskesi kaba ızgarada (rölyef penceresi) hesaplanıp büyütülür, ince ızgarada da yalnız ılıman orman ve Tc < 5 °C piksellerine uygulanır.
