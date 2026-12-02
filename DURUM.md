@@ -299,3 +299,20 @@ k_itcz 0.2 → 0.3 ve iç deniz her ay +5 °C (900 km). Karada (alan ağırlıkl
 `deney-dunya`'nın son hâli (batı kıyısı soğuk akıntısı, k_itcz 0.3, iç deniz +5) ve tuval 5.01° kuzeye: kara 65°K..2°G. 0.25°, kaydırmasız → 5° kuzey (alan ağırlıklı):
 A 16.9 → 11.3, B 18.9 → 23.4, C 29.2 → 24.8, D 27.3 → 29.8, E 7.7 → 10.7; Af 4.7 → 0.2, BW 3.7 → 5.3, BS 15.2 → 18.2, Cs 6.7 → 4.4; kara yağışı 1243 → 1035 mm.
 **Ada: Cs %5 → %80** (gerisi A 16, Cw 3). Bozkır poligonunda BS %20 → %5. 12/12, 36/36, bütün katmanlar yeniden üretildi (testte dokunma enlemi +5°).
+## Yaşanabilirlik katmanı kaldırıldı (2 Aralık)
+
+Sahibi: "bunu boşver, bu katmanı tamamen kaldıralım, hem buradan hem de dünyamdan". Uygulamadan
+çip, çizim, kart satırı, nehir çevresi seçeneği, `data/yasam*`, test bloğu ve yayın listeleri
+çıktı; SW önbelleği v15. Eski ayarı "yasam" olan telefon Bitki örtüsüne düşer. `yasam/yasam.py`
+duruyor (Tarım ve Hayvanlar ortak fonksiyonlarını oradan alır), `YASAM.md` başında not. Gerçek
+Dünya sürümü yalnız `gercek-yasam` dalında, birleşmedi; `gercek-dunya` dalında katman yok.
+
+## İnce dokular (2 Aralık, `ince-goruntu` dalı)
+
+Sahibi telefonda "görüntü blurlu" dedi (Yükseklik ve Kar, yakında). Dokular 0.066° → 0.033°
+(3984×3360). Yükseklik tuvalin ara değeri + 16k Merak haritasının ince ayrıntısı; kabartma
+"gri" ince yükseklikten. Köppen ve kar piksel başına, iklim yükseklikle indirilmiş (deney
+dalındaki `_ince_koppen` yöntemi, ana dala taşındı). Kar katmanı `data/kar_yil.png` ve
+`kar_01..12.png`'den (ilk istekte yüklenir, yalnız sonuncusu bellekte); kart hâlâ hücreden.
+Doku MAX_TEXTURE_SIZE'ı aşarsa `dokuSigdir` küçültür (önceden GL kapanıp Canvas2D'ye düşüyordu).
+İklim verisi değişmedi (surum yalnız doku bilgisinden). SW v16.

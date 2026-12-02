@@ -412,18 +412,19 @@ def main():
         "T": {"lo": tlo, "hi": thi, "olcek": "lin", "data": kodla(Tk, tlo, thi)},
         "P": {"lo": 0.0, "hi": phi, "olcek": "kok", "data": kodla(Pk, 0.0, phi, "kok")},
     }
-    # doku cozunurlugu veri cozunurlugunden bagimsiz ~0.066 derece: kaba
-    # denemede (--res 1.0) de harita kiyisi ayni incelikte cizilir
+    # doku cozunurlugu veri cozunurlugunden bagimsiz ~0.033 derece (2 Aralik'a
+    # kadar 0.066; sahibi "goruntu blurlu"): kaba denemede (--res 1.0) de harita
+    # kiyisi ayni incelikte cizilir. Koppen ve kar dokusu araziye indirilmis
+    # iklimden (doku._ince_iklim): sicaklik deniz seviyesine indirilip ince
+    # yukseklikle yeniden kaldirilir.
     hucre = (g.bounds[2] - g.bounds[0]) / g.shape[1]
-    # Koppen dokusu araziye indirilmis iklimden (doku._ince_koppen): sicaklik
-    # deniz seviyesine indirilip tuvalin yuksekligiyle yeniden kaldirilir
     from motor import temperature as _tm
     _lapse = _tm.params(w)["lapse_k_per_km"]
     _dz = np.maximum(np.asarray(g.elev) - w.sea_level_m, 0.0)[y0:y1, x0:x1]
     _T0 = T[:, y0:y1, x0:x1] + _lapse * _dz[None] / 1000.0
     dokubilgi = doku.uret(w, bolge, K[y0:y1, x0:x1], (y0, y1, x0, x1),
                           os.path.dirname(os.path.abspath(a.cikti)),
-                          olcek=max(1, int(round(hucre / 0.066))),
+                          olcek=max(1, int(round(hucre / 0.033))),
                           iklim=(_T0, P[:, y0:y1, x0:x1], _lapse))
     if dokubilgi["kabartma_ortusme"] is not None and dokubilgi["kabartma_ortusme"] < 0.95:
         print("UYARI: kabartma gorseli karaya %.1f%% oturuyor (<%%95). Arazi degistiyse "

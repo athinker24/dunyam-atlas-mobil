@@ -101,13 +101,23 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", yasamKiyi:"genis", tarimSu:"sulamali", hayvanMod:"topluluk"},
+  dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", hayvanMod:"topluluk"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Eylul 2026: birlesik kabartma varsayilan oldu. Eski surumde "editor"
 // kaydedilmis telefonlar bir kez birlesige gecer; sonra secim kullanicinin.
 if(ayar.kabSurum !== 2){ if(ayar.kabartmaKaynak === "editor") ayar.kabartmaKaynak = "bir"; ayar.kabSurum = 2; }
+if(ayar.araziMod === "yasam") ayar.araziMod = "bitki";   // yaşanabilirlik katmanı kaldırıldı (2 Aralık); eski ayar Bitki örtüsüne düşer
 const ayarYaz = () => { try{ localStorage.setItem(AYAR_ANAHTAR, JSON.stringify(ayar)); }catch(_){} };
 
+// GL dokusu telefonun MAX_TEXTURE_SIZE'ını aşarsa tuvalde küçültülür (2 Aralık'tan beri dokular
+// ~3900 piksel; eski telefonlarda sınır 4096'nın altında olabilir). yumusak=false: sınıf kodu gibi
+// en yakın örneklenmesi gereken doku
+function dokuSigdir(im, enBuyuk, yumusak = true){
+  if(!im || !enBuyuk || Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height) <= enBuyuk) return im;
+  const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, f = enBuyuk / Math.max(w0, h0);
+  const c = document.createElement("canvas"); c.width = Math.floor(w0*f); c.height = Math.floor(h0*f);
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = yumusak; g.drawImage(im, 0, 0, c.width, c.height); return c;
+}
 function resimYukle(src){
   return new Promise((ok, hata) => { const im = new Image(); im.onload = () => ok(im);
     im.onerror = () => hata(new Error(src+" okunamadı")); im.src = src; });
@@ -666,7 +676,8 @@ function baslat(J, resimler){
   if(!KAB[ayar.kabartmaKaynak]) ayar.kabartmaKaynak = KAB.bir ? "bir" : "editor";
   const canvas = $("#gl"), kaplama = $("#kaplama");
   let G = null;
-  try { G = glKur(canvas); if(G && G.enBuyuk < Math.max(D.doku.w, D.doku.h)) G = null; }
+  // doku telefonun en büyük doku boyunu aşarsa GL kapatılmaz, doku küçültülür (dokuSigdir)
+  try { G = glKur(canvas); }
   catch(e){ console.error(e); G = null; }
   const yedek = G ? null : canvas.getContext("2d");
   // Android arka plandaki sekmenin GPU bagini koparabilir (context lost);
@@ -691,9 +702,9 @@ function baslat(J, resimler){
     for(let i=0;i<N;i++){ if(D.land[i]) kopKara[2*i] = D.kop[i]; kopKara[2*i+1] = dz[i]; }
     G.kur("tKop", kopKara, W, H, "LA", false);
     G.kur("tPal", palet, 32, 1, "RGBA", false);
-    G.kur("tDoku", resimler.doku, 0, 0, "RGB", true);
-    G.kur("tDokuN", resimler.doku, 0, 0, "RGB", false);
-    G.kur("tYuk", resimler.yukseklik, 0, 0, "L", true);
+    G.kur("tDoku", dokuSigdir(resimler.doku, G.enBuyuk), 0, 0, "RGB", true);
+    G.kur("tDokuN", dokuSigdir(resimler.doku, G.enBuyuk, false), 0, 0, "RGB", false);
+    G.kur("tYuk", dokuSigdir(resimler.yukseklik, G.enBuyuk), 0, 0, "L", true);
     kabartmaKur();
     // WebGL1 her ornekleyicinin bir dokusu olmasini ister; alan dokulari
     // katman secilince dolar, o zamana kadar bos durur
@@ -795,7 +806,6 @@ function baslat(J, resimler){
       if(TK) tektCiz();
       if(BI) bitkiCiz();
       if(TP) toprakCiz();
-      if(YS) yasamCiz();
       if(TR) tarimCiz();
       if(HY) hayvanCiz();
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
@@ -1056,70 +1066,8 @@ function baslat(J, resimler){
     return `<div class="k-bk"><b>Toprak</b> ${t.ad} · ${t.ne} <small>Dünya'da: ${t.ornek}</small></div>`;
   }
 
-  /* --- genel yaşanabilirlik (Arazi > Yaşanabilirlik): yasam/yasam.py'nin net birincil üretim sınıfları.
-     Bitki örtüsüyle birebir aynı çizim yolu: data/yasam.png paletli, kabartma
-     "multiply" ile çarpılır, kart data/yasam_veri.png'den okunur (R = sınıf + 16 × sınırlayıcı + 32 × kıyı, G = NPP/12, B = sıcaklık + 100). */
-  const YJ = resimler.yasamJ, YS = YJ && resimler.yasam ? resimler.yasam : null, YV = resimler.yasamVeri;
-  const ysCv = $("#yasam"), ysC = ysCv.getContext("2d");
-  let YK = null;     // {tuval, veri (okuma tuvali)}
-  // nehir çevresi seçeneği: geniş ve yumuşak (varsayılan) ya da nehrin hemen yanı
-  const yasamRes = () => ayar.yasamKiyi === "dar" && resimler.yasamDar && resimler.yasamDarVeri ? [resimler.yasamDar, resimler.yasamDarVeri] : [YS, YV];
-  function yasamKur(){
-    if(YK || !YS) return YK;
-    const [Y, V] = yasamRes();
-    const w = Y.naturalWidth, h = Y.naturalHeight, K = YJ.kesit, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-    const c = cv.getContext("2d"); c.drawImage(Y, 0, 0);
-    const kab = ayar.kabartma ? (KAB[ayar.kabartmaKaynak] || KAB.bir || KAB.editor) : null;
-    if(kab){
-      const kx = w/(K[2]-K[0]), ky = h/(K[3]-K[1]);
-      c.globalCompositeOperation = "multiply"; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
-      c.drawImage(kab, (B[0]-K[0])*kx, (K[3]-B[3])*ky, (B[2]-B[0])*kx, (B[3]-B[1])*ky);
-      c.globalCompositeOperation = "lighter"; c.drawImage(cv, 0, 0);
-      c.globalCompositeOperation = "destination-in"; c.drawImage(Y, 0, 0);
-      c.globalCompositeOperation = "source-over"; }
-    let veri = null;
-    if(V){ const v = document.createElement("canvas"); v.width = V.naturalWidth; v.height = V.naturalHeight;
-      veri = v.getContext("2d", {willReadFrequently:true}); veri.drawImage(V, 0, 0); }
-    return YK = {tuval: cv, veri};
-  }
-  const yasamModu = () => !!YS && katman === "arazi" && ayar.araziMod === "yasam";
-  let ysCizilen = null;
-  function yasamCiz(){
-    const imza = `${yasamModu()}|${katman}`;
-    if(ysCizilen && ysCizilen.imza === imza && harekette()){
-      const k = olcek/ysCizilen.olcek;
-      ysCv.style.transform = `translate(${(ox - ysCizilen.ox*k).toFixed(2)}px,${(oy - ysCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
-      return; }
-    ysCv.style.transform = ""; ysCizilen = {ox, oy, olcek, imza};
-    if(!yasamModu()){ if(!ysCv.hidden){ ysCv.width = ysCv.width; ysCv.hidden = true; } return; }
-    ysCv.hidden = false; yasamKur();
-    const r = ysCv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
-    if(ysCv.width !== w || ysCv.height !== h){ ysCv.width = w; ysCv.height = h; }
-    ysC.setTransform(1,0,0,1,0,0); ysC.clearRect(0, 0, w, h);
-    const sx = (B[2]-B[0])/W, sy = (B[3]-B[1])/H, kx = olcek/sx, ky = olcek/sy, K = YJ.kesit;
-    ysC.setTransform(dpr*kx, 0, 0, dpr*ky, dpr*(ox - B[0]*kx), dpr*(oy + B[3]*ky));
-    ysC.imageSmoothingEnabled = true; ysC.imageSmoothingQuality = "high";
-    ysC.drawImage(YK.tuval, K[0], -K[3], K[2]-K[0], K[3]-K[1]);
-  }
-  function yasamSatiri(lon, lat){
-    if(!yasamModu() || !yasamKur() || !YK.veri) return "";
-    // veri PNG'si dikey bölümler: 0 = sınıf + 16 × su erişimli, puan × 2.5; sonrakiler = etkenler (RGB sırayla, bölüm başına 3)
-    const K = YJ.kesit, V = yasamRes()[1], W2 = V.naturalWidth, H2 = YJ.yukseklik;
-    const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
-    if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
-    const p = YK.veri.getImageData(x, y, 1, 1).data, c = YJ.siniflar[p[0] & 15]; if(!c) return "";
-    if((p[0] & 15) === 7) return `<div class="k-bk"><b>Yaşanabilirlik</b> ${c.ad} · ${c.ne}</div>`;
-    const E = YJ.etkenler, f = []; for(let m = 1; m <= Math.ceil(E.length/3); m++){ const q = YK.veri.getImageData(x, y + m*H2, 1, 1).data; f.push(q[0]/255, q[1]/255, q[2]/255); }
-    const puan = Math.round(p[1]/2.5), yuz = v => "%" + Math.round(v*100);
-    // 0.75 altındakiler sınırlayıcı: en zayıftan başlayarak; geri kalanı kısaca
-    const sirali = E.map((e, i) => ({ad:e.ad, v:f[i]})).sort((a, b) => a.v - b.v), zayif = sirali.filter(e => e.v < 0.75), iyi = sirali.filter(e => e.v >= 0.75);
-    return `<div class="k-bk"><b>Yaşanabilirlik</b> ${c.ad} · ${puan}/100 <small>${c.ne}</small></div>`
-      + (zayif.length ? `<div class="k-bk"><b>Zayıf yönler</b> ${zayif.map(e => `${e.ad} ${yuz(e.v)}`).join(" · ")}</div>` : "")
-      + (iyi.length ? `<div class="k-bk"><b>İyi yönler</b> ${iyi.map(e => `${e.ad} ${yuz(e.v)}`).join(" · ")}${(p[0] >> 4) & 1 ? " · nehir ya da göl kıyısı: su erişimi var" : ""}</div>` : "");
-  }
-
   /* --- tarımsal verimlilik (Arazi > Tarım): tarim/tarim.py'nin dört etkenli puanı (ısı, su, toprak, arazi).
-     Yaşanabilirlikle aynı çizim yolu: data/tarim.png paletli, kabartma "multiply" ile çarpılır, kart
+     Bitki örtüsüyle aynı çizim yolu: data/tarim.png paletli, kabartma "multiply" ile çarpılır, kart
      data/tarim_veri.png'den okunur (dikey 3 bölüm: 0 = R sınıf + 16 × sulanan, G puan × 2.5, B en zayıf etken;
      1 = RGB ısı, su, toprak; 2 = R arazi). İki varyant: sulamalı (varsayılan) ve yalnız yağmur. */
   const TRJ = resimler.tarimJ, TR = TRJ && resimler.tarim ? resimler.tarim : null, TRV = resimler.tarimVeri;
@@ -1469,7 +1417,7 @@ function baslat(J, resimler){
     {g:"iklim", t:"Kar", k:"kar"}, {g:"iklim", t:"Rüzgâr, akıntı", k:"dolasim", var:!!D.dol},
     {g:"yeryuzu", t:"Yükseklik", k:"arazi", am:"yukseklik"}, {g:"yeryuzu", t:"Levhalar", k:"arazi", am:"levha", var:!!D.tk},
     {g:"yasam", t:"Bitki örtüsü", k:"arazi", am:"bitki", var:!!resimler.bitki}, {g:"yasam", t:"Toprak", k:"arazi", am:"toprak", var:!!resimler.toprak},
-    {g:"yasam", t:"Yaşanabilirlik", k:"arazi", am:"yasam", var:!!resimler.yasam}, {g:"yasam", t:"Tarım", k:"arazi", am:"tarim", var:!!resimler.tarim},
+    {g:"yasam", t:"Tarım", k:"arazi", am:"tarim", var:!!resimler.tarim},
     {g:"yasam", t:"Hayvanlar", k:"arazi", am:"hayvan", var:!!resimler.hayvan},
   ].filter(c => c.var !== false);
   const simdiki = () => KATMANLAR.find(c => c.k === katman && (!c.am || c.am === (ayar.araziMod || "yukseklik"))) || KATMANLAR[0];
@@ -1492,6 +1440,19 @@ function baslat(J, resimler){
     if(!b || b.getAttribute("aria-disabled") === "true") return;
     const c = grupSon[b.dataset.g] || KATMANLAR.find(x => x.g === b.dataset.g); if(c) katmanAc(c); });
 
+  /* --- ince kar dokusu (doku.py _kar_yaz, ~0.033°): hücre alanının yerine; ilk istekte yüklenir,
+     gelince yeniden çizilir. Telefonda belleği korumak için yalnız son açılan tutulur. Yoksa hücre alanı. */
+  const karOnb = new Map();
+  const karAd = d => d < 0 ? "kar_yil" : "kar_" + String(d + 1).padStart(2, "0");
+  function karInce(d){
+    if(!G || !D.doku || !D.doku.kar) return null;
+    const ad = karAd(d), o = karOnb.get(ad); if(o) return o.im;
+    const k = {im:null}; karOnb.set(ad, k);
+    resimYukle(`data/${ad}.png`).then(im => { k.im = im;
+      for(const [a2] of karOnb) if(a2 !== ad) karOnb.delete(a2);
+      if(katman === "kar" && karAd(donem) === ad){ katmanSec("kar"); ciz(); } }).catch(() => {});
+    return null; }
+
   /* --- katman ve donem --- */
   function katmanSec(k, d){
     katman = k; if(d !== undefined) donem = d;
@@ -1501,9 +1462,11 @@ function baslat(J, resimler){
     $("#donem").hidden = !(k==="sicaklik" || k==="yagis" || k==="kar" || k==="dolasim");
     for(const b of $("#donem").children) b.setAttribute("aria-checked", String(+b.dataset.d===donem));
     if(k!=="iklim"){ gor = gorunumKur(D, k, donem, ayar.bant);
-      if(G){ G.kur("tAlan", gor.a, W, H, "L", true); G.kur("tLut", gor.lut, 256, 1, "RGB", true); } }
+      if(G){ const ince = k === "kar" ? karInce(donem) : null;   // ince kar dokusu (doku.py), yoksa hücre alanı
+        if(ince) G.kur("tAlan", dokuSigdir(ince, G.enBuyuk), 0, 0, "L", true); else G.kur("tAlan", gor.a, W, H, "L", true);
+        G.kur("tLut", gor.lut, 256, 1, "RGB", true); } }
     if(!G) yedekBoya();
-    $("#altbaslik").textContent = {iklim:"İklim sınıfları, Köppen-Geiger", arazi: TK && ayar.araziMod==="levha" ? "Levhalar, sınırlar ve volkan kuşakları" : BI && ayar.araziMod==="bitki" ? "Doğal bitki örtüsü, iklimden" : TP && ayar.araziMod==="toprak" ? "Toprak türleri, WRB" : YS && ayar.araziMod==="yasam" ? "Yaşanabilirlik, on bir etkenli puan" : TR && ayar.araziMod==="tarim" ? "Tarımsal verimlilik, dört etkenli puan" : HY && ayar.araziMod==="hayvan" ? (ayar.hayvanMod==="zengin" ? "Tür zenginliği" : "Hayvan toplulukları") : "Arazi, yükseklik",
+    $("#altbaslik").textContent = {iklim:"İklim sınıfları, Köppen-Geiger", arazi: TK && ayar.araziMod==="levha" ? "Levhalar, sınırlar ve volkan kuşakları" : BI && ayar.araziMod==="bitki" ? "Doğal bitki örtüsü, iklimden" : TP && ayar.araziMod==="toprak" ? "Toprak türleri, WRB" : TR && ayar.araziMod==="tarim" ? "Tarımsal verimlilik, dört etkenli puan" : HY && ayar.araziMod==="hayvan" ? (ayar.hayvanMod==="zengin" ? "Tür zenginliği" : "Hayvan toplulukları") : "Arazi, yükseklik",
       sicaklik: ayar.sicMod!=="ort" && gunlukAl(D) ? "Sıcaklık, "+SIC_MOD[ayar.sicMod]+", "+(donem<0 ? (ayar.sicMod==="tepe" ? "yılın en sıcak ayı" : ayar.sicMod==="dip" ? "yılın en soğuk ayı" : "yıllık ortalama") : AYLAR[donem])
         : "Sıcaklık, "+(donem<0 ? "yıllık ortalama" : AYLAR[donem]),
       yagis:"Yağış, "+(donem<0 ? "yıllık toplam" : AYLAR[donem]),
@@ -1558,14 +1521,6 @@ function baslat(J, resimler){
       el.innerHTML = araziSec + `<div class="bk-not">` + liste.map(([, b]) =>
         `<span><i style="background:rgb(${b.renk.join(",")})"></i>${b.ad.replace(/ \(.*\)/, "")} <b>%${Math.round(b.pay*100)}</b></span>`).join("") + `</div>`;
       return; }
-    if(katman==="arazi" && YS && ayar.araziMod==="yasam"){
-      const dar = ayar.yasamKiyi === "dar" && resimler.yasamDar, pk = dar ? "pay_dar" : "pay";
-      const kiyiSec = resimler.yasamDar ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Nehir çevresi">`
-        + [["genis","Geniş, yumuşak"],["dar","Nehrin yanı"]].map(([k, t]) =>
-          `<button role="radio" data-yasamkiyi="${k}" aria-checked="${dar ? k==="dar" : k==="genis"}">${t}</button>`).join("") + `</div></div>` : "";
-      el.innerHTML = araziSec + kiyiSec + `<div class="bk-not">` + Object.entries(YJ.siniflar).filter(([, c]) => c[pk] >= 0.005).map(([, c]) =>
-        `<span><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>%${Math.round(c[pk]*100)}</b></span>`).join("") + `</div>`;
-      return; }
     if(katman==="arazi" && TR && ayar.araziMod==="tarim"){
       const yag = ayar.tarimSu === "yagmur" && resimler.tarimYagmur, pk = yag ? "pay_yagmur" : "pay";
       const suSec = resimler.tarimYagmur ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Su">`
@@ -1614,10 +1569,9 @@ function baslat(J, resimler){
   addEventListener("resize", () => etiketCakismasi());
 
   $("#aciklama").addEventListener("click", e => {
-    const z = e.target.closest("[data-zemin]"), p = e.target.closest("#parcacik-ac"), sm = e.target.closest("[data-sicmod]"), am = e.target.closest("[data-arazimod]"), yk = e.target.closest("[data-yasamkiyi]"), ts = e.target.closest("[data-tarimsu]"), hm = e.target.closest("[data-hayvanmod]");
+    const z = e.target.closest("[data-zemin]"), p = e.target.closest("#parcacik-ac"), sm = e.target.closest("[data-sicmod]"), am = e.target.closest("[data-arazimod]"), ts = e.target.closest("[data-tarimsu]"), hm = e.target.closest("[data-hayvanmod]");
     if(hm){ ayar.hayvanMod = hm.dataset.hayvanmod; ayarYaz(); HYK = null; katmanSec("arazi"); ciz(); }
     if(ts){ ayar.tarimSu = ts.dataset.tarimsu; ayarYaz(); TRK = null; katmanSec("arazi"); ciz(); }
-    if(yk){ ayar.yasamKiyi = yk.dataset.yasamkiyi; ayarYaz(); YK = null; katmanSec("arazi"); ciz(); }
     if(am){ ayar.araziMod = am.dataset.arazimod; ayarYaz(); katmanSec("arazi"); ciz(); }
     if(sm){ ayar.sicMod = sm.dataset.sicmod; ayarYaz(); katmanSec("sicaklik"); }
     if(z){ ayar.dolZemin = z.dataset.zemin; ayarYaz(); katmanSec("dolasim"); }
@@ -1680,7 +1634,7 @@ function baslat(J, resimler){
   for(const b of kaynakDugme) b.hidden = !KAB[b.dataset.kaynak];
   if(kaynakDugme.filter(b=>!b.hidden).length < 2) $("#kabartma-kaynak").hidden = true;
   for(const b of kaynakDugme) b.addEventListener("click", () => {
-    ayar.kabartmaKaynak = b.dataset.kaynak; ayarYaz(); kaynakYaz(); kabartmaKur(); BK = null; TPK = null; YK = null; TRK = null; HYK = null; ciz(); });
+    ayar.kabartmaKaynak = b.dataset.kaynak; ayarYaz(); kaynakYaz(); kabartmaKur(); BK = null; TPK = null; TRK = null; HYK = null; ciz(); });
   kaynakYaz();
   const suKolDugme = [...document.querySelectorAll("#su-kollar button")];
   function suKolYaz(){ for(const b of suKolDugme){ b.setAttribute("aria-checked", String(b.dataset.sukol===ayar.suKol)); b.disabled = !ayar.su; }
@@ -1690,7 +1644,7 @@ function baslat(J, resimler){
   suKolYaz();
   for(const [id, k] of [["ay-kabartma","kabartma"],["ay-piksel","piksel"],["ay-izgara","izgara"],["ay-deniz","deniz"],["ay-bant","bant"],["ay-su","su"]]){
     const el = $("#"+id); el.checked = ayar[k];
-    el.addEventListener("change", () => { ayar[k] = el.checked; ayarYaz(); kaynakYaz(); suKolYaz(); if(k==="kabartma"){ BK = null; TPK = null; YK = null; TRK = null; HYK = null; } katmanSec(katman); });
+    el.addEventListener("change", () => { ayar[k] = el.checked; ayarYaz(); kaynakYaz(); suKolYaz(); if(k==="kabartma"){ BK = null; TPK = null; TRK = null; HYK = null; } katmanSec(katman); });
   }
   $("#kunye").innerHTML = D.J.facts.map(([b,v])=>`<dt>${b}</dt><dd>${virgul(v)}</dd>`).join("")
     + `<dt>hücre</dt><dd>${virgul(((B[2]-B[0])/W).toFixed(2))}°</dd>`;
@@ -1721,7 +1675,6 @@ function baslat(J, resimler){
       + tektSatiri(lon, lat)
       + bitkiSatiri(lon, lat)
       + toprakSatiri(lon, lat)
-      + yasamSatiri(lon, lat)
       + tarimSatiri(lon, lat)
       + hayvanSatiri(lon, lat)
       + `<div class="k-alt"><span>${konum} · ${eksi(Math.round(D.elev[i]).toLocaleString("tr-TR"))} m</span><span>sıcaklık °C · yağış mm</span></div>`;
@@ -1979,7 +1932,7 @@ async function acilis(){
   let J, resimler;
   try {
     J = await veriCek();
-    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, yasamJ, yasam, yasamVeri, yasamDar, yasamDarVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri] = await Promise.all([
+    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri] = await Promise.all([
       ...["data/doku.png","data/yukseklik.png","data/kabartma.jpg"].map(resimYukle),
       resimYukle("data/kabartma_gri.jpg").catch(() => null),     // eski veride yok
       resimYukle("data/kabartma_bir.jpg").catch(() => null),
@@ -1997,12 +1950,6 @@ async function acilis(){
       fetch("data/toprak.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/toprak.png").catch(() => null),
       resimYukle("data/toprak_veri.png").catch(() => null),
-      // genel yaşanabilirlik de isteğe bağlı (yasam/yasam.py)
-      fetch("data/yasam.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
-      resimYukle("data/yasam.png").catch(() => null),
-      resimYukle("data/yasam_veri.png").catch(() => null),
-      resimYukle("data/yasam_dar.png").catch(() => null),
-      resimYukle("data/yasam_dar_veri.png").catch(() => null),
       // tarımsal verimlilik de isteğe bağlı (tarim/tarim.py)
       fetch("data/tarim.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/tarim.png").catch(() => null),
@@ -2014,7 +1961,7 @@ async function acilis(){
       resimYukle("data/hayvan.png").catch(() => null),
       resimYukle("data/hayvan_zengin.png").catch(() => null),
       resimYukle("data/hayvan_veri.png").catch(() => null)]);
-    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, yasamJ, yasam, yasamVeri, yasamDar, yasamDarVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri};
+    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekli; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi · "+tarih(J.uretim)), 600);

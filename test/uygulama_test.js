@@ -301,39 +301,6 @@ const OLC = () => {
         acik > 50000 && kapali === 0 && /Toprak/.test(t), `acik ${acik}, kapali ${kapali} piksel; ${t.slice(0, 80)}`);
       await p.evaluate(() => document.querySelector("[data-k=iklim]").click()); await bekle(250);
     }
-    // genel yasanabilirlik (veride yasam.json varsa): Arazi > Yasanabilirlik #yasam
-    // tuvaline uretim haritasi; kartta Yasanabilirlik satiri; Yukseklik'e donunce bos
-    if (await p.evaluate(() => !!document.querySelector("#yasam") && fetch("data/yasam.json").then(r => r.ok)).catch(() => false)) {
-      const ysPiksel = () => p.evaluate(() => { const c = document.querySelector("#yasam"), x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
-        let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i] > 30) n++; return n; });
-      await p.evaluate(() => document.querySelector("[data-g=yeryuzu]").click()); await bekle(250);
-      await p.evaluate(() => document.querySelector("[data-arazimod=yasam]").click());
-      await p.waitForFunction(() => { const c = document.querySelector("#yasam"); if (c.hidden || !c.width) return false; const x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
-        let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i] > 30 && ++n > 50000) return true; return false; }, null, { timeout: 8000 }).catch(() => {});
-      const acik = await ysPiksel();
-      const hedef = await p.evaluate(() => { const A = window.__atlas, D = A.D, s = A.durum(), B = D.B, lo = 12, la = 17.0;
-        return { x: s.ox + (lo - B[0]) / (B[2] - B[0]) * D.W * s.olcek, y: s.oy + (B[3] - la) / (B[3] - B[1]) * D.H * s.olcek }; });
-      await p.touchscreen.tap(hedef.x, hedef.y); await bekle(700);
-      const t = await p.evaluate(() => [...document.querySelectorAll("#kart-icerik .k-bk")].map(e => e.textContent).join(" | "));
-      await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(400);
-      await p.evaluate(() => document.querySelector("[data-arazimod=yukseklik]").click());
-      await p.waitForFunction(() => document.querySelector("#yasam").hidden, null, { timeout: 5000 }).catch(() => {});
-      const kapali = await ysPiksel();
-      denetle("genel yasanabilirlik: harita ciziliyor, kartta yasanabilirlik satiri (hastalik ve taskin dahil), yukseklikte bos",
-        acik > 50000 && kapali === 0 && /Yaşanabilirlik/.test(t) && /Hastalık/.test(t) && /Taşkın/.test(t), `acik ${acik}, kapali ${kapali} piksel; ${t.slice(0, 80)}`);
-      // nehir cevresi secenegi: dar secilince yeniden cizilir, genise donunce de
-      await p.evaluate(() => document.querySelector("[data-g=yeryuzu]").click()); await bekle(250);
-      await p.evaluate(() => document.querySelector("[data-arazimod=yasam]").click()); await bekle(400);
-      const ysRenk = () => p.evaluate(() => { const c = document.querySelector("#yasam"), x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let t = 0; for (let i = 0; i < x.length; i += 4) if (x[i+3] > 30) t += x[i] + 2*x[i+1] + 3*x[i+2]; return t; });
-      const gpx = await ysPiksel(), grenk = await ysRenk();
-      await p.evaluate(() => document.querySelector("[data-yasamkiyi=dar]").click()); await bekle(600);
-      const dpx = await ysPiksel(), drenk = await ysRenk(); const dsec = await p.evaluate(() => document.querySelector("[data-yasamkiyi=dar]").getAttribute("aria-checked"));
-      await p.evaluate(() => document.querySelector("[data-yasamkiyi=genis]").click()); await bekle(600);
-      const gsec = await p.evaluate(() => document.querySelector("[data-yasamkiyi=genis]").getAttribute("aria-checked"));
-      denetle("yasanabilirlik: nehir cevresi secenegi (genis/dar) cizimi ve secimi degistirir", gpx > 50000 && dpx > 50000 && drenk !== grenk && dsec === "true" && gsec === "true", `genis ${gpx}/${grenk}, dar ${dpx}/${drenk}, dar secili ${dsec}, genis secili ${gsec}`);
-      await p.evaluate(() => document.querySelector("[data-arazimod=yukseklik]").click()); await bekle(300);
-      await p.evaluate(() => document.querySelector("[data-k=iklim]").click()); await bekle(250);
-    }
     // tarimsal verimlilik (veride tarim.json varsa): Arazi > Tarim #tarim
     // tuvaline harita; kartta Tarim satiri; sulamali/yagmur secenegi cizimi degistirir; Yukseklik'e donunce bos
     if (await p.evaluate(() => !!document.querySelector("#tarim") && fetch("data/tarim.json").then(r => r.ok)).catch(() => false)) {
