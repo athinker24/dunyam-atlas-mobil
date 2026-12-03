@@ -71,3 +71,9 @@ Kaba normallerle (ezbere; `yasam.DUNYA_ORNEKLERI`), sulamalı / yalnız yağmur:
   (Acrisol, Ferralsol) daha belirgin sınırlıyor, Çernozem ve Luvisol değişmedi.
 
 Düzeltilemeyen, kapsam dışı: gübre, makine, ekin türü ve yılda ürün sayısı modelde yok. Burada yalnız doğal elverişlilik var, gerçek verim değil.
+
+## İnce ızgara (2 Aralık)
+
+Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
+
+Tarım haritası 2 Aralık'tan beri sürekli puandır: `tarim.png` paletli, indeks = puan + 1, renkler viridis (sahibi seçti); sınıflar kart ve lejant payları için duruyor.

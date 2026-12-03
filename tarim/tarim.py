@@ -89,8 +89,28 @@ def orneklerden():
     return out
 
 
-def varyant(ad, sulamali, G, kutu):
-    w = ys.su_agirligi(G["sinif"], G["gol"], True) * G["kara"] if sulamali else np.zeros(G["z"].shape, np.float32)
+# Sürekli puan rampası (2 Aralık, 5. aşama; sahibi "sürekli puan, sıralı rampa"): tarim.png paletli,
+# indeks = round(puan) + 1 (1..101), 102 = buz, 0 = boş; renk palette. Sıralı veri sıralı renk ister
+# (Brewer; kategorik palet yüksek/alçağı okutmaz). Sahibi üç rampadan viridis'i seçti (algısal olarak
+# düzgün, renk körü dostu; van der Walt ve Smith 2015), kabartma karışımı çarpma kaldı. Duraklar
+# matplotlib viridis'inin 8 eşit aralıktaki değerleri.
+RAMPA = [(0, (68, 1, 84)), (12.5, (71, 45, 123)), (25, (59, 82, 139)), (37.5, (44, 114, 142)), (50, (33, 145, 140)),
+         (62.5, (40, 174, 128)), (75, (94, 201, 98)), (87.5, (173, 220, 48)), (100, (253, 231, 37))]   # #440154 … #fde725
+BUZ_RENK = (232, 236, 240)
+
+
+def rampa_paleti(rampa=None):
+    rampa = rampa or RAMPA
+    x = np.array([r[0] for r in rampa], float); c = np.array([r[1] for r in rampa], float)
+    pal = [12, 24, 34] * 256
+    for v in range(101):
+        pal[3 * (v + 1):3 * (v + 2)] = [int(round(np.interp(v, x, c[:, i]))) for i in range(3)]
+    pal[3 * 102:3 * 103] = list(BUZ_RENK)
+    return pal
+
+
+def varyant(ad, sulamali, G, olcek=1.0):
+    w = ys.su_agirligi(G["sinif"], G["gol"], True, olcek) * G["kara"] if sulamali else np.zeros(G["z"].shape, np.float32)
     f = etkenler(G["T"], G["Tw"], G["gdd5"], G["alfa"], G["P"], G["kuru_ay"], G["egim"], G["z"], G["toprak_f"], w)
     S = 100 * birlestir(f)
     sinir = np.argmin(np.stack(f), axis=0).astype(np.uint8)
@@ -105,37 +125,22 @@ def varyant(ad, sulamali, G, kutu):
     for c, (a_, *_r) in SINIF.items():
         print("%d %-12s %%%5.1f" % (c, a_, 100 * pay[c]))
     print("kara ortalaması puan %.1f" % ort)
-    i0, i1, j0, j1 = kutu
-    kc = k[i0:i1, j0:j1]
-    F = 2
-    en = None; secim = None
-    for c in np.unique(kc):
-        if c == 0:
-            continue
-        g = ndimage.gaussian_filter(ndimage.zoom((kc == c).astype(np.float32), F, order=1), 0.9)
-        if en is None:
-            en = g; secim = np.full(g.shape, c, np.uint8)
-        else:
-            m = g > en; en[m] = g[m]; secim[m] = c
-    zc = ndimage.zoom(G["z"][i0:i1, j0:j1].astype(np.float32), F, order=1)
-    gc = ndimage.zoom(G["gol"][i0:i1, j0:j1].astype(np.float32), F, order=1)
-    secim[(zc < 0) | (gc >= 0.5)] = 0
-    im = Image.fromarray(secim, "P")
-    pal = [12, 24, 34] * 256
-    for c, (_a, _n, _o, r, _e) in SINIF.items():
-        pal[3 * c:3 * c + 3] = list(r)
-    im.putpalette(pal)
+    ind = np.clip(np.round(S), 0, 100).astype(np.uint8) + 1
+    ind[G["buzul"]] = 102
+    ind[~G["kara"]] = 0
+    im = Image.fromarray(ind, "P")
+    im.putpalette(rampa_paleti())
     im.save(os.path.join(KOK, "data", "tarim%s.png" % ad), optimize=True, transparency=0)
-    # kart verisi, dikey 3 bölüm (kaynak çözünürlükte, h yüksekliğinde):
+    # kart verisi, dikey 3 bölüm (aynı ızgarada, h yüksekliğinde):
     #   0: R = sınıf + 16 * sulanan, G = puan * 2.5, B = en zayıf etken (0-3)
     #   1: RGB = ısı, su, toprak (0-1 → 0-255);  2: R = arazi
-    b0 = np.stack([kc + 16 * sulanan[i0:i1, j0:j1], np.clip(np.round(S[i0:i1, j0:j1] * 2.5), 0, 250), sinir[i0:i1, j0:j1]], -1)
-    fb = [np.clip(np.round(x[i0:i1, j0:j1] * 255), 0, 255) for x in f]
+    b0 = np.stack([k + 16 * sulanan, np.clip(np.round(S * 2.5), 0, 250), sinir], -1)
+    fb = [np.clip(np.round(x * 255), 0, 255) for x in f]
     b1 = np.stack(fb[0:3], -1)
     b2 = np.stack([fb[3], np.zeros_like(fb[3]), np.zeros_like(fb[3])], -1)
     Image.fromarray(np.concatenate([b0, b1, b2], 0).astype(np.uint8), "RGB").save(
         os.path.join(KOK, "data", "tarim%s_veri.png" % ad), optimize=True)
-    return pay, ort, secim.shape, f, S
+    return pay, ort, ind.shape, f, S
 
 
 def main():
@@ -147,31 +152,31 @@ def main():
     su = np.load(os.path.join(KOK, "su", "_su.npz"))
     gol = np.isfinite(su["sev"])
     kara = (z >= 0) & ~gol
-    b = np.load(os.path.join(KOK, "bitki", "_bitki.npz"))
-    topraklar = np.load(os.path.join(KOK, "toprak", "_toprak.npz"))["k"]
     tv = np.zeros(256, np.float32)
     for c, v in ys.TOPRAK_VERIM.items():
         tv[c] = v
-    kuru_ay = ((d["Pay"] < 25) & (d["Tay"] > 5)).sum(0).astype(np.float32)
-    G = dict(T=d["Tay"].mean(0), Tw=b["Tw"], gdd5=b["gdd5"], alfa=b["alfa"], P=d["P"], kuru_ay=kuru_ay, egim=tp._egim(z), z=z,
-             toprak_f=tv[topraklar], gol=gol, kara=kara, buzul=d["buzul"],
-             sinif=ys.nehir_sinifi(lat, lon, kara.shape), wgt=np.cos(np.radians(lat))[:, None] * kara)
-    ii, jj = np.where(kara)
-    kutu = (ii.min(), ii.max() + 1, jj.min(), jj.max() + 1)
-    i0, i1, j0, j1 = kutu
-    pay, ort, sek, f, S = varyant("", True, G, kutu)
+    # İnce ızgara (2 Aralık, 5. aşama; yasam/ince.py): girdiler bitki ve toprağın ince çıktısından,
+    # eğim kaba ızgarada (kalibre eşik) hesaplanıp büyütülür, nehir koridoru su.json çizgisinden.
+    import ince
+    Gz = ince.Izgara(lat, lon, kara)
+    I = ince.ince_oku()
+    tk = np.load(os.path.join(KOK, "toprak", "_toprak_ince.npz"))["k"]
+    assert I["k"].shape == Gz.shape == tk.shape, "ince girdiler eski: önce bitki/bitki.py, toprak/toprak.py"
+    G = dict(T=I["T"], Tw=I["Tw"], gdd5=I["gdd5"], alfa=I["alfa"], P=I["P"], kuru_ay=I["kuru_ay"],
+             egim=Gz.ara(tp._egim(z), doldur=False), z=I["z"], toprak_f=tv[tk], gol=I["gol"], kara=I["kara"],
+             buzul=I["buzul"], sinif=ince.nehirler(Gz, (0.0, 200.0, 2000.0)), wgt=Gz.wgt(I["kara"]))
+    pay, ort, sek, f, S = varyant("", True, G, Gz.F)
     wgt = G["wgt"]
     print("etken ortalamaları (kara, alan ağırlıklı):", " ".join(
         "%s %.2f" % (n, float((x * wgt).sum() / wgt.sum())) for n, x in zip([e[0] for e in ETKEN], f)))
-    # kara payına göre sınırlayıcı etken (ekilebilir olmayan yerler dahil)
     sn = np.argmin(np.stack(f), axis=0)
     print("sınırlayıcı etken payı:", " ".join("%s %%%.0f" % (e[0], 100 * float(wgt[sn == i].sum() / wgt.sum())) for i, e in enumerate(ETKEN)))
-    pay_y, ort_y, _, _, _ = varyant("_yagmur", False, G, kutu)
-    dl, dn = lat[1] - lat[0], lon[1] - lon[0]
-    kesit = [float(lon[j0] - dn / 2), float(lat[i1 - 1] + dl / 2), float(lon[j1 - 1] + dn / 2), float(lat[i0] - dl / 2)]
+    pay_y, ort_y, _, _, _ = varyant("_yagmur", False, G, Gz.F)
+    kesit = Gz.kesit
     veri = dict(ne="Dünyam tarımsal verimlilik endeksi (tarim/tarim.py); yöntem TARIM.md",
-                kesit=kesit, ortalama=round(ort, 1), ortalama_yagmur=round(ort_y, 1), yukseklik=int(i1 - i0),
-                kodlar="tarim.png (sulamalı, varsayılan) ve tarim_yagmur.png (yalnız yağmur); tarim*_veri.png dikey 3 bölüm: 0 = R sınıf + 16 * sulanan, G puan * 2.5, B en zayıf etken (0-3); 1 = RGB ısı, su, toprak 0-255; 2 = R arazi",
+                kesit=kesit, ortalama=round(ort, 1), ortalama_yagmur=round(ort_y, 1), yukseklik=int(sek[0]),
+                rampa=[[v, list(c)] for v, c in RAMPA], buz_indeks=102,
+                kodlar="tarim.png (sulamalı, varsayılan) ve tarim_yagmur.png (yalnız yağmur): paletli, indeks = puan + 1 (1-101, renk rampadan), 102 buz, ince ızgara (~0,033°); tarim*_veri.png dikey 3 bölüm: 0 = R sınıf + 16 * sulanan, G puan * 2.5, B en zayıf etken (0-3); 1 = RGB ısı, su, toprak 0-255; 2 = R arazi",
                 etkenler=[dict(ad=a, ne=n) for a, n in ETKEN],
                 siniflar={str(c): dict(ad=a, ne=nn, ornek=o, renk=list(rr), alt=e, pay=round(pay[c], 4), pay_yagmur=round(pay_y[c], 4))
                           for c, (a, nn, o, rr, e) in SINIF.items()})

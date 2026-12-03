@@ -178,6 +178,61 @@ DEFAULTS = dict(
     # en kurak ay Mart'ti (yakinsama yagisi Mayis'ta basliyor, firtina Mart'ta
     # sonuyor). 0 = KAPALI (bit-birebir eski davranis).
     storm_contrast_sigma_k=0.0,
+    # [D] ENERJIYLE SINIRLI GERI BUHARLASMA (0 = kapali, eski davranis).
+    # land_recycle sabit bir orandi: -15 C'lik kis ayinda da tropikte de ayni
+    # pay geri donuyordu. Kara buharlasmasi enerjiyle sinirlidir; geri donen
+    # pay clip(T / recycle_t_ref_c, 0, 1) ile carpilir (0 C altinda sifir).
+    recycle_t_ref_c=0.0,
+    # [D] SIRT ETRAFINDAN DOLASMA (0 = kapali). Engellenen buharin bu kesri
+    # bulut suyuna cevrilip ruzgar ustune yagmaz, BUHAR olarak kalir ve
+    # yanlara (blocking_spread_km olceginde) yayilir: hava sirtin etrafindan
+    # dolasir, gecitlerden ve sirt uclarindan ice sizar.
+    block_detour_frac=0.0,
+    # [D] BULUT SUYU DUSME SURESI, s (0 = kapali, sabit precip_efficiency).
+    # Acikken adimda yagan pay 1 - exp(-adim_suresi / tau). Sabit %6'lik
+    # verimle sirti asan bulut suyunun cogu ruzgar altinda yeniden
+    # buharlasiyordu: olculen sirt kurutma orani ~%18, gercek %30-50
+    # (izotop olcumleri, Smith 2014). Deger literaturden (Smith ve Barstad
+    # 2004, tau_c + tau_f ~ 2000 s), bozkira gore secilmedi.
+    cloud_fall_tau_s=0.0,
+    # [D] ENGELLENEN NEMIN YONLU BIRAKILMASI (0 = kapali, izotrop yumusatma).
+    # Engellenen nem bariyerin ruzgar ustune birakilir ve blocking_spread_km
+    # olceginde yayilir. Izotrop Gauss yumusatmasi bunu sirtin ARKASINA da
+    # tasiyordu: dar bir sirtta (Mor ~100-200 km) 800 km'lik yayilma birakilan
+    # nemin buyuk kismini ruzgar altina, korunan havzaya koyuyordu; sirt
+    # yukseldikce daha cok nem engelleniyor ve daha cok nem arkaya sizdiriliyordu
+    # (0.25 derece: iki sirt +2000 m, canak yagisi yalniz 547 -> 480 mm).
+    # Acikken yayilma yalniz ruzgarin GELDIGI yone, ustel cekirdekle
+    # (e-katlama blocking_spread_km) yapilir.
+    blocking_spread_dir=0.0,
+    # [D] DENIZ MELTEMI NEMI (0 = kapali). Nem yalniz ruzgar yorungesiyle
+    # tasiniyordu: ruzgari karadan esen kiyi (tropikte kurak mevsim) kita
+    # icinin kuru havasini aliyordu. Sicaklikta ayni sorun maritime.py'nin
+    # yonden bagimsiz yerel terimiyle (maritime_local_frac 0.6, 130 km)
+    # cozulmustu; burada nem icin ayni terim: kara hucresinde buhar en az
+    # coast_moist_frac * exp(-kiyi_km / coast_moist_km) * (en yakin denizin
+    # denge buhari). Katsayilar sicaklik teriminden, ayarlanmadi.
+    coast_moist_frac=0.0,
+    coast_moist_km=130.0,
+    # [D] FROUDE ENGELLEMESI (0 = kapali, yukaridaki esik/e-katlama semasi).
+    # Acikken engelleme ayarla degil fizikten turer: Fr = U / (N h).
+    # Sheppard (1956) ayirici akim cizgisi: h_d = h (1 - Fr) altindaki hava
+    # sirti asamaz. Buharin dikey dagilimi H_w olcekli ustel oldugundan
+    # asan kesir exp(-h_d / H_w). Semi-Lagrange adimda bu, her adimdaki
+    # tirmanisa dagitilir: through = exp(-max(0,dz) (1-Fr)+ / H_w); bir
+    # sirt boyunca carpim exp(-h (1-Fr) / H_w) eder, adim boyundan bagimsiz.
+    #   U  yuzey ruzgar hizi (min_wind_ms tabanli)
+    #   h  yerel sirt yuksekligi: blocking_relief_km pencerede en yuksek eksi
+    #      en alcak yuzey (okyanusta deniz seviyesine kelepceli)
+    #   N  alt troposfer kararliligi: N^2 = g/T (9.8 - G)/1000, G = etkin
+    #      lapse eksi (okyanus referansi - deniz seviyesine indirilmis kara)
+    #      / inversiyon kalinligi; soguk kara ustunde kararli, sicakta zayif
+    # Hicbir katsayi bozkira gore secilmedi: H_w su buharinin olcek yuksekligi
+    # (~2 km), inversiyon kalinligi ~1 km.
+    blocking_froude=0.0,
+    blocking_vapor_h_m=2000.0,
+    blocking_relief_km=300.0,
+    blocking_inv_depth_m=1000.0,
 )
 
 # Yalniz params() disinda elle kurulan p icin yedek; motor gezegenin yilini
@@ -298,8 +353,26 @@ def _needed_iters(grid: Grid, p: dict) -> int:
     return int(np.ceil(p["reach_factor"] * reach_km / p["advect_step_km"]))
 
 
-def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
-    """Bir ay icin (yagis mm/ay, sutun su buhari mm) doner."""
+def _froude_blocked(grid: Grid, surf, temp, ocean_ref, p: dict):
+    """(N, h): alt troposfer kararliligi (1/s) ve yerel sirt yuksekligi (m)."""
+    lapse = temperature_lapse(grid)
+    z = surf - grid.world.sea_level_m
+    t_ds = np.asarray(temp) + lapse * z / 1000.0  # deniz seviyesine indirilmis
+    inv = np.where(grid.land, np.asarray(ocean_ref) - t_ds, 0.0)  # + = kara soguk
+    G = np.clip(lapse - inv / (p["blocking_inv_depth_m"] / 1000.0), -15.0, 8.0)  # K/km
+    T_k = np.asarray(temp) + 273.15
+    N = np.sqrt(np.maximum(9.81 / T_k * (9.8 - G) / 1000.0, 1e-6))
+    n = max(3, int(round(p["blocking_relief_km"] / grid.cell_km)) | 1)
+    mode = ["nearest", "wrap" if grid.wraps else "nearest"]
+    h = ndimage.maximum_filter(surf, size=n, mode=mode) - ndimage.minimum_filter(surf, size=n, mode=mode)
+    return N, np.maximum(h, 1.0)
+
+
+def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
+    """Bir ay icin (yagis mm/ay, sutun su buhari mm) doner.
+
+    kapi: (ny,nx) 0..1 ya da None — karada konvektif yagisin carpani (toprak
+    nemi geri beslemesi, model.run ikinci geciste verir)."""
     SECONDS_PER_MONTH = p.get("_saniye_ay", _SANIYE_AY_DUNYA)  # noqa: N806
     ds = p["advect_step_km"]
     src = _upwind_sampler(grid, u, v, ds)
@@ -352,15 +425,30 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
     # (olculdu: yagis her bolgede sifira dustu).
     surf = np.maximum(np.asarray(grid.elev), grid.world.sea_level_m)
     dz = surf - grid.sample(surf, src)
-    # ESIK sart: engellenme yalnizca GERCEK bariyerlerde olmali. Esiksiz
-    # kullanmak her kucuk tumsekte carpan uyguluyor, yuzlerce adimda birikip
-    # nemi yok ediyordu (olculdu: yagis orani 0.02'ye dustu).
-    through = np.exp(
-        -np.maximum(0.0, dz - p["blocking_free_dz_m"]) / p["blocking_dz_m"])
+    froude = float(p.get("blocking_froude", 0.0)) > 0
+    if froude:
+        bf = _froude_blocked(grid, surf, temp, ocean_ref, p)
+
+        def _gecis(dz_, U_):
+            Fr = np.asarray(U_) / np.maximum(bf[0] * bf[1], 1e-6)
+            return np.exp(-np.maximum(0.0, dz_) * np.clip(1.0 - Fr, 0.0, 1.0) / p["blocking_vapor_h_m"])
+        through = _gecis(dz, speed)
+    else:
+        # ESIK sart: engellenme yalnizca GERCEK bariyerlerde olmali. Esiksiz
+        # kullanmak her kucuk tumsekte carpan uyguluyor, yuzlerce adimda birikip
+        # nemi yok ediyordu (olculdu: yagis orani 0.02'ye dustu).
+        through = np.exp(
+            -np.maximum(0.0, dz - p["blocking_free_dz_m"]) / p["blocking_dz_m"])
     # Engellenen nem, bariyerin BULUNDUGU hucreye degil YUKARI-AKIS tarafina
     # birakilir: hava o hucreye zaten varamiyor. Bariyerin etkisi yuzlerce km
     # yukari-akisa uzanir (Ganj ovasinin islakligi Himalaya'nin onunde
     # zorlanmis yukselistendir), o yuzden birakim ayrica yumusatilir.
+    yonlu = float(p.get("blocking_spread_dir", 0.0)) > 0
+    if yonlu:
+        # ruzgar ALTI noktadan ornekleme alani bir adim ruzgar USTUNE tasir
+        ornek_alt = grid.sampler(_upwind_sampler(grid, -np.asarray(u), -np.asarray(v), ds), dtype=np.float32)
+        r_yay = np.float32(math.exp(-ds / max(p["blocking_spread_km"], 1e-6)))
+        Q = np.zeros(grid.shape, dtype=np.float32)
     si = np.clip(np.round(src[0]).astype(int), 0, grid.shape[0] - 1)
     sj = grid.wrap_j(np.round(src[1]).astype(int))
     # Sacilma-toplama duz indeksle: np.add.at yavastir, bincount 5.2 kat hizli
@@ -370,6 +458,17 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
     block_sigma = p["blocking_spread_km"] / grid.cell_km
     evap_gain = 1.0 - np.exp(-ds / p["evap_length_km"])
     ocean = ~grid.land
+    meltem = None
+    if float(p.get("coast_moist_frac", 0.0)) > 0 and ocean.any():
+        dist, (ki, kj) = ndimage.distance_transform_edt(
+            grid.land, sampling=(grid.dy_m / 1000.0, float(grid.dx_m.mean()) / 1000.0), return_indices=True)
+        meltem = np.where(grid.land, p["coast_moist_frac"] * np.exp(-dist / p["coast_moist_km"])
+                          * np.asarray(w_eq)[ki, kj], 0.0).astype(np.float32)
+    t_ref = float(p.get("recycle_t_ref_c", 0.0))
+    recyc = (p["land_recycle"] * np.clip(np.asarray(temp) / t_ref, 0.0, 1.0)).astype(np.float32) \
+        if t_ref > 0 else p["land_recycle"]
+    detour = float(p.get("block_detour_frac", 0.0))
+    kapi32 = None if kapi is None else np.where(grid.land, kapi, 1.0).astype(np.float32)
 
     # [P] Buharlasmanin AKI SINIRI. Yukaridaki gevsemede hava dengeye ne kadar
     # HIZLI yaklastigi yazili ama okyanusun saatte kac mm verebilecegi yazili
@@ -460,7 +559,10 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
         src2 = _upwind_sampler(grid, u_st, np.zeros(grid.shape), ds)
         ornek2 = grid.sampler(src2, dtype=F)
         dz2 = surf - grid.sample(surf, src2)
-        through2 = np.exp(-np.maximum(0.0, dz2 - p["blocking_free_dz_m"]) / p["blocking_dz_m"]).astype(F)
+        if froude:
+            through2 = _gecis(dz2, np.maximum(np.abs(u_st), p["min_wind_ms"])).astype(F)
+        else:
+            through2 = np.exp(-np.maximum(0.0, dz2 - p["blocking_free_dz_m"]) / p["blocking_dz_m"]).astype(F)
         st_decay = F(math.exp(-ds / p["storm_reach_km"]))
         S = ocean.astype(F)
         # Siklonlar ust akisa tam paralel gitmez, kuzey-guney yalpalar. Bu
@@ -487,6 +589,8 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
             r = r + np.maximum(0.0, p["eddy_diff_m2s"] * lap) * SECONDS_PER_MONTH
         if firtina is not None:
             r = r + firtina
+        if kapi32 is not None:
+            r = r * kapi32
         if p["conv_tau_min_days"] > 0:
             p_max = W_ * SECONDS_PER_MONTH / (p["conv_tau_min_days"] * 86400.0)
             r = np.minimum(r, p_max)
@@ -498,6 +602,12 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
     korunum = float(p.get("conserve_moisture", 0.0)) > 0
     step_seconds = ds * 1000.0 / speed
     adim_ay = (step_seconds / SECONDS_PER_MONTH).astype(F)
+    tau = float(p.get("cloud_fall_tau_s", 0.0))
+    if tau > 0:
+        # bulut suyunun yagisa donusup dusme suresi (Smith ve Barstad 2004:
+        # tau_c + tau_f ~ 1000 + 1000 s). Adimda yagan pay adimi gecme
+        # suresinden: guclu ruzgarda az, zayifta cok. Sabit verimin yerine.
+        eff = (1.0 - np.exp(-step_seconds / tau)).astype(F)
 
     for _ in range(_needed_iters(grid, p)):
         if ed_a > 0:
@@ -510,9 +620,22 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
         # akisin orada zorunlu yukselmesidir. Bulut suyuna cevriliyor.
         blocked = Wa * (1.0 - through)
         Wa = Wa - blocked
+        if detour > 0:
+            # dolasan kesir buhar olarak kalir, yanlara yayilir
+            dol = np.bincount(_flat, weights=(detour * blocked).ravel(),
+                              minlength=_nyx).reshape(grid.shape).astype(F, copy=False)
+            if block_sigma > 0.5:
+                dol = _boxblur(dol, block_sigma)
+            Wa = Wa + dol
+            blocked = blocked * F(1.0 - detour)
         dep = np.bincount(_flat, weights=blocked.ravel(),
                           minlength=_nyx).reshape(grid.shape).astype(F, copy=False)
-        if block_sigma > 0.5:
+        if yonlu:
+            # ozyinelemeli ruzgar-ustu cekirdek: Q = dep + r * Q(ruzgar alti); dongu
+            # boyunca dengeye gelir, birakilan (1-r) Q ~ dep'in ruzgar ustune ustel yayilimi
+            Q = dep + r_yay * ornek_alt(Q)
+            dep = (1.0 - r_yay) * Q
+        elif block_sigma > 0.5:
             dep = _boxblur(dep, block_sigma)
         Ca = Ca + dep
         ekle = (w_eq32 - Wa) * evap_gain
@@ -521,6 +644,8 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
             # havanin yuzeye nem birakmasidir ve enerji sinirina tabi degil
             ekle = np.minimum(ekle, adim_tavan)
         Wa = np.where(ocean, Wa + ekle, Wa)
+        if meltem is not None:
+            Wa = np.maximum(Wa, meltem)
 
         # doygunlugu asan buhar yogusur; eksik kalirsa bulut suyu buharlasir
         excess = Wa - cap
@@ -540,6 +665,8 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
         else:
             deep = _soft_pos(W - p["moist_crit_frac"] * cap_free, crit_sig).astype(F, copy=False)
         conv_fall = p["moist_rate"] * deep * subsid_gate
+        if kapi32 is not None:
+            conv_fall = conv_fall * kapi32
         W = W - conv_fall
 
         if korunum:
@@ -550,7 +677,7 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict):
             fall = eff * C + conv_fall
         C = C - eff * C
         # kara ustu evapotranspirasyon: dusen yagisin bir kismi geri doner
-        W = np.where(ocean, W, W + p["land_recycle"] * fall)
+        W = np.where(ocean, W, W + recyc * fall)
 
     # yagan bulut suyu -> mm/ay. Parsel ds yolunu ds/U surede gecer.
     p_oro = fall / step_seconds * SECONDS_PER_MONTH
@@ -569,8 +696,9 @@ _PAYLAS = None
 
 
 def _ay(m):
-    grid, temp, sst, ocean_ref, u, v, p = _PAYLAS
-    return solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p)
+    grid, temp, sst, ocean_ref, u, v, p, kapi = _PAYLAS
+    return solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p,
+                       None if kapi is None else kapi[m])
 
 
 def _isci_sayisi(n):
@@ -583,7 +711,7 @@ def _isci_sayisi(n):
     return max(1, min(n, k))
 
 
-def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None):
+def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None, kapi=None):
     """(12, ny, nx) mm/ay yagis ve sutun su buhari."""
     global _PAYLAS
     p = p or params(grid.world)
@@ -593,7 +721,7 @@ def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None):
     isci = _isci_sayisi(n)
     if isci > 1:
         import multiprocessing as mp
-        _PAYLAS = (grid, temp, sst, ocean_ref, u, v, p)
+        _PAYLAS = (grid, temp, sst, ocean_ref, u, v, p, kapi)
         try:
             with mp.get_context("fork").Pool(isci) as havuz:
                 sonuc = havuz.map(_ay, range(n), chunksize=1)
@@ -603,5 +731,6 @@ def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None):
             precip[m], cwv[m] = pr, w
     else:
         for m in range(n):
-            precip[m], cwv[m] = solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p)
+            precip[m], cwv[m] = solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p,
+                                            None if kapi is None else kapi[m])
     return precip, cwv

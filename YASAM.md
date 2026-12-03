@@ -1,5 +1,7 @@
 # Yaşanabilirlik
 
+**2 Aralık: katman uygulamadan kaldırıldı** (sahibi: "bunu boşver, bu katmanı tamamen kaldıralım"). Gerçek Dünya'ya uygulanan sürüm (`gercek-yasam` dalı, birleşmedi) GHS-POP 2020 nüfusuyla sınandı: eğim eğrisi (40-300 m / 9.7 km) gerçek arazide 1.2 milyar kişinin yaşadığı hücreyi "yaşanmaz" yapıyordu; düzeltmeden sonra da yaşanmaz sınıfta 514 milyon kişi kaldı (su erişimi yalnız nehirden, en sıcak ay 33-40 °C sınırı). `data/yasam*` silindi. `yasam/yasam.py` duruyor: Tarım ve Hayvanlar üreticileri `ss`, `TOPRAK_VERIM`, `su_agirligi` ve Dünya örneklerini oradan alır. Aşağısı kaldırılmadan önceki belge.
+
 Yerleşik yaşam (bitki, hayvan ve insan) için çok etkenli endeks, 0-100. Üretici
 `yasam/yasam.py` (~1 dk), çıktı `data/yasam.png` (geniş, yumuşak nehir çevresi,
 varsayılan) ve `yasam_dar.png` (nehrin hemen yanı), her ikisi için `*_veri.png`,

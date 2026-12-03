@@ -125,7 +125,7 @@ def bilinmeyen_params(params):
     import glob
     import importlib
     bilinen = set()
-    for m in ("circulation", "maritime", "moisture", "monsoon", "temperature"):
+    for m in ("circulation", "maritime", "moisture", "monsoon", "temperature", "yerel"):
         bilinen |= set(importlib.import_module("motor." + m).DEFAULTS)
     for f in glob.glob(os.path.join(BURASI, "motor", "*.py")):
         with open(f, encoding="utf-8") as fh:
@@ -412,12 +412,20 @@ def main():
         "T": {"lo": tlo, "hi": thi, "olcek": "lin", "data": kodla(Tk, tlo, thi)},
         "P": {"lo": 0.0, "hi": phi, "olcek": "kok", "data": kodla(Pk, 0.0, phi, "kok")},
     }
-    # doku cozunurlugu veri cozunurlugunden bagimsiz ~0.066 derece: kaba
-    # denemede (--res 1.0) de harita kiyisi ayni incelikte cizilir
+    # doku cozunurlugu veri cozunurlugunden bagimsiz ~0.033 derece (2 Aralik'a
+    # kadar 0.066; sahibi "goruntu blurlu"): kaba denemede (--res 1.0) de harita
+    # kiyisi ayni incelikte cizilir. Koppen ve kar dokusu araziye indirilmis
+    # iklimden (doku._ince_iklim): sicaklik deniz seviyesine indirilip ince
+    # yukseklikle yeniden kaldirilir.
     hucre = (g.bounds[2] - g.bounds[0]) / g.shape[1]
+    from motor import temperature as _tm
+    _lapse = _tm.params(w)["lapse_k_per_km"]
+    _dz = np.maximum(np.asarray(g.elev) - w.sea_level_m, 0.0)[y0:y1, x0:x1]
+    _T0 = T[:, y0:y1, x0:x1] + _lapse * _dz[None] / 1000.0
     dokubilgi = doku.uret(w, bolge, K[y0:y1, x0:x1], (y0, y1, x0, x1),
                           os.path.dirname(os.path.abspath(a.cikti)),
-                          olcek=max(1, int(round(hucre / 0.066))))
+                          olcek=max(1, int(round(hucre / 0.033))),
+                          iklim=(_T0, P[:, y0:y1, x0:x1], _lapse))
     if dokubilgi["kabartma_ortusme"] is not None and dokubilgi["kabartma_ortusme"] < 0.95:
         print("UYARI: kabartma gorseli karaya %.1f%% oturuyor (<%%95). Arazi degistiyse "
               "editor gorselini yeniden al: python kabartma_kaydet.py <gorsel>"
@@ -434,7 +442,10 @@ def main():
     # uclari) gunes isinimini ve gun uzunlugunu bu degerlerden hesaplar
     gezegen = {"eksen_deg": w.axial_tilt_deg, "gun_saat": w.rotation_period_h,
                "yil_gun": w.year_length_days, "ekinoks_gun": w.northward_equinox_doy}
-    veri = {"world": w.name, "fictional": True, "radius_km": w.radius_km, "gezegen": gezegen, "regions": {"global": bolge},
+    # lapse: uygulama dokunulan pikselin sicakligini ince yukseklige indirir (hucre
+    # ortalamasi yerine; arayuz yenileme 3. asama). Ince Koppen dokusuyla ayni hesap.
+    veri = {"world": w.name, "fictional": True, "radius_km": w.radius_km, "gezegen": gezegen,
+            "lapse_k_per_km": float(_lapse), "deniz_seviyesi_m": float(w.sea_level_m), "regions": {"global": bolge},
             "koppen_colors": {v[0]: "#%02x%02x%02x" % v[1] for v in LEG.values()},
             "koppen_names": {v[0]: v[2] for v in LEG.values()},
             "koppen_code": {str(k): v[0] for k, v in LEG.items()}}

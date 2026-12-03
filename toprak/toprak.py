@@ -189,6 +189,13 @@ def siniflandir(kb, alfa, P, z, q, kapali, lat, lon):
     step = kb == 11
     k[step & (P >= 400)] = 7
     k[step & (P < 400)] = 8
+    # sıcak kurak çalılık (10, yalnız Köppen BSh/BWh): Kastanozem serin bozkırın toprağıdır,
+    # sıcak yarı kurakta değil (2 Aralık: Kastanozem'in %36'sı BSh/BWh'deydi). WRB: sıcak
+    # kurak-yarı kurakta 500 mm altı Calcisol (kireç birikimi), üstü Lixisol (Sahel, Doğu
+    # Afrika dikenli savanı)
+    sicak_kurak = kb == 10
+    k[sicak_kurak & (P < 500)] = 10
+    k[sicak_kurak & (P >= 500)] = 2
     # 2) örtüler: sırayla, sonraki önceki geçersiz kılar
     egim = _egim(z)
     k[egim >= EGIM_ESIK] = 11                                    # dağlık
@@ -205,6 +212,38 @@ def siniflandir(kb, alfa, P, z, q, kapali, lat, lon):
     return k
 
 
+def ince_siniflandir(G, I, nehir, z, q, kapali, alfa, lat, lon):
+    """Aynı kurallar ince ızgarada (yasam/ince.py): bölgesel taban ince biyom ve ince yağıştan;
+    eğim, alüvyon yoğunluğu, kapalı havza ve volkan maskeleri kaba ızgarada sahibin onayladığı
+    eşiklerle hesaplanıp yumuşak ara değerle büyütülür (eşikler çözünürlüğe duyarlı, §7.2);
+    taşkın ovası su.json'un ince nehir çizgilerinden (uzaklık F ile çarpılır)."""
+    kb, P, zf = I["k"], I["P"], I["z"]
+    BOLGESEL = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 6, 9: 4, 10: 8, 12: 9, 13: 10, 14: 10, 15: 9, 16: 2}
+    k = np.full(kb.shape, 10, np.uint8)
+    for bkod, tkod in BOLGESEL.items():
+        k[kb == bkod] = tkod
+    step = kb == 11
+    k[step & (P >= 400)] = 7
+    k[step & (P < 400)] = 8
+    sicak_kurak = kb == 10                      # kaba siniflandir ile aynı (K-5, 2 Aralık)
+    k[sicak_kurak & (P < 500)] = 10
+    k[sicak_kurak & (P >= 500)] = 2
+    egim = _egim(z)
+    egimf = G.ara(egim, doldur=False)
+    k[egimf >= EGIM_ESIK] = 11
+    yog = ndimage.gaussian_filter(((q >= ALUVYON_NEHIR_Q) & (z >= 0)).astype(np.float32), 4)
+    dag = ndimage.distance_transform_edt(~(z >= 2000))
+    aluvyon = G.maske((yog >= ALUVYON_YOGUNLUK) & (dag <= ALUVYON_DAG_HUCRE)) & (zf >= 0) & (zf < ALUVYON_Z) & (egimf < ALUVYON_EGIM)
+    k[aluvyon] = 14
+    k[G.maske(_volkan_maske(lat, lon, z.shape))] = 12
+    havza = G.maske(ndimage.distance_transform_edt(~kapali) <= HAVZA_UZAK_HUCRE)
+    k[havza & (I["alfa"] < 0.5)] = 13
+    nf = (nehir > 0) & ~G.maske(kapali)
+    taskin = (ndimage.distance_transform_edt(~nf) <= TASKIN_UZAK_HUCRE * G.F) & (egimf < TASKIN_EGIM)
+    k[taskin] = 14
+    return k
+
+
 def main():
     b = np.load(os.path.join(KOK, "bitki", "_bitki.npz"))
     a = np.load(os.path.join(KOK, "su", "_akim.npz"))
@@ -215,47 +254,42 @@ def main():
     disa = pickle.load(open(os.path.join(KOK, "su", "_disa.pkl"), "rb"))
     kara = (z >= 0) & ~disa["gm"]
     k = siniflandir(kb, alfa, P, z, q, kapali, lat, lon)
-    buzul = a["buzul"]
-    k[buzul] = 15
+    k[a["buzul"]] = 15
     k[~kara] = 0
-    np.savez_compressed(os.path.join(BURASI, "_toprak.npz"), k=k, lat=lat, lon=lon)   # yasam/yasam.py okur
-    wgt = np.cos(np.radians(lat))[:, None] * kara
-    pay = {int(c): float(wgt[k == c].sum() / wgt.sum()) for c in TOPRAK}
+    np.savez_compressed(os.path.join(BURASI, "_toprak.npz"), k=k, lat=lat, lon=lon)
+    # İnce ızgara (2 Aralık, 5. aşama; yasam/ince.py)
+    sys.path.insert(0, os.path.join(KOK, "yasam"))
+    import ince
+    G = ince.Izgara(lat, lon, kara)
+    I = ince.ince_oku()
+    assert I["k"].shape == G.shape, "bitki/_bitki_ince.npz eski: önce bitki/bitki.py"
+    karaf = I["kara"] & ~G.maske(disa["gm"])
+    kf = ince_siniflandir(G, I, ince.nehirler(G, (NEHIR_Q,)), z, q, kapali, alfa, lat, lon)
+    kf[I["buzul"]] = 15
+    kf[~karaf] = 0
+    kf = ince.yumusak_argmax(kf)
+    kf[~karaf] = 0
+    np.savez_compressed(os.path.join(BURASI, "_toprak_ince.npz"), k=kf)   # tarim/tarim.py okur
+    wgt = G.wgt(karaf)
+    pay = {int(c): float(wgt[kf == c].sum() / wgt.sum()) for c in TOPRAK}
+    wk = np.cos(np.radians(lat))[:, None] * kara
+    print("toprak          ince   (kaba)")
     for c, (ad, *_r) in TOPRAK.items():
-        print("%2d %-14s %%%5.1f" % (c, ad, 100 * pay[c]))
-    # aynı 2x büyütme ve yumuşak argmax (bitki.py ile aynı yöntem, keskin sınır)
-    ii, jj = np.where(kara)
-    i0, i1, j0, j1 = ii.min(), ii.max() + 1, jj.min(), jj.max() + 1
-    kc = k[i0:i1, j0:j1]
-    F = 2
-    en = None; secim = None
-    for c in np.unique(kc):
-        if c == 0:
-            continue
-        g = ndimage.gaussian_filter(ndimage.zoom((kc == c).astype(np.float32), F, order=1), 0.9)
-        if en is None:
-            en = g; secim = np.full(g.shape, c, np.uint8)
-        else:
-            m = g > en; en[m] = g[m]; secim[m] = c
-    zc = ndimage.zoom(z[i0:i1, j0:j1].astype(np.float32), F, order=1)
-    gc = ndimage.zoom(disa["gm"][i0:i1, j0:j1].astype(np.float32), F, order=1)
-    secim[(zc < 0) | (gc >= 0.5)] = 0
-    im = Image.fromarray(secim, "P")
+        print("%2d %-14s %%%5.1f  (%%%4.1f)" % (c, ad, 100 * pay[c], 100 * float(wk[k == c].sum() / wk.sum())))
+    im = Image.fromarray(kf, "P")
     pal = [12, 24, 34] * 256
     for c, (_a, _n, _o, r) in TOPRAK.items():
         pal[3 * c:3 * c + 3] = list(r)
     im.putpalette(pal)
     im.save(os.path.join(KOK, "data", "toprak.png"), optimize=True, transparency=0)
-    dl, dn = lat[1] - lat[0], lon[1] - lon[0]
-    kesit = [float(lon[j0] - dn / 2), float(lat[i1 - 1] + dl / 2), float(lon[j1 - 1] + dn / 2), float(lat[i0] - dl / 2)]
     veri = dict(ne="Dünyam toprak türleri (toprak/toprak.py); yöntem TOPRAK.md",
-                kesit=kesit,
+                kesit=G.kesit,
                 topraklar={str(c): dict(ad=a_, ne=n, ornek=o, renk=list(r), pay=round(pay[c], 4)) for c, (a_, n, o, r) in TOPRAK.items()})
     with open(os.path.join(KOK, "data", "toprak.json"), "w", encoding="utf-8") as fh:
         json.dump(veri, fh, ensure_ascii=False, indent=1)
-    veri_rgb = np.stack([kc, np.zeros_like(kc), np.zeros_like(kc)], -1).astype(np.uint8)
+    veri_rgb = np.stack([kf, np.zeros_like(kf), np.zeros_like(kf)], -1).astype(np.uint8)
     Image.fromarray(veri_rgb, "RGB").save(os.path.join(KOK, "data", "toprak_veri.png"), optimize=True)
-    print("toprak.png %dx%d %.0f KB" % (secim.shape[1], secim.shape[0], os.path.getsize(os.path.join(KOK, "data", "toprak.png")) / 1024))
+    print("toprak.png %dx%d %.0f KB" % (kf.shape[1], kf.shape[0], os.path.getsize(os.path.join(KOK, "data", "toprak.png")) / 1024))
 
 
 if __name__ == "__main__":

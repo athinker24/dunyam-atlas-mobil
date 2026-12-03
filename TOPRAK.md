@@ -115,3 +115,7 @@ tepesinden uzak): fizik, değiştirilmedi.
 
 Yaşanabilirlik (sahibinin sırası: bitki → toprak → yaşanabilirlik → sonra
 kurgu etiketli toplumlar).
+
+## İnce ızgara (2 Aralık)
+
+Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.

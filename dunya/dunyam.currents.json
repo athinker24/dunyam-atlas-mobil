@@ -8,39 +8,39 @@
       "path": [
         [
           26.7,
-          8.0
+          13.01
         ],
         [
           25.4,
-          10.4
+          15.41
         ],
         [
           24.6,
-          12.8
+          17.81
         ],
         [
           24.9,
-          15.1
+          20.11
         ],
         [
           23.3,
-          17.5
+          22.51
         ],
         [
           24.6,
-          19.9
+          24.91
         ],
         [
           26.5,
-          22.2
+          27.21
         ],
         [
           28.1,
-          24.6
+          29.61
         ],
         [
           32.3,
-          27.0
+          32.01
         ]
       ],
       "anomaly_c": 4.0,
@@ -61,39 +61,39 @@
       "path": [
         [
           -47.3,
-          27.0
+          32.01
         ],
         [
           -46.5,
-          24.6
+          29.61
         ],
         [
           -45.2,
-          22.2
+          27.21
         ],
         [
           -43.9,
-          19.9
+          24.91
         ],
         [
           -43.4,
-          17.5
+          22.51
         ],
         [
           -42.8,
-          15.1
+          20.11
         ],
         [
           -42.3,
-          12.8
+          17.81
         ],
         [
           -43.6,
-          10.4
+          15.41
         ],
         [
           -42.8,
-          8.0
+          13.01
         ]
       ],
       "anomaly_c": -4.5,
@@ -114,39 +114,39 @@
       "path": [
         [
           43.6,
-          47.0
+          52.01
         ],
         [
           44.9,
-          44.5
+          49.51
         ],
         [
           45.5,
-          42.0
+          47.01
         ],
         [
           45.7,
-          39.5
+          44.51
         ],
         [
           45.7,
-          37.0
+          42.01
         ],
         [
           45.2,
-          34.8
+          39.81
         ],
         [
           42.5,
-          31.5
+          36.51
         ],
         [
           43.1,
-          29.5
+          34.51
         ],
         [
           40.3,
-          27.0
+          32.01
         ]
       ],
       "anomaly_c": -3.0,
@@ -161,46 +161,46 @@
       "note": "Bati (17-37N) ile dogu (37-57N) ruzgarlari arasindaki TERS donen jir. Donusu Jir 1'in tersi oldugu icin havzanin bati kenarinda soguk su asagi iner — Oyashio esdegeri."
     },
     {
-      "name": "Jir 2 dogu kenari - Batidaki Ilimanlik",
+      "name": "Jir 2 dogu kenari - Bati Kiyi Akintisi (soguk, Kaliforniya benzeri)",
       "path": [
         [
           -47.3,
-          27.0
+          32.01
         ],
         [
           -40.5,
-          29.5
+          34.51
         ],
         [
           -42.3,
-          32.0
+          37.01
         ],
         [
           -42.8,
-          34.5
+          39.51
         ],
         [
           -44.4,
-          37.0
+          42.01
         ],
         [
           -42.0,
-          39.5
+          44.51
         ],
         [
           -42.3,
-          42.0
+          47.01
         ],
         [
           -42.3,
-          44.5
+          49.51
         ],
         [
           -42.3,
-          47.0
+          52.01
         ]
       ],
-      "anomaly_c": 3.0,
+      "anomaly_c": -5.0,
       "taper": [
         0.0,
         0.5,
@@ -209,47 +209,48 @@
         0.8,
         0.0
       ],
-      "width_km": 400,
-      "note": "Ayni ters jirin dogu kenarinda su kutuplara dogru akar ve isitir. Bati kiyisinin 27-47N arasi, hemen guneyindeki soguk akintiyla keskin bir karsitlik olusturur."
+      "width_km": 500,
+      "note": "Ayni ters jirin dogu kenarinda su kutuplara dogru akar ve isitir. Bati kiyisinin 27-47N arasi, hemen guneyindeki soguk akintiyla keskin bir karsitlik olusturur.",
+      "_not": "deney-dunya (30 Kasim): +3 C / 400 km (15 saatlik gunun uc jiri) yerine -5 C / 500 km. 24 saatlik gunde 27-47K bati kiyisi Dunya'daki gibi soguk akintili olmali; bati kiyisini Akdeniz yapar: 0.25 derecede 30-45K bati seridinde Cs %6 -> %38, Cs'nin %55'i bati kiyisinda (deney/DENEY.md 7)."
     },
     {
       "name": "Jir 3 bati kenari - Kuzeydogu Sicak Akintisi",
       "path": [
         [
           43.6,
-          47.0
+          52.01
         ],
         [
           42.0,
-          48.4
+          53.41
         ],
         [
           41.8,
-          49.8
+          54.81
         ],
         [
           40.6,
-          50.9
+          55.91
         ],
         [
           39.9,
-          52.5
+          57.51
         ],
         [
           39.1,
-          53.9
+          58.91
         ],
         [
           38.9,
-          55.2
+          60.21
         ],
         [
           38.3,
-          56.6
+          61.61
         ],
         [
           38.6,
-          58.0
+          63.01
         ]
       ],
       "anomaly_c": 3.5,
@@ -270,31 +271,31 @@
       "path": [
         [
           -39.4,
-          55.2
+          60.21
         ],
         [
           -40.5,
-          53.9
+          58.91
         ],
         [
           -41.0,
-          52.5
+          57.51
         ],
         [
           -41.8,
-          51.1
+          56.11
         ],
         [
           -42.0,
-          49.8
+          54.81
         ],
         [
           -41.8,
-          48.4
+          53.41
         ],
         [
           -42.3,
-          47.0
+          52.01
         ]
       ],
       "anomaly_c": -3.5,
@@ -314,23 +315,23 @@
       "path": [
         [
           -144.5,
-          0
+          5.01
         ],
         [
           -114.5,
-          0
+          5.01
         ],
         [
           -84.5,
-          0
+          5.01
         ],
         [
           -59.0,
-          1
+          6.01
         ],
         [
           -41.8,
-          2
+          7.01
         ]
       ],
       "anomaly_c": -3.0,
@@ -351,48 +352,48 @@
       "path": [
         [
           -14.2,
-          37.4
+          42.41
         ],
         [
           -20.9,
-          25.5
+          30.51
         ],
         [
           -19.5,
-          22.3
+          27.31
         ],
         [
           -15.3,
-          19.2
+          24.21
         ],
         [
           -1.6,
-          15.3
+          20.31
         ],
         [
           9.3,
-          3.0
+          8.01
         ],
         [
           10.4,
-          2.6
+          7.61
         ]
       ],
       "anomaly_c": [
-        -0.8,
-        -1.0,
-        -0.6,
-        0.6,
-        2.2,
-        3.9,
-        5.2,
+        4.2,
+        4.0,
+        4.4,
         5.6,
-        4.3,
-        2.5,
-        0.9,
-        -0.1
+        7.2,
+        8.9,
+        10.2,
+        10.6,
+        9.3,
+        7.5,
+        5.9,
+        4.9
       ],
-      "width_km": 450,
+      "width_km": 900,
       "note": "Ic denizi Akdeniz gibi ILIK ve mevsimi abartan bir havza yapar. Dunyanin sahibi acikca istedi (denizcilik icin). BEDELI acikca yazilir: bu havza fizik olarak Akdeniz DEGIL — agizlari ~840 ve ~780 km genisliginde (Cebelitarik 14 km), yani su degisimi kisitli degil. Mevsimsel genlik Dunya'daki Akdeniz'in ayni enlemdeki Atlantik'e gore olculen farkindan alindi (kis ~-1 C, yaz ~+5 C). Motorda SST zaten yalniz enlemden cozuluyor (temperature.ocean_profile), havza geometrisinin kendiliginden bir etkisi YOK; bu terim o etkiyi ELLE koyar.",
       "taper": [
         0.0,
@@ -402,7 +403,8 @@
         1.0,
         1.0,
         0.0
-      ]
+      ],
+      "_not": "deney-dunya (30 Kasim): ic deniz her ay +5 C (mevsimsel genlik korundu: [-0.8, -1.0, -0.6, 0.6, 2.2, 3.9, 5.2, 5.6, 4.3, 2.5, 0.9, -0.1]) ve 450 -> 900 km. Ada ve 18-36K kuşaginin colunu kaldirir: k_itcz 0.3 ile birlikte 0.25 derecede ada BW %82 -> %1, 18-36K kara BW %25 -> %7 (deney/DENEY.md 8)."
     }
   ],
   "_olcek_notu": "Yollarin boylamlari kita genisligi 71.8 -> 94.8 derece degistiginde 1.3200 ile olceklendi. Enlemler degismedi.",

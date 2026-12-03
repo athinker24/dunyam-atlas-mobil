@@ -1,15 +1,90 @@
 {
  "ne": "Dünyam tarımsal verimlilik endeksi (tarim/tarim.py); yöntem TARIM.md",
  "kesit": [
-  -44.47265625,
-  -7.03125,
-  43.154296875,
-  60.029296875
+  -44.47255037650603,
+  -2.0124759523809646,
+  43.15385037650602,
+  65.0256230952381
  ],
- "ortalama": 64.9,
- "ortalama_yagmur": 64.1,
- "yukseklik": 763,
- "kodlar": "tarim.png (sulamalı, varsayılan) ve tarim_yagmur.png (yalnız yağmur); tarim*_veri.png dikey 3 bölüm: 0 = R sınıf + 16 * sulanan, G puan * 2.5, B en zayıf etken (0-3); 1 = RGB ısı, su, toprak 0-255; 2 = R arazi",
+ "ortalama": 39.0,
+ "ortalama_yagmur": 37.5,
+ "yukseklik": 2032,
+ "rampa": [
+  [
+   0,
+   [
+    68,
+    1,
+    84
+   ]
+  ],
+  [
+   12.5,
+   [
+    71,
+    45,
+    123
+   ]
+  ],
+  [
+   25,
+   [
+    59,
+    82,
+    139
+   ]
+  ],
+  [
+   37.5,
+   [
+    44,
+    114,
+    142
+   ]
+  ],
+  [
+   50,
+   [
+    33,
+    145,
+    140
+   ]
+  ],
+  [
+   62.5,
+   [
+    40,
+    174,
+    128
+   ]
+  ],
+  [
+   75,
+   [
+    94,
+    201,
+    98
+   ]
+  ],
+  [
+   87.5,
+   [
+    173,
+    220,
+    48
+   ]
+  ],
+  [
+   100,
+   [
+    253,
+    231,
+    37
+   ]
+  ]
+ ],
+ "buz_indeks": 102,
+ "kodlar": "tarim.png (sulamalı, varsayılan) ve tarim_yagmur.png (yalnız yağmur): paletli, indeks = puan + 1 (1-101, renk rampadan), 102 buz, ince ızgara (~0,033°); tarim*_veri.png dikey 3 bölüm: 0 = R sınıf + 16 * sulanan, G puan * 2.5, B en zayıf etken (0-3); 1 = RGB ısı, su, toprak 0-255; 2 = R arazi",
  "etkenler": [
   {
    "ad": "Isı",
@@ -39,8 +114,8 @@
     70
    ],
    "alt": 0,
-   "pay": 0.1304,
-   "pay_yagmur": 0.1304
+   "pay": 0.3632,
+   "pay_yagmur": 0.3711
   },
   "2": {
    "ad": "Çok düşük",
@@ -52,8 +127,8 @@
     78
    ],
    "alt": 15,
-   "pay": 0.0378,
-   "pay_yagmur": 0.0382
+   "pay": 0.0952,
+   "pay_yagmur": 0.098
   },
   "3": {
    "ad": "Düşük",
@@ -65,8 +140,8 @@
     92
    ],
    "alt": 35,
-   "pay": 0.0741,
-   "pay_yagmur": 0.0758
+   "pay": 0.1428,
+   "pay_yagmur": 0.1481
   },
   "4": {
    "ad": "Orta",
@@ -78,8 +153,8 @@
     100
    ],
    "alt": 55,
-   "pay": 0.3933,
-   "pay_yagmur": 0.3996
+   "pay": 0.2506,
+   "pay_yagmur": 0.2535
   },
   "5": {
    "ad": "Yüksek",
@@ -91,8 +166,8 @@
     90
    ],
    "alt": 78,
-   "pay": 0.1158,
-   "pay_yagmur": 0.1409
+   "pay": 0.0522,
+   "pay_yagmur": 0.06
   },
   "6": {
    "ad": "Çok yüksek",
@@ -104,8 +179,8 @@
     82
    ],
    "alt": 92,
-   "pay": 0.2485,
-   "pay_yagmur": 0.2151
+   "pay": 0.0808,
+   "pay_yagmur": 0.0542
   },
   "7": {
    "ad": "Buz",
@@ -117,8 +192,8 @@
     240
    ],
    "alt": null,
-   "pay": 0.0001,
-   "pay_yagmur": 0.0001
+   "pay": 0.0151,
+   "pay_yagmur": 0.0151
   }
  }
 }

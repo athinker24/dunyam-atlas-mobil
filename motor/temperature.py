@@ -43,6 +43,16 @@ DEFAULTS = dict(
     transport_seasonal_pow=8.0,
     sea_ice_temp=-1.8,  # C — deniz suyu donma noktasi (35 psu)
     lapse_k_per_km=5.2,  # K/km — ETKIN YUZEY lapse rate, serbest atmosfer 6.5 DEGIL
+    # [D] KAPALI HAVZADA SOGUK HAVA BIRIKIMI (0 = kapali, eski davranis bit bit).
+    # Kisin uzun gecelerinde isinim kaybiyla soguyan agir hava havzanin
+    # dibine akar ve tasma esigine kadar birikir (terselme). Hucrenin havza
+    # derinligi = taskin dolgusu (okyanustan oncelikli taskin) eksi yuzey.
+    # Sogutma = k * min(derinlik, tavan)/100 * kis_agirligi * ruzgar_sonumu.
+    # kis_agirligi = max(0, 1 - ayin isinimi / enlemin yillik ortalamasi);
+    # ruzgar_sonumu = exp(-|V| / cold_pool_wind_ms). Gezegen capinda kural.
+    cold_pool_k_per_100m=0.0,  # K / 100 m derinlik, tam kis ve durgun havada
+    cold_pool_max_m=500.0,  # derinlik tavani (terselme kalinligi)
+    cold_pool_wind_ms=5.0,  # ruzgar sonum olcegi
     spinup_years=5,
     dt_days=1.0,
 )
@@ -296,6 +306,64 @@ def apply_lapse(temp, grid: Grid, p: dict | None = None):
     p = p or params(grid.world)
     dz = np.maximum(grid.elev - grid.world.sea_level_m, 0.0)
     return temp - p["lapse_k_per_km"] * dz / 1000.0
+
+
+def basin_depth(grid: Grid) -> np.ndarray:
+    """(ny,nx) m — kapali havza derinligi: okyanustan oncelikli taskin dolgusu
+    eksi yuzey. Okyanus ve denize akan hucrelerde 0. Boylamda sarmalanir."""
+    import heapq
+    z = np.maximum(np.asarray(grid.elev, dtype=float), grid.world.sea_level_m)
+    ny, nx = z.shape
+    dolgu = np.full(z.shape, np.inf)
+    yigin = []
+    ocean = ~grid.land
+    kenar = ocean.copy()
+    if not grid.wraps:
+        kenar[:, 0] = kenar[:, -1] = True
+    kenar[0, :] = kenar[-1, :] = True
+    for i, j in zip(*np.nonzero(kenar)):
+        dolgu[i, j] = z[i, j]
+        yigin.append((z[i, j], int(i), int(j)))
+    heapq.heapify(yigin)
+    komsu = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+    while yigin:
+        h, i, j = heapq.heappop(yigin)
+        if h > dolgu[i, j]:
+            continue
+        for di, dj in komsu:
+            a, b = i + di, j + dj
+            if a < 0 or a >= ny:
+                continue
+            if b < 0 or b >= nx:
+                if not grid.wraps:
+                    continue
+                b %= nx
+            yeni = max(h, z[a, b])
+            if yeni < dolgu[a, b]:
+                dolgu[a, b] = yeni
+                heapq.heappush(yigin, (yeni, a, b))
+    return np.where(grid.land, dolgu - z, 0.0)
+
+
+def cold_pool(temp, grid: Grid, u, v, p: dict | None = None):
+    """Kapali havzada kis soguk hava birikimi. (months,ny,nx) -> ayni.
+    cold_pool_k_per_100m 0 ise girdiyi aynen dondurur."""
+    p = p or params(grid.world)
+    k = p.get("cold_pool_k_per_100m", 0.0)
+    if not k:
+        return temp
+    world = grid.world
+    months = len(temp)
+    d = np.minimum(basin_depth(grid), p["cold_pool_max_m"]) / 100.0
+    gun = (np.arange(months) + 0.5) * world.year_length_days / months
+    S = daily_insolation(grid.lat, gun, world)  # (months, ny)
+    Sy = daily_insolation(grid.lat, np.arange(0.0, world.year_length_days, 1.0), world).mean(axis=0)
+    kis = np.clip(1.0 - S / np.maximum(Sy, 1e-6)[None, :], 0.0, 1.0)  # (months, ny)
+    out = np.array(temp, dtype=float, copy=True)
+    for m in range(months):
+        sonum = np.exp(-np.hypot(u[m], v[m]) / p["cold_pool_wind_ms"])
+        out[m] = np.where(grid.land, out[m] - k * d * kis[m][:, None] * sonum, out[m])
+    return out
 
 
 def base_temperature(grid: Grid, months: int = 12):
