@@ -962,7 +962,10 @@ function baslat(J, resimler){
     for(const n of SU.nehirler){ const a = suGorunurluk(n.k); if(a > 0.02 && icinde(n.kutu)) cizilecek.push([n, a]); }
     suSayac = {kollar: cizilecek.length, kademe: [...new Set(cizilecek.map(([n]) => n.k))].sort()};
     const kollar = [];
-    for(const d of SU.deltalar){ const a = suGorunurluk(d.k); if(a > 0.02 && icinde(d.kutu)) for(const yol of d.yollar) kollar.push([d.g, yol, a]); }
+    for(const d of SU.deltalar){ const a = suGorunurluk(d.k); if(a > 0.02 && icinde(d.kutu)){
+      // "Ana kollar": deltada yalnız ortadaki (ana) kol; çatalların yeri tasarımdır (su/delta.py), hepsi kalabalık yapıyordu
+      const yl = ayar.suKol === "tum" ? d.yollar : [d.yollar[d.yollar.length >> 1]];
+      for(const yol of yl) kollar.push([d.g, yol, a]); } }
     for(const [n, a] of cizilecek) for(const [g, yol] of n.parcalar) kollar.push([g, yol, a]);
     // once kilif (yalniz kalin kollarda; kucuklerde gorunmuyor, maliyeti iki katti), sonra su
     for(const kilif of [true, false]) for(const [g, yol, a] of kollar){

@@ -462,3 +462,9 @@ döken ormana uygulanmaz; (3) toprak: sıcak kurak çalılık Kastanozem değil,
 Lixisol. Sonra: savan sürüleri BSh %44, Aw %29, Cw %19, BSk %1; bozkır sürüleri BSk %76; Kastanozem
 BSk %88. Bozkır poligonunda bozkır biyomu %43.7 → %40.9, bozkır sürüleri %39.2 → %36.8 (tayga
 düzlüklerinin yangın otlağı sayılması bitti).
+
+
+## 3 Aralık: nehir sadeleştirme
+- Dünyam: "Ana kollar" kipinde delta yalnız ortadaki ana kolu çizer (çatallar tasarım, kalabalık yapıyordu); "Bütün kollar" hepsini.
+- Gerçek Dünya (gercek-dunya dalı): kademe eşikleri sıkılaştı, uzakta yalnız ilk 2-3 kademe.
+- "Renkler için de böyle yap" cümlesi belirsizdi; renklere dokunulmadı.
