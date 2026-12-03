@@ -428,3 +428,8 @@ Arazi sekmesi → **Levhalar**. Veri `tektonik/uygulama.py`'den (`data/tektonik.
   volkaniktir, su altında; ayrı kuşak çizilmez. Sıcak nokta tanımlı değil.
 - Sonuç: 35 yay kuşağı parçası (4'ü sönmüş), 7 yarık. Okyanustaki sınırlar
   ve onların yayları [tasarım]; kart bunu belirtir.
+
+
+## Deniz derinliği (3 Aralık, `tektonik/derinlik.py`)
+
+Uygulamadaki denizin derinliği bu levha modelinden kurulur (sahibin haritalarında deniz tabanı yok). Okyanus tabanı yaşla çöker: yaş = en yakın okyanus sırtına (OSR) uzaklık / sırtın yarı açılma hızı (`sinirlar.geojson` `yaklasma`), derinlik GDH1 (Stein ve Stein 1992; sırt ~2,6 km, 100 My ~5,5 km). Kıta kenarında sahanlık (20-140 m; eni kıyı ovasının yüksekliğinden, alçak kıyıda ~250 km, dağlıkta ~25 km, dalma-batma kıyısında %70 dar), ~100 km'lik kıta yamacı; SUB ve OCB sınırlarında yakınsama hızıyla derinleşen ~40 km'lik hendek (en çok +3 km). Çıktı `data/derinlik.png`. Levha modeli değişirse yeniden koş.

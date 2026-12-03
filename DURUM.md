@@ -477,3 +477,5 @@ alan su dengesinden. Toprak, Tarım, Hayvanlar yeniden üretildi. Ayrıntı `SU.
 Uygulamada "Ana kollar": 1. kademe ve 800 km üstü (29 kol); kalınlık debiyle, yan kollar ince.
 
 Su çizimi (3 Aralık, sahibi): Gerçek Dünya gibi basit ince çizgiler; göl koyu dolgu, ana kipte uzakta küçük göller gizli. Göl payı karanın ~%1,7'si (Dünya %1,8), alanlar su dengesinden; en büyük göl 288 bin km².
+
+Deniz derinliği (3 Aralık, sahibi: "deniz derinlik ile birlikte"): `tektonik/derinlik.py` → `data/derinlik.png`; uygulama Gerçek Dünya'nın deniz renkleriyle boyar. Sahibin haritasında deniz tabanı yok; derinlik levha modelinden (sırt yaşı, sahanlık, hendek). Deniz ortalaması 4.739 m (Dünya ~3.700), sahanlık (<200 m) denizin %11,7'si (Dünya ~%7-9). Lejantta derinlik ölçeği ve denize dokununca derinlik satırı henüz yok.

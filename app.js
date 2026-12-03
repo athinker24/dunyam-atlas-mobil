@@ -76,7 +76,11 @@ const RAMPA = {
 // Arazi: yuzdelik degil MUTLAK metre duraklari (hipsometrik renk)
 const ARAZI_DURAK = [[0,"#3c6446"],[200,"#557a4a"],[500,"#7d8a52"],[900,"#9c9160"],[1500,"#a3815c"],
                      [2500,"#8a6a55"],[3500,"#827a74"],[4500,"#aeb0b0"],[6000,"#e6e8e8"]];
-const OKYANUS_KIYI = "#11232c", OKYANUS_DERIN = "#0b141a";
+// Deniz (3 Aralık, sahibi: "deniz derinlik ile birlikte"): Gerçek Dünya'nın deniz renkleri (gercek/uret/zemin.py):
+// sığ, orta, derin üç durak, derinliğin logaritmasıyla; tropikte turkuaza, yüksek enlemde griye kayar; kıyıda
+// ince köpük; taban gölgesi zayıf. Derinlik tektonik/derinlik.py'den (sahibin haritasında deniz tabanı yok).
+// Kutu dışı ve derinlik dosyası yoksa derin ton.
+const OKYANUS_KIYI = "#11232c", OKYANUS_DERIN = "#070f16";
 
 const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
 function rampa(dur, t){ t = Math.max(0, Math.min(1, t));
@@ -550,7 +554,7 @@ const vec3s = h => hex(h).map(v=>(v/255).toFixed(4)).join(",");
 const FS = `
 precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds;
-uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat;
+uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin; uniform float uDerin;
 uniform int uMod; uniform float uPiksel, uKabartma, uIzgara, uIzole, uOlcek, uZemin, uKat;
 uniform vec4 uKesit; uniform sampler2D tKatPal; uniform vec2 uKatBoy;
 const vec3 DERIN = vec3(${vec3s(OKYANUS_DERIN)});
@@ -561,6 +565,18 @@ const vec3 KIYI = vec3(${vec3s(OKYANUS_KIYI)});
 // ekranda ~9 px'lik dar, yumusak bir koyu mavi serit (Esri "coastal vignette").
 // Genisligi ekran pikselinde sabit: yakinlasinca kalinlasip yeniden haleye donmez.
 const vec3 KIYI_SERIT = vec3(0.085, 0.175, 0.245);
+const vec3 D_SIG = vec3(0.135, 0.300, 0.320), D_ORTA = vec3(0.060, 0.145, 0.185), D_DERIN = vec3(0.028, 0.058, 0.085);
+vec3 denizRenk(vec2 uv, float px){
+  vec4 dd = texture2D(tDerin, uv);
+  float m = dd.r * dd.r * 7000.0;                       // derinlik, m (karekök kodlu)
+  float t = clamp(log(1.0 + m / 40.0) / log(1.0 + 150.0), 0.0, 1.0);
+  vec3 c = mix(mix(D_SIG, D_ORTA, smoothstep(0.0, 0.45, t)), D_DERIN, smoothstep(0.2, 1.0, t));
+  float lat = uBounds.w - uv.y * (uBounds.w - uBounds.y);
+  float e = clamp(abs(lat) / 60.0, 0.0, 1.0);
+  c = mix(c * vec3(0.90, 1.07, 1.05), c * vec3(1.03, 0.98, 0.95), e);
+  c *= 1.0 + (dd.g - 0.502) * 1.6;                      // taban gölgesi (128 nötr)
+  return c + vec3(0.07, 0.12, 0.13) * clamp(1.0 - px / 1.5, 0.0, 1.0);   // kıyı köpüğü, ~1,5 px
+}
 // Yaşam katmanı 8 bit sınıf indeksi + palet: dört komşu indeksin RENGİ çift doğrusal karıştırılır
 // (indeks karıştırılmaz); sınır yumuşak, sınıf uydurulmaz. Palet saydam = denizi gösterir.
 vec4 katPal(vec2 q){ float v = texture2D(tKat, q).r; return texture2D(tKatPal, vec2((v * 255.0 + 0.5) / 256.0, 0.5)); }
@@ -575,7 +591,7 @@ void main(){
   if(icinde){
     // doku.png G = karekok(kiyiya uzaklik / 120 ince teksel); ince teksel ekranda uView.z/uOlcek px
     float px = dk.g * dk.g * 120.0 * uView.z / uOlcek, v = 1.0 - smoothstep(0.0, 9.0, px);
-    renk = mix(DERIN, KIYI_SERIT, v * v);
+    renk = uDerin > 0.5 ? denizRenk(uv, px) : mix(DERIN, KIYI_SERIT, v * v);
   }
   if(uMod == 3 && icinde){   // dolasim: okyanus deniz yuzeyi sicakligiyla
     float sv = uPiksel > 0.5 ? texture2D(tAlan, muv).r : texture2D(tAlan, uv).r;
@@ -659,8 +675,8 @@ function glKur(canvas){
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const U = {}; for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAlan","tLut","tKop","tPal","tDoku","tDokuN","tYuk","tKab",
-    "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy"]) U[ad] = gl.getUniformLocation(pr, ad);
-  const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9};
+    "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin"]) U[ad] = gl.getUniformLocation(pr, ad);
+  const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10};
   const doku = {};
   // anahtar: aynı birime birden çok doku (C: Yaşam katmanları ve kar ayları GPU'da hazır durur)
   function kur(ad, veri, w, h, bicim, suz, anahtar = ad){
@@ -726,6 +742,8 @@ function baslat(J, resimler){
     G.kur("tAlan", new Uint8Array(W*H), W, H, "L", true);
     G.kur("tLut", new Uint8Array(256*3), 256, 1, "RGB", true);
     G.kur("tKat", new Uint8Array(1), 1, 1, "L", false); G.kur("tKatPal", new Uint8Array(256*4), 256, 1, "RGBA", false);
+    if(resimler.derinlik) G.kur("tDerin", dokuSigdir(resimler.derinlik, G.enBuyuk), 0, 0, "RGB", true);
+    else G.kur("tDerin", new Uint8Array(3), 1, 1, "RGB", false);
   }
 
   let katman = "iklim", donem = -1, izole = null, sec = null, gor = null;
@@ -806,6 +824,7 @@ function baslat(J, resimler){
         gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uDpr, dpr);
         gl.uniform3f(U.uView, ox, oy, olcek); gl.uniform2f(U.uGrid, W, H);
         gl.uniform4f(U.uBounds, B[0], B[1], B[2], B[3]);
+        gl.uniform1f(U.uDerin, resimler.derinlik ? 1 : 0);
         gl.uniform1i(U.uMod, {iklim:0, arazi:2, dolasim:3}[katman] ?? 1);
         gl.uniform1f(U.uPiksel, ayar.piksel ? 1 : 0);
         gl.uniform1f(U.uKabartma, ayar.kabartma ? (katman==="arazi" || katman==="dolasim" ? 0.8 : 0.5) : 0);
@@ -2294,7 +2313,7 @@ async function acilis(){
   let J, resimler;
   try {
     J = await veriCek();
-    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri] = await Promise.all([
+    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik] = await Promise.all([
       ...["data/doku.png","data/yukseklik.png","data/kabartma.jpg"].map(resimYukle),
       resimYukle("data/kabartma_gri.jpg").catch(() => null),     // eski veride yok
       resimYukle("data/kabartma_bir.jpg").catch(() => null),
@@ -2322,8 +2341,10 @@ async function acilis(){
       fetch("data/hayvan.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/hayvan.png").catch(() => null),
       resimYukle("data/hayvan_zengin.png").catch(() => null),
-      null /* hayvan_veri: ilk istekte (veriGorsel) */]);
-    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri};
+      null /* hayvan_veri: ilk istekte (veriGorsel) */,
+      // deniz derinliği de isteğe bağlı (tektonik/derinlik.py); yoksa düz derin deniz
+      resimYukle("data/derinlik.png").catch(() => null)]);
+    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekir; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi: "+tarih(J.uretim)), 600);
