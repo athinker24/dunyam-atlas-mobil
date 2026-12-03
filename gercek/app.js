@@ -200,7 +200,7 @@ function sstAy(ay){ if(sstTuval.has(ay)) return sstTuval.get(ay); const r = IZ.d
 /* ---- vektörler ---- */
 const VEK = {};
 async function vektorYukle(ad){ if(VEK[ad]) return VEK[ad];
-  const j = await (await fetch(`veri/${ad}.json`)).json();
+  const j = await (await fetch(`veri/${ad}.json`, {priority: "low"})).json();
   const olc = j.olcek || 100; delete j.olcek;
   const coz = p => { const a = new Float32Array(p.length); let x = 0, y = 0;
     for(let i=0;i<p.length;i+=2){ x += p[i]; y += p[i+1]; a[i] = x/olc; a[i+1] = y/olc; } return a; };
@@ -324,7 +324,7 @@ const IDARI_K = {1: 9, 2: 55};                     // bu ölçekten (V.k) yakın
 function idariDoseme(kad, x, y){ const a = kad + "/" + x + "_" + y; let o = idariOnbellek.get(a); if(o) return o;
   o = {hazir:false, f:[], c:[]}; idariOnbellek.set(a, o);
   if(!IDARI[kad].set.has(x + "_" + y)){ o.hazir = true; o.soz = Promise.resolve(o); return o; }
-  o.soz = fetch(`veri/idari/${a}.json`).then(r => r.json()).then(d => { const s = 1/d.q, sc = 1/d.o;
+  o.soz = fetch(`veri/idari/${a}.json`, {priority: "low"}).then(r => r.json()).then(d => { const s = 1/d.q, sc = 1/d.o;
     o.c = d.c.map(h => { const p = new Float32Array(h.length); let x = 0, y = 0, b = [180, 90, -180, -90];
       for(let i=0;i<h.length;i+=2){ x += h[i]; y += h[i+1]; p[i] = x*sc; p[i+1] = y*sc;
         if(p[i] < b[0]) b[0] = p[i]; if(p[i] > b[2]) b[2] = p[i]; if(p[i+1] < b[1]) b[1] = p[i+1]; if(p[i+1] > b[3]) b[3] = p[i+1]; }
@@ -344,11 +344,9 @@ function icinde(f, lon, lat){ if(lon < f.b[0] || lon > f.b[2] || lat < f.b[1] ||
       if((yi > lat) !== (yj > lat) && lon < (xj - xi)*(lat - yi)/(yj - yi) + xi) ic = !ic; } }
   return ic; }
 async function idariBul(lon, lat){ if(!IDARI) return [];
-  const sonuc = [];
-  for(const kad of [2, 1]){ const n = 2**IDARI[kad].z, dd = 180/n, x = Math.floor((lon+180)/dd), y = Math.floor((90-lat)/dd);
+  return Promise.all([2, 1].map(async kad => { const n = 2**IDARI[kad].z, dd = 180/n, x = Math.floor((lon+180)/dd), y = Math.floor((90-lat)/dd);
     const d = await idariDoseme(kad, Math.min(2*n-1, x), Math.min(n-1, y)).soz;
-    const f = d.f.find(f => icinde(f, lon, lat)); sonuc.push(f || null); }
-  return sonuc; }   // [ilçe, il]
+    return d.f.find(f => icinde(f, lon, lat)) || null; })); }   // [ilçe, il]
 function idariCiz(g, gor){ if(!IDARI) return [];
   const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight), cizilen = [];
   for(const kad of [1, 2]){ if(V.k < IDARI_K[kad]) continue;
@@ -538,20 +536,32 @@ async function pikselOku(kat, lon, lat, zIst){ const d = D.dizin[kat]; if(!d) re
   const ix = Math.min(511, Math.floor(((lon+180)/dd - x)*512)), iy = Math.min(511, Math.floor(((90-lat)/dd - y)*512));
   tuval512.clearRect(0, 0, 1, 1); tuval512.drawImage(img, ix, iy, 1, 1, 0, 0, 1, 1); return tuval512.getImageData(0, 0, 1, 1).data; }
 const konumYaz = (lon, lat) => virgul(`${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "K" : "G"} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? "D" : "B"}`);
-async function noktaVeri(lon, lat){
-  let yk = await pikselOku("yuk", lon, lat); if(!yk || !(yk[2] & 128)) yk = await pikselOku("yuk", lon, lat, 2);   // ince seviye yalnız karada
+// Seçilen noktanın verisi, aşamalı (3 Aralık, sahibi: "bir yere basınca birkaç saniye bilgi gelmiyor").
+// Yavaş ağda gecikme bant genişliğidir: bir nokta 8 iklim döşemesi (~250 KB), idari sınırlar 2 MB'a varan JSON,
+// deniz görselleri 1-1,5 MB. Bu yüzden en küçük veri önce gelir ve balon hemen çıkar:
+//   1. yükseklik ve Köppen sınıfı (~40 KB): balon ve "kısmi" kart;  2. sıcaklık, yağış, kar (8 döşeme, paralel);
+//   3. yer adı (ayrı, sonradan): balon ve açık kart yenilenir.  Aşama değişince ilk(o) çağrılır.
+async function noktaVeri(lon, lat, ilk){
+  const oku = k => pikselOku(k, lon, lat);
+  // önce yalnız yükseklik ve sınıf istenir: hepsini aynı anda istemek en küçük dosyayı kuyruğun sonuna atıyordu
+  const kopSoz = oku("kop"), sozler = {kop: kopSoz};
+  let yk = await oku("yuk"); if(!yk || !(yk[2] & 128)) yk = await pikselOku("yuk", lon, lat, 2);   // ince seviye yalnız karada
   const o = {lon, lat, yuk: yk ? (yk[0]*256 + yk[1] - D.zemin.yuk_ofset) : null, kara: yk ? !!(yk[2] & 128) && !(yk[2] & 64) : false, gol: yk ? !!(yk[2] & 64) : false};
   if(o.kara){
-    const tp = await Promise.all(["t0","t1","t2","t3","p0","p1","p2","p3"].map(k => pikselOku(k, lon, lat)));
-    const T = [], P = []; let veri = true;
+    const kp = await kopSoz; for(const k of ["kar","t0","t1","t2","t3","p0","p1","p2","p3"]) sozler[k] = oku(k);
+    if(kp && kp[3]) for(const [k, c] of Object.entries(KPAL)){ const h = hex(c); if(h[0] === kp[0] && h[1] === kp[1] && h[2] === kp[2]){ o.kod = k; break; } }
+    o.kismi = true; if(ilk) ilk(o);
+    const tp = await Promise.all(["t0","t1","t2","t3","p0","p1","p2","p3"].map(k => sozler[k])), T = [], P = []; let veri = true;
     for(let q=0;q<4;q++) for(let c=0;c<3;c++){ const t = tp[q], p = tp[4+q]; if(!t || !t[3] || !t[c]){ veri = false; break; } T.push(t[c]/2 - 60); P.push(((p[c]-1)/5.68)**2); }
-    if(veri){ o.T = T; o.P = P;
-      const kp = await pikselOku("kop", lon, lat);
-      if(kp && kp[3]) for(const [k, c] of Object.entries(KPAL)){ const h = hex(c); if(h[0] === kp[0] && h[1] === kp[1] && h[2] === kp[2]){ o.kod = k; break; } }
-      const kr = await pikselOku("kar", lon, lat); o.ortu = kr ? (kr[0] | ((kr[1] & 15) << 8)) : 0; o.kalici = kr ? !!(kr[2] & 2) : false; }
-    const [ilce, il] = await idariBul(lon, lat);
-    o.yer = [ilce && ilce.ad, il && il.ad, (il || ilce) && (il || ilce).ulke].filter((v, i, a) => v && a.indexOf(v) === i); }
-  if(!o.kara || !o.T || S.katman === "dolasim") await Promise.all(["deniz","akinti","ruzgar"].map(izgaraYukle));
+    if(veri){ o.T = T; o.P = P; const kr = await sozler.kar;
+      o.ortu = kr ? (kr[0] | ((kr[1] & 15) << 8)) : 0; o.kalici = kr ? !!(kr[2] & 2) : false; }
+    o.kismi = false;
+    // yer adı en sonda: iki büyük dosya, balonu beklemez
+    o.yerSoz = idariBul(lon, lat).catch(() => []).then(([ilce, il]) => { o.yer = [ilce && ilce.ad, il && il.ad, (il || ilce) && (il || ilce).ulke].filter((v, i, a) => v && a.indexOf(v) === i); return o.yer; }); }
+  else { Object.values(sozler).forEach(v => v.catch(() => {})); o.kismi = true; if(ilk) ilk(o);
+    await Promise.all(["deniz","ruzgar"].map(izgaraYukle)); o.kismi = false;
+    o.yerSoz = izgaraYukle("akinti").catch(() => {}); }          // akıntı satırı kartta; balon için gerekmez
+  if(o.kara && S.katman === "dolasim") await Promise.all(["deniz","akinti","ruzgar"].map(izgaraYukle));
   return o; }
 
 /* ---- çağrı balonu ve halka (C) ---- */
@@ -559,6 +569,9 @@ const cagri = $("#cagri"), halka = $("#halka"); let secO = null, cagriBoy = [0, 
 const r0 = v => eksi(Math.round(v)), r1 = v => eksi((Math.round(v*10)/10).toLocaleString("tr-TR")), bin = v => eksi(Math.round(v).toLocaleString("tr-TR"));
 function noktaOzet(o){
   const ay = S.ay < 0 ? null : S.ay, k = S.katman, mAy = ay === null ? new Date().getMonth() : ay;
+  if(o.kismi){ const m = o.yuk !== null ? `${bin(o.yuk)} m` : konumYaz(o.lon, o.lat);       // ilk aşama: yükseklik ve sınıf
+    if(o.kara) return {renk: KPAL[o.kod] || "#888", bas: k === "yukseklik" || !o.kod ? m : (KNAME[o.kod] || "Kara"), alt: k === "yukseklik" || !o.kod ? "yükleniyor…" : `${o.kod} · ${m}`};
+    return {renk: "#1d3544", bas: o.gol ? "Göl" : "Deniz", alt: o.yuk !== null && o.yuk < 0 ? `${bin(-o.yuk)} m derin` : konumYaz(o.lon, o.lat)}; }
   if(o.kara && o.T){ const ort = o.T.reduce((a, b) => a + b, 0)/12, top = o.P.reduce((a, b) => a + b, 0), ad = o.kod, iklim = [ad, `${r0(ort)}°`, `${bin(top)} mm`].filter(Boolean).join(" · ");
     const renk = KPAL[ad] || "#888";
     if(k === "sicaklik") return {renk, bas: `${r1(ay === null ? ort : o.T[ay])} °C`, alt: [ay === null ? "yıllık ortalama" : `${AYLAR[ay]} ortalaması`, ad].filter(Boolean).join(" · ")};
@@ -589,12 +602,15 @@ function cerceveDegisti(){ cagriYerlestir();
   const h = sigdirDegerleri(), uzak = Math.abs(Math.log(V.k/h.k)) > 0.35 || Math.abs(V.ox - h.ox) > innerWidth*0.3 || Math.abs(V.oy - h.oy) > innerHeight*0.25;
   $("#ortala").classList.toggle("gorunur", uzak); }
 // seçilen noktanın verisi; aynı anda gelen eski yanıtlar atılır
-async function noktaOku(ayrintiAc){ const s = ++okuSira, [lon, lat] = isaret, o = await noktaVeri(lon, lat);
-  if(s !== okuSira || !isaret) return; secO = o; cagriYaz(noktaOzet(o)); if(dDurak) detayYaz(); if(ayrintiAc) detayAc(); }
+async function noktaOku(ayrintiAc){ const s = ++okuSira, [lon, lat] = isaret;
+  const o = await noktaVeri(lon, lat, ilk => { if(s === okuSira && isaret){ secO = ilk; cagriYaz(noktaOzet(ilk)); } });   // balon ilk aşamada çıkar
+  if(s !== okuSira || !isaret) return; secO = o; cagriYaz(noktaOzet(o)); if(dDurak) detayYaz(); if(ayrintiAc) detayAc();
+  // yer adı sonradan gelir: balon ve açıksa kart yenilenir (seçim bu arada değiştiyse atılır)
+  o.yerSoz.then(() => { if(s !== okuSira || secO !== o) return; cagriYaz(noktaOzet(o)); if(dDurak) detayYaz(); }); }
 function noktaSec(lon, lat, ayrintiAc){ isaret = [lon, lat]; aranan = aranan && aranan.lon === lon && aranan.lat === lat ? aranan : null;
   cagriYaz({renk: "#555", bas: "…", alt: konumYaz(lon, lat)}, true); gecmisIt(); cizIste(); return noktaOku(ayrintiAc); }
 function secimKapat(){ isaret = null; secO = null; okuSira++; cagri.hidden = true; halka.hidden = true; if(dDurak) detayKapat(); cizIste(); }
-cagri.addEventListener("click", e => { if(e.target.closest(".c-kapat")) return secimKapat(); if(secO) detayAc(); });
+cagri.addEventListener("click", e => { if(e.target.closest(".c-kapat")) return secimKapat(); if(secO && !secO.kismi) detayAc(); });
 
 /* ---- ayrıntı içeriği (Dünyam ile aynı düzen: kısa özet, dört sayı, klimagram, tek satırlık konular) ---- */
 const kalem = (ad, deger, ic, renk) => {
@@ -750,7 +766,7 @@ function detayYaz(){ if(!secO) return; const ust = detayIc.scrollTop; detayIc.in
 function detayDurak(d, anim = true){ dDurak = d; detay.dataset.durak = d;
   if(yanEkran()){ detay.style.transform = ""; yerOlc(); return; }
   dKonum(d === "tam" ? 0 : detay.offsetHeight - dYari(), anim); if(d !== "tam") detayIc.scrollTop = 0; yerOlc(); }
-function detayAc(){ if(!secO) return; for(const l of levhalar) if(!l.hidden) levhaKapat(l, false);
+function detayAc(){ if(!secO || secO.kismi) return; for(const l of levhalar) if(!l.hidden) levhaKapat(l, false);
   const yeni = !dDurak; detay.hidden = false; if(yeni && !yanEkran()) dKonum(detay.offsetHeight + 40, false);
   detayYaz(); detay.getBoundingClientRect();
   if(yeni){ detay.classList.remove("giris"); void detay.offsetWidth; detay.classList.add("giris"); }
@@ -961,7 +977,7 @@ async function baslat(){
   $("#yukleniyor").classList.add("bitti"); setTimeout(() => { $("#yukleniyor").hidden = true; }, 400);
   vektorYukle("su"); vektorYukle("buz"); if(S.sinir) vektorYukle("sinir");
   fetch("veri/idari.json").then(r => r.json()).then(d => { for(const k of ["1","2"]) d[k].set = new Set(d[k].var); IDARI = d; cizIste(); });
-  fetch("veri/etiket.json").then(r => r.json()).then(e => { ETIKET = e.sort((a, b) => (a[3] - 1.5*a[4]) - (b[3] - 1.5*b[4])); cizIste(); });   // başkentler önce
+  fetch("veri/etiket.json", {priority: "low"}).then(r => r.json()).then(e => { ETIKET = e.sort((a, b) => (a[3] - 1.5*a[4]) - (b[3] - 1.5*b[4])); cizIste(); });   // başkentler önce
   window.__gercek = {V, S, durum: () => ({katman: S.katman, ay: S.ay, isaret, detay: dDurak, k: V.k})};
 }
 baslat().catch(e => { $("#yukleniyor").innerHTML = `<span>Yüklenemedi: ${e.message}</span>`; });

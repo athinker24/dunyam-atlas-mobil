@@ -412,6 +412,17 @@ olan yerlerde kaynak da düzeltildi ki yeniden üretimde eski hâline dönmesin:
 - Dokunulmayan: `gercek/`'te yer adları veriden geliyor; ilçe adları geoBoundaries'te İngilizce ("Naro-Fominsky District"),
   bazı yerlerde il adının çevirisiyle yan yana çıkıyor.
 
+### Gerçek Dünya: dokununca gecikme (3 Aralık, `gercek-dunya`; sahibi: "bir yere basınca birkaç saniye bilgi gelmiyor")
+
+Yerelde ağ yok sayıldığı için görünmüyordu; CDP ile ağ ≈ 2 Mbps, 100 ms kısılınca yeniden üretildi: balon 6-15 sn.
+Neden bant genişliği: bir nokta 8 iklim döşemesi (~250 KB), idari sınırlar 1,7-2 MB JSON (ilçe ve il art arda),
+denize ilk basış 1-1,5 MB görsel; hepsi balonu bekliyordu. `noktaVeri` artık aşamalı: (1) yükseklik ve Köppen
+sınıfı (~40 KB) → balon hemen, "kısmi" (`o.kismi`; kart açılmaz); (2) sıcaklık, yağış, kar paralel → tam balon ve kart;
+(3) yer adı (`o.yerSoz`) en sonda, hazır olunca balon ve açık kart yenilenir; ilçe ve il paralel. Arka plan
+yüklemeleri (su, buz, etiket, idari döşemeler) `priority: "low"`. Ölçüm (aynı kısıt): balon 1-2,3 sn, tam
+kart 5-9 sn (arka plandaki vektör dosyaları bitene kadar bant paylaşılıyor). Denemeyen: deniz görsellerini önden
+yüklemek (idle'da ana iş parçacığını tuttu, geri alındı). Test: balon artık önce kısmi olduğundan "yer adı gelene kadar bekle".
+
 ## Deney: Dünya parametreleri, yeni arazi (29 Kasım, `deney-dunya` dalı, YAYINDA DEĞİL)
 
 Main'deki arazi ve tektonik (kıyı düzeltmesi, Kaynak eşiği 987 m) birleştirildi; gezegen ve params Dünya değerlerinde kaldı. 12/12, 36/36, katmanlar yeniden üretildi.

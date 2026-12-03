@@ -302,7 +302,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
       if (ac) {
         const ekr = (lon, lat) => y.evaluate(([lon, lat]) => { const V = window.__gercek.V; return { x: (lon + 180) * V.k + V.ox, y: (90 - lat) * V.k + V.oy }; }, [lon, lat]);
         const n = await ekr(32.85, 39.93); await y.touchscreen.tap(n.x, n.y);
-        await y.waitForFunction(() => !/…/.test(document.querySelector("#cagri b").textContent), null, { timeout: 8000 }).catch(() => {});
+        await y.waitForFunction(() => /Türkiye/.test(document.querySelector("#cagri .c-alt").textContent), null, { timeout: 10000 }).catch(() => {});   // balon önce kısmi (yükseklik, sınıf), iklim gelince tam, yer adı en sonda
         const cg = await y.evaluate(() => document.querySelector("#cagri").textContent);
         await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(600);
         const dt = await y.evaluate(() => ({ d: window.__gercek.durum().detay, ic: document.querySelector("#detay-ic").textContent, klim: !!document.querySelector("#detay .klimagram") }));
