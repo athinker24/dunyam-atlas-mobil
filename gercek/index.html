@@ -2,9 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Dünya Atlası</title>
-<meta name="theme-color" content="#0b1116">
+<meta name="theme-color" content="#04070a">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="../style.css">
@@ -13,85 +13,109 @@
 <body>
 <main id="harita" aria-label="Harita">
   <canvas id="zemin"></canvas>
+  <canvas id="gecis" hidden></canvas>
   <canvas id="cizgi"></canvas>
   <canvas id="parcacik"></canvas>
 </main>
+<div class="perde ust" aria-hidden="true"></div>
+<div class="perde alt" aria-hidden="true"></div>
 
-<header id="baslik">
-  <div class="marka">
-    <h1>Dünya</h1>
-    <p id="altbaslik">İklim sınıfları, Köppen-Geiger</p>
-  </div>
-  <div class="araclar">
+<div id="halka" aria-hidden="true" hidden><i></i></div>
+<div id="cagri" role="button" tabindex="0" aria-label="Ayrıntıyı aç" hidden>
+  <i></i>
+  <div class="c-yazi"><b></b><span class="c-alt"></span></div>
+  <svg class="c-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  <button class="c-kapat" aria-label="Seçimi kaldır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+</div>
+
+<header id="hud">
+  <button id="hud-katman" aria-haspopup="dialog" aria-label="Katman ve lejant">
+    <span id="hud-ad">Dünya</span>
+    <span id="hud-alt"></span>
+    <span id="hud-olcek"><i></i><span class="sol"></span><span class="sag"></span></span>
+  </button>
+  <div class="hud-sag">
     <a class="ikon" href="../" aria-label="Dünyam'a dön" title="Dünyam'a dön">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     </a>
     <button class="ikon" id="ara-ac" aria-label="Yer ara" title="Yer ara">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
     </button>
-    <button class="ikon" id="sigdir" aria-label="Dünyaya sığdır">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-    </button>
-    <button class="ikon" id="menu" aria-label="Ayarlar ve kaynaklar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    <button class="ikon" id="ayar-ac" aria-label="Ayarlar ve kaynaklar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
     </button>
   </div>
 </header>
 
 <div id="olcekcubugu" aria-hidden="true"><i></i><span></span></div>
+<button class="ikon" id="ortala" aria-label="Dünyaya dön">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+</button>
 
-<section id="kart" aria-live="polite" hidden>
-  <button class="ikon kapat" id="kart-kapat" aria-label="Kartı kapat">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
-  <div id="kart-icerik"></div>
-</section>
-
-<nav id="dok" aria-label="Katman">
-  <div id="cipler" role="tablist" aria-label="Katman"></div>
-  <div id="aciklama"></div>
-  <div id="donem" role="radiogroup" aria-label="Dönem" hidden></div>
-  <div id="sekmeler" role="tablist" aria-label="Bölüm">
-    <button role="tab" data-g="iklim" aria-selected="true">İklim</button>
-    <button role="tab" data-g="yeryuzu" aria-selected="false">Yeryüzü</button>
+<nav id="alt" aria-label="Katman ve dönem">
+  <div id="zaman" hidden>
+    <button id="oynat" aria-label="Ayları oynat" aria-pressed="false">
+      <svg class="oy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      <svg class="du" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z"/></svg>
+    </button>
+    <div id="cetvel" role="radiogroup" aria-label="Ay"></div>
   </div>
+  <div id="kadran" role="tablist" aria-label="Katman"></div>
 </nav>
 
-<section class="sayfa" id="sayfa-siniflar" aria-label="İklim sınıfları" hidden>
-  <header><h2>İklim sınıfları</h2><button class="ikon kapat" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <p class="not">Paylar kara alanına göre (enlemle küçülen piksel alanı hesaba katılarak), Beck vd. 2023, 1991-2020. Bir sınıfa dokununca haritada yalnız o kalır.</p>
-  <div id="sinif-listesi"></div>
-</section>
-
-<section class="sayfa" id="sayfa-ara" aria-label="Yer ara" hidden>
-  <header><h2>Yer ara</h2><button class="ikon kapat" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <form id="ara-form" role="search" autocomplete="off">
-    <input id="ara-kutu" type="search" enterkeyhint="search" placeholder="Şehir, dağ, göl, deniz, nehir…" aria-label="Yer adı">
-  </form>
-  <p class="not" id="ara-not">Yazdıkça çevrimdışı dizinde arar (Natural Earth ve GeoNames, ~40 bin yer). Bulamadığın yer için ara tuşuyla OpenStreetMap'te (Nominatim) arayabilirsin.</p>
-  <div id="ara-sonuc" role="listbox" aria-label="Sonuçlar"></div>
-  <button class="genis" id="ara-osm" hidden></button>
-  <div id="osm-sonuc" role="listbox" aria-label="OpenStreetMap sonuçları"></div>
-  <p class="not kucuk-not" id="osm-not" hidden>Arama sonuçları © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a>, Nominatim ile.</p>
-</section>
-
-<section class="sayfa cekmece" id="sayfa-ayar" aria-label="Ayarlar ve kaynaklar" hidden>
+<section id="detay" class="sayfa-d" role="dialog" aria-label="Noktanın ayrıntısı" hidden>
   <div class="tutamak" aria-hidden="true"></div>
-  <header><h2>Görünüm ve kaynaklar</h2><button class="ikon kapat" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <h3>Görünüm</h3>
-  <label class="anahtar"><span>Kabartma gölgesi<small>ETOPO 2022 yüksekliğinden, kara ve deniz tabanı</small></span><input type="checkbox" id="ay-kabartma" checked><i></i></label>
-  <label class="anahtar"><span>Göller ve nehirler<small>Natural Earth 1:10 milyon; yakınlaştıkça küçük kollar belirir</small></span><input type="checkbox" id="ay-su" checked><i></i></label>
-  <label class="anahtar"><span>Buzullar<small>Natural Earth buzul ve buz sahanlıkları</small></span><input type="checkbox" id="ay-buz" checked><i></i></label>
-  <label class="anahtar"><span>Yer adları<small>Şehirler, Natural Earth; yakınlaştıkça küçükleri belirir</small></span><input type="checkbox" id="ay-ad" checked><i></i></label>
-  <label class="anahtar"><span>Sınırlar<small>Ülke; yakınlaştıkça il ve ilçe (Natural Earth, geoBoundaries)</small></span><input type="checkbox" id="ay-sinir"><i></i></label>
-  <label class="anahtar"><span>Piksel görünümü<small>Yumuşatma yok, verinin pikselleri olduğu gibi</small></span><input type="checkbox" id="ay-piksel"><i></i></label>
-  <h3>Çözünürlük</h3>
-  <p class="not" id="cozunurluk-not"></p>
-  <h3>Kaynaklar</h3>
-  <div id="kaynaklar"></div>
+  <button class="ikon kapat" id="detay-kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  <div id="detay-ic"></div>
 </section>
 
-<div id="yukleniyor">Dünya yükleniyor</div>
+<section id="katman-levha" class="levha" role="dialog" aria-label="Katman" hidden>
+  <div class="tutamak" aria-hidden="true"></div>
+  <header><h2 id="kl-baslik"></h2><button class="ikon" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+  <div class="levha-ic">
+    <p class="not" id="kl-not"></p>
+    <div id="aciklama"></div>
+    <div id="sinif-listesi" hidden></div>
+  </div>
+</section>
+
+<section id="ara-levha" class="levha" role="dialog" aria-label="Yer ara" hidden>
+  <div class="tutamak" aria-hidden="true"></div>
+  <header><h2>Yer ara</h2><button class="ikon" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+  <div class="levha-ic">
+    <form id="ara-form" role="search" autocomplete="off">
+      <input id="ara-kutu" type="search" enterkeyhint="search" placeholder="Şehir, dağ, göl, deniz, nehir…" aria-label="Yer adı">
+    </form>
+    <p class="not" id="ara-not">Yazdıkça çevrimdışı dizinde arar (Natural Earth ve GeoNames, ~40 bin yer). Bulamadığın yer için ara tuşuyla OpenStreetMap'te arayabilirsin.</p>
+    <div id="ara-sonuc" role="listbox" aria-label="Sonuçlar"></div>
+    <button class="genis" id="ara-osm" hidden></button>
+    <div id="osm-sonuc" role="listbox" aria-label="OpenStreetMap sonuçları"></div>
+    <p class="not kucuk-not" id="osm-not" hidden>Arama sonuçları © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap katkıcıları</a>, Nominatim ile.</p>
+  </div>
+</section>
+
+<section id="ayar-levha" class="levha" role="dialog" aria-label="Ayarlar" hidden>
+  <div class="tutamak" aria-hidden="true"></div>
+  <header><h2>Ayarlar</h2><button class="ikon" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+  <div class="levha-ic">
+    <label class="anahtar"><span>Kabartma gölgesi<small>ETOPO 2022, kara ve deniz tabanı</small></span><input type="checkbox" id="ay-kabartma" checked><i></i></label>
+    <label class="anahtar"><span>Göller ve nehirler<small>Natural Earth 1:10 milyon</small></span><input type="checkbox" id="ay-su" checked><i></i></label>
+    <label class="anahtar"><span>Buzullar</span><input type="checkbox" id="ay-buz" checked><i></i></label>
+    <label class="anahtar"><span>Yer adları<small>Yakınlaştıkça küçükleri belirir</small></span><input type="checkbox" id="ay-ad" checked><i></i></label>
+    <label class="anahtar"><span>Sınırlar<small>Ülke; yakınlaştıkça il ve ilçe</small></span><input type="checkbox" id="ay-sinir"><i></i></label>
+    <label class="anahtar"><span>Piksel görünümü<small>Yumuşatma yok</small></span><input type="checkbox" id="ay-piksel"><i></i></label>
+    <details>
+      <summary>Çözünürlük</summary>
+      <p class="not" id="cozunurluk-not"></p>
+    </details>
+    <details>
+      <summary>Kaynaklar</summary>
+      <div id="kaynaklar"></div>
+    </details>
+  </div>
+</section>
+
+<div id="yukleniyor"><span>Dünya</span><i></i></div>
 <script src="app.js"></script>
 </body>
 </html>

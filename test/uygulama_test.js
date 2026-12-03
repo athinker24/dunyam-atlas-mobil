@@ -294,6 +294,30 @@ const RENK = async () => { const A = window.__atlas, a = [];
       denetle("guncelleme denetimi yeni veride yeniler ve bildirir", /Yeni veri/.test(t), t);
       await g.close(); }
 
+    // Gercek Dunya atlasi (gercek/, varsa): ayni arayuz; dokununca cagri, ayrinti, kadran, arama
+    if (fs.existsSync(path.join(KOK, "gercek", "index.html"))) {
+      const y = await ctx.newPage(), gh = []; y.on("pageerror", e => gh.push(e.message));
+      await y.goto(`http://127.0.0.1:${port}/gercek/`, { waitUntil: "load" });
+      const ac = await y.waitForFunction(() => window.__gercek && document.querySelector("#yukleniyor").hidden, null, { timeout: 60000 }).then(() => true, () => false);
+      if (ac) {
+        const ekr = (lon, lat) => y.evaluate(([lon, lat]) => { const V = window.__gercek.V; return { x: (lon + 180) * V.k + V.ox, y: (90 - lat) * V.k + V.oy }; }, [lon, lat]);
+        const n = await ekr(32.85, 39.93); await y.touchscreen.tap(n.x, n.y);
+        await y.waitForFunction(() => !/…/.test(document.querySelector("#cagri b").textContent), null, { timeout: 8000 }).catch(() => {});
+        const cg = await y.evaluate(() => document.querySelector("#cagri").textContent);
+        await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(600);
+        const dt = await y.evaluate(() => ({ d: window.__gercek.durum().detay, ic: document.querySelector("#detay-ic").textContent, klim: !!document.querySelector("#detay .klimagram") }));
+        denetle("gercek: dokununca cagri ve ayrinti (klimagram)", /Csa|Ilıman/.test(cg) && dt.d === "yari" && dt.klim && /İklim/.test(dt.ic), cg.trim().slice(0, 50));
+        await y.evaluate(() => document.querySelector("#detay-kapat").click());
+        await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Sıcaklık").click()); await y.waitForTimeout(400);
+        const sc = await y.evaluate(() => ({ k: window.__gercek.durum().katman, z: !document.querySelector("#zaman").hidden }));
+        await y.evaluate(() => document.querySelector("#ara-ac").click()); await y.waitForTimeout(400); await y.fill("#ara-kutu", "Trabzon"); await y.waitForTimeout(800);
+        await y.evaluate(() => document.querySelector("#ara-sonuc .yer").click()); await y.waitForTimeout(2500);
+        const is = await y.evaluate(() => window.__gercek.durum().isaret);
+        denetle("gercek: kadrandan Sicaklik, arama yere gider", sc.k === "sicaklik" && sc.z && is && Math.abs(is[0] - 39.7) < 0.5, JSON.stringify({ ...sc, is }));
+      } else denetle("gercek: aciliyor", false);
+      denetle("gercek: sayfa hatasi yok", gh.length === 0, gh.join(" | "));
+      await y.close(); }
+
     // cevrimdisi: service worker her seyi onbellege almis olmali
     await p.evaluate(() => navigator.serviceWorker.ready); await bekle(2500);
     // Gercek kesinti: tarayicinin cevrimdisi taklidi yeniden baslayan service

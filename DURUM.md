@@ -289,6 +289,13 @@ aylık sıcaklık/yağış/kar WorldClim 2.1 ~4.9 km, rüzgâr NCEP 1°, akınt�
 göl/nehir/buzul/sınır Natural Earth 10m. Veri ~120 MB döşeme, git'te; ham veri değil (`gercek/uret/indir.sh`).
 Ayrıntı `gercek/README.md`. Önizleme: dalın Cloudflare önizleme adresi + `/gercek/`.
 
+**3 Aralık:** main bu dala alındı (C arayüzü ve ayrıntı sadeleştirmesi) ve `gercek/` arayüzü aynı tasarıma
+taşındı (sahibi: "arayüz güncellemesini ona da uygula"). Dokunuş artık beklemeden seçer (eskiden çift
+dokunmayı ayırmak için 260 ms bekliyordu), kaydırma ataletli, katman ve ay geçişi çapraz. Test 35/35
+(gerçek dünya için 3 denetim). Dünyam'ın ayarlar levhasında "Gerçek Dünya atlası" bağlantısı.
+Dallar 3 Aralık'ta temizlendi: kalanlar `main` ve `gercek-dunya` (sahibi: "gerçek dünya ve main hariç
+bir şey kalmasın"; `gercek-yasam` da silindi, yaşanabilirlik endeksi commit'leri bilerek bırakıldı).
+
 ## Arayüz yenileme (2 Aralık, `claude/repo-access-check-2kwdm0` dalı, main'e geçmedi)
 
 Sahibi: "komple baştan UI tasarımı… UX tarafında özellikle". Araştırma ve plan onaylandı, beş aşama:

@@ -1,6 +1,10 @@
 # Gerçek Dünya atlası
 
-Dünyam uygulamasının görünümünde, gerçek Dünya'nın atlası. Açmak: `gercek/`
+Dünyam uygulamasının görünümünde, gerçek Dünya'nın atlası. Arayüz 3 Aralık'tan beri Dünyam'ın C tasarımı (sahibi:
+"arayüz güncellemesini ona da uygula"): üstte başlık ve lejant şeridi, altta katman kadranı ve ay
+cetveli (oynat), dokununca halka ve açık katmanın değerini veren çağrı balonu, balondan ayrıntı
+kartı (kısa özet, dört sayı, klimagram, tek satırlık konular), katman, arama ve ayarlar alttan
+açılan levhalarda; görünüm `../style.css`'ten, farklar `gercek.css`'te. Açmak: `gercek/`
 (yayında `.../gercek/`, Dünyam'ın ayarlarında "Gerçek Dünya atlası").
 Uygulama `gercek/index.html`, `app.js`, `gercek.css`; görünüm Dünyam'ın
 `style.css`'inden. Veri `gercek/veri/`, önceden üretilmiş döşemeler.

@@ -1,26 +1,29 @@
-/* Gerçek Dünya atlası: Dünyam'ın style.css'i üzerine yalnız farklar */
-#zemin,#cizgi,#parcacik{position:absolute;inset:0;width:100%;height:100%}
-#cizgi,#parcacik{pointer-events:none}
+/* Gerçek Dünya atlası: Dünyam'ın style.css'i (C tasarımı) üzerine yalnız farklar */
+#zemin,#gecis,#cizgi,#parcacik{position:absolute;inset:0;width:100%;height:100%}
+#gecis,#cizgi,#parcacik{pointer-events:none}
+#gecis{will-change:opacity}
+#zemin{touch-action:none}
 a.ikon{text-decoration:none}
-#olcekcubugu{position:fixed;left:calc(var(--sol) + 16px);bottom:calc(var(--dok-h) + 12px);z-index:4;
-  font-size:11px;color:var(--yazi-2);pointer-events:none;display:flex;flex-direction:column;gap:3px}
-#olcekcubugu i{display:block;height:5px;border:1px solid rgba(228,223,211,.7);border-top:0}
-body:has(#kart:not([hidden])) #olcekcubugu{display:none}
-.k-satir{font-size:12px;color:var(--soluk);margin:2px 0 2px}
-.k-satir b{color:var(--yazi);font-weight:500;margin-right:2px}
-#kaynaklar p{margin:0;padding:8px 0;border-bottom:1px solid var(--cizgi);font-size:13px;color:var(--yazi-2)}
-#kaynaklar p b{display:block;color:var(--yazi);font-weight:500;font-size:14px;margin-bottom:2px}
-#kaynaklar a{color:var(--vurgu)}
-#ara-form{margin:10px 0 4px}
-#ara-kutu{width:100%;height:46px;padding:0 12px;border:1px solid var(--cizgi-2);border-radius:2px;background:transparent;
-  color:var(--yazi);font:16px var(--sans);outline:none;-webkit-appearance:none;appearance:none}
-#ara-kutu:focus{border-color:var(--vurgu)}
-#ara-sonuc,#osm-sonuc{margin-top:8px}
-.yer{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:10px 2px;border:0;border-bottom:1px solid var(--cizgi);
+.hud-sag{display:flex;gap:6px}
+.hud-sag .ikon{background:rgba(13,19,23,.72);box-shadow:0 0 0 1px var(--cizgi-2)}
+#olcekcubugu{position:fixed;left:calc(var(--sol) + 16px);bottom:calc(var(--alt-h) + 14px);z-index:4;
+  font-size:11px;color:var(--yazi-2);pointer-events:none;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#olcekcubugu i{display:block;height:5px;border:1.5px solid rgba(255,255,255,.75);border-top:0;border-radius:0 0 2px 2px}
+body:has(#detay:not([hidden])) #olcekcubugu,body:has(.levha.acik) #olcekcubugu{display:none}
+#kaynaklar p{margin:0;padding:8px 0;border-top:1px solid var(--cizgi);font-size:13px;color:var(--yazi-2)}
+#kaynaklar p b{display:block;color:var(--yazi);font-weight:600;font-size:14px;margin-bottom:2px}
+#kaynaklar a{color:var(--yazi)}
+#ara-form{margin:6px 0 4px}
+#ara-kutu{width:100%;height:46px;padding:0 14px;border:0;border-radius:10px;background:var(--yuzey-2);
+  color:var(--yazi);font:16px var(--sans);outline:none;-webkit-appearance:none;appearance:none;box-shadow:0 0 0 1px var(--cizgi-2)}
+#ara-kutu:focus{box-shadow:0 0 0 1.5px var(--yazi-2)}
+#ara-sonuc,#osm-sonuc{margin-top:6px}
+.yer{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:10px 8px;border-radius:8px;
   background:none;color:var(--yazi);text-align:left;font:15px var(--sans);cursor:pointer}
-.yer:active{background:var(--vurgu-zemin)}
+.yer+.yer{border-top:1px solid var(--cizgi)}
+.yer:active{background:rgba(255,255,255,.07)}
 .yer small{font-size:12px;color:var(--yazi-2);margin-top:2px}
-.yer mark{background:none;color:var(--vurgu)}
-#ara-osm{margin-top:14px}
+.yer mark{background:none;color:var(--yazi);font-weight:650}
+#ara-osm{margin-top:12px}
 .kucuk-not{font-size:11px}
-.kucuk-not a{color:var(--vurgu)}
+.kucuk-not a{color:var(--yazi-2)}
