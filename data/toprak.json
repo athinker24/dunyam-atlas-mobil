@@ -10,7 +10,7 @@
   "1": {
    "ad": "Ferralsol",
    "ne": "Şiddetle yıkanmış tropikal toprak; geriye demir ve alüminyum oksitleri kalır, besinlerin çoğu bitki örtüsündedir.",
-   "ornek": "Amazon, Kongo havzası",
+   "ornek": "Amazon, Kongo Havzası",
    "renk": [
     150,
     92,
@@ -21,7 +21,7 @@
   "2": {
    "ad": "Lixisol",
    "ne": "Savan toprağı; kurak mevsimi belirgindir, kil alt katmanda (B ufku) birikir. Verimi orta.",
-   "ornek": "Batı Afrika savanı, Hindistan yarımadası",
+   "ornek": "Batı Afrika savanı, Hint Yarımadası",
    "renk": [
     176,
     138,
@@ -142,7 +142,7 @@
   "13": {
    "ad": "Solonchak",
    "ne": "Tuzlu toprak; dışa akışı olmayan havzalarda buharlaşma tuzu yüzeye taşır.",
-   "ornek": "Hazar çevresi, Büyük Tuz Gölü havzası",
+   "ornek": "Hazar çevresi, Büyük Tuz Gölü Havzası",
    "renk": [
     196,
     192,

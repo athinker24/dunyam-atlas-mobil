@@ -31,8 +31,8 @@ from yasam import ss
 
 # kod: (ad, açıklama, Dünya'da tipik hayvanlar, Dünya'da örnek yer, renk)
 TOPLULUK = {
-    1: ("Tropik orman", "Katmanlı, her mevsim yeşil orman: ağaçta yaşayan türler baskın, tür sayısı en yüksek.",
-        "primatlar, papağan ve tukanlar, ağaç kurbağaları, jaguar ya da leopar", "Amazon, Kongo havzası", (30, 110, 70)),
+    1: ("Tropikal orman", "Katmanlı, her mevsim yeşil orman: ağaçta yaşayan türler baskın, tür sayısı en yüksek.",
+        "primatlar, papağan ve tukanlar, ağaç kurbağaları, jaguar ya da leopar", "Amazon, Kongo Havzası", (30, 110, 70)),
     2: ("Savan sürüleri", "Otlak ve seyrek ağaç: büyük otobur sürüleri ve onları izleyen yırtıcılar; sürüler yağmuru izleyerek göç eder.",
         "zebra ve antiloplar, fil, zürafa, aslan, sırtlan, akbaba", "Serengeti, Sahel'in güneyi, Cerrado", (196, 170, 80)),
     3: ("Ilıman orman", "Mevsimli yaprak döken ya da karışık orman: orta boy memeliler ve ötücü kuşlar.",
@@ -48,9 +48,9 @@ TOPLULUK = {
     8: ("Çöl", "Kurak ve seyrek bitkili: geceleri etkin, susuzluğa dayanıklı küçük hayvanlar.",
         "deve, çöl tilkisi, araptavşanı, akrep, kertenkele", "Sahra, Gobi", (222, 190, 140)),
     9: ("Dağ", "Yüksek ve dik arazi: kayalıklara uyum sağlamış otoburlar ve geniş alanda avlanan yırtıcılar; topluluk yükseklikle kuşak kuşak değişir.",
-        "yaban keçisi, dağ koyunu, kar leoparı, yak, akbaba", "Himalaya, Alpler, And dağları", (130, 110, 120)),
+        "yaban keçisi, dağ koyunu, kar leoparı, yak, akbaba", "Himalaya, Alpler, And Dağları", (130, 110, 120)),
     10: ("Sulak alan, nehir", "Büyük nehir yatağı ve göl kıyısı: su kuşları, balıklar ve suya bağlı memeliler; göçmen kuşların yolu üzerinde.",
-         "balıkçıl ve flamingolar, ördek ve kazlar, su samuru, sıcak bölgelerde timsah ve su aygırı", "Okavango, Tuna deltası, Pantanal", (70, 140, 190)),
+         "balıkçıl ve flamingolar, ördek ve kazlar, su samuru, sıcak bölgelerde timsah ve su aygırı", "Okavango, Tuna Deltası, Pantanal", (70, 140, 190)),
     11: ("Buz", "Kalıcı buz örtüsü: kara hayvanı yok denecek kadar az.", "kıyıda fok ve deniz kuşları", "Antarktika, Grönland'ın içi", (232, 236, 240)),
 }
 BIYOM_TOPLULUK = {1: (1, 2), 2: (3, 10, 16), 3: (4, 5, 6, 8), 4: (9,), 5: (11,), 6: (7,), 7: (12,), 8: (13, 14), 11: (15,)}

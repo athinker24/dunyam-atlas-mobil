@@ -59,9 +59,9 @@ sys.path.insert(0, os.path.join(KOK, "su")); sys.path.insert(0, KOK)
 # kod: (ad, açıklama, Dünya'da örnek, renk)
 TOPRAK = {
     1: ("Ferralsol", "Şiddetle yıkanmış tropikal toprak; geriye demir ve alüminyum oksitleri kalır, besinlerin çoğu bitki örtüsündedir.",
-        "Amazon, Kongo havzası", (150, 92, 58)),
+        "Amazon, Kongo Havzası", (150, 92, 58)),
     2: ("Lixisol", "Savan toprağı; kurak mevsimi belirgindir, kil alt katmanda (B ufku) birikir. Verimi orta.",
-        "Batı Afrika savanı, Hindistan yarımadası", (176, 138, 78)),
+        "Batı Afrika savanı, Hint Yarımadası", (176, 138, 78)),
     3: ("Acrisol", "Nemli tropikal ve astropikal orman toprağı; asitli ve yıkanmıştır, baz doygunluğu düşüktür.",
         "Güneydoğu Asya, Güney Çin", (140, 100, 66)),
     4: ("Luvisol", "Ilıman orman ya da Akdeniz toprağı; kil alt katmanda (B ufku) birikir, baz doygunluğu yüksektir.",
@@ -83,7 +83,7 @@ TOPRAK = {
     12: ("Andosol", "Taze volkanik külden oluşur; hafif ve süngerimsidir, suyu iyi tutar, genelde verimlidir.",
          "Java, Etiyopya ve Meksika yaylaları", (98, 90, 70)),
     13: ("Solonchak", "Tuzlu toprak; dışa akışı olmayan havzalarda buharlaşma tuzu yüzeye taşır.",
-         "Hazar çevresi, Büyük Tuz Gölü havzası", (196, 192, 176)),
+         "Hazar çevresi, Büyük Tuz Gölü Havzası", (196, 192, 176)),
     14: ("Fluvisol", "Taşkın ovası toprağı; genç ve katmanlıdır, her taşkında yenilenir. Nehir tarımının temelidir.",
          "Nil, Ganj, Mekong deltaları", (108, 88, 62)),
     15: ("Buz ve çıplak kaya", "Toprak oluşmamış; kalıcı buz ya da aşınmamış kaya.",

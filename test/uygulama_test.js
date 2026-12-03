@@ -337,7 +337,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const gm = await p.evaluate(async () => { const b = document.getElementById("bildirim"), g = [];
         new MutationObserver(() => g.push(b.textContent)).observe(b, { childList: true, characterData: true, subtree: true });
         document.getElementById("guncelle").click(); await new Promise(r => setTimeout(r, 2500)); return g; });
-      denetle("internetsizken guncelleme denetimi 'Guncel' demiyor", gm.length > 0 && !gm.some(t => /Güncel ·/.test(t)), JSON.stringify(gm));
+      denetle("internetsizken guncelleme denetimi 'Guncel' demiyor", gm.length > 0 && !gm.some(t => /güncel \(veri/i.test(t)), JSON.stringify(gm));
     }
     await ctx.setOffline(false);
   } catch (e) {

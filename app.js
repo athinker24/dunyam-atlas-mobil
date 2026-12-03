@@ -46,21 +46,21 @@ const KPAL = {
 // daha iyi anlarim"); siniflar Beck vd. 2023 1 km haritasindan, sehirlerin 5 km cevresinde
 // en cok gorulen sinif olarak olculdu.
 const KREF = {
-  Af:"Amazon, Kongo Havzası", Am:"Batı Hindistan kıyısı, Miami",
+  Af:"Amazon, Kongo Havzası", Am:"Hindistan'ın batı kıyısı, Miami",
   Aw:"Serengeti, Kuzey Avustralya", BWh:"Sahra, Arabistan",
   BWk:"Gobi, Taklamakan", BSh:"Akçakale, Ceylanpınar (Urfa'nın güneyi); Sahel",
   BSk:"Konya, Kayseri, Eskişehir; Moğolistan bozkırı", Csa:"İstanbul, İzmir, Adana, Ankara; Akdeniz kıyıları",
   Csb:"Kütahya, Tavşanlı, Bozüyük; Portekiz", Csc:"Yüksek And ve Kaskad yamaçları",
   Cwa:"Kuzey Hindistan, Güney Çin", Cwb:"Meksika ve Etiyopya yaylaları",
-  Cwc:"And yüksek yaylaları", Cfa:"Samsun, Ordu, Sakarya, Düzce; güneydoğu ABD",
+  Cwc:"And yüksek yaylaları", Cfa:"Samsun, Ordu, Sakarya, Düzce; ABD'nin güneydoğusu",
   Cfb:"Kastamonu; Batı Avrupa", Cfc:"İzlanda ve Faroe kıyıları",
-  Dsa:"Van, Muş, Erzincan, Bingöl; İran yaylası", Dsb:"Sivas, Ağrı, Yozgat, Bayburt (Doğu Anadolu yaylaları)",
+  Dsa:"Van, Muş, Erzincan, Bingöl; İran Platosu", Dsb:"Sivas, Ağrı, Yozgat, Bayburt (Doğu Anadolu yaylaları)",
   Dsc:"Erciyes, Uludağ, Süphan yamaçları; Gümüşhane yaylaları", Dsd:"Doğu Sibirya yükseltileri (çok nadir)",
-  Dwa:"Pekin, Kuzey Çin ovası", Dwb:"Vladivostok, Kuzey Kore dağları",
-  Dwc:"Transbaykal, kuzey Moğolistan taygası", Dwd:"Oymyakon, Verhoyansk",
-  Dfa:"Kağızman (Aras vadisi); Ukrayna, Chicago", Dfb:"Erzurum, Kars, Ardahan; Moskova",
+  Dwa:"Pekin, Kuzey Çin Ovası", Dwb:"Vladivostok, Kuzey Kore dağları",
+  Dwc:"Transbaykal, Moğolistan'ın kuzeyindeki tayga", Dwd:"Oymyakon, Verhoyansk",
+  Dfa:"Kağızman (Aras Vadisi); Ukrayna, Chicago", Dfb:"Erzurum, Kars, Ardahan; Moskova",
   Dfc:"Ardahan ve Kars yaylalarının yüksek kesimi; Sibirya taygası", Dfd:"Yakutistan",
-  ET:"Ağrı Dağı, Kaçkarlar, Aladağlar zirveleri; kutup tundrası", EF:"Grönland ve Antarktika buzulu",
+  ET:"Ağrı Dağı, Kaçkarlar, Aladağlar zirveleri; kutup tundrası", EF:"Grönland ve Antarktika buz örtüsü",
 };
 const GRUP = {A:"Tropikal", B:"Kurak", C:"Ilıman", D:"Soğuk", E:"Kutup"};
 const GRUP_RENK = {A:"#0078ff", B:"#ffdc64", C:"#64ff50", D:"#37c8ff", E:"#b2b2b2"};
@@ -996,7 +996,7 @@ function baslat(J, resimler){
     const p = pikselOku(BV, x, y), b = BJ.biyomlar[p[0]]; if(!b) return "";
     // nem oranı (gerçek / olası buharlaşma) önce sözle, sayı parantezde
     const a = p[1]/200, nem = a >= 0.75 ? "nem bol" : a >= 0.45 ? "nem orta" : a >= 0.2 ? "kurak" : "çok kurak";
-    return kalem("Bitki örtüsü", b.ad, `<p>${b.ne}</p><p class="soluk">Dünya'da: ${b.ornek}</p>`
+    return kalem("Bitki örtüsü", b.ad, `<p>${b.ne}</p><p class="soluk">Dünya'da: ${b.ornek}.</p>`
       + `<p class="soluk">Neden: en soğuk ay ${eksi(p[2] - 100)} °C; ${nem} (gerçek buharlaşmanın olası buharlaşmaya oranı ${virgul(a.toFixed(2))}).</p>`, `rgb(${b.renk.join(",")})`);
   }
 
@@ -1011,7 +1011,7 @@ function baslat(J, resimler){
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
     const p = pikselOku(TPV, x, y), t = TPJ.topraklar[p[0]]; if(!t) return "";
-    return kalem("Toprak", t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}</p>`, `rgb(${t.renk.join(",")})`);
+    return kalem("Toprak", t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}.</p>`, `rgb(${t.renk.join(",")})`);
   }
 
 
@@ -1577,7 +1577,7 @@ function baslat(J, resimler){
       return; }
     if(katman==="arazi" && TK && ayar.araziMod==="levha"){
       el.innerHTML = araziSec + `<div class="tk-not"><span><i class="yak"></i>yakınsak</span><span><i class="ira"></i>ıraksak</span>`
-        + `<span><i class="don"></i>dönüşüm</span><span><b class="vk"></b>volkan</span><span><b class="vk s"></b>sönmüş</span></div>`;
+        + `<span><i class="don"></i>dönüşüm</span><span><b class="vk"></b>etkin volkan</span><span><b class="vk s"></b>sönmüş volkan</span></div>`;
       return; }
     el.innerHTML = araziSec + dolNot + sicNot + `<div class="olcek"><div class="serit" style="background:${o.serit}"></div><div class="etiketler">`
       + o.etiket.map((e,k)=>`<span style="left:${e.x*100}%">${e.t}${k===o.etiket.length-1?` <span class="birim">${o.birim}</span>`:""}</span>`).join("")
@@ -1675,7 +1675,7 @@ function baslat(J, resimler){
   }
   // künye metinleri uret.py'den yerelleşmiş gelir (ondalık virgül, binlik nokta)
   $("#kunye").innerHTML = D.J.facts.map(([b,v])=>`<dt>${b}</dt><dd>${v}</dd>`).join("")
-    + `<dt>hücre boyutu</dt><dd>${virgul(((B[2]-B[0])/W).toFixed(2))}°</dd>`;
+    + `<dt>Hücre boyutu</dt><dd>${virgul(((B[2]-B[0])/W).toFixed(2))}°</dd>`;
   const gecen = D.R.sanity.filter(c=>c.gecti).length;
   $("#tutarlilik-say").textContent = `${gecen}/${D.R.sanity.length}`;
   $("#tutarlilik").innerHTML = D.R.sanity.map(c=>`<div class="denetim${c.gecti?"":" dustu"}"><span>${c.ad}<small>${virgul(c.aciklama).replace(/(^|[\s(])-(?=\d)/g, "$1\u2212")}</small></span></div>`).join("");
@@ -1917,7 +1917,7 @@ function baslat(J, resimler){
     const yag = ayAraligi(K.yagar[j]);
     if(!yag && !K.ortu[j]) return kalem("Kar", "yok");
     const sw = K.swe.map(a=>a[j]), en = sw.indexOf(Math.max(...sw));
-    const deger = K.kalici[j] ? "kalıcı (buzul)" : K.ortu[j] ? (K.ortu[j] === 12 ? "bütün yıl yerde" : `${K.ortu[j]} ay örtü`) : "yağar ama tutmaz";
+    const deger = K.kalici[j] ? "kalıcı (buzul)" : K.ortu[j] ? (K.ortu[j] === 12 ? "bütün yıl yerde" : `${K.ortu[j]} ay yerde`) : "yağar ama tutmaz";
     return kalem("Kar", deger, `<p>${yag ? (yag === "bütün yıl" ? "Kar yıl boyu yağabilir." : `Kar yağan aylar: ${yag}.`) : "Kar seyrek yağar."}`
       + `${K.ortu[j] && !K.kalici[j] && K.ortu[j] < 12 ? ` Kar örtüsünün yerde olduğu aylar: ${ayAraligi(K.ortuAy[j])}.` : ""}`
       + `${K.ortu[j] && !K.kalici[j] ? ` En kalın olduğu ay ${AYLAR[en]} (${Math.round(sw[en])} mm su).` : ""}</p>`);
@@ -1949,7 +1949,7 @@ function baslat(J, resimler){
       + `Yağış ${virgul(((B[2]-B[0])/W).toFixed(2))} derecelik iklim hücresinin değeridir.`;
     return `<header class="d-bas"><i style="background:${KPAL[ad]||"#888"}"></i><div><h3>${D.KNAME[ad]||"Kara"}</h3>`
       + `<p><b>${ad||""}</b> ${bin(zI)} m · ${konum}</p></div></header>`
-      + `<p class="d-cumle">${iklimCumlesi(T, P)}</p>` + (KREF[ad] ? `<p class="d-ref">Dünya'da benzeri: ${KREF[ad]}</p>` : "")
+      + `<p class="d-cumle">${iklimCumlesi(T, P)}</p>` + (KREF[ad] ? `<p class="d-ref">Dünya'da benzeri: ${KREF[ad]}.</p>` : "")
       + kutular(sayi)
       + bol("İklim", klimKutu(klimV = {T, P, gun, kar: K1.kar.map(a=>a[0]), ortuAy: K1.ortuAy[0]}, klimAy = donem) + karSatiri(K1, 0) + gunSatiri(gun))
       + bol("Yeryüzü", kalem("Yükseklik", `${bin(zI)} m`) + tektSatiri(lon, lat))
@@ -1973,7 +1973,7 @@ function baslat(J, resimler){
     const km = YARICAP*Math.acos(Math.min(1, Math.sin(la1)*Math.sin(klat) + Math.cos(la1)*Math.cos(klat)*Math.cos(lo1-klon)));
     const kmYaz = v => (v < 200 ? Math.round(v/10)*10 : Math.round(v/50)*50).toLocaleString("tr-TR");
     const karaYon = YONDE[Math.round(((Math.atan2(Math.sin(klon-lo1)*Math.cos(klat), Math.cos(la1)*Math.sin(klat) - Math.sin(la1)*Math.cos(klat)*Math.cos(klon-lo1))/rad) + 360) % 360 / 45) % 8];
-    const karaSinif = D.KCODE[String(D.kop[k])], kiyi = km < 30 ? "kıyıya yakın" : `kıyıya ~${kmYaz(km)} km`;
+    const karaSinif = D.KCODE[String(D.kop[k])], kiyi = km < 30 ? "Kıyıya yakın" : `Kıyıya ~${kmYaz(km)} km`;
     const satirlar = [];
     let sayilar = null, serit = "";
     if(D.dol){
@@ -1983,7 +1983,7 @@ function baslat(J, resimler){
       const HZ = AYLAR.map((_, a) => dolOrnek(D, D.dol.hiz[a], x, y));
       const hiz = dolOrnek(D, D.dol.hiz[m], x, y), u = dolOrnek(D, D.dol.u[m], x, y), v = dolOrnek(D, D.dol.v[m], x, y);
       const bf = beaufort(hiz);
-      sayilar = [[`${r1(donem<0 ? T.reduce((p,c)=>p+c,0)/12 : T[donem])}°`, donem<0 ? "su, yıllık" : `su, ${AYLAR[donem]}`],
+      sayilar = [[`${r1(donem<0 ? T.reduce((p,c)=>p+c,0)/12 : T[donem])}°`, donem<0 ? "yıllık su sıcaklığı" : `${AYLAR[donem]} su sıcaklığı`],
         [`${eksi(Math.round(Math.min(...T)))} / ${eksi(Math.round(Math.max(...T)))}°`, "en düşük / en yüksek"], [r1(hiz), "m/s rüzgâr"], [String(bf), "bofor"]];
       // yon: aylik vektor hizin yarisindan kucukse tek bir yon yok (gece denetimi)
       const yon = (a, uu, vv) => Math.hypot(uu, vv) >= 0.5*a ? nereden(uu, vv) : null;
@@ -2293,7 +2293,7 @@ function klimKutu(V, secili){
   // lejantta yalnız grafikte gerçekten olan öğeler (kar, örtü, su açığı her yerde yok)
   const kar = V.kar && V.kar.some((k, m) => Math.min(k, V.P[m]) >= 1), ortu = !!V.ortuAy, sa = suAcigi(V.T, V.P).some(Boolean);
   return `<div class="klim"><div class="klim-oku">${klimOku(V, secili)}</div><div class="klim-svg">${klimagram(V, secili)}</div>`
-    + `<div class="klim-not"><span><i class="t"></i>sıcaklık</span>${V.gun ? `<span><i class="bant"></i>gece–gündüz</span>` : ""}`
+    + `<div class="klim-not"><span><i class="t"></i>sıcaklık</span>${V.gun ? `<span><i class="bant"></i>gece-gündüz</span>` : ""}`
     + `<span><i class="y"></i>yağış</span>${kar ? `<span><i class="k"></i>kar</span>` : ""}${ortu ? `<span><i class="o"></i>kar örtüsü</span>` : ""}${sa ? `<span><i class="sa"></i>su açığı</span>` : ""}</div></div>`;
 }
 
@@ -2375,6 +2375,6 @@ document.addEventListener("click", async e => {
     // cevrimiciyken istek dusuyorsa en olasi sebep Cloudflare Access oturumunun
     // dolmasi (giris sayfasina yonlendirme CORS'ta duser); cozum yeniden acmak
     bildir(navigator.onLine === false ? "İnternet yok; önbellekteki sürüm açık"
-      : "Sunucuya ulaşılamadı. Oturum dolmuş olabilir: uygulamayı kapatıp yeniden aç", 5000); }
+      : "Sunucuya ulaşılamadı. Oturum dolmuş olabilir; uygulamayı kapatıp yeniden aç.", 5000); }
 });
 acilis();

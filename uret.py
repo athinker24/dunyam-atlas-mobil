@@ -226,10 +226,10 @@ _ACIKLAMA = [
     (r"^NaN ya da sonsuz deger var: (.*)$", lambda m: "Tanımsız ya da sonsuz değer var: " + m[1]),
     (r"^en dusuk %s mm/ay$" % _SAYI, lambda m: "En düşük aylık yağış %s mm" % m[1]),
     (r"^okyanus-aylarin %%(\d+)'\w+ donma noktasinda \(%s C\); (.*)$" % _SAYI,
-     lambda m: "Okyanustaki hücre ve ayların %%%s donma noktasında (%s °C). %s." % (
+     lambda m: "Okyanustaki hücre ve ayların %%%s donma noktasında (%s °C); %s" % (
          _iyelik(int(m[1])), m[2],
-         "Buz üstündeki hava kıyıya taşınıyor; buz-albedo etkisi modelde yok"
-         if "kiyiya" in m[3] else "Buz yüzeyi ve buz-albedo etkisi modelde yok")),
+         "buz üstündeki hava kıyıya taşınıyor, buz-albedo etkisi modelde yok"
+         if "kiyiya" in m[3] else "buz yüzeyi ve buz-albedo etkisi modelde yok")),
     (r"^en yuksek SST %s C \(tavan %s\)$" % (_SAYI, _SAYI),
      lambda m: "En yüksek deniz yüzeyi sıcaklığı %s °C (sınır %s °C)" % (m[1], m[2])),
     (r"^%s C, hedef %s C(?:; okyanus-aylarin %%(\d+)'\w+ donma noktasinda \(buz yuzeyi modellenmiyor\))?$" % (_SAYI, _SAYI),
@@ -366,14 +366,14 @@ def kunye(w, g, yillik_yagis):
     ondalik = lambda v, n: ("%.*f" % (n, v)).replace(".", ",")
     binlik = lambda v: "{:,.0f}".format(v).replace(",", ".")
     return [
-        ["gün uzunluğu", ondalik(w.rotation_period_h, 1).rstrip("0").rstrip(",") + " saat"],
-        ["eksen eğikliği", ondalik(w.axial_tilt_deg, 1) + "°"],
-        ["yıl", binlik(w.year_length_days) + " gün"],
-        ["kara payı", "%" + ondalik(100 * alan[kara].sum() / alan.sum(), 1)],
-        ["kara kuşağı", "%s ile %s arası" % (yon(lat.max()), yon(lat.min()))],
-        ["en yüksek nokta", "%s m (hücre ortalaması %s m)"
+        ["Gün uzunluğu", ondalik(w.rotation_period_h, 1).rstrip("0").rstrip(",") + " saat"],
+        ["Eksen eğikliği", ondalik(w.axial_tilt_deg, 1) + "°"],
+        ["Yıl uzunluğu", binlik(w.year_length_days) + " gün"],
+        ["Kara payı", "%" + ondalik(100 * alan[kara].sum() / alan.sum(), 1)],
+        ["Kara kuşağı", "%s ile %s arası" % (yon(lat.max()), yon(lat.min()))],
+        ["En yüksek nokta", "%s m (hücre ortalaması %s m)"
          % (binlik(w.heightmap["max_elev_m"]), binlik(float(g.elev[kara].max())))],
-        ["kara yağışı", "%s mm/yıl" % binlik(agir)],
+        ["Kara yağışı", "%s mm/yıl" % binlik(agir)],
     ]
 
 
