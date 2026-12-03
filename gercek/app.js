@@ -445,13 +445,13 @@ $("#ara-form").onsubmit = e => { e.preventDefault(); osmAra(); };
 $("#ara-osm").onclick = osmAra;
 
 function olcekCubugu(){ const g = gorunen(); const [, lat] = ekranDen(g.w/2, g.h/2);
-  const kmPx = 111.32*Math.cos(lat*DEG)/V.k; const hedef = kmPx*110;
+  const kmPx = 111.32*Math.cos(Math.min(85, Math.abs(lat))*DEG)/V.k; const hedef = kmPx*110;
   const adim = [1,2,5,10,20,50,100,200,500,1000,2000,5000].find(a => a >= hedef*0.5) || 5000;
   const el = $("#olcekcubugu"); el.querySelector("i").style.width = (adim/kmPx) + "px";
   el.querySelector("span").textContent = adim.toLocaleString("tr-TR") + " km"; }
 function cozunurlukYaz(z){ const g = gorunen(); const [, lat] = ekranDen(g.w/2, g.h/2);
-  const km = 180/(512*2**z)*111.32, kmc = km*Math.cos(lat*DEG);
-  $("#cozunurluk-not").textContent = `Şu an çizilen en ince seviye z${z}: bir piksel ekvatorda ${virgul(km.toFixed(km < 10 ? 1 : 0))} km, ekran ortasının enleminde ${virgul(kmc.toFixed(1))} × ${virgul(km.toFixed(1))} km (${virgul((km*kmc).toFixed(km*kmc < 10 ? 1 : 0))} km²). En ince seviyeler: Köppen z5 (~1,2 km), zemin, kabartma ve yükseklik z5 karada (~1,2 km; denizde z4, ~2,4 km), sıcaklık, yağış ve kar z3 (~4,9 km).`; }
+  const km = 180/(512*2**z)*111.32, kmc = km*Math.cos(Math.min(85, Math.abs(lat))*DEG);
+  $("#cozunurluk-not").textContent = `Şu an çizilen en ince seviye z${z}: bir piksel ekvatorda ${virgul(km.toFixed(km < 10 ? 1 : 0))} km, ekran ortasının enleminde ${virgul(kmc.toFixed(1))} × ${virgul(km.toFixed(1))} km (${(km*kmc).toLocaleString("tr-TR", {maximumFractionDigits: km*kmc < 10 ? 1 : 0})} km²). En ince seviyeler: Köppen z5 (~1,2 km), zemin, kabartma ve yükseklik z5 karada (~1,2 km; denizde z4, ~2,4 km), sıcaklık, yağış ve kar z3 (~4,9 km).`; }
 
 /* ---- parçacıklar (rüzgâr, akıntı) ---- */
 let parc = [], animasyon = 0;
@@ -622,13 +622,13 @@ function denizDetay(o){
   let sayi = "", satir = [];
   if(dz.some(Boolean)){ const s = dz.map(x => x ? x.sst : null), g = s.filter(v => v !== null), mx = Math.max(...g), mn = Math.min(...g);
     const buz = dz.map((x, m) => x && x.buz > 15);
-    sayi = kutular([[`${r0(g.reduce((a, b) => a + b, 0)/g.length)}°`, "su, yıllık"], [`${r0(mx)}°`, `en sıcak ay · ${AYLAR[s.indexOf(mx)].slice(0, 3)}`],
+    sayi = kutular([[`${r0(g.reduce((a, b) => a + b, 0)/g.length)}°`, "yıllık su sıcaklığı"], [`${r0(mx)}°`, `en sıcak ay · ${AYLAR[s.indexOf(mx)].slice(0, 3)}`],
       [`${r0(mn)}°`, `en soğuk ay · ${AYLAR[s.indexOf(mn)].slice(0, 3)}`], [String(buz.filter(Boolean).length), "buzlu ay"]]);
     satir.push(kalem("Su sıcaklığı", `${r1(s[ay] ?? g[0])}° · ${AYLAR[ay]}`, `<div class="k-serit">${dz.map((x, m) => `<div${m === S.ay ? ' class="sec"' : ""}><span>${AY_HARF[m]}</span><i>${x ? eksi(Math.round(x.sst)) : "–"}</i></div>`).join("")}</div>`));
     satir.push(kalem("Deniz buzu", buz.some(Boolean) ? ayAraligi(buz.reduce((a, b, m) => a | (b ? 1 << m : 0), 0)) : "yok")); }
   if(rz){ const hz = Math.hypot(...rz); satir.push(kalem("Rüzgâr", `${nereden(rz[0], rz[1])}, ${r1(hz)} m/s`, `<p>${AY_DE[ay]} rüzgârın kuvveti ${bofor(hz)} bofor.</p>`)); }
   if(ak){ const hz = Math.hypot(...ak); satir.push(kalem("Akıntı", `${yone(ak[0], ak[1])}, ${Math.round(hz*100)} cm/s`)); }
-  return `<header class="d-bas"><i style="background:#1d3544"></i><div><h3>${ad}</h3><p>${o.yuk !== null ? (o.yuk < 0 ? `derinlik ${bin(-o.yuk)} m · ` : `${bin(o.yuk)} m · `) : ""}${konumYaz(o.lon, o.lat)}</p></div></header>`
+  return `<header class="d-bas"><i style="background:#1d3544"></i><div><h3>${ad}</h3><p>${o.yuk !== null ? (o.yuk < 0 ? `Derinlik ${bin(-o.yuk)} m · ` : `${bin(o.yuk)} m · `) : ""}${konumYaz(o.lon, o.lat)}</p></div></header>`
     + sayi + bol(ad, satir.join("")) + `<p class="d-not">Su: NOAA OISST 1991-2020. Akıntı: GDP şamandıraları. Rüzgâr: NCEP 1991-2020.</p>`; }
 
 /* ---- klimagram (Dünyam'ın iki panelli klimagramı; gece-gündüz bandı ve kar bu veride yok) ---- */
@@ -688,7 +688,7 @@ function klimKutu(V, secili){
   // lejantta yalnız grafikte gerçekten olan öğeler (kar, örtü, su açığı her yerde yok)
   const kar = V.kar && V.kar.some((k, m) => Math.min(k, V.P[m]) >= 1), ortu = !!V.ortuAy, sa = suAcigi(V.T, V.P).some(Boolean);
   return `<div class="klim"><div class="klim-oku">${klimOku(V, secili)}</div><div class="klim-svg">${klimagram(V, secili)}</div>`
-    + `<div class="klim-not"><span><i class="t"></i>sıcaklık</span>${V.gun ? `<span><i class="bant"></i>gece–gündüz</span>` : ""}`
+    + `<div class="klim-not"><span><i class="t"></i>sıcaklık</span>${V.gun ? `<span><i class="bant"></i>gece-gündüz</span>` : ""}`
     + `<span><i class="y"></i>yağış</span>${kar ? `<span><i class="k"></i>kar</span>` : ""}${ortu ? `<span><i class="o"></i>kar örtüsü</span>` : ""}${sa ? `<span><i class="sa"></i>su açığı</span>` : ""}</div></div>`;
 }
 
@@ -872,7 +872,7 @@ function fotoAl(sure){ if(azHareket.matches) return;
 
 /* ---- lejant (katman levhasında) ve başlık ---- */
 function olcekHtml(dur, etiket, birim){ return `<div class="olcek"><div class="serit" style="background:linear-gradient(to right,${dur.join(",")})"></div>`
-  + `<div class="etiketler">${etiket.map(([t, s]) => `<span style="left:${t*100}%">${s}</span>`).join("")}</div>${birim ? `<p class="not">${birim}</p>` : ""}</div>`; }
+  + `<div class="etiketler">${etiket.map(([t, s]) => `<span style="left:${t*100}%">${s}</span>`).join("")}</div>${birim ? `<p class="not">${birim[0].toLocaleUpperCase("tr-TR") + birim.slice(1)}</p>` : ""}</div>`; }
 function aciklamaYaz(){ const el = $("#aciklama"), k = S.katman, yil = S.ay < 0;
   if(k === "kop"){ const pay = D.kop.pay, g = {A:0,B:0,C:0,D:0,E:0}; for(const [a, v] of Object.entries(pay)) g[a[0]] += v;
     el.innerHTML = (S.izole ? `<div class="izole"><span>Yalnız <b>${S.izole}</b>: ${KNAME[S.izole]} (%${virgul(pay[S.izole].toFixed(1))})</span><button id="izole-kapat">Hepsi</button></div>` : "")
