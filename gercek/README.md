@@ -54,6 +54,16 @@ makine ve gerçek verim yok; Nil vadisi gibi sulanan çöl şeritleri baskın to
 yüzünden düşük çıkabilir. Sağlama tablosu `tarim.py` çıktısında (Iowa ve Pampalar 100, Po 91, Paris 91, Kuzey Çin Ovası 88,
 Amazon 54, Sahra 1, Tibet 0,4).
 
+## Tarım alanı (gözlem)
+
+Tarım katmanıyla karşılaştırmak için gözlenmiş harita: Potapov vd. (2021, Nature Food 2) küresel tarım alanı haritası, 2019,
+30 m uydu verisinden 3 km'ye özetlenmiş piksel başına tarım alanı yüzdesi (GLAD, Maryland Üniversitesi, CC BY 4.0).
+Model değil gözlemdir; otlak, meyve bahçesi ve kaydırmalı tarım sayılmaz, kapsam 70°K ile 60°G. Balonda "%88 tarım alanı" ve
+"Model: çok yüksek · 100/100", kartta yorumlu karşılaştırma satırı. Sayısal karşılaştırma (3 Aralık, alan ağırlıklı, kara):
+modelin puanı ile tarım alanı payı arasında Pearson r = 0,41; model sınıfına göre ortalama tarım alanı Elverişsiz %3, Çok düşük %9,
+Düşük %10, Orta %18, Yüksek %35, Çok yüksek %41. Sıralama tutuyor, ama elverişli yerlerin de yarıdan fazlası işlenmiyor:
+tarım alanı doğal elverişlilikten fazlasına bağlı (nüfus, sulama altyapısı, politika, tarih).
+
 ## Yeniden üretmek
 
 Ham veri git'te değil (~4 GB). `gercek/uret/indir.sh` indirir (Beck haritası

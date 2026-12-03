@@ -328,6 +328,17 @@ const RENK = async () => { const A = window.__atlas, a = [];
           await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
           const tk = await y.evaluate(() => ({ et: document.querySelectorAll("#detay .etken").length, toprak: [...document.querySelectorAll("#detay .kalem")].some(e => /^\s*Toprak/.test(e.textContent)) }));
           denetle("gercek: Tarim katmani, Paris'te yuksek sinif ve puan, kartta dort etken ve toprak", /Tarım/.test(hd) && /sulamalı/.test(hd) && /(Yüksek|Çok yüksek) · \d+\/100/.test(tb) && tk.et === 4 && tk.toprak, JSON.stringify({ hd, tb, tk, durum: await y.evaluate(() => window.__gercek.durum()) }));
+          // Gozlenen tarim alani (Potapov vd.): Iowa'da yuksek pay, kartta modelle karsilastirma satiri
+          await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+          await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Tarım alanı").click());
+          await y.waitForFunction(() => window.__gercek.durum().katman === "tarimg", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
+          const io = await ekr(-93.5, 42.0); await y.touchscreen.tap(io.x, io.y);
+          await y.waitForFunction(() => /tarım alanı/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+          const gb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+          await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
+          const gk = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /Tarım alanı \(gözlem\)/.test(e.textContent)));
+          const gp = +(/%(\d+) tarım alanı/.exec(gb) || [0, 0])[1];
+          denetle("gercek: Tarim alani (gozlem), Iowa'da yuksek pay ve modelle karsilastirma", gp >= 50 && /Model/.test(gb) && gk, gb);
         }
       } else denetle("gercek: aciliyor", false);
       denetle("gercek: sayfa hatasi yok", gh.length === 0, gh.join(" | "));

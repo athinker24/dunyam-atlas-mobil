@@ -425,6 +425,13 @@ Bilinen: toprak sırası ve nehir yarıçapı seçimdir; 250 m toprak çoğunlu�
 yansıtmayabilir. Test: "gercek: Tarim katmani" (Paris'te yüksek sınıf). Kök testte aralıklı iki zamanlama hatası var
 (cetvel/oynat, levha kapat); Tarım'dan bağımsız, yeniden koşunca geçiyor.
 
+### Gerçek Dünya: gözlenen tarım alanı (3 Aralık, `gercek-dunya`; sahibi: "karşılaştırmak için gerçek araştırmalar sonucunda çıkan bir tarım katmanı daha")
+
+Potapov vd. 2021 (GLAD) 3 km tarım alanı yüzdesi, 2019; kadranda "Tarım alanı", `veri/tg`, `tgv`, `tarim_gozlem.json`
+(+~19 MB), üretici `uret/tarim_gozlem.py`. Balonda gözlem ve modelin sınıfı yan yana, kartta karşılaştırma satırı. FAO/IIASA
+GAEZ v4 uygunluk indeksi daha doğrudan bir karşılaştırma olurdu, ama dosyalar ArcGIS portalının arkasında ve doğrudan
+indirilemedi; elle indirilirse aynı yoldan eklenebilir. Sonuç: Pearson r 0,41; Elverişsiz %3, Çok yüksek %41 tarım alanı.
+
 ### Gerçek Dünya: dokununca gecikme (3 Aralık, `gercek-dunya`; sahibi: "bir yere basınca birkaç saniye bilgi gelmiyor")
 
 Yerelde ağ yok sayıldığı için görünmüyordu; CDP ile ağ ≈ 2 Mbps, 100 ms kısılınca yeniden üretildi: balon 6-15 sn.
