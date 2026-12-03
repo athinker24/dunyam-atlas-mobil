@@ -7,3 +7,4 @@ toprak/_*.npz
 deney/*.npz
 deney/*.log
 deney/akinti_*.json
+gercek/_ham/
