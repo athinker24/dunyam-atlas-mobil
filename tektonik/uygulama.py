@@ -37,6 +37,74 @@ YAY_ESIK = 1.0            # cm/yıl
 PAY = 6.0                 # harita kutusunun dışına taşan pay (derece)
 
 
+# Okunur metin (3 Aralık, sahibi: "yazım kurallarına uygun olmayan şeyleri düzelt"):
+# ozet.json'un notları model çıktısı ve hikâye karşılaştırmasını birlikte taşıyor
+# ("Hikâyede: dalma (Subduction), ... 3, 2'nin altına"). Uygulamaya yalnız modelin
+# cümlesi gider; özel adın eki kesme işaretiyle ve ünlü uyumuyla yazılır.
+AD_DUZELT = {"2'nin doğu açığı": "Kuzey Levhası'nın doğu açığı"}
+SINIF_AD = {"OSR": "okyanus sırtı", "OTF": "okyanus dönüşüm fayı", "OCB": "okyanusal yakınsama",
+            "SUB": "dalma-batma", "CRB": "kıta yarığı", "CTF": "kıta dönüşüm fayı",
+            "CCB": "kıta çarpışması", "PAS": "hareketsiz"}
+TUR_AD = {"kıta + okyanus": "kıtasal ve okyanusal kabuk", "okyanus": "okyanusal kabuk",
+          "okyanus (atlasın kendi levhası)": "okyanusal kabuk (atlas çerçevesinin levhası)"}
+
+
+def _son_unlu(s):
+    for c in reversed(s.lower()):
+        if c in "aıoueiöü":
+            return c
+    return "e"
+
+
+def _ek(ad, tur):
+    """Özel ada kesmeyle ek: tamlayan (Levhası'nın, Blok'un) ya da yönelme (Levhası'na, Blok'a)."""
+    u = _son_unlu(ad); unlu_son = ad[-1].lower() in "aıoueiöü"
+    if tur == "in":
+        k = {"a": "ı", "ı": "ı", "o": "u", "u": "u", "e": "i", "i": "i", "ö": "ü", "ü": "ü"}[u]
+        return "%s'%s%sn" % (ad, "n" if unlu_son else "", k)
+    # ünlüyle biten adlar burada hep iyelikli tamlama (Levhası, Bloğu): kaynaştırma n
+    k = "a" if u in "aıou" else "e"
+    return "%s'%s%s" % (ad, "n" if unlu_son else "", k)
+
+
+def ad_duzelt(ad):
+    ad = AD_DUZELT.get(ad, ad).replace(" (uzak)", "")
+    return ("İ" + ad[1:] if ad[:1] == "i" else ad[:1].upper() + ad[1:]) if ad else ad
+
+
+def not_duzelt(n):
+    import re
+    if not n:
+        return n
+    tasarim = n.startswith("[tasarım] ")
+    n = n.replace("[tasarım] ", "").split(" Hikâyede:")[0]
+    sayi = lambda r: r.replace(".", ",")
+    m = re.match(r"^(.+?), (.+?) altına dalıyor \(([\d.]+) cm/yıl\)\.$", n)
+    if m:
+        n = "%s, %s altına dalıyor; yılda %s cm." % (m[1], _ek(m[2], "in"), sayi(m[3]))
+    m = re.match(r"^(.+?), (.+?) levhasına çarpıyor, altına giriyor \(([\d.]+) cm/yıl\)\.$", n)
+    if m:
+        n = "%s, %s çarpıp altına giriyor; yılda %s cm." % (m[1], _ek(m[2], "e"), sayi(m[3]))
+    m = re.match(r"^(.+?) ile (.+?) birbirinden ayrılıyor \(([\d.]+) cm/yıl\)\.$", n)
+    if m:
+        n = "%s ile %s birbirinden ayrılıyor; yılda %s cm." % (m[1], m[2], sayi(m[3]))
+    return n + (" Bu sınır hikâyede yok; atlas için eklendi." if tasarim else "")
+
+
+def okunur(veri):
+    veri["siniflar"] = {k: SINIF_AD.get(k, v) for k, v in veri["siniflar"].items()}
+    for s in veri["sinirlar"]:
+        s["ad"] = ad_duzelt(s["ad"]); s["n"] = not_duzelt(s["n"])
+    for k in veri["kusaklar"] + veri["yariklar"]:
+        k["ad"] = ad_duzelt(k["ad"])
+    for L in veri["levhalar"].values():
+        L["tur"] = TUR_AD.get(L["tur"], L["tur"])
+        L["yon"] = {"sabit (çerçeve)": "sabit"}.get(L["yon"], L["yon"])
+        if L["yon"].endswith(" (dönerek)"):
+            L["yon"] = "dönerek " + L["yon"][:-len(" (dönerek)")]
+    return veri
+
+
 def kutu():
     J = json.load(open(os.path.join(KOK, "data", "atlas.json"), encoding="utf-8"))
     return J["data"]["regions"]["global"]["bounds"]      # [lon0, lat0, lon1, lat1]
@@ -195,6 +263,7 @@ def main():
                 siniflar=oz["siniflar"], kesit=[round(v, 4) for v in kesit], levhalar=levhalar,
                 sinirlar=sinirlar, kusaklar=kusak_cikis, yariklar=yarik_cikis,
                 olcut=dict(cephe_km=CEPHE_KM, kusak_km=KUSAK_KM, yay_esik_cm_yil=YAY_ESIK))
+    veri = okunur(veri)
     yol = os.path.join(KOK, "data", "tektonik.json")
     with open(yol, "w", encoding="utf-8") as fh:
         json.dump(veri, fh, ensure_ascii=False, separators=(",", ":"))

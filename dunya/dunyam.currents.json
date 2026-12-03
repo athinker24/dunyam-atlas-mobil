@@ -4,7 +4,7 @@
   "_havza": "Tek buyuk okyanus havzasi: kitanin dogu kiyisinden dogu yonunde 180'i gecip bati kiyisina kadar, 265 derece. Havzanin BATI siniri = kitanin DOGU kiyisi (dar/hizli/sicak), havzanin DOGU siniri = kitanin BATI kiyisi (genis/yavas/SOGUK, colleri yaratan taraf).",
   "currents": [
     {
-      "name": "Jir 1 bati kenari - Dogu Kiyi Akintisi (sicak)",
+      "name": "Jir 1 batı kenarı - Doğu Kıyı Akıntısı",
       "path": [
         [
           26.7,
@@ -57,7 +57,7 @@
       "note": "Dogu (0-17N) ile bati (17-37N) ruzgarlari arasindaki saat yonunde jirin BATI kenari — havzanin bati siniri, yani kitanin DOGU kiyisi. Gulf Stream / Kuroshio esdegeri: dar, hizli, sicak. Membada zayif, mansapta guclu (taper)."
     },
     {
-      "name": "Jir 1 dogu kenari - Bati Kiyi Akintisi (soguk)",
+      "name": "Jir 1 doğu kenarı - Batı Kıyı Akıntısı",
       "path": [
         [
           -47.3,
@@ -110,7 +110,7 @@
       "note": "Ayni jirin DOGU kenari — havzanin dogu siniri, kitanin BATI kiyisi. Genis, yavas, soguk; kiyi yukselimi tasir ve KIYI COLLERINI YARATAN sey budur (Kaliforniya / Kanarya / Humboldt). Kalibrasyon kurali: yol kiyiya yapisik, genislik ~300 km — genis tanimlamak kiyiyi fazla sicak birakiyor."
     },
     {
-      "name": "Jir 2 bati kenari - Kuzeydogu Soguk Akintisi",
+      "name": "Jir 2 batı kenarı - Kuzeydoğu Soğuk Akıntısı",
       "path": [
         [
           43.6,
@@ -161,7 +161,7 @@
       "note": "Bati (17-37N) ile dogu (37-57N) ruzgarlari arasindaki TERS donen jir. Donusu Jir 1'in tersi oldugu icin havzanin bati kenarinda soguk su asagi iner — Oyashio esdegeri."
     },
     {
-      "name": "Jir 2 dogu kenari - Bati Kiyi Akintisi (soguk, Kaliforniya benzeri)",
+      "name": "Jir 2 doğu kenarı - Batı Kıyı Akıntısı (Kaliforniya benzeri)",
       "path": [
         [
           -47.3,
@@ -214,7 +214,7 @@
       "_not": "deney-dunya (30 Kasim): +3 C / 400 km (15 saatlik gunun uc jiri) yerine -5 C / 500 km. 24 saatlik gunde 27-47K bati kiyisi Dunya'daki gibi soguk akintili olmali; bati kiyisini Akdeniz yapar: 0.25 derecede 30-45K bati seridinde Cs %6 -> %38, Cs'nin %55'i bati kiyisinda (deney/DENEY.md 7)."
     },
     {
-      "name": "Jir 3 bati kenari - Kuzeydogu Sicak Akintisi",
+      "name": "Jir 3 batı kenarı - Kuzeydoğu Sıcak Akıntısı",
       "path": [
         [
           43.6,
@@ -267,7 +267,7 @@
       "note": "Dogu (37-57N) ile bati (57N ustu) ruzgarlari arasindaki ucuncu jir, yeniden saat yonunde. Kuzeydogu kiyisini yasanabilir tutan sey."
     },
     {
-      "name": "Jir 3 dogu kenari - Kuzeybati Soguk Akintisi",
+      "name": "Jir 3 doğu kenarı - Kuzeybatı Soğuk Akıntısı",
       "path": [
         [
           -39.4,
@@ -311,7 +311,7 @@
       "note": "Labrador esdegeri: kutup suyunu kuzeybati kiyisi boyunca asagi tasir ve o kiyiyi ayni enlemdeki dogu kiyisindan belirgin soguk yapar. Kitanin kuzeyi daraldigi icin yol 55N'de biter — otesinde tutunacak tutarli kiyi duvari yok."
     },
     {
-      "name": "Ekvatoral soguk dil",
+      "name": "Ekvator soğuk dili",
       "path": [
         [
           -144.5,
@@ -348,7 +348,7 @@
       "note": "Akinti degil yukselim, ama ayni formatla temsil edilir. Alizeler ekvatorda sicak yuzey suyunu batiya suruyor, yerine soguk su cikiyor. Havzanin dogu yarisinda guclu; kitanin guney ucunu serinletir."
     },
     {
-      "name": "Ic Deniz - mevsimsel genlik",
+      "name": "İç Deniz - mevsimsel genlik",
       "path": [
         [
           -14.2,

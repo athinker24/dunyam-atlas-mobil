@@ -11,7 +11,7 @@
   "1": {
    "ad": "Tropik orman",
    "kisa": "Tropik orman",
-   "ne": "Katmanlı, sürekli yeşil orman: ağaçta yaşayan türler baskın, tür sayısı en yüksek.",
+   "ne": "Katmanlı, her mevsim yeşil orman: ağaçta yaşayan türler baskın, tür sayısı en yüksek.",
    "hayvanlar": "primatlar, papağan ve tukanlar, ağaç kurbağaları, jaguar ya da leopar",
    "ornek": "Amazon, Kongo havzası",
    "renk": [
@@ -24,7 +24,7 @@
   "2": {
    "ad": "Savan sürüleri",
    "kisa": "Savan",
-   "ne": "Otlak ve seyrek ağaç: büyük otobur sürüleri ve onları izleyen yırtıcılar, yağmura göre göç.",
+   "ne": "Otlak ve seyrek ağaç: büyük otobur sürüleri ve onları izleyen yırtıcılar; sürüler yağmuru izleyerek göç eder.",
    "hayvanlar": "zebra ve antiloplar, fil, zürafa, aslan, sırtlan, akbaba",
    "ornek": "Serengeti, Sahel'in güneyi, Cerrado",
    "renk": [
@@ -63,7 +63,7 @@
   "5": {
    "ad": "Bozkır sürüleri",
    "kisa": "Bozkır",
-   "ne": "Ağaçsız serin otlak: hızlı koşan otoburlar, yuvalı kemiriciler, açık alan yırtıcıları.",
+   "ne": "Ağaçsız serin otlak: hızlı koşan otoburlar, yuva kazan kemiriciler, açık alan yırtıcıları.",
    "hayvanlar": "yaban atı, saiga antilobu, bizon, dağ sıçanı ve yer sincabı, step kartalı",
    "ornek": "Kazak bozkırı, Moğolistan, Büyük Ovalar",
    "renk": [
@@ -76,7 +76,7 @@
   "6": {
    "ad": "Kuzey ormanı",
    "kisa": "Kuzey ormanı",
-   "ne": "İğne yapraklı tayga: uzun kış, az tür ama geniş alanlı büyük memeliler.",
+   "ne": "İğne yapraklı tayga: kış uzun, tür az; büyük memeliler geniş alanlarda dolaşır.",
    "hayvanlar": "sığın, kurt, vaşak, samur, boz ayı, orman tavuğu",
    "ornek": "Sibirya taygası, Kanada",
    "renk": [
@@ -90,7 +90,7 @@
    "ad": "Tundra göçmenleri",
    "kisa": "Tundra",
    "ne": "Ağaçsız soğuk ova: yazın göçmen kuşlar ve sürüler gelir, kışın çok azı kalır.",
-   "hayvanlar": "ren geyiği, kutup tilkisi, lemming, kar baykuşu, göçmen kazlar",
+   "hayvanlar": "ren geyiği, kutup tilkisi, leming, kar baykuşu, göçmen kazlar",
    "ornek": "Kuzey Kanada, Yamal",
    "renk": [
     150,
@@ -102,8 +102,8 @@
   "8": {
    "ad": "Çöl",
    "kisa": "Çöl",
-   "ne": "Kurak ve seyrek: gece etkin, susuzluğa dayanıklı küçük hayvanlar.",
-   "hayvanlar": "deve, çöl tilkisi, jerboa, akrep, kertenkele",
+   "ne": "Kurak ve seyrek bitkili: geceleri etkin, susuzluğa dayanıklı küçük hayvanlar.",
+   "hayvanlar": "deve, çöl tilkisi, araptavşanı, akrep, kertenkele",
    "ornek": "Sahra, Gobi",
    "renk": [
     222,
@@ -115,7 +115,7 @@
   "9": {
    "ad": "Dağ",
    "kisa": "Dağ",
-   "ne": "Yüksek ve dik arazi: kayalık uzmanı otoburlar ve geniş alanlı yırtıcılar; yükseklikle kuşak kuşak değişir.",
+   "ne": "Yüksek ve dik arazi: kayalıklara uyum sağlamış otoburlar ve geniş alanda avlanan yırtıcılar; topluluk yükseklikle kuşak kuşak değişir.",
    "hayvanlar": "yaban keçisi, dağ koyunu, kar leoparı, yak, akbaba",
    "ornek": "Himalaya, Alpler, And dağları",
    "renk": [
@@ -128,8 +128,8 @@
   "10": {
    "ad": "Sulak alan, nehir",
    "kisa": "Sulak alan",
-   "ne": "Büyük nehir yatağı ve göl kıyısı: su kuşları, balık ve suya bağlı memeliler; göç yolları.",
-   "hayvanlar": "balıkçıl ve flamingolar, ördek ve kazlar, su samuru, sıcakta timsah ve su aygırı",
+   "ne": "Büyük nehir yatağı ve göl kıyısı: su kuşları, balıklar ve suya bağlı memeliler; göçmen kuşların yolu üzerinde.",
+   "hayvanlar": "balıkçıl ve flamingolar, ördek ve kazlar, su samuru, sıcak bölgelerde timsah ve su aygırı",
    "ornek": "Okavango, Tuna deltası, Pantanal",
    "renk": [
     70,

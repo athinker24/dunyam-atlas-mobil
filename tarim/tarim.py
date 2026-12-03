@@ -34,24 +34,24 @@ from yasam import ss
 SINIF = {
     1: ("Elverişsiz", "Ekin yetişmez: don, çöl, buz ya da çok dik ve yüksek arazi.",
         "Sahra'nın içi, Tibet platosu, Sibirya'nın kuzeyi", (110, 84, 70), 0),
-    2: ("Çok düşük", "Ancak otlatma ya da kıt, riskli ekim; verim çoğu yıl yetersiz.",
+    2: ("Çok düşük", "Yalnız otlatma ya da riskli, kıt ekim yapılabilir; verim çoğu yıl yetersizdir.",
         "Sahel'in kuzeyi, İç Asya kurak bozkırı", (190, 128, 78), 15),
-    3: ("Düşük", "Bir ağır kısıt var: kısa sezon, kuraklık, fakir toprak ya da eğim.",
-        "Kanada kalkanı'nın güneyi, Patagonya", (214, 176, 92), 35),
+    3: ("Düşük", "Ağır bir kısıt var: kısa büyüme mevsimi, kuraklık, fakir toprak ya da eğim.",
+        "Kanada Kalkanı'nın güneyi, Patagonya", (214, 176, 92), 35),
     4: ("Orta", "Ekim yapılır; belirgin bir kısıt verimi sınırlar.",
         "Orta Anadolu, Sahel, Amazon'un yıkanmış toprakları", (196, 206, 100), 55),
-    5: ("Yüksek", "Sezon, su ve toprak büyük ölçüde uygun; hafif kısıtlar.",
+    5: ("Yüksek", "Büyüme mevsimi, su ve toprak büyük ölçüde uygun; kısıtlar hafif.",
         "Ukrayna, Paris havzası, Kuzeydoğu ABD", (120, 184, 90), 78),
-    6: ("Çok yüksek", "Dört etken de uygun: derin toprak, yeterli su, uzun sezon, düz arazi.",
+    6: ("Çok yüksek", "Dört etken de uygun: derin toprak, yeterli su, uzun büyüme mevsimi, düz arazi.",
         "Po ovası, Kuzey Çin ovası, Ganj ovası", (38, 138, 82), 92),
     7: ("Buz", "Kalıcı buz örtüsü.", "Antarktika, Grönland", (232, 236, 240), None),
 }
 ESIKLER = [SINIF[c][4] for c in range(1, 7)]
 
 ETKEN = [
-    ("Isı", "büyüme sezonunun sıcaklığı ve sıcak ay"),
-    ("Su", "yağmur ve (sulamalıda) nehir erişimi, kurak ay"),
-    ("Toprak", "toprak türünün tarımsal sırası"),
+    ("Isı", "büyüme mevsiminin sıcaklığı ve en sıcak ay"),
+    ("Su", "yağmur, kurak aylar ve sulamalı seçenekte nehre erişim"),
+    ("Toprak", "toprak türünün tarıma uygunluğu"),
     ("Arazi", "eğim ve yükseklik"),
 ]
 

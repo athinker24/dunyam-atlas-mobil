@@ -9,7 +9,7 @@
  "topraklar": {
   "1": {
    "ad": "Ferralsol",
-   "ne": "Şiddetle yıkanmış tropik toprak; demir ve alüminyum oksitleri kalır, besin ağaçta.",
+   "ne": "Şiddetle yıkanmış tropikal toprak; geriye demir ve alüminyum oksitleri kalır, besinlerin çoğu bitki örtüsündedir.",
    "ornek": "Amazon, Kongo havzası",
    "renk": [
     150,
@@ -20,7 +20,7 @@
   },
   "2": {
    "ad": "Lixisol",
-   "ne": "Savan toprağı; belirgin kurak mevsimde kil B ufkunda birikir, orta verimli.",
+   "ne": "Savan toprağı; kurak mevsimi belirgindir, kil alt katmanda (B ufku) birikir. Verimi orta.",
    "ornek": "Batı Afrika savanı, Hindistan yarımadası",
    "renk": [
     176,
@@ -31,7 +31,7 @@
   },
   "3": {
    "ad": "Acrisol",
-   "ne": "Nemli (sub)tropik orman toprağı; asit, düşük baz doygunluğu, yıkanmış.",
+   "ne": "Nemli tropikal ve astropikal orman toprağı; asitli ve yıkanmıştır, baz doygunluğu düşüktür.",
    "ornek": "Güneydoğu Asya, Güney Çin",
    "renk": [
     140,
@@ -42,7 +42,7 @@
   },
   "4": {
    "ad": "Luvisol",
-   "ne": "Ilıman orman ya da Akdeniz toprağı; kil B ufkunda birikir, baz doygunluğu yüksek.",
+   "ne": "Ilıman orman ya da Akdeniz toprağı; kil alt katmanda (B ufku) birikir, baz doygunluğu yüksektir.",
    "ornek": "Orta Avrupa, Akdeniz kıyıları",
    "renk": [
     168,
@@ -53,7 +53,7 @@
   },
   "5": {
    "ad": "Cambisol",
-   "ne": "Genç, az gelişmiş orman toprağı; henüz belirgin bir B ufku kurmamış.",
+   "ne": "Genç, az gelişmiş orman toprağı; belirgin bir alt katman (B ufku) henüz oluşmamıştır.",
    "ornek": "Kuzey Avrupa, dağ eteği ormanları",
    "renk": [
     150,
@@ -64,7 +64,7 @@
   },
   "6": {
    "ad": "Podzol",
-   "ne": "İğne yapraklı orman toprağı; asit, kül-gri yıkanma ufku, altında demir birikimi.",
+   "ne": "İğne yapraklı orman toprağı; asitlidir, kül grisi bir yıkanma katmanının altında demir birikir.",
    "ornek": "Sibirya, Kanada tayga kuşağı",
    "renk": [
     172,
@@ -75,7 +75,7 @@
   },
   "7": {
    "ad": "Chernozem",
-   "ne": "Nemli step toprağı; derin, siyah, humusça çok zengin — dünyanın en verimli toprağı.",
+   "ne": "Nemli bozkır toprağı; derin, siyah ve humusça çok zengindir. Dünyanın en verimli topraklarındandır.",
    "ornek": "Ukrayna, Kuzey Amerika prerileri",
    "renk": [
     58,
@@ -86,7 +86,7 @@
   },
   "8": {
    "ad": "Kastanozem",
-   "ne": "Kurak step toprağı; kestane rengi, Chernozem'den daha az humus ve daha sığ kireç.",
+   "ne": "Kurak bozkır toprağı; kestane rengindedir, Chernozem'den az humus içerir ve kireç katmanı daha sığdır.",
    "ornek": "Kazakistan bozkırı, Moğolistan",
    "renk": [
     120,
@@ -97,7 +97,7 @@
   },
   "9": {
    "ad": "Cryosol",
-   "ne": "Donmuş toprak; 100 cm içinde permafrost, çözülme yalnız yaz üstünde.",
+   "ne": "Donmuş toprak; ilk 100 cm içinde kalıcı don (permafrost) bulunur, yazın yalnız üst katman çözülür.",
    "ornek": "Sibirya ve Kanada tundrası",
    "renk": [
     140,
@@ -108,7 +108,7 @@
   },
   "10": {
    "ad": "Calcisol",
-   "ne": "Kurak toprak; buharlaşma kireci yüzeye yakın biriktirir, organik madde çok az.",
+   "ne": "Kurak bölge toprağı; buharlaşma kireci yüzeye yakın biriktirir, organik madde çok azdır.",
    "ornek": "Sahra, Orta Asya çölleri",
    "renk": [
     206,
@@ -119,7 +119,7 @@
   },
   "11": {
    "ad": "Leptosol",
-   "ne": "Sığ, taşlı dağ toprağı; ana kayaya 25 cm içinde ulaşılır, erozyon sürekli yeniler.",
+   "ne": "Sığ, taşlı dağ toprağı; ana kaya ilk 25 cm içindedir, aşınma toprağı sürekli yeniler.",
    "ornek": "Alp ve Himalaya yamaçları, her yüksek dağ",
    "renk": [
     144,
@@ -130,7 +130,7 @@
   },
   "12": {
    "ad": "Andosol",
-   "ne": "Taze volkanik külden; hafif, süngerimsi, yüksek su tutar, genelde verimli.",
+   "ne": "Taze volkanik külden oluşur; hafif ve süngerimsidir, suyu iyi tutar, genelde verimlidir.",
    "ornek": "Java, Etiyopya ve Meksika yaylaları",
    "renk": [
     98,
@@ -141,7 +141,7 @@
   },
   "13": {
    "ad": "Solonchak",
-   "ne": "Tuzlu toprak; dışa akışsız havzada buharlaşma tuzu yüzeye taşır.",
+   "ne": "Tuzlu toprak; dışa akışı olmayan havzalarda buharlaşma tuzu yüzeye taşır.",
    "ornek": "Hazar çevresi, Büyük Tuz Gölü havzası",
    "renk": [
     196,
@@ -152,7 +152,7 @@
   },
   "14": {
    "ad": "Fluvisol",
-   "ne": "Taşkın ovası toprağı; genç, katmanlı, her taşkında tazelenir — nehir tarımının temeli.",
+   "ne": "Taşkın ovası toprağı; genç ve katmanlıdır, her taşkında yenilenir. Nehir tarımının temelidir.",
    "ornek": "Nil, Ganj, Mekong deltaları",
    "renk": [
     108,
@@ -162,8 +162,8 @@
    "pay": 0.1344
   },
   "15": {
-   "ad": "Buz / çıplak kaya",
-   "ne": "Toprak oluşmamış; kalıcı buz ya da aşınmamış kaya yüzeyi.",
+   "ad": "Buz ve çıplak kaya",
+   "ne": "Toprak oluşmamış; kalıcı buz ya da aşınmamış kaya.",
    "ornek": "Antarktika, yüksek buzullar",
    "renk": [
     232,

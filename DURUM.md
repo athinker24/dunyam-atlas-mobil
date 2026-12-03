@@ -370,6 +370,29 @@ diğerleri açılmaz; "Bütün kollar"da dört kademenin hepsi. Test: 55/55 (C i
 Bilinen: Yaşam katmanları WebGL yokken (Canvas2D yedeği) C'de çizilmez. Bulut tarayıcısında katman
 değişince haritanın üstünde siyah bant görünebiliyor; GL tamponu doğru, kusur başsız Chromium'da.
 
+## Yazım ve anlatım düzeltmesi (3 Aralık, sahibi: "yazım kurallarına uygun olmayan şeyleri düzelt… Türkçe mantıklı olmayan şeyleri kaldır, uzun çizgili cümleleri kaldır")
+
+Arayüzdeki bütün metinler tarayıcıda dökülüp tek tek okundu; iki uygulamada (Dünyam ve `gercek/`) düzeltildi. Metin verisi
+olan yerlerde kaynak da düzeltildi ki yeniden üretimde eski hâline dönmesin:
+
+- `uret.py`: iç tutarlılık raporu artık kelime kelime çevrilmiyor (`denetim_ad`, `denetim_aciklama`: tam ad ve kalıp kalıp
+  cümle; "SST", "|dP|", "kelepçe", "dejenere" gibi terimler kalktı); künye yerelleşmiş yazılır (ondalık virgül, binlik nokta,
+  "65°K ile 2°G arası"); Köppen adlarında "kuraksız" yerine "her mevsim yağışlı".
+- `dunya/dunyam.currents.json`: akıntı adları Türkçe karakterle ("Doğu Kıyı Akıntısı"); "(sicak)" gibi ekler kalktı, sıcak ya
+  da soğuk olduğu kartta zaten yazıyor.
+- `tektonik/uygulama.py` → `okunur()`: sınır notundan "Hikâyede: … (Subduction) … 3, 2'nin altına" kısmı atıldı; özel ad ekleri
+  kesmeyle ve ünlü uyumuyla ("Kuzey Levhası'nın altına", "Kuzey Levhası'na çarpıp"); "2'nin doğu açığı" → "Kuzey Levhası'nın
+  doğu açığı". Kartta sınıf o kesimin, not sınırın genelinin hareketi olarak ayrı yazılır (önce çelişkili görünüyordu).
+- `toprak.py`, `bitki.py`, `tarim.py`, `hayvan.py`: açıklamalardaki uzun çizgiler ve yarım cümleler ("besin ağaçta", "çözülme
+  yalnız yaz üstünde", "sezon") düzeltildi; "jerboa" → "araptavşanı", "lemming" → "leming".
+- `data/*.json` bu üreticilerin çıktısıyla aynı olacak biçimde yamalandı (koşu gerekmedi). `atlas.json`'un `surum`'u
+  `uret.py`'nin yöntemiyle yeniden hesaplandı; iş akışı veriyi yeniden ürettiğinde aynı sürümü bulmalı.
+- Uygulama: kar satırı ("Kar yağan aylar: …", "Kar örtüsünün yerde olduğu aylar: …"), iklim cümlesi ("Yazları …, kışları …",
+  "Mart, Haziran ve Ağustos–Eylül kurak geçer"), "bft" yerine "bofor", Beaufort adları tam ("kuvvetli rüzgâr", "fırtınamsı rüzgâr"), deniz kartında "~2.300 km
+  güneyde" (yönelme değil bulunma), nehir akışı "Temmuz'da", lejantta 10 ve üstü tam sayı.
+- Dokunulmayan: `gercek/`'te yer adları veriden geliyor; ilçe adları geoBoundaries'te İngilizce ("Naro-Fominsky District"),
+  bazı yerlerde il adının çevirisiyle yan yana çıkıyor.
+
 ## Deney: Dünya parametreleri, yeni arazi (29 Kasım, `deney-dunya` dalı, YAYINDA DEĞİL)
 
 Main'deki arazi ve tektonik (kıyı düzeltmesi, Kaynak eşiği 987 m) birleştirildi; gezegen ve params Dünya değerlerinde kaldı. 12/12, 36/36, katmanlar yeniden üretildi.

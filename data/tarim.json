@@ -88,15 +88,15 @@
  "etkenler": [
   {
    "ad": "Isı",
-   "ne": "büyüme sezonunun sıcaklığı ve sıcak ay"
+   "ne": "büyüme mevsiminin sıcaklığı ve en sıcak ay"
   },
   {
    "ad": "Su",
-   "ne": "yağmur ve (sulamalıda) nehir erişimi, kurak ay"
+   "ne": "yağmur, kurak aylar ve sulamalı seçenekte nehre erişim"
   },
   {
    "ad": "Toprak",
-   "ne": "toprak türünün tarımsal sırası"
+   "ne": "toprak türünün tarıma uygunluğu"
   },
   {
    "ad": "Arazi",
@@ -119,7 +119,7 @@
   },
   "2": {
    "ad": "Çok düşük",
-   "ne": "Ancak otlatma ya da kıt, riskli ekim; verim çoğu yıl yetersiz.",
+   "ne": "Yalnız otlatma ya da riskli, kıt ekim yapılabilir; verim çoğu yıl yetersizdir.",
    "ornek": "Sahel'in kuzeyi, İç Asya kurak bozkırı",
    "renk": [
     190,
@@ -132,8 +132,8 @@
   },
   "3": {
    "ad": "Düşük",
-   "ne": "Bir ağır kısıt var: kısa sezon, kuraklık, fakir toprak ya da eğim.",
-   "ornek": "Kanada kalkanı'nın güneyi, Patagonya",
+   "ne": "Ağır bir kısıt var: kısa büyüme mevsimi, kuraklık, fakir toprak ya da eğim.",
+   "ornek": "Kanada Kalkanı'nın güneyi, Patagonya",
    "renk": [
     214,
     176,
@@ -158,7 +158,7 @@
   },
   "5": {
    "ad": "Yüksek",
-   "ne": "Sezon, su ve toprak büyük ölçüde uygun; hafif kısıtlar.",
+   "ne": "Büyüme mevsimi, su ve toprak büyük ölçüde uygun; kısıtlar hafif.",
    "ornek": "Ukrayna, Paris havzası, Kuzeydoğu ABD",
    "renk": [
     120,
@@ -171,7 +171,7 @@
   },
   "6": {
    "ad": "Çok yüksek",
-   "ne": "Dört etken de uygun: derin toprak, yeterli su, uzun sezon, düz arazi.",
+   "ne": "Dört etken de uygun: derin toprak, yeterli su, uzun büyüme mevsimi, düz arazi.",
    "ornek": "Po ovası, Kuzey Çin ovası, Ganj ovası",
    "renk": [
     38,
