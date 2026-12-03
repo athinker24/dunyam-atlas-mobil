@@ -912,7 +912,7 @@ function baslat(J, resimler){
   // 3 Aralık (sahibi): "Ana kollar"da yalnız en ana kol (1. kademe) görünür, yakınlaşınca diğerleri
   // AÇILMAZ; "Bütün kollar"da her ölçekte dört kademenin hepsi. Önceki ölçeğe göre seyreltme kalktı.
   function suGorunurluk(k){ return ayar.suKol === "tum" || k === 1 ? 1 : 0; }
-  const ANA_MIN_KM = 400;   // "Ana kollar": kısa 1. kademe kolları (yüksek debili ama kısa) çizilmez
+  const ANA_MIN_KM = 800;   // "Ana kollar": kısa 1. kademe kolları (yüksek debili ama kısa) çizilmez
   // Kaydirma/yakinlastirma surerken yeniden boyanmaz: son cizim CSS ile
   // kaydirilip olceklenir (Dolasim kaplamasi gibi); hareket bitince bir kez
   // cizilir. "Butun kollar"da boyama kare basina ~250 ms tutuyordu (bulut
