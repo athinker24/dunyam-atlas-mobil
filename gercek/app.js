@@ -277,8 +277,8 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
     for(let kd=0; kd<=enKademe; kd++){ g.beginPath(); let var2 = false;
       for(const o of VEK.su.nehirler) if(o.k === kd && gor(o.kutu)){ yolCiz(g, o.p, false); var2 = true; }
       if(!var2) continue;
-      g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.75)" : "rgba(126,178,196,.8)";
-      g.lineWidth = dpr*Math.max(0.5, 1.9 - kd*0.15)*Math.min(1, 0.35 + V.k/40); g.stroke(); } }
+      g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.75)" : "rgba(112,158,176,.62)";
+      g.lineWidth = dpr*Math.max(0.4, 1.1 - kd*0.1)*Math.min(1, 0.35 + V.k/40); g.stroke(); } }
   const idari = S.sinir ? idariCiz(g, gor) : [];
   if(S.sinir && VEK.sinir){
     // koyu tema haritalarındaki gibi renksiz (CARTO Dark Matter, Esri koyu gri, OpenFreeMap dark): ülke düz ve en
