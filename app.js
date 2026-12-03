@@ -899,16 +899,9 @@ function baslat(J, resimler){
      akış yönünde artar. Önce koyu bir kılıf, üstünde su rengi: renkli
      iklim zemininde de seçilir. */
   const SU = D.su, suCv = $("#su"), suC = suCv.getContext("2d");
-  // Su (2 Aralik): nehir ve gol DENIZLE AYNI renkte, kiyi seridinin tonu (KIYI_SERIT). Sahibi
-  // parlak maviyi begenmedi ("gercek uygulamalar nasil yapiyor ona bak"): acik kaynak harita
-  // stillerinde su tek renk ailesidir, nehir cizgisi deniz dolgusuyla ayni (OpenMapTiles Dark
-  // Matter: su ve nehir rgb(27,27,29); Positron, OSM Bright de ayni aile). Esri: koyu zeminde
-  // ikincil ogeler koyu tutulur, geri planda kalir. Kollar debiyle kalinlasir; kilif ve kopuk yok.
-  const SU_RENK = [22, 45, 62];
-  const DZ = {su:SU_RENK, suKoyu:SU_RENK, kilif:[11,17,22], kiyi:SU_RENK, tuz:[120,116,96]};
+  // Su (3 Aralık): Gerçek Dünya'nın çizimiyle aynı (suCiz'deki not). 2 Aralık'taki deniz renkli,
+  // debiyle kalınlaşan kollar sahibine göre fazla göze batıyordu.
   const rgb = (c, a=1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-  const karis = (x, y, t) => x.map((v, i) => Math.round(v + (y[i]-v)*t));
-  const COKEL = "150,140,100";   // delta ovasi ve denizdeki cokel bulutu (koyu zemine gore bastirilmis)
   // 3 Aralık (sahibi): "Ana kollar"da yalnız en ana kol (1. kademe) görünür, yakınlaşınca diğerleri
   // AÇILMAZ; "Bütün kollar"da her ölçekte dört kademenin hepsi. Önceki ölçeğe göre seyreltme kalktı.
   function suGorunurluk(k){ return ayar.suKol === "tum" || k === 1 ? 1 : 0; }
@@ -942,39 +935,27 @@ function baslat(J, resimler){
     // boylam/enlem -> ekran (dogrusal); cizgi kalinligi yol birimine cevrilir
     const kx = olcek/sx, ky = olcek/sy, birim = 1/Math.sqrt(kx*ky);
     suC.setTransform(dpr*kx, 0, 0, -dpr*ky, dpr*(ox - B[0]*kx), dpr*(oy + B[3]*ky));
-    // delta: agizda cokel bulutu (yarisi delta ovasi, yarisi denizde bulanik su)
-    for(const d of SU.deltalar){ if(suGorunurluk(d.k) < 0.02 || !icinde(d.kutu)) continue;
-      const r = d.r/111.2*1.1, x = d.agiz[1], y = d.agiz[0];
-      const g = suC.createRadialGradient(x, y, 0, x, y, r);
-      const a0 = Math.min(0.28, 0.08 + 0.04*Math.log10(1 + d.Qs)) * suGorunurluk(d.k) * soluk;
-      g.addColorStop(0, `rgba(${COKEL},${a0.toFixed(3)})`); g.addColorStop(1, `rgba(${COKEL},0)`);
-      suC.globalAlpha = 1; suC.fillStyle = g; suC.beginPath(); suC.arc(x, y, r, 0, Math.PI*2); suC.fill(); }
-    // goller: nehirle ayni mavi (buyuk gol bir ton koyu), ince acik kiyi cizgisi; tuz golu
-    // kurumus kiyi rengiyle karisik
-    for(const L of SU.goller){ if(!icinde(L.kutu)) continue;
-      suC.globalAlpha = soluk;
-      suC.fillStyle = rgb(L.tuz ? karis(DZ.suKoyu, DZ.tuz, 0.45) : (L.alan > 20000 ? DZ.suKoyu : DZ.su)); suC.fill(L.yol, "evenodd");
-      suC.save(); suC.clip(L.yol, "evenodd");
-      suC.globalAlpha = 0.9*soluk; suC.strokeStyle = rgb(L.tuz ? DZ.tuz : DZ.kiyi); suC.lineWidth = 1.2*birim; suC.stroke(L.yol);
-      suC.restore(); }
+    // 3 Aralık (sahibi, Gerçek Dünya ekran görüntüsüyle): "nehirler bu şekilde olsun… basit
+    // çizgiler, çok abartmadan; gerçek dünya için kaynak olarak aldığın kaynağa bak". Gerçek
+    // Dünya'nın çizimi (Natural Earth): her nehir tek kalınlıkta ince çizgi, kademeyle biraz
+    // incelir; açık mavi-gri, Köppen'in renkli zemininde koyu; göl koyu dolgu, ince açık kıyı.
+    // Debiyle boyunca kalınlaşma, delta çökel bulutu ve ana kipte delta çatalları kalktı.
+    const kop = katman === "iklim";
+    const zf2 = Math.max(0.75, Math.min(1.5, 0.6 + 0.4*Math.sqrt(olcek/sigOlcek)));
+    // göller: uzakta küçükler çizilmez (ana kipte 1.000 km² altı; yakınlaşınca eşik iner)
+    const golEsik = ayar.suKol === "tum" ? 0 : 1000/Math.max(1, olcek/sigOlcek);
+    suC.fillStyle = "#1b3640"; suC.strokeStyle = "rgba(120,170,185,.55)"; suC.lineWidth = 0.8*birim;
+    for(const L of SU.goller){ if(L.alan < golEsik || !icinde(L.kutu)) continue;
+      suC.fill(L.yol, "evenodd"); suC.stroke(L.yol); }
     suC.lineCap = "round"; suC.lineJoin = "round";
-    const parlak = g => Math.max(0, Math.min(1, (g - 0.5)/1.6));
     const cizilecek = [];
     for(const n of SU.nehirler){ const a = suGorunurluk(n.k); if(a > 0.02 && icinde(n.kutu) && (ayar.suKol === "tum" || n.L >= ANA_MIN_KM)) cizilecek.push([n, a]); }
     suSayac = {kollar: cizilecek.length, kademe: [...new Set(cizilecek.map(([n]) => n.k))].sort()};
-    const kollar = [];
-    for(const d of SU.deltalar){ const a = suGorunurluk(d.k); if(a > 0.02 && icinde(d.kutu)){
-      // "Ana kollar": deltada yalnız ortadaki (ana) kol; çatalların yeri tasarımdır (su/delta.py), hepsi kalabalık yapıyordu
-      const yl = ayar.suKol === "tum" ? d.yollar : [d.yollar[d.yollar.length >> 1]];
-      for(const yol of yl) kollar.push([d.g, yol, a]); } }
-    for(const [n, a] of cizilecek) for(const [g, yol] of n.parcalar) kollar.push([g, yol, a]);
-    // once kilif (yalniz kalin kollarda; kucuklerde gorunmuyor, maliyeti iki katti), sonra su
-    for(const kilif of [true, false]) for(const [g, yol, a] of kollar){
-      if(kilif) continue;   // kilif yok (su deniz renginde; kontrasti zemin veriyor)
-      const w = g*zf;
-      if(kilif){ suC.globalAlpha = a*soluk*0.45; suC.strokeStyle = rgb(DZ.kilif); suC.lineWidth = (w + 1.4)*birim; }
-      else { suC.globalAlpha = a*soluk; suC.strokeStyle = rgb(karis(DZ.su, DZ.kiyi, 0.25*parlak(g))); suC.lineWidth = w*birim; }
-      suC.stroke(yol); }
+    suC.strokeStyle = kop ? "rgba(20,60,80,.75)" : "rgba(126,178,196,.72)";
+    for(let k = 4; k >= 1; k--){
+      suC.lineWidth = Math.max(0.45, 1.25 - (k - 1)*0.2)*zf2*birim;
+      for(const [n] of cizilecek) if(n.k === k) for(const [, yol] of n.parcalar) suC.stroke(yol);
+      if(ayar.suKol === "tum") for(const d of SU.deltalar) if(d.k === k && icinde(d.kutu)) for(const yol of d.yollar) suC.stroke(yol); }
     suC.globalAlpha = 1;
   }
 

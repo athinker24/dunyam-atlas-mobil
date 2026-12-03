@@ -475,3 +475,5 @@ Sahibi: "nehirlerin daha doğal görünümlü olması için çalış, sıfırdan
 eteğindeki dere tarağı yerine dallanan ağ ve eteğe paralel ana gövde. Göl kıyıları ince arazide,
 alan su dengesinden. Toprak, Tarım, Hayvanlar yeniden üretildi. Ayrıntı `SU.md` → "İnce ağ".
 Uygulamada "Ana kollar": 1. kademe ve 800 km üstü (29 kol); kalınlık debiyle, yan kollar ince.
+
+Su çizimi (3 Aralık, sahibi): Gerçek Dünya gibi basit ince çizgiler; göl koyu dolgu, ana kipte uzakta küçük göller gizli. Göl payı karanın ~%1,7'si (Dünya %1,8), alanlar su dengesinden; en büyük göl 288 bin km².
