@@ -23,6 +23,7 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 | deniz yüzeyi sıcaklığı ve buz | 0.5° | ~55 km | NOAA OISST v2.1, 1991-2020 |
 | okyanus akıntıları | 0.5° | ~55 km | NOAA GDP şamandıra iklimsel ortalaması (Laurindo vd. 2017) |
 | rüzgâr | 1° (kaynak ~1.9°) | ~110 km | NCEP/NCAR Reanalysis 1, 10 m, 1991-2020 |
+| Tarım (doğal verimlilik puanı) | z4 (harita z0-z4) | ~2,4 km | ısı ve su WorldClim (z3), arazi ETOPO, toprak SoilGrids 2.0 (250 m, çoğunluk), nehir ve göl Natural Earth |
 | göller, nehirler, buzullar, sınırlar | çizgi | 1:10 milyon | Natural Earth |
 | il sınırları | çizgi, 0.005° | | Natural Earth 10m admin-1 |
 | ilçe sınırları | çizgi, 0.001° | | geoBoundaries CGAZ ADM2 (~49 bin birim) |
@@ -40,6 +41,18 @@ Kar örtüsü ölçülmüş değil: WorldClim'in aylık sıcaklık ve yağışı
 kar modeliyle (app.js `karHesapla`; −2..+4 °C kar payı, 75 mm/°C/ay erime,
 ay ortasında 10 mm su eşiği) hesaplanır. Sınıflar 1991-2020'den, aylık iklim
 1970-2000'den: kartta sınıf ile klimagram bazen birbirini tam tutmaz.
+
+## Tarım katmanı
+
+Dünyam'daki Tarım katmanının (`tarim/tarim.py`) gerçek veriyle karşılığı: aynı dört etken (ısı, su, toprak, arazi), aynı
+birleşim (karekök(en zayıf × geometrik ortalama)), aynı sınıf eşikleri ve viridis rampası; iki varyant, "Nehirle sulamalı"
+ve "Yalnız yağmur". Girdiler: aylık sıcaklık ve yağış mevcut `t0-t3`, `p0-p3` döşemelerinden (WorldClim); potansiyel
+buharlaşma Oudin vd. 2005, kar ve toprak kovası `su/akim.py` ile aynı; eğim ve yükseklik `yuk` döşemelerinden (ETOPO);
+toprak SoilGrids 2.0 WRB en olası sınıfı (30 tür, tarımsal sıra `uret/tarim.py` `TOPRAK`, seçimdir); nehir ve göl kıyısı
+`su.json` çizgilerinden (nehir 20 km, göl 15 km, kosinüs profili). Bu doğal elverişliliktir: bugünkü arazi kullanımı, gübre,
+makine ve gerçek verim yok; Nil vadisi gibi sulanan çöl şeritleri baskın toprak türü ve su kaynağı çözünürlüğü
+yüzünden düşük çıkabilir. Sağlama tablosu `tarim.py` çıktısında (Iowa ve Pampalar 100, Po 91, Paris 91, Kuzey Çin Ovası 88,
+Amazon 54, Sahra 1, Tibet 0,4).
 
 ## Yeniden üretmek
 
@@ -66,4 +79,4 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 
 Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
 kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
-kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. GeoNames ve geoBoundaries: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GeoNames ve geoBoundaries: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.

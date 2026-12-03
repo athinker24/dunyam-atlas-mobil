@@ -216,7 +216,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i] > 40) n++; return { n, gizli: c.hidden }; });
       denetle("ruzgar: hareketli parcaciklar ciziliyor", !pc.gizli && pc.n > 500, `${pc.n} piksel`);
       await p.evaluate(() => document.querySelector("#parcacik-ac").click()); await bekle(200);
-      await p.evaluate(() => document.querySelector("#katman-levha [data-kapat]").click()); await bekle(300);
+      await p.evaluate(() => document.querySelector("#katman-levha [data-kapat]")?.click()); await bekle(300);
     }
     // Levhalar: tektonik tuvali dolar, Yukseklik'te bos
     if (await p.evaluate(() => !!window.__atlas.D.tk)) {
@@ -314,6 +314,21 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await y.evaluate(() => document.querySelector("#ara-sonuc .yer").click()); await y.waitForTimeout(2500);
         const is = await y.evaluate(() => window.__gercek.durum().isaret);
         denetle("gercek: kadrandan Sicaklik, arama yere gider", sc.k === "sicaklik" && sc.z && is && Math.abs(is[0] - 39.7) < 0.5, JSON.stringify({ ...sc, is }));
+        // Tarim katmani: harita cizilir (viridis renkleri), dokununca sinif ve puan, kartta etken cubuklari, yalniz yagmur secenegi
+        if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Tarım"))) {
+          await y.evaluate(() => document.querySelector("#detay-kapat") && document.querySelector("#detay-kapat").click());
+          await y.keyboard.press("Escape"); await y.waitForTimeout(400);
+          await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Tarım").click());
+          await y.waitForFunction(() => window.__gercek.durum().katman === "tarim", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2500);
+          await y.evaluate(() => document.querySelector("#ortala").click()); await y.waitForTimeout(1800);      // arama yakinlastirmisti
+          const tn = await ekr(2.5, 48.5); await y.touchscreen.tap(tn.x, tn.y);
+          await y.waitForFunction(() => /\/100/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+          const tb = await y.evaluate(() => document.querySelector("#cagri b").textContent);
+          const hd = await y.evaluate(() => document.querySelector("#hud-ad").textContent + "|" + document.querySelector("#hud-alt").textContent);
+          await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
+          const tk = await y.evaluate(() => ({ et: document.querySelectorAll("#detay .etken").length, toprak: [...document.querySelectorAll("#detay .kalem")].some(e => /^\s*Toprak/.test(e.textContent)) }));
+          denetle("gercek: Tarim katmani, Paris'te yuksek sinif ve puan, kartta dort etken ve toprak", /Tarım/.test(hd) && /sulamalı/.test(hd) && /(Yüksek|Çok yüksek) · \d+\/100/.test(tb) && tk.et === 4 && tk.toprak, JSON.stringify({ hd, tb, tk, durum: await y.evaluate(() => window.__gercek.durum()) }));
+        }
       } else denetle("gercek: aciliyor", false);
       denetle("gercek: sayfa hatasi yok", gh.length === 0, gh.join(" | "));
       await y.close(); }

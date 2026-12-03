@@ -412,6 +412,19 @@ olan yerlerde kaynak da düzeltildi ki yeniden üretimde eski hâline dönmesin:
 - Dokunulmayan: `gercek/`'te yer adları veriden geliyor; ilçe adları geoBoundaries'te İngilizce ("Naro-Fominsky District"),
   bazı yerlerde il adının çevirisiyle yan yana çıkıyor.
 
+### Gerçek Dünya: Tarım katmanı (3 Aralık, `gercek-dunya`; sahibi: "Tarım katmanı da ekle buna")
+
+Dünyam'ın modeliyle aynı dört etken, gerçek girdilerle: ısı ve su mevcut WorldClim döşemelerinden (Oudin PE ve kova
+yeniden hesaplandı, Dünya'nın ışınımıyla), arazi ETOPO, toprak SoilGrids 2.0 WRB (yeni indirme, `uret/toprak_ham.py`,
+rasterio gerekir), sulama Natural Earth nehir ve göl çizgilerinden. Çıktı `veri/tar`, `tary` (paletli, z0-z4), `tarv`, `tara`
+(kart verisi, z4), `tarim.json`; +~45 MB. Kadranda Yükseklik'ten sonra "Tarım", balonda "Yüksek · 90/100", kartta
+Yaşam bölümünde Toprak ve Tarım satırları (dört etken çubuğu), lejantta sulamalı/yalnız yağmur seçimi.
+Sağlama: Iowa ve Pampalar 100, Po ve Paris 91, Kuzey Çin Ovası 88, Ganj 64, Amazon ve Kongo 54, Orta Anadolu 35 (Calcisol
+toprak sırası 0,30 sınırlıyor; Dünya örneğindeki "Orta" ile uyuşmuyor, seçim sahibinin), Sahra ve Gobi 1, Tibet 0,4.
+Bilinen: toprak sırası ve nehir yarıçapı seçimdir; 250 m toprak çoğunluğa indiği için dar vadilerde (Nil) baskın tür vadiyi
+yansıtmayabilir. Test: "gercek: Tarim katmani" (Paris'te yüksek sınıf). Kök testte aralıklı iki zamanlama hatası var
+(cetvel/oynat, levha kapat); Tarım'dan bağımsız, yeniden koşunca geçiyor.
+
 ### Gerçek Dünya: dokununca gecikme (3 Aralık, `gercek-dunya`; sahibi: "bir yere basınca birkaç saniye bilgi gelmiyor")
 
 Yerelde ağ yok sayıldığı için görünmüyordu; CDP ile ağ ≈ 2 Mbps, 100 ms kısılınca yeniden üretildi: balon 6-15 sn.
