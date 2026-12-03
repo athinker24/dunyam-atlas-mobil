@@ -1,5 +1,8 @@
-"""Deniz derinliği (batimetri): tektonik modelden, gezegen çapında kurallarla (3 Aralık, sahibi:
-"deniz/okyanus rengini de ayarlayalım… deniz derinlik ile birlikte").
+"""Deniz derinliği (batimetri) (3 Aralık, sahibi: "deniz derinlik ile birlikte"; sonra "batimetri heightmapte var").
+
+BİRİNCİL KAYNAK sahibin 16k Merak haritası (`haritadan`): deniz seviyesinin (16k grisi 15.000) altındaki
+gri, karadaki ölçekle metreye. Aşağıdaki tektonik model yalnız 16k ya da kayıt yoksa kullanılır
+(ilk sürüm; o gün haritadaki deniz tabanı fark edilmemişti).
 
     python tektonik/derinlik.py      # data/derinlik.png; ~30 sn
 
@@ -66,6 +69,30 @@ def ss(x):
     return x * x * (3 - 2 * x)
 
 
+ANA_16K = os.path.join(KOK, "worldinfo", "dunyam_ana_16k.png")
+KAYIT = os.path.join(BURASI, "kaynak", "kayit.json")
+DENIZ_16K = 15000.0                       # 16k'da deniz seviyesi grisi (kara eşiği; kayıt IoU 0,99)
+M_GRI = 1.0702 * 5500.0 / (65535.0 - 11934.0)   # m / 16k grisi: doku._ince_metre'nin eğimi (~0,11)
+
+
+def haritadan(LAT, LON):
+    """Sahibin 16k Merak haritasındaki deniz tabanı (3 Aralık, sahibi: "batimetri heightmapte var").
+    Deniz seviyesinin altındaki gri, karadaki ölçekle (doku._ince_metre) metreye: sahanlık 13-14 bin gri
+    ~110-170 m, derin taban ~2.300 gri ~1,4 km. Dünya'nın okyanusundan sığ (Dünya ~3,7 km ortalama);
+    sahibin verisi olduğu gibi kullanılır. 16k ya da kayıt yoksa None (tektonik model)."""
+    if not (os.path.exists(ANA_16K) and os.path.exists(KAYIT)):
+        return None
+    k = json.load(open(KAYIT, encoding="utf-8"))
+    Image.MAX_IMAGE_PIXELS = None
+    s = np.asarray(Image.open(ANA_16K), np.float32)
+    piks = abs((LAT[1, 0] - LAT[0, 0]) / (180.0 / 2048) / k["sy"])         # bir derinlik hücresi kaç 16k pikseli
+    s = ndimage.gaussian_filter(s, 0.45 * piks)
+    satir = (90.0 - LAT) / 180.0 * 2048 - 0.5; sutun = (LON + 180.0) / 360.0 * 4096 - 0.5
+    Y = (satir - k["oy"]) / k["sy"]; X = (sutun - k["ox"]) / k["sx"]
+    g = ndimage.map_coordinates(s, [Y, X], order=1, mode="nearest")
+    return np.clip((DENIZ_16K - g) * M_GRI, 0, EN_DERIN).astype(np.float32)
+
+
 def main():
     A = json.load(open(os.path.join(KOK, "data", "atlas.json"), encoding="utf-8"))["data"]["regions"]["global"]
     B = A["bounds"]
@@ -77,6 +104,10 @@ def main():
     kara = R[:H * 2, :W * 2].reshape(H, 2, W, 2).mean((1, 3)) >= 0.5
     LAT, LON = np.meshgrid(lat, lon, indexing="ij")
     deniz = ~kara
+    D16 = haritadan(LAT, LON)
+    if D16 is not None:
+        yaz(np.where(deniz, np.maximum(D16, 5), 0), deniz, LAT, B, H, W, "sahibin haritası (16k)")
+        return
     P = birim(LAT[deniz], LON[deniz])
 
     # kıyıya uzaklık: kara kenar hücreleri
@@ -138,6 +169,10 @@ def main():
     ii, jj = np.indices((H, W))
     ken = ss(np.minimum.reduce([ii, jj, H - 1 - ii, W - 1 - jj]) / 40.0)
     D = np.where(deniz, D * ken + np.maximum(D, 5300) * (1 - ken), 0)
+    yaz(D, deniz, LAT, B, H, W, "tektonik model")
+
+
+def yaz(D, deniz, LAT, B, H, W, kaynak):
     L = np.clip(np.round(255 * np.sqrt(D / EN_DERIN)), 0, 255).astype(np.uint8)
     L[deniz & (L == 0)] = 1
     # G: taban gölgesi (128 nötr), Gerçek Dünya'nın zemin.py'si gibi dört yönden, denizde 0,35 güçte
@@ -154,7 +189,7 @@ def main():
     Image.fromarray(np.dstack([L, Gk, np.zeros_like(L)])).save(yol, optimize=True)
     w = np.cos(np.radians(LAT))[deniz]
     dd = D[deniz]
-    print("derinlik.png %dx%d, %.0f KB; deniz ortalama %.0f m (alan ağırlıklı), %%%.1f sahanlık (<200 m), en derin %.0f m"
+    print(kaynak + ": derinlik.png %dx%d, %.0f KB; deniz ortalama %.0f m (alan ağırlıklı), %%%.1f sahanlık (<200 m), en derin %.0f m"
           % (W, H, os.path.getsize(yol) / 1024, (dd * w).sum() / w.sum(), 100 * (w * (dd < 200)).sum() / w.sum(), dd.max()))
 
 

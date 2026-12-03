@@ -20,7 +20,7 @@
   "heightmap": {
     "file": "data/work/dunyam_heightmap.png",
     "sea_level_value": 11934,
-    "max_elev_m": 5500.0,
+    "max_elev_m": 5440.0,
     "max_depth_m": -1492.0,
     "elev_gamma": 1.0,
     "bounds": [
@@ -36,7 +36,7 @@
       ],
       [
         1.0,
-        5500.0
+        5440.0
       ]
     ],
     "kabartma": {
@@ -46,7 +46,7 @@
       "ox": 1516.746,
       "oy": 267.15,
       "iou": 0.9859,
-      "_not": "Tuval pikseli (satir, sutun) -> gorsel pikseli: ((satir-oy)/sy, (sutun-ox)/sx). kabartma_kaydet.py yazar; elle degistirme."
+      "_not": "Tuval pikseli (satir, sutun) -> gorsel pikseli: ((satir-oy)/sy, (sutun-ox)/sx). Sahibin kaydi (atlas_ana_paket_5), oy k5 kaydirmasiyla -57."
     }
   },
   "_yasanabilirlik": "OLCULEN (0.26 derece, hipsometrik egri, muson 1.3, moist_crit_soft 0). Alan agirlikli ana gruplar ve en yaygin siniflar atlas lejantinda. YAPISAL BOLGELER (kutu degil): ic havza 1.64 M km2, 331 mm, yillik 6.4 C, Ocak -12.8 C, BSk %95 / Dwa %5 / BWk %1 — Ulanbatur 267 mm BSk ile ayni yerde ve col payi %35ten %1e dustu, yani sahibinin istedigi \"biraz daha yesil bozkir\" tuttu; duvar guneyi 5.08 M km2, 1187 mm, 17.6 C, Cwa %56 / Csa %18 — istenen Ganj ovasi TUTTU (muson kapaliyken Csa %64 idi); ada 0.87 M km2, 942 mm, 19.9 C, Csa %72 — istenen Akdeniz adasi TUTTU; guneybati yaylasi 1.54 M km2, 1255 mm, Cwb %60 / Csb %32; Buyuk Duvar 1.11 M km2, 3344 m, -1.8 C, BSk %43 / ET %31 (Tibet); kuzey kiyi kusagi (>50N) 3.72 M km2, 272 mm, BSk %40 — kuru, sebebi yapisal (37-57N kusaginda dogulu ruzgar var, bati kiyisi okyanustan nem almiyor).",
