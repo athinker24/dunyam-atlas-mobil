@@ -484,38 +484,105 @@ const OLC = () => {
       denetle("guncelleme denetimi yeni veride yeniler ve bildirir", /Yeni veri/.test(t), t);
       await g.close(); }
 
-    // ikinci tasarim (b/, 2 Aralik gecesi): ayni app.js, baska yerlesim. Katman tek listeden
-    // secilir, ay seridinde oynat dugmesi, kart sekmesiz tek kaydirma. Service worker kaydetmez.
+    // C tasarimi (c/, 3 Aralik): ayni veri, bastan yazilmis arayuz ve motor farklari (Yasam katmanlari
+    // GL dokusu, gorunum onbellegi). Service worker kaydetmez.
     { const bc = await tarayici.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" });
-      const y = await bc.newPage(), bh = []; y.on("pageerror", e => bh.push(e.message));
-      y.on("response", r => { if (r.status() >= 400 && !ISTEGE_BAGLI.test(r.url())) bh.push(`${r.status()} ${r.url()}`); });
-      await y.goto(`http://127.0.0.1:${port}/b/`, { waitUntil: "load" });
-      const ac = await y.waitForFunction(() => document.querySelector("#yukleniyor").hidden && window.__atlas, null, { timeout: 60000 }).then(() => true, () => false);
-      denetle("B: aciliyor, WebGL, service worker yok", ac && await y.evaluate(() => window.__atlas.durum().webgl && window.TASARIM === "b"));
+      const y = await bc.newPage(), ch = []; y.on("pageerror", e => ch.push(e.message));
+      y.on("console", m => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) ch.push(m.text()); });
+      y.on("response", r => { if (r.status() >= 400 && !ISTEGE_BAGLI.test(r.url())) ch.push(`${r.status()} ${r.url()}`); });
+      const yb = ms => y.waitForTimeout(ms);
+      await y.goto(`http://127.0.0.1:${port}/c/`, { waitUntil: "load" });
+      const ac = await y.waitForFunction(() => window.__atlas && document.querySelector("#yukleniyor").hidden, null, { timeout: 60000 }).then(() => true, () => false);
+      denetle("C: aciliyor, WebGL", ac && await y.evaluate(() => window.__atlas.durum().webgl));
       if (ac) {
-        denetle("B: bolum sekmeleri ve cipler gizli", await y.evaluate(() => getComputedStyle(document.querySelector("#sekmeler")).display === "none" && getComputedStyle(document.querySelector("#cipler")).display === "none"));
-        await y.tap("#b-katmanlar-dugme"); await y.waitForTimeout(300);
-        const ls = await y.evaluate(() => ({ acik: !document.querySelector("#b-katmanlar").hidden, n: document.querySelectorAll(".b-satir").length,
-          sec: document.querySelector('.b-satir[aria-pressed="true"]')?.textContent || "" }));
-        denetle("B: katman listesi aciliyor, Koppen secili", ls.acik && ls.n >= 5 && /Köppen/.test(ls.sec), JSON.stringify(ls));
-        await y.evaluate(() => [...document.querySelectorAll(".b-satir")].find(b => /Sıcaklık/.test(b.textContent)).click()); await y.waitForTimeout(400);
-        const sc = await y.evaluate(() => ({ k: window.__atlas.durum().katman, kapali: document.querySelector("#b-katmanlar").hidden,
-          zaman: getComputedStyle(document.querySelector("#b-zaman")).display !== "none", bas: document.querySelector("#altbaslik").textContent }));
-        denetle("B: listeden Sicaklik aciliyor, zaman cubugu gorunur", sc.k === "sicaklik" && sc.kapali && sc.zaman && /Sıcaklık/.test(sc.bas), JSON.stringify(sc));
-        await y.tap("#b-oynat"); await y.waitForTimeout(2700);
-        const d1 = await y.evaluate(() => window.__atlas.durum().donem); await y.tap("#b-oynat");
-        const d2 = await y.evaluate(() => window.__atlas.durum().donem); await y.waitForTimeout(1500);
-        const d3 = await y.evaluate(() => window.__atlas.durum().donem);
-        denetle("B: oynat aylari ilerletiyor, durdur durduruyor", d1 >= 1 && d2 === d3, `${d1} ${d2} ${d3}`);
-        const hd = await y.evaluate(OLC);
-        if (hd.hedef) { await y.touchscreen.tap(hd.hedef.x, hd.hedef.y); await y.waitForTimeout(700);
-          const kb = await y.evaluate(() => ({ acik: !document.querySelector("#kart").hidden,
-            gorunen: [...document.querySelectorAll("#kart .k-bolme")].filter(b => getComputedStyle(b).display !== "none").length,
-            hepsi: document.querySelectorAll("#kart .k-bolme").length, sekme: getComputedStyle(document.querySelector("#kart .k-sekmeler") || document.body).display }));
-          denetle("B: kart sekmesiz, butun bolmeler alt alta", kb.acik && kb.hepsi >= 2 && kb.gorunen === kb.hepsi && kb.sekme === "none", JSON.stringify(kb)); }
-        else denetle("B: kart icin kara hedefi bulundu", false);
+        const kad = t => y.evaluate(t => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === t).click(), t);
+        const ekr = (lo, la) => y.evaluate(([lo, la]) => { const A = window.__atlas, D = A.D, s = A.durum(), B = D.B;
+          return { x: s.ox + (lo - B[0]) / (B[2] - B[0]) * D.W * s.olcek, y: s.oy + (B[3] - la) / (B[3] - B[1]) * D.H * s.olcek }; }, [lo, la]);
+        // kara hedefi: OLC'nin kara hucresi (dokunus hucre merkezine)
+        const hedefC = await y.evaluate(() => { const A = window.__atlas, D = A.D, s = A.durum();
+          for (let i = 0; i < D.N; i += 97) if (D.land[i]) { const x = s.ox + ((i % D.W) + 0.5) * s.olcek, yy = s.oy + (((i / D.W) | 0) + 0.5) * s.olcek;
+            let ic = true; for (const d of [-2, 2]) { if (!D.land[i + d] || !D.land[i + d * D.W]) ic = false; }
+            if (ic && x > 60 && x < innerWidth - 60 && yy > 260 && yy < innerHeight - 260) return { x, y: yy, i }; } return null; });
+        denetle("C: kadranda katmanlar, bolum sekmesi yok", await y.evaluate(() => document.querySelectorAll("#kadran button").length >= 7 && !document.querySelector("#sekmeler")));
+        await kad("Sıcaklık"); await yb(400);
+        const sc = await y.evaluate(() => ({ k: window.__atlas.durum().katman, z: !document.querySelector("#zaman").hidden, ad: document.querySelector("#hud-ad").textContent }));
+        denetle("C: kadrandan Sicaklik, ay cetveli gorunur", sc.k === "sicaklik" && sc.z && sc.ad === "Sıcaklık", JSON.stringify(sc));
+        { const r = await y.evaluate(() => { const b = document.querySelector('#cetvel [data-d="6"]').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
+          await y.touchscreen.tap(r.x, r.y); await yb(300); }
+        const d6 = await y.evaluate(() => window.__atlas.durum().donem);
+        await y.tap("#oynat"); await yb(2300); const o1 = await y.evaluate(() => window.__atlas.durum().donem);
+        await y.tap("#oynat"); const o2 = await y.evaluate(() => window.__atlas.durum().donem); await yb(1300); const o3 = await y.evaluate(() => window.__atlas.durum().donem);
+        denetle("C: cetvelde ay secimi, oynat ilerletir, durdur durdurur", d6 === 6 && o1 !== 6 && o2 === o3, `${d6} ${o1} ${o2} ${o3}`);
+        if (hedefC) {
+          await y.touchscreen.tap(hedefC.x, hedefC.y); await yb(500);
+          const cg = await y.evaluate(() => ({ acik: !document.querySelector("#cagri").hidden, halka: !document.querySelector("#halka").hidden,
+            t: document.querySelector("#cagri").textContent, sec: window.__atlas.durum().sec }));
+          denetle("C: karaya dokununca halka ve cagri, acik katmanin degeri", cg.acik && cg.halka && /°C/.test(cg.t) && cg.sec !== null, cg.t.trim().slice(0, 60));
+          await y.tap("#cagri .c-yazi"); await yb(600);
+          const dt = await y.evaluate(() => ({ d: window.__atlas.durum().detay, ic: document.querySelector("#detay-ic").textContent, klim: !!document.querySelector("#detay .klimagram"),
+            ust: document.querySelector("#detay").getBoundingClientRect().top, h: innerHeight }));
+          denetle("C: cagriya dokununca ayrinti yarida, klimagram ve bolumler", dt.d === "yari" && dt.klim && /İklim/.test(dt.ic) && /Yaşam/.test(dt.ic) && dt.ust > dt.h * 0.3, `${dt.d} ust ${Math.round(dt.ust)}`);
+          await y.evaluate(() => document.querySelector("#detay .tutamak").click()); await yb(500);
+          const tm = await y.evaluate(() => window.__atlas.durum().detay);
+          await y.goBack({ waitUntil: "commit" }).catch(() => {}); await yb(500);
+          const gk = await y.evaluate(() => ({ d: window.__atlas.durum().detay, sec: window.__atlas.durum().sec }));
+          denetle("C: tutamak tama acar, geri tusu ayrintiyi kapatir (secim kalir)", tm === "tam" && gk.d === null && gk.sec !== null, `${tm} ${JSON.stringify(gk)}`);
+          // halka surukleme: buyutec acilir, birakinca secim degisir
+          const s0 = await y.evaluate(() => window.__atlas.durum().sec);
+          const h0 = await y.evaluate(() => { const r = document.querySelector("#halka").getBoundingClientRect(); return { x: r.x, y: r.y }; });
+          const c = await bc.newCDPSession(y), tt = (type, x, yy) => c.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: yy }] });
+          await tt("touchStart", h0.x, h0.y); for (let k = 1; k <= 6; k++) { await tt("touchMove", h0.x + k * 6, h0.y + k * 4); await yb(30); }
+          const buy = await y.evaluate(() => !document.querySelector("#buyutec").hidden); await tt("touchEnd"); await yb(300);
+          const s1 = await y.evaluate(() => window.__atlas.durum().sec);
+          denetle("C: halka suruklenince buyutec, birakinca yeni nokta", buy && s1 !== null && s1 !== s0, `buyutec ${buy}, ${s0} -> ${s1}`);
+        } else denetle("C: kara hedefi bulundu", false);
+        // Yasam: Bitki GL dokusuyla cizilir (Yukseklikten farkli piksel), cagri biyom adi verir
+        if (await y.evaluate(() => !!document.querySelector("#kadran button") && [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Bitki"))) {
+          await kad("Yükseklik"); await yb(300);
+          const nk = await ekr(10, 40), pY = await y.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]);
+          await kad("Bitki"); await y.waitForFunction(() => window.__atlas.durum().araziMod === "bitki", null, { timeout: 3000 }).catch(() => {}); await yb(2500);
+          const pB = await y.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]);
+          const fark = Math.abs(pY[0] - pB[0]) + Math.abs(pY[1] - pB[1]) + Math.abs(pY[2] - pB[2]);
+          const biy = await y.evaluate(() => { const t = document.querySelector("#cagri b").textContent; return { t, var: Object.values(window.__atlas.D ? {} : {}).length, ad: t }; });
+          denetle("C: Bitki katmani GL dokusuyla ciziliyor, cagri biyom adi", fark > 20 && biy.t.length > 2 && !/°C/.test(biy.t), `piksel ${pY} -> ${pB}, cagri ${biy.t}`);
+          await kad("Köppen"); await yb(300);
+        }
+        // nehirler: ana kollar her olcekte yalniz 1. kademe; butun kollar dort kademe
+        if (await y.evaluate(() => !!window.__atlas.D.su)) {
+          await y.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const a0 = await y.evaluate(() => window.__atlas.su());
+          await y.evaluate(() => { const h = document.querySelector("#harita"); for (let k = 0; k < 3; k++) h.dispatchEvent(new WheelEvent("wheel", { deltaY: -300, clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true, cancelable: true })); });
+          await yb(500); const a1 = await y.evaluate(() => ({ ...window.__atlas.su(), z: window.__atlas.durum().olcek }));
+          await y.keyboard.press("0"); await yb(500);
+          await y.tap("#ayar-ac"); await yb(450); await y.tap("[data-sukol=tum]"); await yb(400);
+          const t0 = await y.evaluate(() => window.__atlas.su());
+          await y.tap("[data-sukol=ana]"); await yb(200);
+          denetle("C: nehir: ana kollar yakinlasinca da yalniz 1. kademe, butun kollar dort kademe",
+            JSON.stringify(a0.kademe) === "[1]" && a1.kademe.every(k => k === 1) && t0.kademe.length === 4 && t0.kollar > a0.kollar, `ana ${JSON.stringify(a0)}, yakin ${JSON.stringify(a1)}, butun ${JSON.stringify(t0)}`);
+          const kn = await y.evaluate(() => ({ kunye: document.querySelectorAll("#kunye dt").length, tut: document.querySelector("#tutarlilik-say").textContent }));
+          denetle("C: ayarlar levhasi, kunye ve tutarlilik", kn.kunye > 3 && /\d+\/\d+/.test(kn.tut), JSON.stringify(kn));
+          await y.evaluate(() => document.querySelector("#ayar-levha [data-kapat]").click()); await yb(300);
+        }
+        // denize dokununca deniz cagrisi
+        { const dn = await y.evaluate(() => { const A = window.__atlas, D = A.D, s = A.durum();
+            for (let i = 0; i < D.N; i += 13) if (!D.land[i]) { const x = s.ox + ((i % D.W) + 0.5) * s.olcek, yy = s.oy + (((i / D.W) | 0) + 0.5) * s.olcek;
+              if (x > 40 && x < innerWidth - 40 && yy > 240 && yy < innerHeight - 220) { let ac = true; for (const d of [-3, 3]) if (D.land[i + d] || D.land[i + d * D.W]) ac = false; if (ac) return { x, y: yy }; } } return null; });
+          if (dn) { await y.touchscreen.tap(dn.x, dn.y); await yb(450);
+            denetle("C: denize dokununca deniz cagrisi", /Deniz/.test(await y.evaluate(() => document.querySelector("#cagri b").textContent))); } }
+        // Koppen sinif listesi: dokununca yalniz o sinif
+        await y.tap("#hud-katman"); await yb(450);
+        await y.evaluate(() => document.querySelector("#sinif-listesi [data-sinif]").click()); await yb(300);
+        const iz = await y.evaluate(() => ({ iz: window.__atlas.durum().izole, alt: document.querySelector("#hud-alt").textContent }));
+        denetle("C: katman levhasindan sinif secimi haritada yalniz o sinif", !!iz.iz && /yalnız/.test(iz.alt), JSON.stringify(iz));
+        // yatay: ayrinti sag tarafta yan panel
+        await y.setViewportSize({ width: 844, height: 390 }); await yb(500);
+        if (hedefC) { await y.keyboard.press("Escape"); await yb(200); await y.keyboard.press("Escape"); await yb(200);
+          const nk = await ekr(10, 40); await y.touchscreen.tap(nk.x, nk.y); await yb(300);
+          await y.evaluate(() => document.querySelector("#cagri").click()); await yb(500);
+          const yn = await y.evaluate(() => { const r = document.querySelector("#detay").getBoundingClientRect(); return { sol: r.left, w: r.width, gw: innerWidth, d: window.__atlas.durum().detay }; });
+          denetle("C: yatay ekranda ayrinti sagda yan panel", yn.d && yn.sol > yn.gw * 0.45 && yn.w < yn.gw * 0.55, JSON.stringify(yn)); }
       }
-      denetle("B: sayfa hatasi yok", bh.length === 0, bh.join(" | "));
+      denetle("C: sayfa hatasi yok", ch.length === 0, ch.join(" | "));
       await bc.close(); }
 
     // cevrimdisi: service worker her seyi onbellege almis olmali

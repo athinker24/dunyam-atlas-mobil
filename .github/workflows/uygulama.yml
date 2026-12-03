@@ -14,7 +14,7 @@ on:
       - 'sw.js'
       - 'manifest.webmanifest'
       - 'icons/**'
-      - 'b/**'
+      - 'c/**'
       - 'data/**'
       - 'test/**'
       - 'yayinla.sh'

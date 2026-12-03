@@ -322,30 +322,44 @@ otlağı ve sıcak kurak toprak kuralları ince yola da taşındı.
 
 **Arayüz yenilemenin beş aşaması bitti; main'e birleştirme sahibinin onayını bekliyor.**
 
-### B tasarımı (2 Aralık gecesi, sahibi: "UI için sıfırdan bir tasarım daha yap", aynı dal)
+### B tasarımı (2 Aralık gecesi) — reddedildi, kaldırıldı
 
-Önizleme: dalın Cloudflare adresinin sonuna `/b/`. A (kök) hiç değişmedi; B aynı `app.js`'i
-ve aynı veriyi kullanır, yalnız yerleşimi değiştirir (`b/index.html`, `b/b.css`, `b/b.js`;
-`app.js`'te üç kanca: `atlas-katman` ve `atlas-hazir` olayları, kart bölmesinde `data-ad`,
-B'de service worker kaydı yok). Kurulmaz (manifest yok); karar verilirse kazanan köke taşınır.
+Sahibi 3 Aralık: "Böyle değil ya. Baştan tamamen." `b/` silindi.
 
-Farklar: (1) bölüm sekmeleri ve çip satırı yok; katman üstteki başlık düğmesinden ya da sağ
-alttaki katman düğmesinden açılan tek, gruplu listeden seçilir, her satırda katmanın renk
-şeridi ve bir satırlık açıklaması. (2) Sığdır, ayarlar ve katman düğmeleri sağ altta, başparmak
-bölgesinde dikey sütun (Hoober 2013, UXmatters: dokunanların %49'u tek elle); özet kart açıkken
-kartın üstüne oturur, yarı/tamda gizlenir. (3) Aylık katmanlarda ay şeridinin solunda oynat
-düğmesi (1,2 s/ay); şeride dokununca durur. (4) Kart sekmesiz: dört bölme başlıklı, alt alta,
-tek kaydırma. (5) Tek yazı ailesi (sans), okra yerine buz mavisi vurgu, köşe 2 px.
+### C tasarımı (3 Aralık, aynı dal; sahibi: "tamamen sıfırdan… şaşırt beni; yüksek kaliteli bir uygulama gibi; tuşlarda ve dokunuşta gecikme olmasın; harita hiçbir şeyin arkasında kalmasın; koyu mod", sonra "aşırı köşeli yapıyı da değiştir, animasyonları unutma", "tamamen yumuşak da yapma")
 
-Ölçüldü (390×852 dikey, haritaya kalan alan, başlığın altı ile dokun üstü arası): Köppen A
-%75 / B %86, aylık Sıcaklık A %65 / B %75. Yatayda ikisi aynı (~%50, dok sağ sütunda).
-Bedeli: katman değiştirmek A'da bir dokunuş (aynı bölümde), B'de iki (listeyi aç, seç);
-düğme sütunu haritanın sağ kenarında ~60 px'i örter. Test 47/47 (B için 7 denetim).
+Önizleme: dalın Cloudflare adresinin sonuna `/c/`. Kök (A) yalnız nehir kuralında değişti (aşağıda).
+`c/app.js` = kökteki motorun kopyası + yeni arayüz; motor değişikliği iki yere yapılmalı.
 
-Bilinen, B'ye özgü olmayan: bulut tarayıcısında katman değişince haritanın üstünde dok
-yüksekliği kadar siyah bant görünüyor; WebGL tamponu o satırlarda doğru (readPixels: deniz
-11,20,26), kusur başsız Chromium'un birleştirmesinde. Telefonda doğrulanmadı.
+Yerleşim: harita bütün ekran, kenarlarda yalnız saydam karartma. Üstte başlık (katman adı, alt satır,
+küçük lejant şeridi; dokununca tam lejant ve katman seçenekleri levhası). Altta kadran: katmanlar
+tek satırda, kamera kipi seçicisi gibi; dokun ya da kaydır, ortadaki açılır. Aylık katmanlarda ay
+cetveli (parmakla taranır, kayan imleç) ve oynat (aylar 0,7 s çapraz geçişle akar). Dokununca halka
+(dalga animasyonu) ve yanında çağrı balonu: o noktada AÇIK KATMANIN değeri (Sıcaklık'ta o ayın
+°C'si, Tarım'da puan, Bitki'de biyom...). Balona dokununca yüzen ayrıntı kartı (yarı/tam, yaylı),
+harita noktayı kartın üstünde tutar; yatayda sağda. Halka sürüklenir (büyüteç), uzun basış da.
+Kıtaya dön düğmesi yalnız harita kıtadan uzaklaşınca çıkar. Kaydırmada atalet, çift dokunma ve
+dönüşte yumuşak geçiş; geri tuşu önce levhayı, sonra ayrıntıyı, sonra seçimi kapatır. Son açılan
+katman hatırlanır. Ayarlar ve Hakkında (künye, tutarlılık, sürüm) sağ üstte tek levhada.
 
+Gecikme (bulut makinesi, CPU x4, dokunuştan iki kare sonrasına; A / C): ilk Bitki 432 / 31 ms,
+ilk Sıcaklık 101 / 48, Yükseklik 78 / 24, Rüzgâr 85 / 37, Toprak 112 / 50, ay değişimi ~25-40 / ~20-30,
+ilk dokunuş 22 / 43, çağrıdan ayrıntıya 62 ms. C'nin ilk sürümünde Yaşam katmanı ~260 ms, ilk dokunuş
+~690 ms, ayrıntı ~1 s idi; nedenleri ve çözümleri: görselden GL dokusu yüklemek (renk profili kapalı)
+tarayıcıyı görseli her seferinde yeniden çözmeye zorluyordu → görseller açılışta dilim dilim (en çok
+10 ms) 8 bit indeks + palete çevrilip GPU'da tutulur; büyük görselden tek piksel okumak tarayıcının
+çözüm önbelleğinden düşünce ~600 ms → ince doku ve yükseklik diziye çıkarılır. Kar ayı ince dokusu
+hazırlanırken (oynatmada bir sonraki ay önceden) ~120 ms ve o arada hücre alanı görünür.
+Telefonda gözle doğrulanmadı.
+
+Köşeler C'de orta: kartlar 14 px, balon ve düğmeler 10-12 px, seçimler 7 px, şeritler 2-3 px;
+tam daire yalnız seçim halkasında. A'nın 2 px kuralı A için geçerli kalır.
+
+Nehir kuralı (3 Aralık, sahibi; A ve C): "Ana kollar"da her ölçekte yalnız 1. kademe, yakınlaşınca
+diğerleri açılmaz; "Bütün kollar"da dört kademenin hepsi. Test: 55/55 (C için 15 denetim).
+
+Bilinen: Yaşam katmanları WebGL yokken (Canvas2D yedeği) C'de çizilmez. Bulut tarayıcısında katman
+değişince haritanın üstünde siyah bant görünebiliyor; GL tamponu doğru, kusur başsız Chromium'da.
 
 ## Deney: Dünya parametreleri, yeni arazi (29 Kasım, `deney-dunya` dalı, YAYINDA DEĞİL)
 
