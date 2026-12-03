@@ -339,6 +339,17 @@ const RENK = async () => { const A = window.__atlas, a = [];
           const gk = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /Tarım alanı \(gözlem\)/.test(e.textContent)));
           const gp = +(/%(\d+) tarım alanı/.exec(gb) || [0, 0])[1];
           denetle("gercek: Tarim alani (gozlem), Iowa'da yuksek pay ve modelle karsilastirma", gp >= 50 && /Model/.test(gb) && gk, gb);
+          // GAEZ (FAO ve IIASA): Iowa'da yuksek uygunluk ve en uygun ekin, kartta GAEZ satiri; yagmurla secenegi
+          await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+          await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "GAEZ").click());
+          await y.waitForFunction(() => window.__gercek.durum().katman === "gaez", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
+          const iz = await ekr(-93.5, 42.0); await y.touchscreen.tap(iz.x, iz.y);
+          await y.waitForFunction(() => /\/100 · /.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+          const zb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+          await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
+          const zk = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /GAEZ uygunluk/.test(e.textContent)));
+          const zp = +(/^(\d+)\/100/.exec(zb) || [0, 0])[1];
+          denetle("gercek: GAEZ katmani, Iowa'da yuksek uygunluk, en uygun ekin, modelle karsilastirma", zp >= 70 && /Tarım modeli/.test(zb) && zk, zb);
         }
       } else denetle("gercek: aciliyor", false);
       denetle("gercek: sayfa hatasi yok", gh.length === 0, gh.join(" | "));

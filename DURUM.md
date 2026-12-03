@@ -432,6 +432,14 @@ Potapov vd. 2021 (GLAD) 3 km tarım alanı yüzdesi, 2019; kadranda "Tarım alan
 GAEZ v4 uygunluk indeksi daha doğrudan bir karşılaştırma olurdu, ama dosyalar ArcGIS portalının arkasında ve doğrudan
 indirilemedi; elle indirilirse aynı yoldan eklenebilir. Sonuç: Pearson r 0,41; Elverişsiz %3, Çok yüksek %41 tarım alanı.
 
+### Gerçek Dünya: GAEZ (3 Aralık, `gercek-dunya`; sahibi: "GAEZ'i de ekle")
+
+FAO ve IIASA GAEZ v4 Suitability Index (`sxHr_*`, `sxHi_*`, 1981-2010, yüksek girdi), 15 ekinden en uygunu; mısır, pirinç, sorgum,
+inci darı için sulamalı dosya yok, `sxHg_*` (yerçekimi sulaması) kullanıldı. İndirme adresleri portalın görüntü servisi
+kataloğundan çıkarıldı (`gaez-services.fao.org/.../res05/ImageServer/query`); `res05/CRUTS32/Hist/8110H/` altında. Kadranda "GAEZ",
+`veri/gz`, `gzi`, `gzv`, `gaez.json` (+~30 MB), üretici `uret/tarim_gaez.py`. Balonda "100/100 · Buğday" ve modelin sınıfı, kartta
+GAEZ satırı (iki varyant, en uygun ekin, modelle fark yorumu). Sonuç: yağmurla r 0,77, sulamalı r 0,56.
+
 ### Gerçek Dünya: dokununca gecikme (3 Aralık, `gercek-dunya`; sahibi: "bir yere basınca birkaç saniye bilgi gelmiyor")
 
 Yerelde ağ yok sayıldığı için görünmüyordu; CDP ile ağ ≈ 2 Mbps, 100 ms kısılınca yeniden üretildi: balon 6-15 sn.

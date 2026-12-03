@@ -64,6 +64,19 @@ modelin puanı ile tarım alanı payı arasında Pearson r = 0,41; model sınıf
 Düşük %10, Orta %18, Yüksek %35, Çok yüksek %41. Sıralama tutuyor, ama elverişli yerlerin de yarıdan fazlası işlenmiyor:
 tarım alanı doğal elverişlilikten fazlasına bağlı (nüfus, sulama altyapısı, politika, tarih).
 
+## GAEZ uygunluğu
+
+FAO ve IIASA'nın GAEZ v4 modelinin (Fischer vd. 2021) ekin uygunluk indeksi, Tarım katmanıyla karşılaştırmak için. GAEZ ekin
+başına hesaplanır; burada her hücrede 15 ana ekinin (buğday, arpa, mısır, pirinç, sorgum, inci darı, soya, patates, manyok,
+şeker kamışı, şeker pancarı, pamuk, ayçiçeği, yerfıstığı, kolza) en yüksek uygunluğu alınır (Suitability Index, hücrenin bütün
+arazisi için, 0-10000 → 0-100; 1981-2010 CRU TS iklimi, yüksek girdi, CO2 gübrelemesi dahil, 5 yay dakikası ~9 km). Yağmurla
+ve sulamalı iki varyant (Tarım'daki su seçimiyle birlikte döner); sulamalıda GAEZ her yeri sulanabilir sayar, bizim modelimiz yalnız
+nehir ve göl kıyısını. Ağaç ve çok yıllık ekinler (zeytin, çay, yağ palmiyesi, kahve) yok. Veri FAO'nun S3 kovasından
+(`data.gaezdev.aws.fao.org`, katalog `gaez-services.fao.org`). Sayısal karşılaştırma (alan ağırlıklı, kara): Tarım modeli
+yalnız yağmurla GAEZ ile Pearson r = 0,77 (ortalama puan 25 ve 35), sulamalıda r = 0,56 (26 ve 47). GAEZ özellikle Orta Anadolu,
+Kanada Kalkanı, Patagonya ve Sahel'de bizden çok daha elverişli buluyor (yüksek girdi varsayımı, ekin seçimi, sulamanın her yere
+varsayılması, toprak etkeninin farklı ağırlığı); Amazon'da ise daha az.
+
 ## Yeniden üretmek
 
 Ham veri git'te değil (~4 GB). `gercek/uret/indir.sh` indirir (Beck haritası
@@ -89,4 +102,4 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 
 Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
 kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
-kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GeoNames ve geoBoundaries: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
