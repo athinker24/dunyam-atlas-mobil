@@ -270,7 +270,7 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
     g.fillStyle = S.katman === "kop" ? "rgba(236,242,246,.0)" : "rgba(236,242,246,.55)";
     if(S.katman !== "kop"){ g.beginPath(); for(const o of VEK.buz.buz) if(gor(o.kutu)) yolCiz(g, o.p, true); g.fill("evenodd"); } }
   if(S.su && VEK.su){
-    const enKademe = kmpx > 25 ? 3 : kmpx > 12 ? 5 : kmpx > 5 ? 7 : kmpx > 2 ? 9 : 12;
+    const enKademe = kmpx > 25 ? 2 : kmpx > 12 ? 3 : kmpx > 5 ? 4 : kmpx > 2 ? 6 : kmpx > 1 ? 8 : 12;   // atlaslardaki gibi: uzakta yalnız ana nehirler
     g.fillStyle = "#1b3640"; g.strokeStyle = "rgba(120,170,185,.55)"; g.lineWidth = dpr*0.8;
     g.beginPath(); for(const o of VEK.su.goller) if(o.k <= enKademe + 1 && gor(o.kutu)) yolCiz(g, o.p, true); g.fill("evenodd"); g.stroke();
     g.lineJoin = g.lineCap = "round";
