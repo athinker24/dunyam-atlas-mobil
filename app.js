@@ -244,7 +244,7 @@ function suHazirla(S){
   // kalinlik debinin karekokuyle (2 Aralik, 4. asama; once logaritmayla, buyuk ve kucuk kol
   // az ayrisiyordu): akarsu genisligi debinin ~0.5 kuvvetiyle artar (hidrolik geometri;
   // Britannica: us nehirden nehre degisir, yaklasik). 50 m3/s ~0.6 px, 2.000 ~1.3, 20.000 ~3 px
-  const tabanK = q => Math.max(0.4, 0.35 + 1.5*Math.sqrt(Math.max(q, 0)/20000));   // 3 Aralık: ince (sahibi: "nehirler çok kalın"); önce 0.45 + 2.6
+  const tabanK = q => Math.max(0.35, 0.25 + 1.7*Math.pow(Math.max(q, 0)/20000, 0.75));   // 3 Aralık: ince (sahibi: "nehirler çok kalın"); önce 0.45 + 2.6
   const nehirler = S.nehirler.map(n => { const p = coz(n.p), m = p.length/2;
     const q = Float32Array.from(n.q, v => Math.pow(10, v/10)), parcalar = [];
     const x = i => p[2*i], y = i => p[2*i+1];
