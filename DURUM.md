@@ -293,8 +293,8 @@ Ayrıntı `gercek/README.md`. Önizleme: dalın Cloudflare önizleme adresi + `/
 taşındı (sahibi: "arayüz güncellemesini ona da uygula"). Dokunuş artık beklemeden seçer (eskiden çift
 dokunmayı ayırmak için 260 ms bekliyordu), kaydırma ataletli, katman ve ay geçişi çapraz. Test 35/35
 (gerçek dünya için 3 denetim). Dünyam'ın ayarlar levhasında "Gerçek Dünya atlası" bağlantısı.
-Dallar 3 Aralık'ta temizlendi: kalanlar `main` ve `gercek-dunya` (sahibi: "gerçek dünya ve main hariç
-bir şey kalmasın"; `gercek-yasam` da silindi, yaşanabilirlik endeksi commit'leri bilerek bırakıldı).
+Dal temizliği (sahibi: "gerçek dünya ve main hariç bir şey kalmasın"; `gercek-yasam` dahil): bulut
+oturumu dal silemiyor (git push --delete ve GitHub API yazma yolu 403), sahibi GitHub'dan siler.
 
 ## Arayüz yenileme (2 Aralık, `claude/repo-access-check-2kwdm0` dalı, main'e geçmedi)
 
