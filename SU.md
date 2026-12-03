@@ -43,6 +43,7 @@ tarağı" kalıyordu ve çizgiler kabartmadaki vadileri izlemiyordu.
   dengesinin verdiği alana ulaşınca durur; kıyı ince arazinin eş yükseltisi olur. Çizilen alan su
   dengesi alanının %77-109'u (ortanca %97). Önce seviyeyle kesmek denendi: küçük göller 2-4 kat
   büyüyordu (kaba seviye yumuşatılmış araziye göre).
+- **Ada:** 2,5 milyon km²'den küçük kara parçası (3 Aralık; önce "en büyük parça dışı", köprüsüz arazide güney kıtası ada sayılıyordu).
 - **Kademe:** aynı eşikler (Q, boy); boy D8 yolundan %8 basamak payı düşülerek. 2.120 kol
   (1: 56, 2: 166, 3: 475, 4: 1.423); kaba ağda 1.387 idi (paralel birleştirme yok). Aylık rejim ve
   delta çatalları ince ağda yeniden; delta türleri kaba ağdan.

@@ -1,14 +1,14 @@
 {
  "ne": "Dünyam tarımsal verimlilik endeksi (tarim/tarim.py); yöntem TARIM.md",
  "kesit": [
-  -44.47255037650603,
+  -44.5714515060241,
   -2.0124759523809646,
-  43.15385037650602,
-  65.0256230952381
+  43.25275150602409,
+  64.95964071428571
  ],
- "ortalama": 47.8,
- "ortalama_yagmur": 46.8,
- "yukseklik": 2032,
+ "ortalama": 47.6,
+ "ortalama_yagmur": 47.0,
+ "yukseklik": 2030,
  "rampa": [
   [
    0,
@@ -114,8 +114,8 @@
     70
    ],
    "alt": 0,
-   "pay": 0.2926,
-   "pay_yagmur": 0.2985
+   "pay": 0.2876,
+   "pay_yagmur": 0.2909
   },
   "2": {
    "ad": "Çok düşük",
@@ -127,8 +127,8 @@
     78
    ],
    "alt": 15,
-   "pay": 0.0887,
-   "pay_yagmur": 0.0909
+   "pay": 0.092,
+   "pay_yagmur": 0.0927
   },
   "3": {
    "ad": "Düşük",
@@ -140,8 +140,8 @@
     92
    ],
    "alt": 35,
-   "pay": 0.1072,
-   "pay_yagmur": 0.1083
+   "pay": 0.1104,
+   "pay_yagmur": 0.1102
   },
   "4": {
    "ad": "Orta",
@@ -153,8 +153,8 @@
     100
    ],
    "alt": 55,
-   "pay": 0.2311,
-   "pay_yagmur": 0.2395
+   "pay": 0.2351,
+   "pay_yagmur": 0.2418
   },
   "5": {
    "ad": "Yüksek",
@@ -166,8 +166,8 @@
     90
    ],
    "alt": 78,
-   "pay": 0.1057,
-   "pay_yagmur": 0.1052
+   "pay": 0.1061,
+   "pay_yagmur": 0.1054
   },
   "6": {
    "ad": "Çok yüksek",
@@ -179,8 +179,8 @@
     82
    ],
    "alt": 92,
-   "pay": 0.1596,
-   "pay_yagmur": 0.1425
+   "pay": 0.1516,
+   "pay_yagmur": 0.1417
   },
   "7": {
    "ad": "Buz",
@@ -192,8 +192,8 @@
     240
    ],
    "alt": null,
-   "pay": 0.0151,
-   "pay_yagmur": 0.0151
+   "pay": 0.0172,
+   "pay_yagmur": 0.0172
   }
  }
 }
