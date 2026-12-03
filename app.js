@@ -587,7 +587,8 @@ void main(){
   vec2 muv = (floor(hucre) + 0.5) / uGrid;
   bool icinde = uv.x >= 0.0 && uv.y >= 0.0 && uv.x < 1.0 && uv.y < 1.0;
   vec4 dk = texture2D(tDoku, uv);
-  vec3 renk = DERIN;
+  // kutu dışı: derinlik dokusunun kenar pikseli dışa uzar (kutu sınırında dikiş olmasın)
+  vec3 renk = uDerin > 0.5 ? denizRenk(clamp(uv, 0.0, 1.0), 99.0) : DERIN;
   if(icinde){
     // doku.png G = karekok(kiyiya uzaklik / 120 ince teksel); ince teksel ekranda uView.z/uOlcek px
     float px = dk.g * dk.g * 120.0 * uView.z / uOlcek, v = 1.0 - smoothstep(0.0, 9.0, px);

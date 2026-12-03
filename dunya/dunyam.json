@@ -41,11 +41,11 @@
     ],
     "kabartma": {
       "file": "dunya/kabartma_kaynak.jpg",
-      "sx": 0.437054,
-      "sy": 0.437127,
-      "ox": 1516.746,
-      "oy": 267.15,
-      "iou": 0.9859,
+      "sx": 0.744917,
+      "sy": 0.746432,
+      "ox": 1117.354,
+      "oy": 248.376,
+      "iou": 0.9906,
       "_not": "Tuval pikseli (satir, sutun) -> gorsel pikseli: ((satir-oy)/sy, (sutun-ox)/sx). kabartma_kaydet.py yazar; elle degistirme."
     }
   },
