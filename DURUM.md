@@ -326,6 +326,10 @@ otlağı ve sıcak kurak toprak kuralları ince yola da taşındı.
 
 Sahibi 3 Aralık: "Böyle değil ya. Baştan tamamen." `b/` silindi.
 
+**3 Aralık, ayrıntı sadeleştirildi** (sahibi telefondan iki ekran görüntüsüyle: "hâlâ çok kalabalık ve
+zor anlaşılır"): kısa iki cümle, dört büyük sayı, klimagram; Yeryüzü/Yaşam/Su ve deniz satırları tek
+satır, ayrıntı dokununca açılır. "Su açığı" adı korundu (sahibinin seçimi). Dalda; main'e alınmadı.
+
 **3 Aralık: C tasarımı ana arayüz oldu ve main'e birleşti** (sahibi: "Olmuş bu. Tamam birleştir").
 Kökteki `index.html`, `style.css`, `app.js` artık C; `c/` klasörü kalktı, motor tek kopya. Kurulum,
 service worker ve güncelleme denetimi önceki arayüzden korundu; `sw.js` önbellek adı v17 (kurulu

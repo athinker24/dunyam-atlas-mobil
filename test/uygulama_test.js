@@ -247,7 +247,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
           if (ic(lo, la) && ic(lo - dx, la) && ic(lo + dx, la) && ic(lo, la - dy) && ic(lo, la + dy)) return { x: s.ox + (lo - B[0]) / (B[2] - B[0]) * D.W * s.olcek, y: s.oy + (B[3] - la) / (B[3] - B[1]) * D.H * s.olcek }; }
         return null; });
       if (hedef) { await p.touchscreen.tap(hedef.x, hedef.y); await bekle(500); await p.evaluate(() => document.querySelector("#cagri").click()); await bekle(600);
-        const t = await p.evaluate(() => [...document.querySelectorAll("#detay-ic .k-su")].map(e => e.textContent).join(" "));
+        const t = await p.evaluate(() => [...document.querySelectorAll("#detay-ic .kalem")].map(e => e.textContent).find(x => /^\s*Göl/.test(x)) || "");
         denetle("gole dokununca ayrintida gol satiri", /Göl/.test(t) && /km²/.test(t), t.slice(0, 70));
         await p.keyboard.press("Escape"); await bekle(300); await p.keyboard.press("Escape"); await bekle(300); }
       else denetle("gole dokununca ayrintida gol satiri", false, "gol icinde nokta bulunamadi");

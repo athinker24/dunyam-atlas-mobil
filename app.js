@@ -997,9 +997,12 @@ function baslat(J, resimler){
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
     const p = pikselOku(BV, x, y), b = BJ.biyomlar[p[0]]; if(!b) return "";
-    return `<div class="k-bk"><b>Bitki örtüsü</b> ${b.ad} · ${b.ne} <small>Dünya'da: ${b.ornek}</small></div>`
-      + `<div class="k-bk"><b>Neden</b> en soğuk ay ${eksi(p[2] - 100)} °C · nem oranı (gerçek / olası buharlaşma) ${virgul((p[1]/200).toFixed(2))}</div>`;
+    // nem oranı (gerçek / olası buharlaşma) önce sözle, sayı parantezde
+    const a = p[1]/200, nem = a >= 0.75 ? "nem bol" : a >= 0.45 ? "nem orta" : a >= 0.2 ? "kurak" : "çok kurak";
+    return kalem("Bitki örtüsü", b.ad, `<p>${b.ne}</p><p class="soluk">Dünya'da: ${b.ornek}</p>`
+      + `<p class="soluk">Neden: en soğuk ay ${eksi(p[2] - 100)} °C, ${nem} (gerçek / olası buharlaşma ${virgul(a.toFixed(2))})</p>`, `rgb(${b.renk.join(",")})`);
   }
+
 
   /* --- toprak türleri (Arazi > Toprak): toprak/toprak.py'nin WRB sınıfları.
      Bitki örtüsüyle birebir aynı çizim yolu: data/toprak.png paletli, kabartma
@@ -1011,8 +1014,9 @@ function baslat(J, resimler){
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
     const p = pikselOku(TPV, x, y), t = TPJ.topraklar[p[0]]; if(!t) return "";
-    return `<div class="k-bk"><b>Toprak</b> ${t.ad} · ${t.ne} <small>Dünya'da: ${t.ornek}</small></div>`;
+    return kalem("Toprak", t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}</p>`, `rgb(${t.renk.join(",")})`);
   }
+
 
   /* --- tarımsal verimlilik (Arazi > Tarım): tarim/tarim.py'nin dört etkenli puanı (ısı, su, toprak, arazi).
      Bitki örtüsüyle aynı çizim yolu: data/tarim.png paletli, kabartma "multiply" ile çarpılır, kart
@@ -1026,15 +1030,17 @@ function baslat(J, resimler){
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
     const p = pikselOku(V, x, y), c = TRJ.siniflar[p[0] & 15]; if(!c) return "";
-    if((p[0] & 15) === 7) return `<div class="k-bk"><b>Tarım</b> ${c.ad} · ${c.ne}</div>`;
+    if((p[0] & 15) === 7) return kalem("Tarım", c.ad, `<p>${c.ne}</p>`, c.renk && `rgb(${c.renk.join(",")})`);
     const a = pikselOku(V, x, y + H2), b = pikselOku(V, x, y + 2*H2);
-    const E = TRJ.etkenler, f = [a[0]/255, a[1]/255, a[2]/255, b[0]/255], puan = Math.round(p[1]/2.5), yuz = v => "%" + Math.round(v*100);
-    const sinir = E[Math.min(p[2], E.length-1)];
-    const sirali = E.map((e, i) => ({ad:e.ad, v:f[i]})).sort((u, v) => u.v - v.v);
-    return `<div class="k-bk"><b>Tarım</b> ${c.ad} · ${puan}/100 <small>${c.ne}</small></div>`
-      + `<div class="k-bk"><b>Etkenler</b> ${sirali.map(e => `${e.ad} ${yuz(e.v)}`).join(" · ")}</div>`
-      + (f[Math.min(p[2], 3)] < 0.9 ? `<div class="k-bk"><b>Sınırlayan</b> ${sinir.ad}: ${sinir.ne}${(p[0] >> 4) & 1 ? " · nehir ya da göl kıyısı: sulama mümkün" : ""}</div>` : "");
+    const E = TRJ.etkenler, f = [a[0]/255, a[1]/255, a[2]/255, b[0]/255], puan = Math.round(p[1]/2.5);
+    const sinir = E[Math.min(p[2], E.length-1)], renk = TR_PAL[puan] ? `rgb(${TR_PAL[puan].map(Math.round).join(",")})` : null;
+    // dört etken çubukla; en zayıfı vurgulu (puanı o belirler)
+    const zayif = Math.min(p[2], 3);
+    const cubuk = E.map((e, i) => `<div class="etken${i === zayif && f[i] < 0.9 ? " zayif" : ""}"><span>${e.ad}</span><i><b style="width:${Math.round(f[i]*100)}%"></b></i><em>%${Math.round(f[i]*100)}</em></div>`).join("");
+    return kalem("Tarım", `${c.ad} · ${puan}/100`, `<p>${c.ne}</p>${cubuk}`
+      + (f[zayif] < 0.9 ? `<p class="soluk">En zayıf halka ${sinir.ad.toLocaleLowerCase("tr-TR")}: ${sinir.ne}${(p[0] >> 4) & 1 ? "; nehir ya da göl kıyısı, sulama mümkün" : ""}.</p>` : ""), renk);
   }
+
 
   /* --- hayvanlar (Yaşam > Hayvanlar): hayvan/hayvan.py. İki okuma: topluluk (biyom + dağ +
      sulak alan; Dünya'dan tipik hayvanlar) ve tür zenginliği (su-enerji, arazi çeşitliliği).
@@ -1065,10 +1071,11 @@ function baslat(J, resimler){
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return "";
     const p = pikselOku(HYV, x, y), t = HYJ.topluluklar[p[0]], z = HYJ.zenginlik[p[1]]; if(!t) return "";
-    return `<div class="k-bk"><b>Hayvanlar</b> ${t.ad} <small>${t.ne}</small></div>`
-      + (p[0] !== 11 ? `<div class="k-bk"><b>Dünya'da tipik</b> ${t.hayvanlar} <small>(${t.ornek})</small></div>` : "")
-      + (z && p[1] !== 6 ? `<div class="k-bk"><b>Tür zenginliği</b> ${z.ad} · ${Math.round(p[2]/2.5)}/100</div>` : "");
+    return kalem("Hayvanlar", t.kisa || t.ad, `<p>${t.ne}</p>`
+      + (p[0] !== 11 ? `<p>Dünya'da tipik: ${t.hayvanlar} <span class="soluk">(${t.ornek})</span></p>` : "")
+      + (z && p[1] !== 6 ? `<p class="soluk">Tür zenginliği: ${z.ad.toLocaleLowerCase("tr-TR")}, ${Math.round(p[2]/2.5)}/100</p>` : ""), `rgb(${t.renk.join(",")})`);
   }
+
 
   /* --- tektonik katman (Arazi > Levhalar): levha renkleri, sınırlar,
      volkan kuşakları. Su katmanı gibi Canvas2D; kaydırırken CSS ile kayar.
@@ -1169,19 +1176,22 @@ function baslat(J, resimler){
   function tektSatiri(lon, lat){
     if(!TK) return "";
     const out = [], cz = Math.cos(lat*Math.PI/180), km = (a, b) => Math.hypot((a-lon)*cz, b-lat)*111.2;
-    const L = TK.levhalar[TK.levhaAt(lon, lat)];
-    if(L) out.push(`<b>Levha</b> ${L.ad} (${L.tur}) · ${L.hiz ? `${L.yon} ${virgul(L.hiz.toFixed(1))} cm/yıl` : "hızlar buna göre ölçülür"}`);
+    const id = TK.levhaAt(lon, lat), L = TK.levhalar[id];
+    if(L) out.push(kalem("Levha", L.ad, `<p>${L.tur[0].toLocaleUpperCase("tr-TR") + L.tur.slice(1)}. ${L.hiz ? `${L.yon} doğru yılda ${virgul(L.hiz.toFixed(1))} cm hareket ediyor.` : "Sabit kabul edilir; öteki levhaların hızı buna göre ölçülür."}</p>`,
+      LEVHA_RENK[id] && `rgb(${LEVHA_RENK[id].join(",")})`));
     let en = null, ed = 250;
     for(const s of TK.sinirlar){ const k = s.kutu; if(lon < k[0]-3 || lon > k[2]+3 || lat < k[1]-3 || lat > k[3]+3) continue;
       for(let i=0;i<s.p.length/2;i++){ const d = km(s.p[2*i], s.p[2*i+1]); if(d < ed){ ed = d; en = s; } } }
-    if(en) out.push(`<b>Sınır</b> ${en.ad}, ~${Math.max(10, Math.round(ed/10)*10)} km · ${TK.siniflar[en.s] || en.s}${en.n ? " · " + en.n.replace(/^\[tasarım\]\s*/, "") : ""}${/^\[tasarım\]/.test(en.n) ? " <small>(okyanusta, tasarım)</small>" : ""}`);
+    if(en){ const not = en.n ? en.n.replace(/^\[tasarım\]\s*/, "") : "";
+      out.push(kalem("Yakın sınır", `~${Math.max(10, Math.round(ed/10)*10)} km`, `<p>${en.ad}: ${TK.siniflar[en.s] || en.s}.</p>${not ? `<p class="soluk">${not}${/^\[tasarım\]/.test(en.n) ? " (okyanusta, tasarım)" : ""}</p>` : ""}`)); }
     tkC.setTransform(1,0,0,1,0,0);
     const kus = TK.kusaklar.find(k => lon >= k.kutu[0] && lon <= k.kutu[2] && lat >= k.kutu[1] && lat <= k.kutu[3] && tkC.isPointInPath(k.alanYol, lon, lat));
-    if(kus) out.push(`<b>Volkan</b> ${kus.sonuk ? "sönmüş yay kuşağı" : "etkin yay kuşağı"} · ${kus.ad}, bu kesimde yakınlaşma ~${virgul(kus.y.toFixed(1))} cm/yıl`);
+    if(kus) out.push(kalem("Volkan", kus.sonuk ? "sönmüş kuşak" : "etkin kuşak", `<p>${kus.ad}; bu kesimde levhalar yılda ~${virgul(kus.y.toFixed(1))} cm yaklaşıyor.</p>`));
     else { const yr = TK.yariklar.find(r => { for(let i=0;i<r.p.length/2;i++) if(km(r.p[2*i], r.p[2*i+1]) < 60) return true; return false; });
-      if(yr) out.push(`<b>Volkan</b> yarık volkanizması, seyrek · ${yr.ad}`); }
-    return out.map(t => `<div class="k-tk">${t}</div>`).join("");
+      if(yr) out.push(kalem("Volkan", "yarık, seyrek", `<p>${yr.ad}.</p>`)); }
+    return out.join("");
   }
+
 
   /* Hareketli ruzgar: Windy/earth.nullschool usulu parcaciklar. Her parcacik
      hucre koordinatinda durur, her karede bulundugu yerdeki ruzgar kadar
@@ -1823,54 +1833,44 @@ function baslat(J, resimler){
      yaz = en sicak ay, kis = en soguk ay (yarikureden bagimsiz). Esikler aylik
      ortalama sicaklik uzerinden; kuruluk Gaussen olcutu (yagis < 2 x sicaklik),
      klimagramin "su acigi" golgesiyle ayni. */
-  function iklimCumlesi(T, P, gun, K, j){
-    const r = v => eksi(Math.round(v)), sicak = T.indexOf(Math.max(...T)), soguk = T.indexOf(Math.min(...T));
+  // Kısa özet (3 Aralık, sahibi: "çok kalabalık"): iki kısa cümle; sayılar kutularda ve grafikte.
+  function iklimCumlesi(T, P){
+    const sicak = T.indexOf(Math.max(...T)), soguk = T.indexOf(Math.min(...T));
     const yazT = T[sicak], kisT = T[soguk], top = P.reduce((a, b) => a + b, 0);
     const yazS = yazT >= 28 ? "çok sıcak" : yazT >= 22 ? "sıcak" : yazT >= 16 ? "ılık" : yazT >= 10 ? "serin" : "soğuk";
     const kisS = kisT >= 18 ? null : kisT >= 10 ? "ılık" : kisT >= 3 ? "serin" : kisT >= -3 ? "soğuk" : kisT >= -15 ? "sert" : "çok sert";
-    const parantez = gun ? ` (${AYLAR[sicak]} gündüz ~${r(gun[sicak].gunduz)}°, ${AYLAR[soguk]} gece ~${r(gun[soguk].gece)}°)` : "";
-    let c1;
-    if(kisS === null) c1 = yazT - kisT < 4 ? "Yıl boyu sıcak, mevsimler arasında fark az" : `Yıl boyu sıcak; en serin ay ${AYLAR[soguk]}`;
-    else if(yazS === kisS) c1 = `Yıl boyu ${yazS}`;
-    else c1 = `Yazı ${yazS}, kışı ${kisS}`;
-    c1 += parantez + ".";
-    // Gaussen: yalniz 0 °C ustundeki aylar; donan ay az yagisla da kurak sayilmaz
-    const kurak = T.map((t, m) => t > 0 && P[m] < 2*t);
-    const nk = kurak.filter(Boolean).length;
-    // en yağışlı ardışık dört ay
+    const c1 = kisS === null ? (yazT - kisT < 4 ? "Yıl boyu sıcak." : `Yıl boyu sıcak, en serini ${AYLAR[soguk]}.`)
+      : yazS === kisS ? `Yıl boyu ${yazS}.` : `Yazı ${yazS}, kışı ${kisS}.`;
+    // Gaussen: yalnız 0 °C üstündeki aylar; donan ay az yağışla da kurak sayılmaz
+    const kurak = T.map((t, m) => t > 0 && P[m] < 2*t), nk = kurak.filter(Boolean).length;
     let enI = 0, enT = -1;
     for(let m=0;m<12;m++){ let t = 0; for(let k=0;k<4;k++) t += P[(m+k)%12]; if(t > enT){ enT = t; enI = m; } }
-    const pay = top > 0 ? enT/top : 0, mm = Math.round(top).toLocaleString("tr-TR");
-    let c2;
-    if(nk === 12) c2 = `Yıl boyu kurak, yılda ~${mm} mm yağış.`;
+    const pay = top > 0 ? enT/top : 0, parca = [];
+    if(nk === 12) parca.push("yıl boyu kurak");
     else {
-      const parca = [];
-      if(nk){ const hepsi = T.every((t, m) => !kurak[m] || P[m] < 10);
-        parca.push(`${ayZamani(kurak)} ${hepsi ? "neredeyse hiç yağış yok" : "yağış buharlaşmaya yetmiyor"}`); }
-      if(pay >= 0.55) parca.push(`yağışın %${iyelik(pay*100)} ${AYLAR[enI]}–${AYLAR[(enI+3)%12]} arasında düşüyor`);
+      if(top < 250) parca.push("çok az yağış alır");
+      if(pay >= 0.55) parca.push(`yağışın %${iyelik(pay*100)} ${AYLAR[enI]}–${AYLAR[(enI+3)%12]} arasında`);
       else if(!nk) parca.push("yağış yıla yayılmış");
-      if(top < 250) parca.unshift("çok az yağış alır");
-      c2 = parca.join("; ") + ` (~${mm} mm/yıl).`;
-      c2 = c2[0].toLocaleUpperCase("tr-TR") + c2.slice(1);
-    }
-    const c3 = K.kalici[j] ? "Kar hiç erimiyor (buzul)."
-      : K.ortu[j] ? `Kar örtüsü ${K.ortu[j] === 12 ? "bütün yıl" : `${ayAraligi(K.ortuAy[j])} (${K.ortu[j]} ay)`}.`
-      : K.yagar[j] ? "Kar yağar ama yerde tutunmaz." : "Kar yağmaz.";
-    return `${c1} ${c2} ${c3}`;
+      if(nk && nk < 12) parca.push(`${ayZamani(kurak)} kurak`); }
+    const c2 = parca.join(", ");
+    return `${c1} ${c2[0].toLocaleUpperCase("tr-TR") + c2.slice(1)}.`;
   }
+
 
 
   // "Temmuz: gündüz 33°, gece 22° · her yıl ~41° / ~18° · 30 yılda bir ~46°"
   // yillikta: yilin en sicak gunu ve en soguk gecesi (ayi ile)
+  // gece ile gündüz: fark satırda, ay ayrıntısı ve 30 yılın uçları açılınca
   function gunSatiri(gun){
     if(!gun) return "";
     const r = v => eksi(Math.round(v)) + "°";
-    if(donem >= 0){ const o = gun[donem];
-      return `<div class="k-gun"><b>${AYLAR[donem]}</b> gündüz ${r(o.gunduz)}, gece ${r(o.gece)} · ayın tipik tepesi ${r(o.tepe)}, dibi ${r(o.dip)} · 30 yılda bir ${r(o.rekS)} / ${r(o.rekC)}</div>`; }
     const s = gun.reduce((a, o, m) => o.tepe > gun[a].tepe ? m : a, 0), c = gun.reduce((a, o, m) => o.dip < gun[a].dip ? m : a, 0);
     const fark = gun.reduce((t, o) => t + (o.gunduz - o.gece)/12, 0);
-    return `<div class="k-gun"><b>Gün</b> gündüz-gece farkı ~${Math.round(fark)}° · yılın en sıcak günü ~${r(gun[s].tepe)} (${AYLAR[s]}), en soğuk gecesi ~${r(gun[c].dip)} (${AYLAR[c]}) · 30 yılda bir ${r(gun[s].rekS)} / ${r(gun[c].rekC)}</div>`;
+    const ay = donem >= 0 ? `<p>${AYLAR[donem]}: gündüz ${r(gun[donem].gunduz)}, gece ${r(gun[donem].gece)}; ayın tipik en sıcağı ${r(gun[donem].tepe)}, en soğuğu ${r(gun[donem].dip)}.</p>` : "";
+    return kalem("Gece-gündüz farkı", `~${Math.round(fark)}°`, ay + `<p>Otuz yılda bir görülen uçlar: ${r(gun[s].rekS)} (${AYLAR[s]}) ve ${r(gun[c].rekC)} (${AYLAR[c]}).</p>`
+      + `<p class="soluk">Aylık iklimden istatistiksel tahmin.</p>`);
   }
+
   // "Göl: tatlı, taşar · 10.066 km², en derin 248 m" ya da
   // "Nehir: burada ~450 m³/s · ana kol, 2.690 km, ağızda 20.250 m³/s".
   // Nehir: noktaya en yakın kol (ekranda ~10 px ya da bir hücre içinde);
@@ -1882,13 +1882,13 @@ function baslat(J, resimler){
     suC.setTransform(1,0,0,1,0,0);
     for(const L of SU.goller){ const k = L.kutu;
       if(lon < k[0] || lon > k[2] || lat < k[1] || lat > k[3] || !suC.isPointInPath(L.yol, lon, lat, "evenodd")) continue;
-      return `<div class="k-su"><b>Göl</b> ${L.tuz ? "kapalı, tuzlu" : "tatlı, taşar"} · ${bin(L.alan)} km², en derin ${bin(L.derin)} m, yüzey ${bin(L.sev)} m`
-        + `${L.koken && L.koken !== "havza" ? " · köken: "+L.koken : ""}</div>`; }
+      return kalem("Göl", `${L.tuz ? "tuzlu" : "tatlı"} · ${bin(L.alan)} km²`, `<p>${L.tuz ? "Kapalı, tuzlu göl." : "Tatlı, taşan göl."} En derin yeri ${bin(L.derin)} m, yüzeyi ${bin(L.sev)} m.</p>`
+        + `${L.koken && L.koken !== "havza" ? `<p class="soluk">Köken: ${L.koken}</p>` : ""}`, "#2a5a78"); }
     let delta = "";
     { let en = null, ed = 1e9;
       for(const d of SU.deltalar){ const km = Math.hypot((d.agiz[1]-lon)*Math.cos(lat*Math.PI/180), d.agiz[0]-lat)*111.2;
         if(km < d.r*1.1 && km < ed){ ed = km; en = d; } }
-      if(en) delta = `<div class="k-su"><b>Delta</b> ${en.tur} · ${en.hedef === "göl" ? "göle dökülür" : "denize dökülür"} · yılda ~${bin(en.Qs)} milyon ton çökel</div>`; }
+      if(en) delta = kalem("Delta", en.tur, `<p>${en.hedef === "göl" ? "Göle" : "Denize"} dökülür; yılda ~${bin(en.Qs)} milyon ton çökel taşır.</p>`, "#8c7f5a"); }
     const sx = (B[2]-B[0])/W, tol = Math.max(0.6*sx, 10/olcek*sx), cz = Math.cos(lat*Math.PI/180);
     let en = null, ed = tol*tol;
     for(const n of SU.nehirler){ const k = n.kutu;
@@ -1897,48 +1897,62 @@ function baslat(J, resimler){
         if(d < ed || (en && d === ed && n.Q > en.n.Q)){ ed = d; en = {n, q: n.q[i]}; } } }
     if(!en) return delta;
     const yuv = v => v >= 1000 ? Math.round(v/100)*100 : v >= 100 ? Math.round(v/10)*10 : Math.round(v);
-    const parca = [`burada ~${bin(yuv(en.q))} m³/s`, `${KADEME_AD[en.n.k]}, ${bin(en.n.L)} km`];
-    if(en.n.Q > en.q*1.05) parca.push(`aşağı ucunda ${bin(yuv(en.n.Q))} m³/s`);
-    return `<div class="k-su"><b>Nehir</b> ${parca.join(" · ")}</div>` + rejimSatiri(en.n) + delta;
+    return kalem("Nehir", `~${bin(yuv(en.q))} m³/s`, `<p>${KADEME_AD[en.n.k][0].toLocaleUpperCase("tr-TR") + KADEME_AD[en.n.k].slice(1)}, ${bin(en.n.L)} km uzunluğunda`
+      + `${en.n.Q > en.q*1.05 ? `; aşağı ucunda ${bin(yuv(en.n.Q))} m³/s` : ""}.</p>` + rejimSatiri(en.n), "#2a5a78") + delta;
   }
+
   // aylık akış rejimi (su/rejim.py): kolun aşağı ucunda 12 ay, yıllık ortalamanın yüzdesi.
   // Küçük çubuklar; seçili ay vurgulu. "Akış: en çok Eylül (×2.3), en az Nisan (×0.25)"
   function rejimSatiri(n){
     const r = n.r; if(!r || r.length !== 12) return "";
     const enc = r.indexOf(Math.max(...r)), ena = r.indexOf(Math.min(...r)), ust = Math.max(...r, 1);
-    const kat = v => v >= 95 ? "×" + (v/100).toFixed(1).replace(".", ",") : "%" + v;
-    const cubuk = r.map((v, m) => `<i style="height:${Math.max(1, Math.round(v/ust*16))}px"${m === donem ? ' class="s"' : ""}></i>`).join("");
-    const tur = r[ena] < 5 ? " · kurak ayda kuruyor" : r[enc]/Math.max(r[ena], 1) < 2.5 ? " · düzenli" : "";
-    return `<div class="k-su k-rejim"><b>Akış</b> aşağı ucunda en çok ${AYLAR[enc]} (${kat(r[enc])}), en az ${AYLAR[ena]} (${kat(r[ena])})${tur} <span class="rejim">${cubuk}</span></div>`;
+    const cubuk = r.map((v, m) => `<i style="height:${Math.max(1, Math.round(v/ust*22))}px"${m === donem ? ' class="s"' : ""}></i>`).join("");
+    const tur = r[ena] < 5 ? "; kurak ayda kuruyor" : r[enc]/Math.max(r[ena], 1) < 2.5 ? "; düzenli" : "";
+    return `<div class="rejim">${cubuk}</div><p class="soluk">Akış en çok ${AYLAR[enc]}, en az ${AYLAR[ena]}${tur}.</p>`;
   }
+
   // "Kar: Kasım–Mart yağar · örtü 4 ay, en çok Şubat'ta 120 mm su"
   function karSatiri(K, j){
     const yag = ayAraligi(K.yagar[j]);
-    if(!yag && !K.ortu[j]) return `<div class="k-kar yok">Kar yok</div>`;
+    if(!yag && !K.ortu[j]) return kalem("Kar", "yok");
     const sw = K.swe.map(a=>a[j]), en = sw.indexOf(Math.max(...sw));
-    const ortu = K.kalici[j] ? "kalıcı, erimiyor (buzul)"
-      : K.ortu[j] ? `örtü ${K.ortu[j]===12 ? "bütün yıl" : K.ortu[j]+" ay"} · en kalın ${AYLAR[en]}, ${Math.round(sw[en])} mm su` : "yerde tutunmuyor";
-    return `<div class="k-kar"><b>Kar</b> ${yag ? yag+" yağar" : "seyrek"} · ${ortu}</div>`;
+    const deger = K.kalici[j] ? "kalıcı (buzul)" : K.ortu[j] ? (K.ortu[j] === 12 ? "bütün yıl yerde" : `${ayAraligi(K.ortuAy[j])} yerde`) : "yağar, tutunmaz";
+    return kalem("Kar", deger, `<p>${yag ? `${yag} yağar.` : "Seyrek yağar."}${K.ortu[j] && !K.kalici[j] ? ` Örtü ${K.ortu[j]} ay; en kalın ${AYLAR[en]}, ${Math.round(sw[en])} mm su.` : ""}</p>`);
   }
 
+
+  // Ayrıntı (3 Aralık, sahibi: "hâlâ çok kalabalık ve zor anlaşılır"): ilk ekranda kısa özet, dört
+  // büyük sayı ve klimagram; konular tek satır (ad · değer), açıklama ve teknik ayrıntı satıra
+  // dokununca açılır (aşamalı gösterim; NN/g, mobilde ikincil içeriği ertelemek).
+  const kalem = (ad, deger, ic, renk) => {
+    const bas = `<i class="nokta"${renk ? ` style="background:${renk}"` : ""}></i><span class="k-ad">${ad}</span><span class="k-deger">${deger}</span>`;
+    return ic ? `<details class="kalem"><summary>${bas}</summary><div class="kalem-ic">${ic}</div></details>` : `<div class="kalem">${bas}</div>`; };
   const bol = (b, ic) => ic ? `<section class="d-bolum"><h4>${b}</h4>${ic}</section>` : "";
+  const kutular = a => `<div class="d-sayilar">${a.map(([v, t]) => `<div><em>${v}</em><span>${t}</span></div>`).join("")}</div>`;
   function karaDetay(){
     const i = sec, n = secN && hucreAl(secN) === i ? secN : hucreMerkez(i), lat = n.lat, lon = n.lon;
-    const konum = virgul(`${Math.abs(lat).toFixed(3)}°${lat>=0?"K":"G"} ${Math.abs(lon).toFixed(3)}°${lon>=0?"D":"B"}`);
+    const konum = virgul(`${Math.abs(lat).toFixed(2)}°${lat>=0?"K":"G"} ${Math.abs(lon).toFixed(2)}°${lon>=0?"D":"B"}`);
     const I = noktaIklim(i, n), {T, P, dT, zH, zI, j} = I, ad = I.kod;
     const gun = gunlukAl(D) ? AYLAR.map((_, m) => { const o = gunlukAl(D).ay(j, m);
       return {...o, gunduz: o.gunduz + dT, gece: o.gece + dT, tepe: o.tepe + dT, dip: o.dip + dT, rekS: o.rekS + dT, rekC: o.rekC + dT}; }) : null;
     const K1 = karHesapla(T.map(t => [t]), P.map(p => [p]), 1);   // kar bu noktanın sıcaklığıyla
+    const ay3 = m => AYLAR[m].slice(0, 3);
+    let sayi;
+    if(gun){ const s = gun.reduce((a, o, m) => o.tepe > gun[a].tepe ? m : a, 0), c = gun.reduce((a, o, m) => o.dip < gun[a].dip ? m : a, 0);
+      sayi = [[`${r0(I.ort)}°`, "yıllık ortalama"], [bin(I.top), "mm yağış / yıl"], [`${r0(gun[s].tepe)}°`, `en sıcak gün · ${ay3(s)}`], [`${r0(gun[c].dip)}°`, `en soğuk gece · ${ay3(c)}`]]; }
+    else { const s = T.indexOf(Math.max(...T)), c = T.indexOf(Math.min(...T));
+      sayi = [[`${r0(I.ort)}°`, "yıllık ortalama"], [bin(I.top), "mm yağış / yıl"], [`${r0(T[s])}°`, `en sıcak ay · ${ay3(s)}`], [`${r0(T[c])}°`, `en soğuk ay · ${ay3(c)}`]]; }
+    const notlar = (Math.abs(zI - zH) >= 20 && LAPSE ? `Sıcaklıklar bu noktanın yüksekliğine göre (hücre ortalaması ${bin(zH)} m). ` : "")
+      + `Yağış ~${virgul(((B[2]-B[0])/W).toFixed(2))}°'lik iklim hücresinden.`;
     return `<header class="d-bas"><i style="background:${KPAL[ad]||"#888"}"></i><div><h3>${D.KNAME[ad]||"—"}</h3>`
-      + `<p><b>${ad||""}</b>${konum} · ${bin(zI)} m</p></div></header>`
-      + bol("İklim", `<p class="k-cumle">${iklimCumlesi(T, P, gun, K1, 0)}</p>`
-        + (KREF[ad] ? `<div class="k-gun k-ref"><b>Dünya'da</b> ${KREF[ad]}</div>` : "")
-        + klimKutu(klimV = {T, P, gun, kar: K1.kar.map(a=>a[0]), ortuAy: K1.ortuAy[0]}, klimAy = donem) + gunSatiri(gun) + karSatiri(K1, 0)
-        + `<div class="k-gun k-not">${Math.abs(zI - zH) >= 20 && LAPSE ? `Sıcaklıklar bu noktanın yüksekliğine (${bin(zI)} m) göre; hücre ortalaması ${bin(zH)} m. ` : ""}`
-        + `Yağış ~${virgul(((B[2]-B[0])/W).toFixed(2))}°'lik iklim hücresinden.</div>`)
-      + bol("Yeryüzü", `<div class="k-gun"><b>Yükseklik</b> ${bin(zI)} m${Math.abs(zI - zH) >= 20 ? ` <small>(hücre ortalaması ${bin(zH)} m)</small>` : ""}</div>` + tektSatiri(lon, lat))
+      + `<p><b>${ad||""}</b>${bin(zI)} m · ${konum}</p></div></header>`
+      + `<p class="d-cumle">${iklimCumlesi(T, P)}</p>` + (KREF[ad] ? `<p class="d-ref">Dünya'da benzeri: ${KREF[ad]}</p>` : "")
+      + kutular(sayi)
+      + bol("İklim", klimKutu(klimV = {T, P, gun, kar: K1.kar.map(a=>a[0]), ortuAy: K1.ortuAy[0]}, klimAy = donem) + karSatiri(K1, 0) + gunSatiri(gun))
+      + bol("Yeryüzü", kalem("Yükseklik", `${bin(zI)} m`) + tektSatiri(lon, lat))
       + bol("Yaşam", bitkiSatiri(lon, lat) + toprakSatiri(lon, lat) + tarimSatiri(lon, lat) + hayvanSatiri(lon, lat))
-      + bol("Su", suSatiri(lon, lat));
+      + bol("Su", suSatiri(lon, lat))
+      + `<p class="d-not">${notlar}</p>`;
   }
   // Dolasim sekmesinde okyanusa dokununca: deniz yuzeyi sicakligi ve ruzgar
   // Denize dokununca (her sekmede): denizcilik icin motorun verdigi ne varsa.
@@ -1958,7 +1972,7 @@ function baslat(J, resimler){
     const karaYon = YONE[Math.round(((Math.atan2(Math.sin(klon-lo1)*Math.cos(klat), Math.cos(la1)*Math.sin(klat) - Math.sin(la1)*Math.cos(klat)*Math.cos(klon-lo1))/rad) + 360) % 360 / 45) % 8];
     const karaSinif = D.KCODE[String(D.kop[k])], kiyi = km < 30 ? "kıyıya yakın" : `kıyıya ~${kmYaz(km)} km`;
     const satirlar = [];
-    let sayilar = "", serit = "";
+    let sayilar = null, serit = "";
     if(D.dol){
       const m = donem<0 ? 12 : donem;
       const T = D.dol.sst.slice(0,12).map(a=>dolOrnek(D, a, x, y));
@@ -1966,29 +1980,27 @@ function baslat(J, resimler){
       const HZ = AYLAR.map((_, a) => dolOrnek(D, D.dol.hiz[a], x, y));
       const hiz = dolOrnek(D, D.dol.hiz[m], x, y), u = dolOrnek(D, D.dol.u[m], x, y), v = dolOrnek(D, D.dol.v[m], x, y);
       const bf = beaufort(hiz);
-      sayilar = `<div><em>${r1(donem<0 ? T.reduce((p,c)=>p+c,0)/12 : T[donem])}°</em><span>su</span></div>`
-        + `<div><em>${r1(Math.min(...T))}..${r1(Math.max(...T))}°</em><span>yıl içinde</span></div>`
-        + `<div><em>${r1(hiz)}</em><span>m/s rüzgâr</span></div><div><em>${bf}</em><span>Beaufort</span></div>`;
+      sayilar = [[`${r1(donem<0 ? T.reduce((p,c)=>p+c,0)/12 : T[donem])}°`, donem<0 ? "su, yıllık" : `su, ${AYLAR[donem]}`],
+        [`${Math.round(Math.min(...T))}..${Math.round(Math.max(...T))}°`, "yıl içinde"], [r1(hiz), "m/s rüzgâr"], [String(bf), "Beaufort"]];
       // yon: aylik vektor hizin yarisindan kucukse tek bir yon yok (gece denetimi)
       const yon = (a, uu, vv) => Math.hypot(uu, vv) >= 0.5*a ? nereden(uu, vv) : null;
       const buYon = yon(hiz, u, v);
-      satirlar.push(`<b>Rüzgâr</b> ${buYon ? buYon + " esiyor" : "yönü mevsimle değişiyor"} · ${BFT_AD[bf]}`);
       const sert = HZ.indexOf(Math.max(...HZ)), sakin = HZ.indexOf(Math.min(...HZ));
-      satirlar.push(`<b>En sert</b> ${AYLAR[sert]} ${r1(HZ[sert])} m/s (${beaufort(HZ[sert])} bft) · <b>en sakin</b> ${AYLAR[sakin]} ${r1(HZ[sakin])} m/s`);
       // 12 ay: okun yonu ruzgarin gittigi yon, sayi Beaufort
       serit = `<div class="k-serit">` + AYLAR.map((a, j) => { const tek = yon(HZ[j], U[j], V[j]);
         const aci = Math.atan2(U[j], V[j])/rad;
         return `<div${j===donem ? ' class="sec"' : ""}><span>${a[0]}</span><i style="${tek ? `transform:rotate(${aci.toFixed(0)}deg)` : "opacity:.35"}">${tek ? "↑" : "·"}</i><b>${beaufort(HZ[j])}</b></div>`; }).join("") + `</div>`;
+      satirlar.push(kalem("Rüzgâr", buYon ? `${buYon}, ${BFT_AD[bf]}` : `değişken, ${BFT_AD[bf]}`,
+        `${serit}<p class="soluk">Ok rüzgârın gittiği yön, sayı Beaufort. En sert ${AYLAR[sert]} (${r1(HZ[sert])} m/s), en sakin ${AYLAR[sakin]} (${r1(HZ[sakin])} m/s).</p>`));
       // buz: motor okyanusu donma noktasinda kelepceler
       const buz = T.map(t => t <= -1.5);
-      satirlar.push(`<b>Buz</b> ${buz.some(Boolean) ? `${aySirasi(buz)} (${buz.filter(Boolean).length} ay deniz buzu)` : "yok, yıl boyu açık"}`);
+      satirlar.push(kalem("Deniz buzu", buz.some(Boolean) ? `${aySirasi(buz)}` : "yok"));
       const tf = T.map(t => t >= 26.5 && Math.abs(lat) >= 5 && Math.abs(lat) <= 30);
-      if(tf.some(Boolean)) satirlar.push(`<b>Tropikal fırtına koşulları</b> ${aySirasi(tf)} <small>(su ≥ 26,5 °C; motor siklon çözmez)</small>`);
+      if(tf.some(Boolean)) satirlar.push(kalem("Tropikal fırtına", aySirasi(tf), `<p class="soluk">Koşul eşiği: su ≥ 26,5 °C ve enlem 5-30°. Motor fırtınaları tek tek çözmez.</p>`));
     }
     // akinti: yola en yakin nokta; genisligin yarisi icindeyse "icinde"
+    // ("Ic Deniz - mevsimsel genlik" bir akinti degil, mevsimsel sicaklik ayari)
     let ak = null;
-    // "Ic Deniz - mevsimsel genlik" bir akinti degil, mevsimsel sicaklik
-    // ayari; akis yonu yazilirsa yaniltir
     for(const a of D.akintilar){ if(/genlik/i.test(a.ad)) continue; for(let s = 0; s+1 < a.yol.length; s++){
       const [x1, y1] = a.yol[s], [x2, y2] = a.yol[s+1], c = Math.cos(lat*rad);
       const dx = (x2-x1)*c, dy = y2-y1, px = (lon-x1)*c, py = lat-y1, L = dx*dx+dy*dy || 1e-9;
@@ -1997,16 +2009,18 @@ function baslat(J, resimler){
     if(ak && ak.d < ak.a.genislik_km){
       const ad = ak.a.ad.includes(" - ") ? ak.a.ad.split(" - ").slice(1).join(" - ") : ak.a.ad;
       const akYon = YONE[Math.round(((Math.atan2(ak.dx, ak.dy)/rad) + 360) % 360 / 45) % 8];
-      satirlar.push(`<b>Akıntı</b> ${ak.a.anomali >= 0 ? "sıcak" : "soğuk"} (${ak.a.anomali >= 0 ? "+" : ""}${r1(ak.a.anomali)} °C), `
-        + `${ak.d < ak.a.genislik_km/2 ? "içinde" : `~${kmYaz(ak.d)} km yakında`}, akış ${akYon} · <small>${ad}</small>`);
-    } else satirlar.push(`<b>Akıntı</b> yakında tanımlı akıntı yok`);
-    if(D.pyil.a[i]) satirlar.push(`<b>Yağış</b> ${Math.round(kodCoz(D.pyil, D.pyil.a[i])).toLocaleString("tr-TR")} mm/yıl, denize düşen`);
-    satirlar.push(`<b>En yakın kara</b> ${km < 30 ? "hemen yanında" : `~${kmYaz(km)} km ${karaYon}`} · ${D.KNAME[karaSinif] || karaSinif} (${karaSinif})`);
-    return `<header class="d-bas"><i style="background:#1d3544"></i><div><h3>Deniz</h3><p>${donem<0 ? "yıllık ortalama" : AYLAR[donem]} · ${kiyi} · ${konum}</p></div></header>`
-      + bol("Deniz", (sayilar ? `<div class="k-sayilar">${sayilar}</div>` : "") + serit + satirlar.map(t => `<div class="k-gun">${t}</div>`).join("")
-        + `<div class="k-gun k-not">Derinlik, gelgit ve dalga verisi yok.</div>`)
-      + bol("Yeryüzü", tektSatiri(lon, lat));
+      satirlar.push(kalem("Akıntı", `${ak.a.anomali >= 0 ? "sıcak" : "soğuk"}, ${ak.d < ak.a.genislik_km/2 ? "içinde" : `~${kmYaz(ak.d)} km`}`,
+        `<p>${ad}: ${akYon} akar, suyu çevresinden ${ak.a.anomali >= 0 ? "+" : ""}${r1(ak.a.anomali)} °C farklı.</p>`, ak.a.anomali >= 0 ? "#e39a63" : "#86b9d8"));
+    } else satirlar.push(kalem("Akıntı", "yok"));
+    if(D.pyil.a[i]) satirlar.push(kalem("Yağış", `${Math.round(kodCoz(D.pyil, D.pyil.a[i])).toLocaleString("tr-TR")} mm/yıl`));
+    satirlar.push(kalem("En yakın kara", km < 30 ? "hemen yanında" : `~${kmYaz(km)} km ${karaYon}`, `<p>${D.KNAME[karaSinif] || karaSinif} (${karaSinif}).</p>`, KPAL[karaSinif]));
+    return `<header class="d-bas"><i style="background:#1d3544"></i><div><h3>Deniz</h3><p>${kiyi} · ${konum}</p></div></header>`
+      + (sayilar ? kutular(sayilar) : "")
+      + bol("Deniz", satirlar.join(""))
+      + bol("Yeryüzü", tektSatiri(lon, lat))
+      + `<p class="d-not">Derinlik, gelgit ve dalga verisi yok.</p>`;
   }
+
 
 
   /* --- ayrıntı levhası: yarı (haritanın üst ~%44'ü açık) ve tam. Sürükleme transform ile;
@@ -2266,16 +2280,18 @@ function klimagram(V, secili){
 function klimOku(V, m){
   const {T, P, gun, kar} = V, r = v => eksi(Math.round(v)), mm = v => Math.round(v).toLocaleString("tr-TR");
   if(m < 0){ const ort = T.reduce((a, b) => a + b, 0)/12;
-    return `<b>Yıl</b><span><em class="t">${r(ort)}°</em> ort. · <em class="p">${mm(P.reduce((a, b) => a + b, 0))} mm</em> <small>· bir aya dokun</small></span>`; }
+    return `<b>Yıl</b><span><em class="t">${r(ort)}°</em> ort. · <em class="p">${mm(P.reduce((a, b) => a + b, 0))} mm</em> <small>· aya dokun</small></span>`; }
   const k = kar ? Math.min(kar[m], P[m]) : 0, sa = suAcigi(T, P)[m];
   return `<b>${AYLAR[m]}</b><span><em class="t">${r(T[m])}°</em>${gun ? ` <small>gündüz ${r(gun[m].gunduz)}° · gece ${r(gun[m].gece)}°</small>` : ""}`
     + ` · <em class="p">${mm(P[m])} mm</em>${k >= 1 ? ` <small>(${mm(k)} mm kar)</small>` : ""}${sa ? ` <small class="sa">· su açığı</small>` : ""}</span>`;
 }
 // kart icin: okuma satiri + grafik + aciklama; .klim kutusu kalici, ici ay secilince yenilenir
 function klimKutu(V, secili){
+  // lejantta yalnız grafikte gerçekten olan öğeler (kar, örtü, su açığı her yerde yok)
+  const kar = V.kar && V.kar.some((k, m) => Math.min(k, V.P[m]) >= 1), ortu = !!V.ortuAy, sa = suAcigi(V.T, V.P).some(Boolean);
   return `<div class="klim"><div class="klim-oku">${klimOku(V, secili)}</div><div class="klim-svg">${klimagram(V, secili)}</div>`
-    + `<div class="klim-not"><span><i class="t"></i>ortalama</span>${V.gun ? `<span><i class="bant"></i>gece–gündüz</span>` : ""}`
-    + `<span><i class="y"></i>yağış</span><span><i class="k"></i>kar</span><span><i class="o"></i>kar örtüsü</span><span><i class="sa"></i>su açığı</span></div></div>`;
+    + `<div class="klim-not"><span><i class="t"></i>sıcaklık</span>${V.gun ? `<span><i class="bant"></i>gece–gündüz</span>` : ""}`
+    + `<span><i class="y"></i>yağış</span>${kar ? `<span><i class="k"></i>kar</span>` : ""}${ortu ? `<span><i class="o"></i>kar örtüsü</span>` : ""}${sa ? `<span><i class="sa"></i>su açığı</span>` : ""}</div></div>`;
 }
 
 /* ---- acilis ve guncelleme ---- */
