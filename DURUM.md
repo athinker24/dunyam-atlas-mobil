@@ -479,3 +479,25 @@ Uygulamada "Ana kollar": 1. kademe ve 800 km üstü (29 kol); kalınlık debiyle
 Su çizimi (3 Aralık, sahibi): Gerçek Dünya gibi basit ince çizgiler; göl koyu dolgu, ana kipte uzakta küçük göller gizli. Göl payı karanın ~%1,7'si (Dünya %1,8), alanlar su dengesinden; en büyük göl 288 bin km².
 
 Deniz derinliği (3 Aralık, sahibi: "deniz derinlik ile birlikte"): `tektonik/derinlik.py` → `data/derinlik.png`; uygulama Gerçek Dünya'nın deniz renkleriyle boyar. Sahibin haritasında deniz tabanı yok; derinlik levha modelinden (sırt yaşı, sahanlık, hendek). Deniz ortalaması 4.739 m (Dünya ~3.700), sahanlık (<200 m) denizin %11,7'si (Dünya ~%7-9). Lejantta derinlik ölçeği ve denize dokununca derinlik satırı henüz yok.
+
+## Ana arazi 5 ve tektonik paket 4 (3 Aralık, `arazi-ana-5` köprülü ve `arazi-ana-5-koprusuz` dalları, YAYINDA DEĞİL)
+
+Sahibin `atlas_ana_paket_5`'i (Merak'ta elle işlenmiş son sürüm, kendi batimetrisi, Köprü Kıstağı geri eklendi; max 5440 m,
+doğrusal eğri) ve `atlas_tektonik_paket_4`. Paket k5'ten önceki çerçevede (kara 60°K..7°G); main'in k5 kaydırmasıyla aynı kural:
+tuval 57 satır kuzeye, kabartma oy −57, 16k kaydı oy −269,50 (sahibin −212,50'si). Kıyı: denizden karaya 1.863, karadan denize
+2.253 tuval hücresi; akıntı noktalarının hiçbiri karaya düşmüyor, akıntılar değişmedi (`_akinti_kur.py` repoda yok).
+16k: sahibin 3 Aralık `Custom-World-heightmap-16bit`'i (köprüsüz; köprülü 16k zip'i eksik geldi). İnce ayrıntı ve derinlik
+16k'dan; köprü yalnız tuvalde.
+
+Köprüsüz dal: aynısı, yalnız Köprü Kıstağı (29,1-32,1°K, 29,7-27,3°B; 323 tuval hücresi) deniz seviyesinin 400 gri altına.
+
+Sonuç (uret.py 0,25°, alan ağırlıklı; main / köprülü / köprüsüz): kara payı %6,3 / %6,3 / %6,3; kara yağışı 759 / 756 / 757 mm;
+A 8,2 / 8,2 / 8,2; B 39,0 / 38,3 / 38,3; C 18,0 / 18,0 / 18,0; D 23,5 / 24,0 / 24,0; E 11,3 / 11,5 / 11,5; BS 25,5 / 25,3 / 25,3;
+Cs 3,7 / 3,7 / 3,7; Cw 14,2 / 14,2 / 14,2. Bozkır poligonunda BS %34,2 / %31,1 / %31,1 (B 34,9 / 31,8 / 31,9). Ortak karada
+sınıfı değişen %7,4 (köprülü), %7,5 (köprüsüz). 12/12 tutarlılık, 32/32 test. Köprü iklimi ölçülebilir değiştirmiyor.
+Kaynak geçidi (aynı yöntem, tohum 41,7°K 4,8°D kaydırmasız): eşik yok, tohum 667 m, yol denize (35,6°K 0,1°D) hiç yükselmiyor
+(main'de 987 m).
+Deniz derinliği artık sahibin 16k'sından (`tektonik/derinlik.py`): ortalama 1.221 m, en derin 1.606 m, denizin %7,5'i sahanlık.
+Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük kara parçası; köprüsüzde güney kıtası (9,4 milyon km²)
+ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
+Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.

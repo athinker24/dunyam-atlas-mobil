@@ -1,10 +1,10 @@
 {
  "ne": "Dünyam doğal bitki örtüsü (bitki/bitki.py); yöntem BITKI.md",
  "kesit": [
-  -44.47255037650603,
+  -44.5714515060241,
   -2.0124759523809646,
-  43.15385037650602,
-  65.0256230952381
+  43.25275150602409,
+  64.95964071428571
  ],
  "kodlar": "bitki.png: paletli, indeks = biyom kodu (0 boş), ince ızgara (~0,033°, harita dokusuyla aynı); bitki_veri.png: aynı ızgara, R = biyom kodu, G = alfa*200, B = en soğuk ay + 100 °C",
  "biyomlar": {
@@ -17,7 +17,7 @@
     92,
     48
    ],
-   "pay": 0.0015
+   "pay": 0.0014
   },
   "2": {
    "ad": "Tropikal mevsimsel orman",
@@ -28,7 +28,7 @@
     128,
     52
    ],
-   "pay": 0.0245
+   "pay": 0.0256
   },
   "3": {
    "ad": "Tropikal kuru orman ve savan",
@@ -39,7 +39,7 @@
     170,
     62
    ],
-   "pay": 0.0641
+   "pay": 0.0611
   },
   "4": {
    "ad": "Ilık yaprak dökmeyen orman",
@@ -50,7 +50,7 @@
     138,
     108
    ],
-   "pay": 0.0751
+   "pay": 0.0735
   },
   "5": {
    "ad": "Ilıman yaprak döken orman",
@@ -61,7 +61,7 @@
     170,
     70
    ],
-   "pay": 0.0489
+   "pay": 0.0483
   },
   "6": {
    "ad": "Serin karışık orman",
@@ -72,7 +72,7 @@
     118,
     90
    ],
-   "pay": 0.089
+   "pay": 0.0917
   },
   "7": {
    "ad": "Tayga (iğne yapraklı kuzey ormanı)",
@@ -83,7 +83,7 @@
     84,
     78
    ],
-   "pay": 0.0915
+   "pay": 0.0948
   },
   "8": {
    "ad": "Soğuk yaprak döken orman",
@@ -105,7 +105,7 @@
     128,
     72
    ],
-   "pay": 0.0216
+   "pay": 0.0221
   },
   "10": {
    "ad": "Kurak çalılık ve dikenli savan",
@@ -116,7 +116,7 @@
     176,
     96
    ],
-   "pay": 0.0958
+   "pay": 0.0942
   },
   "11": {
    "ad": "Bozkır (serin otlak)",
@@ -127,7 +127,7 @@
     200,
     138
    ],
-   "pay": 0.1896
+   "pay": 0.1961
   },
   "12": {
    "ad": "Tundra",
@@ -138,7 +138,7 @@
     176,
     170
    ],
-   "pay": 0.1035
+   "pay": 0.1005
   },
   "13": {
    "ad": "Sıcak çöl",
@@ -149,7 +149,7 @@
     206,
     146
    ],
-   "pay": 0.0171
+   "pay": 0.017
   },
   "14": {
    "ad": "Soğuk çöl ve yarı çöl",
@@ -160,7 +160,7 @@
     176,
     150
    ],
-   "pay": 0.113
+   "pay": 0.1077
   },
   "16": {
    "ad": "Kuru ağaçlık ve açık orman",
@@ -171,7 +171,7 @@
     150,
     78
    ],
-   "pay": 0.0384
+   "pay": 0.0377
   },
   "15": {
    "ad": "Buz ve kutup çölü",
@@ -182,7 +182,7 @@
     242,
     246
    ],
-   "pay": 0.0198
+   "pay": 0.0218
   }
  }
 }
