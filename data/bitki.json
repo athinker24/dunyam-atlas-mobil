@@ -21,7 +21,7 @@
   },
   "2": {
    "ad": "Tropikal mevsimsel orman",
-   "ne": "Sıcak, kurak bir mevsimi olan; kurak ayda yaprağının bir kısmını döken orman.",
+   "ne": "Sıcak ve kurak bir mevsimi var; ağaçlar kurak aylarda yapraklarının bir kısmını döker.",
    "ornek": "Hindistan'ın batı kıyısı, Güneydoğu Asya muson ormanları",
    "renk": [
     60,
@@ -32,7 +32,7 @@
   },
   "3": {
    "ad": "Tropikal kuru orman ve savan",
-   "ne": "Uzun kurak mevsim: seyrek ağaçlı otlak ya da kuru mevsimde yaprak döken orman.",
+   "ne": "Kurak mevsim uzun; seyrek ağaçlı otlak ya da kurak mevsimde yaprak döken orman.",
    "ornek": "Serengeti, Brezilya Cerrado'su",
    "renk": [
     176,
@@ -65,7 +65,7 @@
   },
   "6": {
    "ad": "Serin karışık orman",
-   "ne": "Yaprak döken ağaçlarla iğne yapraklıların karışığı; kışı sert.",
+   "ne": "Yaprak döken ağaçlarla iğne yapraklıların karışımı; kışları sert.",
    "ornek": "Güney İskandinavya, Büyük Göller çevresi",
    "renk": [
     70,
@@ -87,7 +87,7 @@
   },
   "8": {
    "ad": "Soğuk yaprak döken orman",
-   "ne": "Çok soğuk ve kuru kış; kışın yaprağını döken iğne yapraklı (karaçam).",
+   "ne": "Kışı çok soğuk ve kuru; iğne yapraklarını kışın döken karaçam ormanı.",
    "ornek": "Doğu Sibirya karaçam ormanları",
    "renk": [
     112,
@@ -142,7 +142,7 @@
   },
   "13": {
    "ad": "Sıcak çöl",
-   "ne": "Çok az yağış, sıcak; seyrek çalı ya da çıplak toprak.",
+   "ne": "Sıcak ve çok az yağışlı; seyrek çalı ya da çıplak toprak.",
    "ornek": "Sahra, Arabistan",
    "renk": [
     232,
@@ -153,7 +153,7 @@
   },
   "14": {
    "ad": "Soğuk çöl ve yarı çöl",
-   "ne": "Az yağış, soğuk kış; seyrek çalı (pelin, geven).",
+   "ne": "Az yağışlı, kışı soğuk; seyrek çalı (pelin, geven).",
    "ornek": "Gobi, Tibet'in kuzeyi, Patagonya",
    "renk": [
     190,
@@ -164,7 +164,7 @@
   },
   "16": {
    "ad": "Kuru ağaçlık ve açık orman",
-   "ne": "Uzun kurak kışlı, yağışı yazın; kışın yaprağını döken seyrek ağaçlar, altında ot ve çalı. Kurak değil ama orman kapanamaz.",
+   "ne": "Kışı uzun ve kurak, yağışı yazın; kışın yaprağını döken seyrek ağaçların altında ot ve çalı. İklim kurak sayılmaz ama ağaçlar kapalı orman oluşturamaz.",
    "ornek": "Hindistan'ın kuru yaprak döken ormanları, Güney Afrika bushveld'i",
    "renk": [
     132,
@@ -175,7 +175,7 @@
   },
   "15": {
    "ad": "Buz ve kutup çölü",
-   "ne": "Kalıcı kar ve buz ya da bitkinin yaşayamayacağı kadar soğuk.",
+   "ne": "Kalıcı kar ve buz ya da bitkilerin yaşayamayacağı kadar soğuk.",
    "ornek": "Antarktika, Grönland; en yüksek zirveler",
    "renk": [
     238,

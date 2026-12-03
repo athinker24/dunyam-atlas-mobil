@@ -54,9 +54,9 @@ LEG = {
     11: ("Cwa", (150, 255, 150), "Ilıman, kurak kış, sıcak yaz"),
     12: ("Cwb", (100, 200, 100), "Ilıman, kurak kış, ılık yaz"),
     13: ("Cwc", (50, 150, 50), "Ilıman, kurak kış, serin yaz"),
-    14: ("Cfa", (200, 255, 80), "Ilıman, kuraksız, sıcak yaz"),
-    15: ("Cfb", (100, 255, 80), "Ilıman, kuraksız, ılık yaz"),
-    16: ("Cfc", (50, 200, 0), "Ilıman, kuraksız, serin yaz"),
+    14: ("Cfa", (200, 255, 80), "Ilıman, her mevsim yağışlı, sıcak yaz"),
+    15: ("Cfb", (100, 255, 80), "Ilıman, her mevsim yağışlı, ılık yaz"),
+    16: ("Cfc", (50, 200, 0), "Ilıman, her mevsim yağışlı, serin yaz"),
     17: ("Dsa", (255, 0, 255), "Soğuk, kurak yaz, sıcak yaz"),
     18: ("Dsb", (200, 0, 200), "Soğuk, kurak yaz, ılık yaz"),
     19: ("Dsc", (150, 50, 150), "Soğuk, kurak yaz, serin yaz"),
@@ -65,10 +65,10 @@ LEG = {
     22: ("Dwb", (90, 120, 220), "Soğuk, kurak kış, ılık yaz"),
     23: ("Dwc", (75, 80, 180), "Soğuk, kurak kış, serin yaz"),
     24: ("Dwd", (50, 0, 135), "Soğuk, kurak kış, çok soğuk kış"),
-    25: ("Dfa", (0, 255, 255), "Soğuk, kuraksız, sıcak yaz"),
-    26: ("Dfb", (55, 200, 255), "Soğuk, kuraksız, ılık yaz"),
-    27: ("Dfc", (0, 125, 125), "Soğuk, kuraksız, serin yaz"),
-    28: ("Dfd", (0, 70, 95), "Soğuk, kuraksız, çok soğuk kış"),
+    25: ("Dfa", (0, 255, 255), "Soğuk, her mevsim yağışlı, sıcak yaz"),
+    26: ("Dfb", (55, 200, 255), "Soğuk, her mevsim yağışlı, ılık yaz"),
+    27: ("Dfc", (0, 125, 125), "Soğuk, her mevsim yağışlı, serin yaz"),
+    28: ("Dfd", (0, 70, 95), "Soğuk, her mevsim yağışlı, çok soğuk kış"),
     29: ("ET", (178, 178, 178), "Kutup, tundra"),
     30: ("EF", (102, 102, 102), "Kutup, buzul"),
 }
@@ -176,26 +176,101 @@ def kodla(a, lo, hi, olcek="lin"):
 
 
 # Motorun rapor metinleri ASCII (motor/ asil projeyle ortak, orada boyle).
-# Uygulamada gosterilirken Turkce karakterlerle yazilir; yalniz bu gosterim.
-_TURKCE = [
+# Uygulamada okunur Turkceyle gosterilir (3 Aralik, sahibi: "yazim kurallarina
+# uygun olmayan seyleri duzelt"): denetim adlari tam karsiligiyla, aciklamalar
+# kalip kalip. Kalip tutmazsa eski kelime kelime cevirme yedek olarak kalir.
+_DENETIM_AD = {
+    "sayisal saglik": "Sayısal sağlık",
+    "yagis negatif degil": "Yağış negatif değil",
+    "okyanus buyuk olcude donmus degil": "Okyanus büyük ölçüde donmuş değil",
+    "SST ust siniri makul": "Deniz yüzeyi sıcaklığı makul",
+    "kuresel ortalama sicaklik hedefte": "Küresel ortalama sıcaklık hedefte",
+    "sicaklik enlemle dusuyor (yukseklik sabit)": "Sıcaklık enlemle düşüyor",
+    "sicaklik enlemle ARTIYOR (asiri egiklik)": "Sıcaklık enlemle artıyor (eğiklik çok büyük)",
+    "yukseklikle sogume (enlem sabit)": "Yükseldikçe soğuyor",
+    "yarimkureler ters mevsimli": "Yarıkürelerin mevsimleri ters",
+    "okyanus genligi karadan kucuk": "Okyanusun mevsim farkı karadan küçük",
+    "kara yagis aliyor": "Kara yağış alıyor",
+    "iklim sinifi dagilimi dejenere degil": "İklim sınıfları tek sınıfta toplanmamış",
+    "birden fazla ana grup var": "Birden çok ana iklim grubu var",
+    "muson basinci kelepceye dayanmiyor": "Muson basıncı sınıra dayanmıyor",
+}
+
+_ESKI = [
     ("sayisal saglik", "sayısal sağlık"), ("negatif degil", "negatif değil"), ("en dusuk", "en düşük"),
-    ("buyuk olcude donmus degil", "büyük ölçüde donmuş değil"), ("okyanus-aylarin", "okyanus-ayların"),
-    ("donma noktasinda", "donma noktasında"), ("buz yuzeyi", "buz yüzeyi"), ("buz ustu havasi kiyiya tasiniyor", "buz üstü havası kıyıya taşınıyor"), ("ust siniri", "üst sınırı"),
-    ("en yuksek", "en yüksek"), ("kuresel", "küresel"), ("sicaklik", "sıcaklık"), ("dusuyor", "düşüyor"),
-    ("ARTIYOR", "ARTIYOR"), ("asiri egiklik", "aşırı eğiklik"), ("yukseklikle sogume", "yükseklikle soğuma"),
-    ("yukseklik", "yükseklik"), ("esdogrusalligi", "eşdoğrusallığı"), ("esdogrusallik", "eşdoğrusallık"),
-    ("iyi kosullu dunyada", "iyi koşullu dünyada"), ("genligi", "genliği"), ("kucuk", "küçük"),
-    ("yagis aliyor", "yağış alıyor"), ("yagis", "yağış"), ("alan agirlikli", "alan ağırlıklı"),
-    ("mm/yil", "mm/yıl"), ("sinifi dagilimi", "sınıfı dağılımı"), ("degil", "değil"), ("sinif", "sınıf"),
-    ("yaygin", "yaygın"), ("basinci kelepceye dayanmiyor", "basıncı kelepçeye dayanmıyor"),
-    ("kelepce", "kelepçe"), ("hucre", "hücre"), ("buyuk", "büyük"), ("isinim", "ışınım"), ("egiklik", "eğiklik"),
+    ("donma noktasinda", "donma noktasında"), ("buz yuzeyi", "buz yüzeyi"), ("en yuksek", "en yüksek"),
+    ("kuresel", "küresel"), ("sicaklik", "sıcaklık"), ("yukseklik", "yükseklik"), ("kucuk", "küçük"),
+    ("yagis", "yağış"), ("mm/yil", "mm/yıl"), ("degil", "değil"), ("sinif", "sınıf"), ("hucre", "hücre"),
 ]
 
 
-def turkce(metin: str) -> str:
-    for a, b in _TURKCE:
+def _iyelik(n: int) -> str:
+    """%18'i, %20'si, %3'ü: sayinin okunusuna gore iyelik eki."""
+    b, o = n % 10, (n // 10) % 10
+    if n and n % 100 == 0:
+        ek = "ü"
+    elif b:
+        ek = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"][b]
+    else:
+        ek = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"][o]
+    return "%d'%s" % (n, ek)
+
+
+def _bas_buyuk(m: str) -> str:
+    return m[:1].upper() + m[1:] if m[:1] != "i" else "İ" + m[1:]
+
+
+_SAYI = r"([-+]?\d+(?:\.\d+)?)"
+_ACIKLAMA = [
+    (r"^NaN/sonsuz yok$", lambda m: "Tanımsız ya da sonsuz değer yok"),
+    (r"^NaN ya da sonsuz deger var: (.*)$", lambda m: "Tanımsız ya da sonsuz değer var: " + m[1]),
+    (r"^en dusuk %s mm/ay$" % _SAYI, lambda m: "En düşük aylık yağış %s mm" % m[1]),
+    (r"^okyanus-aylarin %%(\d+)'\w+ donma noktasinda \(%s C\); (.*)$" % _SAYI,
+     lambda m: "Okyanustaki hücre ve ayların %%%s donma noktasında (%s °C). %s." % (
+         _iyelik(int(m[1])), m[2],
+         "Buz üstündeki hava kıyıya taşınıyor; buz-albedo etkisi modelde yok"
+         if "kiyiya" in m[3] else "Buz yüzeyi ve buz-albedo etkisi modelde yok")),
+    (r"^en yuksek SST %s C \(tavan %s\)$" % (_SAYI, _SAYI),
+     lambda m: "En yüksek deniz yüzeyi sıcaklığı %s °C (sınır %s °C)" % (m[1], m[2])),
+    (r"^%s C, hedef %s C(?:; okyanus-aylarin %%(\d+)'\w+ donma noktasinda \(buz yuzeyi modellenmiyor\))?$" % (_SAYI, _SAYI),
+     lambda m: "%s °C; hedef %s °C" % (m[1], m[2]) + (
+         "; okyanustaki hücre ve ayların %%%s donma noktasında (buz yüzeyi modellenmiyor)" % _iyelik(int(m[3])) if m[3] else "")),
+    (r"^%s C / 10 derece enlem \(esdogrusallik %s\)$" % (_SAYI, _SAYI),
+     lambda m: "Enlemin her 10 derecesinde %s °C (yükseklikle eşdoğrusallık %s)" % (m[1], m[2])),
+    (r"^%s C / 10 derece enlem; yillik isinim kutupta daha buyuk \(egiklik (\d+) derece\)$" % _SAYI,
+     lambda m: "Enlemin her 10 derecesinde %s °C; yıllık ışınım kutupta daha büyük (eğiklik %s°)" % (m[1], m[2])),
+    (r"^%s K/km \(iyi kosullu dunyada 4-6; yukseklik-enlem esdogrusalligi %s\)$" % (_SAYI, _SAYI),
+     lambda m: "Her kilometrede %s °C (sağlıklı bir dünyada 4-6; enlemle eşdoğrusallık %s)" % (m[1], m[2])),
+    (r"^kuzey Tem-Oca %s C, guney %s C$" % (_SAYI, _SAYI),
+     lambda m: "Temmuz ile Ocak farkı kuzeyde %s °C, güneyde %s °C" % (m[1], m[2])),
+    (r"^okyanus %s C, kara %s C$" % (_SAYI, _SAYI),
+     lambda m: "Yıllık sıcaklık farkı okyanusta %s °C, karada %s °C" % (m[1], m[2])),
+    (r"^alan agirlikli ortalama %s mm/yil, medyan %s$" % (_SAYI, _SAYI),
+     lambda m: "Alan ağırlıklı ortalama %s mm/yıl, ortanca %s mm" % (m[1], m[2])),
+    (r"^(\d+) sinif, en yaygin (\w+) %(\d+)$",
+     lambda m: "%s sınıf; en yaygını %s (%%%s)" % (m[1], m[2], m[3])),
+    (r"^gruplar: (\w+)$", lambda m: "Gruplar: " + ", ".join(m[1])),
+    (r"^en buyuk \|dP\| %s hPa \(kelepce %s\); doyan hucre-ay %%%s$" % (_SAYI, _SAYI, _SAYI),
+     lambda m: "En büyük basınç sapması %s hPa (sınır %s hPa); sınıra dayanan ay ve hücre payı %%%s" % (m[1], m[2], m[3])),
+]
+
+
+def denetim_ad(ad: str) -> str:
+    if ad in _DENETIM_AD:
+        return _DENETIM_AD[ad]
+    for a, b in _ESKI:
+        ad = ad.replace(a, b)
+    return _bas_buyuk(ad)
+
+
+def denetim_aciklama(metin: str) -> str:
+    for kalip, yap in _ACIKLAMA:
+        m = re.match(kalip, metin)
+        if m:
+            return yap(m)
+    for a, b in _ESKI:
         metin = metin.replace(a, b)
-    return re.sub(r"(\d) C\b", r"\1 °C", metin)
+    return _bas_buyuk(re.sub(r"(\d) C\b", r"\1 °C", metin))
 
 
 def kirp(r, pay_deg=22.0):
@@ -287,15 +362,18 @@ def kunye(w, g, yillik_yagis):
     agir = float((yillik_yagis[kara] * alan[kara]).sum() / alan[kara].sum())
     lat = np.broadcast_to(g.lat[:, None], g.shape)[kara]
     yon = lambda a: "%.0f°%s" % (abs(a), "K" if a >= 0 else "G")
+    # metinler uygulamaya hazir: ondalik virgul, binlik nokta (3 Aralik)
+    ondalik = lambda v, n: ("%.*f" % (n, v)).replace(".", ",")
+    binlik = lambda v: "{:,.0f}".format(v).replace(",", ".")
     return [
-        ["gün", ("%.1f" % w.rotation_period_h).rstrip("0").rstrip(".") + " saat"],
-        ["eksen eğikliği", "%.1f°" % w.axial_tilt_deg],
-        ["yıl", "%.0f gün" % w.year_length_days],
-        ["kara payı", "%%%.1f" % (100 * alan[kara].sum() / alan.sum())],
-        ["kara kuşağı", "%s – %s" % (yon(lat.max()), yon(lat.min()))],
-        ["en yüksek nokta", "%.0f m (hücre ortalamasında %.0f m)"
-         % (w.heightmap["max_elev_m"], float(g.elev[kara].max()))],
-        ["kara yağışı", "%.0f mm/yıl" % agir],
+        ["gün uzunluğu", ondalik(w.rotation_period_h, 1).rstrip("0").rstrip(",") + " saat"],
+        ["eksen eğikliği", ondalik(w.axial_tilt_deg, 1) + "°"],
+        ["yıl", binlik(w.year_length_days) + " gün"],
+        ["kara payı", "%" + ondalik(100 * alan[kara].sum() / alan.sum(), 1)],
+        ["kara kuşağı", "%s ile %s arası" % (yon(lat.max()), yon(lat.min()))],
+        ["en yüksek nokta", "%s m (hücre ortalaması %s m)"
+         % (binlik(w.heightmap["max_elev_m"]), binlik(float(g.elev[kara].max())))],
+        ["kara yağışı", "%s mm/yıl" % binlik(agir)],
     ]
 
 
@@ -394,7 +472,7 @@ def main():
         "land": base64.b64encode(np.packbits(land).tobytes()).decode(),
         "elev": {"lo": alt, "hi": ust, "data": kodla(np.nan_to_num(e, nan=alt), alt, ust)},
         "fields": alanlar, "stats": None,
-        "sanity": [{"ad": turkce(ad), "gecti": bool(ok), "aciklama": turkce(d)} for ad, ok, d in rapor],
+        "sanity": [{"ad": denetim_ad(ad), "gecti": bool(ok), "aciklama": denetim_aciklama(d)} for ad, ok, d in rapor],
     }
     bolge, ham, (y0, y1, x0, x1) = kirp(bolge)
     print("kirpildi: %dx%d -> %dx%d" % (ham[0], ham[1], bolge["w"], bolge["h"]))
