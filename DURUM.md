@@ -320,16 +320,21 @@ Yaşam katmanları K-5 iklimiyle ince ızgarada yeniden üretildi. Önbellekler 
 commit'li bitki, toprak, tarım ve hayvan haritalarını piksel piksel aynen üretti. K-5'in yangın
 otlağı ve sıcak kurak toprak kuralları ince yola da taşındı.
 
-**Arayüz yenilemenin beş aşaması bitti; main'e birleştirme sahibinin onayını bekliyor.**
+**Arayüz yenilemenin beş aşaması bitti; 3 Aralık'ta yerini C tasarımı aldı (aşağıda).**
 
 ### B tasarımı (2 Aralık gecesi) — reddedildi, kaldırıldı
 
 Sahibi 3 Aralık: "Böyle değil ya. Baştan tamamen." `b/` silindi.
 
+**3 Aralık: C tasarımı ana arayüz oldu ve main'e birleşti** (sahibi: "Olmuş bu. Tamam birleştir").
+Kökteki `index.html`, `style.css`, `app.js` artık C; `c/` klasörü kalktı, motor tek kopya. Kurulum,
+service worker ve güncelleme denetimi önceki arayüzden korundu; `sw.js` önbellek adı v17 (kurulu
+uygulama hepsini yeniden alır), manifest rengi #04070a. Test baştan C'ye göre: 32/32.
+
 ### C tasarımı (3 Aralık, aynı dal; sahibi: "tamamen sıfırdan… şaşırt beni; yüksek kaliteli bir uygulama gibi; tuşlarda ve dokunuşta gecikme olmasın; harita hiçbir şeyin arkasında kalmasın; koyu mod", sonra "aşırı köşeli yapıyı da değiştir, animasyonları unutma", "tamamen yumuşak da yapma")
 
-Önizleme: dalın Cloudflare adresinin sonuna `/c/`. Kök (A) yalnız nehir kuralında değişti (aşağıda).
-`c/app.js` = kökteki motorun kopyası + yeni arayüz; motor değişikliği iki yere yapılmalı.
+Önizleme `/c/` adresindeydi; birleşmeyle köke taşındı.
+(Birleşmeden önce `c/app.js` motorun kopyasıydı; artık tek dosya `app.js`.)
 
 Yerleşim: harita bütün ekran, kenarlarda yalnız saydam karartma. Üstte başlık (katman adı, alt satır,
 küçük lejant şeridi; dokununca tam lejant ve katman seçenekleri levhası). Altta kadran: katmanlar

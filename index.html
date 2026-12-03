@@ -2,106 +2,115 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Dünyam Atlası</title>
-<meta name="theme-color" content="#0b1116">
+<meta name="theme-color" content="#04070a">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="harita" aria-label="Harita">
   <canvas id="gl"></canvas>
-  <canvas id="bitki" hidden></canvas>
-  <canvas id="toprak" hidden></canvas>
-  <canvas id="tarim" hidden></canvas>
-  <canvas id="hayvan" hidden></canvas>
+  <canvas id="gecis" hidden></canvas>
   <canvas id="su"></canvas>
   <canvas id="tekt" hidden></canvas>
   <canvas id="parcacik" hidden></canvas>
   <svg id="kaplama" aria-hidden="true"></svg>
 </main>
+<div class="perde ust" aria-hidden="true"></div>
+<div class="perde alt" aria-hidden="true"></div>
 
-<button id="secim-tutamak" aria-label="Seçimi ince ayarla: sürükle" hidden></button>
+<div id="halka" aria-hidden="true" hidden><i></i></div>
+<div id="cagri" role="button" tabindex="0" aria-label="Ayrıntıyı aç" hidden>
+  <i></i>
+  <div class="c-yazi"><b></b><span class="c-alt"></span></div>
+  <svg class="c-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  <button class="c-kapat" aria-label="Seçimi kaldır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+</div>
 <div id="buyutec" aria-hidden="true" hidden><canvas></canvas><span></span></div>
 
-<header id="baslik">
-  <div class="marka">
-    <h1>Dünyam</h1>
-    <p id="altbaslik">İklim sınıfları</p>
-  </div>
-  <div class="araclar">
-    <button class="ikon" id="sigdir" aria-label="Kıtaya sığdır">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-    </button>
-    <button class="ikon" id="menu" aria-label="Ayarlar ve veri">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-    </button>
-  </div>
+<header id="hud">
+  <button id="hud-katman" aria-haspopup="dialog" aria-label="Katman seçenekleri ve lejant">
+    <span id="hud-ad">Dünyam</span>
+    <span id="hud-alt"></span>
+    <span id="hud-olcek"><i></i><span class="sol"></span><span class="sag"></span></span>
+  </button>
+  <button class="ikon" id="ayar-ac" aria-label="Ayarlar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+  </button>
 </header>
 
-<section id="kart" aria-live="polite" hidden>
-  <div id="kart-tutamak" aria-hidden="true"></div>
-  <button class="ikon kapat" id="kart-kapat" aria-label="Kartı kapat">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
-  <div id="kart-icerik"></div>
-</section>
+<button class="ikon" id="ortala" aria-label="Kıtaya dön">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+</button>
 
-<nav id="dok" aria-label="Katman">
-  <div id="cipler" role="tablist" aria-label="Katman"></div>
-  <div id="aciklama"></div>
-  <div id="donem" role="radiogroup" aria-label="Dönem" hidden></div>
-  <div id="sekmeler" role="tablist" aria-label="Bölüm">
-    <button role="tab" data-g="iklim" aria-selected="true">İklim</button>
-    <button role="tab" data-g="yeryuzu" aria-selected="false">Yeryüzü</button>
-    <button role="tab" data-g="yasam" aria-selected="false">Yaşam</button>
-    <button role="tab" data-g="toplum" aria-selected="false" aria-disabled="true" title="İleride">Toplum</button>
+<nav id="alt" aria-label="Katman ve dönem">
+  <div id="zaman" hidden>
+    <button id="oynat" aria-label="Ayları oynat" aria-pressed="false">
+      <svg class="oy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      <svg class="du" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z"/></svg>
+    </button>
+    <div id="cetvel" role="radiogroup" aria-label="Ay"></div>
   </div>
+  <div id="kadran" role="tablist" aria-label="Katman"></div>
 </nav>
 
-<section class="sayfa" id="sayfa-siniflar" aria-label="İklim sınıfları" hidden>
-  <header><h2>İklim sınıfları</h2><button class="ikon kapat" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <p class="not">Paylar kara alanına göre, enlemle küçülen hücre alanı hesaba katılarak. Bir sınıfa dokununca haritada yalnız o kalır.</p>
-  <div id="sinif-listesi"></div>
-</section>
-
-<section class="sayfa cekmece" id="sayfa-ayar" aria-label="Görünüm" hidden>
+<section id="detay" class="sayfa-d" role="dialog" aria-label="Noktanın ayrıntısı" hidden>
   <div class="tutamak" aria-hidden="true"></div>
-  <header><h2>Görünüm</h2><button class="ikon kapat" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <h3>Görünüm</h3>
-  <label class="anahtar"><span>Kabartma gölgesi<small>Birleşik: biçim yükseklik haritasından, doku editör görselinden</small></span><input type="checkbox" id="ay-kabartma" checked><i></i></label>
-  <div class="secim uclu" id="kabartma-kaynak" role="radiogroup" aria-label="Kabartma kaynağı">
-    <button role="radio" data-kaynak="bir" aria-checked="true">Birleşik</button>
-    <button role="radio" data-kaynak="editor" aria-checked="false">Editör</button>
-    <button role="radio" data-kaynak="gri" aria-checked="false">Yükseklik</button>
-  </div>
-  <label class="anahtar"><span>Göller ve nehirler<small>Ana kollar: yalnız en büyük kollar, her ölçekte. Bütün kollar: hepsi</small></span><input type="checkbox" id="ay-su" checked><i></i></label>
-  <div class="secim" id="su-kollar" role="radiogroup" aria-label="Nehir kolları">
-    <button role="radio" data-sukol="ana" aria-checked="true">Ana kollar</button>
-    <button role="radio" data-sukol="tum" aria-checked="false">Bütün kollar</button>
-  </div>
-  <label class="anahtar"><span>Bantlı renk<small>Sıcaklık ve yağış altı eşit alanlı banda iner</small></span><input type="checkbox" id="ay-bant"><i></i></label>
-  <button class="genis git" id="hakkinda-ac">Hakkında<small>Dünyanın künyesi, iç tutarlılık, veri sürümü</small></button>
+  <button class="ikon kapat" id="detay-kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+  <div id="detay-ic"></div>
 </section>
 
-<section class="sayfa" id="sayfa-hakkinda" aria-label="Hakkında" hidden>
-  <header><h2>Hakkında</h2><button class="ikon kapat" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <h3>Dünya</h3>
-  <dl id="kunye"></dl>
-  <h3>İç tutarlılık <b id="tutarlilik-say"></b></h3>
-  <div id="tutarlilik"></div>
-  <h3>Veri</h3>
-  <p class="not" id="surum"></p>
-  <button class="genis" id="guncelle">Güncellemeleri denetle</button>
+<section id="katman-levha" class="levha" role="dialog" aria-label="Katman" hidden>
+  <div class="tutamak" aria-hidden="true"></div>
+  <header><h2 id="kl-baslik"></h2><button class="ikon" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+  <div class="levha-ic">
+    <p class="not" id="kl-not"></p>
+    <div id="aciklama"></div>
+    <div id="sinif-listesi" hidden></div>
+  </div>
+</section>
+
+<section id="ayar-levha" class="levha" role="dialog" aria-label="Ayarlar" hidden>
+  <div class="tutamak" aria-hidden="true"></div>
+  <header><h2>Ayarlar</h2><button class="ikon" data-kapat aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+  <div class="levha-ic">
+    <label class="anahtar"><span>Kabartma gölgesi</span><input type="checkbox" id="ay-kabartma" checked><i></i></label>
+    <div class="secim" id="kabartma-kaynak" role="radiogroup" aria-label="Kabartma kaynağı">
+      <button role="radio" data-kaynak="bir" aria-checked="true">Birleşik</button>
+      <button role="radio" data-kaynak="editor" aria-checked="false">Editör</button>
+      <button role="radio" data-kaynak="gri" aria-checked="false">Yükseklik</button>
+    </div>
+    <label class="anahtar"><span>Göller ve nehirler</span><input type="checkbox" id="ay-su" checked><i></i></label>
+    <div class="secim" id="su-kollar" role="radiogroup" aria-label="Nehir kolları">
+      <button role="radio" data-sukol="ana" aria-checked="true">Ana kollar</button>
+      <button role="radio" data-sukol="tum" aria-checked="false">Bütün kollar</button>
+    </div>
+    <p class="not">Ana kollar: yalnız en büyük kollar, her ölçekte. Bütün kollar: dört kademenin hepsi.</p>
+    <label class="anahtar"><span>Bantlı renk<small>Sıcaklık ve yağış altı eşit alanlı banda iner</small></span><input type="checkbox" id="ay-bant"><i></i></label>
+    <details>
+      <summary>Dünyanın künyesi</summary>
+      <dl id="kunye"></dl>
+    </details>
+    <details>
+      <summary>İç tutarlılık <b id="tutarlilik-say"></b></summary>
+      <div id="tutarlilik"></div>
+    </details>
+    <details>
+      <summary>Veri</summary>
+      <p class="not" id="surum"></p>
+      <button class="genis" id="guncelle">Güncellemeleri denetle</button>
+    </details>
+  </div>
 </section>
 
 <div id="bildirim" role="status" hidden></div>
-<div id="yukleniyor"><span>Atlas yükleniyor</span></div>
+<div id="yukleniyor"><span>Dünyam</span><i></i></div>
 <script src="app.js"></script>
 </body>
 </html>
