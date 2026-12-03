@@ -11,9 +11,9 @@ gıda etkeninde toprak yalnız bir çarpandı; burada tarımın kendi dört etke
 
 | etken | ne ölçer | formül |
 |---|---|---|
-| Isı | büyüme sezonu, sıcak ay, kalıcı donmuş toprak | `ss(GDD5, 800, 2600) × (1 − ss(en sıcak ay, 34, 41)) × (1 − 0.7·ss(yıllık ort., −1, −9))` |
-| Su | yağmurdan nem oranı, kurak ay, yıkanma | `ss(AET/PE, 0.25, 0.70) × (1 − 0.5·ss(kurak ay, 4, 9)) × (1 − 0.3·ss(yağış, 2500, 4500))` |
-| Toprak | WRB türünün tarımsal sırası | `ss(verim, 0.05, 0.9)`; verim `yasam.TOPRAK_VERIM` (Çernozem 1, Acrisol 0.45 → 0.45) |
+| Isı | büyüme sezonu, sıcak ay, kalıcı donmuş toprak | `ss(GDD5, 750, 1650) × (1 − ss(en sıcak ay, 38, 41)) × (1 − 1.0·ss(yıllık ort., −1, −9))` |
+| Su | yağmurdan nem oranı, kurak ay, yıkanma | `ss(AET/PE, 0.16, 0.55) × (1 − 0.5·ss(kurak ay, 7, 12)) × (1 − 0.3·ss(yağış, 2500, 4500))` |
+| Toprak | WRB türünün tarımsal sırası | `ss(verim, 0, 0.65)`; verim `yasam.TOPRAK_VERIM` (Çernozem 1, Acrisol 0.45 → 0.77) |
 | Arazi | sürülebilirlik ve ekin sınırı | `(1 − ss(eğim, 60, 300)) × (1 − ss(yükseklik, 2500, 4500))` |
 
 `ss` pürüzsüz basamak. Birleşim **karekök(en zayıf etken × dört etkenin geometrik ortalaması)**: ortalama
@@ -24,6 +24,15 @@ zayıf etken "Sınırlayan" diye yazılır.
 - **Nehirle sulamalı** (varsayılan): nehir ve göl kıyısında su eksiği kapanır (nehir erişimi
   `yasam.su_agirligi`, geniş ve yumuşak profil; kurak ay cezası da orada azalır).
 - **Yalnız yağmur**: sulama yok. Nil ve Mezopotamya burada çöle düşer.
+
+**Ayar (3 Aralık).** Isı, su ve toprak eşikleri gerçek Dünya'da gözlenen tarım alanı (Potapov vd. 2021) ve FAO/IIASA GAEZ v4 ile
+bölgesel çapraz doğrulamayla ayarlandı (`gercek/uret/tarim_kalibre.py`, ayrıntı `gercek/README.md` "Tarım katmanı" ve DURUM.md; Gerçek
+Dünya atlası `gercek-dunya` dalında). Eski değerler: ısı 800-2600, en sıcak ay 34, donma cezası 0.7; su 0.25-0.70, kurak ay 4-9; toprak
+0.05-0.9. Eğim (60-300) ve yükseklik (2500-4500) eşiklerine dokunulmadı: Dünyam'ın kurgusal arazisine göre ayarlı (gerçek ETOPO için 150-800
+gerekti). Sonra ham puan, GAEZ'in yağmurla uygunluk dağılımına tekdüze bir dönüşümle kalibre edilir (`tarim/tarim_donusum.json`, Dünya'nın
+ham puan dağılımından türetildi; sıralama değişmez): puan ve sınıflar Gerçek Dünya atlasıyla aynı ölçekte, yani karşılaştırılabilir.
+Etkisi: kara ortalaması 39 → 48, Çok yüksek %8 → %16, Yakutsk 14 → 0, Sahra ve Tibet 0, Ukrayna ve Çin ovası 100. Dürüst not: ayar gerçek
+Dünya içindir; kurgusal Dünyam için doğrulanabilecek bir gözlem yok.
 
 Sınıflar (puan): Elverişsiz 0, Çok düşük 15, Düşük 35, Orta 55, Yüksek 78, Çok yüksek 92, Buz. Eşikler seçimdir.
 

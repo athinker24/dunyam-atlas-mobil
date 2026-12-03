@@ -57,18 +57,38 @@ ETKEN = [
 
 
 def etkenler(T, Tw, gdd5, alfa, P, kuru_ay, egim, z, toprak_f, w):
-    """Dört etken (0-1). w: nehir/göl erişimi 0-1 (yağmur varyantında 0)."""
+    """Dört etken (0-1). w: nehir/göl erişimi 0-1 (yağmur varyantında 0).
+
+    3 Aralık: ısı, su ve toprak eşikleri gerçek Dünya'da gözlenen tarım alanı (Potapov vd. 2021) ve FAO/IIASA GAEZ v4 ile
+    bölgesel çapraz doğrulamayla ayarlandı (gercek/uret/tarim_kalibre.py); iki yarıda da sınama kümesi iyileşti. Eski değerler
+    parantezde. Eğim ve yükseklik eşiklerine dokunulmadı: Dünyam'ın kurgusal arazisine göre ayarlı (gerçek ETOPO için 150-800
+    gerekti, burada 60-300 kaldı)."""
     # kalıcı donmuş toprak: yıllık ortalama -1 °C altında başlar, -9 °C'de sürekli olur
-    # (Yakutsk -8.8 °C; yaz sıcak olsa da kök bölgesi ve drenaj sınırlı). Yoksa Yakutsk 32 çıkıyordu.
-    isi = ss(gdd5, 800, 2600) * (1 - ss(Tw, 34, 41)) * (1 - 0.7 * ss(T, -1, -9))
+    # (Yakutsk -8.8 °C; yaz sıcak olsa da kök bölgesi ve drenaj sınırlı). Yoksa Yakutsk 32 çıkıyordu. Ceza 0.7 → 1.
+    isi = ss(gdd5, 750, 1650) * (1 - ss(Tw, 38, 41)) * (1 - 1.0 * ss(T, -1, -9))               # (800-2600, 34-41, 0.7)
     alfa_e = alfa + w * (1 - alfa)
     kuru_e = kuru_ay * (1 - w)
-    su = ss(alfa_e, 0.25, 0.70) * (1 - 0.5 * ss(kuru_e, 4, 9)) * (1 - 0.3 * ss(P, 2500, 4500))
-    # toprak sırası 0.05-0.9 arasında 0-1'e açılır: Acrisol (0.45) ~0.45, Podzol (0.3) ~0.24, Çernozem 1.
-    # İlk sürüm 0-0.8 idi; Amazon'un yıkanmış toprağı 65 ile "orta" çıkıyordu (1 Ekim).
-    toprak = ss(toprak_f, 0.05, 0.90)
+    su = ss(alfa_e, 0.16, 0.55) * (1 - 0.5 * ss(kuru_e, 7, 12)) * (1 - 0.3 * ss(P, 2500, 4500))   # (0.25-0.70, 4-9)
+    # toprak sırası 0-0.65 arasında 0-1'e açılır (eski 0.05-0.9): Çernozem 1, Acrisol (0.45) ~0.77, Podzol (0.3) ~0.45.
+    toprak = ss(toprak_f, 0.0, 0.65)
     arazi = (1 - ss(egim, 60, 300)) * (1 - ss(z, 2500, 4500))
     return [isi, su, toprak, arazi]
+
+
+def _donusum():
+    yol = os.path.join(BURASI, "tarim_donusum.json")
+    return json.load(open(yol)) if os.path.exists(yol) else [[0.0, 0.0], [100.0, 100.0]]
+
+
+DONUSUM = _donusum()
+
+
+def kalibre(S):
+    """Ham puanı (0-100) GAEZ'in yağmurla uygunluk dağılımına tekdüze eşler: Dünya'nın ham puan dağılımından türetilmiş çizelge
+    (gercek/uret/tarim_kalibre.py donusum, burada tarim_donusum.json). Sıralama değişmez; Dünyam ile Gerçek Dünya atlasının puanı ve
+    sınıfı aynı ölçekte, yani karşılaştırılabilir olur."""
+    x = np.array([d[0] for d in DONUSUM]); y = np.array([d[1] for d in DONUSUM])
+    return np.interp(S, x, y).astype(np.float32)
 
 
 def birlestir(f):
@@ -84,7 +104,7 @@ def orneklerden():
         T, Tc, Tw, g5, al, P, ae, pe, dm, p3, eg, z, tf, kk, th, w, alan = [np.array([float(x)]) for x in v[:17]]
         r = []
         for ww in (w, np.zeros(1)):
-            r.append(float(birlestir(etkenler(T, Tw, g5, al, P, dm, eg, z, tf, ww))[0] * 100))
+            r.append(float(kalibre(birlestir(etkenler(T, Tw, g5, al, P, dm, eg, z, tf, ww))[0] * 100)))
         out[ad] = tuple(r)
     return out
 
@@ -112,7 +132,7 @@ def rampa_paleti(rampa=None):
 def varyant(ad, sulamali, G, olcek=1.0):
     w = ys.su_agirligi(G["sinif"], G["gol"], True, olcek) * G["kara"] if sulamali else np.zeros(G["z"].shape, np.float32)
     f = etkenler(G["T"], G["Tw"], G["gdd5"], G["alfa"], G["P"], G["kuru_ay"], G["egim"], G["z"], G["toprak_f"], w)
-    S = 100 * birlestir(f)
+    S = kalibre(100 * birlestir(f))
     sinir = np.argmin(np.stack(f), axis=0).astype(np.uint8)
     k = np.clip(np.digitize(S, ESIKLER), 1, 6).astype(np.uint8)
     k[G["buzul"]] = 7

@@ -397,6 +397,15 @@ olan yerlerde kaynak da düzeltildi ki yeniden üretimde eski hâline dönmesin:
 - Dokunulmayan: `gercek/`'te yer adları veriden geliyor; ilçe adları geoBoundaries'te İngilizce ("Naro-Fominsky District"),
   bazı yerlerde il adının çevirisiyle yan yana çıkıyor.
 
+## Tarım eşikleri ayarlandı (3 Aralık, sahibi: "Tarım olayını maine de uygula")
+
+`tarim/tarim.py`: ısı, su ve toprak eşikleri gerçek Dünya'da gözlem (Potapov vd. 2021) ve GAEZ v4 ile doğrulanarak ayarlandı; eğim ve
+yükseklik eşikleri Dünyam'ın kurgusal arazisi için kaldı. Ham puan GAEZ dağılımına tekdüze kalibre (`tarim/tarim_donusum.json`).
+`data/tarim*.png`, `tarim.json`, `tarim*_veri.png` yeniden üretildi (önbellekler yerelde vardı; veri.yml üretmez). Sonuç: kara ortalaması
+39 → 48, Çok yüksek %8 → %16, Elverişsiz %36 → %29; Yakutsk 14 → 0, Sahra ve Tibet 0, Ukrayna, Çin ovası ve Ganj 100, Amazon 54 → 59, Nil
+ve Mezopotamya sulamalı 100 (yağmurla 0). Ayrıntı ve doğrulama sayıları `gercek/README.md` (`gercek-dunya` dalı) ve TARIM.md. Gerçek Dünya
+atlası, Tarım alanı ve GAEZ katmanları main'e alınmadı (yalnız bu ayarlar).
+
 ## Deney: Dünya parametreleri, yeni arazi (29 Kasım, `deney-dunya` dalı, YAYINDA DEĞİL)
 
 Main'deki arazi ve tektonik (kıyı düzeltmesi, Kaynak eşiği 987 m) birleştirildi; gezegen ve params Dünya değerlerinde kaldı. 12/12, 36/36, katmanlar yeniden üretildi.
