@@ -589,7 +589,9 @@ function rampaTg(p){ const R_ = D.tg.durak, j = Math.max(1, R_.findIndex(([v]) =
 // puan ve en zayıf etken (gercek/uret/tarim.py birlestir ile aynı)
 function tarimHesap(o){ const t = o.tarf; if(!t) return null;
   const f = [t.isi, S.tarimSu === "yagmur" ? t.suY : t.suS, t.top, t.arazi], a = f.map(x => Math.min(1, Math.max(1e-3, x)));
-  const puan = Math.round(100*Math.sqrt(Math.min(...a) * Math.exp(a.reduce((q, x) => q + Math.log(x), 0)/4)));
+  const ham = 100*Math.sqrt(Math.min(...a) * Math.exp(a.reduce((q, x) => q + Math.log(x), 0)/4)), Dn = D.tarim.donusum;   // GAEZ ölçeğine kalibre (uret/tarim.py kalibre)
+  let jj = Math.max(1, Dn.findIndex(([x]) => x >= ham)); if(Dn.findIndex(([x]) => x >= ham) < 0) jj = Dn.length - 1;
+  const [x0, y0] = Dn[jj-1], [x1, y1] = Dn[jj], puan = Math.round(y0 + (y1 - y0)*Math.min(1, Math.max(0, (ham - x0)/Math.max(x1 - x0, 1e-9))));
   const es = D.tarim.esikler, sn = Math.min(6, Math.max(1, es.filter(e => puan >= e).length)), buz = o.kod === "EF";
   const sinif = D.tarim.siniflar[String(buz ? 7 : sn)], R_ = D.tarim.rampa, j = Math.max(1, R_.findIndex(([v]) => v >= puan)), [v0, c0] = R_[j-1], [v1, c1] = R_[j], u = Math.min(1, Math.max(0, (puan - v0)/(v1 - v0))),
     rc = c0.map((x, i) => x + (c1[i] - x)*u);

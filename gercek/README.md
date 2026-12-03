@@ -51,18 +51,34 @@ buharlaşma Oudin vd. 2005, kar ve toprak kovası `su/akim.py` ile aynı; eğim 
 toprak SoilGrids 2.0 WRB en olası sınıfı (30 tür, tarımsal sıra `uret/tarim.py` `TOPRAK`, seçimdir); nehir ve göl kıyısı
 `su.json` çizgilerinden (nehir 20 km, göl 15 km, kosinüs profili). Bu doğal elverişliliktir: bugünkü arazi kullanımı, gübre,
 makine ve gerçek verim yok; Nil vadisi gibi sulanan çöl şeritleri baskın toprak türü ve su kaynağı çözünürlüğü
-yüzünden düşük çıkabilir. Sağlama tablosu `tarim.py` çıktısında (Iowa ve Pampalar 100, Po 91, Paris 91, Kuzey Çin Ovası 88,
-Amazon 54, Sahra 1, Tibet 0,4).
+yüzünden düşük çıkabilir.
+
+**Ayar (3 Aralık).** İlk sürüm Dünyam'ın eşiklerini aynen taşıyordu; gözlem ve GAEZ ile karşılaştırınca fazla sertti (özellikle eğim:
+Dünyam'ın kurgusal arazisine göre ayarlı eşik gerçek ETOPO arazisinde dağlık ama işlenen yerleri eliyordu). `uret/tarim_kalibre.py`
+girdileri bir önbelleğe toplar; ısı, su, eğim, yükseklik ve toprak ölçeğindeki 14 eşik bölgesel çapraz doğrulamayla ayarlandı (12°'lik
+bloklar iki yarıya bölündü, bir yarıda ayarlanıp öbüründe sınandı, ölçüt: gözlenen tarım alanı ve GAEZ ile alan ağırlıklı Spearman).
+İki yönde de sınama kümesi iyileşti (birleşik ölçüt +0,08 ve +0,06) ve ayarlar iki yarıda aynı yöne gitti; değerler yuvarlanıp
+uzlaştırıldı. Yapı (dört etken, birleşim) aynı, toprak türü sırasına dokunulmadı: ılıman topraklarda gözlemle uyumlu
+(Chernozem > Phaeozem > Fluvisol > Kastanozem), tropik topraklarda gözlem ormanla karıştığı için güvenilir bir hedef değil. Sonra
+ham puan, GAEZ'in yağmurla uygunluk dağılımına tekdüze bir dönüşümle kalibre edildi (`tarim_donusum.json`, sıralama değişmez):
+puan ve sınıf eşikleri artık GAEZ ölçeğiyle karşılaştırılabilir (kara ortalaması 36, GAEZ 35).
+
+Sonuç (alan ağırlıklı, kara; önce → sonra): GAEZ yağmurla Pearson 0,77 → 0,82, sulamalı 0,56 → 0,59; gözlenen tarım alanıyla Spearman
+0,33 → 0,38 (örneklem), tarım alanının ilk %20 alanda yakalanan payı %54 → %61 (GAEZ %54), "tarım alanı ≥ %20" ayrımında ROC altındaki alan
+0,80 → 0,83. Gözlenen tarım alanıyla Pearson değişmedi (0,41); model hâlâ gözlenen tarımın yarıdan azını açıklıyor, çünkü tarım alanı
+nüfus, sulama altyapısı ve tarihe de bağlı. Sağlama (sulamalı puan): Iowa, Pampalar, Po, Paris, Kuzey Çin ve Ganj 100, Etiyopya
+Yaylası 76, Kuzeydoğu ABD 81, Amazon 59, Cerrado 53, Kanada Kalkanı 43, Orta Anadolu 38, Patagonya 27, Murray 22, Sahel 8, Sahra ve Tibet 0.
+Bilinen: üst uçta çok piksel 100'e doyuyor (dört etken de 1), orada ayrım kalmıyor.
 
 ## Tarım alanı (gözlem)
 
 Tarım katmanıyla karşılaştırmak için gözlenmiş harita: Potapov vd. (2021, Nature Food 2) küresel tarım alanı haritası, 2019,
 30 m uydu verisinden 3 km'ye özetlenmiş piksel başına tarım alanı yüzdesi (GLAD, Maryland Üniversitesi, CC BY 4.0).
 Model değil gözlemdir; otlak, meyve bahçesi ve kaydırmalı tarım sayılmaz, kapsam 70°K ile 60°G. Balonda "%88 tarım alanı" ve
-"Model: çok yüksek · 100/100", kartta yorumlu karşılaştırma satırı. Sayısal karşılaştırma (3 Aralık, alan ağırlıklı, kara):
-modelin puanı ile tarım alanı payı arasında Pearson r = 0,41; model sınıfına göre ortalama tarım alanı Elverişsiz %3, Çok düşük %9,
-Düşük %10, Orta %18, Yüksek %35, Çok yüksek %41. Sıralama tutuyor, ama elverişli yerlerin de yarıdan fazlası işlenmiyor:
-tarım alanı doğal elverişlilikten fazlasına bağlı (nüfus, sulama altyapısı, politika, tarih).
+"Model: çok yüksek · 100/100", kartta yorumlu karşılaştırma satırı. Sayısal karşılaştırma (ayardan sonra, alan ağırlıklı, kara): modelin puanı ile tarım alanı payı arasında Pearson r = 0,41;
+model sınıfına göre ortalama tarım alanı Elverişsiz %1,6, Çok düşük %6,8, Düşük %8,0, Orta %9,8, Yüksek %20, Çok yüksek %39.
+Sıralama tutuyor, ama elverişli yerlerin de büyük kısmı işlenmiyor: tarım alanı doğal elverişlilikten fazlasına bağlı (nüfus, sulama
+altyapısı, politika, tarih).
 
 ## GAEZ uygunluğu
 
@@ -72,10 +88,9 @@ başına hesaplanır; burada her hücrede 15 ana ekinin (buğday, arpa, mısır,
 arazisi için, 0-10000 → 0-100; 1981-2010 CRU TS iklimi, yüksek girdi, CO2 gübrelemesi dahil, 5 yay dakikası ~9 km). Yağmurla
 ve sulamalı iki varyant (Tarım'daki su seçimiyle birlikte döner); sulamalıda GAEZ her yeri sulanabilir sayar, bizim modelimiz yalnız
 nehir ve göl kıyısını. Ağaç ve çok yıllık ekinler (zeytin, çay, yağ palmiyesi, kahve) yok. Veri FAO'nun S3 kovasından
-(`data.gaezdev.aws.fao.org`, katalog `gaez-services.fao.org`). Sayısal karşılaştırma (alan ağırlıklı, kara): Tarım modeli
-yalnız yağmurla GAEZ ile Pearson r = 0,77 (ortalama puan 25 ve 35), sulamalıda r = 0,56 (26 ve 47). GAEZ özellikle Orta Anadolu,
-Kanada Kalkanı, Patagonya ve Sahel'de bizden çok daha elverişli buluyor (yüksek girdi varsayımı, ekin seçimi, sulamanın her yere
-varsayılması, toprak etkeninin farklı ağırlığı); Amazon'da ise daha az.
+(`data.gaezdev.aws.fao.org`, katalog `gaez-services.fao.org`). Sayısal karşılaştırma (ayardan sonra, alan ağırlıklı, kara): Tarım modeli yalnız yağmurla GAEZ ile Pearson r = 0,82 (ortalama
+puan 36 ve 35), sulamalı r = 0,59 (36 ve 47; GAEZ her yeri sulanabilir sayıyor). Ayar öncesi 0,77 ve 0,56 idi. Kalan farklar: GAEZ yüksek girdi ve en
+uygun ekin seçimi varsayıyor, Amazon'da ve Ganj'da toprak etkenini farklı ağırlıklandırıyor.
 
 ## Yeniden üretmek
 

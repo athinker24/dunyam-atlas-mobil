@@ -440,6 +440,17 @@ kataloğundan çıkarıldı (`gaez-services.fao.org/.../res05/ImageServer/query`
 `veri/gz`, `gzi`, `gzv`, `gaez.json` (+~30 MB), üretici `uret/tarim_gaez.py`. Balonda "100/100 · Buğday" ve modelin sınıfı, kartta
 GAEZ satırı (iki varyant, en uygun ekin, modelle fark yorumu). Sonuç: yağmurla r 0,77, sulamalı r 0,56.
 
+### Gerçek Dünya: Tarım modelinin ayarı (3 Aralık, `gercek-dunya`; sahibi: "Bizimkini daha iyi yapmaya çalış")
+
+Hedef gözlenen tarım alanı ve GAEZ. `uret/tarim_kalibre.py hazirla` girdileri önbelleğe toplar (`HAM/kalibre.npz`, z4'ün her 4. pikseli);
+14 eşik bölgesel çapraz doğrulamayla ayarlandı (12°'lik bloklar, yarısında ayarla yarısında sına; ölçüt gözlem ve GAEZ ile Spearman),
+sonra ham puan GAEZ'in yağmurla dağılımına tekdüze eşlendi (`uret/tarim_donusum.json`, kartta `tarim.json` içinden `donusum`). Değişenler:
+eğim 60-300 → 150-800, ısı 800-2600 → 750-1650 GDD5, kuraklık cezası hafifledi, toprak ölçeği 0,05-0,90 → 0-0,65, donma cezası 0,7 → 1,
+en sıcak ay 34 → 38 °C. Toprak türü sırasına dokunulmadı (tropikte gözlem ormanla karışık). Sonuç: GAEZ Pearson 0,77 → 0,82 (yağmurla),
+gözlenen tarım alanıyla Spearman 0,33 → 0,38, tarımın ilk %20 alanda yakalanan payı %54 → %61; gözlenen tarımla Pearson 0,41 aynı. Dürüst not:
+GAEZ de bir model, tarım alanı da insan etkisini taşıyor; ikisine birden uymak "gerçeğe" uymak değil, iki imperfect referansa uymak.
+Dünyam'daki `tarim/tarim.py` eski eşiklerle kaldı (kurgusal arazi için ayarlı). Üst uçta 100'e doyma var.
+
 ### Gerçek Dünya: dokununca gecikme (3 Aralık, `gercek-dunya`; sahibi: "bir yere basınca birkaç saniye bilgi gelmiyor")
 
 Yerelde ağ yok sayıldığı için görünmüyordu; CDP ile ağ ≈ 2 Mbps, 100 ms kısılınca yeniden üretildi: balon 6-15 sn.

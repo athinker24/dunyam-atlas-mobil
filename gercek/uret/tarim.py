@@ -109,14 +109,36 @@ def ss(x, a, b):
 
 
 def etkenler(T, Tw, gdd5, alfa, P, kuru_ay, egim, z, toprak_f, w):
-    """tarim/tarim.py ile aynı dört etken (0-1). w: nehir/göl erişimi 0-1."""
-    isi = ss(gdd5, 800, 2600) * (1 - ss(Tw, 34, 41)) * (1 - 0.7 * ss(T, -1, -9))
+    """Dört etken (0-1); yapı tarim/tarim.py (Dünyam) ile aynı, eşikler gözlem ve GAEZ ile ayarlı (3 Aralık).
+    w: nehir/göl erişimi 0-1.
+
+    Ayar: tarim_kalibre.py, bölgesel çapraz doğrulama (12°'lik bloklar, yarısında ayarla yarısında sına). Dünyam'daki değerler
+    parantezde. Her iki yarıda da sınama kümesi iyileşti; birleşik ölçüt (gözlenen tarım alanı ve GAEZ ile Spearman) +0,08 ve +0,06.
+    Başlıca değişiklikler: eğim eşiği 60-300 → 150-800 (Dünyam'ın kurgusal arazisine göre ayarlı eşik, gerçek ETOPO arazisi için
+    fazla sertti), ısı 800-2600 → 750-1650 GDD5, kuraklık cezası daha hafif (kurak ay 4-9 → 7-12; alfa 0,25-0,70 → 0,16-0,55),
+    toprak ölçeği 0,05-0,90 → 0-0,65, kalıcı don cezası 0,7 → 1, en sıcak ay 34 → 38 °C'de sönmeye başlar."""
+    isi = ss(gdd5, 750, 1650) * (1 - ss(Tw, 38, 41)) * (1 - 1.0 * ss(T, -1, -9))
     alfa_e = alfa + w * (1 - alfa)
     kuru_e = kuru_ay * (1 - w)
-    su = ss(alfa_e, 0.25, 0.70) * (1 - 0.5 * ss(kuru_e, 4, 9)) * (1 - 0.3 * ss(P, 2500, 4500))
-    toprak = ss(toprak_f, 0.05, 0.90)
-    arazi = (1 - ss(egim, 60, 300)) * (1 - ss(z, 2500, 4500))
+    su = ss(alfa_e, 0.16, 0.55) * (1 - 0.5 * ss(kuru_e, 7, 12)) * (1 - 0.3 * ss(P, 2500, 4500))
+    toprak = ss(toprak_f, 0.0, 0.65)
+    arazi = (1 - ss(egim, 150, 800)) * (1 - ss(z, 3000, 4200))
     return [isi, su, toprak, arazi]
+
+
+def _donusum():
+    yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tarim_donusum.json")
+    return json.load(open(yol)) if os.path.exists(yol) else [[0.0, 0.0], [100.0, 100.0]]
+
+
+DONUSUM = _donusum()
+
+
+def kalibre(S):
+    """Ham puanı (0-100) GAEZ'in yağmurla uygunluk dağılımına tekdüze eşler (tarim_kalibre.py donusum); sıralama değişmez, puan ve
+    sınıf eşikleri GAEZ ölçeğiyle karşılaştırılabilir olur. app.js tarimHesap aynı çizelgeyi uygular."""
+    x = np.array([d[0] for d in DONUSUM]); y = np.array([d[1] for d in DONUSUM])
+    return np.interp(S, x, y).astype(np.float32)
 
 
 def birlestir(f):
@@ -343,7 +365,7 @@ def main():
             ww = w[s] if sul else np.zeros_like(w[s])
             f = etkenler(up(A["T"][s3]), up(A["Tw"][s3]), up(A["gdd5"][s3]), up(A["alfa"][s3]), up(A["P"][s3]),
                          up(A["kuru_ay"][s3]), egim[s], z[s], tf[s], ww)
-            S[s] = 100 * birlestir(f)
+            S[s] = kalibre(100 * birlestir(f))
             if not sul:
                 f_all.append(np.stack([np.clip(np.round(x * 255), 0, 255) for x in f]).astype(np.uint8))
         sonuc[ad] = S
@@ -390,7 +412,7 @@ def main():
     doseme_yaz(tarv, "tarv", Z); doseme_yaz(tara, "tara", Z)
     # alan ağırlıklı toprak payları
     tp_pay = {i: float(wgt[kara & (top == i)].sum() / wgt[kara].sum()) for i in range(31)}
-    veri = dict(ust=Z, rampa=[[v, list(c)] for v, c in RAMPA], buz_indeks=102, esikler=ESIKLER,
+    veri = dict(ust=Z, donusum=DONUSUM, rampa=[[v, list(c)] for v, c in RAMPA], buz_indeks=102, esikler=ESIKLER,
                 ortalama=round(ort["tar"], 1), ortalama_yagmur=round(ort["tary"], 1),
                 etkenler=[dict(ad=a, ne=n) for a, n in ETKEN],
                 siniflar={str(c): dict(ad=a, ne=nn, ornek=o, renk=list(rr), alt=e, pay=round(pay["tar"][c], 4),
