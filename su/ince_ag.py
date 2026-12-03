@@ -1,0 +1,327 @@
+"""Nehir ağı ince arazide (3 Aralık, sahibi: "nehirlerin daha doğal görünümlü olması için çalış, sıfırdan").
+
+    python su/ince_ag.py        # _akim.npz, _su.npz, _disa.pkl, buzul/_iklim_bugun025.npz gerekir; ~2 dk
+
+Eski yol (uret_su.py + disa.py): su ~0,088°'lik (~10 km) ızgarada yönlendiriliyordu. Arazi o
+ölçekte fırça izlerinden temizlenmek için yumuşatılıp rastgele gürültü ekleniyordu (duzelt.yumusat);
+nehirlerin yeri o gürültüden, kıvrımları ise sonradan eklenen rastgele bir kaydırma alanından
+(disa.KaydirmaAlani) geliyordu. Mor'un güney eteği gibi düzgün eğimli ovalarda 50-80 km arayla
+denize paralel inen "dere tarağı" kalıyordu; çizgi arazinin vadilerini izlemiyordu.
+
+Burada su, uygulamanın harita dokusuyla aynı ~0,033° (~3,7 km) ızgarada, ince yükseklikte
+(tuvalin ara değeri + sahibin 16k Merak haritasının ayrıntısı, doku._ince_metre; Bitki/Toprak/Tarım
+katmanlarıyla aynı yükseklik) yönlendirilir:
+
+- Yüzey: ince yükseklik, YUMUŞATMA VE GÜRÜLTÜ YOK. Kaba ızgarada tasarım gereği oyulan yataklar
+  (sahibin plato kolu boğazı, buzul olukları, tatlı ve tuz gölü havzaları; duzelt.py) aynen eklenir:
+  oyuk = zr − yumusat(z), yalnız eksi kısmı.
+- Göller ve su dengesi değişmez: gol.py'nin çözdüğü göller (_su.npz) ince ızgaraya taşınır (kıyı
+  çizgisinin çizildiği 0,42 eşiğiyle), kaynak yine akim.py'nin akışı (yağış − buharlaşma).
+- Yönlendirme nehir.yonlendir (öncelikli su basma, Barnes vd. 2014; çukurda dip ve tek çıkış).
+  Paralel birleştirme ve yana katma YOK: ince arazinin kendi eğimi yeter (kaba ızgaradaki tarak
+  D8'in ~10 km'de düzgün eğimi temsil edememesinden geliyordu).
+- Çizgi: D8 basamakları yol boyunca Gauss ile düzlenir (σ 1,2 hücre ~4,5 km), birleşme
+  noktaları ve uçlar yerinde kalır; sonra RDP. RASTGELE KIVRIM YOK: çizgi arazinin yolunu izler.
+  Menderes (dalga boyu ~11 × yatak eni, Leopold ve Wolman 1960) en büyük nehirde bile birkaç
+  km: bu ızgaranın altında, çizilmez.
+- Kademe ve kol sınırları disa.py'deki gibi (Q ve boy). Boy D8 yolundan, basamak payı
+  (~%8) düşülerek (BOY_DUZ).
+- Aylık rejim (rejim.py yöntemi) ve delta çatalları (delta.py; deltaların kendisi ve türü kaba
+  ağdan, deltalar.json) ince ağda yeniden kurulur.
+
+Yazar: data/su.json (nehirler ince ağdan, göller kaba çözümden, deltalar), su/_ince_ag.npz.
+"""
+import heapq, json, os, sys, time
+import numpy as np
+from scipy import ndimage
+
+BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = os.path.dirname(BURASI)
+for p in (BURASI, KOK, os.path.join(KOK, "yasam"), os.path.join(KOK, "buzul")):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+import nehir, disa
+
+GOL_ESIK = 0.42       # disa.goller_kiyi'nin kıyı eş değeri: nehir çizilen kıyıda biter
+SIGMA = 1.2           # çizgi düzleme, hücre
+BOY_DUZ = 0.92        # D8 yolu düz yoldan ~%8 uzun (basamak)
+
+
+def yuzey():
+    import ince, duzelt, uret_su
+    k = np.load(os.path.join(BURASI, "_akim.npz")); s = np.load(os.path.join(BURASI, "_su.npz"))
+    z, lat, lon = k["z"].astype(np.float64), k["lat"], k["lon"]
+    G = ince.Izgara(lat, lon, z >= 0)
+    zi, karai = G.arazi()
+    _, _, zr, _, _, _, _ = uret_su.hazirla()
+    oyuk = np.minimum(zr - duzelt.yumusat(z), 0)
+    deniz = karai < 0.5
+    zf = np.where(deniz, -1.0, np.maximum(zi.astype(np.float64) + G.ara(oyuk, doldur=False), 0.5))
+    import pickle
+    goller = pickle.load(open(os.path.join(BURASI, "_disa.pkl"), "rb"))["goller"]
+    gm, sev, kap, maskeler = gol_ince(goller, z.shape, G, zf, deniz)
+    return k, G, zf, deniz, gm, sev, kap, goller, maskeler
+
+
+def gol_ince(goller, kshape, G, zf, deniz):
+    """Göl kıyısı ince arazide: gölün seviyesi (gol.py'nin su dengesinden) ince yükseklikte eş
+    yükselti çizgisi olur. Bölge kaba gölün ~18 km çevresi; kaba gölün çekirdeği (2 piksel
+    içeride) her zaman göl kalır, seviyenin altındaki komşu ince hücreler eklenir, seviyenin
+    üstündekiler çıkar. Kaba hücrelerden yuvarlanmış kıyı vadiye oturmuyordu."""
+    ny, nx = zf.shape
+    gm = np.zeros((ny, nx), bool); sev = np.full((ny, nx), np.nan); kap = np.zeros((ny, nx), bool)
+    maskeler = []
+    for g in goller:
+        cm = np.zeros(kshape[0] * kshape[1], np.float32); cm[g["hucreler"]] = 1
+        cm = cm.reshape(kshape)
+        r, c = np.where(cm > 0)
+        # yalnız gölün çevresi ince ızgaraya (hız)
+        ci, cj = G.CI[:, 0], G.CJ[0, :]
+        ri = np.where((ci >= r.min() - 3) & (ci <= r.max() + 3))[0]; rj = np.where((cj >= c.min() - 3) & (cj <= c.max() + 3))[0]
+        if not len(ri) or not len(rj):
+            maskeler.append(None); continue
+        i0, i1, j0, j1 = ri[0], ri[-1] + 1, rj[0], rj[-1] + 1
+        cekirdek = ndimage.map_coordinates(cm, [G.CI[i0:i1, j0:j1], G.CJ[i0:i1, j0:j1]], order=1) >= GOL_ESIK
+        cekirdek &= ~deniz[i0:i1, j0:j1]
+        if not cekirdek.any():
+            maskeler.append(None); continue
+        # kaba gölün en alçak ince hücresinden öncelikli su basma: hep en alçak komşu eklenir,
+        # su dengesinin verdiği alana (alan_km2) ulaşınca durur. Kıyı ince arazinin eş yükseltisi
+        # olur, alan korunur. (Seviyeyle kesmek küçük gölleri 2-4 kat büyütüyordu: kaba seviye
+        # yumuşatılmış araziye göre, ince vadi daha derin.)
+        bolge = ndimage.binary_dilation(cekirdek, iterations=8) & ~deniz[i0:i1, j0:j1] & ~gm[i0:i1, j0:j1]
+        zz = zf[i0:i1, j0:j1]
+        ha = (6371 * np.radians(G.dl)) * (6371 * np.radians(G.dn) * np.cos(np.radians(G.lat[i0:i1])))
+        h_, w_ = zz.shape
+        # tohum: çekirdeğin her parçasının en alçak hücresi (kaba göl dar boğazla bağlı
+        # parçalardan oluşabilir; tek tohum büyük gölü %10'a indiriyordu)
+        m = np.zeros_like(cekirdek); gor = np.zeros_like(cekirdek); yig = []; A = 0.0
+        lab, n = ndimage.label(cekirdek & bolge)
+        for e in range(1, n + 1):
+            bas = np.unravel_index(np.argmin(np.where(lab == e, zz, np.inf)), zz.shape)
+            yig.append((float(zz[bas]), int(bas[0]), int(bas[1]))); gor[bas] = True
+        heapq.heapify(yig)
+        while yig and A < g["alan_km2"]:
+            _, a, b_ = heapq.heappop(yig)
+            m[a, b_] = True; A += ha[a]
+            for da, db in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+                x, y = a + da, b_ + db
+                if 0 <= x < h_ and 0 <= y < w_ and not gor[x, y] and bolge[x, y]:
+                    gor[x, y] = True; heapq.heappush(yig, (float(zz[x, y]), x, y))
+        m = ndimage.binary_fill_holes(m)
+        m &= ~gm[i0:i1, j0:j1]                     # önce yazılan göl kalır
+        gm[i0:i1, j0:j1] |= m
+        sev[i0:i1, j0:j1][m] = g["seviye"]
+        if not g["cikisli"]:
+            kap[i0:i1, j0:j1] |= m
+        maskeler.append((i0, j0, m))
+    return gm, sev, kap, maskeler
+
+
+def gol_kiyi_ince(goller, maskeler, lat, lon, S=2):
+    """disa.goller_kiyi'nin ince maskeyle olanı: S kat büyütülüp hafif yumuşatılır, 0,5 eş değeri."""
+    out = []
+    dl, dn = lat[1] - lat[0], lon[1] - lon[0]
+    for g, mk in zip(goller, maskeler):
+        if mk is None:
+            continue
+        i0, j0, m = mk
+        sub = np.pad(m.astype(float), 2)
+        f = ndimage.gaussian_filter(ndimage.zoom(sub, S, order=1), S * 0.75)
+        cokgen = []
+        for h in disa.es_egri(f, 0.5):
+            if len(h) < 6:
+                continue
+            h = disa.rdp(h, 0.3)
+            if len(h) < 4:
+                continue
+            satir = i0 - 2 + (h[:, 0] + 0.5) / S - 0.5; sutun = j0 - 2 + (h[:, 1] + 0.5) / S - 0.5
+            X = np.round((lon[0] + sutun * dn) * 100).astype(int); Y = np.round((lat[0] + satir * dl) * 100).astype(int)
+            kod = [int(X[0]), int(Y[0])]
+            for i in range(1, len(X)):
+                kod += [int(X[i] - X[i - 1]), int(Y[i] - Y[i - 1])]
+            cokgen.append(kod)
+        if cokgen:
+            out.append(dict(c=cokgen, tuz=not g["cikisli"], alan=int(g["alan_km2"]), derin=int(g["derin_m"]),
+                            sev=int(g["seviye"]), koken=g.get("koken", ""), giren=round(g["giren_km3_yil"], 2)))
+    return out
+
+
+def boy_hesapla(alici, sira, shape, lat, dl, dn):
+    ny, nx = shape
+    dyk = 6371 * np.radians(dl); dxk = 6371 * np.radians(dn) * np.cos(np.radians(lat))
+    c = np.arange(ny * nx); r = np.maximum(alici, 0)
+    i1, j1 = np.divmod(c, nx); i2, j2 = np.divmod(r, nx)
+    adim = np.where(alici >= 0, np.hypot((i2 - i1) * dyk, (j2 - j1) * dxk[i1]), 0) * BOY_DUZ
+    boy = np.zeros(ny * nx)
+    al = alici.tolist(); ad = adim.tolist(); b = boy.tolist()
+    for x in sira[::-1].tolist():
+        y = al[x]
+        if y >= 0:
+            v = b[x] + ad[x]
+            if v > b[y]:
+                b[y] = v
+    return np.array(b).reshape(ny, nx)
+
+
+def duzle(p, sigma=SIGMA):
+    """Yol (n, 2) Gauss ile düzlenir, uçlar sabit (ağırlık uçta 0, iki σ içinde 1'e çıkar)."""
+    n = len(p)
+    if n < 4:
+        return p
+    g = ndimage.gaussian_filter1d(p, sigma, axis=0, mode="nearest")
+    s = np.arange(n); w = np.clip(np.minimum(s, n - 1 - s) / (2 * sigma), 0, 1)[:, None]
+    w = w * w * (3 - 2 * w)
+    return p * (1 - w) + g * w
+
+
+def rejim_kur(k, G, alici, sira, gm, deniz, boy):
+    """rejim.py'nin yöntemi ince ağda: her ay ayrı biriktirilir, aşağı uçta iki hazne."""
+    import akim, rejim as RJ
+    d = akim.hesapla(os.path.join(KOK, "buzul", "_iklim_bugun025.npz"))
+    dy = 6371e3 * np.radians(G.dl); dx = (6371e3 * np.radians(G.dn) * np.cos(np.radians(G.lat)))[:, None]
+    alan = dx * dy * np.ones(gm.shape)
+    ay_s = nehir.SANIYE_YIL / 12
+    Qay = []
+    for m in range(12):
+        kay = np.where(gm, G.ara(d["Pay"][m]) - G.ara(d["Egolay"][m], doldur=False), np.maximum(G.ara(d["Ray"][m]), 0)) * alan / 1000
+        kay[deniz] = 0
+        Qay.append(nehir.debi(alici, sira, kay, gm) / ay_s)
+    Qay = np.array(Qay, np.float32)
+    gol_ust = nehir.debi(alici, sira, np.where(gm, alan, 0)) / 1e6
+    havza = nehir.debi(alici, sira, np.where(deniz, 0, alan)) / 1e6
+    tau = 0.5 + boy.ravel() / 2000.0 + 4 * RJ.ss(gol_ust / np.maximum(havza, 1), 0.005, 0.05)
+
+    def rejim(h):
+        g = np.maximum(Qay[:, h], 0); t = float(tau[h])
+        q = (1 - RJ.TABAN) * RJ.hazne(g, t) + RJ.TABAN * RJ.hazne(g, t + RJ.YERALTI_TAU)
+        o = max(q.mean(), 1e-9)
+        return [int(round(100 * v / o)) for v in np.maximum(q, 0)]
+    return rejim
+
+
+def nehirler(alici, q, boy, gm, deniz, lat, lon, rejim):
+    """disa.nehirler'in kol çıkarımı; çizgi rastgele kaydırma yerine yol boyu düzlemeyle."""
+    ny, nx = q.shape
+    qf, bf = q.ravel(), boy.ravel()
+    lab, _ = ndimage.label(~deniz, np.ones((3, 3)))
+    ana = np.bincount(lab.ravel())[1:].argmax() + 1
+    ada = ((lab != ana) & ~deniz).ravel()
+    nm = (qf >= np.where(ada, disa.ADA_Q, disa.NEHIR_Q)) & ~gm.ravel() & ~deniz.ravel()
+    g = nm[np.maximum(alici, 0)] & (alici >= 0) & nm
+    cc = np.where(g)[0]; o = np.argsort(alici[cc], kind="stable"); cc = cc[o]; ust = alici[cc]
+    bas = np.searchsorted(ust, np.arange(ny * nx)); son = np.searchsorted(ust, np.arange(ny * nx), side="right")
+    cocuk = lambda c: cc[bas[c]:son[c]]
+    agizlar = [int(c) for c in np.where(nm)[0] if alici[c] < 0 or not nm[alici[c]]]
+    agizlar.sort(key=lambda c: -qf[c])
+    kollar = []; yig = [(c, 1, None) for c in agizlar]
+    while yig:
+        c, ust_k, katilim = yig.pop()
+        stem = [c]; x = c
+        while True:
+            ch = cocuk(x)
+            if len(ch) == 0:
+                break
+            x = int(ch[np.argmax(bf[ch])]); stem.append(x)
+        L = bf[c]
+        if ada[c]:
+            if L < (disa.ADA_BOY if katilim is None else disa.ADA_KOL_BOY):
+                continue
+            kk = max(ust_k if katilim is not None else 1, disa.kademe_ada(qf[c], L))
+        else:
+            kk = max(ust_k if katilim is not None else 1, disa.kademe(qf[c], L))
+        stem = stem[::-1]
+        uc = katilim if katilim is not None else (int(alici[c]) if alici[c] >= 0 else None)
+        if uc is not None:
+            stem.append(int(uc))
+        kollar.append(dict(k=kk, hucre=stem, katilim=katilim))
+        anas = set(stem)
+        for s_ in (stem[:-1] if uc is not None else stem):
+            for ch in cocuk(s_):
+                if int(ch) not in anas:
+                    yig.append((int(ch), kk, int(s_)))
+    sabit = set(kol["katilim"] for kol in kollar if kol["katilim"] is not None)
+    dl, dn = lat[1] - lat[0], lon[1] - lon[0]
+    cikis = []
+    for kol in kollar:
+        h = np.array(kol["hucre"])
+        p = np.column_stack([h % nx, h // nx]).astype(float)
+        qq = qf[h]
+        kes = [0] + [i for i in range(1, len(h) - 1) if int(h[i]) in sabit] + [len(h) - 1]
+        pts, qs = [p[0]], [qq[0]]
+        for a, b in zip(kes[:-1], kes[1:]):
+            # büyük nehir haritada daha geniş kıvrımla akar: σ debiyle 1,2'den ~2,6 hücreye
+            sg = SIGMA + 1.4 * min(1.0, np.sqrt(float(qq[a:b + 1].max()) / 20000))
+            parca = disa.rdp(duzle(p[a:b + 1], sg), 0.18)
+            for v in parca[1:]:
+                j = a + int(np.argmin(np.hypot(*(p[a:b + 1] - v).T)))
+                pts.append(v); qs.append(qq[j])
+        pts = np.array(pts)
+        X = np.round((lon[0] + pts[:, 0] * dn) * 100).astype(int); Y = np.round((lat[0] + pts[:, 1] * dl) * 100).astype(int)
+        kod = [int(X[0]), int(Y[0])]
+        for i in range(1, len(X)):
+            if X[i] != X[i - 1] or Y[i] != Y[i - 1]:
+                kod += [int(X[i] - X[i - 1]), int(Y[i] - Y[i - 1])]
+        if len(kod) < 4:
+            continue
+        uc = int(h[-2] if len(h) > 1 else h[-1])
+        o_ = dict(k=kol["k"], p=kod, q=[int(round(10 * np.log10(max(v, 1)))) for v in qs], L=int(bf[uc]), Q=int(qf[uc]))
+        if rejim is not None:
+            o_["r"] = rejim(uc)
+        cikis.append(o_)
+    return cikis
+
+
+def deltalar(alici, q, deniz, gm, lat, lon):
+    """Delta türü ve büyüklüğü kaba ağdan (deltalar.json); çatallar ince ağın ağzında."""
+    import delta
+    tut = json.load(open(os.path.join(BURASI, "deltalar.json"), encoding="utf-8"))["deltalar"]
+    ny, nx = q.shape
+    qf = q.ravel(); df = deniz.ravel(); gmf = gm.ravel()
+    nm = (qf >= 50) & ~gmf & ~df
+    agiz = np.array([c for c in np.where(nm)[0] if alici[c] >= 0 and (df[alici[c]] or gmf[alici[c]])])
+    ai, aj = np.divmod(agiz, nx)
+    yeni = []
+    for t in tut:
+        la, lo = t["enlem_boylam"]
+        d = np.hypot((lat[ai] - la) * 111.2, (lon[aj] - lo) * 111.2 * np.cos(np.radians(la)))
+        aday = np.where(d < 40)[0]
+        if not len(aday):
+            continue
+        c = int(agiz[aday[np.argmax(qf[agiz[aday]])]])
+        t = dict(t); t["hucre"] = c; t["enlem_boylam"] = [round(float(lat[c // nx]), 2), round(float(lon[c % nx]), 2)]
+        yeni.append(t)
+    return delta.catallar(yeni, alici, q, deniz, gm, lat, lon)
+
+
+def main():
+    t0 = time.time()
+    k, G, zf, deniz, gm, sev, kap, goller, maskeler = yuzey()
+    print("yüzey %.0f s" % (time.time() - t0))
+    alici, sira = nehir.yonlendir(zf, deniz, sev, kap)
+    dy = 6371e3 * np.radians(G.dl); dx = (6371e3 * np.radians(G.dn) * np.cos(np.radians(G.lat)))[:, None]
+    alan = dx * dy * np.ones(zf.shape)
+    kaynak = np.where(gm, G.ara(k["P"]) - G.ara(k["Egol"], doldur=False), G.ara(k["R"])) * alan / 1000
+    kaynak[deniz] = 0
+    q = (nehir.debi(alici, sira, kaynak, gm) / nehir.SANIYE_YIL).reshape(zf.shape)
+    boy = boy_hesapla(alici, sira, zf.shape, G.lat, G.dl, G.dn)
+    print("yönlendirme ve debi %.0f s; en büyük debi %.0f m³/s" % (time.time() - t0, q.max()))
+    np.savez_compressed(os.path.join(BURASI, "_ince_ag.npz"), alici=alici, q=q.astype(np.float32), boy=boy.astype(np.float32),
+                        gm=gm, deniz=deniz, lat=G.lat, lon=G.lon)
+    rejim = rejim_kur(k, G, alici, sira, gm, deniz, boy)
+    n = nehirler(alici, q, boy, gm, deniz, G.lat, G.lon, rejim)
+    l = gol_kiyi_ince(goller, maskeler, G.lat, G.lon)
+    cat = deltalar(alici, q, deniz, gm, G.lat, G.lon)
+    veri = dict(ne="Dünyam gölleri ve nehirleri (nehirler su/ince_ag.py, ~0,033° ince arazide; göller su/uret_su.py)",
+                kademe_esikleri=dict(k1="Q>=2000 m3/s ya da boy>=1500 km", k2="Q>=600 ya da >=600 km",
+                                     k3="Q>=200 ya da >=250 km", k4="Q>=50"),
+                nehirler=n, goller=l, deltalar=cat)
+    yol = os.path.join(KOK, "data", "su.json")
+    with open(yol, "w", encoding="utf-8") as fh:
+        json.dump(veri, fh, ensure_ascii=False, separators=(",", ":"))
+    from collections import Counter
+    print("su.json: %d kol %s, %d göl, %d delta, %.0f KB; %.0f s" % (len(n), dict(sorted(Counter(x["k"] for x in n).items())),
+          len(l), len(cat), os.path.getsize(yol) / 1024, time.time() - t0))
+
+
+if __name__ == "__main__":
+    main()

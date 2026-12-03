@@ -468,3 +468,10 @@ düzlüklerinin yangın otlağı sayılması bitti).
 - Dünyam: "Ana kollar" kipinde delta yalnız ortadaki ana kolu çizer (çatallar tasarım, kalabalık yapıyordu); "Bütün kollar" hepsini.
 - Gerçek Dünya (gercek-dunya dalı): kademe eşikleri sıkılaştı, uzakta yalnız ilk 2-3 kademe.
 - "Renkler için de böyle yap" cümlesi belirsizdi; renklere dokunulmadı.
+
+## 3 Aralık: nehirler ve göller ince arazide (`su/ince_ag.py`)
+Sahibi: "nehirlerin daha doğal görünümlü olması için çalış, sıfırdan". Nehirler ~0,033° ince arazide
+(16k ayrıntılı) yönlendiriliyor; rastgele kıvrım alanı ve paralel birleştirme yok. Mor'un güney
+eteğindeki dere tarağı yerine dallanan ağ ve eteğe paralel ana gövde. Göl kıyıları ince arazide,
+alan su dengesinden. Toprak, Tarım, Hayvanlar yeniden üretildi. Ayrıntı `SU.md` → "İnce ağ".
+Uygulamada "Ana kollar": 1. kademe ve 800 km üstü (29 kol); kalınlık debiyle, yan kollar ince.
