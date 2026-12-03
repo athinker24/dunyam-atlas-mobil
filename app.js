@@ -244,7 +244,7 @@ function suHazirla(S){
   // kalinlik debinin karekokuyle (2 Aralik, 4. asama; once logaritmayla, buyuk ve kucuk kol
   // az ayrisiyordu): akarsu genisligi debinin ~0.5 kuvvetiyle artar (hidrolik geometri;
   // Britannica: us nehirden nehre degisir, yaklasik). 50 m3/s ~0.6 px, 2.000 ~1.3, 20.000 ~3 px
-  const tabanK = q => Math.max(0.5, 0.45 + 2.6*Math.sqrt(Math.max(q, 0)/20000));
+  const tabanK = q => Math.max(0.4, 0.35 + 1.5*Math.sqrt(Math.max(q, 0)/20000));   // 3 Aralık: ince (sahibi: "nehirler çok kalın"); önce 0.45 + 2.6
   const nehirler = S.nehirler.map(n => { const p = coz(n.p), m = p.length/2;
     const q = Float32Array.from(n.q, v => Math.pow(10, v/10)), parcalar = [];
     const x = i => p[2*i], y = i => p[2*i+1];
@@ -912,6 +912,7 @@ function baslat(J, resimler){
   // 3 Aralık (sahibi): "Ana kollar"da yalnız en ana kol (1. kademe) görünür, yakınlaşınca diğerleri
   // AÇILMAZ; "Bütün kollar"da her ölçekte dört kademenin hepsi. Önceki ölçeğe göre seyreltme kalktı.
   function suGorunurluk(k){ return ayar.suKol === "tum" || k === 1 ? 1 : 0; }
+  const ANA_MIN_KM = 400;   // "Ana kollar": kısa 1. kademe kolları (yüksek debili ama kısa) çizilmez
   // Kaydirma/yakinlastirma surerken yeniden boyanmaz: son cizim CSS ile
   // kaydirilip olceklenir (Dolasim kaplamasi gibi); hareket bitince bir kez
   // cizilir. "Butun kollar"da boyama kare basina ~250 ms tutuyordu (bulut
@@ -959,7 +960,7 @@ function baslat(J, resimler){
     suC.lineCap = "round"; suC.lineJoin = "round";
     const parlak = g => Math.max(0, Math.min(1, (g - 0.5)/1.6));
     const cizilecek = [];
-    for(const n of SU.nehirler){ const a = suGorunurluk(n.k); if(a > 0.02 && icinde(n.kutu)) cizilecek.push([n, a]); }
+    for(const n of SU.nehirler){ const a = suGorunurluk(n.k); if(a > 0.02 && icinde(n.kutu) && (ayar.suKol === "tum" || n.L >= ANA_MIN_KM)) cizilecek.push([n, a]); }
     suSayac = {kollar: cizilecek.length, kademe: [...new Set(cizilecek.map(([n]) => n.k))].sort()};
     const kollar = [];
     for(const d of SU.deltalar){ const a = suGorunurluk(d.k); if(a > 0.02 && icinde(d.kutu)){
