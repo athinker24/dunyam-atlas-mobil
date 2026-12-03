@@ -107,7 +107,7 @@
   "1": {
    "ad": "Elverişsiz",
    "ne": "Ekin yetişmez: don, çöl, buz ya da çok dik ve yüksek arazi.",
-   "ornek": "Sahra'nın içi, Tibet platosu, Sibirya'nın kuzeyi",
+   "ornek": "Sahra'nın içi, Tibet Platosu, Sibirya'nın kuzeyi",
    "renk": [
     110,
     84,
@@ -159,7 +159,7 @@
   "5": {
    "ad": "Yüksek",
    "ne": "Büyüme mevsimi, su ve toprak büyük ölçüde uygun; kısıtlar hafif.",
-   "ornek": "Ukrayna, Paris havzası, Kuzeydoğu ABD",
+   "ornek": "Ukrayna, Paris Havzası, Kuzeydoğu ABD",
    "renk": [
     120,
     184,
@@ -172,7 +172,7 @@
   "6": {
    "ad": "Çok yüksek",
    "ne": "Dört etken de uygun: derin toprak, yeterli su, uzun büyüme mevsimi, düz arazi.",
-   "ornek": "Po ovası, Kuzey Çin ovası, Ganj ovası",
+   "ornek": "Po Ovası, Kuzey Çin Ovası, Ganj Ovası",
    "renk": [
     38,
     138,

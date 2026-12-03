@@ -33,7 +33,7 @@ from yasam import ss
 # kod: (ad, açıklama, Dünya'da örnek, renk, alt sınır puan)
 SINIF = {
     1: ("Elverişsiz", "Ekin yetişmez: don, çöl, buz ya da çok dik ve yüksek arazi.",
-        "Sahra'nın içi, Tibet platosu, Sibirya'nın kuzeyi", (110, 84, 70), 0),
+        "Sahra'nın içi, Tibet Platosu, Sibirya'nın kuzeyi", (110, 84, 70), 0),
     2: ("Çok düşük", "Yalnız otlatma ya da riskli, kıt ekim yapılabilir; verim çoğu yıl yetersizdir.",
         "Sahel'in kuzeyi, İç Asya kurak bozkırı", (190, 128, 78), 15),
     3: ("Düşük", "Ağır bir kısıt var: kısa büyüme mevsimi, kuraklık, fakir toprak ya da eğim.",
@@ -41,9 +41,9 @@ SINIF = {
     4: ("Orta", "Ekim yapılır; belirgin bir kısıt verimi sınırlar.",
         "Orta Anadolu, Sahel, Amazon'un yıkanmış toprakları", (196, 206, 100), 55),
     5: ("Yüksek", "Büyüme mevsimi, su ve toprak büyük ölçüde uygun; kısıtlar hafif.",
-        "Ukrayna, Paris havzası, Kuzeydoğu ABD", (120, 184, 90), 78),
+        "Ukrayna, Paris Havzası, Kuzeydoğu ABD", (120, 184, 90), 78),
     6: ("Çok yüksek", "Dört etken de uygun: derin toprak, yeterli su, uzun büyüme mevsimi, düz arazi.",
-        "Po ovası, Kuzey Çin ovası, Ganj ovası", (38, 138, 82), 92),
+        "Po Ovası, Kuzey Çin Ovası, Ganj Ovası", (38, 138, 82), 92),
     7: ("Buz", "Kalıcı buz örtüsü.", "Antarktika, Grönland", (232, 236, 240), None),
 }
 ESIKLER = [SINIF[c][4] for c in range(1, 7)]

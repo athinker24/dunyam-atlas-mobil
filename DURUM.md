@@ -390,6 +390,10 @@ olan yerlerde kaynak da düzeltildi ki yeniden üretimde eski hâline dönmesin:
 - Uygulama: kar satırı ("Kar yağan aylar: …", "Kar örtüsünün yerde olduğu aylar: …"), iklim cümlesi ("Yazları …, kışları …",
   "Mart, Haziran ve Ağustos–Eylül kurak geçer"), "bft" yerine "bofor", Beaufort adları tam ("kuvvetli rüzgâr", "fırtınamsı rüzgâr"), deniz kartında "~2.300 km
   güneyde" (yönelme değil bulunma), nehir akışı "Temmuz'da", lejantta 10 ve üstü tam sayı.
+- İkinci tur (aynı gün, sahibi: "küçük, büyük harf, noktalama işaretleri"): kurallar: kart paragrafları cümledir, büyük harfle
+  başlar ve noktayla biter ("Dünya'da: …." dahil); satır adları ve başlıklar büyük harfle, değerler, lejant ve alt satırlar küçük
+  harfle başlar, nokta almaz; künye etiketleri büyük harfle; iç tutarlılık açıklamaları tek cümle ve noktasız. Özel adlar
+  büyük harfle ("Kuzey Çin Ovası", "Kongo Havzası", "Tibet Platosu", "And Dağları"); "Tropik orman" → "Tropikal orman".
 - Dokunulmayan: `gercek/`'te yer adları veriden geliyor; ilçe adları geoBoundaries'te İngilizce ("Naro-Fominsky District"),
   bazı yerlerde il adının çevirisiyle yan yana çıkıyor.
 

@@ -9,11 +9,11 @@
  "kodlar": "hayvan.png (topluluk), hayvan_zengin.png (zenginlik sınıfı); hayvan_veri.png R topluluk, G zenginlik sınıfı, B zenginlik × 250",
  "topluluklar": {
   "1": {
-   "ad": "Tropik orman",
-   "kisa": "Tropik orman",
+   "ad": "Tropikal orman",
+   "kisa": "Tropikal orman",
    "ne": "Katmanlı, her mevsim yeşil orman: ağaçta yaşayan türler baskın, tür sayısı en yüksek.",
    "hayvanlar": "primatlar, papağan ve tukanlar, ağaç kurbağaları, jaguar ya da leopar",
-   "ornek": "Amazon, Kongo havzası",
+   "ornek": "Amazon, Kongo Havzası",
    "renk": [
     30,
     110,
@@ -117,7 +117,7 @@
    "kisa": "Dağ",
    "ne": "Yüksek ve dik arazi: kayalıklara uyum sağlamış otoburlar ve geniş alanda avlanan yırtıcılar; topluluk yükseklikle kuşak kuşak değişir.",
    "hayvanlar": "yaban keçisi, dağ koyunu, kar leoparı, yak, akbaba",
-   "ornek": "Himalaya, Alpler, And dağları",
+   "ornek": "Himalaya, Alpler, And Dağları",
    "renk": [
     130,
     110,
@@ -130,7 +130,7 @@
    "kisa": "Sulak alan",
    "ne": "Büyük nehir yatağı ve göl kıyısı: su kuşları, balıklar ve suya bağlı memeliler; göçmen kuşların yolu üzerinde.",
    "hayvanlar": "balıkçıl ve flamingolar, ördek ve kazlar, su samuru, sıcak bölgelerde timsah ve su aygırı",
-   "ornek": "Okavango, Tuna deltası, Pantanal",
+   "ornek": "Okavango, Tuna Deltası, Pantanal",
    "renk": [
     70,
     140,
