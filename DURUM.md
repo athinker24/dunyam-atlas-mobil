@@ -502,13 +502,19 @@ Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük ka
 ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
 Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.
 
-## Arazi ayrıntısı denemesi (4 Aralık, `arazi-ayrinti` dalı, YAYINDA DEĞİL)
+## Arazi ayrıntısı denemesi: Seçenek A (4 Aralık, `arazi-ayrinti` dalı, YAYINDA DEĞİL; sahibi: "bu iyi, kenarda dursun, buna A diyelim")
 Sahibi: "zoom yapıldığında terrain detaylarını arttıracak bir şey… önce sadece araştır", sonra "deneyelim". Araştırma: gerçek ayrıntı
 bitmiş (doku 0,033°, 16k 0,0284°); seçenekler çizim anında aşınma süzgeci, önceden üretilmiş nehirle tutarlı ayrıntı, yapay zekâ,
 örnekle sentez; ilki önerildi ve yapıldı (CLAUDE.md §1 "Arazi ayrıntısı"). Python denemesinde (Mor, Kaynak; ölçek, güç, yön
 yumuşatma, yükseklik farkı tarandı) seçilen: ölçek 0,3 (ilk kat ~21 km, 6 kat ~0,66 km'ye kadar), güç 0,22, yükseklik farkı 250 m.
 Telefonda bakılacak: akıcılık (gölgelendirici her kara pikselinde 6 kat × 16 hücre; bulut makinesinde ölçülemez, §7.7), görünüş.
 Test 34/34.
+
+Diğer seçenekler (sahibi: "diğer seçenekleri de denemek istiyorum"), yalnız PNG denemesi, uygulamada değil (`deney/ayrinti/`):
+B akış gücü aşınması + nehir oyma (dallanan, nehirlere akan vadiler; ±105 m; kırpıntı başına ~40 s, bütün kara için önceden
+üretilip döşeme olarak yüklenmeli), C klasik öğrenmeli regresyon (PyTorch kurulumu izin sisteminde reddedildi; ETOPO 30″
+ile eğitildi, gerçek ayrıntının varyansının %45'ini açıklıyor; sonuç bulanık, ±50-90 m), D gerçek Dünya yamaları (ETOPO 30″,
+~30 bin yama × 8 dönüşüm; gerçekçi ama zayıf doku, ±70-90 m; Mor'un 4-5 km'lik düzlükleri için Dünya'da az örnek).
 
 ## Ana arazi 8 ve tektonik paket 7 (4 Aralık, `arazi-ana-8` dalı; 4 Aralık main'e birleşti, YAYINDA)
 
