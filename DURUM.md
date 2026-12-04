@@ -480,7 +480,7 @@ Su çizimi (3 Aralık, sahibi): Gerçek Dünya gibi basit ince çizgiler; göl k
 
 Deniz derinliği (3 Aralık, sahibi: "deniz derinlik ile birlikte"): `tektonik/derinlik.py` → `data/derinlik.png`; uygulama Gerçek Dünya'nın deniz renkleriyle boyar. Sahibin haritasında deniz tabanı yok; derinlik levha modelinden (sırt yaşı, sahanlık, hendek). Deniz ortalaması 4.739 m (Dünya ~3.700), sahanlık (<200 m) denizin %11,7'si (Dünya ~%7-9). Lejantta derinlik ölçeği ve denize dokununca derinlik satırı henüz yok.
 
-## Ana arazi 5 ve tektonik paket 4 (3 Aralık, `arazi-ana-5` köprülü ve `arazi-ana-5-koprusuz` dalları, YAYINDA DEĞİL)
+## Ana arazi 5 ve tektonik paket 4 (3 Aralık, `arazi-ana-5` köprülü; 4 Aralık main'e birleşti, YAYINDA; `arazi-ana-5-koprusuz` karşılaştırma dalı, yayında değil)
 
 Sahibin `atlas_ana_paket_5`'i (Merak'ta elle işlenmiş son sürüm, kendi batimetrisi, Köprü Kıstağı geri eklendi; max 5440 m,
 doğrusal eğri) ve `atlas_tektonik_paket_4`. Paket k5'ten önceki çerçevede (kara 60°K..7°G); main'in k5 kaydırmasıyla aynı kural:
