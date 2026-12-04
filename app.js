@@ -2048,8 +2048,9 @@ function baslat(J, resimler){
       if(p && p[3] >= 128){ const buz = Math.abs(p[0]-232) + Math.abs(p[1]-236) + Math.abs(p[2]-240) < 12;
         if(buz) return {renk: "rgb(232,236,240)", bas: TRJ.siniflar["7"] ? TRJ.siniflar["7"].ad : "Buz", alt: iklim};
         let puan = 0, ed = 1e9; TR_PAL.forEach((c, k) => { const d = Math.abs(c[0]-p[0]) + Math.abs(c[1]-p[1]) + Math.abs(c[2]-p[2]); if(d < ed){ ed = d; puan = k; } });
-        const sn = Object.values(TRJ.siniflar).filter(c => c.alt != null && c.alt <= puan).sort((a, b) => b.alt - a.alt)[0];
-        return {renk: `rgb(${p[0]},${p[1]},${p[2]})`, bas: `${sn ? sn.ad + " · " : ""}${puan}/100`, alt: iklim}; } }
+        // sayı zaten sınıfı söylüyor: yanına sınıf adı değil, o puanı veren en uygun ekin (5 Aralık, sahibi)
+        const o = puan >= 10 && trOku(n.lon, n.lat), ek = o && TRJ.ekinler && TRJ.ekinler[o.ekin[0]];
+        return {renk: `rgb(${p[0]},${p[1]},${p[2]})`, bas: `${ek ? ek.ad + " · " : ""}${puan}/100`, alt: ek ? "en uygun ekin" : iklim}; } }
     if(katman === "arazi") return {renk: KPAL[I.kod], bas: `${bin(I.zI)} m`, alt: `${ad} · ${I.kod}`};
     return {renk: KPAL[I.kod], bas: ad, alt: iklim};
   }
