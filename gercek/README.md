@@ -118,3 +118,8 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
 kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
 kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
+
+
+## Ölçüm (4 Aralık)
+
+Dünyam'daki araçla aynı: sağ üstte cetvel düğmesi ya da ayrıntı kartında "Buradan ölç". Dokunuş nokta koyar, köşe sürüklenince taşınır ve büyüteç açılır, uzun basış parmağın altına köşe koyar, ilk köşeye dokununca alan kapanır. Mesafe büyük daire, alan büyük daire kenarlı küresel çokgen; Dünya'nın ortalama yarıçapı 6.371 km (WGS84'e göre hata %0,5'in altında; İstanbul-Ankara 349 km). Kart: yolda yükseklik profili (ETOPO z2, ~10 km; denizde derinlik) ve Köppen şeridi; alanda kara payı, ilk üç Köppen sınıfı, yağış ve sıcaklık (WorldClim z2), en yüksek nokta, Türkiye ile oran (~430 örnek).

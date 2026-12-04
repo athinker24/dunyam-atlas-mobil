@@ -518,3 +518,6 @@ döken ormana uygulanmaz; (3) toprak: sıcak kurak çalılık Kastanozem değil,
 Lixisol. Sonra: savan sürüleri BSh %44, Aw %29, Cw %19, BSk %1; bozkır sürüleri BSk %76; Kastanozem
 BSk %88. Bozkır poligonunda bozkır biyomu %43.7 → %40.9, bozkır sürüleri %39.2 → %36.8 (tayga
 düzlüklerinin yangın otlağı sayılması bitti).
+
+## Ölçüm aracı (4 Aralık)
+Gerçek Dünya'ya mesafe ve alan ölçümü (Dünyam'daki araçla aynı; main'de de var). `gercek/README.md` → "Ölçüm". Test 39/39.

@@ -254,7 +254,7 @@ function ciz(){
     zx.globalAlpha = 0.85; dosemeleriCiz("kop", 2, (z, x, y) => karaMaske(z, x, y)); zx.globalAlpha = 1; }
   if(S.kabartma){ zx.globalCompositeOperation = "soft-light"; zx.globalAlpha = k === "yukseklik" ? 1 : 0.9;
     dosemeleriCiz("golge", D.dizin.golge.ust, hamAl("golge"), true); zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1; }
-  cizgiCiz(); olcekCubugu(); cozunurlukYaz(Math.max(zz, zKat)); cerceveDegisti();
+  cizgiCiz(); olcCiz(); olcekCubugu(); cozunurlukYaz(Math.max(zz, zKat)); cerceveDegisti();
 }
 function karaMaske(z, x, y){ const a = `karam|${z}/${x}_${y}`; if(renkli.has(a)) return renkli.get(a);
   const o = doseme("kop", z, x, y); if(o.durum === -1) return false; if(o.durum !== 1) return null;
@@ -495,10 +495,22 @@ function gec(hedef, p, sure = 220){ akis = {tur: "gecis", t0: performance.now(),
 function dunyayaDon(){ const h = sigdirDegerleri(); gec(h); }
 zc.addEventListener("pointerdown", e => { try{ zc.setPointerCapture(e.pointerId); }catch(_){} akis = null; dokunus.set(e.pointerId, [e.clientX, e.clientY]);
   if(dokunus.size === 1){ surukle = {x: e.clientX, y: e.clientY, ox: V.ox, oy: V.oy, t: performance.now()}; izler = [{x: e.clientX, y: e.clientY, t: performance.now()}];
+    // ölçüm: köşeyi sürükle (büyüteç), uzun basış parmağın altına köşe koyar
+    if(olc){ const i = olcKose(e.clientX, e.clientY), [a, b] = i >= 0 ? ekranA(olc.n[i].lon, olc.n[i].lat) : [0, 0];
+      if(i >= 0){ olcSur = {i, id: e.pointerId, dx: a - e.clientX, dy: b - e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), oynadi: false}; surukle = null; return; }
+      const id = e.pointerId, x0 = e.clientX, y0 = e.clientY; clearTimeout(olcUzun);
+      olcUzun = setTimeout(() => { if(!surukle || dokunus.size !== 1 || !olc) return;
+        const q = dokunus.get(id); if(!q || Math.hypot(q[0] - x0, q[1] - y0) > 8) return;
+        if(navigator.vibrate) try{ navigator.vibrate(8); }catch(_){}
+        olc.n.push(olcNokta(x0, y0)); olcSur = {i: olc.n.length - 1, id, dx: 0, dy: 0, x: x0, y: y0, t: 0, oynadi: true}; surukle = null; olcKartYaz(); cizIste(); }, 300);
+      return; }
     if(isaret && !dDurak){ const [a, b] = ekranA(isaret[0], isaret[1]);
       if(Math.hypot(e.clientX - a, e.clientY - b) < 26){ halkaTut = {id: e.pointerId, dx: a - e.clientX, dy: b - e.clientY}; surukle = null; halka.classList.add("ince"); } } }
   else { surukle = null; halkaTut = null; } });
 zc.addEventListener("pointermove", e => { if(!dokunus.has(e.pointerId)) return; const once = dokunus.get(e.pointerId); dokunus.set(e.pointerId, [e.clientX, e.clientY]);
+  if(olcSur && olcSur.id === e.pointerId && olc){ if(!olcSur.oynadi && Math.hypot(e.clientX - olcSur.x, e.clientY - olcSur.y) < 6) return;
+    olcSur.oynadi = true; olc.n[olcSur.i] = olcNokta(e.clientX + olcSur.dx, e.clientY + olcSur.dy); olcKartYaz(); cizIste(); return; }
+  if(olc && surukle && Math.hypot(e.clientX - surukle.x, e.clientY - surukle.y) > 8) clearTimeout(olcUzun);
   if(halkaTut && halkaTut.id === e.pointerId){ isaret = ekranDen(e.clientX + halkaTut.dx, e.clientY + halkaTut.dy); cagriYerlestir();
     clearTimeout(halkaTut.z); halkaTut.z = setTimeout(() => noktaOku(false), 60); return; }
   if(dokunus.size === 2){ const [a, b] = [...dokunus.values()]; const eski = [...dokunus.entries()].map(([id, v]) => id === e.pointerId ? once : v);
@@ -507,12 +519,20 @@ zc.addEventListener("pointermove", e => { if(!dokunus.has(e.pointerId)) return; 
     if(d0 > 0) yakinlas(d1/d0, mx0, my0, mx - mx0, my - my0); izler = []; return; }
   if(surukle){ V.ox = surukle.ox + e.clientX - surukle.x; V.oy = surukle.oy + e.clientY - surukle.y; sinirla(); cizIste(); parcSifirla();
     const t = performance.now(); izler.push({x: e.clientX, y: e.clientY, t}); while(izler.length > 2 && t - izler[0].t > 90) izler.shift(); } });
-const birak = e => { if(!dokunus.has(e.pointerId)) return; dokunus.delete(e.pointerId);
+const birak = e => { if(!dokunus.has(e.pointerId)) return; dokunus.delete(e.pointerId); clearTimeout(olcUzun);
+  if(olcSur && olcSur.id === e.pointerId){ const o = olcSur; olcSur = null; buyEl.hidden = true;
+    if(!o.oynadi && e.type === "pointerup" && performance.now() - o.t < 350 && o.i === 0 && olc && olc.n.length > 2 && !olc.kapali) olc.kapali = true;
+    olcKartYaz(); cizIste(); surukle = null; izler = []; return; }
   if(halkaTut && halkaTut.id === e.pointerId){ clearTimeout(halkaTut.z); halkaTut = null; halka.classList.remove("ince"); noktaSec(isaret[0], isaret[1]); return; }
   if(surukle && dokunus.size === 0){ const d = Math.hypot(e.clientX - surukle.x, e.clientY - surukle.y), simdi = performance.now();
     if(d < 8 && simdi - surukle.t < 400 && e.type === "pointerup"){
       const l = acikLevha();
       if(l){ levhaKapat(l); tiklama = null; }
+      else if(olc){
+        if(tiklama && simdi - tiklama.t < 300 && Math.hypot(e.clientX - tiklama.x, e.clientY - tiklama.y) < 30){
+          if(tiklama.olcNe === "ekle") olc.n.pop(); else if(tiklama.olcNe === "kapat") olc.kapali = false;
+          olcKartYaz(); gec({k: Math.min(2600, V.k*2)}, {x: e.clientX, y: e.clientY}); tiklama = null; }
+        else tiklama = {t: simdi, x: e.clientX, y: e.clientY, olcNe: olcDokun(e.clientX, e.clientY)}; }
       else if(tiklama && simdi - tiklama.t < 300 && Math.hypot(e.clientX - tiklama.x, e.clientY - tiklama.y) < 30){
         // çift dokunma: ilk dokunuşun seçimi geri alınır, yakınlaşılır
         if(tiklama.once) noktaSec(tiklama.once[0], tiklama.once[1]); else secimKapat();
@@ -651,6 +671,134 @@ async function noktaOku(ayrintiAc){ const s = ++okuSira, [lon, lat] = isaret;
 function noktaSec(lon, lat, ayrintiAc){ isaret = [lon, lat]; aranan = aranan && aranan.lon === lon && aranan.lat === lat ? aranan : null;
   cagriYaz({renk: "#555", bas: "…", alt: konumYaz(lon, lat)}, true); gecmisIt(); cizIste(); return noktaOku(ayrintiAc); }
 function secimKapat(){ isaret = null; secO = null; okuSira++; cagri.hidden = true; halka.hidden = true; if(dDurak) detayKapat(); cizIste(); }
+
+/* ---- ölçüm (4 Aralık; Dünyam'daki araçla aynı: dokun ve sürükle, büyüteç, küre üstünde hesap) ----
+   Mesafe büyük daire, alan büyük daire kenarlı küresel çokgen (Van Oosterom ve Strackee 1983) Dünya'nın
+   ortalama yarıçapıyla (6.371 km); WGS84 elipsoidine göre hata %0,5'in altında. Kartta yolda yükseklik
+   profili (ETOPO; denizde derinlik) ve Köppen şeridi, alanda kara payı, ilk üç Köppen sınıfı, yağış,
+   sıcaklık (WorldClim), en yüksek nokta. Döşemeler kaba seviyeden okunur (yükseklik z2 ~10 km, iklim z2). */
+const RKM = 6371, RAD = Math.PI/180;
+const olcSvg = $("#olc"), olcKart = $("#olc-kart"), olcAc = $("#olc-ac"), buyEl = $("#buyutec"), buyCv = buyEl.querySelector("canvas"), buyC = buyCv.getContext("2d"), buyYazi = buyEl.querySelector("span");
+let olc = null, olcSur = null, olcHesapZ = 0, olcSira = 0, olcUzun = 0;
+const vek = n => { const a = n.lat*RAD, b = n.lon*RAD; return [Math.cos(a)*Math.cos(b), Math.cos(a)*Math.sin(b), Math.sin(a)]; };
+const vNok = v => ({lat: Math.asin(Math.max(-1, Math.min(1, v[2])))/RAD, lon: Math.atan2(v[1], v[0])/RAD});
+const vIc = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const vCap = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const vAci = (a, b) => Math.atan2(Math.hypot(...vCap(a, b)), vIc(a, b));
+const kmArasi = (p, q) => vAci(vek(p), vek(q))*RKM;
+function yay(p, q, adim = 0.5){ const a = vek(p), b = vek(q), w = vAci(a, b), n = Math.max(1, Math.ceil(w/RAD/adim)), s = Math.sin(w), out = [];
+  for(let i=0;i<=n;i++){ const t = i/n; if(s < 1e-9){ out.push(p); continue; } const k1 = Math.sin((1-t)*w)/s, k2 = Math.sin(t*w)/s;
+    out.push(vNok([a[0]*k1 + b[0]*k2, a[1]*k1 + b[1]*k2, a[2]*k1 + b[2]*k2])); }
+  // boylam sürekli kalsın (180°'yi geçen yay ekranda kopmasın)
+  for(let i=1;i<out.length;i++){ while(out[i].lon - out[i-1].lon > 180) out[i].lon -= 360; while(out[i].lon - out[i-1].lon < -180) out[i].lon += 360; }
+  return out; }
+function kureAlan(N){ const v = N.map(vek); let E = 0;
+  for(let i=1;i<v.length-1;i++){ const a = v[0], b = v[i], c = v[i+1]; E += 2*Math.atan2(vIc(a, vCap(b, c)), 1 + vIc(a, b) + vIc(b, c) + vIc(c, a)); }
+  return Math.abs(E)*RKM*RKM; }
+const kenarlar = () => { const n = olc.n, k = []; for(let i=0;i<n.length-1;i++) k.push([n[i], n[i+1]]); if(olc.kapali && n.length > 2) k.push([n[n.length-1], n[0]]); return k; };
+const kmYaz = v => v < 10 ? `${r1(v)} km` : `${bin(v)} km`;
+const TR_KM2 = 783562, IST_ANK_KM = 351;
+function olcCiz(){
+  if(!olc){ if(!olcSvg.hasAttribute("hidden")){ olcSvg.setAttribute("hidden", ""); olcSvg.innerHTML = ""; } return; }
+  olcSvg.removeAttribute("hidden");
+  const xy = n => { const [x, y] = ekranA(n.lon, n.lat); return `${x.toFixed(1)},${y.toFixed(1)}`; };
+  let d = "", ic = "", yazi = "";
+  for(const [p, q] of kenarlar()) d += "M" + yay(p, q).map(xy).join("L");
+  if(olc.kapali && olc.n.length > 2){ const t = []; for(const [p, q] of kenarlar()) t.push(...yay(p, q)); ic = `<path class="ic" d="M${t.map(xy).join("L")}Z"/>`; }
+  const k = kenarlar();
+  if(k.length <= 14) for(const [p, q] of k){ const [x1, y1] = ekranA(p.lon, p.lat), [x2, y2] = ekranA(q.lon, q.lat);
+    if(Math.hypot(x2-x1, y2-y1) > 70){ const t = vek(p).map((v, i) => v + vek(q)[i]), L = Math.hypot(...t) || 1, o = vNok(t.map(v => v/L)), [x, y] = ekranA(o.lon, o.lat);
+      yazi += `<text x="${x.toFixed(1)}" y="${(y - 7).toFixed(1)}">${kmYaz(kmArasi(p, q))}</text>`; } }
+  const daire = olc.n.map((n, i) => { const [x, y] = ekranA(n.lon, n.lat);
+    return `<circle class="${i === 0 && !olc.kapali && olc.n.length > 2 ? "ilk" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${olcSur && olcSur.i === i ? 8 : 6.5}"/>`; }).join("");
+  olcSvg.innerHTML = ic + (d ? `<path class="golge" d="${d}"/><path class="yol" d="${d}"/>` : "") + yazi + daire;
+  if(olcSur && olc.n[olcSur.i]) buyutecCiz(olc.n[olcSur.i]); }
+function buyutecCiz(n){ const [x, y] = ekranA(n.lon, n.lat), S_ = 132, K = 3, kaynak = S_/K;
+  let bx = x - S_/2, by = y - S_ - 82; if(by < 8) by = y + 64; bx = Math.max(8, Math.min(innerWidth - S_ - 8, bx));
+  buyEl.hidden = false; buyEl.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
+  const p = Math.round(S_*dpr); if(buyCv.width !== p){ buyCv.width = p; buyCv.height = p; }
+  buyC.setTransform(1, 0, 0, 1, 0, 0); buyC.imageSmoothingEnabled = false; buyC.fillStyle = "#0b141a"; buyC.fillRect(0, 0, p, p);
+  const sx = (x - kaynak/2)*dpr, sy = (y - kaynak/2)*dpr, sw = kaynak*dpr;
+  buyC.drawImage(zc, sx, sy, sw, sw, 0, 0, p, p); buyC.drawImage(cc, sx, sy, sw, sw, 0, 0, p, p);
+  const o = p/2, a = 7*dpr; buyC.strokeStyle = "rgba(0,0,0,.75)"; buyC.lineWidth = 3*dpr; buyC.strokeRect(o - a, o - a, 2*a, 2*a);
+  buyC.strokeStyle = "#fff"; buyC.lineWidth = 1.4*dpr; buyC.strokeRect(o - a, o - a, 2*a, 2*a);
+  buyYazi.textContent = konumYaz(n.lon, n.lat); }
+// örnek: yükseklik (z2; denizde derinlik eksi), kara, Köppen kodu (z3 renginden), istenirse yıllık sıcaklık ve yağış (z2)
+async function olcOrnek(lon, lat, iklim){
+  const yk = await pikselOku("yuk", lon, lat, 2); if(!yk) return {kara: false, m: null};
+  const o = {kara: !!(yk[2] & 128) && !(yk[2] & 64), m: yk[0]*256 + yk[1] - D.zemin.yuk_ofset};
+  if(o.kara){ const kp = await pikselOku("kop", lon, lat, 3);
+    if(kp && kp[3]) for(const [k, c] of Object.entries(KPAL)){ const h = hex(c); if(h[0] === kp[0] && h[1] === kp[1] && h[2] === kp[2]){ o.kod = k; break; } }
+    if(iklim){ const tp = await Promise.all(["t0","t1","t2","t3","p0","p1","p2","p3"].map(k => pikselOku(k, lon, lat, 2))); let T = 0, P = 0, ok = true;
+      for(let q=0;q<4;q++) for(let c=0;c<3;c++){ const t = tp[q], p = tp[4+q]; if(!t || !t[3] || !t[c]){ ok = false; break; } T += t[c]/2 - 60; P += ((p[c]-1)/5.68)**2; }
+      if(ok){ o.T = T/12; o.P = P; } } }
+  return o; }
+async function yolOzet(){ const k = kenarlar(), top = k.reduce((s, [p, q]) => s + kmArasi(p, q), 0); if(top <= 0) return "";
+  const N = 120, adim = top/N, yer = []; let kalan = 0;
+  for(const [p, q] of k){ const L = kmArasi(p, q), a = vek(p), b = vek(q), w = L/RKM, s = Math.sin(w);
+    for(let d = kalan; d <= L + 1e-9; d += adim){ const t = L ? d/L : 0, k1 = s < 1e-9 ? 1-t : Math.sin((1-t)*w)/s, k2 = s < 1e-9 ? t : Math.sin(t*w)/s;
+      yer.push(vNok([a[0]*k1+b[0]*k2, a[1]*k1+b[1]*k2, a[2]*k1+b[2]*k2])); }
+    kalan = (kalan - L) % adim; if(kalan < 0) kalan += adim; }
+  const S_ = await Promise.all(yer.map(n => olcOrnek(n.lon, n.lat, false)));
+  const m = S_.map(o => o.m == null ? 0 : o.m), kara = S_.filter(o => o.kara).length/S_.length;
+  let enY = -1e9, cik = 0, inis = 0; S_.forEach((o, i) => { if(o.kara && o.m > enY) enY = o.m;
+    if(i && o.kara && S_[i-1].kara){ const dz = o.m - S_[i-1].m; if(dz > 0) cik += dz; else inis -= dz; } });
+  const lo = Math.min(0, ...m), hi = Math.max(100, ...m), W2 = 300, H2 = 84, x = i => (i/(m.length-1)*W2).toFixed(1), y = v => (H2 - 4 - (v - lo)/(hi - lo)*(H2 - 10)).toFixed(1);
+  const prof = `<svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="none"><path d="M0,${y(0)}H${W2}" stroke="rgba(255,255,255,.18)" stroke-width="1" fill="none"/>`
+    + `<path d="M0,${H2}L${m.map((v, i) => `${x(i)},${y(v)}`).join("L")}L${W2},${H2}Z" fill="rgba(140,165,120,.55)"/>`
+    + `<path d="M${m.map((v, i) => `${x(i)},${y(v)}`).join("L")}" stroke="#e6e8e8" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
+  const serit = `<div class="serit">${S_.map(o => `<i style="flex:1;background:${o.kara ? (KPAL[o.kod] || "#777") : "#1b3640"}"></i>`).join("")}</div>`;
+  const kat = top/IST_ANK_KM;
+  return prof + serit + `<div class="satir2"><span>${kara > 0 ? `en yüksek ${bin(enY)} m` : "tamamı deniz"}</span>`
+    + (cik > 0 ? `<span>çıkış ${bin(cik)} m · iniş ${bin(inis)} m</span>` : "") + `<span>kara %${r0(kara*100)}</span></div>`
+    + `<p class="not">Profil karada yükseklik, denizde derinlik (ETOPO, ~10 km); şerit Köppen sınıfı. ${kat >= 0.2 && kat < 40 ? `İstanbul-Ankara kuş uçuşunun (351 km) ${r1(kat)} katı.` : ""}</p>`; }
+async function alanOzet(A){ const n = olc.n; let la0 = 90, la1 = -90, lo0 = 1e9, lo1 = -1e9;
+  const halka = []; for(const [p, q] of kenarlar()) halka.push(...yay(p, q, 0.25));
+  for(const p of halka){ la0 = Math.min(la0, p.lat); la1 = Math.max(la1, p.lat); lo0 = Math.min(lo0, p.lon); lo1 = Math.max(lo1, p.lon); }
+  void n;
+  const icinde = (x, y) => { let c = false; for(let i=0, j=halka.length-1; i<halka.length; j=i++){ const a = halka[i], b = halka[j];
+    if((a.lat > y) !== (b.lat > y) && x < (b.lon-a.lon)*(y-a.lat)/(b.lat-a.lat) + a.lon) c = !c; } return c; };
+  const nx = 24, ny = 18, yer = [];
+  for(let iy=0; iy<ny; iy++) for(let ix=0; ix<nx; ix++){ const p = {lon: lo0 + (ix+0.5)/nx*(lo1-lo0), lat: la0 + (iy+0.5)/ny*(la1-la0)}; if(icinde(p.lon, p.lat)) yer.push(p); }
+  if(!yer.length) return "";
+  const S_ = await Promise.all(yer.map(p => olcOrnek(((p.lon + 540) % 360) - 180, p.lat, true)));
+  let w = 0, wk = 0, wi = 0, T = 0, P = 0, enY = -1e9; const say = {};
+  S_.forEach((o, i) => { const a = Math.cos(yer[i].lat*RAD); w += a; if(!o.kara) return; wk += a; if(o.kod) say[o.kod] = (say[o.kod] || 0) + a;
+    if(o.m > enY) enY = o.m; if(o.T != null){ wi += a; T += o.T*a; P += o.P*a; } });
+  const ilk = Object.entries(say).sort((a, b) => b[1] - a[1]).slice(0, 3), tr = A/TR_KM2;
+  return `<div class="satir2"><span>kara %${r0(wk/w*100)}</span>${ilk.map(([k, v]) => `<span><i style="background:${KPAL[k] || "#888"}"></i>${k} %${r0(v/wk*100)}</span>`).join("")}</div>`
+    + (wi ? `<div class="satir2"><span>yağış ${bin(P/wi)} mm/yıl</span><span>ortalama ${r1(T/wi)} °C</span>${enY > -1e8 ? `<span>en yüksek ${bin(enY)} m</span>` : ""}</div>` : "")
+    + `<p class="not">Türkiye'nin (783.562 km²) ${tr >= 0.1 ? r1(tr) : virgul(tr.toFixed(3))} katı. Paylar kara alanına göre (~430 örnek).</p>`; }
+function olcKartYaz(){ if(!olc) return;
+  const n = olc.n, k = kenarlar(), top = k.reduce((s, [p, q]) => s + kmArasi(p, q), 0), sek = $("#olc-sekil");
+  $("#olc-geri").disabled = !n.length; $("#olc-temizle").disabled = !n.length;
+  sek.hidden = n.length < 3; sek.textContent = olc.kapali ? "Yola çevir" : "Alanı kapat";
+  const deg = $("#olc-deger"), alt = $("#olc-alt"), ic = $("#olc-ic");
+  if(n.length < 2){ deg.textContent = n.length ? "1 nokta" : "Ölçüm"; alt.textContent = "Haritaya dokunarak nokta koy. Noktayı sürükle (büyüteç açılır); ilk noktaya dokununca alan kapanır."; ic.innerHTML = ""; return; }
+  if(olc.kapali){ deg.textContent = `${bin(kureAlan(n))} km²`; alt.textContent = `çevre ${kmYaz(top)} · ${n.length} köşe`; }
+  else { deg.textContent = kmYaz(top); alt.textContent = `${n.length} nokta · büyük daire üstünde`; }
+  clearTimeout(olcHesapZ); const sira = ++olcSira;
+  olcHesapZ = setTimeout(async () => { if(!olc) return; const h = olc.kapali ? await alanOzet(kureAlan(olc.n)) : await yolOzet();
+    if(olc && sira === olcSira) ic.innerHTML = h; }, olcSur ? 500 : 80); }
+function olcBasla(ilk){ if(isaret) secimKapat(); if(dDurak) detayKapat(); const l = acikLevha(); if(l) levhaKapat(l);
+  olc = {n: ilk ? [ilk] : [], kapali: false}; olcSur = null;
+  document.body.classList.add("olcum"); olcAc.setAttribute("aria-pressed", "true"); olcKart.hidden = false; olcKartYaz(); cizIste(); gecmisIt(); }
+function olcBitir(){ olc = null; olcSur = null; buyEl.hidden = true; document.body.classList.remove("olcum");
+  olcAc.setAttribute("aria-pressed", "false"); olcKart.hidden = true; cizIste(); }
+olcAc.addEventListener("click", () => olc ? olcBitir() : olcBasla(null));
+$("#olc-kapat").addEventListener("click", olcBitir);
+$("#olc-geri").addEventListener("click", () => { if(!olc) return; if(olc.kapali) olc.kapali = false; else olc.n.pop(); olcKartYaz(); cizIste(); });
+$("#olc-temizle").addEventListener("click", () => { if(!olc) return; olc.n = []; olc.kapali = false; olcKartYaz(); cizIste(); });
+$("#olc-sekil").addEventListener("click", () => { if(!olc || olc.n.length < 3) return; olc.kapali = !olc.kapali; olcKartYaz(); cizIste(); });
+$("#detay-olc").addEventListener("click", e => { e.stopPropagation(); olcBasla(isaret ? {lon: isaret[0], lat: isaret[1]} : null); });
+const olcKose = (x, y) => { if(!olc) return -1; let en = -1, ed = 24;
+  olc.n.forEach((n, i) => { const [a, b] = ekranA(n.lon, n.lat), d = Math.hypot(a - x, b - y); if(d < ed){ ed = d; en = i; } }); return en; };
+const olcNokta = (x, y) => { const [lon, lat] = ekranDen(x, y); return {lon: ((lon + 540) % 360) - 180, lat: Math.max(-89.9, Math.min(89.9, lat))}; };
+function olcDokun(x, y){ const i = olcKose(x, y); let ne = false;
+  if(i === 0 && olc.n.length > 2 && !olc.kapali){ olc.kapali = true; ne = "kapat"; }
+  else if(i < 0){ if(Math.abs(ekranDen(x, y)[1]) > 90) return false; olc.n.push(olcNokta(x, y)); ne = "ekle"; }   // haritanın dışı değil
+  if(ne){ olcKartYaz(); cizIste(); } return ne; }
+
 cagri.addEventListener("click", e => { if(e.target.closest(".c-kapat")) return secimKapat(); if(secO && !secO.kismi) detayAc(); });
 
 /* ---- ayrıntı içeriği (Dünyam ile aynı düzen: kısa özet, dört sayı, klimagram, tek satırlık konular) ---- */
@@ -1050,10 +1198,10 @@ $("#ortala").onclick = dunyayaDon;
 let itildi = false;
 function gecmisIt(){ if(!itildi){ history.pushState({atlasUst: 1}, ""); itildi = true; } }
 addEventListener("popstate", () => { itildi = false; const l = acikLevha();
-  if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(isaret) secimKapat();
-  if(acikLevha() || dDurak || isaret) gecmisIt(); });
+  if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(isaret) secimKapat();
+  if(acikLevha() || dDurak || olc || isaret) gecmisIt(); });
 addEventListener("keydown", e => { if(e.target.closest && e.target.closest("input, textarea")) return;
-  if(e.key === "Escape"){ const l = acikLevha(); if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(isaret) secimKapat(); }
+  if(e.key === "Escape"){ const l = acikLevha(); if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(isaret) secimKapat(); }
   else if(e.key === "0") dunyayaDon();
   else if(e.key === "+" || e.key === "=") gec({k: Math.min(2600, V.k*1.4)}, {x: innerWidth/2, y: innerHeight/2});
   else if(e.key === "-") gec({k: Math.max(0.5, V.k/1.4)}, {x: innerWidth/2, y: innerHeight/2}); });

@@ -350,6 +350,19 @@ const RENK = async () => { const A = window.__atlas, a = [];
           const zk = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /GAEZ uygunluk/.test(e.textContent)));
           const zp = +(/^(\d+)\/100/.exec(zb) || [0, 0])[1];
           denetle("gercek: GAEZ katmani, Iowa'da yuksek uygunluk, en uygun ekin, modelle karsilastirma", zp >= 70 && /Tarım modeli/.test(zb) && zk, zb);
+          // olcum: Istanbul-Ankara kus ucusu ~349 km (kure), uc nokta ve alan
+          await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+          await y.evaluate(() => { const V = window.__gercek.V; V.k = 40; V.ox = innerWidth/2 - (30.5 + 180)*40; V.oy = 400 - (90 - 40)*40; });
+          await y.waitForTimeout(300);
+          await y.click("#olc-ac"); await y.waitForTimeout(400);
+          const tik = async (lon, lat, t) => { const q = await ekr(lon, lat); await y.touchscreen.tap(q.x, q.y); await y.waitForTimeout(t); };
+          await tik(28.978, 41.008, 450); await tik(32.860, 39.933, 700);
+          const om = await y.evaluate(() => document.querySelector("#olc-deger").textContent);
+          await tik(27.14, 38.42, 450); await tik(28.978, 41.008, 1500);
+          const oa = await y.evaluate(() => [document.querySelector("#olc-deger").textContent, document.querySelector("#olc-ic").textContent]);
+          const km = +om.replace(/\D/g, "");
+          denetle("gercek: olcum Istanbul-Ankara ~349 km, ucgen alan km2 ve kara payi", km > 330 && km < 370 && /km²/.test(oa[0]) && /kara %/.test(oa[1]), `${om} / ${oa[0]}`);
+          await y.keyboard.press("Escape"); await y.waitForTimeout(300);
         }
       } else denetle("gercek: aciliyor", false);
       denetle("gercek: sayfa hatasi yok", gh.length === 0, gh.join(" | "));

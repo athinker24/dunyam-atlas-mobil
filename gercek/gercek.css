@@ -27,3 +27,36 @@ body:has(#detay:not([hidden])) #olcekcubugu,body:has(.levha.acik) #olcekcubugu{d
 #ara-osm{margin-top:12px}
 .kucuk-not{font-size:11px}
 .kucuk-not a{color:var(--yazi-2)}
+
+/* --- ölçüm (4 Aralık): dokun ve sürükle, büyüteçle; kart kadranın yerinde --- */
+#olc-ac[aria-pressed="true"]{background:var(--yazi);color:var(--zemin)}
+#olc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#olc .yol{fill:none;stroke:#ffd65a;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#olc .golge{fill:none;stroke:rgba(0,0,0,.55);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+#olc .ic{fill:rgba(255,214,90,.16);stroke:none}
+#olc .on{fill:none;stroke:#ffd65a;stroke-width:2;stroke-dasharray:5 5;opacity:.8}
+#olc circle{fill:#fff;stroke:#111;stroke-width:2}
+#olc circle.ilk{fill:#ffd65a}
+#olc text{font:600 11px var(--sans);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px;text-anchor:middle}
+body.olcum #alt,body.olcum .perde.alt{display:none}
+#olc-kart{position:fixed;z-index:6;left:calc(var(--sol) + 10px);right:calc(var(--sag) + 10px);bottom:calc(var(--alt) + 10px);max-width:520px;margin:0 auto;
+  padding:12px 12px 12px 16px;background:rgba(13,19,23,.97);border-radius:var(--kart);box-shadow:var(--golge),0 0 0 1px var(--cizgi-2);animation:yukari .3s var(--egri) both}
+.olc-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.olc-ust .ikon{width:36px;height:36px;margin:-4px -4px 0 0;color:var(--yazi-2)}
+#olc-deger{display:block;font:650 26px/1.1 var(--sans);letter-spacing:-.02em}
+#olc-alt{display:block;margin-top:3px;font-size:12.5px;color:var(--yazi-2)}
+#olc-ic{margin-top:8px;font-size:12.5px;color:var(--yazi)}
+#olc-ic:empty{display:none}
+#olc-ic .satir2{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
+#olc-ic .satir2 i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;vertical-align:-1px}
+#olc-ic svg{display:block;width:100%;height:84px;margin-top:6px}
+#olc-ic .serit{display:flex;height:8px;margin-top:3px;border-radius:2px;overflow:hidden}
+#olc-ic .not{color:var(--soluk);font-size:11.5px;margin-top:5px}
+.olc-dugmeler{display:flex;gap:8px;margin-top:10px}
+.olc-dugmeler button{flex:1;height:44px;border-radius:10px;background:rgba(255,255,255,.08);font-size:14px;font-weight:600}
+.olc-dugmeler button:active{background:rgba(255,255,255,.16)}
+.olc-dugmeler button:disabled{opacity:.35}
+.sayfa-d .olc-buradan{position:absolute;top:8px;right:48px;z-index:2;width:34px;height:34px;border-radius:10px;color:var(--yazi-2);background:rgba(255,255,255,.07)}
+.sayfa-d .olc-buradan svg{width:16px;height:16px}
+.sayfa-d .d-bas{padding-right:88px}
+body.olcum #olcekcubugu{bottom:calc(var(--alt) + 250px)}
