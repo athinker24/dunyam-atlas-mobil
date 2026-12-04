@@ -501,3 +501,6 @@ Deniz derinliği artık sahibin 16k'sından (`tektonik/derinlik.py`): ortalama 1
 Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük kara parçası; köprüsüzde güney kıtası (9,4 milyon km²)
 ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
 Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.
+
+## Ölçüm aracı (4 Aralık, YAYINDA)
+Dünyam ve Gerçek Dünya'da mesafe ve alan ölçümü: dokun ve sürükle, büyüteç, küre üstünde hesap, atlasa özgü sonuç kartı (profil, Köppen şeridi; alanda içindekiler). Ayrıntı CLAUDE.md §1 "Ölçüm". Test 34/34.

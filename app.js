@@ -852,6 +852,7 @@ function baslat(J, resimler){
         q.ok([...px]); }
       suCiz();
       if(TK) tektCiz();
+      olcCiz();
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
       kaplamaCiz();
       cerceveDegisti();
@@ -2143,6 +2144,142 @@ function baslat(J, resimler){
     if(uzak !== ortalaGor){ ortalaGor = uzak; ortala.classList.toggle("gorunur", uzak); } }
   ortala.addEventListener("click", kitayaDon);
 
+  /* --- ölçüm (4 Aralık, sahibi: "ölçüm aracı koyalım… alan ve mesafe"; "önerdiğin gibi yap") ---
+     Ölçüm bir kip: cetvel düğmesi (sağ üst) ya da ayrıntı kartında "Buradan ölç" açar. Kipte
+     dokunuş nokta koyar (Fulcrum'un yolu), nokta sürüklenince taşınır ve büyüteç açılır (ince seçimle
+     aynı büyüteç), uzun basış parmağın altına nokta koyup büyüteçle sürükletir; çift dokunuş yine
+     yakınlaştırır. İlk noktaya dokununca (3+ nokta) alan kapanır. Kaydırma ve iki parmak aynı.
+     Hesap küre üstünde: harita eşit dereceli (60°K'de bir derece boylam ekvatordakinin yarısı), ekrandan
+     ölçmek %50'ye varan hata verirdi. Mesafe büyük daire, yarıçap verideki radius_km; alan büyük daire
+     kenarlı küresel çokgen, yelpaze üçgenlerinin işaretli fazlası (Van Oosterom ve Strackee 1983;
+     Dünyam küre sayıldığı için kesin). Parçalar ekranda büyük daire yayı olarak çizilir.
+     Kart atlasa özgü: yolda yükseklik profili (denizde derinlik) ve Köppen şeridi, alanda kara payı, ilk üç
+     sınıf, yağış, sıcaklık, en yüksek nokta; Türkiye ile karşılaştırma. */
+  const RKM = D.J.data.radius_km || 6371, RAD = Math.PI/180;
+  const olcSvg = $("#olc"), olcKart = $("#olc-kart"), olcAc = $("#olc-ac");
+  let olc = null, olcSur = null, olcHesapZ = 0;
+  const vek = n => { const a = n.lat*RAD, b = n.lon*RAD; return [Math.cos(a)*Math.cos(b), Math.cos(a)*Math.sin(b), Math.sin(a)]; };
+  const vNok = v => ({lat: Math.asin(Math.max(-1, Math.min(1, v[2])))/RAD, lon: Math.atan2(v[1], v[0])/RAD});
+  const vIc = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const vCap = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const vAci = (a, b) => Math.atan2(Math.hypot(...vCap(a, b)), vIc(a, b));
+  const kmArasi = (p, q) => vAci(vek(p), vek(q))*RKM;
+  function yay(p, q, adim = 0.5){   // büyük daire üstünde noktalar (derece adım)
+    const a = vek(p), b = vek(q), w = vAci(a, b), n = Math.max(1, Math.ceil(w/RAD/adim)), s = Math.sin(w), out = [];
+    for(let i=0;i<=n;i++){ const t = i/n; if(s < 1e-9){ out.push(p); continue; }
+      const k1 = Math.sin((1-t)*w)/s, k2 = Math.sin(t*w)/s;
+      out.push(vNok([a[0]*k1 + b[0]*k2, a[1]*k1 + b[1]*k2, a[2]*k1 + b[2]*k2])); }
+    return out; }
+  function kureAlan(N){ const v = N.map(vek); let E = 0;
+    for(let i=1;i<v.length-1;i++){ const a = v[0], b = v[i], c = v[i+1];
+      E += 2*Math.atan2(vIc(a, vCap(b, c)), 1 + vIc(a, b) + vIc(b, c) + vIc(c, a)); }
+    return Math.abs(E)*RKM*RKM; }
+  const kenarlar = () => { const n = olc.n, k = []; for(let i=0;i<n.length-1;i++) k.push([n[i], n[i+1]]); if(olc.kapali && n.length > 2) k.push([n[n.length-1], n[0]]); return k; };
+  const kmYaz = v => v < 10 ? `${r1(v)} km` : `${bin(v)} km`;
+  const TR_KM2 = 783562, IST_ANK_KM = 351;   // Türkiye yüzölçümü; İstanbul-Ankara kuş uçuşu (büyük daire)
+
+  function olcCiz(){
+    // SVG öğesinde "hidden" özelliği yok (yalnız HTML'de): öznitelikle
+    if(!olc){ if(!olcSvg.hasAttribute("hidden")){ olcSvg.setAttribute("hidden", ""); olcSvg.innerHTML = ""; } return; }
+    olcSvg.removeAttribute("hidden");
+    const xy = n => `${ekranX(n.lon).toFixed(1)},${ekranY(n.lat).toFixed(1)}`;
+    let d = "", ic = "", yazi = "";
+    for(const [p, q] of kenarlar()){ const y = yay(p, q); d += "M" + y.map(xy).join("L"); }
+    if(olc.kapali && olc.n.length > 2){ const t = []; for(const [p, q] of kenarlar()) t.push(...yay(p, q)); ic = `<path class="ic" d="M${t.map(xy).join("L")}Z"/>`; }
+    const k = kenarlar();
+    if(k.length <= 14) for(const [p, q] of k){ const x1 = ekranX(p.lon), y1 = ekranY(p.lat), x2 = ekranX(q.lon), y2 = ekranY(q.lat);
+      if(Math.hypot(x2-x1, y2-y1) > 70){ const t = vek(p).map((v, i) => v + vek(q)[i]), L = Math.hypot(...t) || 1, o = vNok(t.map(v => v/L));
+        yazi += `<text x="${ekranX(o.lon).toFixed(1)}" y="${(ekranY(o.lat) - 7).toFixed(1)}">${kmYaz(kmArasi(p, q))}</text>`; } }
+    const daire = olc.n.map((n, i) => `<circle class="${i === 0 && !olc.kapali && olc.n.length > 2 ? "ilk" : ""}" cx="${ekranX(n.lon).toFixed(1)}" cy="${ekranY(n.lat).toFixed(1)}" r="${olcSur && olcSur.i === i ? 8 : 6.5}"/>`).join("");
+    olcSvg.innerHTML = ic + (d ? `<path class="golge" d="${d}"/><path class="yol" d="${d}"/>` : "") + yazi + daire;
+    if(olcSur && olc.n[olcSur.i]) buyutecCiz(olc.n[olcSur.i]);
+  }
+
+  // örnekleme: noktada yükseklik (karada ince yükseklik, denizde derinlik eksi), Köppen kodu, kara mı
+  function derinlikOku(n){ const im = resimler.derinlik; if(!im) return null;
+    const x = Math.floor((n.lon-B[0])/(B[2]-B[0])*im.naturalWidth), y = Math.floor((B[3]-n.lat)/(B[3]-B[1])*im.naturalHeight);
+    if(x < 0 || y < 0 || x >= im.naturalWidth || y >= im.naturalHeight) return null;
+    const v = pikselOku(im, x, y)[0]/255; return -v*v*7000; }
+  function ornek(n){ const b = inceBilgi(n); if(!b) return {kara: false, m: null, kod: null};
+    return {kara: b.kara, kod: b.kara ? b.kod : null, m: b.kara ? b.m : derinlikOku(n)}; }
+
+  function yolOzet(){ const k = kenarlar(), top = k.reduce((s, [p, q]) => s + kmArasi(p, q), 0);
+    if(top <= 0) return "";
+    const N = 140, S = [];
+    // yol boyunca eşit aralıklı örnekler
+    let kalan = 0; const adim = top/N;
+    for(const [p, q] of k){ const L = kmArasi(p, q), a = vek(p), b = vek(q), w = L/RKM, s = Math.sin(w);
+      for(let d = kalan; d <= L + 1e-9; d += adim){ const t = L ? d/L : 0, k1 = s < 1e-9 ? 1-t : Math.sin((1-t)*w)/s, k2 = s < 1e-9 ? t : Math.sin(t*w)/s;
+        S.push(ornek(vNok([a[0]*k1+b[0]*k2, a[1]*k1+b[1]*k2, a[2]*k1+b[2]*k2]))); }
+      kalan = (kalan - L) % adim; if(kalan < 0) kalan += adim; }
+    const m = S.map(o => o.m == null ? 0 : o.m), kara = S.filter(o => o.kara).length/S.length;
+    let enY = -1e9, cik = 0, inis = 0; S.forEach((o, i) => { if(o.kara && o.m > enY) enY = o.m;
+      if(i && o.kara && S[i-1].kara){ const dz = o.m - S[i-1].m; if(dz > 0) cik += dz; else inis -= dz; } });
+    const lo = Math.min(0, ...m), hi = Math.max(100, ...m), W2 = 300, H2 = 84, x = i => (i/(m.length-1)*W2).toFixed(1), y = v => (H2 - 4 - (v - lo)/(hi - lo)*(H2 - 10)).toFixed(1);
+    const yer = `M0,${y(0)}H${W2}`;
+    const prof = `<svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="none"><path d="${yer}" stroke="rgba(255,255,255,.18)" stroke-width="1" fill="none"/>`
+      + `<path d="M0,${H2}L${m.map((v, i) => `${x(i)},${y(v)}`).join("L")}L${W2},${H2}Z" fill="rgba(140,165,120,.55)"/>`
+      + `<path d="M${m.map((v, i) => `${x(i)},${y(v)}`).join("L")}" stroke="#e6e8e8" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
+    const serit = `<div class="serit">${S.map(o => `<i style="flex:1;background:${o.kara ? (KPAL[o.kod] || "#777") : "#1b3640"}"></i>`).join("")}</div>`;
+    const kat = top/IST_ANK_KM;
+    return prof + serit + `<div class="satir2"><span>${kara > 0 ? `en yüksek ${bin(enY)} m` : "tamamı deniz"}</span>`
+      + (cik > 0 ? `<span>çıkış ${bin(cik)} m · iniş ${bin(inis)} m</span>` : "") + `<span>kara %${r0(kara*100)}</span></div>`
+      + `<p class="not">Profil karada yükseklik, denizde derinlik; şerit Köppen sınıfı. ${kat >= 0.2 && kat < 40 ? `İstanbul-Ankara kuş uçuşunun (351 km) ${r1(kat)} katı.` : ""}</p>`; }
+
+  function alanOzet(A){ const n = olc.n; let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
+    for(const p of n){ la0 = Math.min(la0, p.lat); la1 = Math.max(la1, p.lat); lo0 = Math.min(lo0, p.lon); lo1 = Math.max(lo1, p.lon); }
+    // kutuda düzenli ızgara (~900 örnek), içerde mi: enlem-boylam düzleminde ışın (kenarlar yoğunlaştırılmış)
+    const halka = []; for(const [p, q] of kenarlar()) halka.push(...yay(p, q, 0.25));
+    const icinde = (x, y) => { let c = false; for(let i=0, j=halka.length-1; i<halka.length; j=i++){ const a = halka[i], b = halka[j];
+      if((a.lat > y) !== (b.lat > y) && x < (b.lon-a.lon)*(y-a.lat)/(b.lat-a.lat) + a.lon) c = !c; } return c; };
+    const nx = 36, ny = 26, say = {}; let w = 0, wk = 0, wp = 0, wt = 0, wkI = 0, enY = -1e9;
+    for(let iy=0; iy<ny; iy++) for(let ix=0; ix<nx; ix++){
+      const p = {lon: lo0 + (ix+0.5)/nx*(lo1-lo0), lat: la0 + (iy+0.5)/ny*(la1-la0)}; if(!icinde(p.lon, p.lat)) continue;
+      const a = Math.cos(p.lat*RAD); w += a; const o = ornek(p); if(!o.kara) continue;
+      wk += a; if(o.kod) say[o.kod] = (say[o.kod] || 0) + a; if(o.m != null && o.m > enY) enY = o.m;
+      const i = hucreAl(p); if(i !== null && D.karaSira[i] !== undefined && D.karaSira[i] >= 0){ const c = noktaIklim(i, p); wp += c.top*a; wt += c.ort*a; wkI += a; } }
+    if(!w) return "";
+    const ilk = Object.entries(say).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const tr = A/TR_KM2;
+    return `<div class="satir2"><span>kara %${r0(wk/w*100)}</span>${ilk.map(([k, v]) => `<span><i style="background:${KPAL[k] || "#888"}"></i>${k} %${r0(v/wk*100)}</span>`).join("")}</div>`
+      + (wkI ? `<div class="satir2"><span>yağış ${bin(wp/wkI)} mm/yıl</span><span>ortalama ${r1(wt/wkI)} °C</span>${enY > -1e8 ? `<span>en yüksek ${bin(enY)} m</span>` : ""}</div>` : "")
+      + `<p class="not">Türkiye'nin (783.562 km²) ${tr >= 0.1 ? r1(tr) : virgul(tr.toFixed(3))} katı. Paylar kara alanına göre.</p>`; }
+
+  function olcKartYaz(){ if(!olc) return;
+    const n = olc.n, k = kenarlar(), top = k.reduce((s, [p, q]) => s + kmArasi(p, q), 0), sek = $("#olc-sekil");
+    $("#olc-geri").disabled = !n.length; $("#olc-temizle").disabled = !n.length;
+    sek.hidden = n.length < 3; sek.textContent = olc.kapali ? "Yola çevir" : "Alanı kapat";
+    const deg = $("#olc-deger"), alt = $("#olc-alt"), ic = $("#olc-ic");
+    if(n.length < 2){ deg.textContent = n.length ? "1 nokta" : "Ölçüm";
+      alt.textContent = "Haritaya dokunarak nokta koy. Noktayı sürükle (büyüteç açılır); ilk noktaya dokununca alan kapanır."; ic.innerHTML = ""; return; }
+    if(olc.kapali){ const A = kureAlan(n); deg.textContent = `${bin(A)} km²`; alt.textContent = `çevre ${kmYaz(top)} · ${n.length} köşe`; }
+    else { deg.textContent = kmYaz(top); alt.textContent = `${n.length} nokta · büyük daire üstünde`; }
+    clearTimeout(olcHesapZ);
+    olcHesapZ = setTimeout(() => { if(!olc) return; ic.innerHTML = olc.kapali ? alanOzet(kureAlan(olc.n)) : yolOzet(); }, olcSur ? 400 : 60); }
+
+  function olcBasla(ilk){ if(sec !== null) secimKapat(); if(dDurak) detayKapat();
+    const l = acikLevha(); if(l) levhaKapat(l);
+    olc = {n: ilk ? [ilk] : [], kapali: false}; olcSur = null;
+    document.body.classList.add("olcum"); olcAc.setAttribute("aria-pressed", "true"); olcKart.hidden = false;
+    olcKartYaz(); ciz(); gecmisIt(); }
+  function olcBitir(){ olc = null; olcSur = null; buyEl.hidden = true; document.body.classList.remove("olcum");
+    olcAc.setAttribute("aria-pressed", "false"); olcKart.hidden = true; ciz(); }
+  olcAc.addEventListener("click", () => olc ? olcBitir() : olcBasla(null));
+  $("#olc-kapat").addEventListener("click", olcBitir);
+  $("#olc-geri").addEventListener("click", () => { if(!olc) return; if(olc.kapali) olc.kapali = false; else olc.n.pop(); olcKartYaz(); ciz(); });
+  $("#olc-temizle").addEventListener("click", () => { if(!olc) return; olc.n = []; olc.kapali = false; olcKartYaz(); ciz(); });
+  $("#olc-sekil").addEventListener("click", () => { if(!olc || olc.n.length < 3) return; olc.kapali = !olc.kapali; olcKartYaz(); ciz(); });
+  $("#detay-olc").addEventListener("click", e => { e.stopPropagation(); const n = secN || (sec !== null ? hucreMerkez(sec) : null); olcBasla(n); });
+  // haritada noktaya en yakın köşe (ekranda 24 px içinde)
+  const olcKose = q => { if(!olc) return -1; let en = -1, ed = 24;
+    olc.n.forEach((n, i) => { const d = Math.hypot(ekranX(n.lon) - q.x, ekranY(n.lat) - q.y); if(d < ed){ ed = d; en = i; } }); return en; };
+  function olcDokun(q){   // kısa dokunuş: ilk köşe kapatır, başka köşe bir şey yapmaz, boş yer nokta ekler
+    const i = olcKose(q);
+    let ne = false;
+    if(i === 0 && olc.n.length > 2 && !olc.kapali){ olc.kapali = true; ne = "kapat"; }
+    else if(i < 0){ olc.n.push(noktaAl(q.x, q.y)); ne = "ekle"; }
+    if(ne){ olcKartYaz(); ciz(); } return ne; }
+
   /* --- dokunma: tek parmak kaydır (atalet), iki parmak yakınlaştır, dokun = nokta seç,
      çift dokun = yakınlaş, halkayı sürükle ya da uzun bas = ince seçim (büyüteç) --- */
   const ptr = new Map(); let g0 = null, dokun = null, sonDokun = null, izler = [];
@@ -2156,6 +2293,14 @@ function baslat(J, resimler){
     akis = null; ptr.set(e.pointerId, yerel(e)); hareketBasla(); izler = [{...yerel(e), t: performance.now()}];
     dokun = ptr.size===1 ? {...yerel(e), t:performance.now()} : null;
     clearTimeout(uzunZ); if(ince && ince.tur === "uzun"){ ince = null; buyEl.hidden = true; }
+    // ölçüm: köşeye dokunup sürükleme (harita kaymaz, büyüteç); uzun basış parmağın altına köşe koyar
+    if(olc && dokun){ const q = yerel(e), i = olcKose(q);
+      if(i >= 0){ olcSur = {i, id: e.pointerId, dx: ekranX(olc.n[i].lon) - q.x, dy: ekranY(olc.n[i].lat) - q.y, x: q.x, y: q.y, t: performance.now(), oynadi: false, eski: {...olc.n[i]}}; dokun = null; return; }
+      const id = e.pointerId;
+      uzunZ = setTimeout(() => { if(!dokun || ptr.size !== 1 || !olc) return; dokun = null;
+        if(navigator.vibrate) try{ navigator.vibrate(8); }catch(_){}
+        olc.n.push(noktaAl(q.x, q.y)); olcSur = {i: olc.n.length - 1, id, dx: 0, dy: 0}; olcKartYaz(); ciz(); }, 300);
+      return; }
     // halkaya dokunup sürükleme: seçimi ince ayarla (harita kaymaz)
     if(dokun && sec !== null && !dDurak){ const n = secN || hucreMerkez(sec), q = yerel(e);
       if(Math.hypot(q.x - ekranX(n.lon), q.y - ekranY(n.lat)) < 26){ ince = {tur: "halka", id: e.pointerId, dx: ekranX(n.lon) - q.x, dy: ekranY(n.lat) - q.y}; dokun = null; return; } }
@@ -2165,6 +2310,8 @@ function baslat(J, resimler){
         inceGuncelle(q0.x, q0.y); }, 300); } });
   harita.addEventListener("pointermove", e => { if(!ptr.has(e.pointerId)) return; const q = yerel(e); ptr.set(e.pointerId, q);
     if(ince && ince.id === e.pointerId){ inceGuncelle(q.x + ince.dx, q.y + ince.dy); return; }
+    if(olcSur && olcSur.id === e.pointerId && olc){ if(!olcSur.oynadi && Math.hypot(q.x - olcSur.x, q.y - olcSur.y) < 6) return;
+      olcSur.oynadi = true; olc.n[olcSur.i] = noktaAl(q.x + olcSur.dx, q.y + olcSur.dy); olcKartYaz(); ciz(); return; }
     const p = [...ptr.values()];
     if(dokun && Math.hypot(p[0].x-dokun.x, p[0].y-dokun.y) > 8){ dokun = null; clearTimeout(uzunZ); }
     if(p.length===1 && g0.p.length===1){ ox = g0.ox+(p[0].x-g0.p[0].x); oy = g0.oy+(p[0].y-g0.p[0].y); ciz();
@@ -2175,9 +2322,19 @@ function baslat(J, resimler){
   function birak(e){ if(!ptr.has(e.pointerId)) return; const q = ptr.get(e.pointerId), tek = ptr.size === 1; ptr.delete(e.pointerId); ciz();
     clearTimeout(uzunZ);
     if(ince && ince.id === e.pointerId){ inceBitir(); dokun = null; hareketBasla(); return; }
+    if(olcSur && olcSur.id === e.pointerId){ const o = olcSur; olcSur = null; buyEl.hidden = true;
+      // köşeye kısa dokunuş: ilk köşe alanı kapatır (sürükleme değil)
+      if(!o.oynadi && e.type === "pointerup" && performance.now() - o.t < 350 && o.i === 0 && olc.n.length > 2 && !olc.kapali) olc.kapali = true;
+      olcKartYaz(); ciz(); dokun = null; hareketBasla(); return; }
     if(dokun && e.type==="pointerup" && performance.now()-dokun.t < 350){ const now = performance.now();
       const l = acikLevha();
       if(l){ levhaKapat(l); sonDokun = null; }       // açık levha: ilk dokunuş yalnız kapatır
+      else if(olc){
+        if(sonDokun && now-sonDokun.t < 300 && Math.hypot(q.x-sonDokun.x, q.y-sonDokun.y) < 30){
+          // çift dokunma: ilk dokunuşun eklediği nokta geri alınır, yakınlaşır
+          if(sonDokun.olcNe === "ekle") olc.n.pop(); else if(sonDokun.olcNe === "kapat") olc.kapali = false;
+          olcKartYaz(); yakinlasGecis(q.x, q.y, 2); sonDokun = null; }
+        else sonDokun = {...q, t: now, olcNe: olcDokun(q)}; }
       else if(sonDokun && now-sonDokun.t < 300 && Math.hypot(q.x-sonDokun.x, q.y-sonDokun.y) < 30){
         // çift dokunma: ilk dokunuşun seçimi geri alınır, nokta etrafında yakınlaşır
         const o = sonDokun.once; sec = o.sec; secN = o.secN; secimYenile(); if(sec === null) cagri.hidden = true;
@@ -2201,12 +2358,12 @@ function baslat(J, resimler){
   function gecmisIt(){ if(!itildi){ history.pushState({atlasUst: 1}, ""); itildi = true; } }
   addEventListener("popstate", () => { itildi = false;
     const l = acikLevha();
-    if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(sec !== null) secimKapat();
-    if(acikLevha() || dDurak || sec !== null) gecmisIt(); });
+    if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(sec !== null) secimKapat();
+    if(acikLevha() || dDurak || olc || sec !== null) gecmisIt(); });
   addEventListener("keydown", e => {
     if(e.target.closest && e.target.closest("input, textarea")) return;
     const g = gorunen(), cx = g.w/2, cy = (g.ust + g.alt)/2, adim = 60;
-    if(e.key === "Escape"){ const l = acikLevha(); if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(sec !== null) secimKapat(); }
+    if(e.key === "Escape"){ const l = acikLevha(); if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(sec !== null) secimKapat(); }
     else if(e.key === "+" || e.key === "=") yakinlasGecis(cx, cy, 1.4);
     else if(e.key === "-") yakinlasGecis(cx, cy, 1/1.4);
     else if(e.key === "0") kitayaDon();
