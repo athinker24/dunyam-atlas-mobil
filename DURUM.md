@@ -502,7 +502,7 @@ Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük ka
 ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
 Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.
 
-## Ana arazi 8 ve tektonik paket 7 (4 Aralık, `arazi-ana-8` dalı, YAYINDA DEĞİL)
+## Ana arazi 8 ve tektonik paket 7 (4 Aralık, `arazi-ana-8` dalı; 4 Aralık main'e birleşti, YAYINDA)
 
 Sahibin `atlas_ana_paket_8`'i: paket 7'ye ek olarak koyun kuzey kıyısı ve koy ile dar giriş arasındaki yarımada kıyı seti olarak
 yükseltildi (doğudaki dağ sırası koyun kuzeyini dolanıp yarımadaya bağlanıyor); gerekçe paket 6-7'de iç kesime sızan nem. k5 kuralıyla
