@@ -510,6 +510,9 @@ yumuşatma, yükseklik farkı tarandı) seçilen: ölçek 0,3 (ilk kat ~21 km, 6
 Sahibi telefonda: "zoom yaptıkça donma artıyor", sonra "blurlu biraz… hareket ederken her dokunuşta sıfırdan çiziyor".
 Düzeltildi (CLAUDE.md §1): tam çözünürlük, çift tampon, gösterilen ayrıntı haritayla birlikte kayar, şerit süresi ölçülerek.
 Yazılımsal GPU'da en uzun kare 683 → 83 ms (ayrıntı kapalı 67-83). Telefonda yeniden bakılacak.
+Sahibi telefonda: "bazı yerlerde çok bariz pikseller… pikselleşme olmasın". Düzeltildi (CLAUDE.md §1 "Pikselleşme"):
+eğim ondalıklı yükseklikten, kübik örnekleme, Köppen sınırında komşu çoğunluğu. Yazılımsal GPU'da ana çizim ~83 → ~117-150 ms
+(dallar atlanmıyor); telefonda akıcılığa yeniden bakılacak.
 Ayrıca kadran hatası düzeltildi (katmana dokunup hemen başlığa basınca önceki katman geri açılıyordu; main'de de var, testte
 3 koşuda 1 düşüyordu). Test 5 koşuda 5/5, 34/34.
 

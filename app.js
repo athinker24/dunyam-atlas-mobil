@@ -131,6 +131,7 @@ const ayarYaz = () => { try{ localStorage.setItem(AYAR_ANAHTAR, JSON.stringify(a
 // GL dokusu telefonun MAX_TEXTURE_SIZE'ını aşarsa tuvalde küçültülür (2 Aralık'tan beri dokular
 // ~3900 piksel; eski telefonlarda sınır 4096'nın altında olabilir). yumusak=false: sınıf kodu gibi
 // en yakın örneklenmesi gereken doku
+const boyAl = d => [d.naturalWidth || d.width, d.naturalHeight || d.height];
 function dokuSigdir(im, enBuyuk, yumusak = true){
   if(!im || !enBuyuk || Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height) <= enBuyuk) return im;
   const w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, f = enBuyuk / Math.max(w0, h0);
@@ -557,7 +558,7 @@ const FS = `
 #endif
 precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds;
-uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin, tAyr; uniform float uDerin, uAyrT, uYukUst, uAyrVar; uniform vec3 uAyrEski; uniform vec2 uAyrBoy;
+uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin, tAyr; uniform float uDerin, uAyrT, uYukUst, uAyrVar; uniform vec3 uAyrEski; uniform vec2 uAyrBoy, uAyrDokuBoy, uDokuBoy, uDerinBoy; uniform float uYumusak;
 #ifndef AYR_GECIS
 uniform sampler2D tAyrS;
 #endif
@@ -572,8 +573,35 @@ const vec3 KIYI = vec3(${vec3s(OKYANUS_KIYI)});
 // Genisligi ekran pikselinde sabit: yakinlasinca kalinlasip yeniden haleye donmez.
 const vec3 KIYI_SERIT = vec3(0.085, 0.175, 0.245);
 const vec3 D_SIG = vec3(0.135, 0.300, 0.320), D_ORTA = vec3(0.060, 0.145, 0.185), D_DERIN = vec3(0.028, 0.058, 0.085);
+// kübik B-spline örnekleme, dört çift doğrusal okumayla (Sigg ve Hadwiger, GPU Gems 2 bölüm 20). Çift doğrusal
+// örneklemede yakında doku pikselleri kare kare ve merdiven gibi görünüyordu: ayrıntı eğimi, kıyı çizgisi, deniz
+// derinliği (5 Aralık, sahibi: "pikselleşme olmasın")
+vec4 kubik(sampler2D t, vec2 uv, vec2 boy){
+  vec2 p = uv * boy - 0.5, f = fract(p); p -= f;
+  vec2 f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;
+  vec2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;
+  vec2 s0 = w0 + w1, s1 = w2 + w3;
+  vec2 t0 = (p - 0.5 + w1 / s0) / boy, t1 = (p + 1.5 + w3 / s1) / boy;
+  return s0.y * (s0.x * texture2D(t, t0) + s1.x * texture2D(t, vec2(t1.x, t0.y)))
+       + s1.y * (s0.x * texture2D(t, vec2(t0.x, t1.y)) + s1.x * texture2D(t, t1)); }
+// Köppen sınıfı: dört komşu pikselin çift doğrusal ağırlıkları sınıf başına toplanır, en ağırı seçilir. En yakın
+// piksel sınırları kare kare çiziyordu; renk karıştırmak ise sınırı bulanıklaştırır (sınıf uydurulmaz)
+float sinifSec(vec2 uv){
+  vec2 p = uv * uDokuBoy - 0.5, f = fract(p), b = (floor(p) + 0.5) / uDokuBoy, d = 1.0 / uDokuBoy;
+  vec4 k = floor(vec4(texture2D(tDokuN, b).b, texture2D(tDokuN, b + vec2(d.x, 0.0)).b,
+                      texture2D(tDokuN, b + vec2(0.0, d.y)).b, texture2D(tDokuN, b + d).b) * 255.0 + 0.5);
+  vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+  vec4 t = vec4(dot(w, vec4(equal(k, vec4(k.x)))), dot(w, vec4(equal(k, vec4(k.y)))),
+                dot(w, vec4(equal(k, vec4(k.z)))), dot(w, vec4(equal(k, vec4(k.w)))));
+  t -= vec4(lessThan(k, vec4(0.5))) * 2.0;             // deniz (0) yalnız başka aday yoksa
+  float en = k.x, ew = t.x;
+  if(t.y > ew){ en = k.y; ew = t.y; } if(t.z > ew){ en = k.z; ew = t.z; } if(t.w > ew){ en = k.w; }
+  return en; }
 vec3 denizRenk(vec2 uv, float px){
-  vec4 dd = texture2D(tDerin, uv);
+  // kübik yalnız kıyıya yakın denizde (merdiven orada görünüyordu); açık denizde tek okuma
+  // (üçlü ifade değil if: derleyici üçlüyü iki kolu da hesaplayıp seçecek biçimde düzleştirebiliyor)
+  vec4 dd; if(uYumusak > 0.5 && px < 80.0) dd = kubik(tDerin, uv, uDerinBoy); else dd = texture2D(tDerin, uv);
   float m = dd.r * dd.r * 7000.0;                       // derinlik, m (karekök kodlu)
   float t = clamp(log(1.0 + m / 40.0) / log(1.0 + 150.0), 0.0, 1.0);
   vec3 c = mix(mix(D_SIG, D_ORTA, smoothstep(0.0, 0.45, t)), D_DERIN, smoothstep(0.2, 1.0, t));
@@ -644,10 +672,10 @@ float egimGolge(vec2 g){
   return clamp((sh - sa) * 2.6, -1.0, 1.0); }
 vec2 egimCoz(vec2 v){ vec2 e = v * 2.0 - 1.0; return sign(e) * e * e * 0.25; }
 // süzgeçsiz, yalnız taban eğiminden gölge (hareket sırasında ve şerit hazır olmadan)
-float ayrTaban(vec2 uv){ return egimGolge(egimCoz(texture2D(tAyr, clamp(uv, 0.0, 1.0)).rg)); }
+float ayrTaban(vec2 uv){ return egimGolge(egimCoz(kubik(tAyr, clamp(uv, 0.0, 1.0), uAyrDokuBoy).rg)); }
 // süzgeçli gölge: yalnız ayrıntı geçişinde (AYR_GECIS), görünmeyen tampona şerit şerit
 float ayrDetay(vec2 uv){
-  vec4 ay = texture2D(tAyr, clamp(uv, 0.0, 1.0));
+  vec4 ay = kubik(tAyr, clamp(uv, 0.0, 1.0), uAyrDokuBoy);
   float lat = uBounds.w - uv.y * (uBounds.w - uBounds.y), lon = uBounds.x + uv.x * (uBounds.z - uBounds.x);
   float cl = cos(radians(lat)), der = (uBounds.z - uBounds.x) / uGrid.x / (uView.z * uDpr);   // derece / piksel
   float mx = der * 111320.0 * cl, my = der * 111320.0;
@@ -666,7 +694,10 @@ void main(){
 #endif
   vec2 muv = (floor(hucre) + 0.5) / uGrid;
   bool icinde = uv.x >= 0.0 && uv.y >= 0.0 && uv.x < 1.0 && uv.y < 1.0;
+  // kübik örnekleme ve sınıf seçimi yalnız doku pikseli ekranda görünür boydayken (uYumusak): uzakta fark yok, bedeli
+  // ana çizimi ~2 katına çıkarıyordu (yazılımsal GPU'da kaydırma 67-83 -> 133-150 ms)
   vec4 dk = texture2D(tDoku, uv);
+  if(uYumusak > 0.5 && dk.r > 0.01 && dk.r < 0.99) dk = kubik(tDoku, uv, uDokuBoy);   // yalnız kıyı şeridinde
   // kutu dışı: derinlik dokusunun kenar pikseli dışa uzar (kutu sınırında dikiş olmasın)
   vec3 renk = uDerin > 0.5 ? denizRenk(clamp(uv, 0.0, 1.0), 99.0) : DERIN;
   float ayrS = 0.0;                                      // yükseklikten gölge (+ ayrıntı), -1..1
@@ -698,7 +729,8 @@ void main(){
   float a = 0.0, kod = 0.0;
   if(uPiksel > 0.5){ kod = texture2D(tKop, muv).r * 255.0; a = (icinde && kod > 0.5) ? 1.0 : 0.0; }
   else if(icinde){ a = smoothstep(0.5 - w, 0.5 + w, dk.r);
-    kod = texture2D(tDokuN, uv).b * 255.0; if(kod < 0.5) kod = texture2D(tKop, muv).r * 255.0; }
+    if(uMod == 0 && uYumusak > 0.5) kod = sinifSec(uv); else kod = texture2D(tDokuN, uv).b * 255.0;
+    if(kod < 0.5) kod = texture2D(tKop, muv).r * 255.0; }
   if(a > 0.0){
     vec3 c;
     if(uMod == 0){
@@ -777,10 +809,10 @@ function glKur(canvas){
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const U = {}; for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAlan","tLut","tKop","tPal","tDoku","tDokuN","tYuk","tKab",
     "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin",
-    "tAyr","uAyrT","uYukUst","uAyrVar","uAyrEski","uAyrBoy","tAyrS"]) U[ad] = gl.getUniformLocation(pr, ad);
+    "tAyr","uAyrT","uYukUst","uAyrVar","uAyrEski","uAyrBoy","uAyrDokuBoy","tAyrS","uDokuBoy","uDerinBoy","uYumusak"]) U[ad] = gl.getUniformLocation(pr, ad);
   const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10, tAyr:11, tAyrS:12};
   const U2 = {};
-  if(pr2){ for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAyr","tYuk","uYukUst"]) U2[ad] = gl.getUniformLocation(pr2, ad);
+  if(pr2){ for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAyr","tYuk","uYukUst","uAyrDokuBoy"]) U2[ad] = gl.getUniformLocation(pr2, ad);
     gl.useProgram(pr2); gl.uniform1i(U2.tAyr, birimler.tAyr); gl.uniform1i(U2.tYuk, birimler.tYuk); gl.useProgram(pr); }
   // ayrıntı tamponları: biri gösterilir, öteki arkada hazırlanır (çift tampon; boy ekranla aynı)
   const ayrDoku = [gl.createTexture(), gl.createTexture()], ayrCt = [gl.createFramebuffer(), gl.createFramebuffer()], ayrBoy = [[0, 0], [0, 0]];
@@ -851,6 +883,7 @@ function baslat(J, resimler){
   const YARICAP = D.J.data.radius_km || 6371, KM_DERECE = YARICAP*Math.PI/180;
   const kodNo = {}; for(const [kod, ad] of Object.entries(D.KCODE)) kodNo[ad] = +kod;
 
+  let dokuBoy = [1, 1], derinBoy = [1, 1];       // GPU'ya yüklenen boy (kübik örnekleme ve sınıf seçimi için)
   if(G){
     // model okyanus hucrelerine de sinif yazar; piksel gorunumu karayi
     // "kod > 0" diye ayirdigi icin dokuda okyanus 0 olmali
@@ -860,7 +893,7 @@ function baslat(J, resimler){
     for(let i=0;i<N;i++){ if(D.land[i]) kopKara[2*i] = D.kop[i]; kopKara[2*i+1] = dz[i]; }
     G.kur("tKop", kopKara, W, H, "LA", false);
     G.kur("tPal", palet, 32, 1, "RGBA", false);
-    G.kur("tDoku", dokuSigdir(resimler.doku, G.enBuyuk), 0, 0, "RGB", true);
+    { const d = dokuSigdir(resimler.doku, G.enBuyuk); G.kur("tDoku", d, 0, 0, "RGB", true); dokuBoy = boyAl(d); }
     G.kur("tDokuN", dokuSigdir(resimler.doku, G.enBuyuk, false), 0, 0, "RGB", false);
     G.kur("tYuk", dokuSigdir(resimler.yukseklik, G.enBuyuk), 0, 0, "L", true);
     kabartmaKur();
@@ -869,14 +902,15 @@ function baslat(J, resimler){
     G.kur("tAlan", new Uint8Array(W*H), W, H, "L", true);
     G.kur("tLut", new Uint8Array(256*3), 256, 1, "RGB", true);
     G.kur("tKat", new Uint8Array(1), 1, 1, "L", false); G.kur("tKatPal", new Uint8Array(256*4), 256, 1, "RGBA", false);
-    if(resimler.derinlik) G.kur("tDerin", dokuSigdir(resimler.derinlik, G.enBuyuk), 0, 0, "RGB", true);
+    if(resimler.derinlik){ const d = dokuSigdir(resimler.derinlik, G.enBuyuk); G.kur("tDerin", d, 0, 0, "RGB", true); derinBoy = boyAl(d); }
     else G.kur("tDerin", new Uint8Array(3), 1, 1, "RGB", false);
     // arazi ayrıntısı dokusu açılıştan sonra boşta yüklenir (ayrintiYukle); o zamana kadar boş
     G.kur("tAyr", new Uint8Array([128, 128, 0]), 1, 1, "RGB", false);
   }
-  let ayrIstendi = false, ayrYuklu = false;
+  let ayrIstendi = false, ayrYuklu = false, ayrDokuBoy = [1, 1];
   function ayrintiYukle(){ if(!G || !G.ayr || ayrIstendi) return; ayrIstendi = true;
-    resimYukle("data/ayrinti.png").then(im => { G.kur("tAyr", dokuSigdir(im, G.enBuyuk), 0, 0, "RGB", true); ayrYuklu = true; ciz(); })
+    resimYukle("data/ayrinti.png").then(im => { const d = dokuSigdir(im, G.enBuyuk); G.kur("tAyr", d, 0, 0, "RGB", true);
+      ayrDokuBoy = boyAl(d); ayrYuklu = true; ciz(); })
       .catch(() => { ayrIstendi = false; }); }
   // Ayrıntı: durunca görünmeyen tampona tam çözünürlükte, her karede bir şerit; bitince gösterilen tamponla yer
   // değiştirir. Şerit boyu kare süresine göre ayarlanır (ayrSeritBoy). Hareket sırasında hesaplanmaz; gösterilen
@@ -895,7 +929,8 @@ function baslat(J, resimler){
     const y0 = ayrDur.satir, y1 = Math.min(h, y0 + Math.round(ayrSeritBoy));
     G.ayrSeritCiz(ayrDur.yap, w, h, y0, y1, U2 => { const gl = G.gl;
       gl.uniform2f(U2.uRes, w, h); gl.uniform1f(U2.uDpr, dpr); gl.uniform3f(U2.uView, ox, oy, olcek);
-      gl.uniform2f(U2.uGrid, W, H); gl.uniform4f(U2.uBounds, B[0], B[1], B[2], B[3]); gl.uniform1f(U2.uYukUst, D.doku.yukseklik_ust || 5500); });
+      gl.uniform2f(U2.uGrid, W, H); gl.uniform4f(U2.uBounds, B[0], B[1], B[2], B[3]); gl.uniform1f(U2.uYukUst, D.doku.yukseklik_ust || 5500);
+      gl.uniform2f(U2.uAyrDokuBoy, ayrDokuBoy[0], ayrDokuBoy[1]); });
     ayrDur.satir = y1;
     // şerit boyu ölçülen süreye göre: hedef ~8 ms (karenin yarısı), telefonun hızına kendini ayarlar
     const dt = Math.max(0.5, performance.now() - t0);
@@ -981,9 +1016,10 @@ function baslat(J, resimler){
         gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uDpr, dpr);
         gl.uniform3f(U.uView, ox, oy, olcek); gl.uniform2f(U.uGrid, W, H);
         gl.uniform4f(U.uBounds, B[0], B[1], B[2], B[3]);
-        gl.uniform1f(U.uDerin, resimler.derinlik ? 1 : 0);
+        gl.uniform1f(U.uDerin, resimler.derinlik ? 1 : 0); gl.uniform2f(U.uDokuBoy, dokuBoy[0], dokuBoy[1]); gl.uniform2f(U.uDerinBoy, derinBoy[0], derinBoy[1]);
+        gl.uniform1f(U.uYumusak, olcek * dpr / D.doku.olcek > 1.25 ? 1 : 0);   // doku pikseli > 1,25 cihaz pikseli
         { const t = ayrT(); if(t > 0) ayrintiYukle();
-          gl.uniform1f(U.uAyrT, ayrYuklu ? t : 0); gl.uniform1f(U.uYukUst, D.doku.yukseklik_ust || 5500);
+          gl.uniform1f(U.uAyrT, ayrYuklu ? t : 0); gl.uniform1f(U.uYukUst, D.doku.yukseklik_ust || 5500); gl.uniform2f(U.uAyrDokuBoy, ayrDokuBoy[0], ayrDokuBoy[1]);
           const gg = ayrDur.gosterGor, var_ = ayrYuklu && t > 0 && !!gg && gg.w === canvas.width && gg.h === canvas.height;
           gl.uniform1f(U.uAyrVar, var_ ? 1 : 0);
           if(var_){ gl.uniform3f(U.uAyrEski, gg.ox, gg.oy, gg.olcek); gl.uniform2f(U.uAyrBoy, gg.w, gg.h); G.ayrBagla(ayrDur.goster); } }
