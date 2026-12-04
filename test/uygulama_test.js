@@ -236,8 +236,30 @@ const RENK = async () => { const A = window.__atlas, a = [];
       if (var2) { await p.evaluate(() => document.querySelector("[data-tarimsu=yagmur]").click()); await bekle(3000); }
       const alt = await p.evaluate(() => document.querySelector("#hud-alt").textContent), r2 = await p.evaluate(RENK);
       if (var2) { await p.evaluate(() => document.querySelector("[data-tarimsu=sulamali]").click()); await bekle(300); }
+      // en uygun ekin / verimlilik secimi (5 Aralik): varsayilan ekin haritasi, Verimlilik puan rampasina gecer
+      const mod2 = await p.evaluate(() => !!document.querySelector("[data-tarimmod=puan]"));
+      let altP = "", r3 = 0;
+      if (mod2) { await p.evaluate(() => document.querySelector("[data-tarimmod=puan]").click()); await bekle(2500);
+        altP = await p.evaluate(() => document.querySelector("#hud-alt").textContent); r3 = await p.evaluate(RENK);
+        await p.evaluate(() => document.querySelector("[data-tarimmod=ekin]").click()); await bekle(300); }
+      const altE = await p.evaluate(() => document.querySelector("#hud-alt").textContent);
       await p.evaluate(() => document.querySelector("#katman-levha [data-kapat]").click()); await bekle(300);
-      denetle("tarim: puan haritasi ciziliyor, yalniz yagmur secenegi", r1 > 5 && (!var2 || /yağmur/.test(alt)) && r2 > 5, `${r1} / ${r2} renk, ${alt}`);
+      denetle("tarim: harita ciziliyor, yalniz yagmur secenegi", r1 > 5 && (!var2 || /yağmur/.test(alt)) && r2 > 5, `${r1} / ${r2} renk, ${alt}`);
+      if (mod2) denetle("tarim: en uygun ekin varsayilan, verimlilik secenegi puan haritasi", /en uygun ekin/.test(altE) && /verimlilik/.test(altP) && r3 > 5, `${altE} | ${altP} | ${r3}`);
+      // kartta en uygun uc ekin
+      if (mod2) {
+        const hd = await p.evaluate(() => { const A = window.__atlas, D = A.D, s = A.durum();
+          for (let i = Math.floor(D.N * 0.45); i < D.N; i += 97) if (D.land[i] && D.land[i + 2] && D.land[i - 2] && D.land[i + 2 * D.W] && D.land[i - 2 * D.W]) {
+            const x = s.ox + ((i % D.W) + 0.5) * s.olcek, y = s.oy + (((i / D.W) | 0) + 0.5) * s.olcek;
+            if (x > 60 && x < innerWidth - 60 && y > 260 && y < innerHeight - 260) return { x, y }; } return null; });
+        if (hd) { await p.touchscreen.tap(hd.x, hd.y); await bekle(600); await p.tap("#cagri .c-yazi"); await bekle(400);
+          // ekilebilir yerde ilk uc ekin satiri, ekilmez ya da buzda o satir (orta enlem kara hucresi; nokta veriye bagli)
+          const tk = await p.waitForFunction(() => /En uygun ekinler|Ekilmez|Buz/.test([...document.querySelectorAll("#detay-ic .kalem")].map(e => e.textContent).find(x => /^\s*Tarım/.test(x)) || ""), null, { timeout: 10000 }).then(() => true, () => false);
+          const kt = await p.evaluate(() => ({ t: ([...document.querySelectorAll("#detay-ic .kalem")].map(e => e.textContent).find(x => /^\s*Tarım/.test(x)) || "").replace(/\s+/g, " ").slice(0, 80),
+            n: document.querySelectorAll("#detay-ic .etken.ekin").length, e: document.querySelectorAll("#detay-ic .etken:not(.ekin)").length }));
+          const ekilir = /En uygun ekinler/.test(kt.t);
+          denetle("tarim: kartta en uygun ekinler ve bes etken", tk && (!ekilir || (kt.n >= 1 && kt.n <= 3 && kt.e >= 5)), `${kt.t} | ${kt.n} ekin, ${kt.e} etken`);
+          await p.keyboard.press("Escape"); await bekle(300); await p.keyboard.press("Escape"); await bekle(300); } }
     }
     // gole dokununca ayrintida Gol satiri
     if (await p.evaluate(() => !!window.__atlas.D.su)) {

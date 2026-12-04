@@ -388,3 +388,16 @@ Sahibinin karar vermesi gerekenler:
 - Yağış değişkenliği: [PMC3479692](https://pmc.ncbi.nlm.nih.gov/articles/PMC3479692),
   [Nature Climate Change s41558-018-0081-5](https://doi.org/10.1038/s41558-018-0081-5),
   [Sahel ekim riski arXiv 2106.12571](https://arxiv.org/pdf/2106.12571)
+
+## Sonrası (5 Aralık)
+
+Sahibinin kararları: teknoloji 16-17. yüzyıl, harita ve kartta en uygun ekin (ikinci ve üçüncüsüyle), yıllar arası
+değişkenlik yok. Uygulanan model `TARIM.md` → "5 Aralık: ekin modeli"; bu belgedeki 1, 2, 3, 4, 5 ve 6. çıkarımlar
+uygulandı (sulamanın debiyle sınırlanması ve tuzlanma uygulanmadı). Ek kaynaklar: FAO EcoCrop veritabanı
+([openclim/ecocrop](https://github.com/OpenCLIM/ecocrop) kopyası), Recocrop öldürücü sıcaklık rampası
+([CRAN](https://cran.r-project.org/web/packages/Recocrop/refman/Recocrop.html)), FAO 29 tuz tablosu, çok yıllıkların
+kış dayanımı (zeytin [Plants 2022](https://dx.doi.org/10.3390/plants11101367), üzüm
+[Texas A&M](https://aggie-horticulture.tamu.edu/wp-content/uploads/sites/13/2018/06/Grapevine-Cold-Hardiness.pdf), hurma
+[FAO Zaid ve de Wet](https://www.fao.org/3/y4360e/y4360e08.htm) ve [NT DAF](https://daf.nt.gov.au/__data/assets/pdf_file/0008/232946/686.pdf),
+muz [NSW DPI](https://www.dpi.nsw.gov.au/__data/assets/pdf_file/0006/119751/bananas-temperature-response.pdf)), zeytinin
+kış serinliği ([Frontiers 2017](https://www.frontiersin.org/articles/10.3389/fpls.2017.01830)), WorldClim 2.1 (sınama).

@@ -207,6 +207,10 @@ div.kalem{cursor:default}
 .etken em{font-style:normal;text-align:right;color:var(--yazi-2)}
 .etken.zayif span,.etken.zayif em{color:var(--yazi);font-weight:600}
 .etken.zayif i b{background:#e6a35c}
+/* tarım kartı: en uygun üç ekin (5 Aralık); ad sütunu geniş, renk karesi haritadaki ekin rengi */
+.etken.ekin{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 28px}
+.etken.ekin span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etken i.ek-renk{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;vertical-align:-1px;overflow:visible}
 .rejim{display:flex;align-items:flex-end;gap:2px;height:24px;margin:6px 0 4px}
 .rejim i{flex:1;background:#4f7c99;border-radius:2px 2px 0 0}
 .rejim i.s{background:#a8d4f0}

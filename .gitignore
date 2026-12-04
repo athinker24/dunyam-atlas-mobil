@@ -8,3 +8,4 @@ deney/*.npz
 deney/*.log
 deney/akinti_*.json
 gercek/_ham/
+tarim/_tarim_ekin.npz
