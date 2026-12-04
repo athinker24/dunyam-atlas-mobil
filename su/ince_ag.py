@@ -203,9 +203,13 @@ def nehirler(alici, q, boy, gm, deniz, lat, lon, rejim):
     """disa.nehirler'in kol çıkarımı; çizgi rastgele kaydırma yerine yol boyu düzlemeyle."""
     ny, nx = q.shape
     qf, bf = q.ravel(), boy.ravel()
+    # ada: 2,5 milyon km²'den küçük kara parçası (Grönland ~2,2, Avustralya kıtası 7,7). Önce "en büyük
+    # parça dışındaki her şey" idi; Köprü Kıstağı kalkınca 9,4 milyon km²'lik güney kıtası ada sayılıp
+    # 3 m³/s'lik ada eşiğiyle kol sayısı 1.839'dan 2.903'e çıkıyordu (3 Aralık, köprüsüz dal).
     lab, _ = ndimage.label(~deniz, np.ones((3, 3)))
-    ana = np.bincount(lab.ravel())[1:].argmax() + 1
-    ada = ((lab != ana) & ~deniz).ravel()
+    hk = (6371 * np.radians(abs(lat[1] - lat[0]))) * (6371 * np.radians(abs(lon[1] - lon[0])) * np.cos(np.radians(lat)))
+    alan = np.bincount(lab.ravel(), weights=(hk[:, None] * np.ones((1, len(lon)))).ravel())
+    ada = ((alan[lab] < 2.5e6) & ~deniz).ravel()
     nm = (qf >= np.where(ada, disa.ADA_Q, disa.NEHIR_Q)) & ~gm.ravel() & ~deniz.ravel()
     g = nm[np.maximum(alici, 0)] & (alici >= 0) & nm
     cc = np.where(g)[0]; o = np.argsort(alici[cc], kind="stable"); cc = cc[o]; ust = alici[cc]

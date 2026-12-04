@@ -6,6 +6,37 @@ Dünyanın sahibiyle adım adım kuruluyor. 23 Kasım'dan beri hikâye sahibinin
 geliyor (aşağıda "YENİ HİKÂYE"); eskiden arazi elle çizilip hikâye araziden geriye doğru okunuyordu. Motor levha bilmez, iklimi etkilemez. Numaralar
 26 Eylül dağ ölçümündeki sıradağlar (tepe yüksekliğine göre sıralı).
 
+## HİKÂYE GÜNCELLEMESİ 3 (3 Aralık, `atlas_tektonik_paket_4`, `arazi-ana-5` dalı)
+
+Sahibinin son Merak haritasıyla (`atlas_ana_paket_5`: kendi batimetrisi, kara değişiklikleri, Köprü Kıstağı geri eklendi) güncel
+hikâye. Levha kimliği, hız tablosu ve sınır tablosu yenilendi (küçük piksel ve uzunluk düzeltmeleri; levhalar ve hızlar aynı).
+**Kayıt** sahibin değerleriyle: tuval = (ana/4) × (1.29076, 1.29210) + (−542.28, −212.50), IoU 0,954; atlas k5 çerçevesinde
+(57 satır kuzey) olduğu için `kayit.json` oy −269,50. Hikâyedeki enlemler kaydırılmamış çerçevede (kıta 60°K..7°G); atlasta 5,01° kuzeyde.
+
+Sahibi: "dört ayrışan sınırın dördü de çözüldü". Yeni sınıflandırmayla (Bird; yaklaşma = SUB+OCB+CCB, ayrılma = OSR+CRB,
+yanal = OTF+CTF; görüntüde çizili km):
+
+| sınır | tablo | hesap yanal / yaklaşma / ayrılma | beklenen | uyum | en büyük fark |
+|---|---|---|---|---|---|
+| Kuzey Levhası / Doğu Okyanusu Levhası | dalma | 4 / 89 / 7 | 5 / 88 / 7 | %89 | 1 puan |
+| Doğu Dil Levhası / Doğu Okyanusu Levhası | dalma | 0 / 100 / 0 | 0 / 100 / 0 | %100 | 0 puan |
+| Kuzey Levhası / Ada Bloğu | ayrılma | 19 / 32 / 50 | 18 / 34 / 48 | %50 | 2 puan |
+| Doğu Dil Levhası / Uzun Yarımada Bloğu | ayrılma | 26 / 6 / 67 | 24 / 4 / 73 | %67 | 6 puan |
+| Doğu Okyanusu Levhası / Kutup Levhası | dalma | 0 / 100 / 0 | 0 / 100 / 0 | %100 | 0 puan |
+| Doğu Dil Levhası / Doğu Havza Levhası | yanal | 38 / 52 / 11 | 34 / 25 / 40 | %38 | 29 puan |
+| Kuzey Levhası / Doğu Dil Levhası | kıta çarpışması | 20 / 79 / 0 | 16 / 84 / 0 | %79 | 5 puan |
+| Kuzey Levhası / Orta Blok | kıta çarpışması | 0 / 100 / 0 | 0 / 100 / 0 | %100 | 0 puan |
+| Kuzey Levhası / Doğu Havza Levhası | yanal | 38 / 43 / 19 | 49 / 31 / 20 | %38 | 12 puan |
+| Orta Blok / Uzun Yarımada Bloğu | yanal | 65 / 15 / 20 | 62 / 15 / 23 | %65 | 3 puan |
+| Ada Bloğu / Doğu Havza Levhası | dalma | 21 / 79 / 0 | 18 / 82 / 0 | %79 | 3 puan |
+| Orta Blok / Doğu Havza Levhası | ayrılma | 30 / 9 / 61 | 29 / 19 / 52 | %61 | 10 puan |
+| Doğu Dil Levhası / Orta Blok | ayrılma | 0 / 0 / 100 | 15 / 3 / 82 | %100 | 18 puan |
+
+Doğu Havza Levhası'nın iki kenarı (Doğu Dil / Doğu Havza 29 puan, Kuzey / Doğu Havza 12 puan) ve Orta Blok / Doğu Havza
+(10 puan) hâlâ ayrışıyor; sebep 29 Kasım'daki gibi: atlas hızı küre üstünde tohumdaki vektörden bir Euler kutbuyla uygular, C
+biçimli levhanın tohumdan uzak kenarlarında yön döner. Doğu Dil / Orta Blok görüntüde yalnız 172 km (küçük örnek). Kural gereği
+tablo esas.
+
 ## HİKÂYE GÜNCELLEMESİ 2 (29 Kasım, `atlas_tektonik_paket_3`, `arazi-ana-3` dalı)
 
 Sahibi dört ayrışan sınırın sebebini kendi kaynak tablosunda buldu ve tabloyu hızlardan beklenen dağılıma göre düzeltti
