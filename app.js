@@ -115,7 +115,7 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", hayvanMod:"topluluk"},
+  ayrinti:true, dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", hayvanMod:"topluluk"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Eylul 2026: birlesik kabartma varsayilan oldu. Eski surumde "editor"
 // kaydedilmis telefonlar bir kez birlesige gecer; sonra secim kullanicinin.
@@ -552,9 +552,12 @@ function gunlukGorunum(D, donem, bant, a, lut){
 const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 const vec3s = h => hex(h).map(v=>(v/255).toFixed(4)).join(",");
 const FS = `
+#ifdef AYR
+#extension GL_OES_standard_derivatives : enable
+#endif
 precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds;
-uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin; uniform float uDerin;
+uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin, tAyr; uniform float uDerin, uAyrT, uYukUst;
 uniform int uMod; uniform float uPiksel, uKabartma, uIzgara, uIzole, uOlcek, uZemin, uKat;
 uniform vec4 uKesit; uniform sampler2D tKatPal; uniform vec2 uKatBoy;
 const vec3 DERIN = vec3(${vec3s(OKYANUS_DERIN)});
@@ -580,6 +583,64 @@ vec3 denizRenk(vec2 uv, float px){
 // Yaşam katmanı 8 bit sınıf indeksi + palet: dört komşu indeksin RENGİ çift doğrusal karıştırılır
 // (indeks karıştırılmaz); sınır yumuşak, sınıf uydurulmaz. Palet saydam = denizi gösterir.
 vec4 katPal(vec2 q){ float v = texture2D(tKat, q).r; return texture2D(tKatPal, vec2((v * 255.0 + 0.5) / 256.0, 0.5)); }
+// --- Yakın ölçekte arazi ayrıntısı (4 Aralık, deneme; sahibi: "zoom yapıldığında terrain detaylarını arttıracak bir şey").
+// Johansen'in aşınma süzgeci ("Advanced Terrain Erosion Filter", 2026; blog.runevision.com, Shadertoy wXcfWn), Mozilla
+// Public License 2.0; bevy_erosion_filter'ın WGSL portundan GLSL ES 1.0'a. Gürültü ve özet: Inigo Quilez (MIT).
+// Bu bölümün (#ifdef AYR ... #endif) kaynağı MPL-2.0 kapsamındadır. Üretilmiş görüntüdür, veri değildir: ölçüm, kart ve
+// iklim gerçek yükseklikten okur. Birimler: yatay 100 km, düşey 10 km (eğim 1 = %10). Gölge süzülmüş yüksekliğin ekran
+// türevinden (dFdx): süzgecin analitik türevi yaklaşık, sayısal türev dallanan olukları doğru veriyor (Python denemesi).
+#ifdef AYR
+const float TAU = 6.28318530718;
+// özet: Dave Hoskins "hash without sine" (MIT); Quilez'in özeti 32 bit kayan noktada büyük hücre
+// numaralarında bozuluyor (x·y·(x+y)), yakında yatay tarak çizgileri veriyordu
+vec2 ozet2(vec2 x){ vec3 p3 = fract(vec3(mod(x, 1024.0).xyx) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33); return -1.0 + 2.0 * fract((p3.xx + p3.yz) * p3.zy); }
+float kolay(float t){ float v = 1.0 - clamp(t, 0.0, 1.0); return 1.0 - v * v; }
+float yumBas(float t, float s){ return t >= s ? t - 0.5 * s : 0.5 * t * t / max(s, 1e-6); }
+float tersUs(float t, float p){ return 1.0 - pow(1.0 - clamp(t, 0.0, 1.0), p); }
+// Phacelle gürültüsü: yöne hizalı, hücreler arasında karışan dalga; xy = cos, sin; zw = yan yön * frekans * 2pi
+vec4 phacelle(vec2 p, vec2 yon, float fr, float kay, float nor){
+  vec2 yan = vec2(-yon.y, yon.x) * fr * TAU; float of = kay * TAU;
+  vec2 pi = floor(p), pf = fract(p); vec2 fz = vec2(0.0); float ws = 0.0;
+  for(int i=-1;i<=2;i++) for(int j=-1;j<=2;j++){
+    vec2 go = vec2(float(i), float(j)); vec2 v = pf - go - ozet2(pi + go) * 0.5;
+    float w = max(0.0, exp(-dot(v, v) * 2.0) - 0.01111); ws += w;
+    float a = dot(v, yan) + of; fz += vec2(cos(a), sin(a)) * w; }
+  vec2 ara = fz / ws; float m = max(1.0 - nor, length(ara));
+  return vec4(ara / m, yan); }
+// p: konum (100 km), g: taban eğimi (birimsiz, eğim 1 = %10), fade: tepe/çukur eğilimi, kat: güç, mpp: metre / cihaz pikseli
+float erozyon(vec2 p, vec2 g, float fade, float kat, float mpp){
+  const float OLC = 0.3, GUC = 0.22, OLUK = 0.5, AYRI = 1.5, HUC = 0.7, NOR = 0.5;
+  const vec4 YUV = vec4(0.1, 0.0, 0.1, 2.0), BAS = vec4(1.25, 1.25, 2.8, 1.5);
+  float guc = GUC * OLC * kat, fr = 1.0 / (OLC * HUC), h = 0.0, yuv = 1.0;
+  fade = clamp(fade, -1.0, 1.0);
+  float sl = max(length(g), 1e-10);
+  float rin = mix(YUV.y, YUV.x, clamp(fade + 0.5, 0.0, 1.0)) * YUV.z;
+  float mask = kolay(yumBas(sl * BAS.x, rin * BAS.x));
+  vec2 gs = g / sl * 0.7;
+  for(int i=0;i<6;i++){
+    float dalga = 100000.0 / fr;                       // bu katın dalga boyu (m)
+    float w = smoothstep(1.5, 3.0, dalga / mpp);       // ekranda 1,5 pikselden küçük kat çizilmez (titreşmesin)
+    if(w <= 0.0) break;
+    vec4 ph = phacelle(p * fr, normalize(gs + 1e-9), HUC, 0.25, NOR);
+    vec2 zw = ph.zw * (-fr); float egik = abs(ph.y);
+    gs += sign(ph.y) * zw * guc * OLUK * w;
+    float fh = mix(fade, ph.x * OLUK, mask);
+    h += fh * guc * w; fade = fh;
+    float ro = mix(YUV.y, YUV.x, clamp(ph.x + 0.5, 0.0, 1.0)) * yuv;
+    mask = tersUs(mask, AYRI) * kolay(yumBas(egik * BAS.y, ro * BAS.y));
+    guc *= 0.5; fr *= 2.0; yuv *= YUV.w; }
+  return h * 10000.0; }                                  // metre
+// yükseklikten kabartma gölgesi, gercek/uret/zemin.py'deki dört yönlü ışık; -1..1
+float egimGolge(vec2 g){
+  vec2 n = -g * 3.0; float nn = sqrt(dot(n, n) + 1.0), sa = 0.70711, ca = 0.70711, sh = 0.0;
+  sh += 0.5 * (sa + ca * dot(n, vec2(-0.70711, 0.70711))) / nn;
+  sh += 0.2 * (sa + ca * dot(n, vec2(-1.0, 0.0))) / nn;
+  sh += 0.2 * (sa + ca * dot(n, vec2(0.0, 1.0))) / nn;
+  sh += 0.1 * (sa + ca * dot(n, vec2(-0.70711, -0.70711))) / nn;
+  return clamp((sh - sa) * 2.6, -1.0, 1.0); }
+vec2 egimCoz(vec2 v){ vec2 e = v * 2.0 - 1.0; return sign(e) * e * e * 0.25; }
+#endif
 void main(){
   vec2 ekran = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
   vec2 hucre = (ekran - uView.xy) / uView.z;
@@ -589,6 +650,19 @@ void main(){
   vec4 dk = texture2D(tDoku, uv);
   // kutu dışı: derinlik dokusunun kenar pikseli dışa uzar (kutu sınırında dikiş olmasın)
   vec3 renk = uDerin > 0.5 ? denizRenk(clamp(uv, 0.0, 1.0), 99.0) : DERIN;
+  float ayrS = 0.0;                                      // yükseklikten gölge (+ ayrıntı), -1..1
+#ifdef AYR
+  if(uAyrT > 0.0){
+    vec4 ay = texture2D(tAyr, clamp(uv, 0.0, 1.0));
+    float lat = uBounds.w - uv.y * (uBounds.w - uBounds.y), lon = uBounds.x + uv.x * (uBounds.z - uBounds.x);
+    float cl = cos(radians(lat)), der = (uBounds.z - uBounds.x) / uGrid.x / (uView.z * uDpr);   // derece / cihaz pikseli
+    float mx = der * 111320.0 * cl, my = der * 111320.0;
+    vec2 g = egimCoz(ay.rg);
+    float hy = texture2D(tYuk, clamp(uv, 0.0, 1.0)).r; hy = hy * hy * uYukUst;
+    float dh = ay.b > 0.004 ? erozyon(vec2(lon * 1.1132 * cl, lat * 1.1132), g * 10.0, hy / 2500.0 - 1.0, ay.b, min(mx, my)) : 0.0;
+    vec2 gt = g + vec2(dFdx(dh) / mx, dFdy(dh) / my);   // ekran y aşağı, gl_FragCoord y yukarı: dFdy kuzeye
+    ayrS = egimGolge(gt); }
+#endif
   if(icinde){
     // doku.png G = karekok(kiyiya uzaklik / 120 ince teksel); ince teksel ekranda uView.z/uOlcek px
     float px = dk.g * dk.g * 120.0 * uView.z / uOlcek, v = 1.0 - smoothstep(0.0, 9.0, px);
@@ -623,8 +697,8 @@ void main(){
       float v = uPiksel > 0.5 ? texture2D(tAlan, muv).r : (uMod == 2 ? texture2D(tYuk, uv).r : texture2D(tAlan, uv).r);
       c = texture2D(tLut, vec2((v * 255.0 + 0.5) / 256.0, 0.5)).rgb;
     }
-    if(uKabartma > 0.0){ float s = (texture2D(tKab, uv).r - 0.5) * 2.0;
-      c = s < 0.0 ? c * (1.0 + uKabartma * s * 0.85) : c + (1.0 - c) * uKabartma * s * 0.45; }
+    float s = mix((texture2D(tKab, uv).r - 0.5) * 2.0, ayrS, uAyrT);
+    if(uKabartma > 0.0) c = s < 0.0 ? c * (1.0 + uKabartma * s * 0.85) : c + (1.0 - c) * uKabartma * s * 0.45;
     // Yaşam katmanı (C): paletli harita kendi kesitinde; kabartma A'daki tuval çarpmasıyla aynı
     // (multiply + kendisiyle toplama = 2 x renk x kabartma). Saydam kıyıda renk alfaya bölünür.
     if(uMod == 2 && uKat > 0.5){
@@ -634,7 +708,7 @@ void main(){
         vec2 pk = kuv * uKatBoy - 0.5, fk = fract(pk), bk = (floor(pk) + 0.5) / uKatBoy, dk1 = 1.0 / uKatBoy;
         vec4 kt = mix(mix(katPal(bk), katPal(bk + vec2(dk1.x, 0.0)), fk.x), mix(katPal(bk + vec2(0.0, dk1.y)), katPal(bk + dk1), fk.x), fk.y);
         if(kt.a > 0.01){ vec3 kc = clamp(kt.rgb / kt.a, 0.0, 1.0);
-          if(uKabartma > 0.0) kc = min(kc * 2.0 * texture2D(tKab, uv).r, vec3(1.0));
+          if(uKabartma > 0.0) kc = min(kc * 2.0 * (s * 0.5 + 0.5), vec3(1.0));
           c = mix(c, kc, smoothstep(0.2, 0.7, kt.a)); } } }
     // kiyi seridi: yalniz kara oraninin 1'den kucuk oldugu kenar teksellerinde.
     // Ust sinir 1'i gecerse (uzak yakinlastirmada w buyur) ic kara da
@@ -665,7 +739,9 @@ function glKur(canvas){
   const sh = (t, s) => { const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o);
     if(!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
   const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  // arazi ayrıntısı ekran türevi ister (OES_standard_derivatives); yoksa o bölüm derlenmez, harita bugünkü gibi
+  const ayr = !!gl.getExtension("OES_standard_derivatives");
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, (ayr ? "#define AYR 1\n" : "") + FS));
   gl.linkProgram(pr); if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -676,8 +752,9 @@ function glKur(canvas){
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const U = {}; for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAlan","tLut","tKop","tPal","tDoku","tDokuN","tYuk","tKab",
-    "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin"]) U[ad] = gl.getUniformLocation(pr, ad);
-  const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10};
+    "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin",
+    "tAyr","uAyrT","uYukUst"]) U[ad] = gl.getUniformLocation(pr, ad);
+  const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10, tAyr:11};
   const doku = {};
   // anahtar: aynı birime birden çok doku (C: Yaşam katmanları ve kar ayları GPU'da hazır durur)
   function kur(ad, veri, w, h, bicim, suz, anahtar = ad){
@@ -694,7 +771,7 @@ function glKur(canvas){
   function bagla(ad, anahtar){ const t = doku[anahtar]; if(!t) return false;
     gl.activeTexture(gl.TEXTURE0 + birimler[ad]); gl.bindTexture(gl.TEXTURE_2D, t); return true; }
   function sil(anahtar){ const t = doku[anahtar]; if(t){ gl.deleteTexture(t); delete doku[anahtar]; } }
-  return {gl, U, kur, bagla, sil, var: a => !!doku[a], enBuyuk: gl.getParameter(gl.MAX_TEXTURE_SIZE)};
+  return {gl, U, kur, bagla, sil, var: a => !!doku[a], enBuyuk: gl.getParameter(gl.MAX_TEXTURE_SIZE), ayr};
 }
 
 /* ================================================================ uygulama */
@@ -745,7 +822,12 @@ function baslat(J, resimler){
     G.kur("tKat", new Uint8Array(1), 1, 1, "L", false); G.kur("tKatPal", new Uint8Array(256*4), 256, 1, "RGBA", false);
     if(resimler.derinlik) G.kur("tDerin", dokuSigdir(resimler.derinlik, G.enBuyuk), 0, 0, "RGB", true);
     else G.kur("tDerin", new Uint8Array(3), 1, 1, "RGB", false);
+    // arazi ayrıntısı dokusu açılıştan sonra boşta yüklenir (ayrintiYukle); o zamana kadar boş
+    G.kur("tAyr", new Uint8Array([128, 128, 0]), 1, 1, "RGB", false);
   }
+  let ayrHazir = false;
+  function ayrintiYukle(){ if(!G || !G.ayr || ayrHazir) return; ayrHazir = true;
+    resimYukle("data/ayrinti.png").then(im => { G.kur("tAyr", dokuSigdir(im, G.enBuyuk), 0, 0, "RGB", true); ciz(); }).catch(() => { ayrHazir = false; }); }
 
   let katman = "iklim", donem = -1, izole = null, sec = null, gor = null;
   let olcek = 1, ox = 0, oy = 0, sigOlcek = 1, dpr = 1, kirli = true;
@@ -826,6 +908,9 @@ function baslat(J, resimler){
         gl.uniform3f(U.uView, ox, oy, olcek); gl.uniform2f(U.uGrid, W, H);
         gl.uniform4f(U.uBounds, B[0], B[1], B[2], B[3]);
         gl.uniform1f(U.uDerin, resimler.derinlik ? 1 : 0);
+        { const pt = olcek * dpr / D.doku.olcek, t = ayar.ayrinti && ayar.kabartma && G.ayr && katman !== "dolasim" ? Math.min(1, Math.max(0, (pt - 1) / 2)) : 0;
+          if(t > 0) ayrintiYukle();
+          gl.uniform1f(U.uAyrT, ayrHazir ? t * t * (3 - 2 * t) : 0); gl.uniform1f(U.uYukUst, D.doku.yukseklik_ust || 5500); }
         gl.uniform1i(U.uMod, {iklim:0, arazi:2, dolasim:3}[katman] ?? 1);
         gl.uniform1f(U.uPiksel, ayar.piksel ? 1 : 0);
         gl.uniform1f(U.uKabartma, ayar.kabartma ? (katman==="arazi" || katman==="dolasim" ? 0.8 : 0.5) : 0);
@@ -1675,7 +1760,7 @@ function baslat(J, resimler){
   for(const b of suKolDugme) b.addEventListener("click", () => { ayar.suKol = b.dataset.sukol; ayarYaz(); suKolYaz(); ciz(); });
   if(!D.su){ $("#ay-su").closest("label").hidden = true; $("#su-kollar").hidden = true; }
   suKolYaz();
-  for(const [id, k] of [["ay-kabartma","kabartma"],["ay-bant","bant"],["ay-su","su"]]){
+  for(const [id, k] of [["ay-kabartma","kabartma"],["ay-bant","bant"],["ay-su","su"],["ay-ayrinti","ayrinti"]]){
     const el = $("#"+id); el.checked = ayar[k];
     el.addEventListener("change", () => { ayar[k] = el.checked; ayarYaz(); kaynakYaz(); suKolYaz(); katmanSec(katman); });
   }
