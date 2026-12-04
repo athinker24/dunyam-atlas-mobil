@@ -675,3 +675,12 @@ elverişsiz %26. Puan ölçeği değişti (GAEZ sınıfları; kara ortalaması 5
 Kart verisi yarım çözünürlükte (telefonda ~27 MB; eskisi tam çözünürlükte ~65 MB). SW v21. Verimlilik kipinde balon "ekin · puan/100" yazar (sınıf adı değil; sahibi: "sayı varken bir de kelimeyle anlatmaya ihtiyaç yok").
 Telefonda bakılacak: renkler ve kartın okunurluğu; sahibinin kararı: ürün ağırlıkları (tahıl 1, kök 0,95, ağaç 0,9,
 baklagil ve lif 0,85; kaynak değil seçim), ekin listesi.
+
+### Gerçek Dünya: ekin modeli (5 Aralık, `gercek-dunya`; sahibi: "Gerçek dünyaya da uygula bunu")
+Tarım katmanı Dünyam'daki ekin modeline geçti: en uygun ekin haritası (varsayılan) ve Verimlilik, kartta ilk üç ekin ve beş
+etken, balonda "ekin · puan/100". `gercek/uret/tarim_ekin.py` (z3, ~14 dk); `tarim/ekin.py` artık toprak özellik tablosunu
+parametre alır (Dünyam'da sonuç aynı, Dünya sınaması 31/33). Eski puan döşemeleri (`tar`, `tary`, `tarv`) silindi; `tara`
+(toprak türü) ve `tarim.json` (toprak adları) eski `tarim.py`'den kalıyor. Ayarsız yeni model, ayarlı eski modelle aynı düzeyde
+(gözlem Pearson 0,46 / 0,42, GAEZ yağmurla 0,76 / 0,82). Kart verisi 53 MB (iki su seçeneği; dokunuşta iki döşeme, ~0,5 MB).
+Kusurlar ve sayılar `gercek/README.md` → "Tarım katmanı". Test 46/46. Dünyam kartında "ekim sonunda ekilir" (Ekim ayı mı,
+ekme mi belirsiz) → "ekim ayının sonunda ekilir"; bu düzeltme main'e bu dal birleşince gelir.

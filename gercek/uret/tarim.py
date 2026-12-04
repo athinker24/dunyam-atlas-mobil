@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Tarım katmanı (gerçek Dünya): doğal tarımsal elverişlilik, 0-100.
 
+5 Aralık'tan beri uygulama ekin modelini kullanır (uret/tarim_ekin.py). Bu betiğin puan döşemeleri (tar, tary, tarv) silindi;
+koşulursa yeniden yazar ama okunmaz. Hâlâ gerekli çıktıları: tara (toprak türü, ekin modelinin girdisi) ve tarim.json (toprak adları).
+
     python gercek/uret/toprak_ham.py   # önce: SoilGrids toprak sınıfı (ağ ister, ~15 dk)
     python gercek/uret/tarim.py        # ~5 dk, ~8 GB bellek; kop, iklim ve zemin döşemelerinden sonra
 

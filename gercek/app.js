@@ -60,10 +60,10 @@ const bofor = h => { let b = 0; while(b < BFT.length && h >= BFT[b]) b++; return
 
 /* ---- durum ---- */
 const S = {g:"iklim", katman:"kop", son:{iklim:"kop", yeryuzu:"yukseklik"}, ay:-1, kabartma:true, su:true, buz:true, ad:true,
-  sinir:false, piksel:false, izole:null, akim:"ruzgar", tarimSu:"sulamali"};
-try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","ad","tarimSu"]) if(a in k) S[a] = k[a]; } catch(e){}
+  sinir:false, piksel:false, izole:null, akim:"ruzgar", tarimSu:"sulamali", tarimMod:"ekin"};
+try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","ad","tarimSu","tarimMod"]) if(a in k) S[a] = k[a]; } catch(e){}
 // "piksel" eski arayüzün anahtarıydı (C arayüzünde yok); kayıtlı değeri okunmaz, açık kalınca renk kare kare büyüyordu
-const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, ad:S.ad, tarimSu:S.tarimSu})); } catch(e){} };
+const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, ad:S.ad, tarimSu:S.tarimSu, tarimMod:S.tarimMod})); } catch(e){} };
 let D = null;                    // dizin, kop.json, iklim.json, deniz_hava.json
 const V = {k: 3, ox: 0, oy: 0};  // ekran = (boylam+180)*k + ox, (90-enlem)*k + oy (CSS piksel)
 let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -412,7 +412,7 @@ function ciz(){
   if(k === "yukseklik" && araziGerek()) araziCiz(zx, "r");
   if(k === "kop") zKat = dosemeleriCiz("kop", D.dizin.kop.ust, S.izole ? (z, x, y) => { const o = doseme("kop", z, x, y); if(o.durum === -1) return false; return izoleDoseme(z, x, y); } : hamAl("kop"));
   else if(k === "sicaklik" || k === "yagis" || k === "kar") zKat = dosemeleriCiz(k === "kar" ? "kar" : (k === "sicaklik" ? "t0" : "p0"), 3, (z, x, y) => renkliDoseme(k, z, x, y));
-  else if(k === "tarim") zKat = dosemeleriCiz(S.tarimSu === "yagmur" ? "tary" : "tar", D.dizin.tar.ust, hamAl(S.tarimSu === "yagmur" ? "tary" : "tar"));
+  else if(k === "tarim"){ const a = tarimKat(); zKat = dosemeleriCiz(a, D.dizin[a].ust, hamAl(a)); }
   else if(k === "gaez") zKat = dosemeleriCiz(S.tarimSu === "yagmur" ? "gz" : "gzi", D.dizin.gz.ust, hamAl(S.tarimSu === "yagmur" ? "gz" : "gzi"));
   else if(k === "tarimg") zKat = dosemeleriCiz("tg", D.dizin.tg.ust, hamAl("tg"));
   else if(k === "dolasim"){ zx.fillStyle = "rgba(11,17,22,.45)"; zx.fillRect(0, 0, W, H);
@@ -750,7 +750,7 @@ async function noktaVeri(lon, lat, ilk){
   const oku = k => pikselOku(k, lon, lat);
   // önce yalnız yükseklik ve sınıf istenir: hepsini aynı anda istemek en küçük dosyayı kuyruğun sonuna atıyordu
   const kopSoz = oku("kop"), sozler = {kop: kopSoz};
-  if(S.katman === "tarim" || S.katman === "tarimg" || S.katman === "gaez"){ sozler.tarv = oku("tarv"); sozler.tara = oku("tara"); }
+  if(S.katman === "tarim" || S.katman === "tarimg" || S.katman === "gaez"){ sozler.tev = teOku(lon, lat); sozler.tara = oku("tara"); }
   if(S.katman === "tarimg") sozler.tgv = oku("tgv");
   if(S.katman === "gaez") sozler.gzv = oku("gzv");       // Tarım açıkken balon bunlarsız çıkamaz
   let yk = await oku("yuk"); if(!yk || !(yk[2] & 128)) yk = await pikselOku("yuk", lon, lat, 2);   // ince seviye yalnız karada
@@ -764,7 +764,7 @@ async function noktaVeri(lon, lat, ilk){
     for(let q=0;q<4;q++) for(let c=0;c<3;c++){ const t = tp[q], p = tp[4+q]; if(!t || !t[3] || !t[c]){ veri = false; break; } T.push(t[c]/2 - 60); P.push(((p[c]-1)/5.68)**2); }
     if(veri){ o.T = T; o.P = P; const kr = await sozler.kar;
       o.ortu = kr ? (kr[0] | ((kr[1] & 15) << 8)) : 0; o.kalici = kr ? !!(kr[2] & 2) : false; }
-    if(!o.tarf) await tarimOku(o, sozler);
+    if(!o.tarOk) await tarimOku(o, sozler);
     o.kismi = false;
     // yer adı en sonda: iki büyük dosya, balonu beklemez
     o.yerSoz = idariBul(lon, lat).catch(() => []).then(([ilce, il]) => { o.yer = [ilce && ilce.ad, il && il.ad, (il || ilce) && (il || ilce).ulke].filter((v, i, a) => v && a.indexOf(v) === i); return o.yer; }); }
@@ -774,30 +774,46 @@ async function noktaVeri(lon, lat, ilk){
   if(o.kara && S.katman === "dolasim") await Promise.all(["deniz","akinti","ruzgar"].map(izgaraYukle));
   return o; }
 
-// Tarım: tarv (ısı, su yalnız yağmur, toprak) ve tara (arazi, toprak türü + 1, su sulamalı) döşemeleri, yalnız z4
+// Tarım (5 Aralık, ekin modeli; gercek/uret/tarim_ekin.py): harita te/tey (en uygun ekin) ya da tep/tepy (puan), z0-z3;
+// kart tev/tevy (z3, 512 x 2560, dikey 5 bölüm; Dünyam'ın tarim_veri.png'siyle aynı kodlama). Toprak türü tara (z4, G = tür + 1).
+const TE = () => !!(D && D.te && D.dizin.te);
+const trEkin = () => TE() && S.tarimMod !== "puan";
+function tarimKat(){ const y = S.tarimSu === "yagmur"; return (trEkin() ? "te" : "tep") + (y ? "y" : ""); }
+async function bolumOku(kat, lon, lat, nb){ const d = D.dizin[kat]; if(!d) return null; const z = d.ust, n = 2**z, dd = 180/n;
+  const x = Math.floor((lon+180)/dd), y = Math.floor((90-lat)/dd); if(x < 0 || y < 0 || x >= 2*n || y >= n) return null;
+  const img = await dosemeSoz(kat, z, x, y); if(!img) return null;
+  const ix = Math.min(511, Math.floor(((lon+180)/dd - x)*512)), iy = Math.min(511, Math.floor(((90-lat)/dd - y)*512));
+  tuval512.clearRect(0, 0, 1, nb); for(let i = 0; i < nb; i++) tuval512.drawImage(img, ix, iy + i*512, 1, 1, 0, i, 1, 1);
+  const v = tuval512.getImageData(0, 0, 1, nb).data; return [...Array(nb).keys()].map(i => v.slice(4*i, 4*i + 4)); }
+const teCoz = b => !b || !(b[0][0] & 7) ? null : {sinif: b[0][0] & 7, sulanan: (b[0][0] >> 3) & 1, zayif: (b[0][0] >> 4) & 7, puan: Math.round(b[0][1]/2.5),
+  ekin: [b[0][2]-1, b[3][0]-1, b[3][1]-1], puanlar: [b[0][1], b[4][0], b[4][1]].map(v => Math.round(v/2.5)),
+  etken: [b[1][0], b[1][1], b[1][2], b[2][0], b[2][1]].map(v => v/255), urun: b[2][2]/50, ekim: b[3][2], nadas: b[4][2]};
+// iki su seçeneği birlikte okunur: seçenek değişince kart yeniden yazılır, yeni istek gerekmez
+async function teOku(lon, lat){ if(!TE()) return null;
+  const [s_, y] = await Promise.all(["tev", "tevy"].map(k => bolumOku(k, lon, lat, 5).catch(() => null)));
+  return {s: teCoz(s_), y: teCoz(y)}; }
 async function tarimOku(o, sozler){
-  const [tv, ta] = await Promise.all([sozler.tarv || pikselOku("tarv", o.lon, o.lat), sozler.tara || pikselOku("tara", o.lon, o.lat)]);
-  sozler.tarv = tv; sozler.tara = ta;
+  const [ta, te] = await Promise.all([sozler.tara || pikselOku("tara", o.lon, o.lat), sozler.tev || teOku(o.lon, o.lat)]);
+  sozler.tara = ta; sozler.tev = te;
   const tg = await (sozler.tgv || pikselOku("tgv", o.lon, o.lat)); sozler.tgv = tg; if(tg && tg[1] === 255) o.tgPay = tg[0];
   const gv = await (sozler.gzv || pikselOku("gzv", o.lon, o.lat)); sozler.gzv = gv;       // GAEZ: R yağmurla, G sulamalı, B en uygun ekin (4+4 bit)
   if(gv) o.gz = {r: Math.round(gv[0]/2.55), i: Math.round(gv[1]/2.55), kr: gv[2] >> 4, ki: gv[2] & 15};
-  if(tv && ta && ta[1] > 0) o.tarf = {isi: tv[0]/255, suY: tv[1]/255, top: tv[2]/255, arazi: ta[0]/255, suS: ta[2]/255, topId: ta[1] - 1}; }
+  if(ta && ta[1] > 0) o.topId = ta[1] - 1;
+  if(te) o.te = te;
+  o.tarOk = true; }
 function tarimRenk(p){ const R_ = D.tarim.rampa, j = Math.max(1, R_.findIndex(([v]) => v >= p)), [v0, c0] = R_[j-1], [v1, c1] = R_[j], u = Math.min(1, Math.max(0, (p - v0)/(v1 - v0)));
   return `rgb(${c0.map((x, i) => Math.round(x + (c1[i] - x)*u)).join(",")})`; }
 function gaezHesap(o){ const g = o.gz; if(!g) return null; const yag = S.tarimSu === "yagmur", E = D.gaez.ekinler;
   return {si: yag ? g.r : g.i, ekin: E[(yag ? g.kr : g.ki) - 1] || "", r: g.r, i: g.i, kr: E[g.kr - 1] || "", ki: E[g.ki - 1] || ""}; }
 function rampaTg(p){ const R_ = D.tg.durak, j = Math.max(1, R_.findIndex(([v]) => v >= p)), [v0, c0] = R_[j-1], [v1, c1] = R_[j], u = Math.min(1, Math.max(0, (p - v0)/(v1 - v0)));
   return `rgb(${c0.map((x, i) => Math.round(x + (c1[i] - x)*u)).join(",")})`; }
-// puan ve en zayıf etken (gercek/uret/tarim.py birlestir ile aynı)
-function tarimHesap(o){ const t = o.tarf; if(!t) return null;
-  const f = [t.isi, S.tarimSu === "yagmur" ? t.suY : t.suS, t.top, t.arazi], a = f.map(x => Math.min(1, Math.max(1e-3, x)));
-  const ham = 100*Math.sqrt(Math.min(...a) * Math.exp(a.reduce((q, x) => q + Math.log(x), 0)/4)), Dn = D.tarim.donusum;   // GAEZ ölçeğine kalibre (uret/tarim.py kalibre)
-  let jj = Math.max(1, Dn.findIndex(([x]) => x >= ham)); if(Dn.findIndex(([x]) => x >= ham) < 0) jj = Dn.length - 1;
-  const [x0, y0] = Dn[jj-1], [x1, y1] = Dn[jj], puan = Math.round(y0 + (y1 - y0)*Math.min(1, Math.max(0, (ham - x0)/Math.max(x1 - x0, 1e-9))));
-  const es = D.tarim.esikler, sn = Math.min(6, Math.max(1, es.filter(e => puan >= e).length)), buz = o.kod === "EF";
-  const sinif = D.tarim.siniflar[String(buz ? 7 : sn)], R_ = D.tarim.rampa, j = Math.max(1, R_.findIndex(([v]) => v >= puan)), [v0, c0] = R_[j-1], [v1, c1] = R_[j], u = Math.min(1, Math.max(0, (puan - v0)/(v1 - v0))),
-    rc = c0.map((x, i) => x + (c1[i] - x)*u);
-  return {f, puan, sinif, buz, zayif: f.indexOf(Math.min(...f)), kiyi: S.tarimSu !== "yagmur" && t.suS > t.suY + 0.03, renk: buz ? "rgb(232,236,240)" : `rgb(${rc.map(Math.round).join(",")})`}; }
+// seçili su seçeneğinin ekin verisi; ad: en uygun ekin, "Ekilmez" ya da "Buz"
+function tarimHesap(o){ const T = D.te, v = T && o.te && (S.tarimSu === "yagmur" ? o.te.y : o.te.s); if(!v) return null;
+  const buz = v.sinif === 7 || o.kod === "EF", ek = v.ekin.map(k => T.ekinler[k]), sinif = T.siniflar[String(buz ? 7 : v.sinif)], ekilir = !buz && !!ek[0] && v.puan >= 10;
+  const rgb = r => `rgb(${r.join(",")})`;
+  return {...v, buz, ek, sinif, ekilir, ad: buz ? sinif.ad : ekilir ? ek[0].ad : T.ekilmez.ad,
+    renk: buz ? "rgb(232,236,240)" : trEkin() ? rgb(ekilir ? ek[0].renk : T.ekilmez.renk) : tarimRenk(v.puan)}; }
+const tarimKisa = h => h.buz ? "buz" : h.ekilir ? `${h.ad} · ${h.puan}/100` : "ekilmez";
 
 /* ---- çağrı balonu ve halka (C) ---- */
 const cagri = $("#cagri"), halka = $("#halka"); let secO = null, cagriBoy = [0, 0], okuSira = 0;
@@ -805,13 +821,15 @@ const r0 = v => eksi(Math.round(v)), r1 = v => eksi((Math.round(v*10)/10).toLoca
 function noktaOzet(o){
   const ay = S.ay < 0 ? null : S.ay, k = S.katman, mAy = ay === null ? new Date().getMonth() : ay;
   if(k === "gaez" && o.kara){ const g = gaezHesap(o), h = tarimHesap(o);
-    if(g) return {renk: tarimRenk(g.si), bas: `${g.si}/100${g.ekin ? " · " + g.ekin : ""}`, alt: h ? `Tarım modeli: ${h.buz ? h.sinif.ad.toLocaleLowerCase("tr-TR") : `${h.sinif.ad.toLocaleLowerCase("tr-TR")} · ${h.puan}/100`}` : "GAEZ uygunluk"};
+    if(g) return {renk: tarimRenk(g.si), bas: `${g.si}/100${g.ekin ? " · " + g.ekin : ""}`, alt: h ? `Tarım modeli: ${tarimKisa(h)}` : "GAEZ uygunluk"};
     return {renk: "#888", bas: "Veri yok", alt: "GAEZ"}; }
-  if(k === "tarimg" && o.kara){ const h = tarimHesap(o), m = h ? (h.buz ? "buz" : `${h.sinif.ad.toLocaleLowerCase("tr-TR")} · ${h.puan}/100`) : "";
+  if(k === "tarimg" && o.kara){ const h = tarimHesap(o), m = h ? tarimKisa(h) : "";
     if(o.tgPay !== undefined) return {renk: rampaTg(o.tgPay), bas: `%${o.tgPay} tarım alanı`, alt: m ? `Model: ${m}` : (o.yer && o.yer.length ? o.yer.slice(0, 2).join(", ") : "gözlem, 2019")};
     return {renk: "#888", bas: "Kapsam dışı", alt: "Veri 70°K ile 60°G arasında"}; }
   if(k === "tarim" && o.kara){ const h = tarimHesap(o);
-    if(h) return {renk: h.renk, bas: h.buz ? h.sinif.ad : `${h.sinif.ad} · ${h.puan}/100`, alt: o.yer && o.yer.length ? o.yer.slice(0, 2).join(", ") : [o.kod, o.yuk !== null ? `${bin(o.yuk)} m` : ""].filter(Boolean).join(" · ")}; }
+    // sayı sınıfı zaten söyler: yanında sınıf adı değil ekin (sahibi, Dünyam'da 5 Aralık)
+    if(h) return {renk: h.renk, bas: h.buz ? h.sinif.ad : h.ekilir ? `${h.ad} · ${h.puan}/100` : trEkin() ? h.ad : `${h.puan}/100`,
+      alt: h.ekilir ? "en uygun ekin" : o.yer && o.yer.length ? o.yer.slice(0, 2).join(", ") : [o.kod, o.yuk !== null ? `${bin(o.yuk)} m` : ""].filter(Boolean).join(" · ")}; }
   if(o.kismi){ const m = o.yuk !== null ? `${bin(o.yuk)} m` : konumYaz(o.lon, o.lat);       // ilk aşama: yükseklik ve sınıf
     if(o.kara) return {renk: KPAL[o.kod] || "#888", bas: k === "yukseklik" || !o.kod ? m : (KNAME[o.kod] || "Kara"), alt: k === "yukseklik" || !o.kod ? "yükleniyor…" : `${o.kod} · ${m}`};
     return {renk: "#1d3544", bas: o.gol ? "Göl" : "Deniz", alt: o.yuk !== null && o.yuk < 0 ? `${bin(-o.yuk)} m derin` : konumYaz(o.lon, o.lat)}; }
@@ -1004,31 +1022,45 @@ function karaDetay(o){
     + bol("Yeryüzü", o.yuk !== null ? kalem("Yükseklik", `${bin(o.yuk)} m`) : "")
     + bol("Yaşam", toprakSatiri(o) + tarimSatiri(o) + gaezSatiri(o) + tarimGozlemSatiri(o))
     + `<p class="d-not">Sınıf: Beck vd., 1991-2020 (1 km). İklim: WorldClim, 1970-2000 (~4,6 km). Dönemler farklı olduğundan sınıf ile grafik her zaman örtüşmeyebilir.</p>`; }
-function toprakSatiri(o){ const t = o.tarf && D.tarim.topraklar[o.tarf.topId]; if(!t) return "";
-  return kalem("Toprak", t.ad, `<p>${t.ne}</p><p class="soluk">SoilGrids 2.0, en olası WRB sınıfı; tarımsal sıra ${Math.round(t.verim*100)}/100.</p>`); }
-function tarimSatiri(o){ const h = tarimHesap(o); if(!h) return "";
+function toprakSatiri(o){ const t = o.topId !== undefined && D.tarim.topraklar[o.topId]; if(!t) return "";
+  return kalem("Toprak", t.ad, `<p>${t.ne}</p><p class="soluk">SoilGrids 2.0, en olası WRB sınıfı.</p>`); }
+const URUN = {0: "ekin yetişmez", 1: "yılda bir ürün", 1.5: "yılda bir, kimi yıl iki ürün", 2: "yılda iki ürün",
+  2.5: "yılda iki, kimi yıl üç ürün", 3: "yılda üç ürün"};
+const DEK = ["başında", "ortasında", "sonunda"];
+// Dünyam'ın tarimSatiri'yle aynı: ilk üç ekin, en uygunun beş etkeni, ekim zamanı, yılda ürün, nadas
+function tarimSatiri(o){ const h = tarimHesap(o); if(!h) return ""; const T = D.te, rgb = r => `rgb(${r.join(",")})`;
   if(h.buz) return kalem("Tarım", h.sinif.ad, `<p>${h.sinif.ne}</p>`, h.renk);
-  const E = D.tarim.etkenler, cubuk = E.map((e, i) => `<div class="etken${i === h.zayif && h.f[i] < 0.9 ? " zayif" : ""}"><span>${e.ad}</span><i><b style="width:${Math.round(h.f[i]*100)}%"></b></i><em>%${Math.round(h.f[i]*100)}</em></div>`).join("");
-  return kalem("Tarım", `${h.sinif.ad} · ${h.puan}/100`, `<p>${h.sinif.ne}</p>${cubuk}`
-    + (h.f[h.zayif] < 0.9 ? `<p class="soluk">En zayıf halka: ${E[h.zayif].ad.toLocaleLowerCase("tr-TR")} (${E[h.zayif].ne}).</p>` : "")
-    + (h.kiyi ? `<p class="soluk">Nehir ya da göl kıyısında; sulama yapılabilir.</p>` : "")
-    + `<p class="soluk">Doğal elverişlilik; bugünkü arazi kullanımı ya da gerçek verim değil.</p>`, h.renk); }
+  if(!h.ekilir) return kalem("Tarım", T.ekilmez.ad, `<p>${T.ekilmez.ne}</p>`, rgb(T.ekilmez.renk));
+  const E = T.etkenler, z = Math.min(h.zayif, E.length - 1);
+  const liste = h.ek.map((e, i) => e && h.puanlar[i] >= 10 ? `<div class="etken ekin"><span><i class="ek-renk" style="background:${rgb(e.renk)}"></i>${e.ad}</span>`
+    + `<i><b style="width:${h.puanlar[i]}%"></b></i><em>${h.puanlar[i]}</em></div>` : "").join("");
+  const cubuk = E.map((e, i) => `<div class="etken${i === z && h.etken[i] < 0.9 ? " zayif" : ""}"><span>${e.ad}</span>`
+    + `<i><b style="width:${Math.round(h.etken[i]*100)}%"></b></i><em>%${Math.round(h.etken[i]*100)}</em></div>`).join("");
+  const ekim = h.ekim === 255 ? "çok yıllık bitki" : `${T.aylar[Math.floor(h.ekim/3)].toLocaleLowerCase("tr-TR")} ayının ${DEK[h.ekim%3]} ekilir`;
+  return kalem("Tarım", `${h.ad} · ${h.puan}/100`,
+    `<p>En uygun ekinler (16-17. yüzyıl tarımıyla, 100 en iyisi):</p>${liste}`
+    + `<p class="soluk">${h.sinif.ad} verimlilik; ${URUN[h.urun] || "yılda bir ürün"}; ${h.ad.toLocaleLowerCase("tr-TR")}: ${ekim}.</p>`
+    + `<p>${h.ad} için etkenler:</p>${cubuk}`
+    + (h.etken[z] < 0.9 ? `<p class="soluk">En zayıf halka: ${E[z].ad.toLocaleLowerCase("tr-TR")} (${E[z].ne}).</p>` : "")
+    + (h.nadas ? `<p class="soluk">Geleneksel tarımda bu toprakta arazinin yaklaşık %${iyelik(h.nadas)} nadasta dinlenir.</p>` : "")
+    + (h.sulanan ? `<p class="soluk">Nehir ya da göl kıyısında; sulama yapılabilir.</p>` : "")
+    + `<p class="soluk">Doğal elverişlilik; bugünkü arazi kullanımı ya da gerçek verim değil. Dünyam'daki ekin modeli, WorldClim iklimiyle.</p>`, rgb(h.ek[0].renk)); }
 // FAO ve IIASA GAEZ v4: en uygun ekinin uygunluk indeksi, iki su varyantı, modelle fark
 function gaezSatiri(o){ const g = gaezHesap(o); if(!g) return ""; const h = tarimHesap(o);
   const fark = h && !h.buz ? g.si - h.puan : null;
-  const yorum = fark === null ? "" : Math.abs(fark) < 15 ? "Tarım modelimizle uyumlu." : fark > 0 ? "GAEZ bizim modelden daha elverişli buluyor (toprak ve arazi etkenlerini farklı değerlendirmiş ya da sulamayı her yere varsaymış olabilir)." : "GAEZ bizim modelden daha az elverişli buluyor.";
+  const yorum = fark === null ? "" : Math.abs(fark) < 15 ? "Tarım modelimizle uyumlu." : fark > 0 ? "GAEZ bizim modelden daha elverişli buluyor (yüksek girdi: gübre, makine, ıslah tohum; sulamalıda her yer sulanabilir)." : "GAEZ bizim modelden daha az elverişli buluyor.";
   return kalem("GAEZ uygunluk", `${g.si}/100${g.ekin ? " · " + g.ekin : ""}`, `<p>En uygun ekin ${S.tarimSu === "yagmur" ? "yağmurla" : "sulamalı"}: ${g.ekin || "yok"}, uygunluk ${g.si}/100.</p>`
     + `<p class="soluk">Yağmurla ${g.r}/100${g.kr ? " (" + g.kr + ")" : ""}; sulamalı ${g.i}/100${g.ki ? " (" + g.ki + ")" : ""}.</p>`
-    + (h ? `<p class="soluk">Tarım modelimiz: ${h.buz ? h.sinif.ad : `${h.sinif.ad}, ${h.puan}/100`}. ${yorum}</p>` : "")
+    + (h ? `<p class="soluk">Tarım modelimiz (16-17. yüzyıl): ${tarimKisa(h)}. ${yorum}</p>` : "")
     + `<p class="soluk">FAO ve IIASA GAEZ v4, 15 ana ekin, 1981-2010, yüksek girdi, ~9 km.</p>`, tarimRenk(g.si)); }
 // gözlenen tarım alanı ile modelin doğal elverişliliği yan yana (sahibi: "karşılaştırmak için")
 function tarimGozlemSatiri(o){ if(o.tgPay === undefined) return ""; const h = tarimHesap(o), p = o.tgPay;
   let yorum = "";
-  if(h && !h.buz){ if(h.puan >= 55 && p < 5) yorum = "Doğal elverişlilik yüksek ama burada tarım yok; orman, kent, otlak ya da koruma alanı olabilir.";
-    else if(h.puan < 35 && p >= 30) yorum = "Doğal elverişlilik düşük ama yoğun tarım var; sulama, yoğun girdi ya da modelin kaçırdığı bir toprak olabilir.";
-    else if(h.puan >= 55 && p >= 30) yorum = "Model ve gözlem uyumlu: elverişli ve yoğun işleniyor."; }
+  if(h && !h.buz){ if(h.puan >= 60 && p < 5) yorum = "Doğal elverişlilik yüksek ama burada tarım yok; orman, kent, otlak ya da koruma alanı olabilir.";
+    else if(h.puan < 20 && p >= 30) yorum = "Doğal elverişlilik düşük ama yoğun tarım var; sulama, yoğun girdi ya da modelin kaçırdığı bir toprak olabilir.";
+    else if(h.puan >= 60 && p >= 30) yorum = "Model ve gözlem uyumlu: elverişli ve yoğun işleniyor."; }
   return kalem("Tarım alanı (gözlem)", `%${p}`, `<p>2019 uydu haritasında bu ~3 km'lik pikselin %${p}'i tarım alanı.</p>`
-    + (h ? `<p class="soluk">Modelin doğal elverişliliği: ${h.buz ? h.sinif.ad : `${h.sinif.ad}, ${h.puan}/100`}.${yorum ? " " + yorum : ""}</p>` : "")
+    + (h ? `<p class="soluk">Modelin doğal elverişliliği: ${tarimKisa(h)}.${yorum ? " " + yorum : ""}</p>` : "")
     + `<p class="soluk">Potapov vd. 2021. Otlak, meyve bahçesi ve kaydırmalı tarım sayılmaz.</p>`, rampaTg(p)); }
 function denizDetay(o){
   const ay = S.ay < 0 ? new Date().getMonth() : S.ay, ad = o.gol ? "Göl" : o.kara ? "Kara" : "Deniz";
@@ -1235,7 +1267,7 @@ const KAT = [
   {k:"kar", t:"Kar", ad:"Kar örtüsü", not:"Ölçüm değil; aylık sıcaklık ve yağıştan Dünyam'ın kar modeliyle hesaplandı."},
   {k:"dolasim", t:"Rüzgâr", ad:"Rüzgâr ve akıntılar", not:"Rüzgâr: NCEP. Akıntı: GDP şamandıraları. Deniz sıcaklığı ve buz: OISST."},
   {k:"yukseklik", t:"Yükseklik", ad:"Yükseklik", not:"ETOPO 2022: karada yükseklik, denizde derinlik (karada ~1,2 km çözünürlük)."},
-  {k:"tarim", t:"Tarım", ad:"Tarım", not:"Isı, su, toprak ve araziden doğal verimlilik puanı; puanı en zayıf etken belirler. Bugünkü arazi kullanımı değil."},
+  {k:"tarim", t:"Tarım", ad:"Tarım", not:"22 ekinin 16-17. yüzyıl tarımıyla uygunluğu (Dünyam'daki ekin modeli): en uygun ekin ya da verimlilik puanı. Doğal elverişlilik; bugünkü arazi kullanımı değil."},
   {k:"tarimg", t:"Tarım alanı", ad:"Tarım alanı", not:"Gözlem, model değil: 2019'da uydu görüntülerinden haritalanan tarım alanı payı (Potapov vd. 2021, 3 km). Tarım katmanının doğal elverişliliğiyle karşılaştırmak için."},
   {k:"gaez", t:"GAEZ", ad:"GAEZ uygunluk", not:"FAO ve IIASA'nın GAEZ v4 modeli: 15 ana ekinden en uygunun uygunluk indeksi (0-100), 1981-2010 iklimi, yüksek girdi. Tarım katmanıyla karşılaştırmak için."}];
 const aylik = k => ["sicaklik","yagis","kar","dolasim"].includes(k);
@@ -1310,11 +1342,16 @@ function aciklamaYaz(){ const el = $("#aciklama"), k = S.katman, yil = S.ay < 0;
     + olcekHtml(RAMPA.sicaklik, [[0,"−2°"],[.5,"15°"],[1,"32°"]], "Deniz yüzeyi sıcaklığı; beyaz alanlar deniz buzu." + (yil ? " Zemin yıllık ortalama, parçacıklar içinde bulunulan ayın rüzgârı." : ""));
   else if(k === "yukseklik") el.innerHTML = olcekHtml(ARAZI_DURAK.map(d => d[1]), [[0,"0"],[.25,"500"],[.5,"1500"],[.75,"3500"],[1,"6000 m"]], "")
     + olcekHtml(["#224d52","#0f252f","#070f16"], [[0,"0"],[.5,"~400"],[1,"6000 m"]], "deniz derinliği");
-  else if(k === "tarim"){ const T = D.tarim, yag = S.tarimSu === "yagmur", pk = yag ? "pay_yagmur" : "pay", es = Object.values(T.siniflar).filter(c => c.alt != null);
-    el.innerHTML = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Su">`
-      + [["sulamali", "Nehirle sulamalı"], ["yagmur", "Yalnız yağmur"]].map(([a, t]) => `<button role="radio" data-tarimsu="${a}" aria-checked="${yag ? a === "yagmur" : a === "sulamali"}">${t}</button>`).join("") + `</div></div>`
-      + olcekHtml(T.rampa.map(([v, c]) => `rgb(${c.join(",")}) ${v}%`), es.map(c => [c.alt/100, c.alt]).concat([[1, "100 puan"]]), "")
-      + `<div class="tr-pay">` + es.filter(c => c[pk] >= 0.005).map(c => `<span>${c.ad} <b>%${Math.round(c[pk]*100)}</b></span>`).join("") + `</div>`; }
+  else if(k === "tarim"){ const T = D.te, yag = S.tarimSu === "yagmur", pk = yag ? "pay_yagmur" : "pay", es = Object.values(T.siniflar).filter(c => c.alt != null);
+    const secim = (ad, d) => `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="${ad}">` + d.join("") + `</div></div>`;
+    el.innerHTML = secim("Harita", [["ekin", "En uygun ekin"], ["puan", "Verimlilik"]].map(([a, t]) => `<button role="radio" data-tarimmod="${a}" aria-checked="${trEkin() ? a === "ekin" : a === "puan"}">${t}</button>`))
+      + secim("Su", [["sulamali", "Nehirle sulamalı"], ["yagmur", "Yalnız yağmur"]].map(([a, t]) => `<button role="radio" data-tarimsu="${a}" aria-checked="${yag ? a === "yagmur" : a === "sulamali"}">${t}</button>`))
+      + (trEkin() ? `<div class="bk-not" style="grid-template-columns:repeat(3,minmax(0,1fr))!important">`
+        + T.ekinler.filter(e => e[pk] >= 0.003).sort((a, b) => b[pk] - a[pk]).concat([{...T.ekilmez, [pk]: T.siniflar["1"][pk]}])
+          .map(e => `<span><i style="background:rgb(${e.renk.join(",")})"></i>${e.ad} <b>%${Math.round(e[pk]*100)}</b></span>`).join("") + `</div>`
+        : olcekHtml(T.rampa.map(([v, c]) => `rgb(${c.join(",")}) ${v}%`), es.map(c => [c.alt/100, c.alt]).concat([[1, "100 puan"]]), "")
+          + `<div class="tr-pay">` + es.filter(c => c[pk] >= 0.005).map(c => `<span>${c.ad} <b>%${Math.round(c[pk]*100)}</b></span>`).join("") + `</div>`)
+      + `<p class="not">Paylar bütün kara alanına göre; Antarktika ve Grönland'ın buzu da kara sayılır (%${Math.round(T.siniflar["7"][pk]*100)}). Ekilmez: hiçbir ekin 10 puana ulaşmıyor.</p>`; }
   if(k === "gaez"){ const yag = S.tarimSu === "yagmur";
     el.innerHTML = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Su">`
       + [["sulamali", "Sulamalı"], ["yagmur", "Yağmurla"]].map(([a, t]) => `<button role="radio" data-tarimsu="${a}" aria-checked="${yag ? a === "yagmur" : a === "sulamali"}">${t}</button>`).join("") + `</div></div>`
@@ -1324,17 +1361,22 @@ function aciklamaYaz(){ const el = $("#aciklama"), k = S.katman, yil = S.ay < 0;
   if(k === "tarimg") el.innerHTML = olcekHtml(D.tg.durak.map(([v, c]) => `rgb(${c.join(",")}) ${v}%`), [[0, "0"], [.1, "10"], [.3, "30"], [.6, "60"], [1, "100 %"]], "Pikselin tarım alanı payı, 2019. Gri: tarım alanı yok; kapsam 70°K ile 60°G arası.")
     + `<p class="not">Haritadaki ortalama (kapsamdaki kara, alan ağırlıklı) %${virgul(String(D.tg.ortalama))}.</p>`;
   el.querySelectorAll("[data-akim]").forEach(b => b.onclick = () => { S.akim = b.dataset.akim; aciklamaYaz(); parcacikBaslat(); if(secO) cagriYaz(noktaOzet(secO)); });
+  el.querySelectorAll("[data-tarimmod]").forEach(b => b.onclick = () => { S.tarimMod = b.dataset.tarimmod; kaydet(); aciklamaYaz(); hudYaz(); cizIste(); if(secO){ cagriYaz(noktaOzet(secO)); if(dDurak) detayYaz(); } });
   el.querySelectorAll("[data-tarimsu]").forEach(b => b.onclick = () => { S.tarimSu = b.dataset.tarimsu; kaydet(); aciklamaYaz(); hudYaz(); cizIste(); if(secO){ cagriYaz(noktaOzet(secO)); if(dDurak) detayYaz(); } }); }
 function katmanLevhaYaz(){ const c = KAT.find(x => x.k === S.katman); $("#kl-baslik").textContent = c.ad; $("#kl-not").textContent = c.not;
   aciklamaYaz(); $("#sinif-listesi").hidden = S.katman !== "kop"; }
+// küçük lejant şeridi: ekinler payları kadar (en büyükten), sonra ekilmez
+function ekinSerit(){ const T = D.te, L = T.ekinler.filter(e => e.pay >= 0.003).sort((a, b) => b.pay - a.pay).concat([{...T.ekilmez, pay: T.siniflar["1"].pay}]);
+  const top = L.reduce((a, e) => a + e.pay, 0); let x = 0;
+  return `linear-gradient(90deg,${L.map(e => { const a = x; x += e.pay/top*100; return `rgb(${e.renk.join(",")}) ${a.toFixed(1)}% ${x.toFixed(1)}%`; }).join(",")})`; }
 function hudYaz(){ const c = KAT.find(x => x.k === S.katman), ay = S.ay < 0 ? null : AYLAR[S.ay], ha = $("#hud-ad");
   if(ha.textContent !== c.ad){ ha.textContent = c.ad; const hk = $("#hud-katman"); hk.classList.remove("yeni"); void hk.offsetWidth; hk.classList.add("yeni"); }
   $("#hud-alt").textContent = {kop: S.izole ? `yalnız ${S.izole} · ${KNAME[S.izole]}` : "Köppen-Geiger, gerçek Dünya", sicaklik: ay || "yıllık ortalama", yagis: ay || "yıllık toplam",
-    kar: ay ? `${ay} ortasında` : "kar örtülü ay sayısı", dolasim: (S.akim === "akinti" ? "akıntı" : "rüzgâr") + " · " + (ay || "yıllık"), yukseklik: "metre · deniz derinliği", tarim: S.tarimSu === "yagmur" ? "yalnız yağmur" : "nehirle sulamalı", tarimg: "gözlem · 2019", gaez: "FAO ve IIASA · " + (S.tarimSu === "yagmur" ? "yağmurla" : "sulamalı")}[S.katman];
+    kar: ay ? `${ay} ortasında` : "kar örtülü ay sayısı", dolasim: (S.akim === "akinti" ? "akıntı" : "rüzgâr") + " · " + (ay || "yıllık"), yukseklik: "metre · deniz derinliği", tarim: (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (S.tarimSu === "yagmur" ? "yalnız yağmur" : "nehirle sulamalı"), tarimg: "gözlem · 2019", gaez: "FAO ve IIASA · " + (S.tarimSu === "yagmur" ? "yağmurla" : "sulamalı")}[S.katman];
   const serit = $("#hud-olcek i"), sol = $("#hud-olcek .sol"), sag = $("#hud-olcek .sag");
   const d = {kop: [KSERIT.kop, `${Object.keys(D.kop.pay).length} sınıf`, "kara alanı"],
     sicaklik: [KSERIT.sicaklik, ay ? "−40°" : "−30°", ay ? "40 °C" : "30 °C"], yagis: [KSERIT.yagis, "0", ay ? "500 mm" : "4000 mm"],
-    kar: [`linear-gradient(90deg,#343a3e,${RAMPA.kar.join(",")})`, "karsız", "12 ay"], dolasim: [KSERIT.dolasim, "−2°", "32 °C"], yukseklik: [KSERIT.yukseklik, "0", "6000 m"], tarim: [KSERIT.tarim, "0", "100 puan"], tarimg: [KSERIT.tarimg, "%0", "%100 tarım alanı"], gaez: [KSERIT.gaez, "0", "100 uygunluk"]}[S.katman];
+    kar: [`linear-gradient(90deg,#343a3e,${RAMPA.kar.join(",")})`, "karsız", "12 ay"], dolasim: [KSERIT.dolasim, "−2°", "32 °C"], yukseklik: [KSERIT.yukseklik, "0", "6000 m"], tarim: trEkin() ? [ekinSerit(), `${D.te.ekinler.filter(e => e.pay >= 0.003).length} ekin`, "kara alanı"] : [KSERIT.tarim, "0", "100 puan"], tarimg: [KSERIT.tarimg, "%0", "%100 tarım alanı"], gaez: [KSERIT.gaez, "0", "100 uygunluk"]}[S.katman];
   serit.style.background = d[0]; sol.textContent = d[1]; sag.textContent = d[2]; }
 function arayuz(){
   for(const b of kDugme) b.setAttribute("aria-selected", String(KAT[+b.dataset.i].k === S.katman));
@@ -1391,7 +1433,8 @@ addEventListener("keydown", e => { if(e.target.closest && e.target.closest("inpu
 
 async function baslat(){
   const [dizin, kop, zemin, iklim, dh, tarim, tg, gaez] = await Promise.all(["dizin","kop","zemin","iklim","deniz_hava","tarim","tarim_gozlem","gaez"].map(a => fetch(`veri/${a}.json`).then(r => r.json())));
-  D = {dizin, kop, zemin, iklim, dh, tarim, tg, gaez};
+  const te = await fetch("veri/tarim_ekin.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  D = {dizin, kop, zemin, iklim, dh, tarim, tg, gaez, te};
   kop.adlar.forEach((a, i) => { if(i) KPAL[a] = "#" + kop.renkler[i].map(v => v.toString(16).padStart(2, "0")).join(""); });
   try { const s = localStorage.getItem("gercek-son"); if(KAT.some(c => c.k === s)) S.katman = s; } catch(_){}
   kaynaklarYaz(); sinifListesi();

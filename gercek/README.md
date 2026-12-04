@@ -24,7 +24,7 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 | deniz yüzeyi sıcaklığı ve buz | 0.5° | ~55 km | NOAA OISST v2.1, 1991-2020 |
 | okyanus akıntıları | 0.5° | ~55 km | NOAA GDP şamandıra iklimsel ortalaması (Laurindo vd. 2017) |
 | rüzgâr | 1° (kaynak ~1.9°) | ~110 km | NCEP/NCAR Reanalysis 1, 10 m, 1991-2020 |
-| Tarım (doğal verimlilik puanı) | z4 (harita z0-z4) | ~2,4 km | ısı ve su WorldClim (z3), arazi ETOPO, toprak SoilGrids 2.0 (250 m, çoğunluk), nehir ve göl Natural Earth |
+| Tarım (en uygun ekin, verimlilik; ekin modeli) | z3 (harita z0-z3) | ~4,9 km | iklim WorldClim (z3), arazi ETOPO, toprak SoilGrids 2.0 (250 m, çoğunluk), nehir ve göl Natural Earth |
 | göller, nehirler, buzullar, sınırlar | çizgi | 1:10 milyon | Natural Earth |
 | il sınırları | çizgi, 0.005° | | Natural Earth 10m admin-1 |
 | ilçe sınırları | çizgi, 0.001° | | geoBoundaries CGAZ ADM2 (~49 bin birim) |
@@ -92,6 +92,39 @@ ay ortasında 10 mm su eşiği) hesaplanır. Sınıflar 1991-2020'den, aylık ik
 1970-2000'den: kartta sınıf ile klimagram bazen birbirini tam tutmaz.
 
 ## Tarım katmanı
+
+**5 Aralık: ekin modeli** (sahibi: "Gerçek dünyaya da uygula bunu"). Dünyam'daki ekin modeli (`tarim/ekin.py`, `TARIM.md`)
+gerçek veriyle: 22 ekin, 16-17. yüzyıl tarımı, GAEZ v4'ün sadeleştirilmiş yöntemi, aynı sınıf eşikleri (GAEZ uygunluk sınıfları)
+ve aynı kart (ilk üç ekin, beş etken, ekim zamanı, yılda ürün, nadas). Harita varsayılan olarak en uygun ekin (`te`, `tey`),
+seçenek "Verimlilik" (`tep`, `tepy`, viridis); kart verisi `tev`, `tevy` (z3, 512 × 2560, dikey 5 bölüm, iki su seçeneği
+birlikte okunur). Üretici `uret/tarim_ekin.py` (~14 dk, 4 çekirdek; ham veri gerekmez, girdiler döşemelerden):
+iklim WorldClim z3, toprak `tara` z4'ün 2 × 2 çoğunluğu, eğim eski modelin `egim_olc`'u × 0,4 (eski modelin bölgesel çapraz
+doğrulaması Dünyam'ın eğim eşiklerini gerçek arazide ~2,5 kat sert bulmuştu), gezegen Dünya. SoilGrids'in 30 türünün
+özellikleri (pH, drenaj, derinlik, tuz, su tutma, besin, işlenebilirlik, nadas) `TOPRAK_OZ`'da; Dünyam'da olan 14 tür
+aynı değerlerle, ötekiler WRB tanımlarından (seçim). Sulamalı seçenekte kurak bölgede (yağış < 500 mm) nehir koridorunda
+~10 km içindeki en verimli tür kullanılır: 4,9 km'lik piksel dar vadide platonun toprağını alıyordu (Nil, Asyut: Leptosol,
+sulamalı 28 → 68); nemli bölgede kural Moskova'yı 41'den 94'e çıkardığı için uygulanmaz.
+
+Sonuç (kara, alan ağırlıklı, sulamalı): elverişsiz %33, çok düşük %8, düşük %26, orta %10, yüksek %10, çok yüksek %3, buz %10;
+buzsuz kara ortalaması 27 (yağmurla 26). En uygun ekin: buğday %12, manyok %6, patates %6, arpa %5, tatlı patates %4, darı,
+sorgum, bakla ve bezelye, yam %3. Sağlama (sulamalı; en uygun ekin ve puanı): Ukrayna arpa 97, Iowa buğday 95, Yangtze çeltik 90,
+Pampalar buğday 89, Endülüs buğday 78, Paris buğday 74, Po ve Kuzey Çin buğday 70, Nil Asyut sorgum 68 (yağmurla 0), Ganj
+sorgum 61 (çeltik 57), Bengal çeltik 52, Etiyopya buğday 43, Moskova yulaf 41, Murray buğday 30, Orta Anadolu arpa 30, Kongo
+manyok 29, Amazon manyok 27, Cava yam 25, Sahel darı 21; Sahra, Tibet, Orta Sibirya, Gobi 0.
+
+Karşılaştırma (z3, kara, alan ağırlıklı; yeni / eski dört etkenli model): GAEZ yağmurla Pearson 0,76 / 0,82, Spearman 0,79 / 0,78;
+GAEZ sulamalı Pearson 0,59 / 0,60, Spearman 0,61 / 0,55; gözlenen tarım alanıyla Pearson 0,46 / 0,42, Spearman 0,46 / 0,44;
+gözlenen tarımın modelin en elverişli %20 alanındaki payı %59 / %63. Sınıfa göre ortalama tarım alanı (yeni): elverişsiz %0,9,
+çok düşük %3,6, düşük %7,6, orta %17, yüksek %24, çok yüksek %48. Eski model bu iki hedefe göre ayarlanmıştı, yenisi hiç
+ayarlanmadı (Dünyam'da kurulan eşikler aynen); gözlemle uyumu biraz daha iyi, GAEZ'le Pearson biraz daha düşük. GAEZ yüksek
+girdilidir (gübre, ıslah tohum), bizimki 16-17. yüzyıl.
+
+Bilinen kusurlar: Nil Deltası'nın ortası 0 (Natural Earth'te deltanın kanal ağı yok, iki kola 20 km'den uzak); Cava'nın teraslı
+çeltiği yok (eğim çeltiği eliyor, teras modellenmedi); Kanada Kalkanı buğday 67 (SoilGrids orada Cambisol veriyor; Moskova'nın
+Albeluvisol'ü 41); Orta Anadolu düşük (Regosol, toprak %35); yayla çeşitleri yok (Dünyam'daki sınamayla aynı). Kartta gösterilen
+toprak türü dokunulan z4 pikselinin SoilGrids sınıfıdır; hesap z3 çoğunluğunu kullanır.
+
+### Önceki model (3 Aralık, dört etken)
 
 Dünyam'daki Tarım katmanının (`tarim/tarim.py`) gerçek veriyle karşılığı: aynı dört etken (ısı, su, toprak, arazi), aynı
 birleşim (karekök(en zayıf × geometrik ortalama)), aynı sınıf eşikleri ve viridis rampası; iki varyant, "Nehirle sulamalı"

@@ -365,8 +365,22 @@ const RENK = async () => { const A = window.__atlas, a = [];
           const tb = await y.evaluate(() => document.querySelector("#cagri b").textContent);
           const hd = await y.evaluate(() => document.querySelector("#hud-ad").textContent + "|" + document.querySelector("#hud-alt").textContent);
           await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
-          const tk = await y.evaluate(() => ({ et: document.querySelectorAll("#detay .etken").length, toprak: [...document.querySelectorAll("#detay .kalem")].some(e => /^\s*Toprak/.test(e.textContent)) }));
-          denetle("gercek: Tarim katmani, Paris'te yuksek sinif ve puan, kartta dort etken ve toprak", /Tarım/.test(hd) && /sulamalı/.test(hd) && /(Yüksek|Çok yüksek) · \d+\/100/.test(tb) && tk.et === 4 && tk.toprak, JSON.stringify({ hd, tb, tk, durum: await y.evaluate(() => window.__gercek.durum()) }));
+          const tk = await y.evaluate(() => ({ ek: document.querySelectorAll("#detay .etken.ekin").length, et: document.querySelectorAll("#detay .etken:not(.ekin)").length,
+            toprak: [...document.querySelectorAll("#detay .kalem")].some(e => /^\s*Toprak/.test(e.textContent)) }));
+          // ekin modeli (5 Aralik): balonda en uygun ekin ve puan, kartta ilk uc ekin ve bes etken
+          const tp = +(/ · (\d+)\/100/.exec(tb) || [0, 0])[1];
+          denetle("gercek: Tarim katmani, Paris'te en uygun ekin ve puan, kartta ilk uc ekin, bes etken ve toprak", /Tarım/.test(hd) && /en uygun ekin/.test(hd) && /sulamalı/.test(hd)
+            && /^(Buğday|Arpa|Yulaf|Çavdar|Patates|Bakla ve bezelye) · /.test(tb) && tp >= 40 && tk.ek >= 1 && tk.ek <= 3 && tk.et === 5 && tk.toprak, JSON.stringify({ hd, tb, tk }));
+          // Verimlilik secenegi: puan haritasi, balonda yine ekin ve puan
+          await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+          await y.evaluate(() => document.querySelector("#hud-katman").click()); await y.waitForTimeout(500);
+          const vm = await y.evaluate(() => !!document.querySelector("[data-tarimmod=puan]"));
+          if (vm) await y.evaluate(() => document.querySelector("[data-tarimmod=puan]").click());
+          await y.waitForTimeout(1500);
+          const hv = await y.evaluate(() => document.querySelector("#hud-alt").textContent);
+          if (vm) await y.evaluate(() => document.querySelector("[data-tarimmod=ekin]").click());
+          await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+          denetle("gercek: Tarim, Verimlilik secenegi", vm && /verimlilik/.test(hv), hv);
           // Gozlenen tarim alani (Potapov vd.): Iowa'da yuksek pay, kartta modelle karsilastirma satiri
           await y.keyboard.press("Escape"); await y.waitForTimeout(300);
           await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Tarım alanı").click());

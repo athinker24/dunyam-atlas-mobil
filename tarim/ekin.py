@@ -156,8 +156,10 @@ def vernal_hiz(T, vn):
     return np.where((T > tn) & (T < tx), np.clip(v, 0, 1), 0).astype(np.float32)
 
 
-def hesapla(Tm, Pm, lat, kiyi_km, z_m, toprak, egim, w, g, ekinler=None):
+def hesapla(Tm, Pm, lat, kiyi_km, z_m, toprak, egim, w, g, ekinler=None, toprak_oz=None, bos=15):
     """Hücre dizileri (n,) ve aylık (12, n) girdilerle bütün ekinler. w: sulama erişimi 0-1 (yağmur varyantında 0).
+    toprak_oz: toprak kodu -> özellikler (varsayılan Dünyam'ın ekinler.TOPRAK_OZ'u; gerçek Dünya SoilGrids'in 30 türünü
+    verir, gercek/uret/tarim_ekin.py); bos: toprağı olmayan kod (buz, kaya), 0 ve bilinmeyen kodlar da ona gider.
     Döner: dict(puan (k, n) 0-1, ekim (k, n) dekad, etken (k, 6, n), gosterge dict)."""
     E = ekinler or EK.EKINLER
     n = Tm.shape[1]
@@ -171,9 +173,10 @@ def hesapla(Tm, Pm, lat, kiyi_km, z_m, toprak, egim, w, g, ekinler=None):
     gunduz, gece = dekadla(gunduz_m), dekadla(gece_m)
     dip_yil = dip_m.min(0)
 
-    oz = {k: np.array([EK.TOPRAK_OZ.get(int(c), EK.TOPRAK_OZ[15])[k] for c in range(16)], np.float32)
-          for k in EK.TOPRAK_OZ[1]}
-    tp = np.clip(toprak.astype(int), 0, 15); tp[tp == 0] = 15
+    TO = toprak_oz or EK.TOPRAK_OZ
+    nk = max(max(TO), bos) + 1
+    oz = {k: np.array([TO.get(int(c), TO[bos])[k] for c in range(nk)], np.float32) for k in TO[bos]}
+    tp = toprak.astype(int); tp[(tp <= 0) | (tp >= nk)] = bos
     awc = oz["awc"][tp] * np.minimum(oz["der"][tp], 100) / 100.0
     r_ref, swe, _ = su_dengesi(T, P, ETo, np.full(n, 100.0, np.float32))
     r_ekin, _, faz = su_dengesi(T, P, ETo, np.maximum(awc, 20.0))
@@ -283,7 +286,7 @@ def hesapla(Tm, Pm, lat, kiyi_km, z_m, toprak, egim, w, g, ekinler=None):
             puan[ki] = f_T * f_W; etk[ki, 0] = f_T; etk[ki, 1] = f_W
         # hücreye bağlı çarpanlar
         f_isl = islak_carpan(e["islak"], LGPagc, Tyil, w)
-        f_tp = toprak_puani(e, tp, oz)
+        f_tp = toprak_puani(e, tp, oz, bos)
         a, b = EK.EGIM[e["egim"]]
         f_eg = 1 - ss(egim, a, b)
         f_nd = 1 - (oz["nad"][tp] / EK.NADAS_BOLEN / 100.0 if e["nadas"] else 0.0)
@@ -355,7 +358,7 @@ def kislik(T, gunduz, swe, ETo, r, f_bas, e, kp, dek_gun):
     return puan, isi, su
 
 
-def toprak_puani(e, tp, oz):
+def toprak_puani(e, tp, oz, bos=15):
     """GAEZ düşük girdi toprak puanı SR = SQ1 x SQ3 x f(SQ4, SQ5, SQ6, SQ7), f = (en kötü + diğerlerinin ort.) / 2."""
     sq1 = oz["sq1"][tp]
     der = oz["der"][tp]; ist = float(e["derin"])
@@ -376,4 +379,4 @@ def toprak_puani(e, tp, oz):
     q = np.stack([sq4, sq5, sq6, sq7]).astype(np.float32)
     en = q.min(0); ort = (q.sum(0) - en) / 3
     sr = sq1 * sq3 * (en + ort) / 2
-    return np.where(tp == 15, 0, sr).astype(np.float32)
+    return np.where(tp == bos, 0, sr).astype(np.float32)
