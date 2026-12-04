@@ -502,7 +502,7 @@ Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük ka
 ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
 Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.
 
-## Arazi ayrıntısı denemesi: Seçenek A (4 Aralık, `arazi-ayrinti` dalı, YAYINDA DEĞİL; sahibi: "bu iyi, kenarda dursun, buna A diyelim")
+## Arazi ayrıntısı: Seçenek A (4 Aralık, `arazi-ayrinti` dalı; 5 Aralık main'e birleşti, YAYINDA; sahibi: "bu iyi, kenarda dursun, buna A diyelim", sonra "maine al")
 Sahibi: "zoom yapıldığında terrain detaylarını arttıracak bir şey… önce sadece araştır", sonra "deneyelim". Araştırma: gerçek ayrıntı
 bitmiş (doku 0,033°, 16k 0,0284°); seçenekler çizim anında aşınma süzgeci, önceden üretilmiş nehirle tutarlı ayrıntı, yapay zekâ,
 örnekle sentez; ilki önerildi ve yapıldı (CLAUDE.md §1 "Arazi ayrıntısı"). Python denemesinde (Mor, Kaynak; ölçek, güç, yön
