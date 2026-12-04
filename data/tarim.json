@@ -1,14 +1,14 @@
 {
- "ne": "Dünyam tarımsal verimlilik endeksi (tarim/tarim.py); yöntem TARIM.md",
+ "ne": "Dünyam tarımsal verimlilik ve en uygun ekinler (tarim/tarim.py, tarim/ekin.py); yöntem TARIM.md",
  "kesit": [
   -44.5714515060241,
   -2.0124759523809646,
   43.25275150602409,
   64.95964071428571
  ],
- "ortalama": 47.4,
- "ortalama_yagmur": 46.9,
- "yukseklik": 2030,
+ "ortalama": 37.7,
+ "ortalama_yagmur": 37.0,
+ "yukseklik": 1015,
  "rampa": [
   [
    0,
@@ -84,24 +84,342 @@
   ]
  ],
  "buz_indeks": 102,
- "kodlar": "tarim.png (sulamalı, varsayılan) ve tarim_yagmur.png (yalnız yağmur): paletli, indeks = puan + 1 (1-101, renk rampadan), 102 buz, ince ızgara (~0,033°); tarim*_veri.png dikey 3 bölüm: 0 = R sınıf + 16 * sulanan, G puan * 2.5, B en zayıf etken (0-3); 1 = RGB ısı, su, toprak 0-255; 2 = R arazi",
+ "surum": 2,
+ "kodlar": "tarim.png (sulamalı) ve tarim_yagmur.png: paletli, indeks = puan + 1, 102 buz, ince ızgara; tarim*_veri.png yarım çözünürlük, dikey 5 bölüm (yukseklik): 0 R sınıf | sulanan<<3 | zayıf etken<<4, G puan*2,5, B 1. ekin+1; 1 RGB ısı, su, ıslaklık; 2 R toprak, G arazi, B yılda ürün*50; 3 R 2. ekin+1, G 3. ekin+1, B ekim dekadı (255 çok yıllık); 4 R 2. puan*2,5, G 3. puan*2,5, B nadas %",
  "etkenler": [
   {
    "ad": "Isı",
-   "ne": "büyüme mevsiminin sıcaklığı ve en sıcak ay"
+   "ne": "büyüme döneminin sıcaklığı, don, çiçeklenmede sıcak, kış dayanımı"
   },
   {
    "ad": "Su",
-   "ne": "yağmur, kurak aylar ve sulamalı seçenekte nehre erişim"
+   "ne": "yağmur ve toprakta tutulan suyun ekinin ihtiyacını karşılaması; sulamalı seçenekte nehre erişim"
+  },
+  {
+   "ad": "Islaklık",
+   "ne": "uzun ve nemli sezonun zararlı, hastalık ve toprak işleme kaybı"
   },
   {
    "ad": "Toprak",
-   "ne": "toprak türünün tarıma uygunluğu"
+   "ne": "toprak türünün besin, derinlik, drenaj, tuz ve pH uygunluğu"
   },
   {
    "ad": "Arazi",
-   "ne": "eğim ve yükseklik"
+   "ne": "eğim"
   }
+ ],
+ "ekilmez": {
+  "indeks": 23,
+  "ad": "Ekilmez",
+  "ne": "Hiçbir ekin için uygunluk 10 puanın altında: çok kurak, çok soğuk ya da çok dik.",
+  "renk": [
+   78,
+   70,
+   64
+  ]
+ },
+ "buz_ekin": 24,
+ "ekinler": [
+  {
+   "kod": "bugday",
+   "ad": "Buğday",
+   "grup": "tahil",
+   "cok_yillik": false,
+   "renk": [
+    226,
+    186,
+    70
+   ],
+   "pay": 0.2347,
+   "pay_yagmur": 0.2324
+  },
+  {
+   "kod": "arpa",
+   "ad": "Arpa",
+   "grup": "tahil",
+   "cok_yillik": false,
+   "renk": [
+    196,
+    158,
+    96
+   ],
+   "pay": 0.065,
+   "pay_yagmur": 0.0637
+  },
+  {
+   "kod": "cavdar",
+   "ad": "Çavdar",
+   "grup": "tahil",
+   "cok_yillik": false,
+   "renk": [
+    150,
+    118,
+    78
+   ],
+   "pay": 0.0161,
+   "pay_yagmur": 0.0175
+  },
+  {
+   "kod": "yulaf",
+   "ad": "Yulaf",
+   "grup": "tahil",
+   "cok_yillik": false,
+   "renk": [
+    184,
+    196,
+    120
+   ],
+   "pay": 0.0082,
+   "pay_yagmur": 0.0082
+  },
+  {
+   "kod": "misir",
+   "ad": "Mısır",
+   "grup": "tahil",
+   "cok_yillik": false,
+   "renk": [
+    238,
+    128,
+    48
+   ],
+   "pay": 0.011,
+   "pay_yagmur": 0.0131
+  },
+  {
+   "kod": "celtik",
+   "ad": "Çeltik",
+   "grup": "tahil",
+   "cok_yillik": false,
+   "renk": [
+    64,
+    168,
+    216
+   ],
+   "pay": 0.043,
+   "pay_yagmur": 0.0364
+  },
+  {
+   "kod": "sorgum",
+   "ad": "Sorgum",
+   "grup": "tahil",
+   "cok_yillik": false,
+   "renk": [
+    186,
+    84,
+    64
+   ],
+   "pay": 0.0245,
+   "pay_yagmur": 0.0248
+  },
+  {
+   "kod": "dari",
+   "ad": "Darı",
+   "grup": "tahil",
+   "cok_yillik": false,
+   "renk": [
+    226,
+    146,
+    120
+   ],
+   "pay": 0.0059,
+   "pay_yagmur": 0.0059
+  },
+  {
+   "kod": "patates",
+   "ad": "Patates",
+   "grup": "kok",
+   "cok_yillik": false,
+   "renk": [
+    150,
+    96,
+    170
+   ],
+   "pay": 0.1009,
+   "pay_yagmur": 0.1027
+  },
+  {
+   "kod": "tpatates",
+   "ad": "Tatlı patates",
+   "grup": "kok",
+   "cok_yillik": false,
+   "renk": [
+    214,
+    110,
+    160
+   ],
+   "pay": 0.0083,
+   "pay_yagmur": 0.0081
+  },
+  {
+   "kod": "manyok",
+   "ad": "Manyok",
+   "grup": "kok",
+   "cok_yillik": false,
+   "renk": [
+    52,
+    128,
+    72
+   ],
+   "pay": 0.0342,
+   "pay_yagmur": 0.0329
+  },
+  {
+   "kod": "yam",
+   "ad": "Yam",
+   "grup": "kok",
+   "cok_yillik": false,
+   "renk": [
+    98,
+    166,
+    88
+   ],
+   "pay": 0.0207,
+   "pay_yagmur": 0.0202
+  },
+  {
+   "kod": "nohut",
+   "ad": "Nohut ve mercimek",
+   "grup": "baklagil",
+   "cok_yillik": false,
+   "renk": [
+    232,
+    222,
+    150
+   ],
+   "pay": 0.0686,
+   "pay_yagmur": 0.071
+  },
+  {
+   "kod": "bezelye",
+   "ad": "Bakla ve bezelye",
+   "grup": "baklagil",
+   "cok_yillik": false,
+   "renk": [
+    156,
+    214,
+    150
+   ],
+   "pay": 0.0466,
+   "pay_yagmur": 0.0484
+  },
+  {
+   "kod": "borulce",
+   "ad": "Börülce",
+   "grup": "baklagil",
+   "cok_yillik": false,
+   "renk": [
+    232,
+    196,
+    190
+   ],
+   "pay": 0.0003,
+   "pay_yagmur": 0.0003
+  },
+  {
+   "kod": "pamuk",
+   "ad": "Pamuk",
+   "grup": "lif",
+   "cok_yillik": false,
+   "renk": [
+    236,
+    236,
+    236
+   ],
+   "pay": 0.0,
+   "pay_yagmur": 0.0
+  },
+  {
+   "kod": "keten",
+   "ad": "Keten",
+   "grup": "lif",
+   "cok_yillik": false,
+   "renk": [
+    124,
+    144,
+    222
+   ],
+   "pay": 0.0003,
+   "pay_yagmur": 0.0007
+  },
+  {
+   "kod": "zeytin",
+   "ad": "Zeytin",
+   "grup": "agac",
+   "cok_yillik": true,
+   "renk": [
+    112,
+    122,
+    58
+   ],
+   "pay": 0.0234,
+   "pay_yagmur": 0.0228
+  },
+  {
+   "kod": "uzum",
+   "ad": "Üzüm",
+   "grup": "agac",
+   "cok_yillik": true,
+   "renk": [
+    134,
+    52,
+    96
+   ],
+   "pay": 0.012,
+   "pay_yagmur": 0.0114
+  },
+  {
+   "kod": "hurma",
+   "ad": "Hurma",
+   "grup": "agac",
+   "cok_yillik": true,
+   "renk": [
+    178,
+    138,
+    48
+   ],
+   "pay": 0.0,
+   "pay_yagmur": 0.0
+  },
+  {
+   "kod": "muz",
+   "ad": "Muz",
+   "grup": "agac",
+   "cok_yillik": true,
+   "renk": [
+    244,
+    228,
+    80
+   ],
+   "pay": 0.0007,
+   "pay_yagmur": 0.0007
+  },
+  {
+   "kod": "seker",
+   "ad": "Şeker kamışı",
+   "grup": "agac",
+   "cok_yillik": true,
+   "renk": [
+    104,
+    214,
+    190
+   ],
+   "pay": 0.0,
+   "pay_yagmur": 0.0
+  }
+ ],
+ "aylar": [
+  "Ocak",
+  "Şubat",
+  "Mart",
+  "Nisan",
+  "Mayıs",
+  "Haziran",
+  "Temmuz",
+  "Ağustos",
+  "Eylül",
+  "Ekim",
+  "Kasım",
+  "Aralık"
  ],
  "siniflar": {
   "1": {
@@ -114,8 +432,8 @@
     70
    ],
    "alt": 0,
-   "pay": 0.2891,
-   "pay_yagmur": 0.2925
+   "pay": 0.2586,
+   "pay_yagmur": 0.2616
   },
   "2": {
    "ad": "Çok düşük",
@@ -126,9 +444,9 @@
     128,
     78
    ],
-   "alt": 15,
-   "pay": 0.093,
-   "pay_yagmur": 0.0937
+   "alt": 10,
+   "pay": 0.0809,
+   "pay_yagmur": 0.0818
   },
   "3": {
    "ad": "Düşük",
@@ -139,9 +457,9 @@
     176,
     92
    ],
-   "alt": 35,
-   "pay": 0.1113,
-   "pay_yagmur": 0.1122
+   "alt": 20,
+   "pay": 0.1746,
+   "pay_yagmur": 0.1774
   },
   "4": {
    "ad": "Orta",
@@ -152,9 +470,9 @@
     206,
     100
    ],
-   "alt": 55,
-   "pay": 0.232,
-   "pay_yagmur": 0.2379
+   "alt": 40,
+   "pay": 0.1896,
+   "pay_yagmur": 0.1932
   },
   "5": {
    "ad": "Yüksek",
@@ -165,9 +483,9 @@
     184,
     90
    ],
-   "alt": 78,
-   "pay": 0.1058,
-   "pay_yagmur": 0.1048
+   "alt": 60,
+   "pay": 0.1774,
+   "pay_yagmur": 0.1786
   },
   "6": {
    "ad": "Çok yüksek",
@@ -178,9 +496,9 @@
     138,
     82
    ],
-   "alt": 92,
-   "pay": 0.1516,
-   "pay_yagmur": 0.1417
+   "alt": 80,
+   "pay": 0.1017,
+   "pay_yagmur": 0.0901
   },
   "7": {
    "ad": "Buz",
