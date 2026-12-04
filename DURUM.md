@@ -507,8 +507,11 @@ Sahibi: "zoom yapıldığında terrain detaylarını arttıracak bir şey… ön
 bitmiş (doku 0,033°, 16k 0,0284°); seçenekler çizim anında aşınma süzgeci, önceden üretilmiş nehirle tutarlı ayrıntı, yapay zekâ,
 örnekle sentez; ilki önerildi ve yapıldı (CLAUDE.md §1 "Arazi ayrıntısı"). Python denemesinde (Mor, Kaynak; ölçek, güç, yön
 yumuşatma, yükseklik farkı tarandı) seçilen: ölçek 0,3 (ilk kat ~21 km, 6 kat ~0,66 km'ye kadar), güç 0,22, yükseklik farkı 250 m.
-Sahibi telefonda: "zoom yaptıkça donma artıyor". Düzeltildi: süzgeç yalnız durunca, yarım çözünürlükte, 8 şeritte (CLAUDE.md §1).
-Yazılımsal GPU'da kaydırırken en uzun kare 683 → 83-100 ms (ayrıntı kapalı 67-83). Telefonda yeniden bakılacak. Test 34/34.
+Sahibi telefonda: "zoom yaptıkça donma artıyor", sonra "blurlu biraz… hareket ederken her dokunuşta sıfırdan çiziyor".
+Düzeltildi (CLAUDE.md §1): tam çözünürlük, çift tampon, gösterilen ayrıntı haritayla birlikte kayar, şerit süresi ölçülerek.
+Yazılımsal GPU'da en uzun kare 683 → 83 ms (ayrıntı kapalı 67-83). Telefonda yeniden bakılacak.
+Ayrıca kadran hatası düzeltildi (katmana dokunup hemen başlığa basınca önceki katman geri açılıyordu; main'de de var, testte
+3 koşuda 1 düşüyordu). Test 5 koşuda 5/5, 34/34.
 
 Diğer seçenekler (sahibi: "diğer seçenekleri de denemek istiyorum"), yalnız PNG denemesi, uygulamada değil (`deney/ayrinti/`):
 B akış gücü aşınması + nehir oyma (dallanan, nehirlere akan vadiler; ±105 m; kırpıntı başına ~40 s, bütün kara için önceden

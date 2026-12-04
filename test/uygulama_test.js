@@ -189,7 +189,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
     await p.setViewportSize({ width: 390, height: 844 }); await bekle(400);
     const kad2 = t => p.evaluate(t => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === t).click(), t);
     if (await p.evaluate(() => !!window.__atlas.D.J.data.gezegen)) {
-      await kad2("Sıcaklık"); await bekle(300); await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(400);
+      // katman geçişi ~280 ms'lik animasyon (başlık önce, katman sonra değişir); yük altında sabit 300 ms yetmiyordu (levha Köppen'inkiyle açılıyordu)
+      await kad2("Sıcaklık"); await p.waitForFunction(() => window.__atlas.durum().katman === "sicaklik", null, { timeout: 5000 }).catch(() => {});
+      await bekle(150); await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(400);
       const modlar = await p.evaluate(() => [...document.querySelectorAll("[data-sicmod]")].map(b => b.dataset.sicmod).join());
       await p.evaluate(() => document.querySelector("[data-sicmod=gunduz]").click()); await bekle(500);
       const gs = { renk: await p.evaluate(RENK), alt: await p.evaluate(() => document.querySelector("#hud-alt").textContent) };

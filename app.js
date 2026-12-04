@@ -557,7 +557,7 @@ const FS = `
 #endif
 precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds;
-uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin, tAyr; uniform float uDerin, uAyrT, uYukUst, uAyrBitti;
+uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin, tAyr; uniform float uDerin, uAyrT, uYukUst, uAyrVar; uniform vec3 uAyrEski; uniform vec2 uAyrBoy;
 #ifndef AYR_GECIS
 uniform sampler2D tAyrS;
 #endif
@@ -645,7 +645,7 @@ float egimGolge(vec2 g){
 vec2 egimCoz(vec2 v){ vec2 e = v * 2.0 - 1.0; return sign(e) * e * e * 0.25; }
 // süzgeçsiz, yalnız taban eğiminden gölge (hareket sırasında ve şerit hazır olmadan)
 float ayrTaban(vec2 uv){ return egimGolge(egimCoz(texture2D(tAyr, clamp(uv, 0.0, 1.0)).rg)); }
-// süzgeçli gölge: yalnız ayrıntı geçişinde (AYR_GECIS), yarım çözünürlüklü dokuya şerit şerit
+// süzgeçli gölge: yalnız ayrıntı geçişinde (AYR_GECIS), görünmeyen tampona şerit şerit
 float ayrDetay(vec2 uv){
   vec4 ay = texture2D(tAyr, clamp(uv, 0.0, 1.0));
   float lat = uBounds.w - uv.y * (uBounds.w - uBounds.y), lon = uBounds.x + uv.x * (uBounds.z - uBounds.x);
@@ -671,9 +671,16 @@ void main(){
   vec3 renk = uDerin > 0.5 ? denizRenk(clamp(uv, 0.0, 1.0), 99.0) : DERIN;
   float ayrS = 0.0;                                      // yükseklikten gölge (+ ayrıntı), -1..1
 #if defined(AYR) && !defined(AYR_GECIS)
-  // donma (sahibi telefonda: "zoom yaptıkça donma artıyor"): süzgeç her karede tam çözünürlükte koşuyordu. Artık durunca
-  // yarım çözünürlükte şerit şerit ayrı dokuya hesaplanır (ayrSerit); bitmiş satırlar oradan, gerisi süzgeçsiz taban gölgesi
-  if(uAyrT > 0.0) ayrS = gl_FragCoord.y < uAyrBitti * uRes.y ? texture2D(tAyrS, gl_FragCoord.xy / uRes).r * 2.0 - 1.0 : ayrTaban(uv);
+  // Süzgeç durunca görünmeyen tampona hesaplanır (ayrSerit), bitince gösterilir. Gösterilen tampon hesaplandığı
+  // görünümden bugünkü görünüme taşınarak okunur: kaydırırken ve yakınlaşırken ayrıntı haritayla birlikte kayar,
+  // her dokunuşta silinip yeniden çizilmez (5 Aralık, sahibi). Tamponun dışında süzgeçsiz taban gölgesi.
+  if(uAyrT > 0.0){
+    float sh = ayrTaban(uv);
+    if(uAyrVar > 0.5){
+      vec2 eski = hucre * uAyrEski.z + uAyrEski.xy;                       // bu noktanın hesap anındaki ekran yeri (css px)
+      vec2 tp = vec2(eski.x * uDpr, uAyrBoy.y - eski.y * uDpr) / uAyrBoy;
+      if(tp.x >= 0.0 && tp.y >= 0.0 && tp.x <= 1.0 && tp.y <= 1.0) sh = texture2D(tAyrS, tp).r * 2.0 - 1.0; }
+    ayrS = sh; }
 #endif
   if(icinde){
     // doku.png G = karekok(kiyiya uzaklik / 120 ince teksel); ince teksel ekranda uView.z/uOlcek px
@@ -770,19 +777,22 @@ function glKur(canvas){
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const U = {}; for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAlan","tLut","tKop","tPal","tDoku","tDokuN","tYuk","tKab",
     "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin",
-    "tAyr","uAyrT","uYukUst","uAyrBitti","tAyrS"]) U[ad] = gl.getUniformLocation(pr, ad);
+    "tAyr","uAyrT","uYukUst","uAyrVar","uAyrEski","uAyrBoy","tAyrS"]) U[ad] = gl.getUniformLocation(pr, ad);
   const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10, tAyr:11, tAyrS:12};
   const U2 = {};
   if(pr2){ for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAyr","tYuk","uYukUst"]) U2[ad] = gl.getUniformLocation(pr2, ad);
     gl.useProgram(pr2); gl.uniform1i(U2.tAyr, birimler.tAyr); gl.uniform1i(U2.tYuk, birimler.tYuk); gl.useProgram(pr); }
-  // geçiş dokusu ve çerçeve tamponu (boyu ekranın yarısı; ayrHedef kurar)
-  const ayrDoku = gl.createTexture(), ayrCt = gl.createFramebuffer(); let ayrBoy = [0, 0];
-  function ayrHedef(w, h){ if(ayrBoy[0] === w && ayrBoy[1] === h) return;
-    ayrBoy = [w, h]; gl.activeTexture(gl.TEXTURE0 + birimler.tAyrS); gl.bindTexture(gl.TEXTURE_2D, ayrDoku);
+  // ayrıntı tamponları: biri gösterilir, öteki arkada hazırlanır (çift tampon; boy ekranla aynı)
+  const ayrDoku = [gl.createTexture(), gl.createTexture()], ayrCt = [gl.createFramebuffer(), gl.createFramebuffer()], ayrBoy = [[0, 0], [0, 0]];
+  const KURMA = 13;      // doku ayarlarken kullanılan boş birim (gösterilen tamponun birimi bozulmasın)
+  function ayrHedef(i, w, h){ if(ayrBoy[i][0] === w && ayrBoy[i][1] === h) return;
+    ayrBoy[i] = [w, h]; gl.activeTexture(gl.TEXTURE0 + KURMA); gl.bindTexture(gl.TEXTURE_2D, ayrDoku[i]);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     for(const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, ayrCt); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ayrDoku, 0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.uniform1i(U.tAyrS, birimler.tAyrS); }
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, ayrCt[i]); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ayrDoku[i], 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  function ayrBagla(i){ gl.activeTexture(gl.TEXTURE0 + birimler.tAyrS); gl.bindTexture(gl.TEXTURE_2D, ayrDoku[i]); gl.uniform1i(U.tAyrS, birimler.tAyrS); }
   const doku = {};
   // anahtar: aynı birime birden çok doku (C: Yaşam katmanları ve kar ayları GPU'da hazır durur)
   function kur(ad, veri, w, h, bicim, suz, anahtar = ad){
@@ -800,11 +810,17 @@ function glKur(canvas){
     gl.activeTexture(gl.TEXTURE0 + birimler[ad]); gl.bindTexture(gl.TEXTURE_2D, t); return true; }
   function sil(anahtar){ const t = doku[anahtar]; if(t){ gl.deleteTexture(t); delete doku[anahtar]; } }
   // bir şerit: geçiş programıyla dokunun [y0, y1) satırları; ana program geri bağlanır
-  function ayrSeritCiz(w, h, y0, y1, ayarla){ ayrHedef(w, h);
-    gl.useProgram(pr2); gl.bindFramebuffer(gl.FRAMEBUFFER, ayrCt); gl.viewport(0, 0, w, h);
+  function ayrSeritCiz(i, w, h, y0, y1, ayarla){ ayrHedef(i, w, h);
+    // hazırlanan tampon bir örnekleyiciye bağlı kalmasın (geri besleme döngüsü)
+    gl.activeTexture(gl.TEXTURE0 + birimler.tAyrS); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.useProgram(pr2); gl.bindFramebuffer(gl.FRAMEBUFFER, ayrCt[i]); gl.viewport(0, 0, w, h);
     gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, w, y1 - y0); ayarla(U2); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // tek piksel okumak şeridi bitirmeye zorlar: şerit kareleri ekrana yansımadığı için tarayıcı onları beklemiyor,
+    // GPU işi kuyrukta birikip tampon gösterilirken bir anda ödeniyordu (yazılımsal GPU'da iki ~580 ms'lik kare)
+    gl.readPixels(0, y0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, birPiksel);
     gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(pr); }
-  return {gl, U, kur, bagla, sil, var: a => !!doku[a], enBuyuk: gl.getParameter(gl.MAX_TEXTURE_SIZE), ayr: ayr && !!pr2, ayrSeritCiz, ayrHedef};
+  const birPiksel = new Uint8Array(4);
+  return {gl, U, kur, bagla, sil, var: a => !!doku[a], enBuyuk: gl.getParameter(gl.MAX_TEXTURE_SIZE), ayr: ayr && !!pr2, ayrSeritCiz, ayrBagla};
 }
 
 /* ================================================================ uygulama */
@@ -862,21 +878,30 @@ function baslat(J, resimler){
   function ayrintiYukle(){ if(!G || !G.ayr || ayrIstendi) return; ayrIstendi = true;
     resimYukle("data/ayrinti.png").then(im => { G.kur("tAyr", dokuSigdir(im, G.enBuyuk), 0, 0, "RGB", true); ayrYuklu = true; ciz(); })
       .catch(() => { ayrIstendi = false; }); }
-  // Ayrıntı şeritleri: durunca, her karede bir şerit (yarım çözünürlük, 8 şerit = eski tek karenin ~1/32'si);
-  // görünüm değişince baştan. Hareket sırasında hiç hesaplanmaz (harekette).
-  const AYR_SERIT = 8, ayrDur = {anahtar: "", satir: 0};
-  const ayrAnahtar = () => `${ox.toFixed(2)}|${oy.toFixed(2)}|${olcek.toFixed(5)}|${canvas.width}|${canvas.height}`;
+  // Ayrıntı: durunca görünmeyen tampona tam çözünürlükte, her karede bir şerit; bitince gösterilen tamponla yer
+  // değiştirir. Şerit boyu kare süresine göre ayarlanır (ayrSeritBoy). Hareket sırasında hesaplanmaz; gösterilen
+  // tampon hesaplandığı görünümle (gor) birlikte tutulur ve gölgelendiricide bugünkü görünüme taşınır.
+  const ayrDur = {goster: -1, gosterGor: null, yap: 0, yapGor: null, satir: 0};
+  let ayrSeritBoy = 32;
+  const ayrGorAyni = a => !!a && a.ox === ox && a.oy === oy && a.olcek === olcek && a.w === canvas.width && a.h === canvas.height;
   // doku pikseli ekranda 1 -> 3 cihaz pikseline büyürken 0 -> 1
   function ayrT(){ if(!G || !G.ayr || !ayar.ayrinti || !ayar.kabartma || katman === "dolasim") return 0;
     const u = Math.min(1, Math.max(0, (olcek * dpr / D.doku.olcek - 1) / 2)); return u * u * (3 - 2 * u); }
-  function ayrSeritGerek(){ return ayrYuklu && ayrT() > 0 && !harekette() && (ayrDur.anahtar !== ayrAnahtar() || ayrDur.satir < AYR_SERIT); }
+  function ayrSeritGerek(){ return ayrYuklu && ayrT() > 0 && !harekette() && !ayrGorAyni(ayrDur.gosterGor); }
+  // bir şerit; tampon bittiyse true (gösterilen değişti, harita yeniden çizilmeli)
   function ayrSerit(){
-    const a = ayrAnahtar(); if(ayrDur.anahtar !== a){ ayrDur.anahtar = a; ayrDur.satir = 0; }
-    const w = Math.ceil(canvas.width / 2), h = Math.ceil(canvas.height / 2), k = ayrDur.satir;
-    G.ayrSeritCiz(w, h, Math.floor(k * h / AYR_SERIT), Math.floor((k + 1) * h / AYR_SERIT), U2 => { const gl = G.gl;
-      gl.uniform2f(U2.uRes, w, h); gl.uniform1f(U2.uDpr, dpr * w / canvas.width); gl.uniform3f(U2.uView, ox, oy, olcek);
+    const w = canvas.width, h = canvas.height, t0 = performance.now();
+    if(!ayrGorAyni(ayrDur.yapGor)){ ayrDur.yap = ayrDur.goster === 0 ? 1 : 0; ayrDur.yapGor = {ox, oy, olcek, w, h}; ayrDur.satir = 0; }
+    const y0 = ayrDur.satir, y1 = Math.min(h, y0 + Math.round(ayrSeritBoy));
+    G.ayrSeritCiz(ayrDur.yap, w, h, y0, y1, U2 => { const gl = G.gl;
+      gl.uniform2f(U2.uRes, w, h); gl.uniform1f(U2.uDpr, dpr); gl.uniform3f(U2.uView, ox, oy, olcek);
       gl.uniform2f(U2.uGrid, W, H); gl.uniform4f(U2.uBounds, B[0], B[1], B[2], B[3]); gl.uniform1f(U2.uYukUst, D.doku.yukseklik_ust || 5500); });
-    ayrDur.satir = k + 1; }
+    ayrDur.satir = y1;
+    // şerit boyu ölçülen süreye göre: hedef ~8 ms (karenin yarısı), telefonun hızına kendini ayarlar
+    const dt = Math.max(0.5, performance.now() - t0);
+    ayrSeritBoy = Math.max(8, Math.min(Math.ceil(h / 3), (y1 - y0) * Math.min(1.5, Math.max(0.4, 8 / dt))));
+    if(y1 < h) return false;
+    ayrDur.goster = ayrDur.yap; ayrDur.gosterGor = ayrDur.yapGor; ayrDur.yapGor = null; return true; }
 
   let katman = "iklim", donem = -1, izole = null, sec = null, gor = null;
   let olcek = 1, ox = 0, oy = 0, sigOlcek = 1, dpr = 1, kirli = true;
@@ -959,8 +984,9 @@ function baslat(J, resimler){
         gl.uniform1f(U.uDerin, resimler.derinlik ? 1 : 0);
         { const t = ayrT(); if(t > 0) ayrintiYukle();
           gl.uniform1f(U.uAyrT, ayrYuklu ? t : 0); gl.uniform1f(U.uYukUst, D.doku.yukseklik_ust || 5500);
-          gl.uniform1f(U.uAyrBitti, ayrYuklu && t > 0 && ayrDur.anahtar === ayrAnahtar() ? ayrDur.satir / AYR_SERIT : 0);
-          if(G.ayr) G.ayrHedef(Math.ceil(canvas.width / 2), Math.ceil(canvas.height / 2)); }
+          const gg = ayrDur.gosterGor, var_ = ayrYuklu && t > 0 && !!gg && gg.w === canvas.width && gg.h === canvas.height;
+          gl.uniform1f(U.uAyrVar, var_ ? 1 : 0);
+          if(var_){ gl.uniform3f(U.uAyrEski, gg.ox, gg.oy, gg.olcek); gl.uniform2f(U.uAyrBoy, gg.w, gg.h); G.ayrBagla(ayrDur.goster); } }
         gl.uniform1i(U.uMod, {iklim:0, arazi:2, dolasim:3}[katman] ?? 1);
         gl.uniform1f(U.uPiksel, ayar.piksel ? 1 : 0);
         gl.uniform1f(U.uKabartma, ayar.kabartma ? (katman==="arazi" || katman==="dolasim" ? 0.8 : 0.5) : 0);
@@ -978,7 +1004,6 @@ function baslat(J, resimler){
   function kare(){
     akisAdim(performance.now());
     if(kirli){ kirli = false; sinirla();
-      if(ayrSeritGerek()) ayrSerit();
       haritaCiz();
       // tampon korunmuyor: büyüteç ve piksel istekleri çizimle aynı karede
       if(ince && secN) buyutecCiz(secN);
@@ -992,7 +1017,7 @@ function baslat(J, resimler){
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
       kaplamaCiz();
       cerceveDegisti();
-    } else if(ayrSeritGerek()){ ayrSerit(); haritaCiz(); if(ince && secN) buyutecCiz(secN); }
+    } else if(ayrSeritGerek()){ if(ayrSerit()){ haritaCiz(); if(ince && secN) buyutecCiz(secN); } }
     parcacik.adim();
     requestAnimationFrame(kare);
   }
@@ -1581,16 +1606,23 @@ function baslat(J, resimler){
     if(anim){ otoHedef = b; otoSon = performance.now() + 900; }
     kadran.scrollTo({left: b.offsetLeft + b.offsetWidth/2 - kadran.clientWidth/2, behavior: anim ? "smooth" : "instant"}); }
   function katmanAc(c){ if(c.am){ ayar.araziMod = c.am; } katmanSec(c.k, undefined, 280); }
+  let elle = false;       // kadran parmakla ya da tekerlekle kaydırıldı mı (dur yalnız o zaman katman açar)
   kadran.addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if(!b) return;
+    elle = false;          // dokunuş seçimdir, kaydırma değil
     const c = KATMANLAR[+b.dataset.c]; if(c !== simdiki()) katmanAc(c); kadranOrtala(true); });
   { // kaydırma: ortadaki öğe canlı vurgulanır; durunca açılır
     let zz = 0, kare_ = 0;
     const ortadaki = () => { const m = kadran.scrollLeft + kadran.clientWidth/2;
       return kDugme.reduce((a, b) => Math.abs(b.offsetLeft + b.offsetWidth/2 - m) < Math.abs(a.offsetLeft + a.offsetWidth/2 - m) ? b : a); };
     const dur = () => { const b = ortadaki();
+      // Yalnız elle (parmak, tekerlek) yapılan kaydırma katman açar. Kadranın kendi kaydırması (dokunulan katmana
+      // ortalama, yön tuşları, ekran dönmesi) yarıda kalınca ortadakini açıp dokunuşu geri alıyordu: katmana dokunup
+      // hemen başlığa basınca levha açılıyor, kayma bitmiyor, önceki katman geri geliyordu (5 Aralık; testte ara sıra)
+      if(!elle){ otoHedef = null; return; }
       if(otoHedef){ if(b !== otoHedef && performance.now() < otoSon){ zz = setTimeout(dur, 120); return; } otoHedef = null; }
+      elle = false;
       const c = KATMANLAR[+b.dataset.c]; if(c !== simdiki()) katmanAc(c); };
-    for(const t of ["pointerdown", "touchstart", "wheel"]) kadran.addEventListener(t, () => { otoHedef = null; }, {passive: true});
+    for(const t of ["pointerdown", "touchstart", "wheel"]) kadran.addEventListener(t, () => { otoHedef = null; elle = true; }, {passive: true});
     kadran.addEventListener("scroll", () => {
       if(!kare_) kare_ = requestAnimationFrame(() => { kare_ = 0; const b = ortadaki(); for(const x of kDugme) x.classList.toggle("orta", x === b); });
       clearTimeout(zz); zz = setTimeout(dur, 110); }, {passive: true});
