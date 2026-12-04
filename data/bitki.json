@@ -50,7 +50,7 @@
     138,
     108
    ],
-   "pay": 0.0736
+   "pay": 0.0735
   },
   "5": {
    "ad": "Ilıman yaprak döken orman",
@@ -61,7 +61,7 @@
     170,
     70
    ],
-   "pay": 0.0474
+   "pay": 0.0475
   },
   "6": {
    "ad": "Serin karışık orman",
@@ -72,7 +72,7 @@
     118,
     90
    ],
-   "pay": 0.0956
+   "pay": 0.0955
   },
   "7": {
    "ad": "Tayga (iğne yapraklı kuzey ormanı)",
@@ -83,7 +83,7 @@
     84,
     78
    ],
-   "pay": 0.1007
+   "pay": 0.1004
   },
   "8": {
    "ad": "Soğuk yaprak döken orman",
@@ -105,7 +105,7 @@
     128,
     72
    ],
-   "pay": 0.0225
+   "pay": 0.0224
   },
   "10": {
    "ad": "Kurak çalılık ve dikenli savan",
@@ -127,7 +127,7 @@
     200,
     138
    ],
-   "pay": 0.1869
+   "pay": 0.1871
   },
   "12": {
    "ad": "Tundra",
@@ -160,7 +160,7 @@
     176,
     150
    ],
-   "pay": 0.1065
+   "pay": 0.1066
   },
   "16": {
    "ad": "Kuru ağaçlık ve açık orman",

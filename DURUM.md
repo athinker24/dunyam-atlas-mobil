@@ -502,6 +502,20 @@ Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük ka
 ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
 Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.
 
+## Ana arazi 7 ve tektonik paket 6 (4 Aralık, `arazi-ana-7` dalı, YAYINDA DEĞİL)
+
+Sahibin `atlas_ana_paket_7`'si: paket 6'nın aynısı, yalnız koyun doğu kıyısındaki dağ seti korundu (yaklaşık 10 km sahil alçaldı).
+k5 kuralıyla uygulandı (kural paket 6'da bit bit doğrulandı). Paket 6'ya göre 1.219 tuval hücresi yükseldi (35,3-41,8°K,
+0,8-7,1°D; ortanca +32 m, en çok +624 m), alçalan yok, kıyı aynı. Main'e (paket 5) göre: 2.092 hücre, 1.835'i alçaldı, ortanca
+−44 m. Kabartma görseli ve heightmap bloğu paket 6 ile aynı; tektonik paket 6 = paket 5 = paket 4 (yalnız `levha_haritasi.png`),
+Bird tablosu değişmedi.
+
+Sonuç (0,25°, alan ağırlıklı; main / paket 6 / paket 7): kara payı %6,3 / %6,3 / %6,3; kara yağışı 756 / 768 / 767 mm;
+A 8,2 / 8,2 / 8,2; B 38,3 / 37,5 / 37,5; C 18,0 / 18,1 / 18,1; D 24,0 / 24,8 / 24,7; E 11,5 / 11,5 / 11,5; BS 25,3 / 24,4 / 24,5;
+Cs 3,7 / 3,7 / 3,7; Cw 14,2 / 14,3 / 14,3. Bozkır poligonunda BS %31,1 / %25,9 / %26,0 (B 31,8 / 26,7 / 27,0), bozkır biyomu
+%41 / %35 / %35, bozkır sürüleri %39 / %33 / %33. Dağ setinin korunması bozkırı geri getirmiyor: kaybı batıdaki vadi ve etek veriyor.
+Kaynak geçidi: eşik yok, tohum 667 m, çıkış 35,64°K 0,13°D. 12/12 tutarlılık, 34/34 test. Su: 1.886 kol, 44 göl, 82 delta.
+
 ## Ana arazi 6 ve tektonik paket 5 (4 Aralık, `arazi-ana-6` dalı, YAYINDA DEĞİL)
 
 Sahibin `atlas_ana_paket_6`'sı: iç denizin kuzey kıyısında, Kaynak'ın güney ucundan koyun doğu kıyısına kadar dağlar 40-70 km'lik

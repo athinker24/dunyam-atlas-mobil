@@ -41,7 +41,7 @@
    "60": 2010.0
   }
  },
- "buzul_sayisi_300km2_ustu": 485,
+ "buzul_sayisi_300km2_ustu": 488,
  "buzullar_en_buyuk_40": [
   {
    "enlem_boylam": [
@@ -54,7 +54,7 @@
    "alan_km2": 22288,
    "uzunluk_km": 479,
    "en_kalin_m": 2215,
-   "aki_km3_yil": 0.038,
+   "aki_km3_yil": 0.031,
    "dil_yukseklik_m": 824,
    "bitis": "kara",
    "fiyort": false,
@@ -71,7 +71,7 @@
    "alan_km2": 18189,
    "uzunluk_km": 519,
    "en_kalin_m": 1706,
-   "aki_km3_yil": 0.589,
+   "aki_km3_yil": 0.59,
    "dil_yukseklik_m": -50,
    "bitis": "deniz",
    "fiyort": true,
@@ -139,7 +139,7 @@
    "alan_km2": 11128,
    "uzunluk_km": 257,
    "en_kalin_m": 1270,
-   "aki_km3_yil": 0.041,
+   "aki_km3_yil": 0.042,
    "dil_yukseklik_m": 1331,
    "bitis": "kara",
    "fiyort": false,
@@ -156,7 +156,7 @@
    "alan_km2": 10934,
    "uzunluk_km": 345,
    "en_kalin_m": 1393,
-   "aki_km3_yil": 0.034,
+   "aki_km3_yil": 0.035,
    "dil_yukseklik_m": 218,
    "bitis": "kara",
    "fiyort": false,
@@ -224,7 +224,7 @@
    "alan_km2": 9206,
    "uzunluk_km": 164,
    "en_kalin_m": 1874,
-   "aki_km3_yil": 1.198,
+   "aki_km3_yil": 1.196,
    "dil_yukseklik_m": 662,
    "bitis": "kara",
    "fiyort": false,
@@ -257,7 +257,7 @@
    "dagdan_km": 2686,
    "alan_km2": 8916,
    "uzunluk_km": 196,
-   "en_kalin_m": 1225,
+   "en_kalin_m": 1226,
    "aki_km3_yil": 0.031,
    "dil_yukseklik_m": 803,
    "bitis": "kara",
@@ -292,7 +292,7 @@
    "alan_km2": 7813,
    "uzunluk_km": 152,
    "en_kalin_m": 1477,
-   "aki_km3_yil": 0.178,
+   "aki_km3_yil": 0.182,
    "dil_yukseklik_m": 1648,
    "bitis": "kara",
    "fiyort": false,
@@ -410,8 +410,8 @@
    "dagdan_km": 706,
    "alan_km2": 6234,
    "uzunluk_km": 118,
-   "en_kalin_m": 1180,
-   "aki_km3_yil": 0.223,
+   "en_kalin_m": 1179,
+   "aki_km3_yil": 0.222,
    "dil_yukseklik_m": 2780,
    "bitis": "kara",
    "fiyort": false,
@@ -462,7 +462,7 @@
    "alan_km2": 6046,
    "uzunluk_km": 141,
    "en_kalin_m": 2042,
-   "aki_km3_yil": 5.55,
+   "aki_km3_yil": 5.541,
    "dil_yukseklik_m": -50,
    "bitis": "deniz",
    "fiyort": true,
@@ -512,12 +512,12 @@
    "dagdan_km": 1159,
    "alan_km2": 5539,
    "uzunluk_km": 168,
-   "en_kalin_m": 1994,
-   "aki_km3_yil": 0.484,
+   "en_kalin_m": 1993,
+   "aki_km3_yil": 0.473,
    "dil_yukseklik_m": 529,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.28
+   "kazi": 0.279
   },
   {
    "enlem_boylam": [
@@ -648,8 +648,8 @@
    "dagdan_km": 1112,
    "alan_km2": 4840,
    "uzunluk_km": 123,
-   "en_kalin_m": 1459,
-   "aki_km3_yil": 0.023,
+   "en_kalin_m": 1458,
+   "aki_km3_yil": 0.017,
    "dil_yukseklik_m": 1628,
    "bitis": "kara",
    "fiyort": false,
@@ -700,7 +700,7 @@
    "alan_km2": 4659,
    "uzunluk_km": 154,
    "en_kalin_m": 1459,
-   "aki_km3_yil": 0.224,
+   "aki_km3_yil": 0.225,
    "dil_yukseklik_m": 40,
    "bitis": "deniz",
    "fiyort": true,
@@ -716,8 +716,8 @@
    "dagdan_km": 2036,
    "alan_km2": 4645,
    "uzunluk_km": 115,
-   "en_kalin_m": 1155,
-   "aki_km3_yil": 0.09,
+   "en_kalin_m": 1157,
+   "aki_km3_yil": 0.092,
    "dil_yukseklik_m": 1302,
    "bitis": "kara",
    "fiyort": false,
@@ -1006,7 +1006,7 @@
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
    "besleyen_buzul_km2": 5539,
-   "kazi": 0.28,
+   "kazi": 0.279,
    "yukseklik_m": 529,
    "bugun": "açık su"
   },
@@ -1210,14 +1210,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    55.42,
+    55.33,
     9.01
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3855,
+   "besleyen_buzul_km2": 3909,
    "kazi": 0.002,
-   "yukseklik_m": 1820,
+   "yukseklik_m": 1782,
    "bugun": "açık su"
   },
   {
@@ -1351,7 +1351,7 @@
    "dag": "5",
    "dag_ad": "İç denizdeki ada (6)",
    "besleyen_buzul_km2": 3014,
-   "kazi": 0.263,
+   "kazi": 0.262,
    "yukseklik_m": -50,
    "bugun": "açık su"
   },
@@ -1891,7 +1891,7 @@
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
    "besleyen_buzul_km2": 1628,
-   "kazi": 0.118,
+   "kazi": 0.117,
    "yukseklik_m": 845,
    "bugun": "açık su"
   },
@@ -2116,7 +2116,7 @@
    "dag": "5",
    "dag_ad": "İç denizdeki ada (6)",
    "besleyen_buzul_km2": 1378,
-   "kazi": 0.049,
+   "kazi": 0.048,
    "yukseklik_m": 297,
    "bugun": "açık su"
   },
@@ -2595,14 +2595,14 @@
  ],
  "sirk_dag_basina": {
   "1": {
-   "sirk": 1059,
-   "bugun_buzsuz_sirk_golu_adayi": 938
+   "sirk": 1060,
+   "bugun_buzsuz_sirk_golu_adayi": 939
   },
   "5": {
    "sirk": 748,
    "bugun_buzsuz_sirk_golu_adayi": 592
   }
  },
- "sirk_sayisi": 1807,
- "tarn_sayisi": 1530
+ "sirk_sayisi": 1808,
+ "tarn_sayisi": 1531
 }
