@@ -502,6 +502,23 @@ Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük ka
 ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
 Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.
 
+## Ana arazi 8 ve tektonik paket 7 (4 Aralık, `arazi-ana-8` dalı, YAYINDA DEĞİL)
+
+Sahibin `atlas_ana_paket_8`'i: paket 7'ye ek olarak koyun kuzey kıyısı ve koy ile dar giriş arasındaki yarımada kıyı seti olarak
+yükseltildi (doğudaki dağ sırası koyun kuzeyini dolanıp yarımadaya bağlanıyor); gerekçe paket 6-7'de iç kesime sızan nem. k5 kuralıyla
+uygulandı. Paket 7'ye göre 2.392 tuval hücresi (tek bölge, merkezi 40,0°K 3,7°D): 1.915'i yükseldi, 478'i alçaldı, ortalama +184 m,
+en çok +1.227 m; kıyı aynı. Kabartma görseli ve heightmap bloğu aynı; tektonik paket 7 öncekilerle aynı (yalnız `levha_haritasi.png`).
+
+Sonuç (0,25°, alan ağırlıklı; paket 5 (main) / 6 / 7 / 8): kara yağışı 756 / 768 / 767 / 760 mm; B 38,3 / 37,5 / 37,5 / 38,6;
+C 18,0 / 18,1 / 18,1 / 18,1; D 24,0 / 24,8 / 24,7 / 23,6; BS 25,3 / 24,4 / 24,5 / 25,5; A 8,2, E 11,5, Cs 3,7, Cw 14,2-14,3, kara
+payı %6,3 hepsinde. Bozkır poligonunda BS %31,1 / %25,9 / %26,0 / %33,1 (B 31,8 / 26,7 / 27,0 / 34,3), bozkır biyomu %41 / %35 / %35 / %43,
+bozkır sürüleri %39 / %33 / %33 / %41.
+Yağış bandı (paket 6'nın 200 mm'den çok ıslattığı kara hücreleri, 38,4-42,9°K, 7,1°B-11,9°D, 348 hücre): poligon içindeki kısmı
+(72 hücre) 278 / 729 / 711 / 300 mm, yani kıyı düzenlemesinden önceki düzeye döndü (+22 mm); poligon dışındaki kıyı kısmı
+1.880 / 3.411 / 3.122 / 2.818 mm (yağış şimdi kıyı setinin denize bakan yüzüne düşüyor). Bütün poligon 444 / 475 / 474 / 436 mm;
+poligon hücrelerinin %87'sinde paket 8 ile paket 5 farkı %10'dan az. Kaynak geçidi: eşik yok, tohum 667 m, çıkış 35,64°K 0,13°D.
+12/12 tutarlılık, 34/34 test. Su: 1.861 kol, 46 göl, 84 delta.
+
 ## Ana arazi 7 ve tektonik paket 6 (4 Aralık, `arazi-ana-7` dalı, YAYINDA DEĞİL)
 
 Sahibin `atlas_ana_paket_7`'si: paket 6'nın aynısı, yalnız koyun doğu kıyısındaki dağ seti korundu (yaklaşık 10 km sahil alçaldı).
