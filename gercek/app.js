@@ -244,7 +244,7 @@ const ARAZI_ADRES = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/
 // araziDos: inmiş (durum 1: c gölge, r renk) ya da düşmüş (-1) döşemeler, LRU; araziYol: yoldaki istekler.
 // 160 döşeme × iki 256² tuval ≈ 84 MB üst sınır
 const araziDos = new Map(), araziYol = new Map(); const ARAZI_EN_COK = 160, ARAZI_ES = 6;
-let araziIste = [], araziGor = "", araziZaman = 0;
+let araziIste = [], araziGor = "", araziZaman = 0, araziSonT = 0, araziAralik = 0, araziBekle = 120;
 const golgeTuval = document.createElement("canvas"), golgeX = golgeTuval.getContext("2d");
 // gereken seviye kendi gölge döşemelerimizin üstünde mi
 const araziGerek = () => S.kabartma && S.katman !== "dolasim" && Math.ceil(Math.log2(V.k*dpr/(1024/360)) - 0.15) > D.dizin.golge.ust;
@@ -259,14 +259,14 @@ function araziKoy(a, o){ araziDos.delete(a); araziDos.set(a, o);
    Eskiden her karede ekrandaki bütün döşemeler isteniyordu: hızlı bir yakınlaşma z6'dan z12'ye her ara seviyenin
    döşemelerini istiyordu (ölçüldü: tek hareket ~300-400 istek), tarayıcı sunucuya aynı anda ~6 istek açtığından son
    görünümün döşemeleri bayat isteklerin arkasında saniyelerce bekliyordu. Şimdi: istek listesi yalnız son görünüm,
-   ortadan dışa; görünüm değişirken yeni istek açılmaz, 120 ms durunca listede olmayan yoldaki istekler kesilir
+   ortadan dışa; görünüm değişirken yeni istek açılmaz, 120 ms (seyrek karede kare aralığının 2,5 katı) durunca listede olmayan yoldaki istekler kesilir
    (src = ""), aynı anda en çok 6 istek. */
 function araziPompa(){ const ist = new Set(araziIste);
   for(const [a, y] of araziYol) if(!ist.has(a)){ y.iptal(); araziYol.delete(a); }
   for(const a of araziIste){ if(araziYol.size >= ARAZI_ES) break; if(!araziDos.has(a) && !araziYol.has(a)) araziBaslat(a); } }
 function araziBitti(a, o){ araziYol.delete(a); araziKoy(a, o);
   if(o.durum === -1) setTimeout(() => { if(araziDos.get(a) === o) araziDos.delete(a); }, 30000);     // 30 s sonra yeniden denenebilir
-  if(araziImza() === araziGor) araziPompa();          // görünüm duruyorsa boşalan yuvaya sıradaki istek hemen
+  if(araziImza() === araziGor && performance.now() - araziSonT >= araziBekle) araziPompa();   // görünüm duruyorsa boşalan yuvaya sıradaki istek hemen
   araziCizIste(); }
 const araziImza = () => `${V.k},${V.ox},${V.oy},${innerWidth},${innerHeight}`;
 // gelen döşemeler en çok 150 ms'de bir çizdirir (her döşemede bütün harita yeniden çiziliyordu); sıradaki isteği
@@ -396,9 +396,15 @@ function araziCiz(hx, ne = "c"){ const {z, x0, x1, y0, y1} = araziGorunen();
       if(p && p.durum === 1){ const sb = 256/f; if(p[ne]) araziParca(hx, p[ne], (x%f)*sb, (y%f)*sb, sb, z, x, y); break; } } }
   if(ne !== "c") return;
   araziIste = liste.sort((a, b) => a[0] - b[0]).map(v => v[1]);
-  const gor = araziImza();
-  clearTimeout(araziZaman);
-  if(gor === araziGor) araziPompa(); else { araziGor = gor; araziZaman = setTimeout(araziPompa, 120); } }
+  // Görünüm son değişiminden beri "araziBekle" kadar durduysa istek açılır. Eskiden aynı görünümde ikinci bir çizim (aynı
+  // karede hareketin çizimi ve gelen döşemenin istediği çizim) beklemeden açıyordu: hızlı yakınlaşma ara seviyelerin
+  // döşemelerini yine istiyordu (CI'da tek harekette 88-117, yerelde 36-156 istek). Bekleme kare aralığına da uyar: kareler
+  // seyrekse (yavaş telefon, yazılımsal GPU) hareket içindeki aralığın 2,5 katı; 1 s'den uzun duraklama yeni harekettir.
+  const gor = araziImza(), t = performance.now();
+  if(gor === araziGor){ if(t - araziSonT >= araziBekle){ clearTimeout(araziZaman); araziPompa(); } return; }
+  const d = t - araziSonT; araziAralik = d < 1000 ? 0.5*araziAralik + 0.5*d : 0; araziSonT = t;
+  araziGor = gor; araziBekle = Math.max(120, 2.5*araziAralik);
+  clearTimeout(araziZaman); araziZaman = setTimeout(araziPompa, araziBekle); }
 const hamAl = kat => (z, x, y, eski) => { const o = doseme(kat, z, x, y); return o.durum === 1 ? o.img : o.durum === -1 ? false : null; };
 function ciz(){
   const W = zc.width, H = zc.height;
