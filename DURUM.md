@@ -502,5 +502,21 @@ Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük ka
 ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
 Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.
 
+## Ana arazi 6 ve tektonik paket 5 (4 Aralık, `arazi-ana-6` dalı, YAYINDA DEĞİL)
+
+Sahibin `atlas_ana_paket_6`'sı: iç denizin kuzey kıyısında, Kaynak'ın güney ucundan koyun doğu kıyısına kadar dağlar 40-70 km'lik
+bir eteğe çevrildi, koy başından çanağa inen bir nehir vadisi açıldı. k5 kuralıyla uygulandı (tuval 57 satır kuzeye). Paket 5'e göre
+fark tek bölgede (35,6-42,8°K, 8,3°B-6,9°D, merkezi 40,1°K 0,3°D): 2.760 tuval hücresi, 2.509'u alçaldı, ortanca −58 m, en çok
+−1.662 m; kara/deniz sınırı DEĞİŞMEDİ (paketin "kıyı değişti" notu paket 4 çerçevesine göre), akıntılar aynı. Değişen hücrelerin
+238'i bozkır poligonunun batı kenarında. Kabartma görseli paket 5'inkiyle aynı (etek ve vadi işlenmemiş; örtüşme 0,991); 16k
+değişmedi, ince ayrıntı eski dağların izini taşıyor. Tektonik paket 5 paket 4 ile aynı (yalnız `levha_haritasi.png` yenilendi),
+Bird tablosu değişmedi.
+
+Sonuç (0,25°, alan ağırlıklı; main / arazi-ana-6): kara payı %6,3 / %6,3; kara yağışı 756 / 768 mm; A 8,2 / 8,2; B 38,3 / 37,5;
+C 18,0 / 18,1; D 24,0 / 24,8; E 11,5 / 11,5; BS 25,3 / 24,4; Cs 3,7 / 3,7; Cw 14,2 / 14,3. Bozkır poligonunda BS %31,1 / %25,9
+(B 31,8 / 26,7), bozkır biyomu %41 / %35, bozkır sürüleri %39 / %33 (yerini serin karışık orman ve ılıman orman alıyor).
+Kaynak geçidi: eşik yok (paket 5'te de yoktu), tohum 667 m, yol denize (35,6°K 0,1°D) hiç yükselmiyor. 12/12 tutarlılık,
+34/34 test. Su: 1.894 kol, 44 göl, 80 delta. Derinlik değişmedi (ortalama 1.221 m).
+
 ## Ölçüm aracı (4 Aralık, YAYINDA)
 Dünyam ve Gerçek Dünya'da mesafe ve alan ölçümü: dokun ve sürükle, büyüteç, küre üstünde hesap, atlasa özgü sonuç kartı (profil, Köppen şeridi; alanda içindekiler). Ayrıntı CLAUDE.md §1 "Ölçüm". Test 34/34.
