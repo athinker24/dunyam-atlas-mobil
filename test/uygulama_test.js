@@ -297,6 +297,8 @@ const RENK = async () => { const A = window.__atlas, a = [];
     // Gercek Dunya atlasi (gercek/, varsa): ayni arayuz; dokununca cagri, ayrinti, kadran, arama
     if (fs.existsSync(path.join(KOK, "gercek", "index.html"))) {
       const y = await ctx.newPage(), gh = []; y.on("pageerror", e => gh.push(e.message));
+      // yakin olcek kabartmasi AWS Terrain Tiles'tan gelir; test aga cikmaz: istekler sayilir ve kesilir (kesik ag yolu)
+      const arazIstek = []; await y.route("**/elevation-tiles-prod/**", r => { arazIstek.push(r.request().url()); return r.abort(); });
       await y.goto(`http://127.0.0.1:${port}/gercek/`, { waitUntil: "load" });
       const ac = await y.waitForFunction(() => window.__gercek && document.querySelector("#yukleniyor").hidden, null, { timeout: 60000 }).then(() => true, () => false);
       if (ac) {
@@ -363,6 +365,12 @@ const RENK = async () => { const A = window.__atlas, a = [];
           const km = +om.replace(/\D/g, "");
           denetle("gercek: olcum Istanbul-Ankara ~349 km, ucgen alan km2 ve kara payi", km > 330 && km < 370 && /km²/.test(oa[0]) && /kara %/.test(oa[1]), `${om} / ${oa[0]}`);
           await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+          // yakin olcek: Toroslar'da gercek yukseklik dosemeleri istenir (Terrarium, z 6-12); ag yoksa ETOPO golgesi kalir, hata yok
+          const ilk = arazIstek.length;
+          await y.evaluate(() => { const g = window.__gercek, V = g.V; V.k = 900; V.ox = innerWidth/2 - (33.3 + 180)*900; V.oy = innerHeight/2 - (90 - 37)*900; g.ciz(); });
+          await y.waitForTimeout(1500);
+          const ar = await y.evaluate(() => window.__gercek.durum().arazi), yeni = arazIstek.slice(ilk);
+          denetle("gercek: yakinda gercek yukseklik dosemeleri istenir, ag yokken bozulmaz", ar.gerek && ar.z >= 10 && yeni.length > 0 && yeni.every(u => /\/terrarium\/\d+\/\d+\/\d+\.png$/.test(u)) && (ar.dos["-1"] || 0) > 0, JSON.stringify({ ...ar, istek: yeni.length, ornek: yeni[0] }));
         }
       } else denetle("gercek: aciliyor", false);
       denetle("gercek: sayfa hatasi yok", gh.length === 0, gh.join(" | "));

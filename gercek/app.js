@@ -215,7 +215,7 @@ let istek = 0;
 function cizIste(){ if(!istek) istek = requestAnimationFrame(() => { istek = 0; ciz(); }); }
 function seviye(ust){ return Math.max(0, Math.min(ust, Math.ceil(Math.log2(V.k*dpr/(1024/360)) - 0.15))); }
 // seyrek: en ince seviyede döşeme yalnız karada; olmayan yerde kaba seviye büyütülür
-function dosemeleriCiz(kat, ust, al, seyrek){ const z = seviye(ust), n = 2**z, dd = 180/n, g = gorunen();
+function dosemeleriCiz(kat, ust, al, seyrek, hx = zx){ const z = seviye(ust), n = 2**z, dd = 180/n, g = gorunen();
   const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
   const x0 = Math.max(0, Math.floor((l0+180)/dd)), x1 = Math.min(2*n-1, Math.floor((l1+180)/dd));
   const y0 = Math.max(0, Math.floor((90-a1)/dd)), y1 = Math.min(n-1, Math.floor((90-a0)/dd));
@@ -224,14 +224,73 @@ function dosemeleriCiz(kat, ust, al, seyrek){ const z = seviye(ust), n = 2**z, d
     const sx = Math.floor(((x*dd)*V.k + V.ox)*dpr), sy = Math.floor(((y*dd)*V.k + V.oy)*dpr);
     const ex = Math.floor((((x+1)*dd)*V.k + V.ox)*dpr), ey = Math.floor((((y+1)*dd)*V.k + V.oy)*dpr);
     let c = al(z, x, y);
-    if(c){ zx.drawImage(c, sx, sy, ex - sx, ey - sy); continue; }
+    if(c){ hx.drawImage(c, sx, sy, ex - sx, ey - sy); continue; }
     if(c === false && !seyrek) continue;
     // henüz yok: daha kaba seviyeden ilgili parça
     for(let zz=z-1; zz>=0; zz--){ const f = 2**(z-zz), px_ = Math.floor(x/f), py_ = Math.floor(y/f);
       const cc_ = al(zz, px_, py_, true); if(cc_ === false) break; if(!cc_) continue;
-      const s = 512/f; zx.drawImage(cc_, (x%f)*s, (y%f)*s, s, s, sx, sy, ex - sx, ey - sy); break; } }
+      const s = 512/f; hx.drawImage(cc_, (x%f)*s, (y%f)*s, s, s, sx, sy, ex - sx, ey - sy); break; } }
   return z;
 }
+/* ---- Yakın ölçekte gerçek yükseklik gölgesi (5 Aralık; sahibi: "gerçek dünyaya da gerçek dünya verileri ile olan bir
+   versiyonunu yap"). Kendi gölge döşemelerimiz z5'te (ETOPO 2022 30″, ~1,2 km) bitiyor; en yakın ölçekte bir pikselleri
+   telefonda ~55-85 ekran pikseline büyüyordu. Ötesinde ekrandaki yükseklik döşemeleri canlı okunur: Mapzen Terrain Tiles
+   (AWS Open Data; kara SRTM ~30 m, kutuplarda GMTED/ArcticDEM, deniz ETOPO1), Terrarium kodu (m = R·256 + G + B/256 − 32768),
+   Web Mercator 256 px. Gölge zemin.py boya() ile aynı formül (dört yönlü ışık, ölçeğe göre abartı); eşit dereceli haritaya
+   enlem şeritleriyle yerleştirilir. İnmemiş ya da internetsiz yerde ETOPO gölgesi kalır. Görüntülenen döşemelerin konumu
+   AWS'ye gider (yer araması Nominatim'e gittiği gibi). Atıf: github.com/tilezen/joerd/blob/master/docs/attribution.md */
+const ARAZI_ADRES = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+const araziDos = new Map(); const ARAZI_EN_COK = 320;
+const golgeTuval = document.createElement("canvas"), golgeX = golgeTuval.getContext("2d");
+// gereken seviye kendi gölge döşemelerimizin üstünde mi
+const araziGerek = () => S.kabartma && S.katman !== "dolasim" && Math.ceil(Math.log2(V.k*dpr/(1024/360)) - 0.15) > D.dizin.golge.ust;
+// Mercator seviyesi: döşeme pikseli ~1,4 cihaz pikseli (6..12; SRTM ~z12'de doğal çözünürlükte)
+const araziZ = () => Math.max(6, Math.min(12, Math.ceil(Math.log2(V.k*dpr*360/256) - 0.5)));
+const mercY = (lat, n) => (1 - Math.log(Math.tan(lat*DEG) + 1/Math.cos(lat*DEG))/Math.PI)/2*n;
+const mercLat = (y, n) => Math.atan(Math.sinh(Math.PI*(1 - 2*y/n)))/DEG;
+function araziDoseme(z, x, y){ const a = `${z}/${x}/${y}`; let o = araziDos.get(a);
+  if(o){ araziDos.delete(a); araziDos.set(a, o); return o; }          // en son kullanılan sona (LRU)
+  o = {durum: 0}; araziDos.set(a, o);
+  if(araziDos.size > ARAZI_EN_COK) araziDos.delete(araziDos.keys().next().value);
+  const im = new Image(); im.crossOrigin = "anonymous";
+  im.onload = () => { try { o.c = araziGolge(im, z, y); o.durum = 1; } catch(e){ o.durum = -1; } ciz(); };
+  im.onerror = () => { o.durum = -1; setTimeout(() => { if(araziDos.get(a) === o) araziDos.delete(a); }, 30000); };   // 30 s sonra yeniden denenebilir
+  im.src = ARAZI_ADRES(z, x, y); return o; }
+// zemin.py boya(): yönlü ışık (315 %50, 270 %20, 0 %20, 225 %10; yükseklik açısı 45°), 128 nötr; deniz tabanı zayıf (%35)
+function araziGolge(im, z, ty){
+  const N = 256, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d", {willReadFrequently: true});
+  g.drawImage(im, 0, 0); const p = g.getImageData(0, 0, N, N).data, h = new Float32Array(N*N);
+  for(let i=0;i<N*N;i++) h[i] = p[4*i]*256 + p[4*i+1] + p[4*i+2]/256 - 32768;
+  const out = g.createImageData(N, N), o = out.data, n = 2**z, sa = Math.SQRT1_2, ca = Math.SQRT1_2;
+  const yon = [[315, .5], [270, .2], [0, .2], [225, .1]].map(([az, w]) => [w, Math.sin(az*DEG), Math.cos(az*DEG)]);
+  for(let r=0;r<N;r++){
+    const lat = mercLat(ty + (r + 0.5)/N, n), m = 40075016.686*Math.cos(lat*DEG)/(N*n);   // piksel, metre (Mercator yerel ölçeği)
+    // abartı zemin.py'deki gibi ölçekle azalır, ama en az 1: formül 1-2 km'lik pikseller için; 60 m'de ~0,2 verip dağları düzlüyordu
+    const zEs = Math.log2(39135.8/Math.max(m, 1)), abart = Math.max(1, Math.min(2, 2*2**((4 - zEs)*0.6)));
+    const r0 = Math.max(0, r-1), r1 = Math.min(N-1, r+1);
+    for(let q=0;q<N;q++){ const q0 = Math.max(0, q-1), q1 = Math.min(N-1, q+1);
+      const ny = (h[r1*N+q] - h[r0*N+q])/((r1 - r0)*m)*abart, nx = -(h[r*N+q1] - h[r*N+q0])/((q1 - q0)*m)*abart;
+      const nn = Math.sqrt(nx*nx + ny*ny + 1); let sh = 0;
+      for(const [w, s_, c_] of yon) sh += w*(sa + ca*(nx*s_ + ny*c_))/nn;
+      let v = (sh - sa)*260; if(h[r*N+q] <= 0) v *= 0.35;
+      v = Math.max(0, Math.min(255, 128 + v)); const k = 4*(r*N+q); o[k] = o[k+1] = o[k+2] = v; o[k+3] = 255; } }
+  g.putImageData(out, 0, 0); return c; }
+// ekrandaki Mercator döşemelerini eşit dereceli haritaya enlem şeritleriyle çizer; hazır olmayanı ister
+function araziCiz(hx){ let z = araziZ();
+  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
+  const kes = v => Math.max(-85.05, Math.min(85.05, v));
+  let n, x0, x1, y0, y1;
+  for(;;){ n = 2**z; x0 = Math.max(0, Math.floor((l0+180)/360*n)); x1 = Math.min(n-1, Math.floor((l1+180)/360*n));
+    y0 = Math.max(0, Math.floor(mercY(kes(a1), n))); y1 = Math.min(n-1, Math.floor(mercY(kes(a0), n)));
+    if((x1-x0+1)*(y1-y0+1) <= 90 || z <= 6) break; z--; }            // en çok ~90 döşeme
+  const serit = z >= 9 ? 2 : z >= 7 ? 4 : 8, sb = 256/serit;
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+    const o = araziDoseme(z, x, y); if(o.durum !== 1) continue;
+    const lo0 = x/n*360 - 180, lo1 = (x+1)/n*360 - 180;
+    for(let s=0;s<serit;s++){
+      const [sx0, sy0] = ekranA(lo0, mercLat(y + s/serit, n)), [sx1, sy1] = ekranA(lo1, mercLat(y + (s+1)/serit, n));
+      const X0 = Math.floor(sx0*dpr), Y0 = Math.floor(sy0*dpr), X1 = Math.ceil(sx1*dpr), Y1 = Math.ceil(sy1*dpr);
+      hx.drawImage(o.c, 0, s*sb, 256, sb, X0, Y0, X1 - X0, Y1 - Y0); } } }
 const hamAl = kat => (z, x, y, eski) => { const o = doseme(kat, z, x, y); return o.durum === 1 ? o.img : o.durum === -1 ? false : null; };
 function ciz(){
   const W = zc.width, H = zc.height;
@@ -252,8 +311,21 @@ function ciz(){
     zx.globalCompositeOperation = "destination-over"; zx.fillStyle = "#0b141a"; zx.fillRect(0, 0, W, H); zx.globalCompositeOperation = "source-over";
     // kara üstte koyu zemin: deniz sıcaklığı yalnız denizde
     zx.globalAlpha = 0.85; dosemeleriCiz("kop", 2, (z, x, y) => karaMaske(z, x, y)); zx.globalAlpha = 1; }
-  if(S.kabartma){ zx.globalCompositeOperation = "soft-light"; zx.globalAlpha = k === "yukseklik" ? 1 : 0.9;
-    dosemeleriCiz("golge", D.dizin.golge.ust, hamAl("golge"), true); zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1; }
+  if(S.kabartma){
+    if(araziGerek()){
+      // yakında: önce kendi gölgemiz (alt kat), üstüne gerçek yükseklik döşemelerinin gölgesi; birlikte tek seferde karışır
+      if(golgeTuval.width !== W || golgeTuval.height !== H){ golgeTuval.width = W; golgeTuval.height = H; }
+      golgeX.setTransform(1, 0, 0, 1, 0, 0); golgeX.globalCompositeOperation = "source-over"; golgeX.globalAlpha = 1;
+      golgeX.fillStyle = "#808080"; golgeX.fillRect(0, 0, W, H); golgeX.imageSmoothingEnabled = true; golgeX.imageSmoothingQuality = "high";
+      dosemeleriCiz("golge", D.dizin.golge.ust, hamAl("golge"), true, golgeX); araziCiz(golgeX);
+      // soft-light kanalı 0 ya da 255 olan renge dokunmaz (Köppen'in saf sarısı, moru): renkli katmanlarda hard-light,
+      // 128 yine nötr, gölge yarısı çarpar, ışık yarısı açar; yükseklik rampası yumuşak renkli, orada soft-light yeter
+      if(k === "yukseklik"){ zx.globalCompositeOperation = "soft-light"; zx.globalAlpha = 1; }
+      else { zx.globalCompositeOperation = "hard-light"; zx.globalAlpha = 0.5; }
+      zx.drawImage(golgeTuval, 0, 0);
+    } else { zx.globalCompositeOperation = "soft-light"; zx.globalAlpha = k === "yukseklik" ? 1 : 0.9;
+      dosemeleriCiz("golge", D.dizin.golge.ust, hamAl("golge"), true); }
+    zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1; }
   cizgiCiz(); olcCiz(); olcekCubugu(); cozunurlukYaz(Math.max(zz, zKat)); cerceveDegisti();
 }
 function karaMaske(z, x, y){ const a = `karam|${z}/${x}_${y}`; if(renkli.has(a)) return renkli.get(a);
@@ -1178,6 +1250,7 @@ function sinifListesi(){ const pay = D.kop.pay; let h = "";
 function kaynaklarYaz(){ const k = [
   ["Köppen-Geiger sınıfları", "Beck vd. 2023, Scientific Data 10, 724; 1991-2020, 1 km", "https://www.nature.com/articles/s41597-023-02549-6"],
   ["Yükseklik ve deniz tabanı", "ETOPO 2022, 60 yay saniyesi, yüzey yüksekliği (NOAA NCEI)", "https://www.ncei.noaa.gov/products/etopo-global-relief-model"],
+  ["Yakın ölçekte kabartma", "Mapzen Terrain Tiles, AWS Open Data (internetten, yakınlaşınca): SRTM, GMTED2010 ve 3DEP (USGS), ETOPO1 (NOAA), ArcticDEM (DigitalGlobe, NSF), EU-DEM (Produced using Copernicus data), Kanada CDEM, Avusturya DGM, Birleşik Krallık Environment Agency ve diğerleri", "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"],
   ["Aylık sıcaklık ve yağış", "WorldClim 2.1, 1970-2000, 2,5 yay dakikası (Fick ve Hijmans 2017)", "https://www.worldclim.org/data/worldclim21.html"],
   ["Tarım", "Isı ve su: WorldClim 2.1 (Oudin vd. 2005 potansiyel buharlaşması, toprak kovası); arazi: ETOPO 2022; nehir ve göl: Natural Earth. Dünyam'daki Tarım katmanıyla aynı dört etken ve birleşim", null],
   ["GAEZ uygunluk", "FAO ve IIASA, GAEZ v4 ekin uygunluk indeksi (Fischer vd. 2021), 15 ekinden en uygunu, 1981-2010, yüksek girdi, 5 yay dakikası", "https://gaez.fao.org/"],
@@ -1218,6 +1291,7 @@ async function baslat(){
   vektorYukle("su"); vektorYukle("buz"); if(S.sinir) vektorYukle("sinir");
   fetch("veri/idari.json").then(r => r.json()).then(d => { for(const k of ["1","2"]) d[k].set = new Set(d[k].var); IDARI = d; cizIste(); });
   fetch("veri/etiket.json", {priority: "low"}).then(r => r.json()).then(e => { ETIKET = e.sort((a, b) => (a[3] - 1.5*a[4]) - (b[3] - 1.5*b[4])); cizIste(); });   // başkentler önce
-  window.__gercek = {V, S, durum: () => ({katman: S.katman, ay: S.ay, isaret, detay: dDurak, k: V.k})};
+  window.__gercek = {V, S, ciz, durum: () => ({katman: S.katman, ay: S.ay, isaret, detay: dDurak, k: V.k,
+    arazi: {gerek: araziGerek(), z: araziZ(), dos: [...araziDos.values()].reduce((o, d) => (o[d.durum] = (o[d.durum] || 0) + 1, o), {})}})};
 }
 baslat().catch(e => { $("#yukleniyor").innerHTML = `<span>Yüklenemedi: ${e.message}</span>`; });

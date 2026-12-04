@@ -18,6 +18,7 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 |---|---|---|---|
 | Köppen-Geiger | z5 | ~1.2 km (~1.5 km²) | Beck vd. 2023, 1991-2020, 1 km |
 | zemin (arazi rengi, deniz derinliği), kabartma | karada z5, denizde z4 | ~1.2 km, denizde ~2.4 km | ETOPO 2022, 30″ (~0.93 km) ve 60″ |
+| yakın ölçekte kabartma (internetle) | Web Mercator z6-z12 | ekvatorda ~38 m (z12) | Mapzen Terrain Tiles, AWS Open Data (karada çoğunlukla SRTM 30 m) |
 | aylık sıcaklık, yağış, kar örtüsü | z3 | ~4.9 km | WorldClim 2.1, 1970-2000, 2.5′ (~4.6 km) |
 | kart için yükseklik | karada z4, denizde z2 | ~2.4 km, denizde ~9.8 km | ETOPO 2022 30″, 4 m adım |
 | deniz yüzeyi sıcaklığı ve buz | 0.5° | ~55 km | NOAA OISST v2.1, 1991-2020 |
@@ -28,6 +29,31 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 | il sınırları | çizgi, 0.005° | | Natural Earth 10m admin-1 |
 | ilçe sınırları | çizgi, 0.001° | | geoBoundaries CGAZ ADM2 (~49 bin birim) |
 | yer adları, çevrimdışı arama | ~40 bin yer | | Natural Earth (Türkçe adlar) ve GeoNames cities15000 |
+
+## Yakın ölçekte kabartma (5 Aralık)
+
+Sahibi: "gerçek dünyaya da gerçek dünya verileri ile olan bir versiyonunu yap" (Dünyam'daki arazi ayrıntısının
+karşılığı). Dünyam'da ince arazi verisi olmadığı için ayrıntı üretilir; burada gerçek veri var, o yüzden üretilmez,
+okunur. Kendi gölge döşemelerimiz z5'te (ETOPO 2022 30″) bitiyor; ekranda bir z5 pikseli ~1,1 cihaz pikselini
+geçince (`araziGerek`) ekrandaki Mapzen Terrain Tiles döşemeleri canlı indirilir
+(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, 256 piksel, Web Mercator, Terrarium
+kodu m = R·256 + G + B/256 − 32768; CORS açık) ve tarayıcıda gölgeye çevrilir (`araziGolge`): `uret/zemin.py`'nin
+`boya()`'suyla aynı dört yönlü ışık (315° %50, 270° %20, 0° %20, 225° %10; yükseklik açısı 45°), piksel boyu
+enlemle düzeltilir, denizde %35. Abartı ince ölçekte 1 (zemin.py'nin formülü 60 m'lik pikselde ~0,2 verip dağları
+düzlüyordu). Seviye ekranın yoğunluğundan seçilir (z6-z12, ekranda en çok 90 döşeme, son 320 döşeme bellekte),
+Mercator döşeme eşit dereceli haritaya yatay şeritlerle oturtulur. Bu bölgede ETOPO gölgesi alt kat olarak kalır,
+gerçek döşeme gelince üstünü örter; internet yoksa ya da döşeme gelmezse ETOPO gölgesi görünür (başarısız döşeme
+30 s sonra yeniden denenir).
+
+Karışım: Yükseklik katmanında soft-light (önceki gibi). Renkli katmanlarda (Köppen, sıcaklık, tarım...) yakın
+ölçekte hard-light, %50: soft-light kanalı 0 ya da 255 olan renge hiç dokunmuyor, Köppen'in saf sarısında ve
+morunda kabartma görünmüyordu (uzak ölçekte bu hâlâ böyle; geçiş eşiğinde Köppen'de kabartma birden belirir).
+
+Yalnız görüntüdür: kartın yüksekliği, ölçüm profili ve iklim hâlâ kendi döşemelerimizden (ETOPO) okunur.
+Kaynak dökümü tilezen/joerd `docs/attribution.md`; uygulamada "Kaynaklar" listesinde. Gizlilik: yakınlaşınca
+bakılan bölgenin döşemeleri AWS'den istenir, yani AWS hangi bölgeye bakıldığını ve IP adresini görür; uzak
+ölçekte ve çevrimdışıyken istek yok. Döşemeler service worker'dan geçmez (yalnız aynı kaynak önbelleklenir),
+tarayıcının HTTP önbelleğinde kalır. Testte istekler kesilir, ağa çıkılmaz.
 
 ## Sınırlar
 
@@ -117,7 +143,7 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 
 Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
 kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
-kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. Mapzen Terrain Tiles: kaynakların kendi lisansları (SRTM, GMTED, ETOPO1 kamu malı; EU-DEM Copernicus; ayrıntı joerd attribution.md). OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
 
 
 ## Ölçüm (4 Aralık)

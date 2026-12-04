@@ -521,3 +521,12 @@ düzlüklerinin yangın otlağı sayılması bitti).
 
 ## Ölçüm aracı (4 Aralık)
 Gerçek Dünya'ya mesafe ve alan ölçümü (Dünyam'daki araçla aynı; main'de de var). `gercek/README.md` → "Ölçüm". Test 39/39.
+
+## Yakın ölçekte gerçek kabartma (5 Aralık)
+Sahibi: "Maine al, gerçek dünyaya da gerçek dünya verileri ile olan bir versiyonunu yap". Dünyam'ın arazi ayrıntısı
+(üretilmiş aşınma) main'de; Gerçek Dünya'da ayrıntı üretilmiyor, gerçek veri canlı okunuyor: z5'ten (ETOPO 30″)
+yakında Mapzen Terrain Tiles (AWS, karada ~30 m SRTM), z6-z12, tarayıcıda zemin.py ışığıyla gölge. Renkli
+katmanlarda yakın ölçekte hard-light (soft-light Köppen'in saf renklerinde görünmüyordu). İnternet ister; yoksa
+ETOPO gölgesi kalır. Ayrıntı `gercek/README.md` → "Yakın ölçekte kabartma". Test 40/40 (yeni denetim: yakında
+doğru adresten döşeme istenir, ağ kesikken sayfa bozulmaz). Telefonda kaydırma akıcılığına bakılacak: yeni döşeme
+gelince 256×256 gölge hesabı ana iş parçacığında yapılıyor (süresi ölçülmedi).
