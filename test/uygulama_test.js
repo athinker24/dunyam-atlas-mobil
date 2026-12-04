@@ -189,7 +189,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
     await p.setViewportSize({ width: 390, height: 844 }); await bekle(400);
     const kad2 = t => p.evaluate(t => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === t).click(), t);
     if (await p.evaluate(() => !!window.__atlas.D.J.data.gezegen)) {
-      await kad2("Sıcaklık"); await bekle(300); await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(400);
+      // katman geçişi ~280 ms'lik animasyon (başlık önce, katman sonra değişir); yük altında sabit 300 ms yetmiyordu (levha Köppen'inkiyle açılıyordu)
+      await kad2("Sıcaklık"); await p.waitForFunction(() => window.__atlas.durum().katman === "sicaklik", null, { timeout: 5000 }).catch(() => {});
+      await bekle(150); await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(400);
       const modlar = await p.evaluate(() => [...document.querySelectorAll("[data-sicmod]")].map(b => b.dataset.sicmod).join());
       await p.evaluate(() => document.querySelector("[data-sicmod=gunduz]").click()); await bekle(500);
       const gs = { renk: await p.evaluate(RENK), alt: await p.evaluate(() => document.querySelector("#hud-alt").textContent) };
@@ -252,6 +254,17 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await p.keyboard.press("Escape"); await bekle(300); await p.keyboard.press("Escape"); await bekle(300); }
       else denetle("gole dokununca ayrintida gol satiri", false, "gol icinde nokta bulunamadi");
     }
+    // olcum (4 Aralik): uc nokta yol, ilk noktaya dokununca alan; kopr. sonuc kartinda profil / icindekiler
+    await p.keyboard.press("0"); await bekle(500);
+    await p.click("#olc-ac"); await bekle(300);
+    for (const [x, y] of [[110, 330], [260, 300], [300, 430]]) { await p.mouse.click(x, y); await bekle(420); }
+    await bekle(400);
+    const oy = await p.evaluate(() => [document.querySelector("#olc-deger").textContent, !!document.querySelector("#olc-ic svg"), document.querySelectorAll("#olc circle").length]);
+    await p.mouse.click(110, 330); await bekle(700);
+    const oa = await p.evaluate(() => [document.querySelector("#olc-deger").textContent, document.querySelector("#olc-ic").textContent]);
+    denetle("olcum: yol km (profil), ilk noktaya dokununca alan km2 (icindekiler)", /km$/.test(oy[0]) && oy[1] && oy[2] === 3 && /km²/.test(oa[0]) && /kara %/.test(oa[1]), JSON.stringify([oy, oa[0]]));
+    await p.keyboard.press("Escape"); await bekle(300);
+    denetle("olcum: Escape kapatir, kadran geri gelir", await p.evaluate(() => document.querySelector("#olc-kart").hidden && getComputedStyle(document.querySelector("#alt")).display !== "none"));
     denetle("katman, ay ve secim gecislerinde sayfa hatasi yok", hatalar.length === 0, hatalar.slice(0, 3).join(" | "));
 
     // pan siniri: cok yakinken uzaga surukleyince ekran bos okyanusa/verinin

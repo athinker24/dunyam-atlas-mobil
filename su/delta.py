@@ -92,7 +92,10 @@ def main():
     import buzul as BZ
     T0, _ = BZ.iklim_indir(os.path.join(KOK, "buzul", "_iklim_bugun025.npz"), lat, lon)
     Tyil = T0.mean(0) - BZ.LAPSE * np.maximum(z, 0)
-    buz = np.load(os.path.join(KOK, "buzul", "_akis_bugun.npz"))["ortu"]
+    # bugünkü buzul örtüsü: buzul/izler.py'nin _izler.npz'i ("bugun"); eski _akis_bugun.npz'i yazan betik yok
+    yol_b = os.path.join(KOK, "buzul", "_akis_bugun.npz")
+    buz = np.load(yol_b)["ortu"] if os.path.exists(yol_b) else np.load(os.path.join(KOK, "buzul", "_izler.npz"))["bugun"]
+    assert buz.shape == z.shape, (buz.shape, z.shape)
     U = ruzgar_hizi(lat, lon)
     # havzalar: her hücre, akışı kökte (deniz/kapalı göl) biten ağaçta kökün kimliğini alır
     sira = nehir.sira_kur(alici)

@@ -11,7 +11,7 @@ if exist site rmdir /s /q site
 mkdir site\data
 for %%f in (index.html app.js style.css sw.js manifest.webmanifest) do copy /y %%f site\ >nul
 xcopy /e /i /q /y icons site\icons >nul
-for %%f in (atlas.json doku.png kar_yil.png kar_01.png kar_02.png kar_03.png kar_04.png kar_05.png kar_06.png kar_07.png kar_08.png kar_09.png kar_10.png kar_11.png kar_12.png yukseklik.png kabartma.jpg kabartma_gri.jpg kabartma_bir.jpg dolasim.png su.json tektonik.json levha.png bitki.json bitki.png bitki_veri.png toprak.json toprak.png toprak_veri.png tarim.json tarim.png tarim_veri.png tarim_yagmur.png tarim_yagmur_veri.png hayvan.json hayvan.png hayvan_zengin.png hayvan_veri.png) do copy /y data\%%f site\data\ >nul
+for %%f in (atlas.json doku.png derinlik.png ayrinti.png kar_yil.png kar_01.png kar_02.png kar_03.png kar_04.png kar_05.png kar_06.png kar_07.png kar_08.png kar_09.png kar_10.png kar_11.png kar_12.png yukseklik.png kabartma.jpg kabartma_gri.jpg kabartma_bir.jpg dolasim.png su.json tektonik.json levha.png bitki.json bitki.png bitki_veri.png toprak.json toprak.png toprak_veri.png tarim.json tarim.png tarim_veri.png tarim_yagmur.png tarim_yagmur_veri.png hayvan.json hayvan.png hayvan_zengin.png hayvan_veri.png) do copy /y data\%%f site\data\ >nul
 mkdir site\gercek
 for %%f in (index.html app.js gercek.css) do copy /y gercek\%%f site\gercek\ >nul
 xcopy /e /i /q /y gercek\veri site\gercek\veri >nul

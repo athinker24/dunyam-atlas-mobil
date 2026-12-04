@@ -16,6 +16,47 @@ Buzul geçmişinden (`BUZUL.md`) sonraki katman. Sayılar `su/su.json`'da
 | adalar | ana kıtaya bağlı olmayan karada nehir eşiği 3 m³/s, denize dökülen kol ≥ 60 km, yan kol ≥ 40 km; paralel dereler adada 3 m³/s'den birleştirilir (ana kıta değişmez) | 50 m³/s eşiği adaların bütün nehirlerini siliyordu (takımadada 781 bin km², akış ~90 mm/yıl, en büyük debi ~100 m³/s). Akdeniz adalarının en büyük nehirleri de eşiğin altında: Simeto ~25, Tirso ~17 m³/s. Atlaslar adada nehri boyla seçer. Adalarda kol 7 → 175 (27 Eylül, sahibi: "adalarda su yok"); `su/ada_kiyas.png` |
 | paralel kollar | ~35 km (4 hücre) içinde paralel akan kol büyük komşusuna katılır (`nehir.paralel_birlestir`, 4 tur) | yumuşatılmış dağ eteğinde 200 km boyunca 6-12 km arayla birleşmeyen dere tarakları çıkıyordu; Hack yasasına göre 200 km'lik nehrin havzası ~4.000 km², eni 20-25 km. Sahibi: "olabildiğince az". Kol 1488 → 1217, denize dökülen ≥ 50 m³/s ağız 424 → 287, komşu ağız arası medyan 30 → 81 km; yarıçap 2 ve 3 de denendi, 4 en az tarak bıraktı (`su/paralel_kiyas.png`: üstte önce, altta sonra) |
 
+## İnce ağ (3 Aralık, `su/ince_ag.py`; sahibi: "nehirlerin daha doğal görünümlü olması için çalış, sıfırdan")
+
+`data/su.json`'un nehirleri ve göl kıyıları artık **~0,033°'lik (~3,7 km) ince arazide** kurulur;
+göllerin kendisi (hangi çukur, seviye, alan, tuzluluk) ve su dengesi aşağıdaki kaba çözümden
+değişmeden gelir. Zincir: `uret_su.py` → `rejim.py` → `delta.py` (kaba; `deltalar.json` ve `_disa.pkl`)
+→ **`ince_ag.py`** (su.json'u yazar) → `toprak.py`, `tarim.py`, `hayvan.py` (nehir koridorları).
+
+Neden: kaba ızgarada (~10 km) arazi fırça izlerinden temizlenmek için yumuşatılıp rastgele gürültü
+ekleniyordu; nehirlerin yeri o gürültüden, kıvrımları sonradan eklenen rastgele bir kaydırma alanından
+geliyordu. Mor'un güney eteği gibi düzgün eğimli ovada 50-80 km arayla denize paralel inen bir "dere
+tarağı" kalıyordu ve çizgiler kabartmadaki vadileri izlemiyordu.
+
+- **Yüzey:** ince yükseklik (tuvalin ara değeri + sahibin 16k Merak haritasının ayrıntısı; Bitki,
+  Toprak, Tarım ile aynı), yumuşatma ve gürültü yok. Tasarım oyukları (plato kolu boğazı, buzul
+  olukları, tatlı ve tuz gölü havzaları, `duzelt.py`) aynen eklenir.
+- **Yönlendirme:** öncelikli su basma (Barnes vd. 2014), çukurda dip ve tek çıkış (`nehir.yonlendir`).
+  Paralel birleştirme ve yana katma yok: ince arazinin kendi eğimi ağı dallandırıyor. Mor'un önünde
+  eteğe paralel bir ana gövde kendiliğinden çıkıyor (Ganj ovası gibi önülke nehri) ve dağdan inen
+  kollar ona katılıyor.
+- **Çizgi:** D8 basamakları yol boyunca Gauss ile düzlenir (σ 1,2 hücre; büyük nehirde debiyle
+  ~2,6'ya), birleşme noktaları ve uçlar sabit, sonra RDP. **Rastgele kıvrım yok**: çizgi arazinin
+  yolunu izler. Menderes dalga boyu ~11 × yatak eni (Leopold ve Wolman 1960): 1 km enli nehirde
+  ~11 km, bu ızgaranın ancak 3 hücresi; çizilmedi.
+- **Göl kıyısı:** her göl kaba gölün en alçak ince hücrelerinden öncelikli su basmayla büyür, su
+  dengesinin verdiği alana ulaşınca durur; kıyı ince arazinin eş yükseltisi olur. Çizilen alan su
+  dengesi alanının %77-109'u (ortanca %97). Önce seviyeyle kesmek denendi: küçük göller 2-4 kat
+  büyüyordu (kaba seviye yumuşatılmış araziye göre).
+- **Ada:** 2,5 milyon km²'den küçük kara parçası (3 Aralık; önce "en büyük parça dışı", köprüsüz arazide güney kıtası ada sayılıyordu).
+- **Kademe:** aynı eşikler (Q, boy); boy D8 yolundan %8 basamak payı düşülerek. 2.120 kol
+  (1: 56, 2: 166, 3: 475, 4: 1.423); kaba ağda 1.387 idi (paralel birleştirme yok). Aylık rejim ve
+  delta çatalları ince ağda yeniden; delta türleri kaba ağdan.
+- Katman payları (Toprak, Tarım, Hayvanlar) yeniden üretildi, 0,3 puandan fazla değişmedi.
+
+Bu bölümün altındaki "Uygulamada" ve "Yöntem" paragrafları kaba ağı anlatır; çizgi ve kıyı için
+geçerli olan bu bölümdür. Dünyam'ın yer adları için bu belgedeki eski hikâye adları (Duvar, Alt Kıta)
+geçersiz (`tektonik/HIKAYE.md`).
+
+```bash
+python su/ince_ag.py          # ~1,5 dk; sonra toprak.py, tarim.py, hayvan.py
+```
+
 ## Uygulamada
 
 `data/su.json` (`su/disa.py`, `su/uret_su.py` sonunda yazar; ~210 KB).

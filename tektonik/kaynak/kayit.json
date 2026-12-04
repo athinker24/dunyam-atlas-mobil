@@ -1,8 +1,8 @@
 {
- "ne": "dunyam_ana_16k.png pikseli (X saga, Y asagi) -> tuval pikseli (dunya/dunyam_heightmap.png, 4096x2048). tuval sutunu = ox + sx*X, satiri = oy + sy*Y; enlem = 90 - (satir+0.5)*180/2048, boylam = -180 + (sutun+0.5)*360/4096. Sahibin kaydi (29 Kasim, kiyisi duzeltilmis 16k): tuval = (ana/4) x (1.28959, 1.29214) + (-540.80, -213.03); kara maskesi IoU 0.994 (16k esigi 15000).",
- "sx": 0.322398,
- "sy": 0.323035,
- "ox": -540.8,
- "oy": -270.03,
+ "ne": "dunyam_ana_16k.png pikseli (X saga, Y asagi) -> tuval pikseli (dunya/dunyam_heightmap.png, 4096x2048). tuval sutunu = ox + sx*X, satiri = oy + sy*Y. Sahibin kaydi (3 Aralik, atlas_ana_paket_5): tuval = (ana/4) x (1.29076, 1.29210) + (-542.28, -212.50), IoU 0.9543; oy k5 kaydirmasiyla (57 satir kuzey) -269.50.",
+ "sx": 0.32269,
+ "sy": 0.323025,
+ "ox": -542.28,
+ "oy": -269.5,
  "kara_esigi_16k": 15000
 }

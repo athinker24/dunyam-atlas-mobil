@@ -21,6 +21,7 @@
   <canvas id="tekt" hidden></canvas>
   <canvas id="parcacik" hidden></canvas>
   <svg id="kaplama" aria-hidden="true"></svg>
+  <svg id="olc" aria-hidden="true" hidden></svg>
 </main>
 <div class="perde ust" aria-hidden="true"></div>
 <div class="perde alt" aria-hidden="true"></div>
@@ -40,9 +41,14 @@
     <span id="hud-alt"></span>
     <span id="hud-olcek"><i></i><span class="sol"></span><span class="sag"></span></span>
   </button>
+  <div class="hud-sag">
+  <button class="ikon" id="olc-ac" aria-label="Mesafe ve alan ölç" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7 12l2 2M9.5 9.5l1.5 1.5M12 7l2 2M14.5 4.5l1.5 1.5"/></svg>
+  </button>
   <button class="ikon" id="ayar-ac" aria-label="Ayarlar">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
   </button>
+  </div>
 </header>
 
 <button class="ikon" id="ortala" aria-label="Kıtaya dön">
@@ -60,8 +66,16 @@
   <div id="kadran" role="tablist" aria-label="Katman"></div>
 </nav>
 
+<section id="olc-kart" aria-label="Ölçüm" hidden>
+  <div class="olc-ust"><div><b id="olc-deger">Ölçüm</b><span id="olc-alt"></span></div>
+    <button class="ikon" id="olc-kapat" aria-label="Ölçümü kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div id="olc-ic"></div>
+  <div class="olc-dugmeler"><button id="olc-geri">Geri al</button><button id="olc-sekil" hidden>Alanı kapat</button><button id="olc-temizle">Temizle</button></div>
+</section>
+
 <section id="detay" class="sayfa-d" role="dialog" aria-label="Noktanın ayrıntısı" hidden>
   <div class="tutamak" aria-hidden="true"></div>
+  <button class="ikon olc-buradan" id="detay-olc" aria-label="Buradan ölç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7 12l2 2M9.5 9.5l1.5 1.5M12 7l2 2M14.5 4.5l1.5 1.5"/></svg></button>
   <button class="ikon kapat" id="detay-kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
   <div id="detay-ic"></div>
 </section>
@@ -86,6 +100,7 @@
       <button role="radio" data-kaynak="editor" aria-checked="false">Editör</button>
       <button role="radio" data-kaynak="gri" aria-checked="false">Yükseklik</button>
     </div>
+    <label class="anahtar"><span>Arazi ayrıntısı<small>Yakınlaşınca dağlara aşınma ayrıntısı eklenir. Üretilmiş görüntüdür, veri değildir: ölçüm ve kart gerçek yükseklikten okur.</small></span><input type="checkbox" id="ay-ayrinti" checked><i></i></label>
     <label class="anahtar"><span>Göller ve nehirler</span><input type="checkbox" id="ay-su" checked><i></i></label>
     <div class="secim" id="su-kollar" role="radiogroup" aria-label="Nehir kolları">
       <button role="radio" data-sukol="ana" aria-checked="true">Ana kollar</button>

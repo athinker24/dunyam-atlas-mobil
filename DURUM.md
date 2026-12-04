@@ -462,6 +462,15 @@ yüklemeleri (su, buz, etiket, idari döşemeler) `priority: "low"`. Ölçüm (a
 kart 5-9 sn (arka plandaki vektör dosyaları bitene kadar bant paylaşılıyor). Denemeyen: deniz görsellerini önden
 yüklemek (idle'da ana iş parçacığını tuttu, geri alındı). Test: balon artık önce kısmi olduğundan "yer adı gelene kadar bekle".
 
+## Tarım eşikleri ayarlandı (3 Aralık, sahibi: "Tarım olayını maine de uygula")
+
+`tarim/tarim.py`: ısı, su ve toprak eşikleri gerçek Dünya'da gözlem (Potapov vd. 2021) ve GAEZ v4 ile doğrulanarak ayarlandı; eğim ve
+yükseklik eşikleri Dünyam'ın kurgusal arazisi için kaldı. Ham puan GAEZ dağılımına tekdüze kalibre (`tarim/tarim_donusum.json`).
+`data/tarim*.png`, `tarim.json`, `tarim*_veri.png` yeniden üretildi (önbellekler yerelde vardı; veri.yml üretmez). Sonuç: kara ortalaması
+39 → 48, Çok yüksek %8 → %16, Elverişsiz %36 → %29; Yakutsk 14 → 0, Sahra ve Tibet 0, Ukrayna, Çin ovası ve Ganj 100, Amazon 54 → 59, Nil
+ve Mezopotamya sulamalı 100 (yağmurla 0). Ayrıntı ve doğrulama sayıları `gercek/README.md` (`gercek-dunya` dalı) ve TARIM.md. Gerçek Dünya
+atlası, Tarım alanı ve GAEZ katmanları main'e alınmadı (yalnız bu ayarlar).
+
 ## Deney: Dünya parametreleri, yeni arazi (29 Kasım, `deney-dunya` dalı, YAYINDA DEĞİL)
 
 Main'deki arazi ve tektonik (kıyı düzeltmesi, Kaynak eşiği 987 m) birleştirildi; gezegen ve params Dünya değerlerinde kaldı. 12/12, 36/36, katmanlar yeniden üretildi.
@@ -528,8 +537,8 @@ Sahibi: "Maine al, gerçek dünyaya da gerçek dünya verileri ile olan bir vers
 yakında Mapzen Terrain Tiles (AWS, karada ~30 m SRTM), z6-z12, tarayıcıda zemin.py ışığıyla gölge. Renkli
 katmanlarda yakın ölçekte hard-light (soft-light Köppen'in saf renklerinde görünmüyordu). İnternet ister; yoksa
 ETOPO gölgesi kalır. Ayrıntı `gercek/README.md` → "Yakın ölçekte kabartma". Test 40/40 (yeni denetim: yakında
-doğru adresten döşeme istenir, ağ kesikken sayfa bozulmaz). Telefonda kaydırma akıcılığına bakılacak: yeni döşeme
-gelince 256×256 gölge hesabı ana iş parçacığında yapılıyor (süresi ölçülmedi).
+doğru adresten döşeme istenir, ağ kesikken sayfa bozulmaz). (Gölge hesabının yeri ve
+süresi aşağıda, "Telefonda ilk bakış".)
 
 **Telefonda ilk bakış (sahibi: "piksellenme oluyor", "bazen zoom yapınca yükseltmiyor, geriden yavaşça yapmak gerekiyor"):**
 (1) Eski arayüzün kayıtlı "piksel" ayarı okunmaya devam ediyordu (anahtarı C arayüzünde yok); artık okunmaz.
@@ -537,3 +546,112 @@ gelince 256×256 gölge hesabı ana iş parçacığında yapılıyor (süresi ö
 bayatlar kesilir (28 istek, 10,7 → 2,2 s). (3) Yükseklik katmanında z11-12'de renk de 30 m'lik veriden; kıyıda sığ
 deniz şeridi. (4) Hesap Web Worker'da. Test 41/41. Telefonda bakılacak: kaydırma akıcılığı (bulut ölçümü yazılımsal
 GPU yüzünden güvenilmez), Worker yolunun yükleme süresi.
+
+
+## 3 Aralık: nehir sadeleştirme
+- Dünyam: "Ana kollar" kipinde delta yalnız ortadaki ana kolu çizer (çatallar tasarım, kalabalık yapıyordu); "Bütün kollar" hepsini.
+- Gerçek Dünya (gercek-dunya dalı): kademe eşikleri sıkılaştı, uzakta yalnız ilk 2-3 kademe.
+- "Renkler için de böyle yap" cümlesi belirsizdi; renklere dokunulmadı.
+
+## 3 Aralık: nehirler ve göller ince arazide (`su/ince_ag.py`)
+Sahibi: "nehirlerin daha doğal görünümlü olması için çalış, sıfırdan". Nehirler ~0,033° ince arazide
+(16k ayrıntılı) yönlendiriliyor; rastgele kıvrım alanı ve paralel birleştirme yok. Mor'un güney
+eteğindeki dere tarağı yerine dallanan ağ ve eteğe paralel ana gövde. Göl kıyıları ince arazide,
+alan su dengesinden. Toprak, Tarım, Hayvanlar yeniden üretildi. Ayrıntı `SU.md` → "İnce ağ".
+Uygulamada "Ana kollar": 1. kademe ve 800 km üstü (29 kol); kalınlık debiyle, yan kollar ince.
+
+Su çizimi (3 Aralık, sahibi): Gerçek Dünya gibi basit ince çizgiler; göl koyu dolgu, ana kipte uzakta küçük göller gizli. Göl payı karanın ~%1,7'si (Dünya %1,8), alanlar su dengesinden; en büyük göl 288 bin km².
+
+Deniz derinliği (3 Aralık, sahibi: "deniz derinlik ile birlikte"): `tektonik/derinlik.py` → `data/derinlik.png`; uygulama Gerçek Dünya'nın deniz renkleriyle boyar. Sahibin haritasında deniz tabanı yok; derinlik levha modelinden (sırt yaşı, sahanlık, hendek). Deniz ortalaması 4.739 m (Dünya ~3.700), sahanlık (<200 m) denizin %11,7'si (Dünya ~%7-9). Lejantta derinlik ölçeği ve denize dokununca derinlik satırı henüz yok.
+
+## Ana arazi 5 ve tektonik paket 4 (3 Aralık, `arazi-ana-5` köprülü; 4 Aralık main'e birleşti, YAYINDA; `arazi-ana-5-koprusuz` karşılaştırma dalı, yayında değil)
+
+Sahibin `atlas_ana_paket_5`'i (Merak'ta elle işlenmiş son sürüm, kendi batimetrisi, Köprü Kıstağı geri eklendi; max 5440 m,
+doğrusal eğri) ve `atlas_tektonik_paket_4`. Paket k5'ten önceki çerçevede (kara 60°K..7°G); main'in k5 kaydırmasıyla aynı kural:
+tuval 57 satır kuzeye, kabartma oy −57, 16k kaydı oy −269,50 (sahibin −212,50'si). Kıyı: denizden karaya 1.863, karadan denize
+2.253 tuval hücresi; akıntı noktalarının hiçbiri karaya düşmüyor, akıntılar değişmedi (`_akinti_kur.py` repoda yok).
+16k: sahibin 3 Aralık `Custom-World-heightmap-16bit`'i (köprüsüz; köprülü 16k zip'i eksik geldi). İnce ayrıntı ve derinlik
+16k'dan; köprü yalnız tuvalde.
+
+Köprüsüz dal: aynısı, yalnız Köprü Kıstağı (29,1-32,1°K, 29,7-27,3°B; 323 tuval hücresi) deniz seviyesinin 400 gri altına.
+
+Sonuç (uret.py 0,25°, alan ağırlıklı; main / köprülü / köprüsüz): kara payı %6,3 / %6,3 / %6,3; kara yağışı 759 / 756 / 757 mm;
+A 8,2 / 8,2 / 8,2; B 39,0 / 38,3 / 38,3; C 18,0 / 18,0 / 18,0; D 23,5 / 24,0 / 24,0; E 11,3 / 11,5 / 11,5; BS 25,5 / 25,3 / 25,3;
+Cs 3,7 / 3,7 / 3,7; Cw 14,2 / 14,2 / 14,2. Bozkır poligonunda BS %34,2 / %31,1 / %31,1 (B 34,9 / 31,8 / 31,9). Ortak karada
+sınıfı değişen %7,4 (köprülü), %7,5 (köprüsüz). 12/12 tutarlılık, 32/32 test. Köprü iklimi ölçülebilir değiştirmiyor.
+Kaynak geçidi (aynı yöntem, tohum 41,7°K 4,8°D kaydırmasız): eşik yok, tohum 667 m, yol denize (35,6°K 0,1°D) hiç yükselmiyor
+(main'de 987 m).
+Deniz derinliği artık sahibin 16k'sından (`tektonik/derinlik.py`): ortalama 1.221 m, en derin 1.606 m, denizin %7,5'i sahanlık.
+Ada kuralı düzeltildi (`su/ince_ag.py`): ada = 2,5 milyon km²'den küçük kara parçası; köprüsüzde güney kıtası (9,4 milyon km²)
+ada sayılıyordu (kol 2.903 → 1.849; köprülü 1.839).
+Tektonik: TEKTONIK.md "HİKÂYE GÜNCELLEMESİ 3" (Bird tablosu). `arazi-ana-4` dalı (16k'dan benim kurduğum tuval) bunun yerine geçti, kullanılmıyor.
+
+## Arazi ayrıntısı: Seçenek A (4 Aralık, `arazi-ayrinti` dalı; 5 Aralık main'e birleşti, YAYINDA; sahibi: "bu iyi, kenarda dursun, buna A diyelim", sonra "maine al")
+Sahibi: "zoom yapıldığında terrain detaylarını arttıracak bir şey… önce sadece araştır", sonra "deneyelim". Araştırma: gerçek ayrıntı
+bitmiş (doku 0,033°, 16k 0,0284°); seçenekler çizim anında aşınma süzgeci, önceden üretilmiş nehirle tutarlı ayrıntı, yapay zekâ,
+örnekle sentez; ilki önerildi ve yapıldı (CLAUDE.md §1 "Arazi ayrıntısı"). Python denemesinde (Mor, Kaynak; ölçek, güç, yön
+yumuşatma, yükseklik farkı tarandı) seçilen: ölçek 0,3 (ilk kat ~21 km, 6 kat ~0,66 km'ye kadar), güç 0,22, yükseklik farkı 250 m.
+Sahibi telefonda: "zoom yaptıkça donma artıyor", sonra "blurlu biraz… hareket ederken her dokunuşta sıfırdan çiziyor".
+Düzeltildi (CLAUDE.md §1): tam çözünürlük, çift tampon, gösterilen ayrıntı haritayla birlikte kayar, şerit süresi ölçülerek.
+Yazılımsal GPU'da en uzun kare 683 → 83 ms (ayrıntı kapalı 67-83). Telefonda yeniden bakılacak.
+Sahibi telefonda: "bazı yerlerde çok bariz pikseller… pikselleşme olmasın". Düzeltildi (CLAUDE.md §1 "Pikselleşme"):
+eğim ondalıklı yükseklikten, kübik örnekleme, Köppen sınırında komşu çoğunluğu. Yazılımsal GPU'da ana çizim ~83 → ~117-150 ms
+(dallar atlanmıyor); telefonda akıcılığa yeniden bakılacak.
+Ayrıca kadran hatası düzeltildi (katmana dokunup hemen başlığa basınca önceki katman geri açılıyordu; main'de de var, testte
+3 koşuda 1 düşüyordu). Test 5 koşuda 5/5, 34/34.
+
+Diğer seçenekler (sahibi: "diğer seçenekleri de denemek istiyorum"), yalnız PNG denemesi, uygulamada değil (`deney/ayrinti/`):
+B akış gücü aşınması + nehir oyma (dallanan, nehirlere akan vadiler; ±105 m; kırpıntı başına ~40 s, bütün kara için önceden
+üretilip döşeme olarak yüklenmeli), C klasik öğrenmeli regresyon (PyTorch kurulumu izin sisteminde reddedildi; ETOPO 30″
+ile eğitildi, gerçek ayrıntının varyansının %45'ini açıklıyor; sonuç bulanık, ±50-90 m), D gerçek Dünya yamaları (ETOPO 30″,
+~30 bin yama × 8 dönüşüm; gerçekçi ama zayıf doku, ±70-90 m; Mor'un 4-5 km'lik düzlükleri için Dünya'da az örnek).
+
+## Ana arazi 8 ve tektonik paket 7 (4 Aralık, `arazi-ana-8` dalı; 4 Aralık main'e birleşti, YAYINDA)
+
+Sahibin `atlas_ana_paket_8`'i: paket 7'ye ek olarak koyun kuzey kıyısı ve koy ile dar giriş arasındaki yarımada kıyı seti olarak
+yükseltildi (doğudaki dağ sırası koyun kuzeyini dolanıp yarımadaya bağlanıyor); gerekçe paket 6-7'de iç kesime sızan nem. k5 kuralıyla
+uygulandı. Paket 7'ye göre 2.392 tuval hücresi (tek bölge, merkezi 40,0°K 3,7°D): 1.915'i yükseldi, 478'i alçaldı, ortalama +184 m,
+en çok +1.227 m; kıyı aynı. Kabartma görseli ve heightmap bloğu aynı; tektonik paket 7 öncekilerle aynı (yalnız `levha_haritasi.png`).
+
+Sonuç (0,25°, alan ağırlıklı; paket 5 (main) / 6 / 7 / 8): kara yağışı 756 / 768 / 767 / 760 mm; B 38,3 / 37,5 / 37,5 / 38,6;
+C 18,0 / 18,1 / 18,1 / 18,1; D 24,0 / 24,8 / 24,7 / 23,6; BS 25,3 / 24,4 / 24,5 / 25,5; A 8,2, E 11,5, Cs 3,7, Cw 14,2-14,3, kara
+payı %6,3 hepsinde. Bozkır poligonunda BS %31,1 / %25,9 / %26,0 / %33,1 (B 31,8 / 26,7 / 27,0 / 34,3), bozkır biyomu %41 / %35 / %35 / %43,
+bozkır sürüleri %39 / %33 / %33 / %41.
+Yağış bandı (paket 6'nın 200 mm'den çok ıslattığı kara hücreleri, 38,4-42,9°K, 7,1°B-11,9°D, 348 hücre): poligon içindeki kısmı
+(72 hücre) 278 / 729 / 711 / 300 mm, yani kıyı düzenlemesinden önceki düzeye döndü (+22 mm); poligon dışındaki kıyı kısmı
+1.880 / 3.411 / 3.122 / 2.818 mm (yağış şimdi kıyı setinin denize bakan yüzüne düşüyor). Bütün poligon 444 / 475 / 474 / 436 mm;
+poligon hücrelerinin %87'sinde paket 8 ile paket 5 farkı %10'dan az. Kaynak geçidi: eşik yok, tohum 667 m, çıkış 35,64°K 0,13°D.
+12/12 tutarlılık, 34/34 test. Su: 1.861 kol, 46 göl, 84 delta.
+
+## Ana arazi 7 ve tektonik paket 6 (4 Aralık, `arazi-ana-7` dalı, YAYINDA DEĞİL)
+
+Sahibin `atlas_ana_paket_7`'si: paket 6'nın aynısı, yalnız koyun doğu kıyısındaki dağ seti korundu (yaklaşık 10 km sahil alçaldı).
+k5 kuralıyla uygulandı (kural paket 6'da bit bit doğrulandı). Paket 6'ya göre 1.219 tuval hücresi yükseldi (35,3-41,8°K,
+0,8-7,1°D; ortanca +32 m, en çok +624 m), alçalan yok, kıyı aynı. Main'e (paket 5) göre: 2.092 hücre, 1.835'i alçaldı, ortanca
+−44 m. Kabartma görseli ve heightmap bloğu paket 6 ile aynı; tektonik paket 6 = paket 5 = paket 4 (yalnız `levha_haritasi.png`),
+Bird tablosu değişmedi.
+
+Sonuç (0,25°, alan ağırlıklı; main / paket 6 / paket 7): kara payı %6,3 / %6,3 / %6,3; kara yağışı 756 / 768 / 767 mm;
+A 8,2 / 8,2 / 8,2; B 38,3 / 37,5 / 37,5; C 18,0 / 18,1 / 18,1; D 24,0 / 24,8 / 24,7; E 11,5 / 11,5 / 11,5; BS 25,3 / 24,4 / 24,5;
+Cs 3,7 / 3,7 / 3,7; Cw 14,2 / 14,3 / 14,3. Bozkır poligonunda BS %31,1 / %25,9 / %26,0 (B 31,8 / 26,7 / 27,0), bozkır biyomu
+%41 / %35 / %35, bozkır sürüleri %39 / %33 / %33. Dağ setinin korunması bozkırı geri getirmiyor: kaybı batıdaki vadi ve etek veriyor.
+Kaynak geçidi: eşik yok, tohum 667 m, çıkış 35,64°K 0,13°D. 12/12 tutarlılık, 34/34 test. Su: 1.886 kol, 44 göl, 82 delta.
+
+## Ana arazi 6 ve tektonik paket 5 (4 Aralık, `arazi-ana-6` dalı, YAYINDA DEĞİL)
+
+Sahibin `atlas_ana_paket_6`'sı: iç denizin kuzey kıyısında, Kaynak'ın güney ucundan koyun doğu kıyısına kadar dağlar 40-70 km'lik
+bir eteğe çevrildi, koy başından çanağa inen bir nehir vadisi açıldı. k5 kuralıyla uygulandı (tuval 57 satır kuzeye). Paket 5'e göre
+fark tek bölgede (35,6-42,8°K, 8,3°B-6,9°D, merkezi 40,1°K 0,3°D): 2.760 tuval hücresi, 2.509'u alçaldı, ortanca −58 m, en çok
+−1.662 m; kara/deniz sınırı DEĞİŞMEDİ (paketin "kıyı değişti" notu paket 4 çerçevesine göre), akıntılar aynı. Değişen hücrelerin
+238'i bozkır poligonunun batı kenarında. Kabartma görseli paket 5'inkiyle aynı (etek ve vadi işlenmemiş; örtüşme 0,991); 16k
+değişmedi, ince ayrıntı eski dağların izini taşıyor. Tektonik paket 5 paket 4 ile aynı (yalnız `levha_haritasi.png` yenilendi),
+Bird tablosu değişmedi.
+
+Sonuç (0,25°, alan ağırlıklı; main / arazi-ana-6): kara payı %6,3 / %6,3; kara yağışı 756 / 768 mm; A 8,2 / 8,2; B 38,3 / 37,5;
+C 18,0 / 18,1; D 24,0 / 24,8; E 11,5 / 11,5; BS 25,3 / 24,4; Cs 3,7 / 3,7; Cw 14,2 / 14,3. Bozkır poligonunda BS %31,1 / %25,9
+(B 31,8 / 26,7), bozkır biyomu %41 / %35, bozkır sürüleri %39 / %33 (yerini serin karışık orman ve ılıman orman alıyor).
+Kaynak geçidi: eşik yok (paket 5'te de yoktu), tohum 667 m, yol denize (35,6°K 0,1°D) hiç yükselmiyor. 12/12 tutarlılık,
+34/34 test. Su: 1.894 kol, 44 göl, 80 delta. Derinlik değişmedi (ortalama 1.221 m).
+
+## Ölçüm aracı (4 Aralık, YAYINDA)
+Dünyam ve Gerçek Dünya'da mesafe ve alan ölçümü: dokun ve sürükle, büyüteç, küre üstünde hesap, atlasa özgü sonuç kartı (profil, Köppen şeridi; alanda içindekiler). Ayrıntı CLAUDE.md §1 "Ölçüm". Test 34/34.
