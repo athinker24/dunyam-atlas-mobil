@@ -571,3 +571,11 @@ Kaynak geçidi: eşik yok (paket 5'te de yoktu), tohum 667 m, yol denize (35,6°
 
 ## Ölçüm aracı (4 Aralık, YAYINDA)
 Dünyam ve Gerçek Dünya'da mesafe ve alan ölçümü: dokun ve sürükle, büyüteç, küre üstünde hesap, atlasa özgü sonuç kartı (profil, Köppen şeridi; alanda içindekiler). Ayrıntı CLAUDE.md §1 "Ölçüm". Test 34/34.
+
+## Tarım araştırması (5 Aralık, `tarim-arastirma` dalı)
+Sahibi: "Bizim dünyanın tarım hesaplaması üzerine çalışalım… etkilerin tamamını detaylı şekilde araştır, ilk görev
+olarak bunu istiyorum." Yalnız araştırma, model değişmedi: `tarim/ARASTIRMA.md` (GAEZ v4 yöntem belgesi, Zabel vd.
+2014 ve tek tek etkenler; mevcut modelle karşılaştırma tablosu; sahibinin vereceği kararlar: girdi düzeyi, gösterim,
+yıllar arası değişkenlik vekili). Araştırırken görülen: CLAUDE.md §6 "Dünyanın kimliği" tablosu eskimiş; yayındaki
+veri Dünya'nın gün uzunluğu (23,934 saat) ve eksen eğikliğiyle (23,44°) üretilmiş (`data/atlas.json` → `gezegen`,
+künyede kara payı %6,3, kara kuşağı 65°K-2°G, en yüksek 5.440 m), tablo hâlâ 15 saat ve 28° diyor.
