@@ -580,7 +580,7 @@ yıllar arası değişkenlik vekili). Araştırırken görülen: CLAUDE.md §6 "
 veri Dünya'nın gün uzunluğu (23,934 saat) ve eksen eğikliğiyle (23,44°) üretilmiş (`data/atlas.json` → `gezegen`,
 künyede kara payı %6,3, kara kuşağı 65°K-2°G, en yüksek 5.440 m), tablo hâlâ 15 saat ve 28° diyor.
 
-## Tarım: ekin modeli (5 Aralık, `tarim-ekin` dalı, main'e GİRMEDİ)
+## Tarım: ekin modeli (5 Aralık, `tarim-ekin` dalı, main'e birleşti)
 Sahibi araştırmadan sonra: "16-17. yy teknolojisi… En uygun ekin diye olsun. İkinci ve üçüncü de olsun. Yıllar arası
 değişkenliğe çok gerek yok." Tarım katmanı baştan: 22 ekin (EcoCrop gereksinimleri, GAEZ v4'ün sadeleştirilmiş
 yöntemi; `tarim/ekin.py`, `tarim/ekinler.py`), harita varsayılan olarak en uygun ekin (`tarim*_ekin.png`), seçenek
@@ -588,6 +588,6 @@ yöntemi; `tarim/ekin.py`, `tarim/ekinler.py`), harita varsayılan olarak en uyg
 (`tarim/dunya_sina.py`, WorldClim 10′): 33 tarihsel noktanın 31'i; tutmayan And yaylası patatesi ve Meksika yaylası
 mısırı (yayla çeşitleri yok). Dünyam'da en uygun ekin: buğday %23,5, patates %10, nohut %7, arpa %6,5, çeltik %4;
 elverişsiz %26. Puan ölçeği değişti (GAEZ sınıfları; kara ortalaması 57 → 38). Ayrıntı `TARIM.md`. Test 36/36.
-Kart verisi yarım çözünürlükte (telefonda ~27 MB; eskisi tam çözünürlükte ~65 MB). SW v21.
+Kart verisi yarım çözünürlükte (telefonda ~27 MB; eskisi tam çözünürlükte ~65 MB). SW v21. Verimlilik kipinde balon "ekin · puan/100" yazar (sınıf adı değil; sahibi: "sayı varken bir de kelimeyle anlatmaya ihtiyaç yok").
 Telefonda bakılacak: renkler ve kartın okunurluğu; sahibinin kararı: ürün ağırlıkları (tahıl 1, kök 0,95, ağaç 0,9,
 baklagil ve lif 0,85; kaynak değil seçim), ekin listesi.
