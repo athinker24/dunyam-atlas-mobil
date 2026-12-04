@@ -530,3 +530,10 @@ katmanlarda yakın ölçekte hard-light (soft-light Köppen'in saf renklerinde g
 ETOPO gölgesi kalır. Ayrıntı `gercek/README.md` → "Yakın ölçekte kabartma". Test 40/40 (yeni denetim: yakında
 doğru adresten döşeme istenir, ağ kesikken sayfa bozulmaz). Telefonda kaydırma akıcılığına bakılacak: yeni döşeme
 gelince 256×256 gölge hesabı ana iş parçacığında yapılıyor (süresi ölçülmedi).
+
+**Telefonda ilk bakış (sahibi: "piksellenme oluyor", "bazen zoom yapınca yükseltmiyor, geriden yavaşça yapmak gerekiyor"):**
+(1) Eski arayüzün kayıtlı "piksel" ayarı okunmaya devam ediyordu (anahtarı C arayüzünde yok); artık okunmaz.
+(2) Hızlı yakınlaşma ara seviyelerin hepsini istiyordu (297-396 istek); şimdi yalnız son görünüm, en çok 6 eşzamanlı,
+bayatlar kesilir (28 istek, 10,7 → 2,2 s). (3) Yükseklik katmanında z11-12'de renk de 30 m'lik veriden; kıyıda sığ
+deniz şeridi. (4) Hesap Web Worker'da. Test 41/41. Telefonda bakılacak: kaydırma akıcılığı (bulut ölçümü yazılımsal
+GPU yüzünden güvenilmez), Worker yolunun yükleme süresi.

@@ -61,8 +61,9 @@ const bofor = h => { let b = 0; while(b < BFT.length && h >= BFT[b]) b++; return
 /* ---- durum ---- */
 const S = {g:"iklim", katman:"kop", son:{iklim:"kop", yeryuzu:"yukseklik"}, ay:-1, kabartma:true, su:true, buz:true, ad:true,
   sinir:false, piksel:false, izole:null, akim:"ruzgar", tarimSu:"sulamali"};
-try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","piksel","ad","tarimSu"]) if(a in k) S[a] = k[a]; } catch(e){}
-const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, piksel:S.piksel, ad:S.ad, tarimSu:S.tarimSu})); } catch(e){} };
+try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","ad","tarimSu"]) if(a in k) S[a] = k[a]; } catch(e){}
+// "piksel" eski arayüzün anahtarıydı (C arayüzünde yok); kayıtlı değeri okunmaz, açık kalınca renk kare kare büyüyordu
+const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, ad:S.ad, tarimSu:S.tarimSu})); } catch(e){} };
 let D = null;                    // dizin, kop.json, iklim.json, deniz_hava.json
 const V = {k: 3, ox: 0, oy: 0};  // ekran = (boylam+180)*k + ox, (90-enlem)*k + oy (CSS piksel)
 let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -240,7 +241,10 @@ function dosemeleriCiz(kat, ust, al, seyrek, hx = zx){ const z = seviye(ust), n 
    enlem şeritleriyle yerleştirilir. İnmemiş ya da internetsiz yerde ETOPO gölgesi kalır. Görüntülenen döşemelerin konumu
    AWS'ye gider (yer araması Nominatim'e gittiği gibi). Atıf: github.com/tilezen/joerd/blob/master/docs/attribution.md */
 const ARAZI_ADRES = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
-const araziDos = new Map(); const ARAZI_EN_COK = 320;
+// araziDos: inmiş (durum 1: c gölge, r renk) ya da düşmüş (-1) döşemeler, LRU; araziYol: yoldaki istekler.
+// 160 döşeme × iki 256² tuval ≈ 84 MB üst sınır
+const araziDos = new Map(), araziYol = new Map(); const ARAZI_EN_COK = 160, ARAZI_ES = 6;
+let araziIste = [], araziGor = "", araziZaman = 0;
 const golgeTuval = document.createElement("canvas"), golgeX = golgeTuval.getContext("2d");
 // gereken seviye kendi gölge döşemelerimizin üstünde mi
 const araziGerek = () => S.kabartma && S.katman !== "dolasim" && Math.ceil(Math.log2(V.k*dpr/(1024/360)) - 0.15) > D.dizin.golge.ust;
@@ -248,49 +252,153 @@ const araziGerek = () => S.kabartma && S.katman !== "dolasim" && Math.ceil(Math.
 const araziZ = () => Math.max(6, Math.min(12, Math.ceil(Math.log2(V.k*dpr*360/256) - 0.5)));
 const mercY = (lat, n) => (1 - Math.log(Math.tan(lat*DEG) + 1/Math.cos(lat*DEG))/Math.PI)/2*n;
 const mercLat = (y, n) => Math.atan(Math.sinh(Math.PI*(1 - 2*y/n)))/DEG;
-function araziDoseme(z, x, y){ const a = `${z}/${x}/${y}`; let o = araziDos.get(a);
-  if(o){ araziDos.delete(a); araziDos.set(a, o); return o; }          // en son kullanılan sona (LRU)
-  o = {durum: 0}; araziDos.set(a, o);
-  if(araziDos.size > ARAZI_EN_COK) araziDos.delete(araziDos.keys().next().value);
+function araziKoy(a, o){ araziDos.delete(a); araziDos.set(a, o);
+  while(araziDos.size > ARAZI_EN_COK){ const k = araziDos.keys().next().value, e = araziDos.get(k); araziDos.delete(k);
+    for(const t of [e.c, e.r]) if(t && t.close) t.close(); } }                // ImageBitmap belleği hemen bırakılır
+/* İstek düzeni (5 Aralık; sahibi: "bazen zoom yapınca yükseltmiyor normal kalıyor, geriden yavaşça yapmak gerekiyor").
+   Eskiden her karede ekrandaki bütün döşemeler isteniyordu: hızlı bir yakınlaşma z6'dan z12'ye her ara seviyenin
+   döşemelerini istiyordu (ölçüldü: tek hareket ~300-400 istek), tarayıcı sunucuya aynı anda ~6 istek açtığından son
+   görünümün döşemeleri bayat isteklerin arkasında saniyelerce bekliyordu. Şimdi: istek listesi yalnız son görünüm,
+   ortadan dışa; görünüm değişirken yeni istek açılmaz, 120 ms durunca listede olmayan yoldaki istekler kesilir
+   (src = ""), aynı anda en çok 6 istek. */
+function araziPompa(){ const ist = new Set(araziIste);
+  for(const [a, y] of araziYol) if(!ist.has(a)){ y.iptal(); araziYol.delete(a); }
+  for(const a of araziIste){ if(araziYol.size >= ARAZI_ES) break; if(!araziDos.has(a) && !araziYol.has(a)) araziBaslat(a); } }
+function araziBitti(a, o){ araziYol.delete(a); araziKoy(a, o);
+  if(o.durum === -1) setTimeout(() => { if(araziDos.get(a) === o) araziDos.delete(a); }, 30000);     // 30 s sonra yeniden denenebilir
+  if(araziImza() === araziGor) araziPompa();          // görünüm duruyorsa boşalan yuvaya sıradaki istek hemen
+  araziCizIste(); }
+const araziImza = () => `${V.k},${V.ox},${V.oy},${innerWidth},${innerHeight}`;
+// gelen döşemeler en çok 150 ms'de bir çizdirir (her döşemede bütün harita yeniden çiziliyordu); sıradaki isteği
+// araziCiz açar. Görünüm değişiyorsa çizim zaten her karede, bu bekleme bir şey geciktirmez
+let araziCizZaman = 0, araziSonCiz = 0;
+function araziCizIste(){ if(araziCizZaman) return;
+  araziCizZaman = setTimeout(() => { araziCizZaman = 0; araziSonCiz = performance.now(); cizIste(); }, Math.max(0, 150 - (performance.now() - araziSonCiz))); }
+function araziBaslat(a){ const [z, x, y] = a.split("/").map(Number);
+  if(araziIsci){ araziYol.set(a, {iptal: () => { araziIsciBek.delete(a); araziIsci.postMessage({iptal: a}); }});
+    araziIsciBek.set(a, d => araziBitti(a, d.hata ? {durum: -1} : {durum: 1, c: d.c, r: d.r}));
+    araziIsci.postMessage({id: a, url: ARAZI_ADRES(z, x, y), z, y}); return; }
   const im = new Image(); im.crossOrigin = "anonymous";
-  im.onload = () => { try { o.c = araziGolge(im, z, y); o.durum = 1; } catch(e){ o.durum = -1; } ciz(); };
-  im.onerror = () => { o.durum = -1; setTimeout(() => { if(araziDos.get(a) === o) araziDos.delete(a); }, 30000); };   // 30 s sonra yeniden denenebilir
-  im.src = ARAZI_ADRES(z, x, y); return o; }
-// zemin.py boya(): yönlü ışık (315 %50, 270 %20, 0 %20, 225 %10; yükseklik açısı 45°), 128 nötr; deniz tabanı zayıf (%35)
-function araziGolge(im, z, ty){
-  const N = 256, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d", {willReadFrequently: true});
-  g.drawImage(im, 0, 0); const p = g.getImageData(0, 0, N, N).data, h = new Float32Array(N*N);
+  araziYol.set(a, {iptal: () => { im.onload = im.onerror = null; im.src = ""; }});
+  im.onload = () => { let o; try { o = araziGolge(im, z, y); o.durum = 1; } catch(e){ o = {durum: -1}; } araziBitti(a, o); };
+  im.onerror = () => araziBitti(a, {durum: -1});
+  im.src = ARAZI_ADRES(z, x, y); }
+/* zemin.py boya(): yönlü ışık (315 %50, 270 %20, 0 %20, 225 %10; yükseklik açısı 45°), 128 nötr; deniz tabanı zayıf (%35).
+   Renk (Yükseklik katmanı, yalnız z11-12): ARAZI_DURAK rampası, yalnız karada. Kara/su ayrımı düzlük: SRTM'de su
+   yüzeyleri tamamen düz (3×3 komşulukta fark 2 cm'den az), z11-12'de deniz de düz (0 m, derinlik verisi yok), deniz
+   altı kara (Flevoland, Hazar çöküntüsü) pürüzlü (ölçüldü). z6-10'da denizde ETOPO1 derinliği var ve ara değer izleri
+   kıyı açığında +19 m'ye çıkıyor (Finike körfezi, 10/598/401), karayı güvenle ayırmak olmuyor: orada renk kendi
+   zeminimizden. Su saydam, kıyı şeridi hariç (aşağıda) */
+let araziRampa = null;
+function araziHesap(p, z, ty, rampa){
+  const N = 256, h = new Float32Array(N*N);
   for(let i=0;i<N*N;i++) h[i] = p[4*i]*256 + p[4*i+1] + p[4*i+2]/256 - 32768;
-  const out = g.createImageData(N, N), o = out.data, n = 2**z, sa = Math.SQRT1_2, ca = Math.SQRT1_2;
-  const yon = [[315, .5], [270, .2], [0, .2], [225, .1]].map(([az, w]) => [w, Math.sin(az*DEG), Math.cos(az*DEG)]);
+  const boya_ = z >= 11, o = new Uint8ClampedArray(4*N*N), ro = boya_ ? new Uint8ClampedArray(4*N*N) : null;
+  const n = 2**z, D_ = Math.PI/180, sa = Math.SQRT1_2, ca = Math.SQRT1_2, kara = new Uint8Array(N*N);
+  // dört ışığın ağırlıklı toplamı normale göre doğrusal: Σw(sa + ca(nx·sin + ny·cos))/nn = (sa + ca(nx·A + ny·B))/nn
+  let A = 0, B = 0; for(const [az, w] of [[315, .5], [270, .2], [0, .2], [225, .1]]){ A += w*Math.sin(az*D_); B += w*Math.cos(az*D_); }
   for(let r=0;r<N;r++){
-    const lat = mercLat(ty + (r + 0.5)/N, n), m = 40075016.686*Math.cos(lat*DEG)/(N*n);   // piksel, metre (Mercator yerel ölçeği)
+    const lat = mercLat(ty + (r + 0.5)/N, n), m = 40075016.686*Math.cos(lat*D_)/(N*n);   // piksel, metre (Mercator yerel ölçeği)
     // abartı zemin.py'deki gibi ölçekle azalır, ama en az 1: formül 1-2 km'lik pikseller için; 60 m'de ~0,2 verip dağları düzlüyordu
     const zEs = Math.log2(39135.8/Math.max(m, 1)), abart = Math.max(1, Math.min(2, 2*2**((4 - zEs)*0.6)));
-    const r0 = Math.max(0, r-1), r1 = Math.min(N-1, r+1);
-    for(let q=0;q<N;q++){ const q0 = Math.max(0, q-1), q1 = Math.min(N-1, q+1);
-      const ny = (h[r1*N+q] - h[r0*N+q])/((r1 - r0)*m)*abart, nx = -(h[r*N+q1] - h[r*N+q0])/((q1 - q0)*m)*abart;
-      const nn = Math.sqrt(nx*nx + ny*ny + 1); let sh = 0;
-      for(const [w, s_, c_] of yon) sh += w*(sa + ca*(nx*s_ + ny*c_))/nn;
-      let v = (sh - sa)*260; if(h[r*N+q] <= 0) v *= 0.35;
-      v = Math.max(0, Math.min(255, 128 + v)); const k = 4*(r*N+q); o[k] = o[k+1] = o[k+2] = v; o[k+3] = 255; } }
-  g.putImageData(out, 0, 0); return c; }
-// ekrandaki Mercator döşemelerini eşit dereceli haritaya enlem şeritleriyle çizer; hazır olmayanı ister
-function araziCiz(hx){ let z = araziZ();
+    const r0 = Math.max(0, r-1), r1 = Math.min(N-1, r+1), fy = abart/((r1 - r0)*m);
+    for(let q=0;q<N;q++){ const q0 = Math.max(0, q-1), q1 = Math.min(N-1, q+1), i = r*N+q;
+      const ny = (h[r1*N+q] - h[r0*N+q])*fy, nx = -(h[r*N+q1] - h[r*N+q0])*abart/((q1 - q0)*m);
+      let v = ((sa + ca*(nx*A + ny*B))/Math.sqrt(nx*nx + ny*ny + 1) - sa)*260; if(h[i] <= 0) v *= 0.35;
+      const k = 4*i; o[k] = o[k+1] = o[k+2] = 128 + v; o[k+3] = 255; } }
+  if(!boya_) return [o, null];
+  // "düz" (3×3 komşulukta fark < 2 cm), ayrılabilir: önce satırda, sonra sütunda en büyük/en küçük
+  const ust = new Float32Array(N*N), alt = new Float32Array(N*N);
+  for(let r=0;r<N;r++) for(let q=0;q<N;q++){ const i = r*N+q, a = h[i], b = h[r*N+Math.max(0, q-1)], c = h[r*N+Math.min(N-1, q+1)];
+    ust[i] = Math.max(a, b, c); alt[i] = Math.min(a, b, c); }
+  for(let r=0;r<N;r++) for(let q=0;q<N;q++){ const i = r*N+q, u = r > 0 ? i-N : i, d = r < N-1 ? i+N : i;
+    if(Math.max(ust[i], ust[u], ust[d]) - Math.min(alt[i], alt[u], alt[d]) < 0.02) kara[i] = 1; }   // şimdilik "düz" işareti
+  // su = düz maskenin 5×5 açılımı (aşındır, genişlet): polder tarlası gibi küçük düz parçalar kara kalır, göl ve deniz biçimini korur
+  const sur = (a, az_) => { const b = new Uint8Array(N*N), t = new Uint8Array(N*N);
+    for(let r=0;r<N;r++) for(let q=0;q<N;q++){ let v = az_; for(let d=-2; d<=2; d++){ const x_ = a[r*N+Math.max(0, Math.min(N-1, q+d))]; if(x_ !== az_){ v = x_; break; } } t[r*N+q] = v; }
+    for(let r=0;r<N;r++) for(let q=0;q<N;q++){ let v = az_; for(let d=-2; d<=2; d++){ const x_ = t[Math.max(0, Math.min(N-1, r+d))*N+q]; if(x_ !== az_){ v = x_; break; } } b[r*N+q] = v; }
+    return b; };
+  const su = sur(sur(kara, 1), 0);
+  for(let i=0;i<N*N;i++){ kara[i] = su[i] ? 0 : 1; if(kara[i]){ const j = 3*Math.max(0, Math.min(6000, Math.round(h[i]))), k = 4*i;
+    ro[k] = rampa[j]; ro[k+1] = rampa[j+1]; ro[k+2] = rampa[j+2]; ro[k+3] = 255; } }
+  // su: kıyıdan ~3 km içinde zemin.py'nin sığ deniz rengi + kıyı köpüğü (6 km'de söner), dışa doğru saydamlaşıp kendi
+  // derinlik renkli zeminimize karışır; yoksa 1,2 km'lik zeminin kara rengi denize bulanık bir şerit olarak taşıyordu
+  const uz = new Float32Array(N*N).fill(1e9), D2 = Math.SQRT2;            // karaya uzaklık, piksel (iki geçişli pah)
+  for(let i=0;i<N*N;i++) if(kara[i]) uz[i] = 0;
+  for(let r=0;r<N;r++) for(let q=0;q<N;q++){ const i = r*N+q; let v = uz[i];
+    if(q > 0) v = Math.min(v, uz[i-1] + 1); if(r > 0){ v = Math.min(v, uz[i-N] + 1); if(q > 0) v = Math.min(v, uz[i-N-1] + D2); if(q < N-1) v = Math.min(v, uz[i-N+1] + D2); } uz[i] = v; }
+  for(let r=N-1;r>=0;r--) for(let q=N-1;q>=0;q--){ const i = r*N+q; let v = uz[i];
+    if(q < N-1) v = Math.min(v, uz[i+1] + 1); if(r < N-1){ v = Math.min(v, uz[i+N] + 1); if(q < N-1) v = Math.min(v, uz[i+N+1] + D2); if(q > 0) v = Math.min(v, uz[i+N-1] + D2); } uz[i] = v; }
+  const SIG = [0.135, 0.300, 0.320], KOP = [0.07, 0.12, 0.13];
+  for(let r=0;r<N;r++){ const lat = mercLat(ty + (r + 0.5)/N, n), km = 40075.016686*Math.cos(lat*D_)/(N*n), e = Math.min(1, Math.abs(lat)/60);
+    const t0 = [0.90, 1.07, 1.05].map((v, i) => v*(1 - e) + [1.03, 0.98, 0.95][i]*e);
+    for(let q=0;q<N;q++){ const i = r*N+q; if(kara[i]) continue; const d = uz[i]*km; if(d >= 3) continue;
+      const kp = Math.max(0, 1 - d/6), al = 1 - d/3, k = 4*i;
+      for(let j=0;j<3;j++) ro[k+j] = (SIG[j]*t0[j] + KOP[j]*kp)*255;
+      ro[k+3] = 255*al*al*(3 - 2*al); } }
+  return [o, ro]; }
+// ana iş parçacığı yolu (Worker ya da OffscreenCanvas yoksa)
+function araziGolge(im, z, ty){
+  const N = 256, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d", {willReadFrequently: true});
+  g.drawImage(im, 0, 0); const [o, ro] = araziHesap(g.getImageData(0, 0, N, N).data, z, ty, araziRampaAl());
+  g.putImageData(new ImageData(o, N, N), 0, 0); if(!ro) return {c, r: null};
+  const rc = document.createElement("canvas"); rc.width = rc.height = N; rc.getContext("2d").putImageData(new ImageData(ro, N, N), 0, 0);
+  return {c, r: rc}; }
+const araziRampaAl = () => araziRampa || (araziRampa = Uint8Array.from({length: 3*6001}, (_, i) => Math.round(araziRenk(Math.floor(i/3))[i%3])));
+/* Worker (5 Aralık ölçümü: ana iş parçacığında döşeme başına 5-16 ms, CPU 4 kat yavaşken 40-46 ms; bir görünüm ~50
+   döşeme, kaydırma takılıyordu). İndirme, PNG çözme ve hesap Worker'da; geriye ImageBitmap gelir. Worker kodu bu
+   dosyadaki fonksiyonların kendi kaynağından kurulur (ayrı dosya, yayın listesi ve önbellek değişmez). */
+let araziIsci = null;
+try { if(typeof Worker === "function" && typeof OffscreenCanvas === "function" && typeof createImageBitmap === "function"){
+  const kod = `const DEG = Math.PI/180, mercLat = ${mercLat.toString()};\n${araziHesap.toString()}\nlet rampa = null; const kes = new Map();
+onmessage = async e => { const d = e.data; if(d.rampa){ rampa = d.rampa; return; }
+  if(d.iptal){ const a = kes.get(d.iptal); if(a){ a.abort(); kes.delete(d.iptal); } return; }
+  const ac = new AbortController(); kes.set(d.id, ac);
+  try { const y = await fetch(d.url, {signal: ac.signal, mode: "cors"}); if(!y.ok) throw new Error(y.status);
+    const bm = await createImageBitmap(await y.blob()), cv = new OffscreenCanvas(256, 256), g = cv.getContext("2d", {willReadFrequently: true});
+    g.drawImage(bm, 0, 0); bm.close(); const [o, ro] = araziHesap(g.getImageData(0, 0, 256, 256).data, d.z, d.y, rampa);
+    g.putImageData(new ImageData(o, 256, 256), 0, 0); const c = cv.transferToImageBitmap(); let r = null;
+    if(ro){ g.putImageData(new ImageData(ro, 256, 256), 0, 0); r = cv.transferToImageBitmap(); }
+    kes.delete(d.id); postMessage({id: d.id, c, r}, r ? [c, r] : [c]); }
+  catch(err){ kes.delete(d.id); if(!ac.signal.aborted) postMessage({id: d.id, hata: String(err)}); } };`;
+  araziIsci = new Worker(URL.createObjectURL(new Blob([kod], {type: "text/javascript"})));
+  araziIsci.postMessage({rampa: araziRampaAl()});
+  araziIsci.onmessage = e => { const d = e.data, b = araziIsciBek.get(d.id); if(!b) return; araziIsciBek.delete(d.id); b(d); };
+  araziIsci.onerror = () => { araziIsci = null; };               // kurulamadıysa ana iş parçacığı yolu
+} } catch(e){ araziIsci = null; }
+const araziIsciBek = new Map();
+// ekrandaki Mercator döşemeleri (en çok ~90; fazlaysa bir seviye kaba)
+function araziGorunen(){ let z = araziZ();
   const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
   const kes = v => Math.max(-85.05, Math.min(85.05, v));
   let n, x0, x1, y0, y1;
   for(;;){ n = 2**z; x0 = Math.max(0, Math.floor((l0+180)/360*n)); x1 = Math.min(n-1, Math.floor((l1+180)/360*n));
     y0 = Math.max(0, Math.floor(mercY(kes(a1), n))); y1 = Math.min(n-1, Math.floor(mercY(kes(a0), n)));
-    if((x1-x0+1)*(y1-y0+1) <= 90 || z <= 6) break; z--; }            // en çok ~90 döşeme
-  const serit = z >= 9 ? 2 : z >= 7 ? 4 : 8, sb = 256/serit;
-  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
-    const o = araziDoseme(z, x, y); if(o.durum !== 1) continue;
-    const lo0 = x/n*360 - 180, lo1 = (x+1)/n*360 - 180;
-    for(let s=0;s<serit;s++){
-      const [sx0, sy0] = ekranA(lo0, mercLat(y + s/serit, n)), [sx1, sy1] = ekranA(lo1, mercLat(y + (s+1)/serit, n));
-      const X0 = Math.floor(sx0*dpr), Y0 = Math.floor(sy0*dpr), X1 = Math.ceil(sx1*dpr), Y1 = Math.ceil(sy1*dpr);
-      hx.drawImage(o.c, 0, s*sb, 256, sb, X0, Y0, X1 - X0, Y1 - Y0); } } }
+    if((x1-x0+1)*(y1-y0+1) <= 90 || z <= 6) break; z--; }
+  return {z, n, x0, x1, y0, y1}; }
+function araziHazir(){ if(!araziGerek()) return true; const {z, x0, x1, y0, y1} = araziGorunen();
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const o = araziDos.get(`${z}/${x}/${y}`); if(!o || o.durum !== 1) return false; }
+  return true; }
+// bir döşemeyi (ya da üst seviyedeki atasının ilgili parçasını) eşit dereceli haritaya enlem şeritleriyle çizer
+function araziParca(hx, tuval, sx, sy, sb, z, x, y){ const n = 2**z, serit = z >= 9 ? 2 : z >= 7 ? 4 : 8;
+  const lo0 = x/n*360 - 180, lo1 = (x+1)/n*360 - 180;
+  for(let s=0;s<serit;s++){
+    const [px0, py0] = ekranA(lo0, mercLat(y + s/serit, n)), [px1, py1] = ekranA(lo1, mercLat(y + (s+1)/serit, n));
+    const X0 = Math.floor(px0*dpr), Y0 = Math.floor(py0*dpr), X1 = Math.ceil(px1*dpr), Y1 = Math.ceil(py1*dpr);
+    hx.drawImage(tuval, sx, sy + s*sb/serit, sb, sb/serit, X0, Y0, X1 - X0, Y1 - Y0); } }
+// ne: "c" gölge, "r" renk. Hazır olmayan döşemenin yerine elde olan en yakın ata büyütülür; istek listesini de kurar
+function araziCiz(hx, ne = "c"){ const {z, x0, x1, y0, y1} = araziGorunen();
+  const liste = [], cx_ = (x0 + x1)/2, cy_ = (y0 + y1)/2;
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const a = `${z}/${x}/${y}`, o = araziDos.get(a);
+    if(o && o.durum === 1){ araziDos.delete(a); araziDos.set(a, o); if(o[ne]) araziParca(hx, o[ne], 0, 0, 256, z, x, y); continue; }
+    if(!o) liste.push([(x - cx_)**2 + (y - cy_)**2, a]);
+    for(let d=1; z-d >= 6; d++){ const f = 2**d, p = araziDos.get(`${z-d}/${x>>d}/${y>>d}`);
+      if(p && p.durum === 1){ const sb = 256/f; if(p[ne]) araziParca(hx, p[ne], (x%f)*sb, (y%f)*sb, sb, z, x, y); break; } } }
+  if(ne !== "c") return;
+  araziIste = liste.sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  const gor = araziImza();
+  clearTimeout(araziZaman);
+  if(gor === araziGor) araziPompa(); else { araziGor = gor; araziZaman = setTimeout(araziPompa, 120); } }
 const hamAl = kat => (z, x, y, eski) => { const o = doseme(kat, z, x, y); return o.durum === 1 ? o.img : o.durum === -1 ? false : null; };
 function ciz(){
   const W = zc.width, H = zc.height;
@@ -300,6 +408,8 @@ function ciz(){
   const zz = dosemeleriCiz("zemin", D.dizin.zemin.ust, hamAl("zemin"), true);
   let zKat = zz;
   const k = S.katman;
+  // Yükseklik katmanı yakında: renk de gerçek yükseklikten (kendi zeminimiz ~1,2 km, renk vadileri tutmuyordu)
+  if(k === "yukseklik" && araziGerek()) araziCiz(zx, "r");
   if(k === "kop") zKat = dosemeleriCiz("kop", D.dizin.kop.ust, S.izole ? (z, x, y) => { const o = doseme("kop", z, x, y); if(o.durum === -1) return false; return izoleDoseme(z, x, y); } : hamAl("kop"));
   else if(k === "sicaklik" || k === "yagis" || k === "kar") zKat = dosemeleriCiz(k === "kar" ? "kar" : (k === "sicaklik" ? "t0" : "p0"), 3, (z, x, y) => renkliDoseme(k, z, x, y));
   else if(k === "tarim") zKat = dosemeleriCiz(S.tarimSu === "yagmur" ? "tary" : "tar", D.dizin.tar.ust, hamAl(S.tarimSu === "yagmur" ? "tary" : "tar"));
@@ -1292,6 +1402,6 @@ async function baslat(){
   fetch("veri/idari.json").then(r => r.json()).then(d => { for(const k of ["1","2"]) d[k].set = new Set(d[k].var); IDARI = d; cizIste(); });
   fetch("veri/etiket.json", {priority: "low"}).then(r => r.json()).then(e => { ETIKET = e.sort((a, b) => (a[3] - 1.5*a[4]) - (b[3] - 1.5*b[4])); cizIste(); });   // başkentler önce
   window.__gercek = {V, S, ciz, durum: () => ({katman: S.katman, ay: S.ay, isaret, detay: dDurak, k: V.k,
-    arazi: {gerek: araziGerek(), z: araziZ(), dos: [...araziDos.values()].reduce((o, d) => (o[d.durum] = (o[d.durum] || 0) + 1, o), {})}})};
+    arazi: {gerek: araziGerek(), z: araziZ(), hazir: araziHazir(), dos: [...araziDos.values()].reduce((o, d) => (o[d.durum] = (o[d.durum] || 0) + 1, o), {}), yol: araziYol.size}})};
 }
 baslat().catch(e => { $("#yukleniyor").innerHTML = `<span>Yüklenemedi: ${e.message}</span>`; });

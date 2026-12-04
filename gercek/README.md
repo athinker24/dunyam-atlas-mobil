@@ -18,7 +18,7 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 |---|---|---|---|
 | Köppen-Geiger | z5 | ~1.2 km (~1.5 km²) | Beck vd. 2023, 1991-2020, 1 km |
 | zemin (arazi rengi, deniz derinliği), kabartma | karada z5, denizde z4 | ~1.2 km, denizde ~2.4 km | ETOPO 2022, 30″ (~0.93 km) ve 60″ |
-| yakın ölçekte kabartma (internetle) | Web Mercator z6-z12 | ekvatorda ~38 m (z12) | Mapzen Terrain Tiles, AWS Open Data (karada çoğunlukla SRTM 30 m) |
+| yakın ölçekte kabartma, Yükseklik'te z11-12 renk de (internetle) | Web Mercator z6-z12 | ekvatorda ~38 m (z12) | Mapzen Terrain Tiles, AWS Open Data (karada çoğunlukla SRTM 30 m) |
 | aylık sıcaklık, yağış, kar örtüsü | z3 | ~4.9 km | WorldClim 2.1, 1970-2000, 2.5′ (~4.6 km) |
 | kart için yükseklik | karada z4, denizde z2 | ~2.4 km, denizde ~9.8 km | ETOPO 2022 30″, 4 m adım |
 | deniz yüzeyi sıcaklığı ve buz | 0.5° | ~55 km | NOAA OISST v2.1, 1991-2020 |
@@ -30,20 +30,43 @@ döşeme 512 piksel). Ekvatorda bir piksel:
 | ilçe sınırları | çizgi, 0.001° | | geoBoundaries CGAZ ADM2 (~49 bin birim) |
 | yer adları, çevrimdışı arama | ~40 bin yer | | Natural Earth (Türkçe adlar) ve GeoNames cities15000 |
 
-## Yakın ölçekte kabartma (5 Aralık)
+## Yakın ölçekte kabartma ve renk (5 Aralık)
 
 Sahibi: "gerçek dünyaya da gerçek dünya verileri ile olan bir versiyonunu yap" (Dünyam'daki arazi ayrıntısının
 karşılığı). Dünyam'da ince arazi verisi olmadığı için ayrıntı üretilir; burada gerçek veri var, o yüzden üretilmez,
 okunur. Kendi gölge döşemelerimiz z5'te (ETOPO 2022 30″) bitiyor; ekranda bir z5 pikseli ~1,1 cihaz pikselini
 geçince (`araziGerek`) ekrandaki Mapzen Terrain Tiles döşemeleri canlı indirilir
 (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, 256 piksel, Web Mercator, Terrarium
-kodu m = R·256 + G + B/256 − 32768; CORS açık) ve tarayıcıda gölgeye çevrilir (`araziGolge`): `uret/zemin.py`'nin
-`boya()`'suyla aynı dört yönlü ışık (315° %50, 270° %20, 0° %20, 225° %10; yükseklik açısı 45°), piksel boyu
-enlemle düzeltilir, denizde %35. Abartı ince ölçekte 1 (zemin.py'nin formülü 60 m'lik pikselde ~0,2 verip dağları
-düzlüyordu). Seviye ekranın yoğunluğundan seçilir (z6-z12, ekranda en çok 90 döşeme, son 320 döşeme bellekte),
-Mercator döşeme eşit dereceli haritaya yatay şeritlerle oturtulur. Bu bölgede ETOPO gölgesi alt kat olarak kalır,
-gerçek döşeme gelince üstünü örter; internet yoksa ya da döşeme gelmezse ETOPO gölgesi görünür (başarısız döşeme
-30 s sonra yeniden denenir).
+kodu m = R·256 + G + B/256 − 32768; CORS açık) ve gölgeye çevrilir (`araziHesap`): `uret/zemin.py`'nin `boya()`'suyla
+aynı dört yönlü ışık (315° %50, 270° %20, 0° %20, 225° %10; yükseklik açısı 45°), piksel boyu enlemle düzeltilir,
+denizde %35. Abartı ince ölçekte 1 (zemin.py'nin formülü 60 m'lik pikselde ~0,2 verip dağları düzlüyordu). Seviye
+ekranın yoğunluğundan seçilir (z6-z12, ekranda en çok 90 döşeme, son 160 döşeme bellekte), Mercator döşeme eşit
+dereceli haritaya yatay şeritlerle oturtulur. ETOPO gölgesi alt kat olarak kalır; döşeme gelmediyse elde olan üst
+seviye döşeme büyütülür, o da yoksa ETOPO görünür (başarısız döşeme 30 s sonra yeniden denenir).
+
+**Renk (Yükseklik katmanı, z11-12; ekran ~1 boylam derecesinden darken):** kendi zeminimiz ~1,2 km, renk vadileri
+tutmuyordu; yakında renk de 30 m'lik yükseklikten (`ARAZI_DURAK`). Kara/su ayrımı düzlükle: SRTM'de göl ve deniz
+yüzeyleri tamamen düz (3×3 komşulukta fark 2 cm'den az), z11-12'de deniz de düz 0 m (derinlik verisi yok), deniz
+altı kara (Flevoland, Hazar çöküntüsü) pürüzlü (ölçüldü). Düz maskeye 5×5 açma uygulanır, tarla gibi küçük düz
+parçalar kara kalır. Su saydam, altında kendi derinlik renkli zeminimiz; yalnız kıyıdan ~3 km içinde zemin.py'nin sığ
+deniz rengi ve kıyı köpüğü boyanır ve dışa doğru saydamlaşır (yoksa zeminin bulanık kara rengi denize taşıyordu).
+z6-10'da renk yok: orada denizde ETOPO1 derinliği var ve ara değer izleri kıyı açığında +19 m'ye çıkıyor (Finike
+körfezi, 10/598/401), kara güvenle ayrılmıyor.
+
+**İstek düzeni (sahibi: "bazen zoom yapınca yükseltmiyor normal kalıyor"):** eskiden her karede ekrandaki bütün
+döşemeler isteniyordu; hızlı bir yakınlaşma her ara seviyeyi istiyordu (ölçüldü: tek hareket 297-396 istek, son
+görünüm döşeme başına 150 ms gecikmeyle 10,7 s'de tamamlandı). Şimdi istek listesi yalnız son görünüm, ortadan dışa;
+görünüm değişirken yeni istek açılmaz, 120 ms durunca listede olmayan yoldaki istekler kesilir, aynı anda en çok 6.
+Aynı ölçüm: 28 istek, 2,2 s (1,2 s'lik hareket dahil). Gelen döşemeler en çok 150 ms'de bir yeniden çizdirir.
+
+**Worker:** indirme, PNG çözme ve hesap bir Web Worker'da (kodu `araziHesap`'ın kendi kaynağından kurulur, ayrı dosya
+yok); ana iş parçacığında döşeme başına 5-16 ms, CPU 4 kat yavaşken 40-46 ms sürüyordu. Worker ya da OffscreenCanvas
+yoksa aynı hesap ana iş parçacığında. İki yolun çıktısı piksel piksel aynı (ölçüldü). Bulut makinesinde yavaşlatılmış
+CPU ile Worker yolu daha geç bitti (8,6 s / 3,8 s; yavaşlatmasız ikisi ~1,4 s); CDP yavaşlatmasının Worker'a etkisi
+bilinmiyor, telefonda bakılacak.
+
+**Piksellenme (sahibi, telefonda):** eski arayüzün "Piksel görünümü" anahtarı C arayüzünde kalkmıştı ama kayıtlı
+değeri okunmaya devam ediyordu; açık kalmışsa renk en yakın komşuyla büyüyor, kapatacak yer de yoktu. Artık okunmaz.
 
 Karışım: Yükseklik katmanında soft-light (önceki gibi). Renkli katmanlarda (Köppen, sıcaklık, tarım...) yakın
 ölçekte hard-light, %50: soft-light kanalı 0 ya da 255 olan renge hiç dokunmuyor, Köppen'in saf sarısında ve

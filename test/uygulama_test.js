@@ -299,6 +299,8 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const y = await ctx.newPage(), gh = []; y.on("pageerror", e => gh.push(e.message));
       // yakin olcek kabartmasi AWS Terrain Tiles'tan gelir; test aga cikmaz: istekler sayilir ve kesilir (kesik ag yolu)
       const arazIstek = []; await y.route("**/elevation-tiles-prod/**", r => { arazIstek.push(r.request().url()); return r.abort(); });
+      // eski arayuzun "piksel" ayari kayitliysa yok sayilir (C arayuzunde anahtari yok; acik kalinca renk kare kare buyuyordu)
+      await y.addInitScript(() => { try { if (!sessionStorage.getItem("pk")) { localStorage.setItem("gercek-ayar", JSON.stringify({piksel: true})); sessionStorage.setItem("pk", 1); } } catch (e) {} });
       await y.goto(`http://127.0.0.1:${port}/gercek/`, { waitUntil: "load" });
       const ac = await y.waitForFunction(() => window.__gercek && document.querySelector("#yukleniyor").hidden, null, { timeout: 60000 }).then(() => true, () => false);
       if (ac) {
@@ -370,6 +372,15 @@ const RENK = async () => { const A = window.__atlas, a = [];
           await y.evaluate(() => { const g = window.__gercek, V = g.V; V.k = 900; V.ox = innerWidth/2 - (33.3 + 180)*900; V.oy = innerHeight/2 - (90 - 37)*900; g.ciz(); });
           await y.waitForTimeout(1500);
           const ar = await y.evaluate(() => window.__gercek.durum().arazi), yeni = arazIstek.slice(ilk);
+          // hizli yakinlasma (1 s'de k 20 -> 3000): ara seviyelerin dosemeleri istenmez, yalniz son gorunum (eskiden ~300-400 istek)
+          const ilk2 = arazIstek.length;
+          await y.evaluate(() => new Promise(ok => { const g = window.__gercek, V = g.V, b0 = performance.now();
+            const adim = () => { const t = Math.min(1, (performance.now() - b0)/1000), k = 20*(3000/20)**t;
+              V.k = k; V.ox = innerWidth/2 - (35 + 180)*k; V.oy = innerHeight/2 - (90 - 38)*k; g.ciz(); t < 1 ? requestAnimationFrame(adim) : ok(); };
+            requestAnimationFrame(adim); }));
+          await y.waitForTimeout(1500);
+          const hiz = arazIstek.length - ilk2, pk = await y.evaluate(() => window.__gercek.S.piksel);
+          denetle("gercek: hizli yakinlasmada yalniz son gorunumun dosemeleri istenir, eski piksel ayari yok sayilir", hiz > 0 && hiz <= 60 && pk === false, JSON.stringify({ istek: hiz, piksel: pk }));
           denetle("gercek: yakinda gercek yukseklik dosemeleri istenir, ag yokken bozulmaz", ar.gerek && ar.z >= 10 && yeni.length > 0 && yeni.every(u => /\/terrarium\/\d+\/\d+\/\d+\.png$/.test(u)) && (ar.dos["-1"] || 0) > 0, JSON.stringify({ ...ar, istek: yeni.length, ornek: yeni[0] }));
         }
       } else denetle("gercek: aciliyor", false);
