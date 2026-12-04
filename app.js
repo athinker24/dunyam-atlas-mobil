@@ -557,7 +557,10 @@ const FS = `
 #endif
 precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds;
-uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin, tAyr; uniform float uDerin, uAyrT, uYukUst;
+uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin, tAyr; uniform float uDerin, uAyrT, uYukUst, uAyrBitti;
+#ifndef AYR_GECIS
+uniform sampler2D tAyrS;
+#endif
 uniform int uMod; uniform float uPiksel, uKabartma, uIzgara, uIzole, uOlcek, uZemin, uKat;
 uniform vec4 uKesit; uniform sampler2D tKatPal; uniform vec2 uKatBoy;
 const vec3 DERIN = vec3(${vec3s(OKYANUS_DERIN)});
@@ -640,28 +643,37 @@ float egimGolge(vec2 g){
   sh += 0.1 * (sa + ca * dot(n, vec2(-0.70711, -0.70711))) / nn;
   return clamp((sh - sa) * 2.6, -1.0, 1.0); }
 vec2 egimCoz(vec2 v){ vec2 e = v * 2.0 - 1.0; return sign(e) * e * e * 0.25; }
+// süzgeçsiz, yalnız taban eğiminden gölge (hareket sırasında ve şerit hazır olmadan)
+float ayrTaban(vec2 uv){ return egimGolge(egimCoz(texture2D(tAyr, clamp(uv, 0.0, 1.0)).rg)); }
+// süzgeçli gölge: yalnız ayrıntı geçişinde (AYR_GECIS), yarım çözünürlüklü dokuya şerit şerit
+float ayrDetay(vec2 uv){
+  vec4 ay = texture2D(tAyr, clamp(uv, 0.0, 1.0));
+  float lat = uBounds.w - uv.y * (uBounds.w - uBounds.y), lon = uBounds.x + uv.x * (uBounds.z - uBounds.x);
+  float cl = cos(radians(lat)), der = (uBounds.z - uBounds.x) / uGrid.x / (uView.z * uDpr);   // derece / piksel
+  float mx = der * 111320.0 * cl, my = der * 111320.0;
+  vec2 g = egimCoz(ay.rg);
+  float hy = texture2D(tYuk, clamp(uv, 0.0, 1.0)).r; hy = hy * hy * uYukUst;
+  float dh = ay.b > 0.004 ? erozyon(vec2(lon * 1.1132 * cl, lat * 1.1132), g * 10.0, hy / 2500.0 - 1.0, ay.b, min(mx, my)) : 0.0;
+  vec2 gt = g + vec2(dFdx(dh) / mx, dFdy(dh) / my);     // ekran y aşağı, gl_FragCoord y yukarı: dFdy kuzeye
+  return egimGolge(gt); }
 #endif
 void main(){
   vec2 ekran = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
   vec2 hucre = (ekran - uView.xy) / uView.z;
   vec2 uv = hucre / uGrid;
+#ifdef AYR_GECIS
+  gl_FragColor = vec4(ayrDetay(uv) * 0.5 + 0.5, 0.0, 0.0, 1.0); return;
+#endif
   vec2 muv = (floor(hucre) + 0.5) / uGrid;
   bool icinde = uv.x >= 0.0 && uv.y >= 0.0 && uv.x < 1.0 && uv.y < 1.0;
   vec4 dk = texture2D(tDoku, uv);
   // kutu dışı: derinlik dokusunun kenar pikseli dışa uzar (kutu sınırında dikiş olmasın)
   vec3 renk = uDerin > 0.5 ? denizRenk(clamp(uv, 0.0, 1.0), 99.0) : DERIN;
   float ayrS = 0.0;                                      // yükseklikten gölge (+ ayrıntı), -1..1
-#ifdef AYR
-  if(uAyrT > 0.0){
-    vec4 ay = texture2D(tAyr, clamp(uv, 0.0, 1.0));
-    float lat = uBounds.w - uv.y * (uBounds.w - uBounds.y), lon = uBounds.x + uv.x * (uBounds.z - uBounds.x);
-    float cl = cos(radians(lat)), der = (uBounds.z - uBounds.x) / uGrid.x / (uView.z * uDpr);   // derece / cihaz pikseli
-    float mx = der * 111320.0 * cl, my = der * 111320.0;
-    vec2 g = egimCoz(ay.rg);
-    float hy = texture2D(tYuk, clamp(uv, 0.0, 1.0)).r; hy = hy * hy * uYukUst;
-    float dh = ay.b > 0.004 ? erozyon(vec2(lon * 1.1132 * cl, lat * 1.1132), g * 10.0, hy / 2500.0 - 1.0, ay.b, min(mx, my)) : 0.0;
-    vec2 gt = g + vec2(dFdx(dh) / mx, dFdy(dh) / my);   // ekran y aşağı, gl_FragCoord y yukarı: dFdy kuzeye
-    ayrS = egimGolge(gt); }
+#if defined(AYR) && !defined(AYR_GECIS)
+  // donma (sahibi telefonda: "zoom yaptıkça donma artıyor"): süzgeç her karede tam çözünürlükte koşuyordu. Artık durunca
+  // yarım çözünürlükte şerit şerit ayrı dokuya hesaplanır (ayrSerit); bitmiş satırlar oradan, gerisi süzgeçsiz taban gölgesi
+  if(uAyrT > 0.0) ayrS = gl_FragCoord.y < uAyrBitti * uRes.y ? texture2D(tAyrS, gl_FragCoord.xy / uRes).r * 2.0 - 1.0 : ayrTaban(uv);
 #endif
   if(icinde){
     // doku.png G = karekok(kiyiya uzaklik / 120 ince teksel); ince teksel ekranda uView.z/uOlcek px
@@ -742,6 +754,11 @@ function glKur(canvas){
   // arazi ayrıntısı ekran türevi ister (OES_standard_derivatives); yoksa o bölüm derlenmez, harita bugünkü gibi
   const ayr = !!gl.getExtension("OES_standard_derivatives");
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, (ayr ? "#define AYR 1\n" : "") + FS));
+  // ayrıntı geçişi: aynı gölgelendiricinin yalnız süzgeç bölümü, yarım çözünürlüklü dokuya
+  let pr2 = null;
+  if(ayr){ pr2 = gl.createProgram(); gl.attachShader(pr2, sh(gl.VERTEX_SHADER, VS));
+    gl.attachShader(pr2, sh(gl.FRAGMENT_SHADER, "#define AYR 1\n#define AYR_GECIS 1\n" + FS)); gl.linkProgram(pr2);
+    if(!gl.getProgramParameter(pr2, gl.LINK_STATUS)){ console.error(gl.getProgramInfoLog(pr2)); pr2 = null; } }
   gl.linkProgram(pr); if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -753,8 +770,19 @@ function glKur(canvas){
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const U = {}; for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAlan","tLut","tKop","tPal","tDoku","tDokuN","tYuk","tKab",
     "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin",
-    "tAyr","uAyrT","uYukUst"]) U[ad] = gl.getUniformLocation(pr, ad);
-  const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10, tAyr:11};
+    "tAyr","uAyrT","uYukUst","uAyrBitti","tAyrS"]) U[ad] = gl.getUniformLocation(pr, ad);
+  const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10, tAyr:11, tAyrS:12};
+  const U2 = {};
+  if(pr2){ for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAyr","tYuk","uYukUst"]) U2[ad] = gl.getUniformLocation(pr2, ad);
+    gl.useProgram(pr2); gl.uniform1i(U2.tAyr, birimler.tAyr); gl.uniform1i(U2.tYuk, birimler.tYuk); gl.useProgram(pr); }
+  // geçiş dokusu ve çerçeve tamponu (boyu ekranın yarısı; ayrHedef kurar)
+  const ayrDoku = gl.createTexture(), ayrCt = gl.createFramebuffer(); let ayrBoy = [0, 0];
+  function ayrHedef(w, h){ if(ayrBoy[0] === w && ayrBoy[1] === h) return;
+    ayrBoy = [w, h]; gl.activeTexture(gl.TEXTURE0 + birimler.tAyrS); gl.bindTexture(gl.TEXTURE_2D, ayrDoku);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for(const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, ayrCt); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ayrDoku, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.uniform1i(U.tAyrS, birimler.tAyrS); }
   const doku = {};
   // anahtar: aynı birime birden çok doku (C: Yaşam katmanları ve kar ayları GPU'da hazır durur)
   function kur(ad, veri, w, h, bicim, suz, anahtar = ad){
@@ -771,7 +799,12 @@ function glKur(canvas){
   function bagla(ad, anahtar){ const t = doku[anahtar]; if(!t) return false;
     gl.activeTexture(gl.TEXTURE0 + birimler[ad]); gl.bindTexture(gl.TEXTURE_2D, t); return true; }
   function sil(anahtar){ const t = doku[anahtar]; if(t){ gl.deleteTexture(t); delete doku[anahtar]; } }
-  return {gl, U, kur, bagla, sil, var: a => !!doku[a], enBuyuk: gl.getParameter(gl.MAX_TEXTURE_SIZE), ayr};
+  // bir şerit: geçiş programıyla dokunun [y0, y1) satırları; ana program geri bağlanır
+  function ayrSeritCiz(w, h, y0, y1, ayarla){ ayrHedef(w, h);
+    gl.useProgram(pr2); gl.bindFramebuffer(gl.FRAMEBUFFER, ayrCt); gl.viewport(0, 0, w, h);
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, w, y1 - y0); ayarla(U2); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(pr); }
+  return {gl, U, kur, bagla, sil, var: a => !!doku[a], enBuyuk: gl.getParameter(gl.MAX_TEXTURE_SIZE), ayr: ayr && !!pr2, ayrSeritCiz, ayrHedef};
 }
 
 /* ================================================================ uygulama */
@@ -825,9 +858,25 @@ function baslat(J, resimler){
     // arazi ayrıntısı dokusu açılıştan sonra boşta yüklenir (ayrintiYukle); o zamana kadar boş
     G.kur("tAyr", new Uint8Array([128, 128, 0]), 1, 1, "RGB", false);
   }
-  let ayrHazir = false;
-  function ayrintiYukle(){ if(!G || !G.ayr || ayrHazir) return; ayrHazir = true;
-    resimYukle("data/ayrinti.png").then(im => { G.kur("tAyr", dokuSigdir(im, G.enBuyuk), 0, 0, "RGB", true); ciz(); }).catch(() => { ayrHazir = false; }); }
+  let ayrIstendi = false, ayrYuklu = false;
+  function ayrintiYukle(){ if(!G || !G.ayr || ayrIstendi) return; ayrIstendi = true;
+    resimYukle("data/ayrinti.png").then(im => { G.kur("tAyr", dokuSigdir(im, G.enBuyuk), 0, 0, "RGB", true); ayrYuklu = true; ciz(); })
+      .catch(() => { ayrIstendi = false; }); }
+  // Ayrıntı şeritleri: durunca, her karede bir şerit (yarım çözünürlük, 8 şerit = eski tek karenin ~1/32'si);
+  // görünüm değişince baştan. Hareket sırasında hiç hesaplanmaz (harekette).
+  const AYR_SERIT = 8, ayrDur = {anahtar: "", satir: 0};
+  const ayrAnahtar = () => `${ox.toFixed(2)}|${oy.toFixed(2)}|${olcek.toFixed(5)}|${canvas.width}|${canvas.height}`;
+  // doku pikseli ekranda 1 -> 3 cihaz pikseline büyürken 0 -> 1
+  function ayrT(){ if(!G || !G.ayr || !ayar.ayrinti || !ayar.kabartma || katman === "dolasim") return 0;
+    const u = Math.min(1, Math.max(0, (olcek * dpr / D.doku.olcek - 1) / 2)); return u * u * (3 - 2 * u); }
+  function ayrSeritGerek(){ return ayrYuklu && ayrT() > 0 && !harekette() && (ayrDur.anahtar !== ayrAnahtar() || ayrDur.satir < AYR_SERIT); }
+  function ayrSerit(){
+    const a = ayrAnahtar(); if(ayrDur.anahtar !== a){ ayrDur.anahtar = a; ayrDur.satir = 0; }
+    const w = Math.ceil(canvas.width / 2), h = Math.ceil(canvas.height / 2), k = ayrDur.satir;
+    G.ayrSeritCiz(w, h, Math.floor(k * h / AYR_SERIT), Math.floor((k + 1) * h / AYR_SERIT), U2 => { const gl = G.gl;
+      gl.uniform2f(U2.uRes, w, h); gl.uniform1f(U2.uDpr, dpr * w / canvas.width); gl.uniform3f(U2.uView, ox, oy, olcek);
+      gl.uniform2f(U2.uGrid, W, H); gl.uniform4f(U2.uBounds, B[0], B[1], B[2], B[3]); gl.uniform1f(U2.uYukUst, D.doku.yukseklik_ust || 5500); });
+    ayrDur.satir = k + 1; }
 
   let katman = "iklim", donem = -1, izole = null, sec = null, gor = null;
   let olcek = 1, ox = 0, oy = 0, sigOlcek = 1, dpr = 1, kirli = true;
@@ -908,9 +957,10 @@ function baslat(J, resimler){
         gl.uniform3f(U.uView, ox, oy, olcek); gl.uniform2f(U.uGrid, W, H);
         gl.uniform4f(U.uBounds, B[0], B[1], B[2], B[3]);
         gl.uniform1f(U.uDerin, resimler.derinlik ? 1 : 0);
-        { const pt = olcek * dpr / D.doku.olcek, t = ayar.ayrinti && ayar.kabartma && G.ayr && katman !== "dolasim" ? Math.min(1, Math.max(0, (pt - 1) / 2)) : 0;
-          if(t > 0) ayrintiYukle();
-          gl.uniform1f(U.uAyrT, ayrHazir ? t * t * (3 - 2 * t) : 0); gl.uniform1f(U.uYukUst, D.doku.yukseklik_ust || 5500); }
+        { const t = ayrT(); if(t > 0) ayrintiYukle();
+          gl.uniform1f(U.uAyrT, ayrYuklu ? t : 0); gl.uniform1f(U.uYukUst, D.doku.yukseklik_ust || 5500);
+          gl.uniform1f(U.uAyrBitti, ayrYuklu && t > 0 && ayrDur.anahtar === ayrAnahtar() ? ayrDur.satir / AYR_SERIT : 0);
+          if(G.ayr) G.ayrHedef(Math.ceil(canvas.width / 2), Math.ceil(canvas.height / 2)); }
         gl.uniform1i(U.uMod, {iklim:0, arazi:2, dolasim:3}[katman] ?? 1);
         gl.uniform1f(U.uPiksel, ayar.piksel ? 1 : 0);
         gl.uniform1f(U.uKabartma, ayar.kabartma ? (katman==="arazi" || katman==="dolasim" ? 0.8 : 0.5) : 0);
@@ -928,6 +978,7 @@ function baslat(J, resimler){
   function kare(){
     akisAdim(performance.now());
     if(kirli){ kirli = false; sinirla();
+      if(ayrSeritGerek()) ayrSerit();
       haritaCiz();
       // tampon korunmuyor: büyüteç ve piksel istekleri çizimle aynı karede
       if(ince && secN) buyutecCiz(secN);
@@ -941,7 +992,7 @@ function baslat(J, resimler){
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
       kaplamaCiz();
       cerceveDegisti();
-    }
+    } else if(ayrSeritGerek()){ ayrSerit(); haritaCiz(); if(ince && secN) buyutecCiz(secN); }
     parcacik.adim();
     requestAnimationFrame(kare);
   }
