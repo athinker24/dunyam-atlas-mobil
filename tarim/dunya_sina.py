@@ -109,10 +109,10 @@ def main():
             i, j = ri[i, j], rj[i, j]
         ii.append(i); jj.append(j); ww.append(w)
     r = nokta_hesap(T, P, z, lat, lon, kara, uz, egim, np.array(ii), np.array(jj), ww, [toprak_al(x[0]) for x in NOKTA])
-    pu = r["puan"]; kod = [e["kod"] for e in EK.EKINLER]; ad_ = {e["kod"]: e["ad"] for e in EK.EKINLER}
+    pu = r["puan"]; sr = r["sira"]; kod = [e["kod"] for e in EK.EKINLER]; ad_ = {e["kod"]: e["ad"] for e in EK.EKINLER}
     tut = 0; say = 0
     for k, (ad, la, lo, bek, w) in enumerate(NOKTA):
-        o = np.argsort(-pu[:, k])[:3]
+        o = np.argsort(-sr[:, k])[:3]            # sıra: uygunluk x verim x hasat (6 Aralık)
         uc = ["%s %d" % (ad_[kod[c]], round(100 * pu[c, k])) for c in o]
         if bek:
             ok = any(kod[c] in bek for c in o if pu[c, k] > 0.05); tut += ok; say += 1; im = "TAMAM" if ok else "YANLIS"

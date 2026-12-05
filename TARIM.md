@@ -40,9 +40,14 @@ yaklaşık üç tarlada bir nadas; hayvan gübresi ve ekim nöbeti).
 5. **Hücre çarpanları:** ıslaklık (zararlı, hastalık, işlenebilirlik; GAEZ 'b', 'c', 'd'), toprak (GAEZ düşük
    girdi SQ1 × SQ3 × f(SQ4..SQ7): besin, kök derinliği, drenaj, tuz (FAO 29 Maas ve Hoffman), pH), eğim (ekin
    grubuna göre; eşikler eski arazi etkeninin sahibinin onayladığı değerinden), kalıcı donmuş toprak.
-6. **Puan** = uygunluk × ürün ağırlığı (tahıl 1, kök ve yumru 0,95, ağaç ve şeker kamışı 0,9, baklagil ve lif
-   0,85; vr, GAEZ Tablo A7-1.1'in küresel hasat alanı sırasından). Ağırlık olmadan baklagiller geniş sıcaklık
-   aralıkları ve az su ihtiyaçlarıyla ılıman kuşakta tahılların önüne geçiyordu. Nadas puana girmez, kartta bilgi.
+6. **Puan** = ekinin uygunluğu (6 Aralık'tan beri ağırlıksız). **En uygun ekin** = en büyük uygunluk × değer × yılda
+   hasat. Değer gerçek Dünya'da gözlenen ekin tercihinden kestirildi (buğday 1, mısır 1,22, çeltik 1,72, kök ve
+   baklagiller 0,54-0,89; `ekinler.DEGER`); yılda hasat aynı ekinin örtüşmeyen ikinci döngüsü, hücrenin çoklu ekim
+   sınırına kadar. Eskiden ürün ağırlığıydı (tahıl 1, kök 0,95...): ilk iki ekin ekilebilir alanın %73'ünde 3 puan
+   içindeydi, seçimi küçük sayısal farklar belirliyordu. Nadas puana girmez, kartta bilgi.
+7. **Gerçek Dünya sınamasından gelen düzeltmeler (6 Aralık):** besin terimine ekin toleransı (asit, kum, kireç),
+   patateste gece sıcaklığı, serin ve sıcak ekinlerde sıcak mevsim derece-günü, çeltikte teras eşiği, sızma kaybı,
+   set içi birikim ve su altında nötrleşen pH. Yöntem, denenip elenenler ve sayılar `tarim/GERCEK_EKSIKLER.md`.
 
 ### Gerçek Dünya sınaması (tarim/dunya_sina.py)
 
@@ -56,35 +61,37 @@ yerel çeşitler yok (GAEZ'de "tropik yayla" çeşitleri ayrı). Dünya haritas�
 buğday, bozkır arpa, Sahel darı, Sudan kuşağı ve Hindistan mısır ve sorgum, Güney Çin ve Japonya çeltik, nemli
 tropik yam ve manyok.
 
-Bilinen sınırlar: yüksek dağa uyarlanmış çeşit yok; ekin verimleri (kg/ha) yok, ağırlık kaba; ıslaklık tabloları
+6 Aralık düzeltmelerinden sonra yine 31/33 (tutmayanlar Wuhan, yağmurla çeltik; Titikaka, yayla patatesi).
+
+Bilinen sınırlar: yüksek dağa uyarlanmış çeşit yok; ekin değeri 2010'un modern tercihinden (arpa ve çavdar 1600'e göre
+geride, mısır ileride); ıslaklık tabloları
 GAEZ'in yalnız birkaç örneğinden genellendi; toprak türü başına tek tipik özellik; sulama suyu sınırsız sayılıyor
 (sulamalı seçenekte çeltik kurak vadilerde öne çıkabilir); yıllar arası değişkenlik yok (sahibinin kararı).
 
-## Dağılım (Dünyam, kara, alan ağırlıklı; 5 Aralık)
+## Dağılım (Dünyam, kara, alan ağırlıklı; 6 Aralık)
 
 Sınıf eşikleri GAEZ'in uygunluk sınıfları (en yüksek ulaşılabilir verimin yüzdesi, GAEZ belgesi s. 128): çok uygun
 80-100, uygun 60-80, orta 40-60, marjinal 20-40, çok marjinal 10-20; 10'un altı elverişsiz (ekin haritasında
-"ekilmez"). Eski eşikler (15, 35, 55, 78, 92) eski modelin kalibre ölçeği içindi.
+"ekilmez"). Puan en uygun ekinin uygunluğu.
 
-| sınıf | sulamalı | yalnız yağmur |
-|-|-|-|
-| Elverişsiz (< 10) | 25.9 | 26.2 |
-| Çok düşük (10-20) | 8.1 | 8.2 |
-| Düşük (20-40) | 17.5 | 17.7 |
-| Orta (40-60) | 19.0 | 19.3 |
-| Yüksek (60-80) | 17.7 | 17.9 |
-| Çok yüksek (80-100) | 10.2 | 9.0 |
-| Buz | 1.7 | 1.7 |
+| sınıf | sulamalı | yalnız yağmur | 5 Aralık (sulamalı) |
+|-|-|-|-|
+| Elverişsiz (< 10) | 24.2 | 24.5 | 25.9 |
+| Çok düşük (10-20) | 5.7 | 5.9 | 8.1 |
+| Düşük (20-40) | 19.5 | 20.3 | 17.5 |
+| Orta (40-60) | 22.8 | 22.9 | 19.0 |
+| Yüksek (60-80) | 17.9 | 17.9 | 17.7 |
+| Çok yüksek (80-100) | 8.1 | 6.9 | 10.2 |
+| Buz | 1.7 | 1.7 | 1.7 |
 
-Kara ortalaması 37.7 / 37.0 (eski model 57.3; eski puan GAEZ dağılımına kalibre edilmişti, yeni puan ekinin en iyi
-koşuldaki değerine oran). En uygun ekin (sulamalı, kara payı): buğday %23.5, patates %10.1, nohut ve mercimek %6.9,
-arpa %6.5, bakla ve bezelye %4.7, çeltik %4.3, manyok %3.4, sorgum %2.5, zeytin %2.3, yam %2.1, çavdar %1.6, üzüm
-%1.2, mısır %1.1; elverişsiz %26 (kuzeyin soğuk kuşağı, kurak iç havzalar, yüksek dağlar). Sulama farkı küçük (çok
-yüksek %9.0 → %10.2): sulanabilen kıyı şeritleri karanın küçük bir kısmı.
+Kara ortalaması 37.8 / 37.0. En uygun ekin (sulamalı, kara payı): buğday %34.6, mısır %18.6, çeltik %9.9, yulaf %3.2,
+zeytin %2.4, sorgum %1.3, bakla ve bezelye %1.0, üzüm %0.9, arpa %0.7, nohut %0.6; elverişsiz %24. 5 Aralık'ta buğday
+%23.5, patates %10.1, nohut %6.9, arpa %6.5, bakla ve bezelye %4.7, çeltik %4.3, manyok %3.4, mısır %1.1 idi: patates,
+nohut ve manyok ağırlık eşitliği yüzünden, uygunluktaki küçük farklarla öne çıkıyordu; şimdi gözlenen tercihle
+sıralanınca harita tahıllara toplandı. Arpanın düşmesi (%6.5 → %0.7) değerinin 2010 verisinden gelmesinin bedeli:
+bugün arpanın yerini çoğu kurak bölgede buğday almış.
 
-Koşu ~16 dk (3,0 milyon ince kara hücresi, iki varyant, 4 çekirdek; numpy). İlk sürümde Calcisol'de buğday ve arpa
-EcoCrop'un pH üst sınırıyla tabana düşüyor, nohut kurak iç bölgelerde %13 ile birinci çıkıyordu; alkali tarafı
-yumuşatıldı (`toprak_puani`), nohut %7'ye indi, Konya sınamasında arpa ve buğday birinci.
+Koşu ~26 dk (3,0 milyon ince kara hücresi, iki varyant; çeltiğin set içi kovası döngüyü uzattı).
 
 ## Eski model (1 Ekim - 4 Aralık, artık kullanılmıyor)
 

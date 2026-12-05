@@ -591,3 +591,12 @@ elverişsiz %26. Puan ölçeği değişti (GAEZ sınıfları; kara ortalaması 5
 Kart verisi yarım çözünürlükte (telefonda ~27 MB; eskisi tam çözünürlükte ~65 MB). SW v21. Verimlilik kipinde balon "ekin · puan/100" yazar (sınıf adı değil; sahibi: "sayı varken bir de kelimeyle anlatmaya ihtiyaç yok").
 Telefonda bakılacak: renkler ve kartın okunurluğu; sahibinin kararı: ürün ağırlıkları (tahıl 1, kök 0,95, ağaç 0,9,
 baklagil ve lif 0,85; kaynak değil seçim), ekin listesi.
+
+## Ekin modeli düzeltmeleri main'de (6 Aralık; sahibi: "Al Maine")
+`gercek-dunya` dalındaki tarım düzeltmelerinin Dünyam kısmı main'e alındı (3 Aralık'taki gibi Gerçek Dünya atlası alınmadı):
+`tarim/ekin.py`, `ekinler.py`, `tarim.py`, `dunya_sina.py`, `data/tarim*`, kart metni (`app.js`), `TARIM.md`; tanı ve
+düzeltmeler `tarim/GERCEK_EKSIKLER.md` (sayılar gerçek Dünya'dan; gerçek Dünya katmanı `gercek-dunya` dalında). En uygun ekin =
+uygunluk × değer × yılda hasat; değer 2010 hasat alanından koşullu logitle kestirildi. Toprakta ekin toleransı, patateste
+gece sıcaklığı, derece-gün sınırları, çeltikte teras, sızma, set içi birikim, su altı pH. Gerçek Dünya'da ekin kimliği
+%23 → %45. Dünyam: buğday %35, mısır %19, çeltik %10, yulaf %3, zeytin %2 (önce buğday %24, patates %10, nohut %7, arpa
+%6,5); arpa %0,7'ye düştü (değer modern tercihten; bozkırın en uygun ekini artık buğday). Telefonda bakılacak.

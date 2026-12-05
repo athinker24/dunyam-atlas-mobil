@@ -126,7 +126,7 @@ def hesapla(G, g, parca=150000):
     K = len(EK.EKINLER)
     cikti = {}
     for ad, sul in (("", True), ("_yagmur", False)):
-        cikti[ad] = dict(puan=np.zeros((K, n), np.float16), ekim=np.zeros((K, n), np.uint8),
+        cikti[ad] = dict(puan=np.zeros((K, n), np.float16), sira=np.zeros((K, n), np.float16), ekim=np.zeros((K, n), np.uint8),
                          etken=np.zeros((K, 6, n), np.float16), urun=np.zeros(n, np.float32))
     t0 = time.time()
     for a in range(0, n, parca):
@@ -137,7 +137,7 @@ def hesapla(G, g, parca=150000):
             w = G["w"][r_, c_] if sul else np.zeros(b - a, np.float32)
             r = M.hesapla(*args, w, g)
             o = cikti[ad]
-            o["puan"][:, a:b] = r["puan"]; o["ekim"][:, a:b] = r["ekim"]; o["etken"][:, :, a:b] = r["etken"]
+            o["puan"][:, a:b] = r["puan"]; o["sira"][:, a:b] = r["sira"]; o["ekim"][:, a:b] = r["ekim"]; o["etken"][:, :, a:b] = r["etken"]
             o["urun"][a:b] = r["gosterge"]["urun"]
         print("  %d / %d hücre, %.0f s" % (b, n, time.time() - t0), flush=True)
     np.savez_compressed(ONBELLEK, ii=ii, jj=jj, **{"%s%s" % (k, ad): v for ad, o in cikti.items() for k, v in o.items()})
@@ -148,7 +148,7 @@ def yaz(ad, G, ii, jj, o):
     h, wd = G["kara"].shape
     K = len(EK.EKINLER)
     pu = o["puan"].astype(np.float32)
-    sira = np.argsort(-pu, axis=0)[:3]                         # ilk üç ekin
+    sira = np.argsort(-o["sira"].astype(np.float32), axis=0)[:3]   # ilk üç ekin: uygunluk x değer x yılda hasat (6 Aralık)
     k1, k2, k3 = sira
     ar = np.arange(pu.shape[1])
     p1, p2, p3 = pu[k1, ar], pu[k2, ar], pu[k3, ar]
@@ -212,7 +212,7 @@ def main():
     print("girdiler %.0f s; gezegen: gün %.2f saat, eğiklik %.2f°, yıl %.1f gün" % (time.time() - t0, g.gun_saat, g.eksen, g.yil))
     if "--ciz" in sys.argv and os.path.exists(ONBELLEK):
         D = np.load(ONBELLEK); ii, jj = D["ii"], D["jj"]
-        C = {ad: {k: D[k + ad] for k in ("puan", "ekim", "etken", "urun")} for ad in ("", "_yagmur")}
+        C = {ad: {k: D[k + ad] for k in ("puan", "sira", "ekim", "etken", "urun")} for ad in ("", "_yagmur")}
     else:
         ii, jj, C = hesapla(G, g)
     pay, ort, sek, yv, ep = yaz("", G, ii, jj, C[""])
@@ -227,7 +227,7 @@ def main():
                 etkenler=[dict(ad=a, ne=n) for a, n in ETKEN],
                 ekilmez=dict(indeks=EKILMEZ, ad="Ekilmez", ne="Hiçbir ekin için uygunluk 10 puanın altında: çok kurak, çok soğuk ya da çok dik.",
                              renk=list(EKILMEZ_RENK)), buz_ekin=BUZ_E,
-                ekinler=[dict(kod=e["kod"], ad=e["ad"], grup=e["grup"], cok_yillik=e["tur"] == "cok", renk=list(e["renk"]),
+                ekinler=[dict(kod=e["kod"], ad=e["ad"], grup=e["grup"], cok_yillik=e["tur"] == "cok", renk=list(e["renk"]), deger=e["deger"],
                               pay=round(ep[e["kod"]], 4), pay_yagmur=round(ep_y[e["kod"]], 4)) for e in EK.EKINLER],
                 aylar=AYLAR,
                 siniflar={str(c): dict(ad=a, ne=nn, ornek=o, renk=list(rr), alt=e, pay=round(pay[c], 4), pay_yagmur=round(pay_y[c], 4))
