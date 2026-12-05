@@ -149,3 +149,60 @@ olan yerlerde ıslaklık 0,58, toprak 0,40); yamın baskın olduğu hücrelerde 
 | 7 | 1600 ekin coğrafyası (madde 6) | Amerika ve Eski Dünya | sahibinin kararı |
 
 1-4 ve 6 Dünyam'ı da değiştirir; her biri Dünyam haritasında ayrıca gösterilmeli.
+
+## Düzeltmeler (6 Aralık; sahibi: "Tamam düzeltmeleri yap")
+
+Yapılanlar (`tarim/ekin.py`, `tarim/ekinler.py`, `gercek/uret/tarim_ekin.py`; Dünyam ve gerçek Dünya yeniden üretildi):
+
+1. **Sıralama (madde 1).** Puan artık ekinin kendi uygunluğu (ürün ağırlığı kalktı); "en uygun ekin" = en büyük
+   uygunluk × değer × yılda hasat. Yılda hasat: aynı ekinin yıl içinde örtüşmeyen ikinci döngüsü ilkinin %80'i sayılır,
+   hücrenin çoklu ekim sınırını (GAEZ Tablo 3-6, 3-7) aşamaz.
+   *Denenip elenen:* kalori verimi (GAEZ v4 düşük girdi ulaşılabilir verimi `yxLr` × kalori; `ekinler.VERIM` bilgi olarak
+   duruyor). Gözlenen baskın ekini birinci bulma %12'ye düştü: kök ekinler ve mısır her yerde öne geçti (Ukrayna'da tatlı
+   patates). Hektar başına kalori çiftçinin tek ölçütü değil.
+   *Seçilen:* ekin grubu değeri gözlenen tercihten. Koşullu logit, P(grup) ∝ (uygunluk × hasat)^β × değer, 2010 hasat
+   alanında 15 grubun baskın olduğu hücrelerde (hasat ≥ hücrenin %10'u). 20°'lik bloklar dama tahtasıyla iki yarı, her
+   yarıda ayrı kestirilip öbüründe sınandı: dışarıdaki yarıda birinci %40 ve %48; değerler iki yarıda yakın. Tam logit
+   değerleri dağılımı büyük üç ekine yığıyordu (2010'un modern tercihi), karekökü seçildi:
+
+   | değer takımı | birinci | ilk üç | pay sapması |
+   |-|-|-|-|
+   | eski ürün ağırlıkları | %22 | %46 | 0,40 |
+   | kalori verimi | %12 | | |
+   | tam logit | %45 | %74 | 0,24 |
+   | **logit karekökü (seçilen)** | **%44** | **%68** | **0,15** |
+
+   Değerler (buğday 1): mısır 1,22, çeltik 1,72, yam 0,89, muz 0,83, sorgum 0,79, darı 0,77, zeytin-üzüm-hurma 0,76,
+   manyok 0,71, arpa 0,66, pamuk-keten 0,65, baklagiller 0,63, çavdar-yulaf 0,62, patates-tatlı patates 0,54. Şeker kamışı
+   veride ~1 çıktı (modern plantasyon), 16-17. yüzyıl geçim tarımı varsayımıyla lif ekinlerinin değeri verildi.
+   Bilinen sapma: 2010 modern tercihtir. Arpa ve çavdar 1600'e göre geride, mısır Eski Dünya'da ileride. "Sınıf dengeli"
+   kestirim (her grup eşit ağırlık) de denendi: dengeli isabet yalnız 0,17'ye çıktı, mısır haritadan silindi; elendi.
+   Gruplar içinde (patates ve tatlı patates, üç baklagil, çavdar ve yulaf) gözlem ayrım yapamadığından değer aynı.
+2. **Ekine göre toprak (madde 2).** Besin terimi ekin toleransıyla düzelir: toprağın asit, kum, kireç derecesi
+   (`TOPRAK_OZ`, gerçek Dünya'da `OZ_AD`) × ekinin toleransı (`ekinler.TOL`; manyok asitte 0,9, darı kumda 0,9, arpa
+   kireçte 0,9...) × 0,8 kadar kayıp geri alınır; kireçli toprakta alkali pH cezası toleransla azalır. Çeltikte su altındaki
+   toprağın pH'ı nötre %70 yaklaşır (Ponnamperuma 1972).
+3. **Gece sıcaklığı (madde 3).** Patateste döngünün gece ortalaması 18'den 24 °C'ye uygunluğu 1'den 0'a indirir.
+4. **Çeltik (madde 4).** Eğim eşiği tahılla aynı (teras); sızma kaybı 4 mm/gün (FAO sulama kılavuzu varsayılanı 2-8);
+   set içi birikim 150 mm; 10 °C tabanlı 1500 derece-gün.
+5. **Sulama (madde 5, yalnız gerçek Dünya).** HID 1900 (Siebert vd. 2015; Zenodo 6886564 `G_AEI_1900`): sulamaya donatılmış
+   alan payı %2'den %20'ye çıkan hücre tam sulanabilir; `gercek/uret/sulama1900.png` (151 KB). Nil Deltası sulamalı 0 → 70.
+6. **Serin uç (madde 7).** Sıcak mevsimin derece-günü: buğday 1175, arpa 850, yulaf 960 (taban 5 °C; Prairie çalışması),
+   çavdar, bezelye, keten, patates 1000-1100 (vr); mısır 1100, sorgum ve tatlı patates 1200, pamuk 1600 (taban 10, vr).
+
+Yapılmayan: madde 6 (1600 ekin coğrafyası) sahibinin kararı; teraslar ayrı bir veri olarak yok (eşik gevşetildi).
+
+**Sonuç (gerçek Dünya, z3, kara, alan ağırlıklı):**
+
+| ölçüt | önce | sonra |
+|-|-|-|
+| harita (sulamalı) en uygun ekin = gözlenen baskın grup (2010) | %23 | %45 |
+| örneklemde gözlenen baskın grup ilk üçte | %49 | %68 |
+| yağmurla puan vs GAEZ düşük girdi en iyi, Spearman | 0,79 | 0,75 |
+| sulamalı puan vs gözlenen tarım alanı, Pearson | 0,46 | 0,43 |
+| gözlenen tarımın modelin en elverişli %20 alanındaki payı | %59 | %55 |
+| 33 tarihsel nokta (`dunya_sina.py`) | 31 | 31 |
+
+Ekin kimliği iki katına çıktı; toplam elverişlilikte küçük bir gerileme var (gözlenen tarım alanıyla Pearson 0,46 → 0,43).
+Tutmayan iki nokta Wuhan (yağmurla; gerçekte sulanıyor) ve Titikaka (yayla patatesi yok). Kongo'da manyok uygunlukta en
+yüksek (64) ama mısır (21, yılda iki hasatla) sırada az farkla önde.

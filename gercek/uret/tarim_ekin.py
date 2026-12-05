@@ -74,36 +74,38 @@ YOK = 31                                        # tara G: 1-30 tür + 1, 31 veri
 # ile aynı; ötekiler FAO WRB 2022 tanımlarından ve GAEZ v4 düşük girdi toprak sıralamasından (Ek 6-7), kaba seçim:
 # ph, dren (0 iyi, 1 orta, 2 kötü), der (kök derinliği cm), ec (tuzluluk dS/m), awc (mm/m), sq1 (besin), isle
 # (işlenebilirlik), nad (düşük girdide nadas payı %).
+# asit, kum, kirec (6 Aralık): toprağın asitli-fakir, kumlu, kireçli olma derecesi 0-1 (WRB tanımlarından, vr); ekin
+# toleransıyla (ekinler.TOL) besin terimini düzeltir. Dünyam'daki türlerle aynı değerler.
 OZ_AD = {
-    "Acrisol": dict(ph=4.8, dren=0, der=120, ec=0.3, awc=162, sq1=0.45, isle=1.0, nad=80),
-    "Albeluvisol": dict(ph=5.0, dren=1, der=100, ec=0.2, awc=180, sq1=0.50, isle=0.9, nad=78),
-    "Alisol": dict(ph=4.5, dren=0, der=120, ec=0.3, awc=162, sq1=0.40, isle=0.9, nad=80),
-    "Andosol": dict(ph=5.8, dren=0, der=120, ec=0.2, awc=200, sq1=0.55, isle=1.0, nad=78),
-    "Arenosol": dict(ph=6.0, dren=0, der=150, ec=0.3, awc=60, sq1=0.30, isle=1.0, nad=80),
-    "Calcisol": dict(ph=8.2, dren=0, der=100, ec=2.0, awc=180, sq1=0.45, isle=0.9, nad=68),
+    "Acrisol": dict(ph=4.8, dren=0, der=120, ec=0.3, awc=162, sq1=0.45, isle=1.0, nad=80, asit=1.0),
+    "Albeluvisol": dict(ph=5.0, dren=1, der=100, ec=0.2, awc=180, sq1=0.50, isle=0.9, nad=78, asit=0.6),
+    "Alisol": dict(ph=4.5, dren=0, der=120, ec=0.3, awc=162, sq1=0.40, isle=0.9, nad=80, asit=1.0),
+    "Andosol": dict(ph=5.8, dren=0, der=120, ec=0.2, awc=200, sq1=0.55, isle=1.0, nad=78, asit=0.4),
+    "Arenosol": dict(ph=6.0, dren=0, der=150, ec=0.3, awc=60, sq1=0.30, isle=1.0, nad=80, kum=1.0, asit=0.3),
+    "Calcisol": dict(ph=8.2, dren=0, der=100, ec=2.0, awc=180, sq1=0.45, isle=0.9, nad=68, kirec=1.0),
     "Cambisol": dict(ph=6.0, dren=0, der=80, ec=0.3, awc=180, sq1=0.70, isle=1.0, nad=68),
     "Chernozem": dict(ph=7.2, dren=0, der=150, ec=0.4, awc=180, sq1=1.00, isle=1.0, nad=68),
     "Cryosol": dict(ph=6.0, dren=2, der=50, ec=0.3, awc=180, sq1=0.50, isle=0.8, nad=80),
-    "Durisol": dict(ph=8.0, dren=0, der=50, ec=1.0, awc=120, sq1=0.40, isle=0.6, nad=68),
-    "Ferralsol": dict(ph=4.8, dren=0, der=150, ec=0.3, awc=162, sq1=0.40, isle=1.0, nad=80),
+    "Durisol": dict(ph=8.0, dren=0, der=50, ec=1.0, awc=120, sq1=0.40, isle=0.6, nad=68, kirec=0.5),
+    "Ferralsol": dict(ph=4.8, dren=0, der=150, ec=0.3, awc=162, sq1=0.40, isle=1.0, nad=80, asit=1.0),
     "Fluvisol": dict(ph=7.0, dren=1, der=150, ec=0.4, awc=250, sq1=0.90, isle=1.0, nad=40),
     "Gleysol": dict(ph=6.5, dren=2, der=100, ec=0.5, awc=200, sq1=0.60, isle=0.8, nad=68),
-    "Gypsisol": dict(ph=7.8, dren=0, der=80, ec=4.0, awc=120, sq1=0.35, isle=0.8, nad=68),
-    "Histosol": dict(ph=4.5, dren=2, der=150, ec=0.3, awc=300, sq1=0.40, isle=0.7, nad=78),
-    "Kastanozem": dict(ph=7.8, dren=0, der=120, ec=0.8, awc=180, sq1=0.85, isle=1.0, nad=68),
+    "Gypsisol": dict(ph=7.8, dren=0, der=80, ec=4.0, awc=120, sq1=0.35, isle=0.8, nad=68, kirec=1.0),
+    "Histosol": dict(ph=4.5, dren=2, der=150, ec=0.3, awc=300, sq1=0.40, isle=0.7, nad=78, asit=0.6),
+    "Kastanozem": dict(ph=7.8, dren=0, der=120, ec=0.8, awc=180, sq1=0.85, isle=1.0, nad=68, kirec=0.3),
     "Leptosol": dict(ph=6.5, dren=0, der=25, ec=0.3, awc=180, sq1=0.55, isle=0.6, nad=68),
-    "Lixisol": dict(ph=6.0, dren=0, der=120, ec=0.3, awc=162, sq1=0.55, isle=1.0, nad=78),
+    "Lixisol": dict(ph=6.0, dren=0, der=120, ec=0.3, awc=162, sq1=0.55, isle=1.0, nad=78, asit=0.3, kum=0.3),
     "Luvisol": dict(ph=6.5, dren=0, der=120, ec=0.3, awc=180, sq1=0.80, isle=1.0, nad=68),
-    "Nitisol": dict(ph=6.0, dren=0, der=150, ec=0.2, awc=170, sq1=0.85, isle=1.0, nad=75),
+    "Nitisol": dict(ph=6.0, dren=0, der=150, ec=0.2, awc=170, sq1=0.85, isle=1.0, nad=75, asit=0.3),
     "Phaeozem": dict(ph=6.5, dren=0, der=150, ec=0.3, awc=190, sq1=0.95, isle=1.0, nad=68),
     "Planosol": dict(ph=6.0, dren=1, der=80, ec=0.5, awc=150, sq1=0.45, isle=0.7, nad=75),
-    "Plinthosol": dict(ph=5.0, dren=1, der=60, ec=0.3, awc=120, sq1=0.30, isle=0.6, nad=80),
-    "Podzol": dict(ph=4.8, dren=0, der=80, ec=0.2, awc=180, sq1=0.35, isle=1.0, nad=80),
+    "Plinthosol": dict(ph=5.0, dren=1, der=60, ec=0.3, awc=120, sq1=0.30, isle=0.6, nad=80, asit=1.0),
+    "Podzol": dict(ph=4.8, dren=0, der=80, ec=0.2, awc=180, sq1=0.35, isle=1.0, nad=80, asit=0.8, kum=0.5),
     "Regosol": dict(ph=6.8, dren=0, der=100, ec=0.4, awc=140, sq1=0.50, isle=0.9, nad=75),
     "Solonchak": dict(ph=8.3, dren=1, der=100, ec=15.0, awc=180, sq1=0.45, isle=0.9, nad=68),
     "Solonetz": dict(ph=9.0, dren=1, der=80, ec=6.0, awc=150, sq1=0.40, isle=0.6, nad=68),
     "Stagnosol": dict(ph=5.8, dren=1, der=100, ec=0.3, awc=180, sq1=0.55, isle=0.85, nad=75),
-    "Umbrisol": dict(ph=5.0, dren=0, der=100, ec=0.2, awc=180, sq1=0.50, isle=0.9, nad=78),
+    "Umbrisol": dict(ph=5.0, dren=0, der=100, ec=0.2, awc=180, sq1=0.50, isle=0.9, nad=78, asit=0.6),
     "Vertisol": dict(ph=7.5, dren=1, der=150, ec=0.6, awc=200, sq1=0.75, isle=0.6, nad=68),
 }
 TOPRAK_OZ = {i + 1: OZ_AD[ad] for i, (ad, _v, _n) in enumerate(GT.TOPRAK)}
@@ -111,6 +113,11 @@ TOPRAK_OZ[YOK] = dict(ph=7.0, dren=0, der=0, ec=0.0, awc=0, sq1=0.0, isle=0.0, n
 
 
 # ------------------------------------------------------------------ girdiler
+def ss_(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
 def girdiler():
     H, W = O.seviye_boyu(Z)
     kop = GT.birlestir_doseme("kop", Z, kanal=1)
@@ -135,6 +142,14 @@ def girdiler():
     z = iki(z4); egim = iki(eg4) * EGIM_OLCEK; del eg4
     kara4 = np.repeat(np.repeat(kara, 2, 0), 2, 1)
     w = iki(GT.nehir_gol_agirligi(kara4)); del kara4, z4
+    # Tarihsel sulama (6 Aralık): Natural Earth'te kanal, delta ve kehriz yok (Nil Deltası 0, Pencap yağmurla 6;
+    # tarim/GERCEK_EKSIKLER.md madde 5). Siebert vd. 2015 Tarihsel Sulama Verisi (HID), 1900, sulamaya donatılmış alan
+    # payı, 5' (Zenodo 6886564, G_AEI_1900; uret/sulama1900.png, 255 = hücrenin tamamı). 1900 1600'den geniş ama modern
+    # sulamadan çok dar (63 milyon ha). Payı %2'den %20'ye çıkan hücre tam sulanabilir sayılır.
+    hid = np.asarray(Image.open(os.path.join(BURASI, "sulama1900.png")), np.float32) / 255
+    yi = ((np.arange(H) + 0.5) * 2160 / H).astype(int); xi = ((np.arange(W) + 0.5) * 4320 / W).astype(int)
+    w_nehir = w.copy()
+    w = np.maximum(w, ss_(hid[yi][:, xi], 0.02, 0.20) * kara).astype(np.float32)
     tp4 = GT.birlestir_doseme("tara", 4)[..., 1]
     # z3 pikseli: 2 x 2 z4 pikselinin çoğunluğu (sol üst pikseli almak Nil Deltası'nda 169 pikselin 2'si olan Solonchak'ı seçti)
     say = np.zeros((H, W), np.int8); tp = np.zeros((H, W), np.int16)
@@ -150,7 +165,7 @@ def girdiler():
     # Yalnız kurakta (yıllık yağış < 500 mm): nemli bölgede kural Moskova'yı 41'den 94'e çıkardı (taşkın ovası toprağı bütün
     # piksele yayılıyordu); sulamanın tarımı mümkün kıldığı yer kurak vadidir.
     kurak = P.sum(0) < 500
-    tp_s = np.where((w >= 0.5) & (en_iyi > 0) & kurak, en_iyi, tp).astype(np.int16)
+    tp_s = np.where((w_nehir >= 0.5) & (en_iyi > 0) & kurak, en_iyi, tp).astype(np.int16)
     for t_ in (tp, tp_s):
         bos = (t_ == 0) & kara
         if bos.any():                                   # z3 kara pikselinde toprak yoksa en yakın türü (en çok ~50 km)
@@ -181,7 +196,7 @@ def _parca(ab):
         r = M.hesapla(G["T"][:, r_, c_], G["P"][:, r_, c_], G["lat"][r_], G["kiyi"][r_, c_], G["z"][r_, c_],
                       G["toprak_s" if sul else "toprak"][r_, c_], G["egim"][r_, c_], w, DUNYA, toprak_oz=TOPRAK_OZ, bos=YOK)
         pu = r["puan"]; n = pu.shape[1]; ar = np.arange(n)
-        k = np.argsort(-pu, axis=0)[:3]
+        k = np.argsort(-r["sira"], axis=0)[:3]          # sıra: uygunluk x değer x yılda hasat (6 Aralık)
         out[ad] = dict(k=k.astype(np.uint8), p=np.stack([pu[k[i], ar] for i in range(3)]).astype(np.float32),
                        et=r["etken"][k[0], :, ar].astype(np.float32), ekim=r["ekim"][k[0], ar].astype(np.uint8),
                        urun=r["gosterge"]["urun"].astype(np.float32))
@@ -335,7 +350,7 @@ def main():
                 etkenler=[dict(ad=a, ne=n) for a, n in DT.ETKEN],
                 ekilmez=dict(indeks=DT.EKILMEZ, ad="Ekilmez", ne="Hiçbir ekin için uygunluk 10 puanın altında: çok kurak, çok soğuk ya da çok dik.",
                              renk=list(DT.EKILMEZ_RENK)), buz_ekin=DT.BUZ_E,
-                ekinler=[dict(kod=e["kod"], ad=e["ad"], grup=e["grup"], cok_yillik=e["tur"] == "cok", renk=list(e["renk"]),
+                ekinler=[dict(kod=e["kod"], ad=e["ad"], grup=e["grup"], cok_yillik=e["tur"] == "cok", renk=list(e["renk"]), deger=e["deger"],
                               pay=round(ep[e["kod"]], 4), pay_yagmur=round(ep_y[e["kod"]], 4)) for e in EK.EKINLER],
                 aylar=DT.AYLAR,
                 siniflar={str(c): dict(ad=a, ne=nn, ornek=o, renk=list(rr), alt=e, pay=round(pay[c], 4), pay_yagmur=round(pay_y[c], 4))

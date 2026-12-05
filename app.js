@@ -1258,7 +1258,7 @@ function baslat(J, resimler){
     const ekim = o.ekim === 255 ? "çok yıllık bitki" : `${TRJ.aylar[Math.floor(o.ekim/3)].toLocaleLowerCase("tr-TR")} ayının ${DEK[o.ekim%3]} ekilir`;
     const ad1 = ek[0].ad.toLocaleLowerCase("tr-TR");
     return kalem("Tarım", `${ek[0].ad} · ${o.puan}/100`,
-      `<p>En uygun ekinler (16-17. yüzyıl tarımıyla, 100 en iyisi):</p>${liste}`
+      `<p>En uygun ekinler (16-17. yüzyıl tarımıyla; sayı uygunluk, 100 en iyisi):</p>${liste}` + `<p class="soluk">Sıralama uygunluk, ekinin yaygınlığı ve yılda alınan ürünle yapılır.</p>`
       + `<p class="soluk">${c.ad} verimlilik; ${URUN[o.urun] || "yılda bir ürün"}; ${ad1}: ${ekim}.</p>`
       + `<p>${ek[0].ad} için etkenler:</p>${cubuk}`
       + (o.etken[z] < 0.9 ? `<p class="soluk">En zayıf halka: ${E[z].ad.toLocaleLowerCase("tr-TR")} (${E[z].ne}).</p>` : "")

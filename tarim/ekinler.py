@@ -55,7 +55,10 @@ ISLAK = {
 # muz (Çok yıllık 2-3) tahıldan biraz toleranslı. Eşikler "m / kaba hücre" biriminde, Dünyam'ın kalibre edilmiş
 # eşiğinden (tarim.py eski arazi etkeni ss(egim, 60, 300)) bu oranlarla türetildi; ince ızgarada GAEZ yüzdeleri
 # doğrudan kullanılamıyor (CLAUDE.md §7.2, eğim çözünürlüğe duyarlı).
-EGIM = {"tahil": (60, 300), "celtik": (20, 120), "cok1": (40, 220), "agac": (90, 450)}
+# Çeltik (6 Aralık): GAEZ'in düşük eşiği düz ova içindir; 16-17. yüzyılda Doğu ve Güneydoğu Asya'da teraslı çeltik
+# yaygındı (Cava, Yunnan, Luzon, Japonya). Gerçek Dünya sınamasında çeltiğin baskın olduğu hücrelerde arazi etkeni
+# ort. 0,56 idi (eğim medyanı 55 m/hücre; tarim/GERCEK_EKSIKLER.md madde 4): teras sayılıp tahıl eşiği alındı.
+EGIM = {"tahil": (60, 300), "celtik": (60, 300), "cok1": (40, 220), "agac": (90, 450)}
 
 # Nadas grubu (GAEZ Ek 6-10): 1 tahıl ve lif, 2 baklagil ve yağ, 3 kök ve yumru, 4 şeker kamışı ve muz,
 # 0 nadas gerektirmeyen çok yıllık (zeytin, hurma, üzüm: GAEZ zeytin ve turunçgile nadas koymaz; hurma ve üzüm vr).
@@ -112,7 +115,9 @@ ekin(ad="Darı", kod="dari", tur="yillik", kislik=False,                  # inci
      ph=(4.5, 5, 6.5, 8.3), derin=120, drenaj="iyi", tuz=TUZ_SINIF["MS"], sicak_cicek=None,
      islak="sicak", egim="tahil", nadas=1)
 # ---- kök ve yumru
-ekin(ad="Patates", kod="patates", tur="yillik", kislik=False,
+# gece_ust (6 Aralık): yumru bağlama gece 18-22 °C üstünde keskin düşer, 25 °C'de durabilir; en uygun 15-20 °C
+# (Anupma vd., ICAR; Rykaczewska 2015; Kim ve Lee 2019). Döngünün gece ortalaması 18'den 24 °C'ye 1 -> 0.
+ekin(ad="Patates", kod="patates", tur="yillik", kislik=False, gece_ust=(18, 24),
      T=(7, 15, 25, 30), ktmp=0, dongu=12,
      asama=(20, 12, 13, 0, 35, 20), KcT=0.85, Ky3=0.70, KyT=1.10,
      ph=(4.2, 5, 6.2, 8.5), derin=75, drenaj="iyi", tuz=(1.7, 12.0), sicak_cicek=None,
@@ -187,12 +192,70 @@ ekin(ad="Şeker kamışı", kod="seker", tur="cok", donem="yil", T=(15, 24, 37, 
      KcT=1.00, Ky3=1.2, KyT=1.2,
      ph=(4.5, 5, 8, 9), derin=120, drenaj="iyi", tuz=TUZ_SINIF["MS"], islak="nemli", egim="cok1", nadas=4)
 
-# Ürün ağırlığı: "en uygun ekin" sorusunda çiftçinin ölçütü verimdir; GAEZ de ekinleri ulaşılabilir verimle karşılaştırır
-# ama ekin başına verim tavanları belgenin Excel ekinde. Yerine küresel hasat alanı (GAEZ Tablo A7-1.1, FAOSTAT
-# 2009-2011): tahıllar (buğday 220, mısır 165, çeltik 159, arpa 50, sorgum 42, darı 35 milyon ha) ekin alanının büyük
-# kısmı, kuru fasulye 29, manyok 20, patates 18,5. Ağırlıklar bu sıradan kaba bir seçim (vr): eşit uygun yerde tahıl
-# öne geçer. Puan = uygunluk x ağırlık.
-AGIRLIK = {"tahil": 1.0, "kok": 0.95, "agac": 0.9, "baklagil": 0.85, "lif": 0.85}
+# Verim (6 Aralık; eski "ürün ağırlığı" tahıl 1, kök 0,95... yerine). "En uygun ekin" uygunluğa göre değil, bir
+# hektardan alınacak yiyeceğe göre sıralanır: sıra = uygunluk x verim x yılda hasat (ekin.hesapla). Uygunluk tam
+# olduğunda düşük girdili ulaşılabilir verim: GAEZ v4 düşük girdi yağmurla (yxLr_*, 1981-2010, "hücredeki en iyi
+# sınıfın verimi", kg kuru madde/ha), uygunluğu >= 70 olan hücrelerin ortancası; kalori kuru madde başına (USDA
+# besin tablosu değerlerinden kuru maddeye: buğday 3,76, arpa 3,6 (kavuz), çavdar 3,78, yulaf 3,2 (kavuz), mısır 4,05,
+# çeltik 2,78 (kabuklu, %67 pirinç), sorgum 3,74, darı 3,95, patates 3,67, tatlı patates 3,74, manyok 4,0, yam 3,93,
+# nohut 4,1, bezelye 3,85, börülce 3,82, muz 3,5 Mkcal/t; zeytin yağ 8,84). Birim: milyon kcal/ha/hasat.
+# Gerekçe: tarim/GERCEK_EKSIKLER.md madde 1 (ilk iki ekin ekilebilir alanın %73'ünde 3 puan içinde; mısır Iowa'da
+# buğdaya 8 puanla kaybediyordu). GAEZ'de olmayan üzüm (4 t/ha taze x 0,69) ve hurma (3 t/ha x 2,77) vr. Lif ve nakit
+# ekinleri (pamuk, keten, şeker kamışı) geçim tarımının temel gıdası değil: buğdayın 0,85'i (eski ağırlık oranı, vr).
+VERIM = {"bugday": 7.71, "arpa": 6.81, "cavdar": 4.96, "yulaf": 4.00, "misir": 11.68, "celtik": 6.20, "sorgum": 7.26,
+         "dari": 2.98, "patates": 8.24, "tpatates": 11.34, "manyok": 12.34, "yam": 8.62, "nohut": 5.03, "bezelye": 3.70,
+         "borulce": 3.84, "zeytin": 7.40, "uzum": 2.76, "hurma": 8.31, "muz": 9.70}
+for _k in ("pamuk", "keten", "seker"):
+    VERIM[_k] = round(0.85 * VERIM["bugday"], 2)
+# Değer (6 Aralık): sıralamada kullanılan ekin değeri, buğday = 1. "En uygun ekin" = en büyük uygunluk x değer x yılda hasat.
+# Denenen ve elenenler (gerçek Dünya örneklemi, 840 bin hücre; ölçüt GAEZ v4 2010 hasat alanında 15 ekin grubunun baskın
+# olduğu 153 bin hücre): eski ürün ağırlıkları (tahıl 1, kök 0,95...) baskın ekini birinci %22, ilk üçte %46 buluyordu;
+# kalori verimi (VERIM) %12'ye düşürdü (kök ekinler ve mısır her yerde öne geçti; hektar başına kalori çiftçinin tek
+# ölçütü değil). Değer gözlenen tercihten kestirildi: koşullu logit, P(grup) ~ (uygunluk x hasat)^b x değer, 20°'lik
+# bloklar dama tahtasıyla iki yarı, her yarıda ayrı kestirilip öbüründe sınandı (değerler iki yarıda yakın). Tam logit
+# değerleri isabeti en çok büyütür (%45) ama dağılımı büyük üç ekine yığar (2010'un modern tercihi: mısır her yerde);
+# karekökü (yarı yarıya 1'e çekilmiş) isabet %44, ilk üç %68, pay sapması en düşük (0,15; eski 0,40). Bu seçildi.
+# Aynı gruptaki ekinler (patates ve tatlı patates; nohut, bezelye, börülce; çavdar ve yulaf; zeytin, üzüm, hurma; pamuk
+# ve keten) gözlemde ayrılamadığından aynı değeri alır. Şeker kamışı veride ~1 çıktı (modern plantasyon); 16-17. yüzyıl
+# geçim tarımı varsayımıyla lif ekinlerinin değeri verildi (vr). Ayrıntı tarim/GERCEK_EKSIKLER.md "Düzeltmeler".
+DEGER = {"bugday": 1.0, "arpa": 0.66, "cavdar": 0.62, "yulaf": 0.62, "misir": 1.22, "celtik": 1.72, "sorgum": 0.79, "dari": 0.77, "patates": 0.54, "tpatates": 0.54, "manyok": 0.71, "yam": 0.89, "nohut": 0.63, "bezelye": 0.63, "borulce": 0.63, "pamuk": 0.65, "keten": 0.65, "zeytin": 0.76, "uzum": 0.76, "hurma": 0.76, "muz": 0.83, "seker": 0.65}
+IKINCI_HASAT = 0.8     # aynı ekinin yıl içinde örtüşmeyen ikinci döngüsü, ilkinin oranında (GAEZ çoklu ekim; ikinci ürün
+                       # düşük girdide daha az, vr)
+
+# Sıcaklık toplamı (6 Aralık): serin iklim ekinlerinin olgunlaşması için sıcak mevsimde 5 °C üstü derece-gün. Prairie
+# çalışması (taban 5 °C, fizyolojik olgunluk): arpa 850, yulaf 961, kırmızı yazlık buğday 1175; Manitoba tahıllar için en az
+# ~1200 (taban 5). Çavdar, bezelye, keten, patates vr (yakın gruplardan). Gerekçe: GERCEK_EKSIKLER madde 7 (62°K,
+# Temmuz 14 °C'de buğday 67). Kışlık varyantlara uygulanmaz (onların kendi kış hesabı var).
+# Sıcak iklim ekinleri taban 10 °C: çeltik olgunluğa ~1550-1700 (Sri Lanka çeşitleri, Ceylon Journal of Science 2022;
+# çeltikte taban 10 °C yaygın, Sharifi vd. 2016); mısır (geleneksel erkenci), sorgum, tatlı patates, pamuk vr.
+GDD5 = {"bugday": 1175, "arpa": 850, "yulaf": 960, "cavdar": 1000, "bezelye": 1000, "keten": 1100, "patates": 1100}
+GDD = {k: (5, v) for k, v in GDD5.items()}
+GDD.update({"celtik": (10, 1500), "misir": (10, 1100), "sorgum": (10, 1200), "tpatates": (10, 1200), "pamuk": (10, 1600)})
+# Çeltik tarlasının sızma kaybı (6 Aralık): su altındaki tarla buharlaşmanın yanında toprağa ve setten su kaybeder; FAO
+# sulama kılavuzu (T7202E) varsayılanı ağır kilde 2, ortalama 5, kumlu toprakta 8 mm/gün; burada 4 mm/gün. Gerekçe:
+# çeltik yağmurla Iowa'da 65, Pampa'da 63 uygun çıkıyordu (GAEZ düşük girdi: değil).
+PERK_GUN = {"celtik": 4.0}
+# Set içi birikim (6 Aralık): seddeli çeltik tarlası yağmur fazlasını 10-20 cm su olarak tutar ve döngünün sonraki
+# dekadlarında kullanır; ekin.py bunu set içi bir kovayla izler (en çok 150 mm, vr). Bunsuz muson çeltiği yağmurla az
+# çıkıyor, gözlenen tercihten kestirilen değeri 6-7'ye şişiyordu.
+SET_MM = {"celtik": 150.0}
+
+# Toprak toleransı (6 Aralık): toprak puanının besin terimi (sq1) eskiden ekinden bağımsızdı. Asitli ve fakir toprakta
+# manyok ve börülce fasulye, pirinç, mısır ve sorgumdan dayanıklı (CIAT/CGIAR); Porto Riko denemelerinde manyok pH 4,5 ve
+# %60 alüminyum doygunluğunda yüksek verim verdi, yam kireç istedi (Abruña-Rodríguez vd.); çavdar, yulaf ve patates
+# asitli kuzey topraklarının ekinleri; çeltikte su altında kalan toprağın pH'ı nötre yaklaşır (GAEZ ıslak çeltik).
+# Kumda darı, börülce, tatlı patates, manyok, çavdar; kireçli toprakta arpa, nohut, zeytin, hurma, üzüm, buğday.
+# 0-1 (vr, sıralama kaynaklardan, sayılar seçim). Toprağın kendi asit, kum, kireç derecesi TOPRAK_OZ'da.
+TOL = {
+    "asit": {"manyok": 0.9, "borulce": 0.6, "celtik": 0.6, "cavdar": 0.6, "tpatates": 0.5, "yulaf": 0.5, "patates": 0.4,
+             "dari": 0.3, "muz": 0.3, "seker": 0.3, "pamuk": 0.2, "keten": 0.2, "uzum": 0.2, "misir": 0.1,
+             "sorgum": 0.1, "bugday": 0.1, "bezelye": 0.1},
+    "kum": {"dari": 0.9, "borulce": 0.7, "hurma": 0.8, "tpatates": 0.6, "manyok": 0.6, "cavdar": 0.6, "patates": 0.5,
+            "uzum": 0.5, "sorgum": 0.4, "yulaf": 0.3, "nohut": 0.3, "keten": 0.2},
+    "kirec": {"arpa": 0.9, "zeytin": 0.9, "nohut": 0.8, "hurma": 0.8, "uzum": 0.7, "bugday": 0.6, "pamuk": 0.5,
+              "sorgum": 0.5, "dari": 0.4, "bezelye": 0.4, "keten": 0.4, "misir": 0.4, "cavdar": 0.3, "yulaf": 0.2},
+}
+TOL_PAY = 0.8          # tam dayanıklı ekin tam asitli/kumlu/kireçli toprakta kaybın bu kadarını geri alır (vr)
 GRUP = {"bugday": "tahil", "arpa": "tahil", "cavdar": "tahil", "yulaf": "tahil", "misir": "tahil", "celtik": "tahil",
         "sorgum": "tahil", "dari": "tahil", "patates": "kok", "tpatates": "kok", "manyok": "kok", "yam": "kok",
         "nohut": "baklagil", "bezelye": "baklagil", "borulce": "baklagil", "pamuk": "lif", "keten": "lif",
@@ -206,7 +269,14 @@ RENK = {"bugday": (226, 186, 70), "arpa": (196, 158, 96), "cavdar": (150, 118, 7
         "keten": (124, 144, 222), "zeytin": (112, 122, 58), "uzum": (134, 52, 96), "hurma": (178, 138, 48),
         "muz": (244, 228, 80), "seker": (104, 214, 190)}
 for e_ in E:
-    e_["grup"] = GRUP[e_["kod"]]; e_["agirlik"] = AGIRLIK[e_["grup"]]; e_["renk"] = RENK[e_["kod"]]
+    e_["grup"] = GRUP[e_["kod"]]; e_["verim"] = VERIM[e_["kod"]]; e_["deger"] = DEGER[e_["kod"]]; e_["renk"] = RENK[e_["kod"]]
+    if e_["kod"] in GDD:
+        e_["gdd"] = GDD[e_["kod"]]
+    if e_["kod"] in PERK_GUN:
+        e_["perk"] = PERK_GUN[e_["kod"]]
+    if e_["kod"] in SET_MM:
+        e_["set"] = SET_MM[e_["kod"]]
+    e_["tol"] = {t: TOL[t].get(e_["kod"], 0.0) for t in TOL}
 
 EKINLER = E
 KOD = {e["kod"]: i for i, e in enumerate(E)}
@@ -223,19 +293,21 @@ KOD = {e["kod"]: i for i, e in enumerate(E)}
 #   isle  işlenebilirlik (GAEZ SQ7; taşlı sığ toprak elle zor)
 #   nad   düşük girdide nadas payı % (GAEZ Ek 6-10 grupları: Gleysol/Fluvisol 40, Luvisol-Cambisol-Chernozem
 #         grubu 60-75, Ferralsol-Acrisol-Podzol-Andosol grubu 70-85; grup ortası)
+#   asit, kum, kirec  toprağın asitli-fakir (düşük baz, alüminyum), kumlu, kireçli olma derecesi 0-1 (6 Aralık; WRB
+#         tanımlarından, vr): ekine göre toleransla (TOL) besin terimini düzeltir
 TOPRAK_OZ = {
-    1: dict(ph=4.8, dren=0, der=150, ec=0.3, awc=162, sq1=0.40, isle=1.0, nad=80),   # Ferralsol
-    2: dict(ph=6.0, dren=0, der=120, ec=0.3, awc=162, sq1=0.55, isle=1.0, nad=78),   # Lixisol
-    3: dict(ph=4.8, dren=0, der=120, ec=0.3, awc=162, sq1=0.45, isle=1.0, nad=80),   # Acrisol
+    1: dict(ph=4.8, dren=0, der=150, ec=0.3, awc=162, sq1=0.40, isle=1.0, nad=80, asit=1.0),   # Ferralsol
+    2: dict(ph=6.0, dren=0, der=120, ec=0.3, awc=162, sq1=0.55, isle=1.0, nad=78, asit=0.3),   # Lixisol
+    3: dict(ph=4.8, dren=0, der=120, ec=0.3, awc=162, sq1=0.45, isle=1.0, nad=80, asit=1.0),   # Acrisol
     4: dict(ph=6.5, dren=0, der=120, ec=0.3, awc=180, sq1=0.80, isle=1.0, nad=68),   # Luvisol
     5: dict(ph=6.0, dren=0, der=80, ec=0.3, awc=180, sq1=0.70, isle=1.0, nad=68),    # Cambisol
-    6: dict(ph=4.8, dren=0, der=80, ec=0.2, awc=180, sq1=0.35, isle=1.0, nad=80),    # Podzol (işlenen üst toprak)
+    6: dict(ph=4.8, dren=0, der=80, ec=0.2, awc=180, sq1=0.35, isle=1.0, nad=80, asit=0.8, kum=0.5),    # Podzol (işlenen üst toprak)
     7: dict(ph=7.2, dren=0, der=150, ec=0.4, awc=180, sq1=1.00, isle=1.0, nad=68),   # Chernozem
-    8: dict(ph=7.8, dren=0, der=120, ec=0.8, awc=180, sq1=0.85, isle=1.0, nad=68),   # Kastanozem
+    8: dict(ph=7.8, dren=0, der=120, ec=0.8, awc=180, sq1=0.85, isle=1.0, nad=68, kirec=0.3),   # Kastanozem
     9: dict(ph=6.0, dren=2, der=50, ec=0.3, awc=180, sq1=0.50, isle=0.8, nad=80),    # Cryosol (etkin katman)
-    10: dict(ph=8.2, dren=0, der=100, ec=2.0, awc=180, sq1=0.45, isle=0.9, nad=68),  # Calcisol
+    10: dict(ph=8.2, dren=0, der=100, ec=2.0, awc=180, sq1=0.45, isle=0.9, nad=68, kirec=1.0),  # Calcisol
     11: dict(ph=6.5, dren=0, der=25, ec=0.3, awc=180, sq1=0.55, isle=0.6, nad=68),   # Leptosol
-    12: dict(ph=5.8, dren=0, der=120, ec=0.2, awc=200, sq1=0.55, isle=1.0, nad=78),  # Andosol (fosfor bağlar)
+    12: dict(ph=5.8, dren=0, der=120, ec=0.2, awc=200, sq1=0.55, isle=1.0, nad=78, asit=0.4),  # Andosol (fosfor bağlar)
     13: dict(ph=8.3, dren=1, der=100, ec=15.0, awc=180, sq1=0.45, isle=0.9, nad=68), # Solonchak
     14: dict(ph=7.0, dren=1, der=150, ec=0.4, awc=250, sq1=0.90, isle=1.0, nad=40),  # Fluvisol
     15: dict(ph=7.0, dren=0, der=0, ec=0.0, awc=0, sq1=0.0, isle=0.0, nad=100),      # buz, kaya

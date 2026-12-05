@@ -93,6 +93,14 @@ ay ortasında 10 mm su eşiği) hesaplanır. Sınıflar 1991-2020'den, aylık ik
 
 ## Tarım katmanı
 
+**6 Aralık: düzeltmeler** (sahibi: "Tamam düzeltmeleri yap"; tanı ve sayılar `tarim/GERCEK_EKSIKLER.md`). En uygun ekin
+artık uygunluk × değer (gözlenen tercihten kestirildi) × yılda hasatla seçiliyor; toprakta ekin toleransı, patateste gece
+sıcaklığı, derece-gün sınırları, çeltikte teras, sızma ve set içi birikim; sulamaya Tarihsel Sulama Verisi 1900 (Siebert vd.
+2015; `uret/sulama1900.png`) eklendi. Haritanın en uygun ekini gözlenen baskın ekinle (2010) %23 yerine %45 aynı; puanın
+gözlenen tarım alanıyla Pearson'ı 0,46 → 0,43, GAEZ düşük girdiyle Spearman 0,79 → 0,75. Dağılım (sulamalı, kara): elverişsiz
+%32, çok düşük %7, düşük %20, orta %17, yüksek %12, çok yüksek %3, buz %10; en uygun ekin buğday %18, mısır %15, çeltik %12,
+darı %4, yulaf %2. Aşağıdaki 5 Aralık sayıları eski sıralamayla.
+
 **5 Aralık: ekin modeli** (sahibi: "Gerçek dünyaya da uygula bunu"). Dünyam'daki ekin modeli (`tarim/ekin.py`, `TARIM.md`)
 gerçek veriyle: 22 ekin, 16-17. yüzyıl tarımı, GAEZ v4'ün sadeleştirilmiş yöntemi, aynı sınıf eşikleri (GAEZ uygunluk sınıfları)
 ve aynı kart (ilk üç ekin, beş etken, ekim zamanı, yılda ürün, nadas). Harita varsayılan olarak en uygun ekin (`te`, `tey`),

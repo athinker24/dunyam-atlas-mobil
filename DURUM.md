@@ -692,3 +692,11 @@ gözlenen baskın ekin bizim ilk üçümüzde %49, birincimiz %23; ilk iki ekin 
 nedenler: sıralama verime değil uygunluğa göre; toprak puanı ekinden bağımsız (manyok, yam, darı; Calcisol tahılı); gece
 sıcaklığı yalnız don için (tropik ovada patates); ova çeltiğinin akış suyu ve teras yok; sulama yalnız ana nehirler; ekin
 coğrafyası 1600'e göre değil. Öncelik tablosu belgede; 1-4 ve 6 Dünyam'ı da değiştirir, sahibinin onayı beklenir.
+
+### Ekin modeli düzeltmeleri (6 Aralık, `gercek-dunya`; sahibi: "Tamam düzeltmeleri yap")
+`tarim/GERCEK_EKSIKLER.md` → "Düzeltmeler". En uygun ekin = uygunluk × değer × yılda hasat; değer 2010 hasat alanından
+koşullu logitle kestirildi (blok çapraz doğrulama), karekökü alındı; kalori verimiyle sıralama denenip elendi (%12). Toprakta
+ekin toleransı, patateste gece sıcaklığı, derece-gün sınırları, çeltikte teras + sızma + set içi birikim + su altı pH; gerçek
+Dünya'ya HID 1900 sulama. Gerçek Dünya: ekin kimliği %23 → %45, ilk üç %49 → %68; toplam uyum hafif geriledi (gözlem
+Pearson 0,46 → 0,43). Dünyam haritası da değişti: buğday %35, mısır %19, çeltik %10 (önce buğday %24, patates %10, nohut
+%7, arpa %6,5); arpa %0,7'ye düştü (değer modern tercihten). Main'e girmedi; Dünyam verisi bu dalda. Test 46/46.

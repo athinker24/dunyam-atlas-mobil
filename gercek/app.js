@@ -1044,7 +1044,7 @@ function tarimSatiri(o){ const h = tarimHesap(o); if(!h) return ""; const T = D.
     + `<i><b style="width:${Math.round(h.etken[i]*100)}%"></b></i><em>%${Math.round(h.etken[i]*100)}</em></div>`).join("");
   const ekim = h.ekim === 255 ? "çok yıllık bitki" : `${T.aylar[Math.floor(h.ekim/3)].toLocaleLowerCase("tr-TR")} ayının ${DEK[h.ekim%3]} ekilir`;
   return kalem("Tarım", `${h.ad} · ${h.puan}/100`,
-    `<p>En uygun ekinler (16-17. yüzyıl tarımıyla, 100 en iyisi):</p>${liste}`
+    `<p>En uygun ekinler (16-17. yüzyıl tarımıyla; sayı uygunluk, 100 en iyisi):</p>${liste}` + `<p class="soluk">Sıralama uygunluk, ekinin yaygınlığı ve yılda alınan ürünle yapılır.</p>`
     + `<p class="soluk">${h.sinif.ad} verimlilik; ${URUN[h.urun] || "yılda bir ürün"}; ${h.ad.toLocaleLowerCase("tr-TR")}: ${ekim}.</p>`
     + `<p>${h.ad} için etkenler:</p>${cubuk}`
     + (h.etken[z] < 0.9 ? `<p class="soluk">En zayıf halka: ${E[z].ad.toLocaleLowerCase("tr-TR")} (${E[z].ne}).</p>` : "")

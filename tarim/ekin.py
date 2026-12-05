@@ -19,6 +19,9 @@ Zaman adımı dekad (yılın 36'da biri). Adımlar:
    Kışlık tahıllar dinlenme, kış dayanımı (kar örtüsüyle) ve vernalizasyonla (GAEZ Ek 4-4). Çok yıllıklar yıl boyu.
 5. Hücreye bağlı çarpanlar: ıslaklık (zararlı, hastalık, işlenebilirlik; GAEZ 'b', 'c', 'd'), toprak (GAEZ düşük
    girdi: SQ1 x SQ3 x f(SQ4..SQ7)), eğim, nadas (16-17. yüzyıl için GAEZ orta girdi nadası), kalıcı donmuş toprak.
+6. Sıralama (6 Aralık, gerçek Dünya sınamasından; tarim/GERCEK_EKSIKLER.md): puan ekinin uygunluğudur, "en uygun
+   ekin" ise uygunluk x değer (ekinler.DEGER, gözlenen tercihten kestirildi) x yılda hasat ile seçilir. Ayrıca:
+   besin terimine ekin toleransı (asit, kum, kireç), patateste gece sıcaklığı, serin ekinlerde sıcak mevsim derece-günü.
 """
 import numpy as np
 import ekinler as EK
@@ -175,7 +178,8 @@ def hesapla(Tm, Pm, lat, kiyi_km, z_m, toprak, egim, w, g, ekinler=None, toprak_
 
     TO = toprak_oz or EK.TOPRAK_OZ
     nk = max(max(TO), bos) + 1
-    oz = {k: np.array([TO.get(int(c), TO[bos])[k] for c in range(nk)], np.float32) for k in TO[bos]}
+    anahtar = set().union(*[set(v) for v in TO.values()])
+    oz = {k: np.array([TO.get(int(c), TO[bos]).get(k, 0.0) for c in range(nk)], np.float32) for k in anahtar}
     tp = toprak.astype(int); tp[(tp <= 0) | (tp >= nk)] = bos
     awc = oz["awc"][tp] * np.minimum(oz["der"][tp], 100) / 100.0
     r_ref, swe, _ = su_dengesi(T, P, ETo, np.full(n, 100.0, np.float32))
@@ -223,12 +227,23 @@ def hesapla(Tm, Pm, lat, kiyi_km, z_m, toprak, egim, w, g, ekinler=None, toprak_
         urun_s = np.where(ok, v, urun_s)
     urun = np.where(w >= 0.5, np.maximum(urun, urun_s), urun)
 
+    # sıcak mevsimin derece-günü (taban 5 ve 10 °C): T > taban olan en uzun kesintisiz dekad dizisinde (dairesel) toplam
+    GDD = {}
+    for taban in (5, 10):
+        gt = np.maximum(T - taban, 0) * dek_gun
+        run = np.zeros(n, np.float32); en_ = np.zeros(n, np.float32)
+        for k in range(2 * ND):
+            run = np.where(T[k % ND] > taban, run + gt[k % ND], 0); en_ = np.maximum(en_, np.minimum(run, gt.sum(0)))
+        GDD[taban] = en_
+    GDD5 = GDD[5]
     K = len(E)
     puan = np.zeros((K, n), np.float32); ekim = np.zeros((K, n), np.uint8); etk = np.zeros((K, 6, n), np.float32)
-    def arz_al(Kc):
+    hasat = np.ones((K, n), np.float32)
+    def arz_al(Kc, perk=0.0):
         """Ekinin su karşılanma oranı dekad başına: (ETa + toprağı aşan su) / (Kc ETo); Kc > 1 ekin (çeltik) fazla
         sudan yararlanır, Kc < 1 ekin başvurudan az susar. Sulamalı varyantta eksik w kadar kapanır."""
-        a = np.clip((r_ekin * ETo + faz) / np.maximum(Kc * ETo, 1e-6), 0, 1)
+        # perk: çeltik tarlasının sızma kaybı mm/gün (ekinler.PERK_GUN), ihtiyaca eklenir
+        a = np.clip((r_ekin * ETo + faz) / np.maximum(Kc * ETo + perk * dek_gun, 1e-6), 0, 1)
         a = np.where(ETo > 0.5, a, 1.0)
         return (a + w[None] * (1 - a)).astype(np.float32)
     f_bas = np.maximum(ss(r_ref, 0.2, 0.5), w[None])                  # ekimde toprak nemi (yağmurla ekim LGP içinde)
@@ -248,20 +263,45 @@ def hesapla(Tm, Pm, lat, kiyi_km, z_m, toprak, egim, w, g, ekinler=None, toprak_
                 f_H = 1 - ss(Gf, e["sicak_cicek"], e["sicak_cicek"] + 5)
             else:
                 f_H = 1.0
-            arz = arz_al(e["KcT"])
+            if e.get("gece_ust"):                      # yumru bağlama sıcak gecede durur (patates)
+                f_T = f_T * (1 - ss(pencere_topla(gece, L) / L, *e["gece_ust"]))
+            if e.get("gdd"):                           # serin uçta olgunlaşacak kadar sıcak mevsim
+                tb, gr = e["gdd"]
+                f_T = f_T * ss(GDD[tb], 0.7 * gr, gr)[None]
+            arz = arz_al(e["KcT"], e.get("perk", 0.0))
             num = pencere_topla(ETo * arz, L); den = pencere_topla(ETo, L)
             rt = np.where(den > 1, num / np.maximum(den, 1e-6), 1.0)
             numf = np.roll(pencere_topla(ETo * arz, fl), -o, axis=0)
             denf = np.roll(pencere_topla(ETo, fl), -o, axis=0)
             rf = np.where(denf > 0.3, numf / np.maximum(denf, 1e-6), 1.0)
+            if e.get("set"):
+                # seddeli tarla (çeltik): yağmur ve akış fazlası set içinde birikir (en çok e["set"] mm), döngünün sonraki
+                # dekadlarında kullanılır; ekimde set boş (6 Aralık)
+                dem = e["KcT"] * ETo + e.get("perk", 0.0) * dek_gun; sup = r_ekin * ETo + faz
+                RT = np.ones((ND, n), np.float32)
+                for s0 in range(ND):
+                    pond = np.zeros(n, np.float32); nu = np.zeros(n, np.float32); de = np.zeros(n, np.float32)
+                    for d_ in range(L):
+                        k_ = (s0 + d_) % ND
+                        av = sup[k_] + pond; us = np.minimum(av, dem[k_]); pond = np.minimum(av - us, e["set"])
+                        fr = np.where(dem[k_] > 0.5, us / np.maximum(dem[k_], 1e-6), 1.0); fr = fr + w * (1 - fr)
+                        nu += ETo[k_] * fr; de += ETo[k_]
+                    RT[s0] = np.where(de > 1, nu / np.maximum(de, 1e-6), 1.0)
+                rt = RT; rf = RT
             f_W = su_carpan(e, rt, rf) * f_bas
             isi = f_T * f_K * f_H
             s_ = isi * f_W
+            # yılda ikinci hasat: en iyi ekimle örtüşmeyen ikinci döngünün uygunluğu (GAEZ çoklu ekim)
+            en1 = np.argmax(s_, axis=0); ii1 = np.arange(n); s1 = s_[en1, ii1]
+            if ND - 2 * L >= 0:
+                s2h = np.max(np.stack([s_[(en1 + d) % ND, ii1] for d in range(L, ND - L + 1)]), axis=0)
+                hasat[ki] = 1 + EK.IKINCI_HASAT * np.where(s1 > 0, np.minimum(s2h / np.maximum(s1, 1e-6), 1), 0)
             if e.get("kislik") and e.get("kisp"):
                 kp = e["kisp"]
                 s2, isi2, su2 = kislik(T, gunduz, swe, ETo, arz, f_bas, e, kp, dek_gun)
                 daha = s2 > s_
                 s_ = np.where(daha, s2, s_); isi = np.where(daha, isi2, isi); f_W = np.where(daha, su2, f_W)
+                hasat[ki] = np.where(daha.any(0) & (s2.max(0) > s1), 1.0, hasat[ki])   # kışlık tarlayı yıl boyu tutar
             en = np.argmax(s_, axis=0); ii = np.arange(n)
             puan[ki] = s_[en, ii]; ekim[ki] = en
             etk[ki, 0] = isi[en, ii]; etk[ki, 1] = f_W[en, ii]
@@ -291,10 +331,16 @@ def hesapla(Tm, Pm, lat, kiyi_km, z_m, toprak, egim, w, g, ekinler=None, toprak_
         f_eg = 1 - ss(egim, a, b)
         f_nd = 1 - (oz["nad"][tp] / EK.NADAS_BOLEN / 100.0 if e["nadas"] else 0.0)
         etk[ki, 2] = f_isl; etk[ki, 3] = f_tp; etk[ki, 4] = f_eg; etk[ki, 5] = f_nd
-        # nadas puana girmez (arazi kullanım yoğunluğu, bilgi); ürün ağırlığı ekinler.AGIRLIK
-        puan[ki] = puan[ki] * f_isl * f_tp * f_eg * f_pf * e.get("agirlik", 1.0)
-    gosterge = dict(LGP=LGP, LGPt5=LGPt5, LGPt10=LGPt10, TS0=TS0, FI=FI, urun=urun, r_ref=r_ref, T=T)
-    return dict(puan=puan, ekim=ekim, etken=etk, gosterge=gosterge)
+        # nadas puana girmez (arazi kullanım yoğunluğu, bilgi)
+        puan[ki] = puan[ki] * f_isl * f_tp * f_eg * f_pf
+    # yılda hasat hücrenin çoklu ekim sınırını aşamaz (GAEZ Tablo 3-6, 3-7; urun): Iowa'da iki arpa hasadı sayılıyordu
+    hasat = np.minimum(hasat, np.maximum(urun, 1.0)[None])
+    # sıralama (6 Aralık): uygunluk x değer (ekinler.DEGER, gözlenen tercihten) x yılda hasat; uygunluğu 0,10'un altındaki
+    # ekin sıraya girmez
+    V = np.array([e.get("deger", 1.0) for e in E], np.float32)[:, None]
+    sira = np.where(puan >= 0.10, puan * V * hasat, 0).astype(np.float32)
+    gosterge = dict(LGP=LGP, LGPt5=LGPt5, LGPt10=LGPt10, TS0=TS0, FI=FI, urun=urun, r_ref=r_ref, T=T, GDD5=GDD5)
+    return dict(puan=puan, ekim=ekim, etken=etk, gosterge=gosterge, sira=sira, hasat=hasat)
 
 
 def kislik(T, gunduz, swe, ETo, r, f_bas, e, kp, dek_gun):
@@ -360,7 +406,10 @@ def kislik(T, gunduz, swe, ETo, r, f_bas, e, kp, dek_gun):
 
 def toprak_puani(e, tp, oz, bos=15):
     """GAEZ düşük girdi toprak puanı SR = SQ1 x SQ3 x f(SQ4, SQ5, SQ6, SQ7), f = (en kötü + diğerlerinin ort.) / 2."""
-    sq1 = oz["sq1"][tp]
+    # besin terimi ekine göre (6 Aralık): dayanıklı ekin asitli, kumlu ya da kireçli toprakta kaybın bir kısmını geri alır
+    t = e.get("tol", {})
+    kurtar = np.maximum.reduce([t.get(k, 0.0) * oz[k][tp] if k in oz else np.zeros_like(oz["sq1"][tp]) for k in ("asit", "kum", "kirec")])
+    sq1 = oz["sq1"][tp] + (1 - oz["sq1"][tp]) * EK.TOL_PAY * kurtar
     der = oz["der"][tp]; ist = float(e["derin"])
     sq3 = np.clip((der - 0.25 * ist) / (0.75 * ist), 0.1, 1.0)
     dren = oz["dren"][tp]
@@ -374,7 +423,12 @@ def toprak_puani(e, tp, oz, bos=15):
     # toprakta mikro besin eksikliği; GAEZ SQ6 ayrı ve ekine göre değişir): EcoCrop'un üst pH sınırları kaba (buğday
     # en uygun 7'ye kadar, arpa 7,5) ve Calcisol'ü Orta Doğu buğdayına kapatıyordu; en çok %50 kayıp (vr)
     ph = oz["ph"][tp]; p0, p1, p2, p3 = e["ph"]
-    sq6 = np.where(ph < p1, np.maximum(yamuk(ph, p0, p1, 99, 100), 0.2), 1 - 0.5 * ss(ph, p2, p3 + 0.5))
+    if e.get("set"):
+        # su altındaki çeltik tarlasında asitli toprağın pH'ı birkaç haftada 6,5-7'ye çıkar, kalkerli toprağınki iner
+        # (Ponnamperuma 1972, su altındaki toprakların kimyası): pH nötre %70 yaklaştırılır (6 Aralık)
+        ph = ph + 0.7 * (7.0 - ph)
+    kirec_t = t.get("kirec", 0.0) * (oz["kirec"][tp] if "kirec" in oz else 0)
+    sq6 = np.where(ph < p1, np.maximum(yamuk(ph, p0, p1, 99, 100), 0.2), 1 - 0.5 * ss(ph, p2, p3 + 0.5) * (1 - kirec_t))
     sq7 = oz["isle"][tp]
     q = np.stack([sq4, sq5, sq6, sq7]).astype(np.float32)
     en = q.min(0); ort = (q.sum(0) - en) / 3
