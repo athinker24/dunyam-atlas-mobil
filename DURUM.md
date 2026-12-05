@@ -684,3 +684,11 @@ parametre alır (Dünyam'da sonuç aynı, Dünya sınaması 31/33). Eski puan d�
 (gözlem Pearson 0,46 / 0,42, GAEZ yağmurla 0,76 / 0,82). Kart verisi 53 MB (iki su seçeneği; dokunuşta iki döşeme, ~0,5 MB).
 Kusurlar ve sayılar `gercek/README.md` → "Tarım katmanı". Test 46/46. Dünyam kartında "ekim sonunda ekilir" (Ekim ayı mı,
 ekme mi belirsiz) → "ekim ayının sonunda ekilir"; bu düzeltme main'e bu dal birleşince gelir.
+
+### Ekin modelinin gerçek Dünya'daki eksikleri (5 Aralık, `gercek-dunya`; sahibi: "ne gibi eksikleri ortaya çıktı onu bul araştır")
+Yalnız tanı, model değişmedi: `tarim/GERCEK_EKSIKLER.md`. 840 bin hücrelik örneklem; GAEZ v4 düşük girdi (ekin bazında, 20 ekin)
+ve 2010 hasat alanıyla. Toplam elverişlilik iyi (GAEZ düşük girdi Spearman 0,79, gözlem Pearson 0,46), ekin kimliği zayıf:
+gözlenen baskın ekin bizim ilk üçümüzde %49, birincimiz %23; ilk iki ekin ekilebilir alanın %73'ünde 3 puan içinde. Başlıca
+nedenler: sıralama verime değil uygunluğa göre; toprak puanı ekinden bağımsız (manyok, yam, darı; Calcisol tahılı); gece
+sıcaklığı yalnız don için (tropik ovada patates); ova çeltiğinin akış suyu ve teras yok; sulama yalnız ana nehirler; ekin
+coğrafyası 1600'e göre değil. Öncelik tablosu belgede; 1-4 ve 6 Dünyam'ı da değiştirir, sahibinin onayı beklenir.
