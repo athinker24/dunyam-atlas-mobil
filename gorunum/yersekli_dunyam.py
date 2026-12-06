@@ -41,7 +41,7 @@ def main():
     H, W = z.shape
     dy = np.radians((B[3] - B[1]) / H) * 6371000.0
     dx = np.radians((B[2] - B[0]) / W) * 6371000.0 * np.cos(np.radians(lat))
-    s = Y.siniflandir(z, kara, dy, dx, ayar["pencere"], ayar["esik"], ayar["fark_carpan"])
+    s = Y.siniflandir(z, kara, dy, dx, ayar["pencere"], ayar["esik"], ayar["fark_carpan"], ayar.get("cogunluk", 0))
     Image.fromarray(s).save(os.path.join(BURASI, "yersekli_veri.png"), optimize=True)
     aw = np.cos(np.radians(lat))[:, None] * np.ones((1, W))
     top = (aw * kara).sum()
