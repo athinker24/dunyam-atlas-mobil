@@ -41,14 +41,51 @@ GRUP = {
     "granit":   ("Granit masifi", (224, 80, 80)),
     "eskikiv":  ("Eski kıvrım kuşağı (şist, kuvarsit, kireçtaşı)", (150, 120, 190)),
     "kivrim":   ("Genç kıvrım kuşağı (kıvrımlı tortul, metamorfik)", (120, 160, 215)),
-    "karbonat": ("Kıvrımlı kireçtaşı (Zagros gibi)", (90, 200, 220)),
+    "karbonat": ("Kireçtaşı (platformda yatay, dağda kıvrımlı)", (90, 200, 220)),
     "ortu":     ("Yatay tortul örtü (kumtaşı, şeyl, kireçtaşı)", (215, 195, 130)),
     "molas":    ("Ön havza ve çöküntü tortulu (kumtaşı, çakıltaşı)", (240, 220, 100)),
     "tuz":      ("Kızıl kumtaşı ve tuz", (215, 120, 80)),
     "bazalt":   ("Bazalt basamakları (taşkın bazaltı)", (110, 80, 120)),
     "yay":      ("Volkan yayı (andezit, kül)", (235, 140, 50)),
     "yarik":    ("Yarık (bazalt ve karasal tortul)", (150, 70, 60)),
+    "yesiltas": ("Yeşil taş kuşağı (eski volkanik ve tortul, metamorfik)", (95, 160, 105)),
+    "ofiyolit": ("Ofiyolit (ultramafik, serpantin)", (40, 105, 80)),
     "aluvyon":  ("Genç alüvyon (nehir ovası, delta)", (200, 214, 222)),
+}
+
+# İllerin içindeki ikinci (ve üçüncü) kayalar: (grup, ilin payı, yerleşim)
+#   pluton  : yuvarlak sokulumlar (20-80 km)
+#   kusak   : ilin uzun ekseni boyunca uzanan şeritler
+#   pencere : örtünün aşınıp altındaki kayanın göründüğü yerler (yerel yükseklik farkı büyük: vadi ve yar)
+#   yuksek  : dayanıklı kaya dorukta (yüksek yerler)
+#   cukur   : en alçak düzlükler (tuz tavası, çökük havza)
+# Paylar seçim; gerekçe hikâyedeki olay (sağda).
+IKINCI = {
+    "Ak Kalkan": [("granit", 0.15, "pluton"), ("yesiltas", 0.10, "kusak")],          # 3000 MYÖ Yeşiltaş kuşakları
+    "Boz Kalkan": [("granit", 0.15, "pluton"), ("yesiltas", 0.10, "kusak")],
+    "Ak güney platformu": [("karbonat", 0.20, "pluton"), ("kok", 0.12, "pencere")],  # sığ deniz; 1850 MYÖ yay kabuğu altta
+    "Orta yay kökü (1'in güney kenarı)": [("granit", 0.20, "pluton")],
+    "Ata kenarı tortulları": [("karbonat", 0.35, "kusak"), ("granit", 0.08, "pluton")],  # 600 MYÖ kireçtaşı; 1750 Kaynak granitleri
+    "Ulu Dağlar": [("granit", 0.25, "yuksek")],                                     # 1080 MYÖ granitleri doruklarda
+    "Mavi Dağlar": [("granit", 0.20, "yuksek"), ("ofiyolit", 0.08, "kusak")],         # 420 MYÖ granitleri; 490 Ata ofiyoliti
+    "Kaynak Sırası": [("granit", 0.20, "pluton")],                                  # 1750 MYÖ sokulumlar
+    "Çanak Sıraları": [("granit", 0.10, "pluton")],
+    "Uzak Sıra": [("granit", 0.10, "pluton")],
+    "Tuzak Çanağı": [("kalkan", 0.08, "pencere"), ("tuz", 0.06, "cukur")],          # Kır Çekirdeği vadilerde; batıdaki kapalı çukur
+    "Kum Havzası": [("tuz", 0.10, "cukur")],
+    "Şerit Yaylası": [("kivrim", 0.15, "yuksek"), ("yay", 0.12, "pluton")],          # 210 MYÖ Şerit dağları; 240 ve 170 MYÖ yaylar
+    "Mor Sıradağları": [("karbonat", 0.25, "kusak"), ("granit", 0.08, "yuksek"), ("ofiyolit", 0.06, "kusak")],  # 155, 70 MYÖ
+    "Kızıl kuzey platformu": [("karbonat", 0.20, "pluton"), ("kok", 0.10, "pencere")],
+    "Kızıl kenar kuşağı (güney)": [("kalkan", 0.15, "pluton"), ("granit", 0.12, "pluton")],  # 2900 MYÖ Kızıl Kalkan
+    "Kızıl Basamaklar": [("kalkan", 0.08, "pencere")],                               # bazaltın altında Kızıl Kalkan
+    "Güney omzu": [("kok", 0.30, "pencere")],                                        # yarık omzunda temel kaya
+    "Köprü Dağları": [("karbonat", 0.20, "kusak")],
+    "Köz kıvrım kuşağı": [("granit", 0.12, "pluton"), ("ofiyolit", 0.05, "kusak")],   # 335 MYÖ Köz ofiyolitleri
+    "Köz ön ülke havzası": [("karbonat", 0.15, "pluton")],
+    "Köz Masifleri": [("eskikiv", 0.30, "pluton")],                                  # granitlerin arasında kıvrımlı kaya
+    "Köz mikro kıtası (güney)": [("granit", 0.15, "pluton")],
+    "Sarı Sıradağları": [("molas", 0.15, "cukur"), ("tuz", 0.05, "pluton")],          # Zagros gibi: senklinlerde molas, tuz domları
+    "Ada (6)": [("granit", 0.10, "pluton")],
 }
 
 # (ad, tür, noktalar [çizgiler ya da tohumlar], grup, levhalar, kuşak: (çekirdek km, en geniş km, eşik m), hikâye)
@@ -274,15 +311,61 @@ def main():
             alv |= np.array(im_)
     alv &= kara & ~dag & (egim < 4.0)
     alv = ndimage.binary_opening(alv, iterations=1)
-    ALV = N
+
+    # kaya grubu haritası: ilin ana kayası, sonra ikinci kayalar, en üstte alüvyon
+    GAD = list(GRUP)
+    grp = np.full((h, w), -1, int)
+    for k, il in enumerate(ILLER):
+        grp[sec == k] = GAD.index(il[3])
+    rng2 = np.random.default_rng(11)
+
+    def gurultu(sig):
+        g_ = ndimage.gaussian_filter(rng2.standard_normal((h, w)), sig)
+        return (g_ - g_.mean()) / g_.std()
+
+    def norm(a_, m_):
+        v = a_[m_]
+        return (a_ - v.mean()) / (v.std() + 1e-9)
+
+    for k, il in enumerate(ILLER):
+        m = (sec == k) & kara
+        if m.sum() < 20 or il[0] not in IKINCI:
+            continue
+        ii, jj = np.nonzero(m)
+        cv = np.cov(np.stack([ii * dy, jj * dx0]))
+        ev, evec = np.linalg.eigh(cv)
+        aci = np.degrees(np.arctan2(evec[0, 1], evec[1, 1]))      # uzun eksenin yönü
+        bos_ = m.copy()
+        for g, pay, tur in IKINCI[il[0]]:
+            if tur == "pluton":
+                sk = 0.7 * gurultu(3) + 0.5 * gurultu(6)
+            elif tur == "kusak":
+                ham = ndimage.gaussian_filter(rng2.standard_normal((h, w)), (1.5, 9))
+                sk = ndimage.rotate(ham, -aci, reshape=False, order=1, mode="reflect")
+                sk = (sk - sk.mean()) / sk.std()
+            elif tur == "pencere":
+                sk = gurultu(3) + 1.5 * norm(fark, m)
+            elif tur == "yuksek":
+                sk = 0.6 * gurultu(3) + 1.5 * norm(z, m)
+            else:                                                  # cukur
+                sk = 0.6 * gurultu(3) - 1.5 * norm(z, m) - 0.8 * norm(egim, m)
+            hedef_n = int(round(pay * m.sum()))
+            aday = bos_ & np.isfinite(sk)
+            if hedef_n < 3 or aday.sum() < hedef_n:
+                continue
+            esik = np.sort(sk[aday])[-hedef_n]
+            sec_ = aday & (sk >= esik)
+            sec_ = ndimage.binary_opening(sec_)                  # tek piksellik kırıntıları at
+            grp[sec_] = GAD.index(g)
+            bos_ &= ~sec_
+    grp[alv] = GAD.index("aluvyon")
+    grp[~kara] = -1
 
     # paylar
     aw = np.cos(np.radians(lat))[:, None] * np.ones((1, w))
     top = (aw * kara).sum()
     pay_il = {il[0]: float((aw * ((sec == k) & ~alv)).sum() / top) for k, il in enumerate(ILLER)}
-    pay_gr = {"aluvyon": float((aw * alv).sum() / top)}
-    for il in ILLER:
-        pay_gr[il[3]] = pay_gr.get(il[3], 0) + pay_il[il[0]]
+    pay_gr = {g: float((aw * (grp == i)).sum() / top) for i, g in enumerate(GAD)}
     print("dağlık kara %%%.1f" % (100 * (aw * dag).sum() / top))
 
     # çizim, ince ızgarada
@@ -294,9 +377,9 @@ def main():
     gyF = np.gradient(zF, axis=0) / (dy * 500); gxF = np.gradient(zF, axis=1) / (dx0 * 500)
     golge = np.clip(0.82 + 1.6 * (-gxF * 0.7 + gyF * 0.7), 0.5, 1.2)
     img = np.zeros(secf.shape + (3,), np.float32); img[:] = (28, 40, 58)
-    for k, il in enumerate(ILLER):
-        img[(secf == k) & karaF] = GRUP[il[3]][1]
-    img[alvf & karaF] = GRUP["aluvyon"][1]
+    grpf = np.repeat(np.repeat(grp, S, 0), S, 1)
+    for i, g in enumerate(GAD):
+        img[(grpf == i) & karaF] = GRUP[g][1]
     img[karaF] *= golge[karaF, None]
     sinir = karaF & (ndimage.maximum_filter(secf, 3) != ndimage.minimum_filter(secf, 3))
     img[sinir] = img[sinir] * 0.35
@@ -321,8 +404,8 @@ def main():
         bw = d.textlength(il[0], font=f)
         d.text((x - bw / 2, y - 9), il[0], font=f, fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0))
     x0 = im.width + 20; y = 20
-    d.text((x0, y), "Kaya illeri taslağı (2. sürüm)", font=fb, fill=(240, 240, 240)); y += 34
-    d.text((x0, y), "hikâye + etiketli harita; sınırlar araziye göre", font=f, fill=(180, 180, 180)); y += 36
+    d.text((x0, y), "Kaya illeri taslağı (3. sürüm)", font=fb, fill=(240, 240, 240)); y += 34
+    d.text((x0, y), "il sınırları koyu çizgi; içinde ikinci kayalar", font=f, fill=(180, 180, 180)); y += 36
     for g, (ad, renk) in GRUP.items():
         if pay_gr.get(g, 0) <= 0:
             continue

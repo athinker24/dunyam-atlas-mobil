@@ -216,7 +216,7 @@ Verilenler (6 Aralık):
 ## Kaya illeri taslağı (6 Aralık)
 
 `gorunum/kaya_taslak.py` → `gorunum/kaya_taslak.png`. Uygulamaya girmez. Hikâyedeki her olay bir yere ve yaşa bağlandı,
-konumlar sahibinin etiketli haritasından okundu. 32 il, 12 kaya grubu ve üstte genç alüvyon. 2. sürüm (sahibi ilk sürüme:
+konumlar sahibinin etiketli haritasından okundu. 32 il, 14 kaya grubu ve üstte genç alüvyon. 2. sürüm (sahibi ilk sürüme:
 "çok kaba değil mi"; evet, sınırlar tohumlar arası düz çizgiydi ve dağlar araziye bakmayan borulardı):
 
 - **Dağ illeri gerçek yükseklikten:** ince yükseklikte (~0,066°'ye küçültülmüş) yerel yükseklik farkı ve yükseklikle
@@ -233,12 +233,12 @@ konumlar sahibinin etiketli haritasından okundu. 32 il, 12 kaya grubu ve üstte
 Atlas tuvali 57 satır (~5,0°) kuzeyde: Mor'un sırtı haritada 35°K, atlasta 40°K. Betik bu farkı ekler. `CLAUDE.md` §6'daki
 "60°K .. −7°K" de eski çerçeveyi yazıyor.
 
-**Paylar (karanın alan ağırlıklı yüzdesi, 32,1 milyon km²; 2. sürüm):**
+**Paylar (karanın alan ağırlıklı yüzdesi, 32,1 milyon km²; 3. sürüm):**
 
 | grup | taslak | Dünya (GLiM) |
 |---|---|---|
-| tortul (yatay örtü, ön havza, tuz, kıvrımlı tortul, kireçtaşı, alüvyon) | ~51 | ~64 (karbonat bunun üçte biri) |
-| kalkan, eski dağ kökü, granit, eski kıvrım | ~38 | ~20 (metamorfik 13, plütonik 7) |
+| tortul (yatay örtü, ön havza, tuz, kıvrımlı tortul, kireçtaşı, alüvyon) | ~49 | ~64 (karbonat bunun üçte biri) |
+| kalkan, eski dağ kökü, granit, eski kıvrım, yeşil taş, ofiyolit | ~40 | ~20 (metamorfik 13, plütonik 7) |
 | volkanik (bazalt, yay, yarık) | ~11 | ~6 |
 
 Dünyam Dünya'dan daha kristalin ve daha bazaltlı. Sebebi hikâye: iki büyük taşkın bazaltı (Kuzey Tuzakları ~2,2 milyon km²,
@@ -246,10 +246,20 @@ Sibirya Tuzakları ölçeği; Kızıl Basamaklar ~1,3 milyon km², Dekkan'ın il
 Bilerek yükseltilmedi; kalkan kenarları (Ak güney, Kızıl kuzey) Dünya'daki Rus Platformu gibi yatay tortulla örtülü sayıldı
 (hikâyede 900 MYÖ düzlükler, 640 MYÖ sonrası sığ denizler).
 
-**Kalan kabalıklar:** il içinde ikinci kaya yok (gerçekte kalkanda granit sokulumları, platformda açılmış temel kaya
-pencereleri olur); Batı kıyısı yarık şeridi neredeyse görünmüyor (çizgi kıyının denize düşen yerinde); Sarı yayı ve Güney
-omzu hâlâ çizgiye bağlı; Ulu Dağlar'ın dağlık maskesi küçük (dağ alçak ve aşınmış). Dağların çizgileri etiketli haritadan
-gözle okundu, birkaç on km sapabilir.
+**İkinci kayalar (3. sürüm, sahibi: "illerin içine ikinci kayayı da ekle"):** her ilin içine hikâyedeki olaylardan
+gelen ikinci ve üçüncü kayalar (`IKINCI` tablosu; paylar seçim). Yerleşimi kaya türüne göre: granit sokulumları yuvarlak
+lekeler (20-80 km); yeşil taş kuşakları, ofiyolitler ve kireçtaşı katmanları ilin uzun ekseni boyunca şeritler; örtünün
+altındaki temel kaya yerel yükseklik farkının büyük olduğu vadi ve yarlarda (pencere); dayanıklı granit doruklarda; tuz en
+alçak düzlüklerde. Örnekler: Ak ve Boz Kalkan'da %15 granit ve %10 yeşil taş (3000 MYÖ Yeşiltaş kuşakları); Mavi'de doruklarda
+granit (420 MYÖ) ve şerit hâlinde Ata ofiyoliti (490 MYÖ); Mor'da kireçtaşı (155 MYÖ platformları) ve ofiyolit (70 MYÖ);
+Tuzak Çanağı'nda vadilerde Kır Çekirdeği ve batıdaki kapalı çukurda tuz; Sarı Sıradağları'nda Zagros gibi senklinlerde
+molas ve tuz domları.
+
+3. sürümde paylar: tortul ~49 (kireçtaşı 6,9), kristalin ~40 (granit 7,8), volkanik ~11. Kireçtaşı Dünya'nın (~15) yarısı.
+
+**Kalan kabalıklar:** Batı kıyısı yarık şeridi neredeyse görünmüyor (çizgi kıyının denize düşen yerinde); Sarı yayı ve
+Güney omzu hâlâ çizgiye bağlı; Ulu Dağlar'ın dağlık maskesi küçük. Dağların çizgileri etiketli haritadan gözle okundu,
+birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olarak makul, tek tek konumları anlam taşımaz.
 
 **Hikâyede eksik ya da çelişen yerler (taslakta varsayımla dolduruldu):**
 - Kaynak dikişi "2'nin ortasında kuzey güney uzanan eski dikiş" deniyor, ama Kaynak Sırası 2'nin batısında, Tuzak Çanağı'nın
