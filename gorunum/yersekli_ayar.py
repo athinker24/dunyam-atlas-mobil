@@ -2,7 +2,7 @@
 
 Referans: Copernicus GLO-90 (3″, ~90 m) yüksekliği 3x3 blokla ~270 m'ye indirilir (Karagulle vd. 2017'nin
 250 m'sine yakın) ve Hammond'un kendi ölçütüyle (eğim < %8, Dikau vd. 1991'in ~9,8 km'lik penceresi)
-sınıflanır; sonra ~18 km'lik çoğunluk süzgeci (Karagulle'nin "bölge"lerine yakın). Deneme: aynı kutular 40x40 blok ortalamasıyla Dünyam'ın ince ızgarasına (0,0333°, ~3,7 km)
+sınıflanır; sonra ~30 km'lik çoğunluk süzgeci (Karagulle'nin "bölge"lerine yakın). Deneme: aynı kutular 40x40 blok ortalamasıyla Dünyam'ın ince ızgarasına (0,0333°, ~3,7 km)
 indirilir; hafif eğim eşiği, yükseklik farkı çarpanı ve pencere boyu referansa en çok uyacak biçimde taranır.
 Ölçüt: dört yer şekli (ova, masa, tepe, dağ) isabeti + 10 sınıf isabeti - sınıf payı sapması.
 
@@ -20,6 +20,8 @@ import yersekli as Y
 COP = os.environ.get("COP_DIR", "cop")
 R_M = 6371000.0
 N = 3                                      # kutu: N x N karo (derece)
+COG = 9                                    # çoğunluk süzgeci, Dünyam pikseli (~30 km); 5, 9, 13 denendi:
+                                           # 4 sınıf isabeti 0,82 / 0,84 / 0,85 (büyüdükçe ikisi de sadeleşir)
 # (ad, güneybatı karo enlemi, boylamı)
 BOLGE = [
     ("Alpler", 45, 7), ("Appalaşlar", 37, -82), ("Ozark", 36, -93), ("Büyük Ovalar", 37, -101),
@@ -69,7 +71,7 @@ def main():
         zr = z.reshape(-1, 3, z.shape[1] // 3, 3).mean((1, 3)); kr = kara.reshape(-1, 3, z.shape[1] // 3, 3).mean((1, 3)) >= 0.5
         lr = lat.reshape(-1, 3).mean(1)
         d = np.radians(3 / 1200) * R_M
-        ref = Y.siniflandir(zr, kr, d, d * np.cos(np.radians(lr)), 37, cogunluk=67)   # 37 x 270 m ~ 9,9 km; çoğunluk ~18 km
+        ref = Y.siniflandir(zr, kr, d, d * np.cos(np.radians(lr)), 37, cogunluk=COG * 40 // 3 | 1)   # 37 x 270 m ~ 9,9 km; çoğunluk ~30 km
         # Dünyam ızgarası: 40x40 karo pikseli (= 0,0333°); referansın çoğunluk sınıfı
         b = 40 // 3 + 0                                                      # 270 m pikselden kaba piksele: 40/3 ≈ 13,3
         zk = z.reshape(-1, 40, z.shape[1] // 40, 40).mean((1, 3))
@@ -88,7 +90,8 @@ def main():
         veri.append((ad, zk, kk, lk, refk, aw))
         print("okundu %-22s kara %%%3.0f; referans dört: %s" % (ad, 100 * kk.mean(), {d_: round(float(sum(v for (kk_, a_, dd, _), v in zip(Y.SINIF, payr.values()) if dd == d_)), 2) for d_ in ("ova", "masa", "tepe", "dag")}), flush=True)
 
-    def kos(esik, carp, pen, cog=5):
+    def kos(esik, carp, pen, cog=None):
+        cog = cog or COG
         top = dogru = dogru4 = 0.0
         payr = np.zeros(11); payd = np.zeros(11); bolge = {}
         for ad, zk, kk, lk, refk, aw in veri:
@@ -120,7 +123,7 @@ def main():
         print("  %-16s referans %%%5.1f  Dünyam ızgarası %%%5.1f" % (ad, 100 * x, 100 * y))
     for ad, v in bolge.items():
         print("  %-22s dört sınıf isabeti %.2f" % (ad, v))
-    json.dump({"pencere": en[4], "cogunluk": 5, "esik": en[5], "fark_carpan": en[6], "dogru4": round(en[1], 3), "dogru10": round(en[2], 3),
+    json.dump({"pencere": en[4], "cogunluk": COG, "esik": en[5], "fark_carpan": en[6], "dogru4": round(en[1], 3), "dogru10": round(en[2], 3),
                "pay_sapmasi": round(en[3], 3), "referans_pay": {Y.SINIF[i][1]: round(float(x), 3) for i, x in enumerate(pr)},
                "kaba_pay": {Y.SINIF[i][1]: round(float(x), 3) for i, x in enumerate(pd)},
                "bolge_isabet4": {k: round(float(v), 3) for k, v in bolge.items()}},
