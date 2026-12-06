@@ -470,7 +470,33 @@ Dünyam (0,5°):
 nem de sırtların (Çanak Sıraları, Kaynak) üstünden geçiyor. Bozkır ile kıta buzu aynı nemi paylaşıyor; tek bir gezegen çapında
 kural ikisini birden vermiyor. Görseller `buzul/kita_buzu_engel.png`, `dogrulama/koppen_kiyas_engel.png`.
 
+## Yangın otlağı eşiği gerçek Dünya'da (6 Aralık)
+
+`dogrulama/yangin_ayar.py`: bitki katmanının kuralları gerçek Dünya'nın gözlenen iklimiyle (WorldClim 2.1, 0,25°) ve aynı su
+dengesiyle koşuldu, RESOLVE Ecoregions 2017 biyomlarıyla (uzman çizimi) karşılaştırıldı. Ramankutty ve Foley 1999 potansiyel
+bitki örtüsü kullanılmadı: ekili alanı %50'yi aşan hücreleri (tam Büyük Ovalar ve Ukrayna) BIOME modeliyle doldurulmuş.
+
+Yangın kuralının uygulanabildiği alanda (orman sınıfı, kışı soğuk, düz; 9,6 milyon km²) RESOLVE'a göre %25 otlak, %75 orman:
+
+| koşul | otlak yakalanan | orman doğru | dengeli isabet |
+|---|---|---|---|
+| kurak ay şart, eşik 0,80 | %52 | %92 | 0,72 |
+| kurak ay şart, eşik 0,90 (bugünkü) | %57 | %78 | 0,68 |
+| kurak ay şart, eşik 0,95-1,00 | %58 | %76 | 0,67 |
+| kurak ay yok, eşik 0,95 | %85 | %35 | 0,60 |
+
+Bölgeler (gözlenen iklim): Büyük Ovalar 536 mm, nem oranı 0,78, RESOLVE %93 otlak; Orta Avrupa 724 mm, 0,93, %100 orman;
+Doğu ABD 1054 mm, 0,95, %81 orman; Macar Ovası 554 mm, 0,77, RESOLVE'da orman (Panon karışık ormanları).
+
+**Sonuç:** gerçek Dünya eşiğin YÜKSELTİLMESİNİ desteklemiyor; tersine 0,80 biraz daha iyi. Nem oranı ~0,9'u aşan, kurak ayı
+olmayan serin iklim gerçek Dünya'da ormandır. Kış girdabı seçeneklerinde Çanak'ın nem oranı 0,94-0,98'e çıkıyor ve kurak ayı
+kalmıyor: orada orman ölçülmüş sonuç, kuralın kusuru değil. 0,80 eşiğiyle Dünyam'da (0,5°) bugünkü poligon bozkırı %35 → %32,
+k 8 engelli %16 → %14.
+
 ## Kaynaklar
+
+- RESOLVE Ecoregions 2017 (Dinerstein vd. 2017): https://ecoregions.appspot.com/
+- USDA FEIS, ova otlaklarının yangın rejimi: https://research.fs.usda.gov/feis/fire-regimes/plains-grassland-and-prairie
 
 - Stone 1978/1972, baroklinik girdap ısı ve nem taşıması (J. Atmos. Sci. 29): https://doi.org/10.1175/1520-0469(1972)029%3C0405:AASPOB%3E2.0.CO;2
 - Beck vd. 2023, Köppen-Geiger 1 km (1991-2020): https://www.gloh2o.org/koppen/
