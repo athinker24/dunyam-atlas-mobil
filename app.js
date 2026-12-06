@@ -73,6 +73,30 @@ const RAMPA = {
   kar:["#3e5572","#56718f","#7892ad","#a0b6c9","#c9d6e1","#eef2f5"],
   yagis:["#5f5139","#86724a","#a3955a","#8aa86a","#5d9f79","#3f8d83","#2f7489","#2b5a86","#2d4478","#2a3163"],
 };
+// Sabit iklim olcekleri (6 Aralik, sahibi: "gercek dunyaya gore sabitle… ikisine bakinca ayni seyi anlatsin"):
+// Gercek Dunya uygulamasiyla (gercek-dunya dali, gercek/app.js) AYNI olcekler. Once yuzdelik (esit alanli) rampaydi:
+// renk degerin butun karadaki sirasiydi, ayni renk her haritada baska bir mm/°C demekti. Sicaklik dogrusal,
+// ortada 0 °C; yagis karekok (kucuk degerlerde ayrinti). Bantli secenekte sinirlar atlaslardaki gibi
+// (USGS Kuzey Amerika aylik yagis 25/50/100/150/200 mm, IRI ±10/25/50/100… mm/ay).
+const OLCEK = {
+  sicaklik: {ay: {lo:-40, hi:40, et:[-40,-20,0,20,40], bant:[-30,-20,-10,0,10,20,30]},
+             yil:{lo:-30, hi:30, et:[-30,-15,0,15,30], bant:[-20,-10,0,10,20]}},
+  yagis:    {ay: {kok:500,  et:[0,25,100,250,500],     bant:[10,25,50,100,200,400]},
+             yil:{kok:4000, et:[0,250,1000,2000,4000], bant:[250,500,1000,2000]}},
+};
+// deger -> rampa konumu (0..1), olcegin uclarinda kelepce
+const olcekQ = (o, v) => Math.max(0, Math.min(1, o.kok ? Math.sqrt(Math.max(v, 0)/o.kok) : (v - o.lo)/(o.hi - o.lo)));
+// bantliyken degerin bandinin rampa konumu (bant sinirlarinin q ortasi); sinirlar disi uclar olcegin ucu
+function bantQ(o, v){ const b = o.bant; let k = 0; while(k < b.length && v >= b[k]) k++;
+  const a = k ? olcekQ(o, b[k-1]) : 0, z = k < b.length ? olcekQ(o, b[k]) : 1; return (a + z)/2; }
+// lejant: surekli rampa ya da bant sinirlarinda keskin duraklar
+function olcekLejant(o, dur, bant, fmt, birim){
+  let serit = cssRampa(dur);
+  if(bant){ const q = [0, ...o.bant.map(v => olcekQ(o, v)), 1], par = [];
+    for(let k=0;k<q.length-1;k++){ const c = css(rampa(dur, (q[k]+q[k+1])/2)); par.push(`${c} ${(q[k]*100).toFixed(2)}% ${(q[k+1]*100).toFixed(2)}%`); }
+    serit = `linear-gradient(90deg,${par.join(",")})`; }
+  const deg = bant ? [...new Set([o.kok ? 0 : o.lo, ...o.bant, o.kok || o.hi])] : o.et;
+  return {serit, birim, etiket: deg.map(v => ({x: olcekQ(o, v), t: fmt(v)}))}; }
 // Arazi: yuzdelik degil MUTLAK metre duraklari (hipsometrik renk)
 const ARAZI_DURAK = [[0,"#3c6446"],[200,"#557a4a"],[500,"#7d8a52"],[900,"#9c9160"],[1500,"#a3815c"],
                      [2500,"#8a6a55"],[3500,"#827a74"],[4500,"#aeb0b0"],[6000,"#e6e8e8"]];
@@ -178,22 +202,6 @@ function veriHazirla(J){
   const enlem = y => R.bounds[3] - (y+0.5)*(R.bounds[3]-R.bounds[1])/H;
   const agirlik = new Float32Array(H); for(let y=0;y<H;y++) agirlik[y] = Math.cos(enlem(y)*Math.PI/180);
 
-  // ortak olcek havuzlari (yalniz kara): 12 ay + yillik sicaklik birlikte,
-  // 12 aylik yagis birlikte, yillik yagis kendi basina (mm/yil ile mm/ay
-  // ayni aralikta olamaz)
-  // Havuz, bayt KODLARINDAN sayilarak kurulur: her kodlamada en fazla 256
-  // deger var. Once 650 bin Float32 deger siralaniyordu (orta sinif telefonda
-  // ~yarim saniye) ve Float32'ye yuvarlanan havuz tam hassas sorguyla
-  // karsilastirildigi icin esit degerler "ortadan" degil bir yandan
-  // sayilabiliyordu (gece denetimi). parcalar: [kodlama, kod dizisi] ciftleri.
-  const havuz = parcalar => { const say = new Map(); let t = 0;
-    for(const [enc, kodlar] of parcalar){ const h = new Float64Array(256);
-      for(let j=0;j<kodlar.length;j++) h[kodlar[j]]++;
-      for(let b=0;b<256;b++) if(h[b]){ const v = kodCoz(enc, b); say.set(v, (say.get(v)||0) + h[b]); t += h[b]; } }
-    const vals = Float64Array.from(say.keys()).sort(), cum = new Float64Array(vals.length + 1);
-    for(let i=0;i<vals.length;i++) cum[i+1] = cum[i] + say.get(vals[i]);
-    return {n: t, vals, cum}; };
-  const karaKod = f => { const a = new Uint8Array(n); for(let i=0;i<N;i++) if(land[i]) a[karaSira[i]] = f.a[i]; return a; };
   const ayDegerleri = (enc, ham) => { const o=[]; for(let m=0;m<12;m++){ const a=new Float32Array(n);
       for(let j=0;j<n;j++) a[j]=kodCoz(enc, ham[m*n+j]); o.push(a); } return o; };
   const tAy = ayDegerleri(Tk, Tm), pAy = ayDegerleri(Pk, Pm);
@@ -203,7 +211,6 @@ function veriHazirla(J){
   return { kar: null, J, R, W, H, N, B:R.bounds, land, kop, tyil, pyil, elev, karaSira, n, Tk, Pk, Tm, Pm, tAy, pAy, tYil, pYil,
     dol: null, akintilar: R.akintilar || [],
     yakin, agirlik, enlem,
-    havuzT: havuz([[Tk, Tm], [tyil, karaKod(tyil)]]), havuzP: havuz([[Pk, Pm]]), havuzPY: havuz([[pyil, karaKod(pyil)]]),
     doku: R.doku, KCODE: J.data.koppen_code, KNAME: J.data.koppen_names };
 }
 
@@ -344,14 +351,6 @@ function aySirasi(b){ if(b.every(Boolean)) return "yıl boyu";
 // "Mart, Haziran ve Ağustos–Eylül"
 const ayListesi = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " ve " + a[a.length-1];
 
-// yuzdelik: havuzdaki orta sira (esit degerler ortadan)
-function yuzdelik(h, x){ if(!h.n) return 0.5; const v = h.vals;
-  let a=0,b=v.length; while(a<b){ const m=(a+b)>>1; if(v[m]<x) a=m+1; else b=m; } const alt=h.cum[a];
-  b=v.length; while(a<b){ const m=(a+b)>>1; if(v[m]<=x) a=m+1; else b=m; }
-  return (alt+h.cum[a])/2/h.n; }
-// kantil: sirasi round(q*(n-1)) olan deger (lejant etiketleri)
-function kantil(h, q){ const r = Math.round(q*(h.n-1)); let a=0, b=h.vals.length-1;
-  while(a<b){ const m=(a+b)>>1; if(h.cum[m+1] > r) b=m; else a=m+1; } return h.vals[a]; }
 
 /* Kar: motor kar hesaplamaz; burada aylik ortalama sicaklik ve yagistan
    turetilir (aylik su dengesi modellerindeki kar kovasi). Yagisin kar payi
@@ -473,25 +472,27 @@ function gorunumKur(D, katman, donem, bant){
     // deniz yuzeyi sicakligi; ince gride aradegerlenir, renk dogrusal
     // zemin: deniz yuzeyi sicakligi (yalniz okyanus) ya da ruzgar hizi (her yer)
     const k = D.dol, m = donem<0 ? 12 : donem, hizZ = ayar.dolZemin==="hiz";
-    const alanD = hizZ ? k.hiz[m] : k.sst[m], lo = hizZ ? 0 : k.sst_lo, hi = hizZ ? k.hizUst : k.sst_hi, dur = RAMPA[hizZ ? "ruzgar" : "sicaklik"];
+    // sabit: deniz suyu -2..32 °C (Gercek Dunya ile ayni), ruzgar 0..20,8 m/s (9 bofor alt siniri); etiketler bofor sinirlarinda
+    const alanD = hizZ ? k.hiz[m] : k.sst[m], lo = hizZ ? 0 : -2, hi = hizZ ? 20.8 : 32, dur = RAMPA[hizZ ? "ruzgar" : "sicaklik"];
     for(let i=0;i<N;i++) a[i] = Math.round(Math.max(0, Math.min(1, (dolOrnek(D, alanD, i%D.W, (i/D.W)|0)-lo)/(hi-lo)))*255);
     for(let b=0;b<256;b++) lut.set(rampa(dur, b/255).map(v=>(v*0.82)|0), b*3);
-    const adim = [lo, lo+(hi-lo)/4, lo+(hi-lo)/2, lo+(hi-lo)*3/4, hi];
-    return {a, lut, olcek:{serit: cssRampa(dur), birim: hizZ ? "m/s" : "°C",
-      etiket: adim.map((v,k2)=>({x:k2/4, t:eksi(Math.round(v))}))}};
+    const etiket = hizZ ? [[0,"0"],[3.4,"3 bf"],[8.0,"5 bf"],[13.9,"7 bf"],[20.8,"9 bf"]].map(([v,t])=>({x:v/hi, t}))
+      : [-2,6,15,24,32].map(v=>({x:(v-lo)/(hi-lo), t:eksi(v)}));
+    return {a, lut, olcek:{serit: cssRampa(dur), birim: hizZ ? "m/s" : "°C", etiket}};
   }
   if(katman==="kar"){
-    // yil: kar ortusunun kac ay yerde kaldigi; ay: o ayin ortasinda yerdeki
-    // kar (mm su esdegeri, kok olcek). Karsiz kara notr gri.
+    // yil: kar ortusunun kac ay yerde kaldigi; ay: o ayin ortasinda yerde kar var mi (ortu esigi
+    // ORTU_ESIK mm su). Gercek Dunya ile ayni (6 Aralik); kalinlik kartta. Bayt kodlamasi (kok olcek)
+    // ince kar dokulariyla (doku.py) ortak oldugu icin degismedi, yalniz renk tablosu iki renk. Karsiz kara notr gri.
     const K = karAl(D), yil = donem<0, UST = 300;
     for(let i=0;i<N;i++){ const j = karaSira[yakin[i]];
       a[i] = yil ? Math.round(K.ortu[j]/12*255) : Math.round(Math.sqrt(Math.min(1, K.swe[donem][j]/UST))*255); }
     const esik = yil ? 255/24 : Math.sqrt(ORTU_ESIK/UST)*255;
-    for(let b=0;b<256;b++) lut.set(b < esik ? [94,92,86] : rampa(RAMPA.kar, b/255).map(v=>v|0), b*3);
-    const etiket = yil ? [0,3,6,9,12].map(m=>({x:m/12, t:String(m)}))
-      : [0,10,50,150,300].map(v=>({x:Math.sqrt(v/UST), t:String(v)}));
+    for(let b=0;b<256;b++) lut.set(b < esik ? [94,92,86] : yil ? rampa(RAMPA.kar, b/255).map(v=>v|0) : [232,238,243], b*3);
+    if(!yil) return {a, lut, olcek:{serit:"linear-gradient(90deg,#5e5c56 0% 50%,#e8eef3 50% 100%)", birim: "", etiket:[{x:.25, t:"karsız"},{x:.75, t:"kar örtülü"}]}};
+    const etiket = [0,3,6,9,12].map(m=>({x:m/12, t:String(m)}));
     return {a, lut, olcek:{serit:`linear-gradient(90deg,#5e5c56 0% ${(esik/2.55).toFixed(1)}%,${RAMPA.kar.join(",")})`,
-      birim: yil ? "ay" : "mm su", etiket}};
+      birim: "ay", etiket}};
   }
   if(katman==="arazi"){
     const ust = D.doku.yukseklik_ust;
@@ -506,27 +507,16 @@ function gorunumKur(D, katman, donem, bant){
   const enc = donem<0 ? (sic ? D.tyil : D.pyil) : (sic ? D.Tk : D.Pk);
   const ham = donem<0 ? null : (sic ? D.Tm : D.Pm);
   for(let i=0;i<N;i++){ const j=yakin[i]; a[i] = ham ? ham[donem*n + karaSira[j]] : enc.a[j]; }
-  const hv = sic ? D.havuzT : (donem<0 ? D.havuzPY : D.havuzP);
-  const dur = RAMPA[sic ? "sicaklik" : "yagis"], BANT = 6;
-  for(let b=1;b<256;b++){ let q=yuzdelik(hv, kodCoz(enc, b));
-    if(bant) q = Math.min(BANT-1, Math.floor(q*BANT))/(BANT-1);
-    lut.set(rampa(dur, q).map(v=>v|0), b*3); }
+  const o = OLCEK[sic ? "sicaklik" : "yagis"][donem<0 ? "yil" : "ay"], dur = RAMPA[sic ? "sicaklik" : "yagis"];
+  for(let b=1;b<256;b++){ const v = kodCoz(enc, b); lut.set(rampa(dur, bant ? bantQ(o, v) : olcekQ(o, v)).map(v=>v|0), b*3); }
   lut.set(lut.slice(3,6), 0);
   const birim = sic ? "°C" : (donem<0 ? "mm/yıl" : "mm");
-  const fmt = v => eksi((Math.abs(v)>=10 ? Math.round(v) : Math.round(v*10)/10).toLocaleString("tr-TR"));
-  const serit = bant
-    ? `linear-gradient(90deg,${Array.from({length:BANT},(_,k)=>{ const c=css(rampa(dur,k/(BANT-1))); return `${c} ${(k/BANT*100).toFixed(2)}% ${((k+1)/BANT*100).toFixed(2)}%`; }).join(",")})`
-    : cssRampa(dur);
-  return {a, lut, olcek:{serit, birim,
-    // bantliyken etiketler bant sinirlarinda; ceyreklikler bantlarin ortasina
-    // dusuyor ve hangi degerin bandi boldugu okunmuyordu (gece denetimi)
-    etiket:(bant ? Array.from({length:BANT+1}, (_,k)=>k/BANT) : [0,.25,.5,.75,1]).map(q=>({x:q, t:fmt(kantil(hv, q))}))}};
+  return {a, lut, olcek: olcekLejant(o, dur, bant, v => eksi(v.toLocaleString("tr-TR")), birim)};
 }
 
 // Sicaklik sekmesinde gunduz / gece / tepe / dip. Yillikta gunduz ve gece 12
 // ayin ortalamasi; tepe yilin en sicak ayinin tepesi, dip en soguk ayin dibi.
-// Renk olcegi ortalama katmaniyla ayni mantik: bu alanin 12 ayindaki dagilima
-// gore esit alanli (yuzdelik) rampa, ay degisince renkler karsilastirilabilir.
+// Renk olcegi ortalama katmaniyla ayni sabit olcek (OLCEK.sicaklik).
 const SIC_MOD = {gunduz: "gündüz", gece: "gece", tepe: "ayın tipik tepesi", dip: "ayın tipik dibi"};
 function gunlukGorunum(D, donem, bant, a, lut){
   const G = gunlukAl(D), mod = ayar.sicMod, {n, N, yakin, karaSira} = D;
@@ -535,18 +525,14 @@ function gunlukGorunum(D, donem, bant, a, lut){
     for(let m=0;m<12;m++){ const f = new Float32Array(n); for(let j=0;j<n;j++){ const v = G.ay(j, m)[mod]; f[j] = v; lo = Math.min(lo, v); hi = Math.max(hi, v); } ay.push(f); }
     for(let j=0;j<n;j++){ let t = mod==="tepe" ? -1e9 : mod==="dip" ? 1e9 : 0;
       for(let m=0;m<12;m++){ const v = ay[m][j]; t = mod==="tepe" ? Math.max(t, v) : mod==="dip" ? Math.min(t, v) : t + v/12; } yl[j] = t; }
-    const enc = {lo, hi, kok: false}, kod = v => 1 + Math.round((v-lo)/(hi-lo||1)*254), say = new Float64Array(256);
-    for(const f of ay) for(let j=0;j<n;j++) say[kod(f[j])]++;
-    const vals = [], cum = [0]; let t = 0; for(let b=1;b<256;b++) if(say[b]){ vals.push(kodCoz(enc, b)); t += say[b]; cum.push(t); }
-    hv[mod] = {ay, yl, enc, kod, havuz: {n: t, vals: Float64Array.from(vals), cum: Float64Array.from(cum)}}; }
-  const h = hv[mod], f = donem<0 ? h.yl : h.ay[donem], dur = RAMPA.sicaklik, BANT = 6;
+    const enc = {lo, hi, kok: false}, kod = v => 1 + Math.round((v-lo)/(hi-lo||1)*254);
+    hv[mod] = {ay, yl, enc, kod}; }
+  // renk: ortalama sicaklikla ayni sabit olcek (yillikta -30..30, ayda -40..40)
+  const h = hv[mod], f = donem<0 ? h.yl : h.ay[donem], dur = RAMPA.sicaklik, o = OLCEK.sicaklik[donem<0 ? "yil" : "ay"];
   for(let i=0;i<N;i++) a[i] = h.kod(f[karaSira[yakin[i]]]);
-  for(let b=1;b<256;b++){ let q = yuzdelik(h.havuz, kodCoz(h.enc, b)); if(bant) q = Math.min(BANT-1, Math.floor(q*BANT))/(BANT-1);
-    lut.set(rampa(dur, q).map(v=>v|0), b*3); }
+  for(let b=1;b<256;b++){ const v = kodCoz(h.enc, b); lut.set(rampa(dur, bant ? bantQ(o, v) : olcekQ(o, v)).map(v=>v|0), b*3); }
   lut.set(lut.slice(3,6), 0);
-  const fmt = v => eksi(Math.round(v));
-  const serit = bant ? `linear-gradient(90deg,${Array.from({length:BANT},(_,k)=>{ const c=css(rampa(dur,k/(BANT-1))); return `${c} ${(k/BANT*100).toFixed(2)}% ${((k+1)/BANT*100).toFixed(2)}%`; }).join(",")})` : cssRampa(dur);
-  return {a, lut, olcek:{serit, birim: "°C", etiket:(bant ? Array.from({length:BANT+1}, (_,k)=>k/BANT) : [0,.25,.5,.75,1]).map(q=>({x:q, t:fmt(kantil(h.havuz, q))}))}};
+  return {a, lut, olcek: olcekLejant(o, dur, bant, v => eksi(v), "°C")};
 }
 
 /* ================================================================ cizim */
@@ -1542,8 +1528,8 @@ function baslat(J, resimler){
      başlığa dokununca, ayarlar sağ üstteki düğmeden. Bütün geçişler transform ile. */
   const KATMANLAR = [
     {g:"iklim", t:"Köppen", ad:"İklim sınıfları", k:"iklim", not:"Köppen-Geiger sınıflaması; paylar kara alanına göre."},
-    {g:"iklim", t:"Sıcaklık", ad:"Sıcaklık", k:"sicaklik", not:"Aylık ya da yıllık ortalama; gündüz ve gece de seçilebilir. Renkler eşit alanlı."},
-    {g:"iklim", t:"Yağış", ad:"Yağış", k:"yagis", not:"Aylık ya da yıllık toplam. Renkler eşit alanlı."},
+    {g:"iklim", t:"Sıcaklık", ad:"Sıcaklık", k:"sicaklik", not:"Aylık ya da yıllık ortalama; gündüz ve gece de seçilebilir. Renk ölçeği sabit, Gerçek Dünya ile aynı."},
+    {g:"iklim", t:"Yağış", ad:"Yağış", k:"yagis", not:"Aylık ya da yıllık toplam. Renk ölçeği sabit, Gerçek Dünya ile aynı."},
     {g:"iklim", t:"Kar", ad:"Kar", k:"kar", not:"Yıl görünümünde kar örtüsünün yerde kaldığı ay sayısı; ay görünümünde o ayın ortasında yerdeki kar."},
     {g:"iklim", t:"Rüzgâr", ad:"Rüzgâr ve akıntılar", k:"dolasim", var:!!D.dol, not:"Yüzey rüzgârı ve okyanus akıntıları. Zemin rengi deniz sıcaklığını ya da rüzgâr hızını gösterir; akıntılar elle tanımlandı."},
     {g:"yeryuzu", t:"Yükseklik", ad:"Yükseklik", k:"arazi", am:"yukseklik", not:"Metre cinsinden. Kabartma gölgesi ayarlardan açılıp kapanır."},

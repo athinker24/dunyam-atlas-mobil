@@ -4,6 +4,15 @@ Son güncelleme: 6 Aralık 2026 (kış girdabı main'e birleşti); aşağıdaki 
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## Sabit renk ölçekleri (6 Aralık, `olcek-sabit` dalı)
+
+Sahibi: "parametrelerin tamamını gerçek dünyaya göre sabitle… ikisine bakınca aynı şeyi anlatsın". Dünyam'ın sıcaklık,
+yağış, gündüz/gece ve dolaşım zemini yüzdelik (eşit alanlı) rampadan Gerçek Dünya uygulamasının sabit ölçeklerine geçti
+(`app.js` `OLCEK`): sıcaklık ayda −40…40, yılda −30…30 °C; yağış karekök, ayda 0-500, yılda 0-4000 mm; deniz suyu −2…32 °C;
+rüzgâr 0-20,8 m/s, etiketler bofor sınırlarında; aylık kar örtülü/örtüsüz (kalınlık kartta). Bantlı seçenekte sınırlar
+atlaslardaki gibi (yağış ayda 10/25/50/100/200/400 mm, sıcaklık 10 °C). Gerçek Dünya uygulaması zaten bu ölçeklerde, değişmedi.
+Araştırma: Kovesi 2015, Crameri vd. 2020, USGS ve IRI yağış haritaları. Test geçti.
+
 ## Kış girdabı k 16 (6 Aralık, `kis-girdabi` dalı; sahibi önizlemede baktı, "maine gidecek kadar iyi", main'e birleşti)
 
 Sahibi: "kış yağışı öncelikli", "K 16 o zaman". Motora üç anahtar (`eddy_baro_k`, `eddy_baro_mevsim`,
