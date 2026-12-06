@@ -125,6 +125,13 @@ DEFAULTS = dict(
     eddy_baro_ref=5.0,          # K / 1000 km
     eddy_baro_smooth_km=1500.0,
     eddy_blend_max=0.5,
+    # [P] Baroklinikligin MEVSIMI isinimdan. Motorun sicaklik alaninda kuzey-guney egimi mevsimle
+    # pek degismiyor (Dunya'da kis/yaz 1.2, Dunyam'da 0.94; gozlem 1.7: WorldClim, 35-65K), o yuzden
+    # sicakliktan turetilen kural kisi secemiyor. Egim, ayin atmosfer ustu isiniminin kuzey-guney
+    # egiminin yillik ortalamasina oranıyla (G_ay / G_yil) ** eddy_baro_mevsim olceklenir. Isinim
+    # orani 45K'de kis/yaz ~4.9; us 0.33 bunu gozlenen 1.7'ye indirir (okyanus ve atmosfer isil
+    # eylemsizligi). Yalnizca gezegenin egikligi ve yilindan; bolgeye ozel degil. 0 = KAPALI.
+    eddy_baro_mevsim=0.0,
     moist_crit_frac=0.50,  # derin konveksiyonun basladigi W/kapasite esigi
     # [P] Derin konveksiyon esiginin YUMUSAKLIGI, cap_free'nin kesri olarak.
     # 0 = KAPALI, sert max(0, W - esik): Dunya icin bit-birebir eski davranis.
@@ -380,7 +387,7 @@ def _froude_blocked(grid: Grid, surf, temp, ocean_ref, p: dict):
     return N, np.maximum(h, 1.0)
 
 
-def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
+def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None, ay=None):
     """Bir ay icin (yagis mm/ay, sutun su buhari mm) doner.
 
     kapi: (ny,nx) 0..1 ya da None — karada konvektif yagisin carpani (toprak
@@ -529,6 +536,15 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
         T0 = np.asarray(temp, dtype=np.float64) + temperature_lapse(grid) * np.maximum(grid.elev, 0.0) / 1000.0
         Ts = grid.smooth(T0, p["eddy_baro_smooth_km"] / grid.cell_km)
         dTdy = np.abs(np.gradient(Ts, axis=0)) / (grid.dy_m / 1e6)
+        _gm = float(p.get("eddy_baro_mevsim", 0.0))
+        if _gm > 0 and ay is not None:
+            from .temperature import daily_insolation
+            w_ = grid.world
+            gunler = (np.arange(12) + 0.5) * w_.year_length_days / 12.0
+            Qi = daily_insolation(grid.lat, gunler, w_)                     # (12, ny); Q adı motorda dolu
+            Gq = np.abs(np.gradient(Qi, axis=1))
+            oran = np.clip(Gq[ay % 12] / np.maximum(Gq.mean(axis=0), 1e-6), 0.05, 5.0) ** _gm
+            dTdy = dTdy * oran[:, None]
         ed_a = np.minimum(ed_a * (1.0 + _bk * dTdy / p["eddy_baro_ref"]), p["eddy_blend_max"]).astype(F)
     _soft = float(p.get("moist_crit_soft", 0.0))
     if _soft < 0 or not np.isfinite(_soft):
@@ -721,7 +737,7 @@ _PAYLAS = None
 def _ay(m):
     grid, temp, sst, ocean_ref, u, v, p, kapi = _PAYLAS
     return solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p,
-                       None if kapi is None else kapi[m])
+                       None if kapi is None else kapi[m], ay=m)
 
 
 def _isci_sayisi(n):
@@ -755,5 +771,5 @@ def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None, kapi=None
     else:
         for m in range(n):
             precip[m], cwv[m] = solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p,
-                                            None if kapi is None else kapi[m])
+                                            None if kapi is None else kapi[m], ay=m)
     return precip, cwv
