@@ -216,29 +216,40 @@ Verilenler (6 Aralık):
 ## Kaya illeri taslağı (6 Aralık)
 
 `gorunum/kaya_taslak.py` → `gorunum/kaya_taslak.png`. Uygulamaya girmez. Hikâyedeki her olay bir yere ve yaşa bağlandı,
-konumlar sahibinin etiketli haritasından okundu. 32 il, 12 kaya grubu. Her il ya bir **kuşak** (sıradağ boyunca çizgi:
-çizgiye yakın olan, biraz uzaktaysa yalnız yüksek olan yer) ya da bir **alan** (tohum noktalar; kalan kara en yakın alan
-iline). Her il yalnız kendi levhasında.
+konumlar sahibinin etiketli haritasından okundu. 32 il, 12 kaya grubu ve üstte genç alüvyon. 2. sürüm (sahibi ilk sürüme:
+"çok kaba değil mi"; evet, sınırlar tohumlar arası düz çizgiydi ve dağlar araziye bakmayan borulardı):
+
+- **Dağ illeri gerçek yükseklikten:** ince yükseklikte (~0,066°'ye küçültülmüş) yerel yükseklik farkı ve yükseklikle
+  dağlık maske; her dağlık piksel 250 km içindeki en yakın sıradağ çizgisine gider. Eski, aşınmış dağlarda (Ulu, Mavi,
+  Köprü) eşik düşük.
+- **Alan illeri araziye göre yayılır:** tohumlardan en ucuz yol (Dijkstra); adım maliyeti eğimle ve dağlık pikselde artar,
+  bir de düşük frekanslı, sabit tohumlu gürültüyle oynar (jeolojik sınırlar düz değildir; kural bütün kıtada aynı).
+  Sınırlar böylece sırtlara oturur.
+- **Şerit illeri** (volkan yayı, yarık omzu, Batı kıyısı) çizgi boyunca, genişliği gürültüyle değişen bant.
+- **Genç alüvyon:** 1-2. kademe nehirlerin düz koridorları (15-30 km) ve deltalar (`data/su.json`).
+- Her il yalnız kendi levhasında.
 
 **Çerçeve farkı:** etiketli harita ve `tektonik/HIKAYE.md`'deki yer tablosu k5 kaydırmasından ÖNCEKİ çerçevede (kara 60°K..7°G).
 Atlas tuvali 57 satır (~5,0°) kuzeyde: Mor'un sırtı haritada 35°K, atlasta 40°K. Betik bu farkı ekler. `CLAUDE.md` §6'daki
 "60°K .. −7°K" de eski çerçeveyi yazıyor.
 
-**Paylar (karanın alan ağırlıklı yüzdesi, 32,1 milyon km²):**
+**Paylar (karanın alan ağırlıklı yüzdesi, 32,1 milyon km²; 2. sürüm):**
 
 | grup | taslak | Dünya (GLiM) |
 |---|---|---|
-| tortul (yatay örtü, ön havza, tuz, kıvrımlı tortul, kireçtaşı) | ~45 | ~64 (karbonat bunun üçte biri) |
-| kalkan, eski dağ kökü, granit, eski kıvrım | ~40 | ~20 (metamorfik 13, plütonik 7) |
-| volkanik (bazalt, yay, yarık) | ~14 | ~6 |
+| tortul (yatay örtü, ön havza, tuz, kıvrımlı tortul, kireçtaşı, alüvyon) | ~51 | ~64 (karbonat bunun üçte biri) |
+| kalkan, eski dağ kökü, granit, eski kıvrım | ~38 | ~20 (metamorfik 13, plütonik 7) |
+| volkanik (bazalt, yay, yarık) | ~11 | ~6 |
 
 Dünyam Dünya'dan daha kristalin ve daha bazaltlı. Sebebi hikâye: iki büyük taşkın bazaltı (Kuzey Tuzakları ~2,2 milyon km²,
 Sibirya Tuzakları ölçeği; Kızıl Basamaklar ~1,3 milyon km², Dekkan'ın ilk yayılımı ölçeği) ve buzla kazınmış açıkta kalkanlar.
 Bilerek yükseltilmedi; kalkan kenarları (Ak güney, Kızıl kuzey) Dünya'daki Rus Platformu gibi yatay tortulla örtülü sayıldı
 (hikâyede 900 MYÖ düzlükler, 640 MYÖ sonrası sığ denizler).
 
-**Bilinen kabalıklar:** alan illerinin sınırları düz çizgi (tohumlar arası orta çizgi), kuşaklar boru gibi; gerçek sınırlar
-araziye, vadilere ve dikişlere oturmalı. Sonraki adımda sınırlar yükseklik ve eğimle (maliyetli uzaklık) çizilir.
+**Kalan kabalıklar:** il içinde ikinci kaya yok (gerçekte kalkanda granit sokulumları, platformda açılmış temel kaya
+pencereleri olur); Batı kıyısı yarık şeridi neredeyse görünmüyor (çizgi kıyının denize düşen yerinde); Sarı yayı ve Güney
+omzu hâlâ çizgiye bağlı; Ulu Dağlar'ın dağlık maskesi küçük (dağ alçak ve aşınmış). Dağların çizgileri etiketli haritadan
+gözle okundu, birkaç on km sapabilir.
 
 **Hikâyede eksik ya da çelişen yerler (taslakta varsayımla dolduruldu):**
 - Kaynak dikişi "2'nin ortasında kuzey güney uzanan eski dikiş" deniyor, ama Kaynak Sırası 2'nin batısında, Tuzak Çanağı'nın
