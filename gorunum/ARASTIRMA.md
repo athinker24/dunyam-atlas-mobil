@@ -420,6 +420,22 @@ k 16'da tohumsuz, şişirmesiz bir kuzey örtüsü çıkıyor (50°K kuzeyinin %
 kuru çukurlara da taşıyor, yalnız kışın değil yazın da); gerçek Dünya'da yıllık yağışın uzamsal korelasyonu 0,29 → 0,23;
 bugünkü iklimde dağlarda buz (%5,4). Görsel `buzul/kita_buzu_kis.png`.
 
+**Köppen haritası** (`dogrulama/koppen_kiyas.png`, 0,5°): değişim kuzeyde. Kuzey ve Tuzak Çanağı'nda BSk ve Dwb/Dwc'nin bir
+kısmı Dfb/Dfc'ye döner (kurak kış kalkar), poligonda BSk neredeyse biter. Güneydeki çöller (BWk, BWh) yerinde kalır, yer yer
+genişler. Ana gruplar: bugünkü A 8, B 36, C 18, D 26, E 12; k 8: 7 / 34 / 17 / 30 / 12; k 16: 7 / 32 / 18 / 31 / 12.
+
+**Fizik dışı yanlar (dürüst döküm):**
+- Yeni kuralın YÖNÜ fiziksel (girdap taşıması baroklinikliğe bağlı), BÜYÜKLÜĞÜ ayar: k 8'de etkin girdap difüzivitesi ~2,3e6,
+  k 16'da ~4,3e6 m²/s; motor notundaki fiziksel değer ~1e6. k 16 gerçekçi değerin ~4 katını istiyor: eksik bir süreci
+  (gezici siklonların kendisi) büyütülmüş difüzyonla telafi ediyor. eddy_baro_ref (5 K/1000 km) ve üst sınır (0,5) sayısal seçim.
+- Dünyam'da kural mevsim seçmiyor: kara ağırlıklı kuzeyde deniz seviyesi sıcaklığının kuzey-güney eğimi yazın da kışınki kadar
+  (medyan 4,8 / 4,5 K/1000 km; Dünya'da kış yazın ~2 katı). Çanak'ın yaz yağışının da artması buradan.
+- Önceden var olan ve fiziksel mekanizması olmayan girdi: "İç Deniz mevsimsel genlik" (iç denize elle +4..+10,6 °C, 900 km;
+  30 Kasım "çöl ve ada" isteği). Akıntılar elle yazılı (bilerek, CLAUDE.md 2.1). k_itcz 0,3 Dünya'da doğrulanmış 0,2'den
+  büyük ve kuşaklar ITCZ ile katı kayıyor (CLAUDE.md 8).
+- Buz modelinde buz-albedo yok (bilerek); "tohum" senaryoları şişirmeydi ve kullanılmıyor.
+
+
 ## Kaynaklar
 
 - Stone 1978/1972, baroklinik girdap ısı ve nem taşıması (J. Atmos. Sci. 29): https://doi.org/10.1175/1520-0469(1972)029%3C0405:AASPOB%3E2.0.CO;2
