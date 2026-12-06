@@ -7,7 +7,9 @@ Her piksel için kare bir pencerede üç ölçü:
   3. profil: hafif eğimli alanın pencerenin alt yarısında mı üst yarısında mı olduğu
      (yaklaşık: hafif eğimli piksellerin ortalama yüksekliği pencere ortasının altında mı)
 
-Sınıflar (WTE 2020'nin dört yer şekline toplanır: ova, masa, tepe, dağ):
+Sınıflar WTE 2020'nin dört yer şekline (ova, masa, tepe, dağ) toplanır. "Dağınık tepeler/dağlar" Hammond'un
+"tepeli/dağlı ova"sı (hafif eğimli alan çok, ama yükseklik farkı büyük); Esri'nin geliştirilmiş Hammond
+katmanındaki "scattered hills/mountains" adlandırmasına uyularak tepe ve dağa sayıldı (seçim).
 """
 import numpy as np
 from scipy import ndimage
@@ -16,8 +18,8 @@ SINIF = [
     # (kod, ad, WTE dörtlüsü, renk)
     (1, "Düz ova", "ova", (196, 222, 160)),
     (2, "Dalgalı ova", "ova", (170, 205, 135)),
-    (3, "Tepeli ova", "ova", (150, 185, 120)),
-    (4, "Dağlı ova", "ova", (130, 160, 110)),
+    (3, "Dağınık tepeler", "tepe", (205, 190, 120)),
+    (4, "Dağınık dağlar", "dag", (190, 150, 110)),
     (5, "Masa ve plato", "masa", (225, 195, 120)),
     (6, "Açık tepeler", "tepe", (215, 170, 110)),
     (7, "Açık dağlar", "dag", (175, 130, 105)),
