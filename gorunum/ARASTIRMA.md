@@ -388,7 +388,42 @@ düzeltilirse kuzeye daha çok kar düşer; bu her yeri etkiler (bozkır dahil).
 %2,2'den fazla): seçilen senaryo ince ızgarada ve daha uzun erimeyle yeniden koşulmalı. Buz-albedo geri beslemesi
 modelde yok (bilerek; Dünya doğrulamasında kendini besleyen döngü).
 
+## Kıta içi kış yağışı düzeltmesi denemesi (6 Aralık)
+
+Sahibi: "motorun bilinen kusuru düzeltilsin, deneyelim". Düzenek `dogrulama/` (motor gerçek Dünya'da: ETOPO 60″ arazi, kaba
+akıntılar `dunya_kur.py`, Dünyam'ın params'ı aynen; WorldClim 2.1 ve Beck 1 km Köppen ile kıyas `kiyas.py`, 1°). Motor
+değişikliği `motor/moisture.py` `eddy_baro_k` (varsayılan 0 = kapalı, bit bit eski): gezici girdapların nem taşıması
+deniz seviyesine indirilmiş sıcaklığın kuzey-güney eğimiyle büyür (Stone 1972; fırtına yolları kışın güçlü).
+
+**Gerçek Dünya (kara, alan ağırlıklı):**
+
+| ayar | Köppen ana grup | tam sınıf | yıllık yağış r | kış, kıyıdan 0-300 / 700-1200 / >2000 km (model/gözlem) | B payı (Beck %33) |
+|---|---|---|---|---|---|
+| Dünyam'ın bugünkü params'ı | 0,488 | 0,209 | 0,29 | 0,64 / 0,10 / 0,02 | %68 |
+| + eddy_baro_k 8 | 0,529 | 0,209 | 0,27 | 0,84 / 0,56 / 0,31 | %60 |
+| + eddy_baro_k 16 | 0,556 | 0,221 | 0,23 | 1,13 / 0,87 / 0,53 | %55 |
+| motor varsayılanı (korunum ve bulut düşme süresi kapalı) | 0,621 | 0,233 | 0,45 | 1,01 / 0,44 / 0,38 | %37 |
+
+Yan bulgu: Dünyam'ın bugünkü params'ı (nem korunumu, bulut düşme süresi 2000 s) gerçek Dünya'da motor varsayılanından belirgin
+kötü; bu ayarlar Dünya'da hiç sınanmamıştı. Fırtına terimi (`storm_c`) kıta içine etkisiz çıktı.
+
+**Dünyam (0,5°):**
+
+| ayar | sınıfı değişen kara | kara yağışı | ≥50°K Kasım-Mart yağışı | bozkır poligonu: yağış / BS | buzul doruğu buzu (sıfırdan) | bugünkü iklimle sıfırdan buz |
+|---|---|---|---|---|---|---|
+| bugünkü | | 798 mm | 133 mm | 550 mm / %19 | %5,0 | %0,8 |
+| k 8 | %19 | 891 mm | 217 mm | 903 mm / %5 | %9,2 | %2,5 |
+| k 16 | %25 | 1026 mm | 287 mm | 1283 mm / %1 | %16,2 | %5,4 |
+
+k 16'da tohumsuz, şişirmesiz bir kuzey örtüsü çıkıyor (50°K kuzeyinin %58'i; -2 K soğuk başlangıçla %74): 2'nin kuzeyi,
+1'in kuzeybatı ucu, Mor'un doğu ucu. Bedeli: Tuzak Çanağı'nın yağışı 2,3 katına çıkıyor ve bozkır kalmıyor (girdap nemi
+kuru çukurlara da taşıyor, yalnız kışın değil yazın da); gerçek Dünya'da yıllık yağışın uzamsal korelasyonu 0,29 → 0,23;
+bugünkü iklimde dağlarda buz (%5,4). Görsel `buzul/kita_buzu_kis.png`.
+
 ## Kaynaklar
+
+- Stone 1978/1972, baroklinik girdap ısı ve nem taşıması (J. Atmos. Sci. 29): https://doi.org/10.1175/1520-0469(1972)029%3C0405:AASPOB%3E2.0.CO;2
+- Beck vd. 2023, Köppen-Geiger 1 km (1991-2020): https://www.gloh2o.org/koppen/
 
 - HWSD 2.0 (FAO ve IIASA 2023): https://www.fao.org/soils-portal/data-hub/soil-maps-and-databases/harmonized-world-soil-database-v20/en/
 - GLiM 0,5° (Hartmann ve Moosdorf 2012): https://doi.pangaea.de/10.1594/PANGAEA.788537
