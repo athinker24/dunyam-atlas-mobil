@@ -19,7 +19,7 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BURASI); sys.path.insert(0, os.path.dirname(BURASI))
 import buzul as B
 
-KABA = 2                                   # ızgarayı küçült (hız): ~0,18°
+KABA = 4                                   # ızgarayı küçült (hız): ~0,35°; senaryo karşılaştırması için
 BAS, DORUK, ERIME = 30000, 20000, 12000
 SENARYO = [("kontrol", 0.0, 0), ("bas2", -2.0, BAS), ("bas3", -3.0, BAS), ("bas4", -4.0, BAS)]
 
@@ -39,15 +39,15 @@ def kos(sen):
     H = None
     if bas:
         print(ad, "başlangıç evresi", flush=True)
-        H, _ = B.sia(zb, T0 + dT, P * np.exp(0.07 * dT), lat, lon, bas, kayit=5000)
+        H, _ = B.sia(zb, T0 + dT, P * np.exp(0.07 * dT), lat, lon, bas, kayit=1000)
     print(ad, "buzul doruğu", flush=True)
-    H, Hmax = B.sia(zb, T0, P, lat, lon, DORUK if bas else DORUK + BAS, H0=H, kayit=5000)
+    H, Hmax = B.sia(zb, T0, P, lat, lon, DORUK if bas else DORUK + BAS, H0=H, kayit=1000)
     # bugün: deniz seviyesi 0, bugünkü iklim
     z0, _, _ = B.arazi(0.0)
     T1, P1 = B.iklim_indir(os.path.join(BURASI, "_iklim_bugun.npz"), *B.arazi(0.0)[1:])
     z0, T1, P1 = kucult(z0), kucult(T1), kucult(P1)
     print(ad, "erime", flush=True)
-    Hb, _ = B.sia(z0, T1, P1, lat, lon, ERIME, H0=H * (z0 + 0 >= -1e9), kayit=4000)
+    Hb, _ = B.sia(z0, T1, P1, lat, lon, ERIME, H0=H * (z0 + 0 >= -1e9), kayit=1000)
     np.savez_compressed(os.path.join(BURASI, "_kita_%s.npz" % ad), H=H.astype(np.float32), Hmax=Hmax.astype(np.float32),
                         Hbugun=Hb.astype(np.float32), z=zb.astype(np.float32), z0=z0.astype(np.float32), lat=lat, lon=lon)
     return ad
