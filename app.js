@@ -78,11 +78,14 @@ const RAMPA = {
 // renk degerin butun karadaki sirasiydi, ayni renk her haritada baska bir mm/°C demekti. Sicaklik dogrusal,
 // ortada 0 °C; yagis karekok (kucuk degerlerde ayrinti). Bantli secenekte sinirlar atlaslardaki gibi
 // (USGS Kuzey Amerika aylik yagis 25/50/100/150/200 mm, IRI ±10/25/50/100… mm/ay).
+// Aralik Dunyam'a gore (6 Aralik, sahibi: "bizim dunyaya daha uygun bir araliga getirelim"): kara alanin %1-99'u
+// aylik sicaklikta -25..26 °C, yillikta -15..25 °C; yagisin %95'i ayda 260, yilda 2480 mm altinda. Gercek Dunya
+// uygulamasi da ayni araliga cekildi (orada Sibirya kisi ve Sahra yazi uca yapisir).
 const OLCEK = {
-  sicaklik: {ay: {lo:-40, hi:40, et:[-40,-20,0,20,40], bant:[-30,-20,-10,0,10,20,30]},
-             yil:{lo:-30, hi:30, et:[-30,-15,0,15,30], bant:[-20,-10,0,10,20]}},
-  yagis:    {ay: {kok:500,  et:[0,25,100,250,500],     bant:[10,25,50,100,200,400]},
-             yil:{kok:4000, et:[0,250,1000,2000,4000], bant:[250,500,1000,2000]}},
+  sicaklik: {ay: {lo:-30, hi:30, et:[-30,-15,0,15,30],       bant:[-20,-10,0,10,20]},
+             yil:{lo:-20, hi:30, et:[-20,-10,0,10,20,30],    bant:[-10,0,10,20]}},
+  yagis:    {ay: {kok:300,  et:[0,25,100,200,300],         bant:[10,25,50,100,200]},
+             yil:{kok:3000, et:[0,250,1000,2000,3000],     bant:[250,500,1000,2000]}},
 };
 // deger -> rampa konumu (0..1), olcegin uclarinda kelepce
 const olcekQ = (o, v) => Math.max(0, Math.min(1, o.kok ? Math.sqrt(Math.max(v, 0)/o.kok) : (v - o.lo)/(o.hi - o.lo)));

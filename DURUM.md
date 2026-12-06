@@ -8,9 +8,10 @@ ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
 Sahibi: "parametrelerin tamamını gerçek dünyaya göre sabitle… ikisine bakınca aynı şeyi anlatsın". Dünyam'ın sıcaklık,
 yağış, gündüz/gece ve dolaşım zemini yüzdelik (eşit alanlı) rampadan Gerçek Dünya uygulamasının sabit ölçeklerine geçti
-(`app.js` `OLCEK`): sıcaklık ayda −40…40, yılda −30…30 °C; yağış karekök, ayda 0-500, yılda 0-4000 mm; deniz suyu −2…32 °C;
+(`app.js` `OLCEK`); sonra sahibi: "bizim dünyaya daha uygun bir aralığa getirelim": sıcaklık ayda −30…30, yılda −20…30 °C;
+yağış karekök, ayda 0-300, yılda 0-3000 mm (Dünyam karasının %1-99'u ve %95'i bu aralıkta; Gerçek Dünya da aynı aralığa çekildi); deniz suyu −2…32 °C;
 rüzgâr 0-20,8 m/s, etiketler bofor sınırlarında; aylık kar örtülü/örtüsüz (kalınlık kartta). Bantlı seçenekte sınırlar
-atlaslardaki gibi (yağış ayda 10/25/50/100/200/400 mm, sıcaklık 10 °C). Gerçek Dünya uygulaması zaten bu ölçeklerde, değişmedi.
+atlaslardaki gibi (yağış ayda 10/25/50/100/200 mm, sıcaklık 10 °C).
 Araştırma: Kovesi 2015, Crameri vd. 2020, USGS ve IRI yağış haritaları. Test geçti.
 
 ## Kış girdabı k 16 (6 Aralık, `kis-girdabi` dalı; sahibi önizlemede baktı, "maine gidecek kadar iyi", main'e birleşti)
