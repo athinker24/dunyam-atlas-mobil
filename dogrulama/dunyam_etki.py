@@ -58,6 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ad", required=True); ap.add_argument("--p", default="{}")
     ap.add_argument("--res", type=float, default=0.5); ap.add_argument("--buzul", action="store_true")
+    ap.add_argument("--kaydet", action="store_true", help="bugünkü iklimi buzul/_iklim_bugun_<ad>.npz olarak sakla (buzul çağı koşmadan)")
     a = ap.parse_args()
     p = json.loads(a.p)
     w = dunya(p)
@@ -73,6 +74,10 @@ def main():
     s["params"] = p
     json.dump(s, open(os.path.join(IS, "dunyam_%s.json" % a.ad), "w"), ensure_ascii=False, indent=1)
     print(a.ad, json.dumps(s, ensure_ascii=False), flush=True)
+    if a.kaydet and not a.buzul:
+        np.savez_compressed(os.path.join(KOK, "buzul", "_iklim_bugun_%s.npz" % a.ad), T=r["temp"].astype(np.float32),
+                            P=r["precip"].astype(np.float32), elev=g.elev.astype(np.float32), land=g.land,
+                            lat=g.lat, lon=g.lon, K=r["koppen"])
     if a.buzul:
         # bugünkü iklim de buzul/ biçiminde (kita_buzu.py'nin erime evresi okur)
         np.savez_compressed(os.path.join(KOK, "buzul", "_iklim_bugun_%s.npz" % a.ad), T=r["temp"].astype(np.float32),
