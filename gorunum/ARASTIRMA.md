@@ -493,6 +493,11 @@ olmayan serin iklim gerçek Dünya'da ormandır. Kış girdabı seçeneklerinde 
 kalmıyor: orada orman ölçülmüş sonuç, kuralın kusuru değil. 0,80 eşiğiyle Dünyam'da (0,5°) bugünkü poligon bozkırı %35 → %32,
 k 8 engelli %16 → %14.
 
+**0,25° sınaması (atlasın çözünürlüğü; mevsimli, engelli girdap):** Tuzak Çanağı yağışı yayındaki 436 mm (kış 39) → k 8: 545 (104),
+k 16: 701 (177). Köppen: yayındaki Dwb 40, BSk 33, Dwc 13; k 8 Dwb 30, Dwc 20, Dfb 19, BSk 9; k 16 Dfb 26, Dwb 26, Dwc 18, BSk 0.
+Biyom (kaba ızgara kuralları): bozkır %43 → %18 → %13, nem oranı 0,75 → 0,91 → 0,97. Çanak serin olduğundan küçük bir su
+artışı bile onu ormana çeviriyor; 0,25°'te de sonuç aynı yönde.
+
 ## Kaynaklar
 
 - RESOLVE Ecoregions 2017 (Dinerstein vd. 2017): https://ecoregions.appspot.com/
