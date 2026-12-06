@@ -1,0 +1,229 @@
+# Görünüm profili: eksik bileşenlerin araştırması (6 Aralık)
+
+Sahibi: "Yer şekillerine, kayalık oranına, iklime, bitki örtüsüne vesaire göre bir profil çıkartalım. Çünkü mesela iki aynı
+iklimde yer tamamen farklı gözükebilir." Sonra: "Önce bizde olmayan ama gerekli olan şeyleri araştır, sonra bunları nasıl
+belirleyeceğimizi bulalım." Bu belge yalnız araştırma ve plan; kod yok.
+
+## Çerçeve
+
+Aynı fikrin bilimsel karşılığı Sayre ve USGS'nin ekosistem sınıflamaları: **Küresel Ekolojik Arazi Birimleri** (2014) iklim,
+yer şekli, kaya türü (litoloji) ve arazi örtüsünü üst üste koyar (250 m'de 47.650 bileşim, 3.923 birim);
+**World Terrestrial Ecosystems 2020** daha sade: 18 iklim bölgesi × 4 yer şekli (ova, tepe, dağ, masa) × 8 örtü sınıfı,
+431 tür (278'i doğal). Görsel tarafı İngiltere'nin **Peyzaj Karakteri Değerlendirmesi** (Natural England 2014): yer şekli,
+arazi örtüsü ve yerleşim desenine göre "karakter türleri" haritalanır ve sözle tarif edilir.
+
+Dünyam'da olanlar: iklim (Köppen, kuraklık, kar ayları), bitki örtüsü (16 biyom), toprak (15 tür; Leptosol ve "buz ve çıplak
+kaya" kayalığa işaret eder), su (nehir, göl, delta, kapalı havza), yükseklik (~0,033° ince ızgara, sahibin 16k haritası),
+buzul geçmişi (`BUZUL.md`), tektonik model ve hikâyesi (`tektonik/HIKAYE.md`, yerler ve yaşlarla).
+
+Eksikler, etki sırasıyla: **(1)** yer şekli sınıfı (veri var, sınıflama yok), **(2)** kaya türü, **(3)** yüzey çökelleri,
+**(4)** kayalık oranı ve toprak kalınlığı, **(5)** bitki örtüsünün yapısı, **(6)** özel yer şekilleri (bileşimden çıkar),
+**(7)** insan izi. Her biri için: gerçek Dünya'da neye bağlı, hangi veri ve yöntem var, Dünyam'da nasıl belirlenir, nasıl
+sınanır.
+
+---
+
+## 1. Yer şekli sınıfı
+
+**Ne:** Bir bölgenin genel biçimi (ova, dalgalı ova, tepeler, alçak dağ, yüksek dağ, masa ya da plato, çanak) ve bir
+noktanın yerel konumu (sırt, yamaç, vadi tabanı, düzlük, çukur).
+
+**Bilinen yöntemler:**
+- *Hammond (1964)*: bir pencerede üç ölçüt. (a) Eğimi %8'in (~4,6°) altında kalan alanın payı: A > %80, B %50-80, C %20-50,
+  D < %20. (b) Yerel yükseklik farkı (en yüksek eksi en alçak, altı sınıf). (c) Profil: düz alanın pencerenin alt yarısında
+  mı (ova, vadi) üst yarısında mı (masa, plato) olduğu (%75 ve %50-75 eşikleri). 21 sınıf, 45 alt sınıf. USGS'nin MoRAP
+  sürümü profili bırakıp yükseklik farkını 0-15, 16-30, 31-90, 91-150, > 150 m olarak böler (sonra > 400 m eklendi).
+  Küresel otomatik sürüm Karagulle vd. 2017 (250 m), WTE 2020'nin dört yer şekli bundan.
+- *Geomorfon (Jasiewicz ve Stepinski 2013)*: her hücrenin sekiz yöndeki ufku "yukarı, düz, aşağı" diye okunur, 498 desen
+  10 yer şekline (doruk, sırt, omuz, mahmuz, yamaç, oyuk, etek, vadi, çukur, düzlük) indirgenir; ölçek kendiliğinden ayarlanır.
+
+**Dünyam'da nasıl:** Hammond, ince yükseklikten, ~10-20 km'lik pencereyle (WTE gibi dört ana sınıf ve alt sınıflar). Yerel
+konum için geomorfon, yine ince yükseklikten. Uygulamadaki "arazi ayrıntısı" süzgeci üretilmiş görüntüdür, girdi olmaz.
+
+**Sınama:** Aynı kod gerçek Dünya'da ETOPO'yu Dünyam'ın ızgarasına (~3,7 km) indirip koşulur ve WTE 2020'nin yer şekli
+katmanıyla (Karagulle) karşılaştırılır. Eşikler çözünürlüğe duyarlı (CLAUDE.md §7.2): yükseklik farkı kaba ızgarada az
+ölçülür, eşikler o ızgarada ayarlanmalı.
+
+**Risk:** Dünyam'ın gerçek ayrıntısı ~3 km'de biter; geomorfonun yerel biçimleri (sırt, oyuk) o ölçekte yalnız büyük
+olanları yakalar. Hammond bölge ölçeğinde güvenilir.
+
+## 2. Kaya türü (litoloji)
+
+**Neden gerekli:** Aynı iklimde granit yuvarlak tepeler, kaya kümeleri (tor) ve tek başına yükselen kaya tepeleri
+(inselberg) yapar; kireçtaşı karst (obruk, mağara, yer altına kaçan nehir), yatay kumtaşı mesa ve büte, bazalt lav akıntısı
+basamakları. Yatay katmanlı arazide dayanıklı katmanlar (kumtaşı, kurakta kireçtaşı, lav ve sil) yar yapar, şeyl düzlük
+(Columbia Üniversitesi, yapısal denetim notları). Tor ve inselberg kaya şablonuyla mı yoksa iklim ve taşınım geri
+beslemesiyle mi oluşur tartışmalı (Strudley vd.; Arizona); kaya türü tek başına yetmez, iklimle birlikte okunmalı.
+
+**Gerçek dağılım:** GLiM (Hartmann ve Moosdorf 2012): 16 ana sınıf (gevşek çökel, kırıntılı tortul, karbonat, karışık tortul,
+piroklastik, evaporit, metamorfik, asit/ara/bazik plütonik ve volkanik; sınıf adları bellekten, makaleden doğrulanmalı).
+Kara yüzeyinin %64'ü tortul (üçte biri karbonat), %13'ü metamorfik, %7'si plütonik, %6'sı volkanik, %10'u su ve buz.
+Karstlaşabilir karbonat buzsuz karanın %15,2'si (WOKAM, Goldscheider vd. 2020); bunun %34'ü kurak, %28'i soğuk, %16'sı
+ılıman, %13'ü tropik iklimde.
+
+**Tektonik ortamdan kaya türü (genel jeoloji):**
+
+| ortam | baskın kaya | Dünyam'daki karşılığı (HIKAYE.md) |
+|---|---|---|
+| kalkan (eski kıta çekirdeği, açıkta) | granit, gnays (metamorfik + asit plütonik) | Ak Kalkan (3400 MYÖ granit ve gnays), Boz Kalkan |
+| platform (çekirdek üstü örtü) | yatay kumtaşı, şeyl, kireçtaşı | Kır Çekirdeği çevresi |
+| eski orojen kökü | metamorfik + granit sokulumları | Ulu Dağlar (1080 MYÖ granitleri), Mavi Dağlar (420 MYÖ), Köz Masifleri (300 MYÖ) |
+| genç orojen | kıvrımlı tortul, metamorfik, granit | Mor Sıradağları (50 MYÖ'den beri), Sarı Sıradağları (8 MYÖ) |
+| volkan yayı | ara volkanik (andezit), piroklastik | Doğu Yay Dağları (60 MYÖ'den beri) |
+| büyük magmatik bölge | bazalt basamakları | Kuzey Tuzakları (252 MYÖ, Tuzak Çanağı'nın tabanı), Kızıl Basamaklar (66 MYÖ, 3'ün ortası, Kızıl Kalkan'ın üstü) |
+| yarık | bazalt + karasal tortul | Ata yarık bazaltları (720 MYÖ), Batı yarığı (195 MYÖ), Derin Göl Yarığı (30 MYÖ), Güneydoğu Kanalı (22 MYÖ'den beri) |
+| edilgen kenar, sığ deniz platformu | karbonat + kumtaşı | Ata Okyanusu kıyıları (600 MYÖ), Yeni Mor kıyılarının kireçtaşı platformları (155 MYÖ), Batı Okyanusu kıyısı (185 MYÖ) |
+| ön ülke havzası | molas (kumtaşı, çakıltaşı), kömür | Mor Ön Ovası (42 MYÖ), Sarı Ön Havzası, Köz ön ülke havzaları (305 MYÖ kömür) |
+| ofiyolit (bindirilmiş okyanus kabuğu) | ultramafik kaya, serpantin (seyrek, cılız bitki) | Ata ofiyoliti (Mavi Dağlar'ın batı yamacı), Köz ofiyolitleri, Yeni Mor ofiyolitleri (Mor'un güney yamacı) |
+| iç havza, kurak dönem | kızıl kumtaşı, evaporit (tuz) | Büyük Birlik içi (280 MYÖ), çarpışma sonrası tuz havzaları (205 MYÖ, 2'nin güneyi), Batı körfezi tuzları (125 MYÖ), Kum Havzası (28 MYÖ) |
+| genç ova, delta | gevşek çökel | nehir ovaları, deltalar (`su/`) |
+
+Dünya'da yaklaşık sınıf alanları: kratonik kalkan ~29 milyon km², platform ~67 milyon km² (Southam ve Hay 1981, Ulusal
+Akademiler kaynağından); sınıflanmış güncel küresel il haritası Hasterok vd. 2022 (Earth-Science Reviews: kabuk türü ve son
+orojeneze göre iller).
+
+**Dünyam'da nasıl (üç seçenek):**
+- *Kurallarla:* levha parçası (`levha_kimlik`), sınır türü ve uzaklığı (CCB, SUB, CRB...), volkan kuşakları
+  (`data/tektonik.json`), hikâyedeki olayların yer ve yaşları ve yükseklikten (genç orojen yüksek, kalkan alçak ve düz)
+  kaya illeri çizilir; her ilin içinde Dünya'daki karışım oranlarıyla alt dağılım. Hedef paylar Dünya'nınki
+  (tortul ~%60, karbonat ~%15).
+- *Sahibin elle çizimi:* sahibi Merak haritası üzerinde illeri boyar (en doğru, en çok emek).
+- *Karışık:* kurallarla taslak, sahibi düzeltir.
+
+Bu bir kurgu kararı: hikâye illerin çoğunu sözle anlatıyor ama sınırlarını çizmiyor.
+
+**Sınama:** Kurallar gerçek Dünya'da Hasterok 2022 illeriyle koşulup GLiM ile karşılaştırılabilir (kural doğruluğu ölçülür);
+Dünyam'da ölçülecek şey yalnız payların Dünya'ya benzerliği.
+
+## 3. Yüzey çökelleri (kayanın üstündeki gevşek örtü)
+
+**Neden gerekli:** Altta granit olsa da üstünde lös ya da kum varsa görünüm tamamen başka: lös yaylası (yarıklı, basamaklı
+tarım), kum denizi, tuzla, buzul moreni, alüvyon ovası.
+
+**Gerçekte neye bağlı:**
+- *Kum denizi (erg):* Çöl kumullarının %95'ten fazlası kum denizlerinde. Kaynak gerekir: kuru nehir yatakları, deltalar,
+  taşkın ovaları, buzul çıkış ovaları, kuru göl tabanları, kıyılar; kum denizi bu kaynakların rüzgâr altındadır; kaynağı
+  tükenmiş ergler de var (Sahra'nın ortası). Temel kaynak McKee 1979 (USGS PP 1052).
+- *Lös:* Klasik model: buzul öğütür, nehir çıkış ovasına taşır, rüzgâr savurur; kalınlık kaynaktan uzaklaştıkça azalır,
+  çoğu buzul dönemlerinde birikir (Muhs ve Bettis 2003; Muhs 2014). Çöl kaynaklı lös de var (Çin Lös Platosu'nun bir kısmı).
+  Bozkır ve çöl kenarı ayrı bir birikim rejimi sayılıyor; otlağın tozu tutması için doğrudan kaynak bulunamadı.
+- *Tuzla, playa:* kapalı havza ve kurak iklim.
+- *Buzul çökeli:* moren, çıkış ovası.
+
+**Dünyam'da bir çelişki var:** `BUZUL.md`'ye göre ovalarda kıta buz örtüsü yok ("motorun kurallarıyla çıkmıyor; sahibi
+yapay bir örtü istemedi"), yalnız dağ buzulları (buzul çağında karanın %6,7'si; 60°K'de kar çizgisi bugün 2.110 m, o zaman
+1.150 m, kuzey ovaları yılda 220-300 mm ile çok kurak). `tektonik/HIKAYE.md` ise 2,6 MYÖ'de "kuzey kıyılarında buz örtüsü",
+0,9 MYÖ'de "büyük buz örtüleri", 11.500 yıl önce "kuzeyde binlerce göl açığa çıkar" diyor. Görünüm için fark büyük: kıta
+buzu olduysa kuzey Kanada Kalkanı ya da Finlandiya gibidir (kazınmış kaya, ince toprak, sayısız göl, moren ve esker);
+olmadıysa buzul izi yalnız dağlarda ve eteklerinde (sirk, U vadi, moren, çıkış ovası). Hangisinin geçerli olduğu sahibinin
+kararı; bugünkü `su/` ve toprak katmanları `BUZUL.md`'ye göre kurulu.
+
+**Dünyam'da nasıl:**
+- alüvyon: nehir koridorları ve deltalar (`su/`, zaten var);
+- tuzla: kapalı havza (`su/`) × kuraklık;
+- buzul çökeli: buzul çağı kar çizgisinin üstü ve dağ eteği çıkış ovaları (`buzul/izler.json`);
+- lös: buzul çıkış ovalarının ve kuru göl tabanlarının rüzgâr altındaki otlak ve bozkır (rüzgâr `data/dolasim.png`'den);
+  Mor Sıradağları'nın buzulları ve Tuzak Çanağı'nın kuru tabanı aday kaynaklar;
+- kum denizi: kurak bölgede kum kaynağı (kuru nehir, delta, göl tabanı, kumtaşı) × rüzgâr altı.
+
+**Sınama:** Gerçek Dünya'da aynı kurallar lös ve erg haritalarıyla kabaca karşılaştırılabilir; küresel lös haritalarının
+tutarsız olduğu belirtiliyor (Darmstadt derlemesi), sayısal sınama zayıf olur.
+
+## 4. Kayalık oranı ve toprak kalınlığı
+
+**Ne:** Yüzeyde açıkta kalan kaya payı (%) ve kayaya kadar toprak kalınlığı.
+
+**Gerçekte neye bağlı:** eğim (dik yamaçta toprak aşağı taşınır), konum (yamaç, vadi tabanı, ova; Pelletier vd. 2016
+araziyi üçe ayırıp her birine ayrı model kurar), iklim (kurakta ayrışma yavaş; soğukta don kayayı parçalar, kaya yığını
+oluşur), kaya dayanıklılığı (granit ve kuvarsit yavaş, şeyl hızlı), buzul aşındırması (kalkanlar).
+
+**Veri:** Pelletier vd. 2016 (toprak, ayrışmış kaya ve çökel kalınlığı, 1 km; yamaç ürünü "deneysel, yüksek belirsizlik");
+Shangguan vd. 2017 (kayaya derinlik, 250 m; ilk 200 cm'de kaya ufku olasılığı; derinliğin %59'unu açıklıyor).
+
+**Dünyam'da nasıl:** Pelletier'in mantığı. Girdiler: eğim, yer şekli konumu (1'den), iklim (kuraklık, donma), kaya türü
+(2'den), toprak türü (Leptosol sığ, "buz ve çıplak kaya"). Çıktı: toprak kalınlığı ve açık kaya payı. Dünyam'da kıta buzulu
+olmadığı için buzul aşındırması yalnız dağlarda.
+
+**Sınama ve ayar:** Aynı model gerçek Dünya'da Shangguan'ın "200 cm içinde kaya" olasılığıyla, Dünyam'ın ızgarasına
+indirilerek ayarlanır.
+
+## 5. Bitki örtüsünün yapısı
+
+**Ne:** Biyom adı var, ama görünümü belirleyen ağaç örtüsü payı (kapalı orman, açık ağaçlık, çalılık, otlak, çıplak),
+boy ve mevsimsellik (kışın yaprak döker mi, yazın sararır mı).
+
+**Gerçekte:** Ağaç örtüsü yağışla: ~750-1000 mm altında ağaçları yağış sınırlar; 1000-2500 mm arasında orman ya da savan iki
+kararlı durumdur ve yangın belirler (Afrika'da 1000-2000 mm); 2500 mm üstünde orman (Staver vd. 2011, Hirota vd. 2011,
+Science). Eşikler bölgeye ve veriye göre değişir.
+
+**Dünyam'da nasıl:** biyom + yıllık yağış + kurak ay sayısı → ağaç örtüsü sınıfı; mevsimsellik büyüme sezonundan
+(`tarim/ekin.py` LGP) ve sıcaklıktan. İki kararlı kuşakta yangın modeli yok: orada biyomun kendi kararı kullanılır (seçim).
+
+## 6. Özel yer şekilleri (bileşimden çıkar)
+
+Bunlar ayrı veri istemez, 1-5'in birleşiminden kurallarla çıkar:
+
+| görünüm | koşul |
+|---|---|
+| karst (obruk, mağara, taşlı arazi) | karbonat × yeterli yağış (kurakta zayıf) |
+| basamaklı bazalt yaylası | bazalt × düzlük (Tuzak Çanağı) |
+| granit tepeleri, kaya kümeleri, tek kaya tepeleri | granit × eski kalkan ya da masif × savan veya kurak iklim |
+| mesa ve büte | yatay tortul × kurak × yükselme |
+| kanyon, derin vadi | yükselen blok × nehir × dayanıklı kaya |
+| volkan konileri, lav alanları | volkan kuşağı (`data/tektonik.json`) |
+| buzul vadisi, sirk, moren | buzul çağı kar çizgisinin üstü (`buzul/`) |
+| kum denizi, tuzla | 3'ten |
+| taşkın ovası, delta, bataklık | su ağı (`su/`) |
+
+## 7. İnsan izi (yerleşim, tarla deseni)
+
+Peyzaj karakteri değerlendirmesinin ana eksenlerinden biri, ama Dünyam'da insan katmanı yok. İleride tarım potansiyelinden ve
+sudan bir nüfus yoğunluğu türetilebilir; şimdilik kapsam dışı önerilir.
+
+---
+
+## Birleştirme
+
+WTE'deki gibi: her nokta için eksenlerin bileşimi (yer şekli × konum × kaya ve yüzey × kayalık × bitki yapısı × iklim × su),
+sonra adlandırılmış türlere toplanır (telefonda okunacak kadar: ~30-60), türlerin her birine kurallarla bir tarif cümlesi ve
+Dünya'dan benzer bir yer (örneğin "Kapadokya gibi", "Toskana tepeleri gibi").
+
+## Sıra ve zorluk
+
+| sıra | iş | veri | zorluk | sınama |
+|---|---|---|---|---|
+| 1 | yer şekli (Hammond + geomorfon) | var | orta | WTE 2020 yer şekli (sayısal) |
+| 2 | kaya türü illeri | hikâyede sözle | yüksek, kurgu kararı | GLiM payları |
+| 3 | kayalık ve toprak kalınlığı | 1 ve 2'den | orta | Shangguan 2017 (sayısal) |
+| 4 | bitki yapısı ve mevsim | var | düşük | ağaç örtüsü (Staver eşikleri) |
+| 5 | yüzey çökelleri | var (su, buzul, rüzgâr) | orta | kaba (lös ve erg haritaları) |
+| 6 | özel yer şekilleri ve adlandırma | 1-5'ten | orta | gözle |
+
+## Sahibinin kararları
+
+1. Kaya türü illeri kurallarla mı, elle mi, yoksa ikisi birlikte mi belirlensin.
+2. Kuzeyde kıta buz örtüsü olmuş mu (`BUZUL.md` hayır, `tektonik/HIKAYE.md` evet diyor; bölüm 3).
+3. Tür sayısı (~20 kaba / ~60 ayrıntılı).
+4. İnsan izi kapsamda mı.
+
+## Kaynaklar
+
+- Sayre vd. 2014, Küresel Ekolojik Arazi Birimleri: https://www.usgs.gov/publications/a-new-map-global-ecological-land-units-ecophysiographic-stratification-approach
+- World Terrestrial Ecosystems 2020: https://www.sciencebase.gov/catalog/item/6296791ed34ec53d276bb293
+- Natural England 2014, Peyzaj Karakteri Değerlendirmesi: https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/691184/landscape-character-assessment.pdf
+- Karagulle vd. 2017, küresel Hammond yer şekilleri: https://pubs.usgs.gov/publication/70193965
+- Hammond ölçütleri, USGS 1991 raporu: https://pubs.usgs.gov/of/1991/0634/report.pdf
+- Geomorfonlar (Jasiewicz ve Stepinski 2013), ESRI açıklaması: https://pro.arcgis.com/en/pro-app/3.5/tool-reference/spatial-analyst/how-geomorphon-landforms-works.htm
+- GLiM, Hartmann ve Moosdorf 2012: https://doi.pangaea.de/10.1594/PANGAEA.788537
+- WOKAM, Goldscheider vd. 2020: https://link.springer.com/article/10.1007/s10040-020-02139-5
+- Hasterok vd. 2022, küresel jeolojik iller: https://ui.adsabs.harvard.edu/abs/2022ESRv..23104069H
+- Kratonik alanlar (Southam ve Hay 1981), Ulusal Akademiler: https://www.nap.edu/read/1345/chapter/13
+- Yapısal denetim ve yatay katmanlar: https://www.columbia.edu/~vjd1/structure_landforms_basic.htm
+- Tor ve regolit kalınlığı kararsızlığı (Arizona): https://experts.arizona.edu/en/publications/regolith-thickness-instability-and-the-formation-of-tors-in-arid-/
+- McKee 1979, küresel kum denizleri: https://pubs.usgs.gov/publication/pp1052
+- Muhs ve Bettis 2003, lös: https://webarchive.library.unt.edu/eot2008/20081106191652/http:/esp.cr.usgs.gov/info/eolian/MuhsBettis2003GSAsp370.pdf
+- Lös kökeni ve dünya dağılımı (Darmstadt): https://tuprints.ulb.tu-darmstadt.de/entities/publicationzv/65249b1e-0961-474c-aa84-cb5af93b0881
+- Pelletier vd. 2016, toprak ve regolit kalınlığı: https://daac.ornl.gov/SOILS/guides/Global_Soil_Regolith_Sediment
+- Shangguan vd. 2017, kayaya derinlik: https://doaj.org/article/ac24c35f17644e3a96eb1635c76e1166
+- Kanada Kalkanı (buzul aşındırması, ince toprak, göller): https://thecanadianencyclopedia.ca/en/article/shield
+- Staver vd. 2011 ve Hirota vd. 2011, ağaç örtüsü ve yağış: https://researchspace.csir.co.za/bitstream/handle/10204/4802/Staver_2011.pdf , https://gael.univ-grenoble-alpes.fr/sites/default/files/Mediatheque/Files/EC2%C2%B0C%20-%20hirota%26al_2011_science.pdf
