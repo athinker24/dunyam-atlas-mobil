@@ -177,8 +177,7 @@ Bunlar ayrı veri istemez, 1-5'in birleşiminden kurallarla çıkar:
 
 ## 7. İnsan izi (yerleşim, tarla deseni)
 
-Peyzaj karakteri değerlendirmesinin ana eksenlerinden biri, ama Dünyam'da insan katmanı yok. İleride tarım potansiyelinden ve
-sudan bir nüfus yoğunluğu türetilebilir; şimdilik kapsam dışı önerilir.
+Kapsam dışı (sahibi, 6 Aralık): dünya insan öncesi düşünülüyor.
 
 ---
 
@@ -201,10 +200,18 @@ Dünya'dan benzer bir yer (örneğin "Kapadokya gibi", "Toskana tepeleri gibi").
 
 ## Sahibinin kararları
 
-1. Kaya türü illeri kurallarla mı, elle mi, yoksa ikisi birlikte mi belirlensin.
-2. Kuzeyde kıta buz örtüsü olmuş mu (`BUZUL.md` hayır, `tektonik/HIKAYE.md` evet diyor; bölüm 3).
-3. Tür sayısı (~20 kaba / ~60 ayrıntılı).
-4. İnsan izi kapsamda mı.
+Verilenler (6 Aralık):
+
+- **Kıta buzu olsun.** Kuzeyde buzul çağında kıta buz örtüsü vardı; `tektonik/HIKAYE.md` geçerli, `BUZUL.md` buna göre
+  yeniden yazılacak. Bedeli: motorun kurallarıyla örtü çıkmıyor (−8 °C senaryosunda bile buz karanın %6,0'ı, yalnız dağlarda;
+  kuzey ovaları yılda 220-300 mm ile çok kurak, Dünya'da da kurak Sibirya'nın çoğu buzsuz kaldı). O yüzden örtünün sınırı ya
+  akıntılar gibi elle tanımlanan bir kurgu dosyası olur ya da motora gezegen çapında yeni bir kural girer (buzun kendi
+  yüksekliğiyle kar çizgisini aşması, albedo geri beslemesi; motorda albedo bilerek yok). Sonra kuzeyde göller (`su/`),
+  toprak ve buzul izleri yeniden kurulur.
+- **Tür sayısı ~60.**
+- **İnsan izi yok:** dünya insan öncesi düşünülüyor; profil yalnız doğal görünüm.
+
+Açık: kaya türü illeri kurallarla mı, elle mi, yoksa kuralla taslak ve elle düzeltme mi.
 
 ## Kaynaklar
 
