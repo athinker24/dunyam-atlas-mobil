@@ -350,6 +350,34 @@ güney kıyılarının dik yamaçları.
 - **Kıta buzu belirlenince kuzey değişecek:** gerçek Dünya'da buzla kazınmış alanda kayalık pay artıyor (katsayı +0,25),
   sığ pay azalıyor (-0,26; kalın moren ve göl çökeli). Kıta buzunun yayılımı bu modele girdi olarak lazım.
 
+## Kıta buzunun yayılımı (6 Aralık, deney)
+
+`buzul/kita_buzu.py` → `buzul/kita_buzu.png`. Buzul geçmişinin kütle dengesi ve sığ buz akışı (`buzul/buzul.py`; PDD,
+Glen yasası) olduğu gibi; buzul doruğu iklimi -6 °C ve eğiklik 22° (`_iklim_6e22.npz`), deniz -120 m. Izgara hız için
+~0,53° (0,18°'de 62 bin yıl 6 saati aşıyordu).
+
+**Neden kendiliğinden çıkmıyor:** kuzey ovaları (55-66°K, <800 m) buzul doruğunda yılda ~240 mm yağış alıyor, en sıcak
+ay ~2,5 °C; çıplak ovada kütle dengesi medyanı -2,4 m/yıl. Ama üstünde 1 km buz olsa yüzeyin %61'inde, 2 km olsa %92'sinde
+denge artı. Yani buz örtüsü iki kararlı: kurulursa kendini taşır, sıfırdan kurulamaz (yükseklik ve kütle dengesi geri
+beslemesi). Dünya'nın büyük örtüleri de tek bir doruğun değil birkaç döngünün ürünü.
+
+**Senaryolar (gezegen çapında kurallar; bölgeye özel değil):**
+
+| senaryo | kural | buzul doruğunda kara buzu | bugün kalan |
+|---|---|---|---|
+| kontrol | buzul doruğu iklimi, sıfırdan | %5,0 | %3,1 |
+| soğuk başlangıç -2 / -3 / -4 / -6 K | 15 bin yıl daha soğuk evre (yağış %7/K az), sonra doruk | %8,4 / 10,4 / 13,2 / 15,4 | %3,7-5,7 |
+| tohum 1 km | önceki döngülerden kalan 1 km buz, sonra doruk | %12,7 | %5,1 |
+| tohum 2 km | önceki döngülerden kalan 2 km buz, sonra doruk | %19,6 | %6,0 |
+
+Doruk evresinin sonunda alanlar oturmuş (son bin yılda değişim < %1). Hiçbir senaryoda Ak Kalkan'ın içi ve Tuzak Çanağı
+buzla örtülmüyor: kuru ve yazı sıcak. Buz kuzey kıyısını, 2'nin Çanak Sıraları'nın kuzeyindeki ovalarını ve Boz Kalkan'ı,
+1'in kuzeybatı ucunu ve dağ kuşaklarını tutuyor. "Tohum 2 km" hikâyedeki "kuzey kıyılarında buz örtüsü"ne en yakın olanı.
+
+**Sınırlar:** kaba ızgara; erime 8 bin yıl ve sonunda %3-6 buz kalıyor (sıfırdan bugünkü iklimle buzul geçmişinin bulduğu
+%2,2'den fazla): seçilen senaryo ince ızgarada ve daha uzun erimeyle yeniden koşulmalı. Buz-albedo geri beslemesi
+modelde yok (bilerek; Dünya doğrulamasında kendini besleyen döngü).
+
 ## Kaynaklar
 
 - HWSD 2.0 (FAO ve IIASA 2023): https://www.fao.org/soils-portal/data-hub/soil-maps-and-databases/harmonized-world-soil-database-v20/en/
