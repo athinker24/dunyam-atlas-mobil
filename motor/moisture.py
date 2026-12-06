@@ -113,6 +113,18 @@ DEFAULTS = dict(
     # (0.470 -> 0.488), yani korukoru su eklemiyor. Bedeli yagis oraninin
     # 1.277 -> 1.381 bozulmasi. Bkz docs/06.
     eddy_blend=0.005,
+    # [P] Girdap tasimasinin BAROKLINIKLIGE baglanmasi (6 Aralik, deneme). Gezici
+    # girdaplarin nem tasimasi meridyenel sicaklik egimiyle buyur (Stone 1972;
+    # firtina yollari kisin guclu). eddy_blend sabit kalinca kisin kita icine nem
+    # ulasmiyordu: gercek Dunya'da (dogrulama/kiyas.py, 1 derece) kiyidan 2000
+    # km'den uzakta kis yagisi gozlenenin %2'si, Avrasya ici Ara-Sub 2 mm (58).
+    #   a = eddy_blend * (1 + eddy_baro_k * |dT/dy| / eddy_baro_ref)
+    # |dT/dy| ayin yuzey sicakliginin eddy_baro_smooth_km olcekte yumusatilmisinin
+    # kuzey-guney egimi (K / 1000 km). 0 = KAPALI (bit-birebir eski davranis).
+    eddy_baro_k=0.0,
+    eddy_baro_ref=5.0,          # K / 1000 km
+    eddy_baro_smooth_km=1500.0,
+    eddy_blend_max=0.5,
     moist_crit_frac=0.50,  # derin konveksiyonun basladigi W/kapasite esigi
     # [P] Derin konveksiyon esiginin YUMUSAKLIGI, cap_free'nin kesri olarak.
     # 0 = KAPALI, sert max(0, W - esik): Dunya icin bit-birebir eski davranis.
@@ -507,6 +519,14 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
     eff = p["precip_efficiency"]
     ed_sig = p["eddy_smooth_km"] / grid.cell_km
     ed_a = p["eddy_blend"]
+    _bk = float(p.get("eddy_baro_k", 0.0))
+    if _bk < 0 or not np.isfinite(_bk):
+        raise ValueError(f"eddy_baro_k={_bk} negatif olamaz")
+    if _bk > 0 and ed_a > 0:
+        # aylik yuzey sicakliginin buyuk olcekli kuzey-guney egimi (K / 1000 km)
+        Ts = grid.smooth(np.asarray(temp, dtype=np.float64), p["eddy_baro_smooth_km"] / grid.cell_km)
+        dTdy = np.abs(np.gradient(Ts, axis=0)) / (grid.dy_m / 1e6)
+        ed_a = np.minimum(ed_a * (1.0 + _bk * dTdy / p["eddy_baro_ref"]), p["eddy_blend_max"]).astype(F)
     _soft = float(p.get("moist_crit_soft", 0.0))
     if _soft < 0 or not np.isfinite(_soft):
         raise ValueError(f"moist_crit_soft={_soft} negatif olamaz")
@@ -610,7 +630,7 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
         eff = (1.0 - np.exp(-step_seconds / tau)).astype(F)
 
     for _ in range(_needed_iters(grid, p)):
-        if ed_a > 0:
+        if np.any(ed_a > 0):
             W = ((1.0 - ed_a) * W + ed_a * grid.smooth(W, ed_sig)).astype(W.dtype)
         Wa = ornek(W)
         Ca = ornek(C)

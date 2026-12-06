@@ -42,6 +42,25 @@ def worldclim_prec(lat, lon):
     return out
 
 
+def beck(lat, lon):
+    """Beck vd. 2023 (1991-2020) Köppen-Geiger 1 km, model hücresine çoğunluk sınıfı (0 deniz)."""
+    import tifffile
+    a = tifffile.imread(os.path.join(HAM, "koppen_geiger_0p00833333.tif"))
+    dl = abs(lat[1] - lat[0]); dlo = abs(lon[1] - lon[0])
+    out = np.zeros((len(lat), len(lon)), np.uint8)
+    c0 = np.clip(((lon - dlo / 2 + 180) * 120).astype(int), 0, a.shape[1]); c1 = np.clip(((lon + dlo / 2 + 180) * 120).astype(int), 0, a.shape[1])
+    for i, la in enumerate(lat):
+        r0 = max(int((90 - la - dl / 2) * 120), 0); r1 = min(int((90 - la + dl / 2) * 120), a.shape[0])
+        if r1 <= r0:
+            continue
+        slab = a[r0:r1]
+        for j in range(len(lon)):
+            v = slab[:, c0[j]:c1[j]].ravel(); n = v.size; v = v[v > 0]
+            if v.size > n * 0.5:
+                out[i, j] = np.bincount(v, minlength=31).argmax()
+    return out
+
+
 def kos(res, ek):
     w = json.load(open(os.path.join(IS, "dunya.json"), encoding="utf-8"))
     w["params"] = {**w["params"], **ek}
@@ -99,7 +118,23 @@ def main():
     else:
         O = worldclim_prec(g.lat, g.lon); np.save(on, O)
     s = olc(g, r["precip"], O)
+    ob = os.path.join(IS, "beck_%.2f.npy" % a.res)
+    if os.path.exists(ob):
+        Kb = np.load(ob)
+    else:
+        Kb = beck(g.lat, g.lon); np.save(ob, Kb)
+    from motor.koppen import BROAD
+    LA = np.repeat(g.lat[:, None], len(g.lon), 1); LO = np.repeat(g.lon[None], len(g.lat), 0)
+    m = g.land & (Kb > 0) & (LA > -60) & ~((LO > -75) & (LO < -10) & (LA > 59))
+    aw = np.cos(np.radians(LA))[m]
+    km, kb = r["koppen"][m], Kb[m]
+    bm = np.array([BROAD.get(int(x), "?") for x in km]); bb = np.array([BROAD.get(int(x), "?") for x in kb])
+    s["koppen_tam"] = float(np.average(km == kb, weights=aw)); s["koppen_ana"] = float(np.average(bm == bb, weights=aw))
+    s["ana_pay_model"] = {c: round(float(np.average(bm == c, weights=aw)), 3) for c in "ABCDE"}
+    s["ana_pay_beck"] = {c: round(float(np.average(bb == c, weights=aw)), 3) for c in "ABCDE"}
     s["params"] = json.loads(a.p)
+    awg = np.cos(np.radians(g.lat))[:, None] * np.ones((1, len(g.lon)))
+    s["kuresel_yagis"] = float((awg * r["precip"].sum(0)).sum() / awg.sum())       # Dünya ~1000 mm (GPCP ~985)
     json.dump(s, open(os.path.join(IS, "kiyas_%s.json" % a.ad), "w"), ensure_ascii=False, indent=1)
     np.save(os.path.join(IS, "P_%s.npy" % a.ad), r["precip"].astype(np.float32))
     print(a.ad, json.dumps(s, ensure_ascii=False))
