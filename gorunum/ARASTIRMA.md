@@ -374,6 +374,16 @@ Doruk evresinin sonunda alanlar oturmuş (son bin yılda değişim < %1). Hiçbi
 buzla örtülmüyor: kuru ve yazı sıcak. Buz kuzey kıyısını, 2'nin Çanak Sıraları'nın kuzeyindeki ovalarını ve Boz Kalkan'ı,
 1'in kuzeybatı ucunu ve dağ kuşaklarını tutuyor. "Tohum 2 km" hikâyedeki "kuzey kıyılarında buz örtüsü"ne en yakın olanı.
 
+**Değerlendirme (sahibi: "kuralları bozup şişirmeye girer mi"):** kontrol temiz. "Tohum" senaryoları şişirme: sonucu
+serbest bir sayı belirliyor (1 km → %12,7, 2 km → %19,6) ve başlangıç durumu fiziksel değil (tropikler dahil her yer 2 km buz).
+Bölgeye özel değil ama istenen yayılımı elde etmek için çevrilebilen bir düğme. Soğuk başlangıç -4 ve -6 K da şişirme: buzul
+doruğundan (-6 K) daha soğuk bir başlangıç (-10, -12 K) demek; üstelik yörünge kaynaklı soğuma yaz mevsimine düşer, burada
+bütün yıla eşit uygulandı. -2/-3 K savunulabilir ama büyüklüğü Dünyam'ın yörüngesinden türetilmedi (motorda devinme ve
+dışmerkezlik yok). Dürüst sonuç: bugünkü motorla kıta buzu çıkmıyor. Ya kurgu kararı olarak, bedeli yazılarak alınır
+(akıntılar gibi elle tanımlı bir dosya), ya da fiziksel yoldan aranır: (1) eğiklik döngüleriyle, yalnız yaz soğumasıyla çok
+döngülü benzetim; (2) motorun bilinen kusuru (CLAUDE.md §8: kış yağışı kıta içine ulaşmıyor) gerçek Dünya doğrulamasıyla
+düzeltilirse kuzeye daha çok kar düşer; bu her yeri etkiler (bozkır dahil).
+
 **Sınırlar:** kaba ızgara; erime 8 bin yıl ve sonunda %3-6 buz kalıyor (sıfırdan bugünkü iklimle buzul geçmişinin bulduğu
 %2,2'den fazla): seçilen senaryo ince ızgarada ve daha uzun erimeyle yeniden koşulmalı. Buz-albedo geri beslemesi
 modelde yok (bilerek; Dünya doğrulamasında kendini besleyen döngü).
