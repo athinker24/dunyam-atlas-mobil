@@ -211,7 +211,41 @@ Verilenler (6 Aralık):
 - **Tür sayısı ~60.**
 - **İnsan izi yok:** dünya insan öncesi düşünülüyor; profil yalnız doğal görünüm.
 
-Açık: kaya türü illeri kurallarla mı, elle mi, yoksa kuralla taslak ve elle düzeltme mi.
+- **Kaya illeri elle çizilmeyecek** (sahibi: "çok bir bilgim yok"): hikâye ve etiketli haritadan kurallarla; taslak aşağıda.
+
+## Kaya illeri taslağı (6 Aralık)
+
+`gorunum/kaya_taslak.py` → `gorunum/kaya_taslak.png`. Uygulamaya girmez. Hikâyedeki her olay bir yere ve yaşa bağlandı,
+konumlar sahibinin etiketli haritasından okundu. 32 il, 12 kaya grubu. Her il ya bir **kuşak** (sıradağ boyunca çizgi:
+çizgiye yakın olan, biraz uzaktaysa yalnız yüksek olan yer) ya da bir **alan** (tohum noktalar; kalan kara en yakın alan
+iline). Her il yalnız kendi levhasında.
+
+**Çerçeve farkı:** etiketli harita ve `tektonik/HIKAYE.md`'deki yer tablosu k5 kaydırmasından ÖNCEKİ çerçevede (kara 60°K..7°G).
+Atlas tuvali 57 satır (~5,0°) kuzeyde: Mor'un sırtı haritada 35°K, atlasta 40°K. Betik bu farkı ekler. `CLAUDE.md` §6'daki
+"60°K .. −7°K" de eski çerçeveyi yazıyor.
+
+**Paylar (karanın alan ağırlıklı yüzdesi, 32,1 milyon km²):**
+
+| grup | taslak | Dünya (GLiM) |
+|---|---|---|
+| tortul (yatay örtü, ön havza, tuz, kıvrımlı tortul, kireçtaşı) | ~45 | ~64 (karbonat bunun üçte biri) |
+| kalkan, eski dağ kökü, granit, eski kıvrım | ~40 | ~20 (metamorfik 13, plütonik 7) |
+| volkanik (bazalt, yay, yarık) | ~14 | ~6 |
+
+Dünyam Dünya'dan daha kristalin ve daha bazaltlı. Sebebi hikâye: iki büyük taşkın bazaltı (Kuzey Tuzakları ~2,2 milyon km²,
+Sibirya Tuzakları ölçeği; Kızıl Basamaklar ~1,3 milyon km², Dekkan'ın ilk yayılımı ölçeği) ve buzla kazınmış açıkta kalkanlar.
+Bilerek yükseltilmedi; kalkan kenarları (Ak güney, Kızıl kuzey) Dünya'daki Rus Platformu gibi yatay tortulla örtülü sayıldı
+(hikâyede 900 MYÖ düzlükler, 640 MYÖ sonrası sığ denizler).
+
+**Bilinen kabalıklar:** alan illerinin sınırları düz çizgi (tohumlar arası orta çizgi), kuşaklar boru gibi; gerçek sınırlar
+araziye, vadilere ve dikişlere oturmalı. Sonraki adımda sınırlar yükseklik ve eğimle (maliyetli uzaklık) çizilir.
+
+**Hikâyede eksik ya da çelişen yerler (taslakta varsayımla dolduruldu):**
+- Kaynak dikişi "2'nin ortasında kuzey güney uzanan eski dikiş" deniyor, ama Kaynak Sırası 2'nin batısında, Tuzak Çanağı'nın
+  batı kenarında. Taslak Kaynak Sırası'nın yerini esas aldı.
+- Derin Göl Yarığı (30 MYÖ) ve Kaçış Bloğu'nun yeri tabloda yok; taslağa girmedi.
+- 2'nin doğu açığında dalma var (Doğu Okyanusu, 6,5 cm/yıl), ama hikâye orada volkan yayı anmıyor; taslakta yay yok.
+- 1950 MYÖ Boz yayı "gömülü", 3000 MYÖ Yeşiltaş kuşakları kalkanların içinde: yüzeyde ayrı il değil.
 
 ## Kaynaklar
 
