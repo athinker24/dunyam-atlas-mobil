@@ -19,8 +19,9 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BURASI); sys.path.insert(0, os.path.dirname(BURASI))
 import buzul as B
 
-KABA = 4                                   # ızgarayı küçült (hız): ~0,35°; senaryo karşılaştırması için
-BAS, DORUK, ERIME = 30000, 20000, 12000
+KABA = 6                                   # ızgarayı küçült (hız): ~0,53°; senaryo karşılaştırması için
+                                           # (0,18° ve 0,35°'de 62 bin yıl 6 saati aşıyordu: buz kalınlaşınca adım 0,1 yıla iniyor)
+BAS, DORUK, ERIME = 15000, 10000, 8000
 SENARYO = [("kontrol", 0.0, 0), ("bas2", -2.0, BAS), ("bas3", -3.0, BAS), ("bas4", -4.0, BAS)]
 
 
