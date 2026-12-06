@@ -22,7 +22,10 @@ import buzul as B
 KABA = 6                                   # ızgarayı küçült (hız): ~0,53°; senaryo karşılaştırması için
                                            # (0,18° ve 0,35°'de 62 bin yıl 6 saati aşıyordu: buz kalınlaşınca adım 0,1 yıla iniyor)
 BAS, DORUK, ERIME = 15000, 10000, 8000
-SENARYO = [("kontrol", 0.0, 0), ("bas2", -2.0, BAS), ("bas3", -3.0, BAS), ("bas4", -4.0, BAS)]
+SENARYO = [("kontrol", 0.0, 0, 0.0), ("bas2", -2.0, BAS, 0.0), ("bas3", -3.0, BAS, 0.0), ("bas4", -4.0, BAS, 0.0),
+           ("bas6", -6.0, BAS, 0.0), ("tohum1", 0.0, 0, 1000.0), ("tohum2", 0.0, 0, 2000.0)]
+# tohum: başlangıçta bütün kara o kalınlıkta buzla örtülü (önceki döngülerin en soğuk evresinin sonu varsayımı);
+# buzul doruğu iklimi buzun kendini taşıyabildiği yeri seçer (iki kararlı durumun buzlu kolu)
 
 
 def kucult(a):
@@ -32,17 +35,17 @@ def kucult(a):
 
 
 def kos(sen):
-    ad, dT, bas = sen
+    ad, dT, bas, tohum = sen
     z, lat, lon = B.arazi(-120)
     T0, P = B.iklim_indir(os.path.join(BURASI, "_iklim_6e22.npz"), lat, lon)
     zb, lat, lon = kucult(z), lat[: len(lat) // KABA * KABA].reshape(-1, KABA).mean(1), lon[: len(lon) // KABA * KABA].reshape(-1, KABA).mean(1)
     T0, P = kucult(T0), kucult(P)
-    H = None
+    H = np.where(zb >= 0, tohum, 0.0) if tohum else None
     if bas:
         print(ad, "başlangıç evresi", flush=True)
         H, _ = B.sia(zb, T0 + dT, P * np.exp(0.07 * dT), lat, lon, bas, kayit=1000)
     print(ad, "buzul doruğu", flush=True)
-    H, Hmax = B.sia(zb, T0, P, lat, lon, DORUK if bas else DORUK + BAS, H0=H, kayit=1000)
+    H, Hmax = B.sia(zb, T0, P, lat, lon, DORUK if (bas or tohum) else DORUK + BAS, H0=H, kayit=1000)
     # bugün: deniz seviyesi 0, bugünkü iklim
     z0, _, _ = B.arazi(0.0)
     T1, P1 = B.iklim_indir(os.path.join(BURASI, "_iklim_bugun.npz"), *B.arazi(0.0)[1:])
@@ -59,7 +62,9 @@ def ciz():
     paf = []
     f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
     fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
-    for ad, dT, bas in SENARYO:
+    for ad, dT, bas, tohum in SENARYO:
+        if not os.path.exists(os.path.join(BURASI, "_kita_%s.npz" % ad)):
+            continue
         d = np.load(os.path.join(BURASI, "_kita_%s.npz" % ad))
         z, H, lat, lon = d["z"], d["H"], d["lat"], d["lon"]
         # kıta kutusu
@@ -79,16 +84,17 @@ def ciz():
         buz = H > 10
         img[buz] = np.stack([235 - 0.02 * H[buz], 240 - 0.015 * H[buz], 250 - 0.01 * H[buz]], -1)
         img *= golge[..., None]
-        im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((z.shape[1] * 2, z.shape[0] * 2), Image.NEAREST)
+        im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((z.shape[1] * 5, z.shape[0] * 5), Image.BICUBIC)
         cv = Image.new("RGB", (im.width, im.height + 56), (20, 24, 32)); cv.paste(im, (0, 56))
         dr = ImageDraw.Draw(cv)
-        dr.text((10, 6), "%s: başlangıç %s" % (ad, ("%+.0f K, %d bin yıl" % (dT, bas // 1000)) if bas else "yok"), font=fb, fill=(240, 240, 240))
+        bas_ad = ("soğuk başlangıç %+.0f K, %d bin yıl" % (dT, bas // 1000)) if bas else ("başta bütün kara %d m buz" % tohum if tohum else "başlangıç evresi yok")
+        dr.text((10, 6), "%s: %s" % (ad, bas_ad), font=fb, fill=(240, 240, 240))
         dr.text((10, 30), "buzul doruğunda karanın %%%.1f'i buz; bugün %%%.1f; en kalın %.0f m" % (100 * pay, 100 * payb, H.max()), font=f, fill=(190, 190, 190))
         paf.append(cv)
-    W = paf[0].width; Hh = paf[0].height
-    tv = Image.new("RGB", (W * 2 + 10, Hh * 2 + 10), (20, 24, 32))
+    W = paf[0].width; Hh = paf[0].height; sut = 2; sat = (len(paf) + 1) // 2
+    tv = Image.new("RGB", (W * sut + 10, Hh * sat + 10 * (sat - 1)), (20, 24, 32))
     for i, p in enumerate(paf):
-        tv.paste(p, ((i % 2) * (W + 10), (i // 2) * (Hh + 10)))
+        tv.paste(p, ((i % sut) * (W + 10), (i // sut) * (Hh + 10)))
     tv.save(os.path.join(BURASI, "kita_buzu.png"), optimize=True)
 
 
@@ -97,6 +103,6 @@ if __name__ == "__main__":
         ciz()
     else:
         with Pool(4) as h:
-            for ad in h.imap_unordered(kos, SENARYO):
+            for ad in h.imap_unordered(kos, [s_ for s_ in SENARYO if not os.path.exists(os.path.join(BURASI, "_kita_%s.npz" % s_[0]))]):
                 print("bitti", ad, flush=True)
         ciz()
