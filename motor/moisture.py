@@ -119,8 +119,8 @@ DEFAULTS = dict(
     # ulasmiyordu: gercek Dunya'da (dogrulama/kiyas.py, 1 derece) kiyidan 2000
     # km'den uzakta kis yagisi gozlenenin %2'si, Avrasya ici Ara-Sub 2 mm (58).
     #   a = eddy_blend * (1 + eddy_baro_k * |dT/dy| / eddy_baro_ref)
-    # |dT/dy| ayin yuzey sicakliginin eddy_baro_smooth_km olcekte yumusatilmisinin
-    # kuzey-guney egimi (K / 1000 km). 0 = KAPALI (bit-birebir eski davranis).
+    # |dT/dy| ayin deniz seviyesine indirilmis sicakliginin eddy_baro_smooth_km olcekte
+    # yumusatilmisinin kuzey-guney egimi (K / 1000 km). 0 = KAPALI (bit-birebir eski davranis).
     eddy_baro_k=0.0,
     eddy_baro_ref=5.0,          # K / 1000 km
     eddy_baro_smooth_km=1500.0,
@@ -523,8 +523,11 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
     if _bk < 0 or not np.isfinite(_bk):
         raise ValueError(f"eddy_baro_k={_bk} negatif olamaz")
     if _bk > 0 and ed_a > 0:
-        # aylik yuzey sicakliginin buyuk olcekli kuzey-guney egimi (K / 1000 km)
-        Ts = grid.smooth(np.asarray(temp, dtype=np.float64), p["eddy_baro_smooth_km"] / grid.cell_km)
+        # aylik DENIZ SEVIYESINE INDIRILMIS sicakligin buyuk olcekli kuzey-guney egimi (K / 1000 km).
+        # Yuzey sicakligi alinirsa dag yamaclarinin lapse'i egim sayiliyor ve daglarin cevresinde
+        # butun yil sahte bir girdap kusagi cikiyordu (olculdu: Dunyam'in canaginda yaz yagisi +%45).
+        T0 = np.asarray(temp, dtype=np.float64) + temperature_lapse(grid) * np.maximum(grid.elev, 0.0) / 1000.0
+        Ts = grid.smooth(T0, p["eddy_baro_smooth_km"] / grid.cell_km)
         dTdy = np.abs(np.gradient(Ts, axis=0)) / (grid.dy_m / 1e6)
         ed_a = np.minimum(ed_a * (1.0 + _bk * dTdy / p["eddy_baro_ref"]), p["eddy_blend_max"]).astype(F)
     _soft = float(p.get("moist_crit_soft", 0.0))
