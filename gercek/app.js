@@ -115,8 +115,10 @@ const ekranA = (lon, lat) => [(lon + 180)*V.k + V.ox, (90 - lat)*V.k + V.oy];
 /* ---- renklendirme (sıcaklık, yağış, kar) ---- */
 const renkli = new Map();
 const TLUT = new Uint8ClampedArray(256*3), PLUT = new Uint8ClampedArray(256*3);
-for(let v=1; v<256; v++){ const T = v/2 - 60, c = rampa(RAMPA.sicaklik, (T + 40)/80); TLUT.set(c, v*3);
-  const P = ((v - 1)/5.68)**2, d = rampa(RAMPA.yagis, Math.sqrt(P/500)); PLUT.set(d, v*3); }
+// Renk ölçekleri Dünyam uygulamasıyla aynı (6 Aralık; app.js OLCEK): sıcaklık ayda −30…30, yılda −20…30 °C; yağış karekök,
+// ayda 0-300, yılda 0-3000 mm. Uçlar kelepçelenir (Sibirya kışı, Sahra yazı).
+for(let v=1; v<256; v++){ const T = v/2 - 60, c = rampa(RAMPA.sicaklik, (T + 30)/60); TLUT.set(c, v*3);
+  const P = ((v - 1)/5.68)**2, d = rampa(RAMPA.yagis, Math.sqrt(P/300)); PLUT.set(d, v*3); }
 const tuval512 = (() => { const c = document.createElement("canvas"); c.width = c.height = 512; return c.getContext("2d", {willReadFrequently:true}); })();
 function pikseller(img){ tuval512.clearRect(0, 0, 512, 512); tuval512.drawImage(img, 0, 0); return tuval512.getImageData(0, 0, 512, 512).data; }
 function renkliDoseme(katman, z, x, y){
@@ -144,9 +146,9 @@ function renkliDoseme(katman, z, x, y){
     if(!src[0][j]) continue;
     let s = 0;
     if(katman === "sicaklik"){ for(let q=0;q<4;q++) for(let k=0;k<3;k++) s += src[q][j+k]/2 - 60; s /= 12;
-      const col = rampa(RAMPA.sicaklik, (s + 30)/60); o[j] = col[0]; o[j+1] = col[1]; o[j+2] = col[2]; }
+      const col = rampa(RAMPA.sicaklik, (s + 20)/50); o[j] = col[0]; o[j+1] = col[1]; o[j+2] = col[2]; }
     else { for(let q=0;q<4;q++) for(let k=0;k<3;k++){ const v = src[q][j+k]; s += ((v-1)/5.68)**2; }
-      const col = rampa(RAMPA.yagis, Math.sqrt(s/4000)); o[j] = col[0]; o[j+1] = col[1]; o[j+2] = col[2]; }
+      const col = rampa(RAMPA.yagis, Math.sqrt(s/3000)); o[j] = col[0]; o[j+1] = col[1]; o[j+2] = col[2]; }
     o[j+3] = 255; }
   g.putImageData(out, 0, 0); renkli.set(anahtar, c); return c;
 }
@@ -1338,10 +1340,10 @@ function aciklamaYaz(){ const el = $("#aciklama"), k = S.katman, yil = S.ay < 0;
       + `<div class="gruplar-etiket">${Object.entries(g).map(([a, v]) => `<span>${GRUP[a]} <b>%${Math.round(v)}</b></span>`).join("")}</div>`
       + `<p class="not">Bir sınıfa dokununca haritada yalnız o kalır.</p>`;
     const ik = $("#izole-kapat"); if(ik) ik.onclick = () => { S.izole = null; arayuz(); sinifListesi(); }; }
-  else if(k === "sicaklik") el.innerHTML = yil ? olcekHtml(RAMPA.sicaklik, [[0,"−30°"],[.5,"0°"],[1,"30°"]], "yıllık ortalama")
-    : olcekHtml(RAMPA.sicaklik, [[0,"−40°"],[.25,"−20°"],[.5,"0°"],[.75,"20°"],[1,"40°"]], AYLAR[S.ay] + " ortalaması");
-  else if(k === "yagis") el.innerHTML = yil ? olcekHtml(RAMPA.yagis, [[0,"0"],[Math.sqrt(250/4000),"250"],[Math.sqrt(1000/4000),"1000"],[1,"4000 mm"]], "yıllık toplam")
-    : olcekHtml(RAMPA.yagis, [[0,"0"],[Math.sqrt(25/500),"25"],[Math.sqrt(100/500),"100"],[1,"500 mm"]], AYLAR[S.ay] + " toplamı");
+  else if(k === "sicaklik") el.innerHTML = yil ? olcekHtml(RAMPA.sicaklik, [[0,"−20°"],[.4,"0°"],[.8,"20°"],[1,"30°"]], "yıllık ortalama")
+    : olcekHtml(RAMPA.sicaklik, [[0,"−30°"],[.25,"−15°"],[.5,"0°"],[.75,"15°"],[1,"30°"]], AYLAR[S.ay] + " ortalaması");
+  else if(k === "yagis") el.innerHTML = yil ? olcekHtml(RAMPA.yagis, [[0,"0"],[Math.sqrt(250/3000),"250"],[Math.sqrt(1000/3000),"1000"],[1,"3000 mm"]], "yıllık toplam")
+    : olcekHtml(RAMPA.yagis, [[0,"0"],[Math.sqrt(25/300),"25"],[Math.sqrt(100/300),"100"],[1,"300 mm"]], AYLAR[S.ay] + " toplamı");
   else if(k === "kar") el.innerHTML = yil ? olcekHtml(["#343a3e", ...RAMPA.kar], [[0,"karsız"],[.5,"6 ay"],[1,"12 ay"]], "kar örtülü ay sayısı")
     : `<div class="dol-not"><span><i style="background:#e8eef3;height:8px"></i>${AYLAR[S.ay]} ortasında kar örtüsü</span><span><i style="background:#343a3e;height:8px"></i>örtü yok</span></div>`;
   else if(k === "dolasim") el.innerHTML = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup"><button role="radio" data-akim="ruzgar" aria-checked="${S.akim === "ruzgar"}">Rüzgâr</button><button role="radio" data-akim="akinti" aria-checked="${S.akim === "akinti"}">Akıntı</button></div></div>`
@@ -1381,7 +1383,7 @@ function hudYaz(){ const c = KAT.find(x => x.k === S.katman), ay = S.ay < 0 ? nu
     kar: ay ? `${ay} ortasında` : "kar örtülü ay sayısı", dolasim: (S.akim === "akinti" ? "akıntı" : "rüzgâr") + " · " + (ay || "yıllık"), yukseklik: "metre · deniz derinliği", tarim: (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (S.tarimSu === "yagmur" ? "yalnız yağmur" : "nehirle sulamalı"), tarimg: "gözlem · 2019", gaez: "FAO ve IIASA · " + (S.tarimSu === "yagmur" ? "yağmurla" : "sulamalı")}[S.katman];
   const serit = $("#hud-olcek i"), sol = $("#hud-olcek .sol"), sag = $("#hud-olcek .sag");
   const d = {kop: [KSERIT.kop, `${Object.keys(D.kop.pay).length} sınıf`, "kara alanı"],
-    sicaklik: [KSERIT.sicaklik, ay ? "−40°" : "−30°", ay ? "40 °C" : "30 °C"], yagis: [KSERIT.yagis, "0", ay ? "500 mm" : "4000 mm"],
+    sicaklik: [KSERIT.sicaklik, ay ? "−30°" : "−20°", "30 °C"], yagis: [KSERIT.yagis, "0", ay ? "300 mm" : "3000 mm"],
     kar: [`linear-gradient(90deg,#343a3e,${RAMPA.kar.join(",")})`, "karsız", "12 ay"], dolasim: [KSERIT.dolasim, "−2°", "32 °C"], yukseklik: [KSERIT.yukseklik, "0", "6000 m"], tarim: trEkin() ? [ekinSerit(), `${D.te.ekinler.filter(e => e.pay >= 0.003).length} ekin`, "kara alanı"] : [KSERIT.tarim, "0", "100 puan"], tarimg: [KSERIT.tarimg, "%0", "%100 tarım alanı"], gaez: [KSERIT.gaez, "0", "100 uygunluk"]}[S.katman];
   serit.style.background = d[0]; sol.textContent = d[1]; sag.textContent = d[2]; }
 function arayuz(){
