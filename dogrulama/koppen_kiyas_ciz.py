@@ -12,7 +12,7 @@ sys.path.insert(0, KOK)
 from uret import LEG
 from motor.koppen import BROAD
 
-AD = {"taban": "Bugünkü motor", "k8": "Kış girdabı k=8", "k16": "Kış girdabı k=16"}
+AD = {"taban": "Bugünkü motor", "k8": "Kış girdabı k=8", "k16": "Kış girdabı k=16", "ek8": "k=8, mevsimli, engelli", "ek16": "k=16, mevsimli, engelli", "mk16": "k=16, mevsimli, engelsiz"}
 
 
 def main(adlar):

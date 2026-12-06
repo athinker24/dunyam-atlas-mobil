@@ -447,6 +447,29 @@ Gerçekte alçak seviye nem taşınımını sırtlar keser. Sıradaki fiziksel a
 göre kısılan komşu karışımı); 23 Eylül'de çöl denemesinde benzeri yazılmıştı (`_col`).
 
 
+**Engelli girdap denemesi (eddy_engel_m 1000, eddy_engel_serbest_m 600; mevsim 0,33):** girdap karışımı Gauss yerine iki yönlü
+üstel süzgeçle, her hücre sınırında geçirgenlik exp(-max(0, |dz| - 600 m) / 1000 m). Gerçek Dünya (1°):
+
+| ayar | Köppen ana | r | kış, kıyıdan 0-300 / 700-1200 / >2000 km | yaz 1200-2000 km |
+|---|---|---|---|---|
+| bugünkü | 0,488 | 0,29 | 0,64 / 0,10 / 0,02 | 1,10 |
+| k 16 mevsimli, engelsiz | 0,553 | 0,23 | 1,22 / 0,96 / 0,57 | 1,37 |
+| k 8 mevsimli, engelli | 0,516 | 0,27 | 0,79 / 0,43 / 0,13 | 1,07 |
+| k 16 mevsimli, engelli | 0,542 | 0,24 | 0,97 / 0,71 / 0,26 | 1,11 |
+
+Dünyam (0,5°):
+
+| ayar | sınıfı değişen | kara yağışı | ≥50°K kış | Çanak (kış / yaz) | Çanak BS | buzul doruğu buzu | 50°K kuzeyi | bugünkü iklimle sıfırdan |
+|---|---|---|---|---|---|---|---|---|
+| bugünkü | | 798 | 133 | 550 (52 / 414) | %19 | %5,0 | %16 | %0,8 |
+| k 16 mevsimli, engelsiz | %25 | 1032 | 303 | 1217 (349 / 669) | %2 | %16,0 | %58 | %5,4* |
+| k 8 mevsimli, engelli | %20 | 869 | 180 | 671 (121 / 450) | %9 | %6,9 | %24 | |
+| k 16 mevsimli, engelli | %25 | 989 | 219 | 838 (192 / 506) | %5 | %10,6 | %34 | %3,3 |
+
+(*engelsiz mevsimsiz k 16.) Engel çanağı kısmen korur ama kuzeye giden kış nemini de keser: Dünyam'da kuzey ovalarına giden
+nem de sırtların (Çanak Sıraları, Kaynak) üstünden geçiyor. Bozkır ile kıta buzu aynı nemi paylaşıyor; tek bir gezegen çapında
+kural ikisini birden vermiyor. Görseller `buzul/kita_buzu_engel.png`, `dogrulama/koppen_kiyas_engel.png`.
+
 ## Kaynaklar
 
 - Stone 1978/1972, baroklinik girdap ısı ve nem taşıması (J. Atmos. Sci. 29): https://doi.org/10.1175/1520-0469(1972)029%3C0405:AASPOB%3E2.0.CO;2
