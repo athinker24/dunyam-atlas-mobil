@@ -74,6 +74,10 @@ def main():
     json.dump(s, open(os.path.join(IS, "dunyam_%s.json" % a.ad), "w"), ensure_ascii=False, indent=1)
     print(a.ad, json.dumps(s, ensure_ascii=False), flush=True)
     if a.buzul:
+        # bugünkü iklim de buzul/ biçiminde (kita_buzu.py'nin erime evresi okur)
+        np.savez_compressed(os.path.join(KOK, "buzul", "_iklim_bugun_%s.npz" % a.ad), T=r["temp"].astype(np.float32),
+                            P=r["precip"].astype(np.float32), elev=g.elev.astype(np.float32), land=g.land,
+                            lat=g.lat, lon=g.lon, K=r["koppen"])
         from motor import grid as G
         wb = dataclasses.replace(w, global_mean_sealevel_temp_c=w.global_mean_sealevel_temp_c - 6.0, axial_tilt_deg=22.0)
         _ds = G.downsample

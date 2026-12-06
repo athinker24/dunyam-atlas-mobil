@@ -22,6 +22,7 @@ import buzul as B
 KABA = 6                                   # ızgarayı küçült (hız): ~0,53°; senaryo karşılaştırması için
                                            # (0,18° ve 0,35°'de 62 bin yıl 6 saati aşıyordu: buz kalınlaşınca adım 0,1 yıla iniyor)
 BAS, DORUK, ERIME = 15000, 10000, 8000
+EK = ("_" + os.environ["KITA_IKLIM"]) if os.environ.get("KITA_IKLIM") else ""   # iklim değişkesi (dogrulama/dunyam_etki.py)
 SENARYO = [("kontrol", 0.0, 0, 0.0), ("bas2", -2.0, BAS, 0.0), ("bas3", -3.0, BAS, 0.0), ("bas4", -4.0, BAS, 0.0),
            ("bas6", -6.0, BAS, 0.0), ("tohum1", 0.0, 0, 1000.0), ("tohum2", 0.0, 0, 2000.0)]
 # tohum: başlangıçta bütün kara o kalınlıkta buzla örtülü (önceki döngülerin en soğuk evresinin sonu varsayımı);
@@ -37,7 +38,7 @@ def kucult(a):
 def kos(sen):
     ad, dT, bas, tohum = sen
     z, lat, lon = B.arazi(-120)
-    T0, P = B.iklim_indir(os.path.join(BURASI, "_iklim_6e22.npz"), lat, lon)
+    T0, P = B.iklim_indir(os.path.join(BURASI, "_iklim_6e22%s.npz" % EK), lat, lon)
     zb, lat, lon = kucult(z), lat[: len(lat) // KABA * KABA].reshape(-1, KABA).mean(1), lon[: len(lon) // KABA * KABA].reshape(-1, KABA).mean(1)
     T0, P = kucult(T0), kucult(P)
     H = np.where(zb >= 0, tohum, 0.0) if tohum else None
@@ -48,11 +49,11 @@ def kos(sen):
     H, Hmax = B.sia(zb, T0, P, lat, lon, DORUK if (bas or tohum) else DORUK + BAS, H0=H, kayit=1000)
     # bugün: deniz seviyesi 0, bugünkü iklim
     z0, _, _ = B.arazi(0.0)
-    T1, P1 = B.iklim_indir(os.path.join(BURASI, "_iklim_bugun.npz"), *B.arazi(0.0)[1:])
+    T1, P1 = B.iklim_indir(os.path.join(BURASI, "_iklim_bugun%s.npz" % EK), *B.arazi(0.0)[1:])
     z0, T1, P1 = kucult(z0), kucult(T1), kucult(P1)
     print(ad, "erime", flush=True)
     Hb, _ = B.sia(z0, T1, P1, lat, lon, ERIME, H0=H * (z0 + 0 >= -1e9), kayit=1000)
-    np.savez_compressed(os.path.join(BURASI, "_kita_%s.npz" % ad), H=H.astype(np.float32), Hmax=Hmax.astype(np.float32),
+    np.savez_compressed(os.path.join(BURASI, "_kita_%s%s.npz" % (ad, EK)), H=H.astype(np.float32), Hmax=Hmax.astype(np.float32),
                         Hbugun=Hb.astype(np.float32), z=zb.astype(np.float32), z0=z0.astype(np.float32), lat=lat, lon=lon)
     return ad
 
@@ -63,9 +64,9 @@ def ciz():
     f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
     fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
     for ad, dT, bas, tohum in SENARYO:
-        if not os.path.exists(os.path.join(BURASI, "_kita_%s.npz" % ad)):
+        if not os.path.exists(os.path.join(BURASI, "_kita_%s%s.npz" % (ad, EK))):
             continue
-        d = np.load(os.path.join(BURASI, "_kita_%s.npz" % ad))
+        d = np.load(os.path.join(BURASI, "_kita_%s%s.npz" % (ad, EK)))
         z, H, lat, lon = d["z"], d["H"], d["lat"], d["lon"]
         # kıta kutusu
         r = (lat <= 66) & (lat >= -4); c = (lon >= -48) & (lon <= 42)
@@ -95,7 +96,7 @@ def ciz():
     tv = Image.new("RGB", (W * sut + 10, Hh * sat + 10 * (sat - 1)), (20, 24, 32))
     for i, p in enumerate(paf):
         tv.paste(p, ((i % sut) * (W + 10), (i // sut) * (Hh + 10)))
-    tv.save(os.path.join(BURASI, "kita_buzu.png"), optimize=True)
+    tv.save(os.path.join(BURASI, "kita_buzu%s.png" % EK), optimize=True)
 
 
 if __name__ == "__main__":
@@ -103,6 +104,6 @@ if __name__ == "__main__":
         ciz()
     else:
         with Pool(4) as h:
-            for ad in h.imap_unordered(kos, [s_ for s_ in SENARYO if not os.path.exists(os.path.join(BURASI, "_kita_%s.npz" % s_[0]))]):
+            for ad in h.imap_unordered(kos, [s_ for s_ in SENARYO if s_[0] in os.environ.get("KITA_SEN", s_[0]).split(",") and not os.path.exists(os.path.join(BURASI, "_kita_%s%s.npz" % (s_[0], EK)))]):
                 print("bitti", ad, flush=True)
         ciz()
