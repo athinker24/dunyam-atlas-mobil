@@ -415,6 +415,9 @@ def main():
         d.text((x0 + 36, y + 20), "karanın %%%.1f'i" % (100 * pay_gr[g]), font=f, fill=(160, 160, 160))
         y += 50
     tuval.save(os.path.join(KOK, "gorunum", "kaya_taslak.png"), optimize=True)
+    # veri: kaya grubu (GRUP sırası, 255 deniz) ve il; toprak kalınlığı modeli okur
+    np.savez_compressed(os.path.join(KOK, "gorunum", "kaya_veri.npz"), grup=np.where(grp < 0, 255, grp).astype(np.uint8),
+                        il=np.where(sec < 0, 255, sec).astype(np.uint8), lat=lat, lon=lon, grup_ad=np.array(GAD))
     print("gruplar:", {g: round(100 * v, 1) for g, v in sorted(pay_gr.items(), key=lambda t: -t[1])})
     print("iller:", {k: round(100 * v, 1) for k, v in sorted(pay_il.items(), key=lambda t: -t[1])})
     print("ust %.0f m, ızgara %dx%d" % (ust, w, h))

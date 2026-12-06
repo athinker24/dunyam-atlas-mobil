@@ -8,16 +8,28 @@ HWSD 2.0'da ara sınıf (50-100 cm) neredeyse yok (29.538 bileşenden 228'i), s�
 
 Girdiler (iki dünyada aynı tanımla, ~0,0333° ızgarada):
   eğim (m/m), yerel yükseklik farkı (5 piksel pencere), yer şekli (yersekli.py, ayarlı), yükseklik,
-  yıllık yağış ve ortalama sıcaklık, en soğuk ay, son buzul çağında buzla örtülü mü.
+  yıllık yağış ve ortalama sıcaklık, en soğuk ay, son buzul çağında buzla örtülü mü, kaya türü kümesi
+  (gerçek Dünya: GLiM 0,5°; Dünyam: kaya taslağı).
 Model: payların logit'i girdilerin doğrusal birleşimi (kesirli lojistik, en çok olabilirlik); 20°'lik dama
 tahtası bloklarla çapraz doğrulama.
 """
 import numpy as np
 
-GIRDI = ["egim", "fark", "masa", "tepe", "dag", "z", "logP", "T", "Tc", "kurak", "buz", "egim_kurak", "egim_soguk"]
+GIRDI = ["egim", "fark", "masa", "tepe", "dag", "z", "logP", "T", "Tc", "kurak", "buz", "egim_kurak", "egim_soguk",
+         "gevsek", "karbonat", "kristalin", "bazik", "volkanik", "kristalin_egim"]
+
+# Kaya türü kümeleri (karşılaştırma: kırıntılı ve karışık tortul). GLiM (Hartmann ve Moosdorf 2012) kodları ve
+# Dünyam kaya taslağı grupları aynı kümelere.
+LIT = ["tortul", "gevsek", "karbonat", "kristalin", "bazik", "volkanik"]
+GLIM_LIT = {"su": "gevsek", "ss": "tortul", "sm": "tortul", "sc": "karbonat", "ev": "tortul", "mt": "kristalin",
+            "pa": "kristalin", "pi": "kristalin", "vb": "bazik", "pb": "bazik", "va": "volkanik", "vi": "volkanik", "py": "volkanik"}
+DUNYAM_LIT = {"kalkan": "kristalin", "kok": "kristalin", "granit": "kristalin", "eskikiv": "kristalin", "yesiltas": "kristalin",
+              "kivrim": "tortul", "karbonat": "karbonat", "ortu": "tortul", "molas": "tortul", "tuz": "tortul",
+              "bazalt": "bazik", "ofiyolit": "bazik", "yarik": "bazik", "yay": "volkanik", "aluvyon": "gevsek"}
 
 
-def ozellik(egim, fark, sinif4, z, P, T, Tc, buz):
+def ozellik(egim, fark, sinif4, z, P, T, Tc, buz, lit):
+    """lit: LIT sırasında küme numarası (0 tortul)."""
     """Girdi matrisi (N x len(GIRDI)); diziler aynı boyda, düz."""
     kurak = np.clip(1.0 - P / (600.0 + 40.0 * np.clip(T, 0, None)), 0, 1)   # kaba kuraklık: yağış, sıcaklığa göre eşikten az
     e = np.log1p(100 * egim)                                                # eğim yüzdesinin logu
@@ -34,8 +46,30 @@ def ozellik(egim, fark, sinif4, z, P, T, Tc, buz):
         buz.astype(np.float32),
         e * kurak,
         e * soguk,
+        (lit == 1).astype(np.float32), (lit == 2).astype(np.float32), (lit == 3).astype(np.float32),
+        (lit == 4).astype(np.float32), (lit == 5).astype(np.float32),
+        e * (lit == 3),
     ], 1).astype(np.float64)
     return X
+
+
+# Harita sınıfları. Model beklenen pay verir; gerçek Dünya'da HWSD harita birimleri ise çoğunlukla tek tür
+# (gözlenen payların %80'i "derin", geri kalanı sığ ağırlıklı; ara değer yok denecek kadar az). O yüzden sınıf,
+# beklenen payın bir eşiği aşmasıyla verilir; eşikler gerçek Dünya'da, sınıfın alanı gözlenenle eşit olacak
+# biçimde seçilir (yaygınlık eşleme; toprak_kalinlik_ayar.json "esik_K", "esik_S"). Eşikler sabit: Dünyam'ın
+# payı koşullarına göre Dünya'dan farklı çıkabilir.
+SINIF = [
+    ("Kayalık: çıplak kaya ve kayaya 10 cm'den az toprak baskın", (125, 115, 120)),
+    ("Sığ toprak baskın (kayaya 50 cm'den az)", (200, 165, 110)),
+    ("Derin toprak", (110, 160, 90)),
+]
+
+
+def sinifla(pK, pS, esik_K, esik_S):
+    c = np.full(np.shape(pK), 2, np.int8)
+    c[pS >= esik_S] = 1
+    c[pK >= esik_K] = 0
+    return c
 
 
 def lojistik_kur(X, y, w, ceza=1e-3):

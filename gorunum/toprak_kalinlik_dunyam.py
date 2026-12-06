@@ -2,7 +2,7 @@
 
 Model gerçek Dünya'da kuruldu (toprak_kalinlik_ayar.py → toprak_kalinlik_ayar.json). Izgara: bitki ve toprak
 katmanlarının ince ızgarası (bitki/_bitki_ince.npz: yükseklik, yıllık sıcaklık ve yağış, en soğuk ay).
-Yer şekli yersekli_veri.png'den; son buzul çağı buzu buzul/_izler.npz 'ortu' (YALNIZ dağ buzulları: kıta buzunun
+Yer şekli yersekli_veri.png'den; kaya türü kaya_veri.npz'den (kaya_taslak.py); son buzul çağı buzu buzul/_izler.npz 'ortu' (YALNIZ dağ buzulları: kıta buzunun
 yayılımı henüz belirlenmedi, sahibi 6 Aralık'ta "kıta buzu olsun" dedi).
 
 Çıktı: gorunum/toprak_kalinlik.png (görsel), toprak_kalinlik_veri.png (R = kayalık payı, G = sığ toprak payı, x255).
@@ -18,12 +18,7 @@ sys.path.insert(0, BURASI)
 import yersekli as Y
 import toprak_kalinlik as TK
 
-SINIF = [
-    ("Kayalık (kayaya < 10 cm çoğunlukta)", (120, 110, 115)),
-    ("Sığ ve taşlı toprak (< 50 cm çoğunlukta)", (196, 160, 110)),
-    ("Yer yer sığ (sığ pay %25-50)", (190, 200, 130)),
-    ("Derin toprak", (110, 160, 90)),
-]
+SINIF = TK.SINIF
 
 
 def main():
@@ -45,8 +40,14 @@ def main():
     I = np.load(os.path.join(KOK, "buzul", "_izler.npz"))
     bi = np.clip(np.searchsorted(-I["lat"], -lat), 0, len(I["lat"]) - 1); bj = np.clip(np.searchsorted(I["lon"], lon), 0, len(I["lon"]) - 1)
     buz = I["ortu"][bi][:, bj]
+    # kaya türü: kaya taslağının grubu (gorunum/kaya_veri.npz), en yakın piksel
+    KV = np.load(os.path.join(BURASI, "kaya_veri.npz"))
+    gad = [str(x) for x in KV["grup_ad"]]
+    lut = np.array([TK.LIT.index(TK.DUNYAM_LIT[g]) for g in gad] + [0] * (256 - len(gad)))
+    ki = np.clip(np.searchsorted(-KV["lat"], -lat), 0, len(KV["lat"]) - 1); kj = np.clip(np.searchsorted(KV["lon"], lon), 0, len(KV["lon"]) - 1)
+    lit = lut[KV["grup"][ki][:, kj]]
     m = kara
-    X = TK.ozellik(egim[m], fark[m], s4[m], z[m], C["P"][m], C["T"][m], C["Tc"][m], buz[m])
+    X = TK.ozellik(egim[m], fark[m], s4[m], z[m], C["P"][m], C["T"][m], C["Tc"][m], buz[m], lit[m])
     K = np.zeros((H, W), np.float32); S = np.zeros((H, W), np.float32)
     K[m] = TK.tahmin(np.array(A["K"]["b"]), np.array(A["K"]["mu"]), np.array(A["K"]["sd"]), X)
     S[m] = TK.tahmin(np.array(A["S"]["b"]), np.array(A["S"]["mu"]), np.array(A["S"]["sd"]), X)
@@ -54,13 +55,10 @@ def main():
     Image.fromarray(np.stack([np.round(K * 255), np.round(S * 255), np.zeros_like(K)], -1).astype(np.uint8)).save(
         os.path.join(BURASI, "toprak_kalinlik_veri.png"), optimize=True)
     sinif = np.full((H, W), -1, int)
-    sinif[m] = 3
-    sinif[m & (S >= 0.25)] = 2
-    sinif[m & (S >= 0.5)] = 1
-    sinif[m & (K >= 0.5)] = 0
+    sinif[m] = TK.sinifla(K[m], S[m], A["esik_K"], A["esik_S"])
     aw = np.cos(np.radians(lat))[:, None] * np.ones((1, W))
     top = (aw * m).sum()
-    pay = [float((aw * (sinif == k)).sum() / top) for k in range(4)]
+    pay = [float((aw * (sinif == k)).sum() / top) for k in range(3)]
     ortK = float((aw * K).sum() / top); ortS = float((aw * S).sum() / top)
     # Dünyam toprak katmanıyla kıyas: Leptosol + buz ve çıplak kaya
     tv = np.array(Image.open(os.path.join(KOK, "data", "toprak_veri.png")))[..., 0]
@@ -68,37 +66,41 @@ def main():
     print("ortalama kayalık %.3f (Dünya örneği %.3f), sığ %.3f (Dünya %.3f)" % (ortK, A["K"]["ortalama"], ortS, A["S"]["ortalama"]))
     print("sınıflar:", [round(100 * p, 1) for p in pay])
     print("toprak katmanında Leptosol + çıplak kaya %%%.1f; bu modelde sığ payın ortalaması %%%.1f" % (100 * (aw * lep).sum() / top, 100 * ortS))
-    for ad, mm in (("ova", s4 == 1), ("masa", s4 == 2), ("tepe", s4 == 3), ("dağ", s4 == 4)):
+    for ad, mm in [("ova", s4 == 1), ("masa", s4 == 2), ("tepe", s4 == 3), ("dağ", s4 == 4)] + [(l, lit == i) for i, l in enumerate(TK.LIT)]:
         mm = mm & m
-        print("  %-5s kayalık %.2f, sığ %.2f" % (ad, (aw * K * mm).sum() / (aw * mm).sum(), (aw * S * mm).sum() / (aw * mm).sum()))
+        print("  %-9s kayalık %.2f, sığ %.2f" % (ad, (aw * K * mm).sum() / (aw * mm).sum(), (aw * S * mm).sum() / (aw * mm).sum()))
 
-    # görsel
+    # görsel: iki pafta, sürekli paylar (modelin asıl çıktısı); sınıflar yalnız json'da
     gy = np.gradient(z, axis=0) / (dy * 0.5); gx = np.gradient(z, axis=1) / (dx[:, None] * 0.5)
     golge = np.clip(0.85 + 1.4 * (-gx * 0.7 + gy * 0.7), 0.55, 1.2)
-    img = np.zeros((H, W, 3), np.float32); img[:] = (28, 40, 58)
-    for k, (_, renk) in enumerate(SINIF):
-        img[sinif == k] = renk
-    img[m] *= golge[m, None]
-    OL = 0.75
-    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((int(W * OL), int(H * OL)), Image.LANCZOS)
-    pan = 560
-    tv_ = Image.new("RGB", (im.width + pan, im.height), (20, 24, 32)); tv_.paste(im, (0, 0))
-    d = ImageDraw.Draw(tv_)
-    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 17)
-    fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
-    x0 = im.width + 20; y = 20
-    d.text((x0, y), "Kayalık ve toprak kalınlığı (taslak)", font=fb, fill=(240, 240, 240)); y += 32
-    d.text((x0, y), "model gerçek Dünya'da kuruldu (HWSD 2.0)", font=f, fill=(180, 180, 180)); y += 34
-    for k, (ad, renk) in enumerate(SINIF):
-        d.rectangle([x0, y + 2, x0 + 26, y + 20], fill=renk, outline=(0, 0, 0))
-        d.text((x0 + 36, y), ad, font=f, fill=(230, 230, 230))
-        d.text((x0 + 36, y + 20), "karanın %%%.1f'i" % (100 * pay[k]), font=f, fill=(160, 160, 160))
-        y += 50
-    y += 10
-    d.text((x0, y), "ortalama kayalık payı %%%.1f (Dünya %%%.1f)" % (100 * ortK, 100 * A["K"]["ortalama"]), font=f, fill=(200, 200, 200)); y += 24
-    d.text((x0, y), "ortalama sığ pay %%%.1f (Dünya %%%.1f)" % (100 * ortS, 100 * A["S"]["ortalama"]), font=f, fill=(200, 200, 200)); y += 24
+
+    def rampa(v, duraklar):
+        xs = [a for a, _ in duraklar]; cs = np.array([c for _, c in duraklar], np.float32)
+        return np.stack([np.interp(v, xs, cs[:, i]) for i in range(3)], -1)
+    S_DUR = [(0.0, (70, 130, 70)), (0.10, (120, 170, 90)), (0.20, (200, 205, 120)), (0.35, (215, 165, 95)), (0.55, (170, 105, 80))]
+    K_DUR = [(0.0, (60, 70, 85)), (0.02, (95, 105, 120)), (0.05, (150, 150, 160)), (0.10, (205, 200, 205)), (0.20, (250, 250, 250))]
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
+    fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 19)
+    OL = 0.5
+    paftalar = []
+    for baslik, v, dur, ort, dun in (("Sığ toprak payı (kayaya < 50 cm)", S, S_DUR, ortS, A["S"]["ortalama"]),
+                                     ("Kayalık payı (kayaya < 10 cm, çıplak kaya)", K, K_DUR, ortK, A["K"]["ortalama"])):
+        img = np.zeros((H, W, 3), np.float32); img[:] = (28, 40, 58)
+        img[m] = rampa(v[m], dur) * golge[m, None]
+        im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((int(W * OL), int(H * OL)), Image.LANCZOS)
+        cv_ = Image.new("RGB", (im.width, im.height + 90), (20, 24, 32)); cv_.paste(im, (0, 60))
+        d = ImageDraw.Draw(cv_)
+        d.text((14, 10), baslik, font=fb, fill=(240, 240, 240))
+        d.text((14, 36), "karanın ortalaması %%%.1f (gerçek Dünya örneği %%%.1f)" % (100 * ort, 100 * dun), font=f, fill=(180, 180, 180))
+        x = 14
+        for a, c in dur:
+            d.rectangle([x, im.height + 66, x + 22, im.height + 84], fill=c)
+            d.text((x + 28, im.height + 66), "%%%d" % round(100 * a), font=f, fill=(210, 210, 210)); x += 90
+        paftalar.append(cv_)
+    tv_ = Image.new("RGB", (sum(p_.width for p_ in paftalar) + 10, paftalar[0].height), (20, 24, 32))
+    tv_.paste(paftalar[0], (0, 0)); tv_.paste(paftalar[1], (paftalar[0].width + 10, 0))
     tv_.save(os.path.join(BURASI, "toprak_kalinlik.png"), optimize=True)
-    json.dump({"siniflar": {SINIF[k][0]: round(pay[k], 4) for k in range(4)}, "ort_kayalik": round(ortK, 4), "ort_sig": round(ortS, 4)},
+    json.dump({"siniflar": {SINIF[k][0]: round(pay[k], 4) for k in range(3)}, "ort_kayalik": round(ortK, 4), "ort_sig": round(ortS, 4)},
               open(os.path.join(BURASI, "toprak_kalinlik_pay.json"), "w"), ensure_ascii=False, indent=1)
 
 
