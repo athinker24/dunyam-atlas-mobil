@@ -268,7 +268,50 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
 - 2'nin doğu açığında dalma var (Doğu Okyanusu, 6,5 cm/yıl), ama hikâye orada volkan yayı anmıyor; taslakta yay yok.
 - 1950 MYÖ Boz yayı "gömülü", 3000 MYÖ Yeşiltaş kuşakları kalkanların içinde: yüzeyde ayrı il değil.
 
+## Yer şekli sınıflaması (6 Aralık)
+
+`gorunum/yersekli.py` (yöntem), `yersekli_ayar.py` (gerçek Dünya'da ayar → `yersekli_ayar.json`), `yersekli_dunyam.py`
+(Dünyam → `yersekli.png`, `yersekli_veri.png` sınıf kodu, `yersekli_pay.json`). Uygulamaya girmez.
+
+**Yöntem:** Hammond (1964), otomatik sürümü Dikau vd. (1991): her pikselin çevresindeki pencerede hafif eğimli alan payı,
+yerel yükseklik farkı ve hafif eğimli alanın alt yarıda mı üst yarıda mı olduğu. 10 sınıf, WTE 2020'nin dört yer şekline
+(ova, masa, tepe, dağ) toplanır. Hammond'un "tepeli/dağlı ova"sı Esri'nin geliştirilmiş Hammond katmanındaki gibi "dağınık
+tepeler/dağlar" adıyla tepe ve dağa sayıldı (seçim). Sonra çoğunluk süzgeci: piksel çevresindeki ~30 km'nin baskın yer
+şekline çevrilir (Karagulle vd. 2017'nin "bölge" fikrine yakın; süzgeçsiz harita kumlu çıkıyordu).
+
+**Ayar (CLAUDE.md §7.2, eşikler çözünürlüğe duyarlı):** Hammond'un %8 eğim eşiği ~250 m'lik yükseklik için. Dünyam'ın ince
+yüksekliği ~3,7 km; o çözünürlükte eğim çok küçük ölçülür. Referans: 24 bölgede (Alpler, Appalaşlar, Büyük Ovalar, Colorado,
+Tibet, Dekkan, Kanada Kalkanı, İç ve Doğu Anadolu...) Copernicus GLO-90 yüksekliği ~270 m'ye indirilip Hammond'un kendi
+ölçütüyle sınıflandı; aynı bölgeler Dünyam ızgarasına indirilip eşikler tarandı. İlk deneme 1 km'lik ETOPO ile yapılmıştı:
+o çözünürlükte tepe sınıfı hiç çıkmıyor, referans olamaz.
+
+| | Hammond'un kendi eşiği | ayarlı |
+|---|---|---|
+| eğim eşiği / fark çarpanı / pencere | %8 / 1 / 3 piksel | %2,5 / 1,3 / 5 piksel (~18 km) |
+| dört yer şekli isabeti (alan ağırlıklı) | 0,58 | 0,84 |
+| 10 sınıf isabeti | 0,41 | 0,71 |
+
+Zayıf bölgeler: Appalaşlar 0,57, Ozark 0,66, Karoo 0,74 (ince yarılmış tepelik: kısa dalga boylu sırtlar 3,7 km'de
+kayboluyor). Güçlüler: Himalaya, İskandinavya, Amazon 0,99-1,00; Doğu Anadolu 0,96. 270 m'de bile "dalgalı ova", "tepeler"
+ve "açık tepeler" neredeyse hiç çıkmıyor (≤ %1); bu sınıflar ancak daha ince yükseklikte belirir.
+
+**Dünyam (karanın alan ağırlıklı yüzdesi):** ova 45,6 (düz ova), tepe 21,7 (dağınık tepeler), masa 17,8, dağ 14,9
+(açık dağlar 7,0, dağınık dağlar 4,8, yüksek dağlar 2,8). Gerçek Dünya örnek bölgelerinde masa %7; küresel paylar elimde
+yok (WTE'nin dört yer şekli paylarını bulamadım).
+
+**Bulgular:**
+- **Dünyam'ın kıyıları Dünya'dan dik yükseliyor.** Kıyıdan uzaklığa göre kara yüksekliğinin medyanı (Dünyam / Dünya,
+  ETOPO 60″ aynı ızgarada): 4-8 km 53 / 39 m, 8-12 km 103 / 57 m, 12-20 km 152 / 83 m, 20-40 km 218 / 127 m. Kıyı ovası
+  dar; her kıyıyı bir masa ve dağınık tepe şeridi çeviriyor. Arazi sahibin; değiştirilmedi.
+- **Büyük yaylaların içi "düz ova" çıkıyor** (Tuzak Çanağı, Şerit Yaylası): yöntem yerel biçime bakar, yüksekliğe bakmaz.
+  Görünüm profilinde yükseklik ayrı eksen olmalı (Tibet'in içi de Hammond'da ova ve tepedir).
+- Kalkanlar (Ak, Boz) çoğunlukla düz ova ve dağınık tepe: Kanada Kalkanı'na benziyor (referansta %82 ova, %18 tepe).
+
 ## Kaynaklar
+
+- Dikau vd. 1991, Hammond yer şekillerinin otomatik haritası: https://pubs.usgs.gov/publication/70027890
+- Copernicus GLO-90 yükseklik (AWS açık veri): https://copernicus-dem-90m.s3.amazonaws.com
+- Esri, geliştirilmiş Hammond katmanı: https://www.esri.com/arcgis-blog/products/defense/defense/new-global-layers-for-local-relief-and-landforms-added-to-the-living-atlas
 
 - Sayre vd. 2014, Küresel Ekolojik Arazi Birimleri: https://www.usgs.gov/publications/a-new-map-global-ecological-land-units-ecophysiographic-stratification-approach
 - World Terrestrial Ecosystems 2020: https://www.sciencebase.gov/catalog/item/6296791ed34ec53d276bb293
