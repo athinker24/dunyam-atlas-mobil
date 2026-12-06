@@ -1,8 +1,31 @@
 # DURUM — aktif durum (her oturumun başında oku)
 
-Son güncelleme: 24 Kasım 2026, bulut oturumu (`deney-akdeniz-2` main'e birleşti). Bu dosya "şu an
+Son güncelleme: 6 Aralık 2026 (kış girdabı, `kis-girdabi` dalı); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
+
+## Kış girdabı k 16 (6 Aralık, `kis-girdabi` dalı; main'e birleşmedi)
+
+Sahibi: "kış yağışı öncelikli", "K 16 o zaman". Motora üç anahtar (`eddy_baro_k`, `eddy_baro_mevsim`,
+`eddy_engel_m` / `eddy_engel_serbest_m`; varsayılan kapalı, bit bit eski), Dünyam'da k 16 engelli ve mevsimli.
+Gerekçe ve gerçek Dünya sınaması `dunyam.json` → `_kis_girdabi`, CLAUDE.md §2.2 ve §8; deneylerin tamamı
+`gorunum-arastirma` dalında (`gorunum/ARASTIRMA.md`, `dogrulama/`).
+
+Yeniden üretilenler: atlas (sürüm a2b8b81bdd, 12/12), buzul izleri, su zinciri (akım → uret_su → rejim → delta →
+ince ağ), bitki, toprak, tarım, hayvan. Uygulama testi geçti (göl denetimi düzeltildi: harita katman geçişinden
+sonra bir kez kayıyordu, test artık görünüm durunca dokunuyor). Ölçülenler (0,25°, alan ağırlıklı kara):
+
+- Kara yağışı 760 → 880 mm; ≥50°K Kasım-Mart 120 → 210 mm. Sınıfı değişen %25,9.
+- Ana grup A/B/C/D/E 8,2/38,6/18,1/23,6/11,5 → 8,1/31,4/18,9/29,6/12,0. BSk 16,8 → 8,6, Dwb 11,7 → 6,2,
+  Dfb 0,4 → 7,2, Dfc 1,7 → 5,9.
+- Buzul izleri: buzul çağında kara buzu %3,9 → %6,0, bugün %1,0 → %3,0; buzul gölü 110 → 133, fiyort 20 → 25.
+- Su: 46 → 63 göl, ince ağ 2.120 → 2.544 kol. Kuzeydeki dağ arası havzaların tuz gölleri (56-60°K, 20-30°D)
+  taşma eşiğine dolup tatlı göl oldu: 57.635 km² (1.317 m, 614 m derin), 41.444, 32.781 km².
+- Bitki: bozkır %19,8 → %12,0, serin karışık orman 9,2 → 12,0, tayga 9,2 → 13,1. Bozkır poligonunda
+  (`deney/bozkir_hedef.json`, ince ızgara) bozkır biyomu %36 → %24, serin karışık orman %15 → %29.
+- Toprak: Kastanozem 9,4 → 3,6, Fluvisol 13,4 → 18,3, Podzol 7,2 → 8,9.
+
+Açık: bozkırı artırma yolları (sahibi: "sonra bakarız"; bölgeye özel kural yok). Main'e birleştirme sahibinin onayıyla.
 
 ## Çalışma biçimi (26 Eylül'den beri)
 

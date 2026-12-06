@@ -318,6 +318,7 @@ Bu sayılar dünyanın kendisidir; değiştirmek başka bir gezegen yapar.
   poligonda açık otlak ve sürü hayvancılığının ağırlığı: bitki katmanında "Bozkır (serin otlak)", hayvan katmanında "Bozkır sürüleri"
   payı. Moğolistan Platosu da yalnız ~%34 BSk (%38 BWk, gerisi Dw). Ölçüldü: yayındaki iklimde poligonda bozkır biyomu %63,
   bozkır sürüleri %59; Dünya parametreleriyle (`deney-dunya`) %19 / %18, yerine serin karışık orman %59.
+  6 Aralık kış girdabı (k 16) öncesi ve sonrası, ince ızgarada poligonda bozkır biyomu %36 → %24 (`DURUM.md`).
 
 Akıntılar: 15 saatlik gün gezegeni çok hücreli yapıyor (ölçülen kuşak
 sınırları 17°K/37°K/57°K), o yüzden Dünya'daki tek subtropikal jir yerine
