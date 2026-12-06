@@ -2,7 +2,8 @@
 
     python buzul/izler.py            # _iklim_6e22.npz ve _iklim_bugun.npz gerekir
 
-Buz, akis.py'nin dengeli hâl akı yönlendirmesinden. İzler:
+Buz, akis.py'nin dengeli hâl akı yönlendirmesinden; buzul çağında kıta buzu örtüsünün (kita_doruk.npz,
+kita_buzu.py) yüzeyi üzerinde. İzler:
 - sirk: akısı sıfırdan başlayan (yukarısı buzsuz) ve kar çizgisine yakın
   buzul başları;
 - U vadisi: akısı büyük buzlu vadi hücreleri;
@@ -23,16 +24,40 @@ sys.path.insert(0, BURASI)
 import buzul as B, akis
 
 DENIZ_DUSUS = -120.0
+KITA = os.path.join(BURASI, "kita_doruk.npz")
+
+
+def kita_ortu(z):
+    """Buzul çağı doruğundaki kıta buzu kalınlığı (m), bu ızgaraya çift doğrusal (kita_buzu.py; KABA hücreli kaba
+    ızgaradan). 7 Aralık (sahibi: "önerini yap"): dengeli akı yaklaşığı çıplak arazinin kütle dengesine baktığı için
+    yalnız dağ buzulu veriyordu; kıta buzu yükseklik ve kütle dengesi geri beslemesiyle zaman içinde büyür
+    (buzul.py SIA, kontrol senaryosu, sıfırdan, tohumsuz). Dosya yoksa eski davranış."""
+    if not os.path.exists(KITA):
+        return np.zeros_like(z)
+    from scipy import ndimage
+    k = np.load(KITA); H, kaba = k["H"].astype(float), int(k["kaba"])
+    ny, nx = z.shape
+    yi = (np.arange(ny) + 0.5) / kaba - 0.5; xi = (np.arange(nx) + 0.5) / kaba - 0.5
+    Y, X = np.meshgrid(yi, xi, indexing="ij")
+    Hf = ndimage.map_coordinates(H, [Y, X], order=1, mode="nearest")
+    # kaba hücrelerin merdiven kenarı: yarım kaba hücre Gauss, 30 m altı yok; örtünün ucunu ince arazide
+    # akı yönlendirmesi (buz dilleri) çizer
+    Hf = ndimage.gaussian_filter(Hf, kaba / 2, mode="nearest")
+    return np.where(Hf > 30, Hf, 0.0)
 
 
 def kos(ad, deniz):
     z, lat, lon = B.arazi(deniz)
     T0, P = B.iklim_indir(os.path.join(BURASI, "_iklim_%s.npz" % ad), lat, lon)
-    b, _, _ = B.denge(T0, P, np.maximum(z, 0))
+    # buzul çağında kıta buzunun yüzeyi: kütle dengesi ve akış yönü buz yüzeyinden (z + Hk), izler yataktan (z)
+    Hk = kita_ortu(z) if ad == "6e22" else np.zeros_like(z)
+    zs = np.where(Hk > 0, np.maximum(z, 0) + Hk, z)
+    b, _, _ = B.denge(T0, P, np.maximum(zs, 0))
     dy = B.R * np.radians(abs(lat[1] - lat[0]))
     dx = (B.R * np.radians(lon[1] - lon[0]) * np.cos(np.radians(lat)))[:, None]
-    r = akis.buz(z, b, dx, dy)
-    r.update(z=z, lat=lat, lon=lon, b=b, dx=dx, dy=dy, T0=T0, P=P)
+    r = akis.buz(zs, b, dx, dy)
+    r["H"] = np.maximum(r["H"], Hk)
+    r.update(z=z, lat=lat, lon=lon, b=b, dx=dx, dy=dy, T0=T0, P=P, Hk=Hk)
     return r
 
 
