@@ -114,6 +114,7 @@ elenen kollar `dunya/dunyam.json` içindeki `_` ile başlayan notlarda.
 | "en üst 60 olsun, orta olsun" | `KUZEY_KARA, GUNEY_KARA = 60, -7` | `_mk_heightmap.py` |
 | "sol üstteki bölge çok soğuk" | dünyanın sahibi araziyi kendisi alçalttı | `_bekleyen` |
 | "kış yağışı dünya genelinde çok az, kar da" | fırtına yolu terimi, `storm_c` 60 (yeni parametre) | `_firtina` |
+| "kış yağışı kıta içine ulaşmıyor; kış yağışı öncelikli" (6 Aralık) | girdap nem karışımı baroklinikliğe bağlı ve sırtlarda engelli: `eddy_baro_k` 16, `eddy_baro_mevsim` 0.33, `eddy_engel_m` 1000, `eddy_engel_serbest_m` 600 (yeni anahtarlar, motorda 0 = kapalı); gerçek Dünya'da sınandı (Köppen ana 0,488 → 0,542). Bedeli Tuzak Çanağı bozkırı; bozkırı artırma yolları sonra | `_kis_girdabi` |
 | "kendi içinde tutarlı olsun" (su bütçesi Dünya'nın 2 katıydı) | nem korunumu (`conserve_moisture` 1, yeni anahtar), `land_recycle` 0.25 → 0.65, `eddy_blend` 0.005 → 0.02 (etkin difüzivite motor notundaki ~1e6 m²/s); sabit buharlaşma tavanı denenip **reddedildi** | `_su_butcesi` |
 
 ### 2.3 Çalışma biçimi istekleri
@@ -317,6 +318,7 @@ Bu sayılar dünyanın kendisidir; değiştirmek başka bir gezegen yapar.
   poligonda açık otlak ve sürü hayvancılığının ağırlığı: bitki katmanında "Bozkır (serin otlak)", hayvan katmanında "Bozkır sürüleri"
   payı. Moğolistan Platosu da yalnız ~%34 BSk (%38 BWk, gerisi Dw). Ölçüldü: yayındaki iklimde poligonda bozkır biyomu %63,
   bozkır sürüleri %59; Dünya parametreleriyle (`deney-dunya`) %19 / %18, yerine serin karışık orman %59.
+  6 Aralık kış girdabı (k 16) öncesi ve sonrası, ince ızgarada poligonda bozkır biyomu %42,9 → %13,4 (`DURUM.md`).
 
 Akıntılar: 15 saatlik gün gezegeni çok hücreli yapıyor (ölçülen kuşak
 sınırları 17°K/37°K/57°K), o yüzden Dünya'daki tek subtropikal jir yerine
@@ -463,6 +465,13 @@ buraya bak.
   sıfıra inince terim tamamen sönüyordu ve 36°K kuzeyinde en kurak ay Mart
   çıkıyordu. Yalnız geçiş aylarına yağış ekler. Kıta içine yine ulaşmaz:
   orada darboğaz sırtlardaki engellenme.
+  **6 Aralık'tan beri Dünyam'da ikinci bir yaklaşık açık:** girdap nem karışımı deniz seviyesine
+  indirilmiş sıcaklığın kuzey-güney eğimiyle büyür (`eddy_baro_k` 16, Stone 1972), mevsimi atmosfer
+  üstü ışınımın eğiminden alır (`eddy_baro_mevsim`) ve sırtlarda kısılır (`eddy_engel_m`,
+  `eddy_engel_serbest_m`). Etkin difüzivite ~4e6 m²/s (fiziksel ~1e6): eksik siklonları büyütülmüş
+  difüzyonla telafi eder. Gerçek Dünya sınaması `gorunum-arastirma` dalında (`dogrulama/`), kıta içi kış
+  yağışı (kıyıdan 700-1200 km) gözlenenin %10'undan %71'ine; yıllık yağışın uzamsal korelasyonu
+  0,29 → 0,24. Ayrıntı `_kis_girdabi`.
 - **Yağış hâlâ çok mevsimsel.** Kara min/max ay oranı 0.076 (Dünya gözlemi
   0.249); ılıman kuşakta Cf azınlık, Cw baskın. Yaz tepesini indirmek
   (`convective_c`, muson) karanın %13-16'sının sınıfını değiştirip bozkır

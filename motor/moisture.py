@@ -113,6 +113,35 @@ DEFAULTS = dict(
     # (0.470 -> 0.488), yani korukoru su eklemiyor. Bedeli yagis oraninin
     # 1.277 -> 1.381 bozulmasi. Bkz docs/06.
     eddy_blend=0.005,
+    # [P] Girdap tasimasinin BAROKLINIKLIGE baglanmasi (6 Aralik, deneme). Gezici
+    # girdaplarin nem tasimasi meridyenel sicaklik egimiyle buyur (Stone 1972;
+    # firtina yollari kisin guclu). eddy_blend sabit kalinca kisin kita icine nem
+    # ulasmiyordu: gercek Dunya'da (dogrulama/kiyas.py, 1 derece) kiyidan 2000
+    # km'den uzakta kis yagisi gozlenenin %2'si, Avrasya ici Ara-Sub 2 mm (58).
+    #   a = eddy_blend * (1 + eddy_baro_k * |dT/dy| / eddy_baro_ref)
+    # |dT/dy| ayin deniz seviyesine indirilmis sicakliginin eddy_baro_smooth_km olcekte
+    # yumusatilmisinin kuzey-guney egimi (K / 1000 km). 0 = KAPALI (bit-birebir eski davranis).
+    eddy_baro_k=0.0,
+    eddy_baro_ref=5.0,          # K / 1000 km
+    eddy_baro_smooth_km=1500.0,
+    eddy_blend_max=0.5,
+    # [P] Baroklinikligin MEVSIMI isinimdan. Motorun sicaklik alaninda kuzey-guney egimi mevsimle
+    # pek degismiyor (Dunya'da kis/yaz 1.2, Dunyam'da 0.94; gozlem 1.7: WorldClim, 35-65K), o yuzden
+    # sicakliktan turetilen kural kisi secemiyor. Egim, ayin atmosfer ustu isiniminin kuzey-guney
+    # egiminin yillik ortalamasina oranıyla (G_ay / G_yil) ** eddy_baro_mevsim olceklenir. Isinim
+    # orani 45K'de kis/yaz ~4.9; us 0.33 bunu gozlenen 1.7'ye indirir (okyanus ve atmosfer isil
+    # eylemsizligi). Yalnizca gezegenin egikligi ve yilindan; bolgeye ozel degil. 0 = KAPALI.
+    eddy_baro_mevsim=0.0,
+    # [P] Girdap karisiminda ENGELLENME (6 Aralik, deneme). grid.smooth nemi araziye bakmadan
+    # yayiyor: sirtlar engel degil, kapali bir canak (nem cukuru) her karisim artisinda islaniyordu
+    # (Dunyam Tuzak Canagi, eddy_baro_k 8: 550 -> 903 mm). Alcak seviye nem tasinimini gercekte
+    # sirtlar keser. Karisim, Gauss yerine iki yonlu ustel ozyinelemeli suzgecle yapilir (e-katlama
+    # eddy_smooth_km / sqrt(2), Gauss'la ayni varyans); her hucre sinirinda gecirgenlik
+    # exp(-|dz| / eddy_engel_m), dz iki hucrenin (deniz 0'a kelepcelenmis) yuzey yukseklik farki.
+    # Bir sirti asmak iki yamacin toplami kadar soner, duz ova ve deniz etkilenmez. Normalize: ayni
+    # suzgec birlere uygulanir. Boylamda dikis sarmalanmaz (Dunyam'da dikis okyanusta). 0 = KAPALI.
+    eddy_engel_m=0.0,
+    eddy_engel_serbest_m=0.0,  # bu farka kadar engel yok (dalgali ova ve kucuk tepeler sayilmasin)
     moist_crit_frac=0.50,  # derin konveksiyonun basladigi W/kapasite esigi
     # [P] Derin konveksiyon esiginin YUMUSAKLIGI, cap_free'nin kesri olarak.
     # 0 = KAPALI, sert max(0, W - esik): Dunya icin bit-birebir eski davranis.
@@ -368,7 +397,39 @@ def _froude_blocked(grid: Grid, surf, temp, ocean_ref, p: dict):
     return N, np.maximum(h, 1.0)
 
 
-def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
+def _engel_suzgec_kur(grid: Grid, p: dict):
+    """Engelli ustel karisim icin sinir gecirgenlikleri ve satir basina katsayilar."""
+    z = np.maximum(np.asarray(grid.elev, dtype=np.float64), 0.0)
+    H = float(p["eddy_engel_m"])
+    fs = float(p.get("eddy_engel_serbest_m", 0.0))
+    tx = np.exp(-np.maximum(np.abs(np.diff(z, axis=1)) - fs, 0.0) / H).astype(np.float32)   # (ny, nx-1)
+    ty = np.exp(-np.maximum(np.abs(np.diff(z, axis=0)) - fs, 0.0) / H).astype(np.float32)   # (ny-1, nx)
+    L = p["eddy_smooth_km"] / math.sqrt(2.0) * 1000.0                       # m
+    ax = np.exp(-np.asarray(grid.dx_m, dtype=np.float64).reshape(-1) / L).astype(np.float32)   # (ny,)
+    ay_ = np.float32(math.exp(-grid.dy_m / L))
+    return tx, ty, ax, ay_
+
+
+def _engel_uygula(W, tx, ty, ax, ay_):
+    """Iki yonlu ustel ozyinelemeli suzgec, sinirlarda gecirgenlikle (normalize edilmemis)."""
+    ny, nx = W.shape
+    # x yonu
+    f = W.copy(); b = W.copy()
+    for j in range(1, nx):
+        f[:, j] += ax * tx[:, j - 1] * f[:, j - 1]
+    for j in range(nx - 2, -1, -1):
+        b[:, j] += ax * tx[:, j] * b[:, j + 1]
+    X = f + b - W
+    # y yonu
+    f = X.copy(); b = X.copy()
+    for i in range(1, ny):
+        f[i] += ay_ * ty[i - 1] * f[i - 1]
+    for i in range(ny - 2, -1, -1):
+        b[i] += ay_ * ty[i] * b[i + 1]
+    return f + b - X
+
+
+def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None, ay=None):
     """Bir ay icin (yagis mm/ay, sutun su buhari mm) doner.
 
     kapi: (ny,nx) 0..1 ya da None — karada konvektif yagisin carpani (toprak
@@ -507,6 +568,31 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
     eff = p["precip_efficiency"]
     ed_sig = p["eddy_smooth_km"] / grid.cell_km
     ed_a = p["eddy_blend"]
+    _engel = None
+    if float(p.get("eddy_engel_m", 0.0)) > 0:
+        _tx, _ty, _ax, _ay = _engel_suzgec_kur(grid, p)
+        _norm = _engel_uygula(np.ones(grid.shape, dtype=F), _tx, _ty, _ax, _ay)
+        _engel = lambda W_: (_engel_uygula(W_.astype(F), _tx, _ty, _ax, _ay) / _norm)
+    _bk = float(p.get("eddy_baro_k", 0.0))
+    if _bk < 0 or not np.isfinite(_bk):
+        raise ValueError(f"eddy_baro_k={_bk} negatif olamaz")
+    if _bk > 0 and ed_a > 0:
+        # aylik DENIZ SEVIYESINE INDIRILMIS sicakligin buyuk olcekli kuzey-guney egimi (K / 1000 km).
+        # Yuzey sicakligi alinirsa dag yamaclarinin lapse'i egim sayiliyor ve daglarin cevresinde
+        # butun yil sahte bir girdap kusagi cikiyordu (olculdu: Dunyam'in canaginda yaz yagisi +%45).
+        T0 = np.asarray(temp, dtype=np.float64) + temperature_lapse(grid) * np.maximum(grid.elev, 0.0) / 1000.0
+        Ts = grid.smooth(T0, p["eddy_baro_smooth_km"] / grid.cell_km)
+        dTdy = np.abs(np.gradient(Ts, axis=0)) / (grid.dy_m / 1e6)
+        _gm = float(p.get("eddy_baro_mevsim", 0.0))
+        if _gm > 0 and ay is not None:
+            from .temperature import daily_insolation
+            w_ = grid.world
+            gunler = (np.arange(12) + 0.5) * w_.year_length_days / 12.0
+            Qi = daily_insolation(grid.lat, gunler, w_)                     # (12, ny); Q adı motorda dolu
+            Gq = np.abs(np.gradient(Qi, axis=1))
+            oran = np.clip(Gq[ay % 12] / np.maximum(Gq.mean(axis=0), 1e-6), 0.05, 5.0) ** _gm
+            dTdy = dTdy * oran[:, None]
+        ed_a = np.minimum(ed_a * (1.0 + _bk * dTdy / p["eddy_baro_ref"]), p["eddy_blend_max"]).astype(F)
     _soft = float(p.get("moist_crit_soft", 0.0))
     if _soft < 0 or not np.isfinite(_soft):
         raise ValueError(f"moist_crit_soft={_soft} negatif olamaz")
@@ -610,8 +696,9 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None):
         eff = (1.0 - np.exp(-step_seconds / tau)).astype(F)
 
     for _ in range(_needed_iters(grid, p)):
-        if ed_a > 0:
-            W = ((1.0 - ed_a) * W + ed_a * grid.smooth(W, ed_sig)).astype(W.dtype)
+        if np.any(ed_a > 0):
+            Wk = _engel(W) if _engel is not None else grid.smooth(W, ed_sig)
+            W = ((1.0 - ed_a) * W + ed_a * Wk).astype(W.dtype)
         Wa = ornek(W)
         Ca = ornek(C)
         # Engellenen nem YOK OLMAZ, bariyerin ruzgar ustune yagar. Silmek
@@ -698,7 +785,7 @@ _PAYLAS = None
 def _ay(m):
     grid, temp, sst, ocean_ref, u, v, p, kapi = _PAYLAS
     return solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p,
-                       None if kapi is None else kapi[m])
+                       None if kapi is None else kapi[m], ay=m)
 
 
 def _isci_sayisi(n):
@@ -732,5 +819,5 @@ def run(grid: Grid, temp, sst, ocean_ref, u, v, p: dict | None = None, kapi=None
     else:
         for m in range(n):
             precip[m], cwv[m] = solve_month(grid, temp[m], sst[m], ocean_ref[m], u[m], v[m], p,
-                                            None if kapi is None else kapi[m])
+                                            None if kapi is None else kapi[m], ay=m)
     return precip, cwv
