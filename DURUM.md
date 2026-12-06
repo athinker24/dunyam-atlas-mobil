@@ -22,7 +22,9 @@ sonra bir kez kayıyordu, test artık görünüm durunca dokunuyor). Ölçülenl
 - Su: 46 → 63 göl, ince ağ 2.120 → 2.544 kol. Kuzeydeki dağ arası havzaların tuz gölleri (56-60°K, 20-30°D)
   taşma eşiğine dolup tatlı göl oldu: 57.635 km² (1.317 m, 614 m derin), 41.444, 32.781 km².
 - Bitki: bozkır %19,8 → %12,0, serin karışık orman 9,2 → 12,0, tayga 9,2 → 13,1. Bozkır poligonunda
-  (`deney/bozkir_hedef.json`, ince ızgara) bozkır biyomu %36 → %24, serin karışık orman %15 → %29.
+  (`deney/bozkir_hedef.json`, ince ızgara, `bitki.json` → `kesit`) bozkır biyomu %42,9 → %13,4 (1,68 milyon →
+  525 bin km²), serin karışık orman %23,7 → %41,1, tayga %17,0 → %36,3. (İlk ölçüm %36 → %24 yanlış ızgara
+  sınırıyla yapılmıştı.)
 - Toprak: Kastanozem 9,4 → 3,6, Fluvisol 13,4 → 18,3, Podzol 7,2 → 8,9.
 
 Açık: bozkırı artırma yolları (sahibi: "sonra bakarız"; bölgeye özel kural yok). Main'e birleştirme sahibinin onayıyla.
