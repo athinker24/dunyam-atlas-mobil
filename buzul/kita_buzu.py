@@ -58,6 +58,51 @@ def kos(sen):
     return ad
 
 
+def bugun_sifirdan(ek, yil=15000):
+    """Bugünkü iklimle (deniz 0) sıfırdan buz: o iklim bugün de buz büyütür mü."""
+    z0, lat, lon = B.arazi(0.0)
+    T1, P1 = B.iklim_indir(os.path.join(BURASI, "_iklim_bugun%s.npz" % ek), lat, lon)
+    lat2 = lat[: len(lat) // KABA * KABA].reshape(-1, KABA).mean(1); lon2 = lon[: len(lon) // KABA * KABA].reshape(-1, KABA).mean(1)
+    H, _ = B.sia(kucult(z0), kucult(T1), kucult(P1), lat2, lon2, yil, kayit=1000)
+    np.savez_compressed(os.path.join(BURASI, "_kita_bugun0%s.npz" % ek), H=H.astype(np.float32), Hmax=H.astype(np.float32),
+                        Hbugun=H.astype(np.float32), z=kucult(z0).astype(np.float32), z0=kucult(z0).astype(np.float32), lat=lat2, lon=lon2)
+
+
+def ciz_liste(liste, cikti):
+    """liste: [(npz adı, başlık), ...] -> karşılaştırma görseli."""
+    global SENARYO, EK
+    from PIL import Image, ImageDraw, ImageFont
+    paf = []
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)
+    fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
+    for ad, baslik in liste:
+        d = np.load(os.path.join(BURASI, "_kita_%s.npz" % ad))
+        z, H, lat, lon = d["z"], d["H"], d["lat"], d["lon"]
+        r = (lat <= 66) & (lat >= -4); c = (lon >= -48) & (lon <= 42)
+        z, H, Hb = z[r][:, c], H[r][:, c], d["Hbugun"][r][:, c]
+        la = lat[r]; kara = z >= 0
+        aw = np.cos(np.radians(la))[:, None] * np.ones_like(z)
+        pay = (aw * (kara & (H > 10))).sum() / (aw * kara).sum(); payb = (aw * (kara & (Hb > 10))).sum() / (aw * kara).sum()
+        gy, gx = np.gradient(z + H)
+        golge = np.clip(0.85 - 0.004 * (gx - gy), 0.5, 1.2)
+        img = np.zeros(z.shape + (3,), np.float32); img[:] = (28, 40, 58)
+        img[kara] = np.array((150, 140, 110)); img[kara & (z < 0)] = (120, 125, 105)
+        buz = H > 10
+        img[buz] = np.stack([235 - 0.02 * H[buz], 240 - 0.015 * H[buz], 250 - 0.01 * H[buz]], -1)
+        img *= golge[..., None]
+        im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((z.shape[1] * 5, z.shape[0] * 5), Image.BICUBIC)
+        cv = Image.new("RGB", (im.width, im.height + 56), (20, 24, 32)); cv.paste(im, (0, 56))
+        dr = ImageDraw.Draw(cv)
+        dr.text((10, 6), baslik, font=fb, fill=(240, 240, 240))
+        dr.text((10, 30), "karanın %%%.1f'i buz; sonra bugün %%%.1f; en kalın %.0f m" % (100 * pay, 100 * payb, H.max()), font=f, fill=(190, 190, 190))
+        paf.append(cv)
+    W = paf[0].width; Hh = paf[0].height; sat = (len(paf) + 1) // 2
+    tv = Image.new("RGB", (W * 2 + 10, Hh * sat + 10 * (sat - 1)), (20, 24, 32))
+    for i, p_ in enumerate(paf):
+        tv.paste(p_, ((i % 2) * (W + 10), (i // 2) * (Hh + 10)))
+    tv.save(os.path.join(BURASI, cikti), optimize=True)
+
+
 def ciz():
     from PIL import Image, ImageDraw, ImageFont
     paf = []
@@ -100,7 +145,9 @@ def ciz():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "ciz":
+    if len(sys.argv) > 1 and sys.argv[1] == "bugun0":
+        bugun_sifirdan(EK)
+    elif len(sys.argv) > 1 and sys.argv[1] == "ciz":
         ciz()
     else:
         with Pool(4) as h:
