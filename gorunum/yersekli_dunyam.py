@@ -74,6 +74,8 @@ def main():
     d.text((x0, y), "Yer şekli (Hammond, taslak)", font=fb, fill=(240, 240, 240)); y += 32
     d.text((x0, y), "eşikler gerçek Dünya'da ayarlı", font=f, fill=(180, 180, 180)); y += 34
     for k, ad, dd, renk in Y.SINIF:
+        if pay[ad] < 0.0005:
+            continue
         d.rectangle([x0, y + 2, x0 + 26, y + 20], fill=renk, outline=(0, 0, 0))
         d.text((x0 + 36, y), "%s  %%%.1f" % (ad, 100 * pay[ad]), font=f, fill=(230, 230, 230))
         y += 28

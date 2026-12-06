@@ -16,16 +16,16 @@ from scipy import ndimage
 
 SINIF = [
     # (kod, ad, WTE dörtlüsü, renk)
-    (1, "Düz ova", "ova", (196, 222, 160)),
-    (2, "Dalgalı ova", "ova", (170, 205, 135)),
-    (3, "Dağınık tepeler", "tepe", (205, 190, 120)),
-    (4, "Dağınık dağlar", "dag", (190, 150, 110)),
-    (5, "Masa ve plato", "masa", (225, 195, 120)),
-    (6, "Açık tepeler", "tepe", (215, 170, 110)),
-    (7, "Açık dağlar", "dag", (175, 130, 105)),
-    (8, "Tepeler", "tepe", (195, 140, 90)),
-    (9, "Alçak dağlar", "dag", (150, 105, 85)),
-    (10, "Yüksek dağlar", "dag", (115, 85, 80)),
+    (1, "Düz ova", "ova", (190, 222, 150)),
+    (2, "Dalgalı ova", "ova", (150, 200, 120)),
+    (3, "Dağınık tepeler", "tepe", (238, 214, 105)),
+    (4, "Dağınık dağlar", "dag", (232, 150, 70)),
+    (5, "Masa ve plato", "masa", (110, 185, 200)),
+    (6, "Açık tepeler", "tepe", (215, 185, 80)),
+    (7, "Açık dağlar", "dag", (200, 105, 65)),
+    (8, "Tepeler", "tepe", (190, 160, 60)),
+    (9, "Alçak dağlar", "dag", (160, 75, 60)),
+    (10, "Yüksek dağlar", "dag", (115, 50, 55)),
 ]
 DORTLU = {k: d for k, _, d, _ in SINIF}
 FARK_SINIR = (30.0, 91.0, 152.0, 305.0, 914.0)
@@ -38,7 +38,7 @@ def egim(z, dy, dx):
     return np.hypot(gx, gy)
 
 
-def siniflandir(z, kara, dy, dx, pencere, esik=0.08, fark_carpan=1.0):
+def siniflandir(z, kara, dy, dx, pencere, esik=0.08, fark_carpan=1.0, cogunluk=0):
     """z (m), kara (bool), dy, dx (m), pencere (piksel, tek sayı), esik: hafif eğim sınırı (m/m),
     fark_carpan: kaba ızgarada eksik ölçülen yükseklik farkını düzeltme çarpanı. Sonuç: sınıf kodu (0 deniz)."""
     z = np.where(kara, z, np.nan)
@@ -73,7 +73,21 @@ def siniflandir(z, kara, dy, dx, pencere, esik=0.08, fark_carpan=1.0):
     s[D & (fs == 5)] = 9
     s[D & (fs == 6)] = 10
     s[~kara] = 0
+    if cogunluk > 1:
+        s = cogunluk_suz(s, kara, cogunluk)
     return s
+
+
+def cogunluk_suz(s, kara, n):
+    """Pikseli n x n penceredeki en sık sınıfa çevirir (Karagulle vd. 2017'nin "bölge" fikrine yakın:
+    tek tek piksel değil, çevresinin baskın yer şekli). Deniz sayılmaz."""
+    en = np.full(s.shape, -1.0, np.float32); sec = s.copy()
+    for k in range(1, 11):
+        v = ndimage.uniform_filter((s == k).astype(np.float32), n)
+        b = v > en
+        en[b] = v[b]; sec[b] = k
+    sec[~kara] = 0
+    return sec
 
 
 def dortlu(s):
