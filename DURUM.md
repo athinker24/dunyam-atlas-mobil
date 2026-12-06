@@ -4,6 +4,14 @@ Son güncelleme: 6 Aralık 2026 (kış girdabı main'e birleşti); aşağıdaki 
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## Kıta buzu (7 Aralık, `kita-buzu` dalı)
+
+Sahibi: "önerini yap". Buzul izleri (göller, morenler, fiyortlar, kazıma) artık buzul doruğundaki kıta buzu örtüsünden
+(`buzul/kita_doruk.npz`, `kita_buzu.py`; ayrıntı BUZUL.md → "Kıta buzu"): buzul çağında kara buzu %6,0 → %11,4, bugün %3,0
+(dağ buzulu, bugünkü iklimle tutarlı). Modelin bugüne kalan %8,3'lük kalıcı örtüsü seçilmedi (izostazi yok, iklim sabit).
+Su zinciri, bitki, toprak, tarım ve hayvan yeniden üretildi: göl 63 → 81 (buzul kökenli 52 → 71, buzul gölü alanı 16,6 →
+23,4 bin km²), ince ağ 2.544 → 2.585 kol; bitki ve toprak payları 0,2 puandan az değişti. Test geçti. Main'e birleşmedi.
+
 ## Kış girdabı k 16 (6 Aralık, `kis-girdabi` dalı; sahibi önizlemede baktı, "maine gidecek kadar iyi", main'e birleşti)
 
 Sahibi: "kış yağışı öncelikli", "K 16 o zaman". Motora üç anahtar (`eddy_baro_k`, `eddy_baro_mevsim`,
