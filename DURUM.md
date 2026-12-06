@@ -1,10 +1,10 @@
 # DURUM — aktif durum (her oturumun başında oku)
 
-Son güncelleme: 6 Aralık 2026 (kış girdabı, `kis-girdabi` dalı); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
+Son güncelleme: 6 Aralık 2026 (kış girdabı main'e birleşti); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
-## Kış girdabı k 16 (6 Aralık, `kis-girdabi` dalı; main'e birleşmedi)
+## Kış girdabı k 16 (6 Aralık, `kis-girdabi` dalı; sahibi önizlemede baktı, "maine gidecek kadar iyi", main'e birleşti)
 
 Sahibi: "kış yağışı öncelikli", "K 16 o zaman". Motora üç anahtar (`eddy_baro_k`, `eddy_baro_mevsim`,
 `eddy_engel_m` / `eddy_engel_serbest_m`; varsayılan kapalı, bit bit eski), Dünyam'da k 16 engelli ve mevsimli.
@@ -27,7 +27,11 @@ sonra bir kez kayıyordu, test artık görünüm durunca dokunuyor). Ölçülenl
   sınırıyla yapılmıştı.)
 - Toprak: Kastanozem 9,4 → 3,6, Fluvisol 13,4 → 18,3, Podzol 7,2 → 8,9.
 
-Açık: bozkırı artırma yolları (sahibi: "sonra bakarız"; bölgeye özel kural yok). Main'e birleştirme sahibinin onayıyla.
+Açık: bozkırı artırma yolları (sahibi: "sonra bakarız"; bölgeye özel kural yok). Konuşulan yol: "hikâye dönemi bitki
+örtüsü" diye ikinci bir okuma; sürü halkları komşu ormanı yakıp otlatarak açar (Prairie Peninsula, Macar Ovası, Tunç Çağı
+fundalıkları). Kural gezegen çapında: bozkıra yakınlık, düz arazi, kurak yıl, ormanın kuruluğu. Doğal bitki katmanı aynı kalır.
+Sahibinin işaretlediği güney Çanak şeridi (~950 bin km², 38,7-50,6°K, -5,6..25,9°D; şimdi %45 bozkır, nem oranı medyanı
+0,84) tamamen açılırsa Pontus-Hazar bozkırı (~994 bin km²) boyunda.
 
 ## Çalışma biçimi (26 Eylül'den beri)
 
