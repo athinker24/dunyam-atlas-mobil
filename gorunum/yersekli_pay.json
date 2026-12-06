@@ -1,0 +1,20 @@
+{
+ "siniflar": {
+  "Düz ova": 0.5145,
+  "Dalgalı ova": 0.0,
+  "Tepeli ova": 0.2008,
+  "Dağlı ova": 0.0645,
+  "Masa ve plato": 0.1777,
+  "Açık tepeler": 0.0,
+  "Açık dağlar": 0.0309,
+  "Tepeler": 0.0,
+  "Alçak dağlar": 0.0023,
+  "Yüksek dağlar": 0.0092
+ },
+ "dortlu": {
+  "ova": 0.7798,
+  "masa": 0.1777,
+  "tepe": 0.0,
+  "dağ": 0.0424
+ }
+}

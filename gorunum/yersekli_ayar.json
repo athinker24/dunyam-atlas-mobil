@@ -1,0 +1,30 @@
+{
+ "pencere": 5,
+ "esik": 0.04,
+ "fark_carpan": 1.0,
+ "dogru4": 0.867,
+ "dogru10": 0.737,
+ "pay_sapmasi": 0.041,
+ "bolgeler": [
+  "Alpler",
+  "Appalaşlar",
+  "Büyük Ovalar",
+  "Colorado Platosu",
+  "Himalaya ve Tibet",
+  "Orta And",
+  "Hoggar",
+  "Amazon",
+  "İskandinavya",
+  "Dekkan",
+  "Zagros",
+  "Etiyopya",
+  "Orta Avustralya",
+  "Orta Sibirya Platosu",
+  "Anadolu",
+  "Kanada Kalkanı",
+  "Rus Ovası",
+  "Kayalık Dağlar",
+  "Kazak bozkırı",
+  "Güney Afrika"
+ ]
+}
