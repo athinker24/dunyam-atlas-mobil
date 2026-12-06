@@ -132,6 +132,16 @@ DEFAULTS = dict(
     # orani 45K'de kis/yaz ~4.9; us 0.33 bunu gozlenen 1.7'ye indirir (okyanus ve atmosfer isil
     # eylemsizligi). Yalnizca gezegenin egikligi ve yilindan; bolgeye ozel degil. 0 = KAPALI.
     eddy_baro_mevsim=0.0,
+    # [P] Girdap karisiminda ENGELLENME (6 Aralik, deneme). grid.smooth nemi araziye bakmadan
+    # yayiyor: sirtlar engel degil, kapali bir canak (nem cukuru) her karisim artisinda islaniyordu
+    # (Dunyam Tuzak Canagi, eddy_baro_k 8: 550 -> 903 mm). Alcak seviye nem tasinimini gercekte
+    # sirtlar keser. Karisim, Gauss yerine iki yonlu ustel ozyinelemeli suzgecle yapilir (e-katlama
+    # eddy_smooth_km / sqrt(2), Gauss'la ayni varyans); her hucre sinirinda gecirgenlik
+    # exp(-|dz| / eddy_engel_m), dz iki hucrenin (deniz 0'a kelepcelenmis) yuzey yukseklik farki.
+    # Bir sirti asmak iki yamacin toplami kadar soner, duz ova ve deniz etkilenmez. Normalize: ayni
+    # suzgec birlere uygulanir. Boylamda dikis sarmalanmaz (Dunyam'da dikis okyanusta). 0 = KAPALI.
+    eddy_engel_m=0.0,
+    eddy_engel_serbest_m=0.0,  # bu farka kadar engel yok (dalgali ova ve kucuk tepeler sayilmasin)
     moist_crit_frac=0.50,  # derin konveksiyonun basladigi W/kapasite esigi
     # [P] Derin konveksiyon esiginin YUMUSAKLIGI, cap_free'nin kesri olarak.
     # 0 = KAPALI, sert max(0, W - esik): Dunya icin bit-birebir eski davranis.
@@ -387,6 +397,38 @@ def _froude_blocked(grid: Grid, surf, temp, ocean_ref, p: dict):
     return N, np.maximum(h, 1.0)
 
 
+def _engel_suzgec_kur(grid: Grid, p: dict):
+    """Engelli ustel karisim icin sinir gecirgenlikleri ve satir basina katsayilar."""
+    z = np.maximum(np.asarray(grid.elev, dtype=np.float64), 0.0)
+    H = float(p["eddy_engel_m"])
+    fs = float(p.get("eddy_engel_serbest_m", 0.0))
+    tx = np.exp(-np.maximum(np.abs(np.diff(z, axis=1)) - fs, 0.0) / H).astype(np.float32)   # (ny, nx-1)
+    ty = np.exp(-np.maximum(np.abs(np.diff(z, axis=0)) - fs, 0.0) / H).astype(np.float32)   # (ny-1, nx)
+    L = p["eddy_smooth_km"] / math.sqrt(2.0) * 1000.0                       # m
+    ax = np.exp(-np.asarray(grid.dx_m, dtype=np.float64).reshape(-1) / L).astype(np.float32)   # (ny,)
+    ay_ = np.float32(math.exp(-grid.dy_m / L))
+    return tx, ty, ax, ay_
+
+
+def _engel_uygula(W, tx, ty, ax, ay_):
+    """Iki yonlu ustel ozyinelemeli suzgec, sinirlarda gecirgenlikle (normalize edilmemis)."""
+    ny, nx = W.shape
+    # x yonu
+    f = W.copy(); b = W.copy()
+    for j in range(1, nx):
+        f[:, j] += ax * tx[:, j - 1] * f[:, j - 1]
+    for j in range(nx - 2, -1, -1):
+        b[:, j] += ax * tx[:, j] * b[:, j + 1]
+    X = f + b - W
+    # y yonu
+    f = X.copy(); b = X.copy()
+    for i in range(1, ny):
+        f[i] += ay_ * ty[i - 1] * f[i - 1]
+    for i in range(ny - 2, -1, -1):
+        b[i] += ay_ * ty[i] * b[i + 1]
+    return f + b - X
+
+
 def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None, ay=None):
     """Bir ay icin (yagis mm/ay, sutun su buhari mm) doner.
 
@@ -526,6 +568,11 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None, ay=N
     eff = p["precip_efficiency"]
     ed_sig = p["eddy_smooth_km"] / grid.cell_km
     ed_a = p["eddy_blend"]
+    _engel = None
+    if float(p.get("eddy_engel_m", 0.0)) > 0:
+        _tx, _ty, _ax, _ay = _engel_suzgec_kur(grid, p)
+        _norm = _engel_uygula(np.ones(grid.shape, dtype=F), _tx, _ty, _ax, _ay)
+        _engel = lambda W_: (_engel_uygula(W_.astype(F), _tx, _ty, _ax, _ay) / _norm)
     _bk = float(p.get("eddy_baro_k", 0.0))
     if _bk < 0 or not np.isfinite(_bk):
         raise ValueError(f"eddy_baro_k={_bk} negatif olamaz")
@@ -650,7 +697,8 @@ def solve_month(grid: Grid, temp, sst, ocean_ref, u, v, p: dict, kapi=None, ay=N
 
     for _ in range(_needed_iters(grid, p)):
         if np.any(ed_a > 0):
-            W = ((1.0 - ed_a) * W + ed_a * grid.smooth(W, ed_sig)).astype(W.dtype)
+            Wk = _engel(W) if _engel is not None else grid.smooth(W, ed_sig)
+            W = ((1.0 - ed_a) * W + ed_a * Wk).astype(W.dtype)
         Wa = ornek(W)
         Ca = ornek(C)
         # Engellenen nem YOK OLMAZ, bariyerin ruzgar ustune yagar. Silmek
