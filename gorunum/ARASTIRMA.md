@@ -435,6 +435,17 @@ genişler. Ana gruplar: bugünkü A 8, B 36, C 18, D 26, E 12; k 8: 7 / 34 / 17 
   büyük ve kuşaklar ITCZ ile katı kayıyor (CLAUDE.md 8).
 - Buz modelinde buz-albedo yok (bilerek); "tohum" senaryoları şişirmeydi ve kullanılmıyor.
 
+**Mevsim denemesi (eddy_baro_mevsim):** motorun sıcaklık alanında kuzey-güney eğimi mevsimle pek değişmiyor (35-65°K kış/yaz:
+gerçek Dünya'da motor 1,2, Dünyam'da 0,94; WorldClim gözlemi 1,7), o yüzden sıcaklıktan türeyen kural kışı seçemiyor.
+Mevsim, atmosfer üstü ışınımın kuzey-güney eğiminden alındı (45°K'de kış/yaz ~4,9; üs 0,33 ile gözlenen 1,7'ye iner;
+yalnız eğiklik ve yıldan). Gerçek Dünya'da kıta içi yaz fazlası biraz azaldı (1200-2000 km: 1,53 → 1,37), kış biraz arttı.
+Dünyam'da etkisi küçük: Tuzak Çanağı k 8'de 903 → 893 mm (yaz 593 → 545, kış 182 → 214), BS %5 → %6.
+
+**Teşhis:** Çanak yağışı mevsimden değil yöntemden artıyor. Girdap karışımı (`grid.smooth`) nemi araziye bakmadan yayıyor: sırtlar
+(Çanak Sıraları, Mor) engel değil. Kapalı çanak tanımı gereği nem çukuru olduğu için her karışım artışı oraya su taşıyor.
+Gerçekte alçak seviye nem taşınımını sırtlar keser. Sıradaki fiziksel adım: girdap karışımına engellenme (sırt yüksekliğine
+göre kısılan komşu karışımı); 23 Eylül'de çöl denemesinde benzeri yazılmıştı (`_col`).
+
 
 ## Kaynaklar
 
