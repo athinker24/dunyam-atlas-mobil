@@ -264,14 +264,28 @@ const RENK = async () => { const A = window.__atlas, a = [];
     // gole dokununca ayrintida Gol satiri
     if (await p.evaluate(() => !!window.__atlas.D.su)) {
       await kad2("Köppen"); await p.keyboard.press("0"); await bekle(500);
+      // gorunum sifirlama kayarak biter: hedef ekran konumu kayma surerken hesaplanirsa dokunus gole dusmuyor (6 Aralik)
+      // (bir kez dokunustan hemen once harita 17 px kaydi: katman gecisinden sonra baslik yuksekligi degisince; 1 sn boyunca sabit olmali)
+      for (let n = 0, onc = "", ayni = 0; n < 40 && ayni < 4; n++) { const g = await p.evaluate(() => { const s = window.__atlas.durum(); return [s.ox, s.oy, s.olcek].map(v => v.toFixed(2)).join(); });
+        ayni = g === onc ? ayni + 1 : 0; onc = g; await bekle(250); }
       const hedef = await p.evaluate(() => { const A = window.__atlas, D = A.D, s = A.durum(), B = D.B;
-        const L = [...D.su.goller].sort((a, b) => b.alan - a.alan)[0], k = L.kutu, c = document.createElement("canvas").getContext("2d");
+        // buyukten kucuge, ust baslik ve alt kadranin disinda, kiyidan en az 3 hucre icerde kalan ilk nokta (6 Aralik: 1 hucrelik pay
+        // uzun dar golde dokunusu ara sira kiyiya dusuruyordu)
+        const c = document.createElement("canvas").getContext("2d");
+        for (const L of [...D.su.goller].sort((a, b) => b.alan - a.alan).slice(0, 8)) { const k = L.kutu;
         for (let i = 1; i < 20; i++) for (let j = 1; j < 20; j++) { const lo = k[0] + (k[2] - k[0]) * i / 20, la = k[1] + (k[3] - k[1]) * j / 20;
           const dx = (B[2] - B[0]) / D.W, dy = (B[3] - B[1]) / D.H, ic = (x, y) => c.isPointInPath(L.yol, x, y, "evenodd");
-          if (ic(lo, la) && ic(lo - dx, la) && ic(lo + dx, la) && ic(lo, la - dy) && ic(lo, la + dy)) return { x: s.ox + (lo - B[0]) / (B[2] - B[0]) * D.W * s.olcek, y: s.oy + (B[3] - la) / (B[3] - B[1]) * D.H * s.olcek }; }
+          const x = s.ox + (lo - B[0]) / (B[2] - B[0]) * D.W * s.olcek, y = s.oy + (B[3] - la) / (B[3] - B[1]) * D.H * s.olcek;
+          if (x > 40 && x < innerWidth - 40 && y > 140 && y < innerHeight - 200 &&
+              [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2], [-2, 2], [2, -2]].every(([a, b]) => ic(lo + a * dx, la + b * dy))) return { x, y }; } }
         return null; });
-      if (hedef) { await p.touchscreen.tap(hedef.x, hedef.y); await bekle(500); await p.evaluate(() => document.querySelector("#cagri").click()); await bekle(600);
+      const DB = () => p.evaluate(() => { const s = window.__atlas.durum(); return JSON.stringify({ ox: s.ox, oy: s.oy, o: s.olcek, sec: s.sec, d: s.detay, k: s.katman }); });
+      const d0 = hedef && await DB();
+      if (hedef) { await p.touchscreen.tap(hedef.x, hedef.y); await bekle(500); var d1 = await DB(); await p.evaluate(() => document.querySelector("#cagri").click()); await bekle(600);
+        // kart bolumleri bosta dolar (veri gorselleri); sabit bekleme yerine satiri bekle
+        await p.waitForFunction(() => [...document.querySelectorAll("#detay-ic .kalem")].some(e => /^\s*Göl/.test(e.textContent)), null, { timeout: 10000 }).catch(() => {});
         const t = await p.evaluate(() => [...document.querySelectorAll("#detay-ic .kalem")].map(e => e.textContent).find(x => /^\s*Göl/.test(x)) || "");
+        console.log("HATA_AYIKLA", JSON.stringify(hedef), d0, d1, await DB());
         denetle("gole dokununca ayrintida gol satiri", /Göl/.test(t) && /km²/.test(t), t.slice(0, 70));
         await p.keyboard.press("Escape"); await bekle(300); await p.keyboard.press("Escape"); await bekle(300); }
       else denetle("gole dokununca ayrintida gol satiri", false, "gol icinde nokta bulunamadi");
