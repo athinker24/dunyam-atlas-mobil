@@ -6,7 +6,14 @@ ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
 ## 12-30°K kuşağı çöl olsun (7 Aralık, `col-kusagi` dalı; sahibi işaretli ekran görüntüsüyle: "çizgilerin arası bozkır değil de çöl olsaydı çok iyi olurdu", sonra "işe yarayanlar çok değiştiriyor… 1 veya 2 olabilir")
 
-Karar: seçenek 1, muson 0,8 → 0,4 (iç deniz ılık kaldı). Tam üretim (atlas sürüm d56bae502b, 12/12; buzul çağı, kıta buzu,
+Son karar (sahibi: "A deneyelim"): muson 0,4 + kış fırtınası kapalı (`storm_c` 60 → 0). Tam üretim (atlas sürüm 0f8529e1d0,
+12/12; test 36/36). Main'e (iki jir, muson 0,8, fırtına açık) göre 0,25°: kuşakta çöl %16 → %45, bozkır %57 → %37; karada
+bozkır %23,4 → %18,2, çöl %5,7 → %15,7; kara yağışı 778 → 735 mm; 36-50°K kış 173 → 267 mm, yaz 359 → 253; ≥50°K kış 168 → 195;
+Cs 6,0 → 4,9, Cw 15,1 → 11,7. Bozkır poligonunda bozkır biyomu %23 → %44, bozkır sürüleri %20 → %37. Buzul çağı kara buzu
+%5,5 → %8,8 (kaba doruk 1,50 → 2,70 milyon km²), bugünkü buz %1,5 → %1,7. Nehir kolu 1.852 → 1.954, göl 53 → 55. Tarım
+ortalaması 42,1 → 38,2.
+
+Ara adım (yalnız muson 0,4): seçenek 1, muson 0,8 → 0,4 (iç deniz ılık kaldı). Tam üretim (atlas sürüm d56bae502b, 12/12; buzul çağı, kıta buzu,
 izler, su, bitki, toprak, tarım, hayvan; test 36/36). Main'e (iki jir, muson 0,8) göre 0,25°:
 - Kuşakta çöl %16 → %28, bozkır %57 → %52; kuşak yağışı 495 → 412 mm.
 - Yaz yağışı azaldı, kış yağışı arttı: 36-50°K kış 173 → 238 mm, yaz 359 → 247; ≥50°K kış 168 → 181. Kara 778 → 723 mm.
