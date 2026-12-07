@@ -12,6 +12,16 @@ Sahibi: "önerini yap". Buzul izleri (göller, morenler, fiyortlar, kazıma) art
 Su zinciri, bitki, toprak, tarım ve hayvan yeniden üretildi: göl 63 → 81 (buzul kökenli 52 → 71, buzul gölü alanı 16,6 →
 23,4 bin km²), ince ağ 2.544 → 2.585 kol; bitki ve toprak payları 0,2 puandan az değişti. Test geçti. Main'e birleşmedi.
 
+## Sabit renk ölçekleri (6 Aralık, `olcek-sabit` dalı)
+
+Sahibi: "parametrelerin tamamını gerçek dünyaya göre sabitle… ikisine bakınca aynı şeyi anlatsın". Dünyam'ın sıcaklık,
+yağış, gündüz/gece ve dolaşım zemini yüzdelik (eşit alanlı) rampadan Gerçek Dünya uygulamasının sabit ölçeklerine geçti
+(`app.js` `OLCEK`); sonra sahibi: "bizim dünyaya daha uygun bir aralığa getirelim": sıcaklık ayda −30…30, yılda −20…30 °C;
+yağış karekök, ayda 0-300, yılda 0-3000 mm (Dünyam karasının %1-99'u ve %95'i bu aralıkta; Gerçek Dünya da aynı aralığa çekildi); deniz suyu −2…32 °C;
+rüzgâr 0-20,8 m/s, etiketler bofor sınırlarında; aylık kar örtülü/örtüsüz (kalınlık kartta). Bantlı seçenekte sınırlar
+atlaslardaki gibi (yağış ayda 10/25/50/100/200 mm, sıcaklık 10 °C).
+Araştırma: Kovesi 2015, Crameri vd. 2020, USGS ve IRI yağış haritaları. Test geçti.
+
 ## Kış girdabı k 16 (6 Aralık, `kis-girdabi` dalı; sahibi önizlemede baktı, "maine gidecek kadar iyi", main'e birleşti)
 
 Sahibi: "kış yağışı öncelikli", "K 16 o zaman". Motora üç anahtar (`eddy_baro_k`, `eddy_baro_mevsim`,
