@@ -15,13 +15,19 @@ kontrol senaryosu: buzul doruğu iklimi 25 bin yıl, sıfırdan) doruğun buz ka
 (git'te). `izler.py` buzul çağının kütle dengesini ve akış yönünü bu örtünün yüzeyinden (yatak + buz) hesaplar;
 örtünün ucunu ince arazide buz dilleri çizer (kaba kenar yarım kaba hücre Gauss, 30 m altı yok).
 
-| | dağ buzulu (önceki) | kıta buzu (şimdi) |
-|---|---|---|
-| buzul doruğunda kara buzu | %6,0 | %11,4 (kaba modelde %10,8) |
-| 50°K kuzeyi | %19 | ~%36 |
-| büyük buzul dili (≥300 km²) | 521 | 1037 |
-| moren seti gölü adayı | 133 | 161 |
-| fiyort | 25 | 51 |
+| | dağ buzulu (main) | kıta buzu, k 16 (`kita-buzu`) | kıta buzu, rüzgâr ayarı (`deney-ruzgar`, 7 Aralık) |
+|---|---|---|---|
+| buzul doruğunda kara buzu | %6,0 | %11,4 (kaba modelde %10,8) | %6,4 (kaba %5,5) |
+| 50°K kuzeyi | %19 | ~%36 | ~%20 |
+| büyük buzul dili (≥300 km²) | 521 | 1037 | 697 |
+| moren seti gölü adayı | 133 | 161 | 115 |
+| fiyort | 25 | 51 | 32 |
+| bugünkü dağ buzu | %3,0 | %3,0 | %1,5 |
+
+`deney-ruzgar` (DENEME): rüzgâr ve nem bütçesi gerçek Dünya'ya göre yeniden ayarlanınca (`dunyam.json` → `_ruzgar_ayari`,
+`eddy_baro_k` 16 → 6) buzul çağının kuzey kışı kurudu (40-50°K Kasım-Mart 143 → 93 mm) ve örtü yarıya indi; yalnız
+Mor ve kuzey dağlarının üstünde kalıyor. Aşağıdaki paragrafın sayıları k 16 koşusundandır; bu ayarda doruktan bugünkü
+iklimle kalan (seçilmeyen) örtü kaba modelde %8,4 yerine %4,4, "buzsuz başlarsa" koşusu yinelenmedi.
 
 **Bugünkü buz** dağ buzulu yaklaşığından (bugünkü iklim, çıplak arazinin kütle dengesi): karanın %3,0'ı; kıta buzu modelinin
 "bugünkü iklim, buzsuz başlarsa" sonucuyla (%3,2) aynı. Kıta buzu modelinde doruktan bugünkü iklimle erime karanın %8,3'ünde

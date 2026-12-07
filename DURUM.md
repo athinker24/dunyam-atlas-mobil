@@ -21,8 +21,14 @@ uygulama testi 36/36). Main'e göre (0,25°, alan ağırlıklı kara):
   (kıyıdan 700-1200 km 0,83); fark Dünyam'ın coğrafyasından. Sahibinin "kış yağışı öncelikli" isteğine ters yönde.
 - Çöl küçüldü, bozkır büyüdü: BW 14,8 → 5,9, BS 16,7 → 23,8. Bozkır poligonunda bozkır biyomu %13 → %23, bozkır
   sürüleri %12 → %20; Çanak 701 → 524 mm (kış 99 → 50).
-- Buzul çağı kuzeyi de kurudu (40-50°K kış 143 → 93 mm): kıta buzu doruğu 5,32 → 1,76 milyon km². Göl 63 → 52,
-  nehir kolu 2.544 → 1.799.
+- Buzul çağı kuzeyi de kurudu (40-50°K kış 143 → 93 mm). Kıta buzu (`kita-buzu` dalındaki onaylı örtüyle, main'de
+  yalnız dağ buzulu var): buzul doruğunda kara buzu %11,4 → %6,4 (main'in dağ buzulu %6,0), 50°K kuzeyi ~%35 → ~%20,
+  ≥300 km² buzul dili 1.037 → 697, fiyort 51 → 32, moren gölü adayı 161 → 115; bugünkü dağ buzu %3,0 → %1,5.
+  Kaba modelde doruk 3,47 → 1,76 milyon km². (İlk raporda "5,32 → 1,76" yazıldı: yanlış koşuyla, k 16 engelsiz
+  `_kita_kontrol_k16`, karşılaştırılmıştı; onaylı örtü `_kita_kontrol_ek16`.)
+- Su: göl `kita-buzu`/`yagis-ince`'de 81, main'de 63, şimdi 52; nehir kolu 2.585 / 2.544 → 1.799 (akış azaldı: kara
+  yağışı 880 → 761 mm, akış/yağış 0,34).
+- Tarım ortalama puanı 38,9 → 41,3 (yağmurla 37,4 → 40,2); en uygun ekin buğday %43,8, mısır %14,1, çeltik %12,5.
 
 Önizleme: https://deney-ruzgar-dunyam-atlas-mobil.qarb0natalha2434.workers.dev
 
