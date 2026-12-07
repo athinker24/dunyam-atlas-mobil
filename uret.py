@@ -503,7 +503,8 @@ def main():
     dokubilgi = doku.uret(w, bolge, K[y0:y1, x0:x1], (y0, y1, x0, x1),
                           os.path.dirname(os.path.abspath(a.cikti)),
                           olcek=max(1, int(round(hucre / 0.033))),
-                          iklim=(_T0, P[:, y0:y1, x0:x1], _lapse))
+                          iklim=(_T0, P[:, y0:y1, x0:x1], _lapse,
+                                 np.asarray(r["u"])[:, y0:y1, x0:x1], np.asarray(r["v"])[:, y0:y1, x0:x1]))
     if dokubilgi["kabartma_ortusme"] is not None and dokubilgi["kabartma_ortusme"] < 0.95:
         print("UYARI: kabartma gorseli karaya %.1f%% oturuyor (<%%95). Arazi degistiyse "
               "editor gorselini yeniden al: python kabartma_kaydet.py <gorsel>"

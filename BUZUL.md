@@ -6,6 +6,40 @@ her şey motorun iklimi ve arazi hesabından türetildi, elle konmadı.
 Başka bir oturum ya da yapay zekâ için kısa okuma bu dosya; sayılar
 `buzul/izler.json`'da (makine için), haritalar `buzul/*.png`.
 
+## Kıta buzu (7 Aralık; sahibi: "kıta buzu olsun", sonra "önerini yap")
+
+27 Eylül kararı ("ovalarda kıta buz örtüsü yok") **geçersiz**. Kış girdabı k 16 (6 Aralık, `dunyam.json` → `_kis_girdabi`)
+kuzeye kış karı taşıyınca buzul doruğunda örtü kendiliğinden kuruluyor; tohum ya da soğuk başlangıç yok.
+`buzul/kita_buzu.py` (buzul.py'nin SIA'sı, yükseklik ve kütle dengesi geri beslemesiyle zaman içinde; ~0,53° kaba ızgara,
+kontrol senaryosu: buzul doruğu iklimi 25 bin yıl, sıfırdan) doruğun buz kalınlığını `buzul/kita_doruk.npz`'e yazar
+(git'te). `izler.py` buzul çağının kütle dengesini ve akış yönünü bu örtünün yüzeyinden (yatak + buz) hesaplar;
+örtünün ucunu ince arazide buz dilleri çizer (kaba kenar yarım kaba hücre Gauss, 30 m altı yok).
+
+| | dağ buzulu (main) | kıta buzu, k 16 (`kita-buzu`) | kıta buzu, rüzgâr ayarı (`deney-ruzgar`, 7 Aralık) |
+|---|---|---|---|
+| buzul doruğunda kara buzu | %6,0 | %11,4 (kaba modelde %10,8) | %6,4 (kaba %5,5) |
+| 50°K kuzeyi | %19 | ~%36 | ~%20 |
+| büyük buzul dili (≥300 km²) | 521 | 1037 | 697 |
+| moren seti gölü adayı | 133 | 161 | 115 |
+| fiyort | 25 | 51 | 32 |
+| bugünkü dağ buzu | %3,0 | %3,0 | %1,5 |
+
+`deney-ruzgar` (DENEME): rüzgâr ve nem bütçesi gerçek Dünya'ya göre yeniden ayarlanınca (`dunyam.json` → `_ruzgar_ayari`,
+`eddy_baro_k` 16 → 6) buzul çağının kuzey kışı kurudu (40-50°K Kasım-Mart 143 → 93 mm) ve örtü yarıya indi; yalnız
+Mor ve kuzey dağlarının üstünde kalıyor. Aşağıdaki paragrafın sayıları k 16 koşusundandır; bu ayarda doruktan bugünkü
+iklimle kalan (seçilmeyen) örtü kaba modelde %8,4 yerine %4,4, "buzsuz başlarsa" koşusu yinelenmedi.
+
+**Bugünkü buz** dağ buzulu yaklaşığından (bugünkü iklim, çıplak arazinin kütle dengesi): karanın %3,0'ı; kıta buzu modelinin
+"bugünkü iklim, buzsuz başlarsa" sonucuyla (%3,2) aynı. Kıta buzu modelinde doruktan bugünkü iklimle erime karanın %8,3'ünde
+DURUYOR (30 bin yıl koşuldu, 12 bin yıldan sonra değişmiyor; dağların üstünde, yatak ortalama 2.000 m, buz ortalama 1.340 m,
+toplam 2,6 milyon km²). Bu kalıcı kol **seçilmedi**: modelde izostazi yok (buzun yükü yatağı çökertir, yüzey alçalır, örtü
+kararsızlaşır) ve bugünkü iklim sabit (Holosen'in başındaki yörünge kaynaklı yaz ısınması yok; Kordilyera buz örtüsü aynı
+enlemde, dağlar üstünde, tamamen eridi). Seçilseydi bugünkü iklimin, Köppen'in, suyun ve bitki örtüsünün buzla yeniden
+kurulması gerekirdi. Ayrıntı `gorunum/ARASTIRMA.md` (gorunum-arastirma dalı).
+
+Yeniden üretmek: `python buzul/kita_buzu.py` (KITA_SEN=kontrol; ~30-60 dk) → `python buzul/izler.py` →
+`(cd buzul && python izler_ciz.py)` → SU.md'deki su zinciri → bitki, toprak, tarım, hayvan.
+
 ## Karar (27 Eylül)
 
 | ne | değer | neden |
@@ -13,7 +47,7 @@ Başka bir oturum ya da yapay zekâ için kısa okuma bu dosya; sayılar
 | buzul çağı soğuması | −6 °C (deniz seviyesi küresel ortalama) | Dünya'nın son buzul maksimumu −6.1 °C (Tierney vd. 2020, Nature 584) |
 | eksen eğikliği, buzul çağında | 22° (bugün 28°) | yazları serinleten Milankoviç tetikleyicisi; −6 °C tek başına buzu %4.9'da bırakıyor, 22° ile %6.7 |
 | deniz seviyesi, buzul çağında | −120 m | Dünya'nın son buzul maksimumu |
-| ovalarda kıta buz örtüsü | **yok** | motorun kurallarıyla çıkmıyor (aşağı bak); sahibi yapay bir örtü istemedi |
+| ovalarda kıta buz örtüsü | ~~yok~~ **var (7 Aralık, yukarı bak)** | 27 Eylül'de motorun kurallarıyla çıkmıyordu; kış girdabından sonra çıkıyor |
 
 Seçenekler `buzul/senaryolar.png`'de: bugün, −6 °C, −6 °C + 22°, −8 °C.
 
