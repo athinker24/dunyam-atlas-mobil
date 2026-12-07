@@ -115,6 +115,7 @@ elenen kollar `dunya/dunyam.json` içindeki `_` ile başlayan notlarda.
 | "sol üstteki bölge çok soğuk" | dünyanın sahibi araziyi kendisi alçalttı | `_bekleyen` |
 | "kış yağışı dünya genelinde çok az, kar da" | fırtına yolu terimi, `storm_c` 60 (yeni parametre) | `_firtina` |
 | "kış yağışı kıta içine ulaşmıyor; kış yağışı öncelikli" (6 Aralık) | girdap nem karışımı baroklinikliğe bağlı ve sırtlarda engelli: `eddy_baro_k` 16, `eddy_baro_mevsim` 0.33, `eddy_engel_m` 1000, `eddy_engel_serbest_m` 600 (yeni anahtarlar, motorda 0 = kapalı); gerçek Dünya'da sınandı (Köppen ana 0,488 → 0,542). Bedeli Tuzak Çanağı bozkırı; bozkırı artırma yolları sonra. `deney-ruzgar`'da (7 Aralık, main'de) k 6, rüzgâr ve nem bütçesiyle birlikte | `_kis_girdabi`, `_ruzgar_ayari` |
+| "12-30°K arası bozkır değil de çöl olsaydı" (7 Aralık) | muson `monsoon_k_hpa_per_k` 0,8 → 0,4: kuşakta çöl %16 → %28 (gerçek Dünya'da Köppen 0,599 → 0,611). Çoğunluğu çöl yapan kollar (muson 0, iç deniz ılık değil) kuzeyin yazını kurutuyordu; sahibi: "çok değiştiriyor". Yan etki: kış yağışı ve bozkır poligonunda otlak arttı | `_col_kusagi` |
 | "kendi içinde tutarlı olsun" (su bütçesi Dünya'nın 2 katıydı) | nem korunumu (`conserve_moisture` 1, yeni anahtar), `land_recycle` 0.25 → 0.65, `eddy_blend` 0.005 → 0.02 (etkin difüzivite motor notundaki ~1e6 m²/s); sabit buharlaşma tavanı denenip **reddedildi** | `_su_butcesi` |
 
 ### 2.3 Çalışma biçimi istekleri

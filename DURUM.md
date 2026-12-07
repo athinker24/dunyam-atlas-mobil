@@ -4,7 +4,19 @@ Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` ve `akinti-iki-jir` main'e birle
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
-## 12-30°K kuşağı çöl olsun (7 Aralık, `col-kusagi` dalı; sahibi işaretli ekran görüntüsüyle: "çizgilerin arası bozkır değil de çöl olsaydı çok iyi olurdu"; karar bekliyor)
+## 12-30°K kuşağı çöl olsun (7 Aralık, `col-kusagi` dalı; sahibi işaretli ekran görüntüsüyle: "çizgilerin arası bozkır değil de çöl olsaydı çok iyi olurdu", sonra "işe yarayanlar çok değiştiriyor… 1 veya 2 olabilir")
+
+Karar: seçenek 1, muson 0,8 → 0,4 (iç deniz ılık kaldı). Tam üretim (atlas sürüm d56bae502b, 12/12; buzul çağı, kıta buzu,
+izler, su, bitki, toprak, tarım, hayvan; test 36/36). Main'e (iki jir, muson 0,8) göre 0,25°:
+- Kuşakta çöl %16 → %28, bozkır %57 → %52; kuşak yağışı 495 → 412 mm.
+- Yaz yağışı azaldı, kış yağışı arttı: 36-50°K kış 173 → 238 mm, yaz 359 → 247; ≥50°K kış 168 → 181. Kara 778 → 723 mm.
+- A/B/C/D/E 9,5/29,1/22,0/28,5/10,9 → 9,5/33,5/19,7/28,1/9,2; BW 5,7 → 9,4; Cw 15,1 → 11,8, Cf 1,0 → 2,1.
+- Bozkır poligonu: bozkır biyomu %23 → %45, bozkır sürüleri %20 → %38, BS %11 → %18.
+- Buzul çağı kara buzu %5,5 → %7,1 (kaba doruk 1,50 → 2,15 milyon km²); nehir kolu 1.852 → 1.768, göl 53 → 56. Tarım
+  ortalaması 42,1 → 40,5.
+Önizleme: https://col-kusagi-dunyam-atlas-mobil.qarb0natalha2434.workers.dev
+
+Teşhis ve elenen seçenekler:
 
 Teşhis (0,5°, iki jirli main): kuşakta kara %13 çöl, %62 bozkır; yıllık ortalama ~17 °C (Sahra kuşağı 22-25), yağış ~400 mm.
 Bozkır hücrelerinin yarısı için yağış %32 azalmalı ya da hava 10 °C ısınmalı. Terimler (1°, kapatınca kuşak yağışı / çöl payı):
