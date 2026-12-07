@@ -23,6 +23,9 @@ kadar 0.066'ydi, sahibi telefonda "goruntu blurlu" dedi):
                       ayrilarak cikarilir; gorsel yoksa yukseklikten
                       hesaplanan golgeye duser.
   data/kabartma_gri.jpg L, ince yukseklikten (yukaridaki) tepe golgesi.
+  data/yagis_yil.png, data/yagis_01..12.png  L, yarim cozunurluk, ince yagis (_yagis_carpan: hucre icinde ruzgar
+                      yonune gore yamac ve yukseklik etkisi, hucre ortalamasi korunur); atlas.json'daki
+                      yagis kodlamasiyla ayni bayt (kok olcek). Koppen ve kar dokulari da bu yagisla.
   data/kar_yil.png, data/kar_01..12.png  L, kar ortusu doku cozunurlugunde
                       (iklim verilirse): sicaklik deniz seviyesine indirilip
                       ince yukseklikle kaldirilir, yagis ara degerlenir,
@@ -99,19 +102,71 @@ def _ince_metre(w, metre, cy, cx):
     return np.where(ic, m_hi + d, m_hi), True
 
 
-def _ince_iklim(iklim, z, olcek, H, W):
+# Ince yagis (7 Aralik, sahibi: "yagmur haritasi cok detaysiz"): motorun yagisi ~0,26 derecelik hucrede; hucre
+# icinde iki gezegen capinda kuralla yeniden dagitilir, hucre ortalamasi korunur.
+#  1) Ruzgar yonune gore yamac etkisi (CHELSA, Karger vd. 2017; teknik belgede ruzgarustu/ruzgaralti carpani
+#     ~0,7..1,3): noktanin 11-90 km ruzgarustundeki araziden ne kadar yukarida oldugu (uzaklikla agirlikli
+#     egim acisi), o ayin yuzey ruzgariyla; sakin havada etki zayiflar.
+#  2) Yukseklik etkisi (PRISM'in yagis-yukseklik bagintisi, Daly vd. 1994): hucre ortalamasindan her 100 m
+#     yukarisi YAGIS_YUKSEKLIK kadar fazla (ustel), 0,5..2 kat.
+# Iki carpanin hucre boyu (2 hucre genisliginde kutu) ortalamasina bolunur: hucrenin toplam yagisi degismez,
+# yalniz ici yeniden dagilir. Uretilmis ayrintidir, motorun hesabi degil.
+YAGIS_YUKSEKLIK = 0.0006         # 1/m: ~%6 / 100 m (daglik bolgelerde siklikla verilen %5-10 araliginin alti)
+YAGIS_RUZGAR_KM = (11, 22, 33, 44, 55, 66, 77, 88)
+
+
+def _yagis_carpan(z, u, v, olcek, pxkm):
+    """z: ince yukseklik (m, deniz 0), u, v: ince ruzgar (m/s, dogu+, kuzey+). Doner: hucre ortalamasi 1 carpan."""
+    zs = np.maximum(z, 0).astype(np.float32)
+    H, W = zs.shape
+    sp = np.hypot(u, v) + 1e-6
+    ux, vy = u / sp, v / sp
+    satir = np.arange(H, dtype=np.float32)[:, None]; sutun = np.arange(W, dtype=np.float32)[None, :]
+    acc = np.zeros_like(zs); ws = 0.0
+    for k, km in enumerate(YAGIS_RUZGAR_KM, 1):
+        d = km / pxkm
+        # ruzgarustu: ruzgarin geldigi yon; satir guneye artar (kuzey ruzgari = v > 0 -> ruzgarustu guneyde)
+        zu = ndimage.map_coordinates(zs, [satir + vy * d, sutun - ux * d], order=1, mode="nearest")
+        acc += np.arctan((zs - zu) / (km * 1000.0) * 10.0) / k; ws += 1.0 / k
+    yamac = np.clip(1 + 1.5 * np.tanh(acc / ws * 3) * np.clip(sp / 6.0, 0, 1), 0.7, 1.3)
+    kutu = 2 * olcek + 1
+    zbar = ndimage.uniform_filter(zs, kutu, mode="nearest")
+    f = yamac * np.clip(np.exp(YAGIS_YUKSEKLIK * (zs - zbar)), 0.5, 2.0)
+    return f / ndimage.uniform_filter(f, kutu, mode="nearest")
+
+
+def _ince_iklim(iklim, z, olcek, H, W, pxkm=None):
     """Hucre iklimini doku pikseline: sicaklik deniz seviyesinde ara degerlenir ve
-    ince yukseklikle yeniden kaldirilir (motorun lapse'i), yagis ara degerlenir.
-    Yagisin yeri hucreden (~0.26 derece) ince DEGILDIR."""
-    T0, P, lapse = iklim
+    ince yukseklikle yeniden kaldirilir (motorun lapse'i). Yagis ara degerlenir; iklim
+    ruzgari da tasiyorsa (T0, P, lapse, U, V) hucre icinde _yagis_carpan ile dagitilir."""
+    T0, P, lapse = iklim[:3]
+    UV = iklim[3:5] if len(iklim) >= 5 and pxkm else None
     yy = (np.arange(H) + 0.5) / olcek - 0.5
     xx = (np.arange(W) + 0.5) / olcek - 0.5
     YY, XX = np.meshgrid(yy.astype(np.float32), xx.astype(np.float32), indexing="ij")
     Tf = np.empty((12, H, W), np.float32); Pf = np.empty((12, H, W), np.float32)
+    ara = lambda a: ndimage.map_coordinates(np.asarray(a, np.float32), [YY, XX], order=1, mode="nearest")
     for m in range(12):
-        Tf[m] = ndimage.map_coordinates(T0[m].astype(np.float32), [YY, XX], order=1, mode="nearest") - lapse * np.maximum(z, 0) / 1000.0
-        Pf[m] = np.maximum(ndimage.map_coordinates(P[m].astype(np.float32), [YY, XX], order=1, mode="nearest"), 0.0)
+        Tf[m] = ara(T0[m]) - lapse * np.maximum(z, 0) / 1000.0
+        Pf[m] = np.maximum(ara(P[m]), 0.0)
+        if UV is not None:
+            Pf[m] *= _yagis_carpan(z, ara(UV[0][m]), ara(UV[1][m]), olcek, pxkm)
     return Tf, Pf
+
+
+def _yagis_yaz(Pf, kara_hi, ay_hi, yil_lo, yil_hi, cikti_dir):
+    """Ince yagis dokulari: atlas.json'daki aylik (aylik.P) ve yillik (fields.prec_yil) yagisla AYNI bayt
+    kodlamasi (kok olcek, 1..255; deniz 0): uygulama hucre alani yerine bunlari baglar, renk tablosu ayni."""
+    # yarim cozunurluk (~0,066 derece, ~7 km): tam cozunurlukte ay basina ~0,8 MB'ti (gurultulu doku iyi sikismiyor)
+    yari = lambda a: a[: a.shape[0] // 2 * 2, : a.shape[1] // 2 * 2].reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2).mean((1, 3))
+    kara = yari(kara_hi.astype(np.float32)) > 0.02
+    Pf = np.stack([yari(Pf[m]) for m in range(12)])
+    def kod(a, lo, hi):
+        x = np.sqrt(np.clip((a - lo) / max(hi - lo, 1e-9), 0, 1))
+        return np.where(kara, np.clip(np.round(x * 254) + 1, 1, 255), 0).astype(np.uint8)
+    for m in range(12):
+        Image.fromarray(kod(Pf[m], 0.0, ay_hi)).save(os.path.join(cikti_dir, "yagis_%02d.png" % (m + 1)), optimize=True)
+    Image.fromarray(kod(Pf.sum(0), yil_lo, yil_hi)).save(os.path.join(cikti_dir, "yagis_yil.png"), optimize=True)
 
 
 def _kar_yaz(Tf, Pf, kara_hi, cikti_dir):
@@ -274,7 +329,7 @@ def uret(w, bolge: dict, K: np.ndarray, pencere, cikti_dir: str, olcek: int = OL
     Tf = Pf = None
     if iklim is not None:
         from motor import koppen
-        Tf, Pf = _ince_iklim(iklim, m_hi, olcek, H, W)
+        Tf, Pf = _ince_iklim(iklim, m_hi, olcek, H, W, pxkm=(B[3] - B[1]) / H * 111.2)
         Ku = koppen.classify(Tf, Pf).astype(np.uint8)
         sig = 0.8                                  # ince sinif yalniz pikselden yumusatilir
     else:
@@ -294,6 +349,9 @@ def uret(w, bolge: dict, K: np.ndarray, pencere, cikti_dir: str, olcek: int = OL
 
     if Tf is not None:
         _kar_yaz(Tf, Pf, kara_hi, cikti_dir)
+        if len(iklim) >= 5 and "aylik" in bolge:
+            fy = bolge["fields"]["prec_yil"]
+            _yagis_yaz(Pf, kara_hi, bolge["aylik"]["P"]["hi"], fy["lo"], fy["hi"], cikti_dir)
         del Tf, Pf
     # yukseklik (kara), karekok olcek
     ust = float(max(m_hi[kara_hi > 0.5].max(), 1.0))
@@ -312,5 +370,5 @@ def uret(w, bolge: dict, K: np.ndarray, pencere, cikti_dir: str, olcek: int = OL
     _kabartma_yaz(kg, kara_hi, os.path.join(cikti_dir, "kabartma_gri.jpg"))
     _kabartma_yaz(_kabartma_birlesik(k, kg, kara_hi, olcek), kara_hi, os.path.join(cikti_dir, "kabartma_bir.jpg"))
 
-    return {"olcek": olcek, "w": W, "h": H, "yukseklik_ust": round(ust, 1), "ince16": ince16, "kar": iklim is not None,
+    return {"olcek": olcek, "w": W, "h": H, "yukseklik_ust": round(ust, 1), "ince16": ince16, "kar": iklim is not None, "yagis": iklim is not None and len(iklim) >= 5,
             "kabartma": kaynak, "kabartma_ortusme": None if iou is None else round(iou, 4)}

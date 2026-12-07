@@ -1594,22 +1594,29 @@ function baslat(J, resimler){
     else if(on){ const i = isler2.findIndex(g => g.ad === ad); if(i > 0) isler2.unshift(isler2.splice(i, 1)[0]); }
     return null; }
 
-  /* --- ince kar dokusu (doku.py): ay başına bir GPU dokusu, en çok dört ay; bir sonraki ay önceden
-     hazırlanır (oynatma takılmasın). Hazır değilse hücre alanı görünür, gelince yenilenir. --- */
-  const karAd = d => d < 0 ? "kar_yil" : "kar_" + String(d + 1).padStart(2, "0");
-  const karSira = [], karIs = {};
+  /* --- ince alan dokuları (doku.py): kar ve (7 Aralık'tan beri) yağış; ay başına bir GPU dokusu, en çok dört;
+     bir sonraki ay önceden hazırlanır (oynatma takılmasın). Bayt kodlaması hücre alanıyla aynı, renk tablosu
+     değişmez. Hazır değilse hücre alanı görünür, gelince yenilenir. Yağışın dizisi balon değeri için saklanır. --- */
+  const karAd = (d, tur = "kar") => d < 0 ? tur + "_yil" : tur + "_" + String(d + 1).padStart(2, "0");
+  const karSira = [], karIs = {}, alanDizi = {};
   let alanBagli = null;
-  function karHazirla(d, on){ if(!G || !D.doku || !D.doku.kar) return;
-    const ad = karAd(d), anahtar = "kar:" + ad; if(G.var(anahtar) || karIs[ad]) return;
+  function karHazirla(d, on, tur = "kar"){ if(!G || !D.doku || !D.doku[tur]) return;
+    const ad = karAd(d, tur), anahtar = tur + ":" + ad; if(G.var(anahtar) || karIs[ad]) return;
     karIs[ad] = true;
     resimYukle(`data/${ad}.png`).then(im => isEkle(indeksle(im, "kar", (v, _, w, h) => {
       G.kur("tAlan", v, w, h, "L", true, anahtar); karIs[ad] = false; karSira.push(anahtar);
+      if(tur === "yagis"){ alanDizi[ad] = {v, w, h}; const ks = Object.keys(alanDizi); if(ks.length > 4) delete alanDizi[ks[0]]; }
       while(karSira.length > 4){ const e = karSira.shift(); if(e === alanBagli) karSira.push(e); else G.sil(e); }
       if(alanBagli) G.bagla("tAlan", alanBagli);
-      if(katman === "kar" && karAd(donem) === ad) katmanSec("kar"); }), on)).catch(() => { karIs[ad] = false; }); }
-  function karDoku(d){ if(!G || !D.doku || !D.doku.kar) return null;
-    const a = "kar:" + karAd(d); karHazirla(d, true); if(d >= 0) karHazirla((d + 1) % 12, false);
+      if(katman === tur && karAd(donem, tur) === ad) katmanSec(tur); }), on)).catch(() => { karIs[ad] = false; }); }
+  function karDoku(d, tur = "kar"){ if(!G || !D.doku || !D.doku[tur]) return null;
+    const a = tur + ":" + karAd(d, tur); karHazirla(d, true, tur); if(d >= 0) karHazirla((d + 1) % 12, false, tur);
     return G.var(a) ? a : null; }
+  // ince yağış (mm) noktada; doku yüklenmediyse null (balon hücre değerine düşer)
+  function inceYagis(n, d){ const z = alanDizi[karAd(d, "yagis")]; if(!z || !n) return null;
+    const x = Math.floor((n.lon - B[0])/(B[2] - B[0])*z.w), y = Math.floor((B[3] - n.lat)/(B[3] - B[1])*z.h);
+    if(x < 0 || y < 0 || x >= z.w || y >= z.h) return null; const b = z.v[y*z.w + x];
+    return b ? kodCoz(d < 0 ? D.pyil : D.Pk, b) : null; }
 
   /* --- katman ve ay --- */
   let sonAlanAnahtar = null;
@@ -1619,7 +1626,7 @@ function baslat(J, resimler){
     if(!aylik(k)) donem = -1;
     if(k !== "iklim") izole = null;
     if(k !== "iklim"){ gor = gorAl(k, donem);
-      if(G){ const kd = k === "kar" ? karDoku(donem) : null, ak = kd || gorAnahtar(k, donem);
+      if(G){ const kd = k === "kar" || k === "yagis" ? karDoku(donem, k) : null, ak = kd || gorAnahtar(k, donem);
         if(ak !== sonAlanAnahtar){
           if(kd) G.bagla("tAlan", kd); else G.kur("tAlan", gor.a, W, H, "L", true);
           alanBagli = kd || "tAlan";
@@ -2016,7 +2023,8 @@ function baslat(J, resimler){
       const g = gunlukAl(D); if(g && (ayar.sicMod === "gunduz" || ayar.sicMod === "gece")){ tur = ayar.sicMod === "gunduz" ? "gündüz" : "gece";
         v = (ay === null ? AYLAR.reduce((s, _, k) => s + g.ay(I.j, k)[ayar.sicMod], 0)/12 : g.ay(I.j, ay)[ayar.sicMod]) + I.dT; }
       return {renk: KPAL[I.kod], bas: `${r1(v)} °C`, alt: `${tur === "ortalama" ? "" : tur + " · "}${ay === null ? "yıllık ortalama" : AYLAR[ay]} · ${I.kod}`}; }
-    if(katman === "yagis") return {renk: KPAL[I.kod], bas: ay === null ? `${bin(I.top)} mm/yıl` : `${bin(I.P[ay])} mm`, alt: `${ay === null ? "yıllık toplam" : AYLAR[ay]} · ${I.kod}`};
+    if(katman === "yagis"){ const iv = inceYagis(n, donem);
+      return {renk: KPAL[I.kod], bas: ay === null ? `${bin(iv ?? I.top)} mm/yıl` : `${bin(iv ?? I.P[ay])} mm`, alt: `${ay === null ? "yıllık toplam" : AYLAR[ay]} · ${I.kod}`}; }
     if(katman === "kar"){ const K = karHesapla(I.T.map(t => [t]), I.P.map(p => [p]), 1);
       const bas = ay === null ? (K.kalici[0] ? "Kalıcı kar (buzul)" : K.ortu[0] ? `${K.ortu[0]} ay kar örtüsü` : K.yagar[0].some(Boolean) ? "Kar tutunmaz" : "Kar yok")
         : (K.swe[ay][0] >= ORTU_ESIK ? `${bin(K.swe[ay][0])} mm su (kar)` : "Yerde kar yok");
