@@ -1,415 +1,375 @@
 {
-  "_comment": "Elle tanimli yuzey akintilari. path = [[lon,lat],...]. anomaly_c skaler ya da 12 elemanli aylik dizi (Ocak..Aralik). taper = yol boyunca (baslangictan sona) genlik carpani. width_km = Gauss yaricapi. Anomali ZONAL ORTALAMAYA goredir, mutlak sicaklik degil.",
-  "_neden_boyle": "Hizli donus Hadley hucresini daraltir ve gezegeni COK HUCRELI yapar. OLCULEN okyanus ustu yillik ortalama zonal ruzgar (15 saatlik gun, _kusak.py): isaret degisimleri 17N / 37N / 57N. Yani 0-17N doguludan, 17-37N batidan, 37-57N doguludan, 57N ustu batidan — Dunya'nin uc hucresi yerine burada dort kusak, dolayisiyla TEK subtropikal jir yerine UC jir ust uste ve her birinin donusu bir oncekinin tersi. Jirler kusak ORTALARI arasina oturur: Jir1 8-27N, Jir2 27-47N, Jir3 47-58N. UYARI: bu sinirlar donus periyoduna baglidir — 17 saatte 20/40/62, 14 saatte 15/35/53/71 olculmustu. Donus degisirse once _kusak.py kusaklari yeniden olcmeli, sonra _akinti_kur.py yollari yeniden turetmeli.",
-  "_havza": "Tek buyuk okyanus havzasi: kitanin dogu kiyisinden dogu yonunde 180'i gecip bati kiyisina kadar, 265 derece. Havzanin BATI siniri = kitanin DOGU kiyisi (dar/hizli/sicak), havzanin DOGU siniri = kitanin BATI kiyisi (genis/yavas/SOGUK, colleri yaratan taraf).",
-  "currents": [
-    {
-      "name": "Jir 1 batı kenarı - Doğu Kıyı Akıntısı",
-      "path": [
-        [
-          26.7,
-          13.01
-        ],
-        [
-          25.4,
-          15.41
-        ],
-        [
-          24.6,
-          17.81
-        ],
-        [
-          24.9,
-          20.11
-        ],
-        [
-          23.3,
-          22.51
-        ],
-        [
-          24.6,
-          24.91
-        ],
-        [
-          26.5,
-          27.21
-        ],
-        [
-          28.1,
-          29.61
-        ],
-        [
-          32.3,
-          32.01
-        ]
-      ],
-      "anomaly_c": 4.0,
-      "taper": [
-        0.0,
-        0.4,
-        0.8,
-        1.0,
-        1.0,
-        0.9,
-        0.0
-      ],
-      "width_km": 400,
-      "note": "Dogu (0-17N) ile bati (17-37N) ruzgarlari arasindaki saat yonunde jirin BATI kenari — havzanin bati siniri, yani kitanin DOGU kiyisi. Gulf Stream / Kuroshio esdegeri: dar, hizli, sicak. Membada zayif, mansapta guclu (taper)."
-    },
-    {
-      "name": "Jir 1 doğu kenarı - Batı Kıyı Akıntısı",
-      "path": [
-        [
-          -47.3,
-          32.01
-        ],
-        [
-          -46.5,
-          29.61
-        ],
-        [
-          -45.2,
-          27.21
-        ],
-        [
-          -43.9,
-          24.91
-        ],
-        [
-          -43.4,
-          22.51
-        ],
-        [
-          -42.8,
-          20.11
-        ],
-        [
-          -42.3,
-          17.81
-        ],
-        [
-          -43.6,
-          15.41
-        ],
-        [
-          -42.8,
-          13.01
-        ]
-      ],
-      "anomaly_c": -4.5,
-      "taper": [
-        0.0,
-        0.5,
-        1.0,
-        1.0,
-        1.0,
-        0.8,
-        0.0
-      ],
-      "width_km": 300,
-      "note": "Ayni jirin DOGU kenari — havzanin dogu siniri, kitanin BATI kiyisi. Genis, yavas, soguk; kiyi yukselimi tasir ve KIYI COLLERINI YARATAN sey budur (Kaliforniya / Kanarya / Humboldt). Kalibrasyon kurali: yol kiyiya yapisik, genislik ~300 km — genis tanimlamak kiyiyi fazla sicak birakiyor."
-    },
-    {
-      "name": "Jir 2 batı kenarı - Kuzeydoğu Soğuk Akıntısı",
-      "path": [
-        [
-          43.6,
-          52.01
-        ],
-        [
-          44.9,
-          49.51
-        ],
-        [
-          45.5,
-          47.01
-        ],
-        [
-          45.7,
-          44.51
-        ],
-        [
-          45.7,
-          42.01
-        ],
-        [
-          45.2,
-          39.81
-        ],
-        [
-          42.5,
-          36.51
-        ],
-        [
-          43.1,
-          34.51
-        ],
-        [
-          40.3,
-          32.01
-        ]
-      ],
-      "anomaly_c": -3.0,
-      "taper": [
-        0.0,
-        0.6,
-        1.0,
-        0.7,
-        0.0
-      ],
-      "width_km": 350,
-      "note": "Bati (17-37N) ile dogu (37-57N) ruzgarlari arasindaki TERS donen jir. Donusu Jir 1'in tersi oldugu icin havzanin bati kenarinda soguk su asagi iner — Oyashio esdegeri."
-    },
-    {
-      "name": "Jir 2 doğu kenarı - Batı Kıyı Akıntısı (Kaliforniya benzeri)",
-      "path": [
-        [
-          -47.3,
-          32.01
-        ],
-        [
-          -40.5,
-          34.51
-        ],
-        [
-          -42.3,
-          37.01
-        ],
-        [
-          -42.8,
-          39.51
-        ],
-        [
-          -44.4,
-          42.01
-        ],
-        [
-          -42.0,
-          44.51
-        ],
-        [
-          -42.3,
-          47.01
-        ],
-        [
-          -42.3,
-          49.51
-        ],
-        [
-          -42.3,
-          52.01
-        ]
-      ],
-      "anomaly_c": -5.0,
-      "taper": [
-        0.0,
-        0.5,
-        1.0,
-        1.0,
-        0.8,
-        0.0
-      ],
-      "width_km": 500,
-      "note": "Ayni ters jirin dogu kenarinda su kutuplara dogru akar ve isitir. Bati kiyisinin 27-47N arasi, hemen guneyindeki soguk akintiyla keskin bir karsitlik olusturur.",
-      "_not": "deney-dunya (30 Kasim): +3 C / 400 km (15 saatlik gunun uc jiri) yerine -5 C / 500 km. 24 saatlik gunde 27-47K bati kiyisi Dunya'daki gibi soguk akintili olmali; bati kiyisini Akdeniz yapar: 0.25 derecede 30-45K bati seridinde Cs %6 -> %38, Cs'nin %55'i bati kiyisinda (deney/DENEY.md 7)."
-    },
-    {
-      "name": "Jir 3 batı kenarı - Kuzeydoğu Sıcak Akıntısı",
-      "path": [
-        [
-          43.6,
-          52.01
-        ],
-        [
-          42.0,
-          53.41
-        ],
-        [
-          41.8,
-          54.81
-        ],
-        [
-          40.6,
-          55.91
-        ],
-        [
-          39.9,
-          57.51
-        ],
-        [
-          39.1,
-          58.91
-        ],
-        [
-          38.9,
-          60.21
-        ],
-        [
-          38.3,
-          61.61
-        ],
-        [
-          38.6,
-          63.01
-        ]
-      ],
-      "anomaly_c": 3.5,
-      "taper": [
-        0.0,
-        0.4,
-        0.8,
-        1.0,
-        1.0,
-        0.9,
-        0.0
-      ],
-      "width_km": 450,
-      "note": "Dogu (37-57N) ile bati (57N ustu) ruzgarlari arasindaki ucuncu jir, yeniden saat yonunde. Kuzeydogu kiyisini yasanabilir tutan sey."
-    },
-    {
-      "name": "Jir 3 doğu kenarı - Kuzeybatı Soğuk Akıntısı",
-      "path": [
-        [
-          -39.4,
-          60.21
-        ],
-        [
-          -40.5,
-          58.91
-        ],
-        [
-          -41.0,
-          57.51
-        ],
-        [
-          -41.8,
-          56.11
-        ],
-        [
-          -42.0,
-          54.81
-        ],
-        [
-          -41.8,
-          53.41
-        ],
-        [
-          -42.3,
-          52.01
-        ]
-      ],
-      "anomaly_c": -3.5,
-      "taper": [
-        0.0,
-        0.5,
-        1.0,
-        1.0,
-        0.8,
-        0.0
-      ],
-      "width_km": 350,
-      "note": "Labrador esdegeri: kutup suyunu kuzeybati kiyisi boyunca asagi tasir ve o kiyiyi ayni enlemdeki dogu kiyisindan belirgin soguk yapar. Kitanin kuzeyi daraldigi icin yol 55N'de biter — otesinde tutunacak tutarli kiyi duvari yok."
-    },
-    {
-      "name": "Ekvator soğuk dili",
-      "path": [
-        [
-          -144.5,
-          5.01
-        ],
-        [
-          -114.5,
-          5.01
-        ],
-        [
-          -84.5,
-          5.01
-        ],
-        [
-          -59.0,
-          6.01
-        ],
-        [
-          -41.8,
-          7.01
-        ]
-      ],
-      "anomaly_c": -3.0,
-      "taper": [
-        0.0,
-        0.3,
-        0.7,
-        1.0,
-        1.0,
-        0.8,
-        0.0
-      ],
-      "width_km": 450,
-      "note": "Akinti degil yukselim, ama ayni formatla temsil edilir. Alizeler ekvatorda sicak yuzey suyunu batiya suruyor, yerine soguk su cikiyor. Havzanin dogu yarisinda guclu; kitanin guney ucunu serinletir."
-    },
-    {
-      "name": "İç Deniz - mevsimsel genlik",
-      "path": [
-        [
-          -14.2,
-          42.41
-        ],
-        [
-          -20.9,
-          30.51
-        ],
-        [
-          -19.5,
-          27.31
-        ],
-        [
-          -15.3,
-          24.21
-        ],
-        [
-          -1.6,
-          20.31
-        ],
-        [
-          9.3,
-          8.01
-        ],
-        [
-          10.4,
-          7.61
-        ]
-      ],
-      "anomaly_c": [
-        4.2,
-        4.0,
-        4.4,
-        5.6,
-        7.2,
-        8.9,
-        10.2,
-        10.6,
-        9.3,
-        7.5,
-        5.9,
-        4.9
-      ],
-      "width_km": 900,
-      "note": "Ic denizi Akdeniz gibi ILIK ve mevsimi abartan bir havza yapar. Dunyanin sahibi acikca istedi (denizcilik icin). BEDELI acikca yazilir: bu havza fizik olarak Akdeniz DEGIL — agizlari ~840 ve ~780 km genisliginde (Cebelitarik 14 km), yani su degisimi kisitli degil. Mevsimsel genlik Dunya'daki Akdeniz'in ayni enlemdeki Atlantik'e gore olculen farkindan alindi (kis ~-1 C, yaz ~+5 C). Motorda SST zaten yalniz enlemden cozuluyor (temperature.ocean_profile), havza geometrisinin kendiliginden bir etkisi YOK; bu terim o etkiyi ELLE koyar.",
-      "taper": [
-        0.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        0.0
-      ],
-      "_not": "deney-dunya (30 Kasim): ic deniz her ay +5 C (mevsimsel genlik korundu: [-0.8, -1.0, -0.6, 0.6, 2.2, 3.9, 5.2, 5.6, 4.3, 2.5, 0.9, -0.1]) ve 450 -> 900 km. Ada ve 18-36K kuşaginin colunu kaldirir: k_itcz 0.3 ile birlikte 0.25 derecede ada BW %82 -> %1, 18-36K kara BW %25 -> %7 (deney/DENEY.md 8)."
-    }
-  ],
-  "_olcek_notu": "Yollarin boylamlari kita genisligi 71.8 -> 94.8 derece degistiginde 1.3200 ile olceklendi. Enlemler degismedi.",
-  "_tasima_notu": "Kara kusagi 70N..3N iken 60N..-7N'e tasindi (dunya cok sertti). Jir ENLEMLERI degismedi: onlari ruzgar kusaklari belirler, kita degil. Yalniz Jir 3'un kiyi yollari kirpildi — kita artik 60N'in kuzeyine uzanmiyor, orada tutunacak kiyi yok.",
-  "_hizalama_notu": "Enlemler olculen ruzgar kusaklarina hizalandi (gun 15 saat, sinirlar 17N/37N/57N). Jir kapsamlari kusak ortalari arasi: Jir1 8-27N, Jir2 27-47N, Jir3 47-59N. Boylamlar degismedi — onlar kiyiya bagli. Donus periyodu her degistiginde bu yeniden yapilmali: _kusak.py kusaklari olcer.",
-  "_turetme_notu": "KIYI v2 (23 Kasim, sahibin ana haritasi): _akinti_kur.py bu repoda yok; yollar elle denetlendi. Hicbir nokta karaya dusmuyor; kiyiya uzakligi eskisinden 50 km'den fazla artan noktalar en yakin kiyi yonunde eski uzakliga cekildi: Jir 2 bati kenari - Kuzeydogu  nokta 5 (45.7,34.5)->(45.2,34.8), 323->381 km; Jir 2 bati kenari - Kuzeydogu  nokta 6 (44.4,32.0)->(42.5,31.5), 250->477 km; Jir 3 bati kenari - Kuzeydogu  nokta 3 (41.0,51.1)->(40.6,50.9), 260->310 km. Diger noktalarda fark 50 km'nin altinda (kiyi cogunlukla bir piksellik seritte degisti). Yollar _akinti_kur.py ile GERCEK kiyi cizgisinden turetildi, elle yazilmadi. Kiyi, ANA KITANIN bagli bileseninden okunur — satir bazli min/max adalari kiyi saniyor ve yolu 40 derece kaydirabiliyor (olculdu). Kara ya da donus her degistiginde bu betik yeniden kosulmali; _denetim.py karada nokta kalmadigini dogrular.",
-  "_taper_notu": "Taper UCLARDA SIFIRA inmeli. Onceden hepsi 0.3-0.6 ile baslayip 0.8-0.9 ile bitiyordu: anomali denizin ortasinda birden basliyor ve tam gucunde kesiliyordu. Olculdu — akinti uclarinda tek hucrede 3.17 C'ye varan SST sicramasi, oysa okyanus genelinde tipik degisim 0.15 C/hucre (p99). Haritada bunlar cizgi/kanca olarak gorunuyordu. Gercek akintilar uclarda dagilir. Duzeltme: her aktif akintinin taper dizisinin basina ve sonuna 0.0 eklendi, ic sekil korundu. Sinamasi: _kusur.py akinti uclarindaki gradyani olcer."
+ "_comment": "Elle tanimli yuzey akintilari. path = [[lon,lat],...]. anomaly_c skaler ya da 12 elemanli aylik dizi (Ocak..Aralik). taper = yol boyunca (baslangictan sona) genlik carpani. width_km = Gauss yaricapi. Anomali ZONAL ORTALAMAYA goredir, mutlak sicaklik degil.",
+ "_neden_boyle": "7 Aralik (akinti-iki-jir, sahip: 'akintilari duzeltelim'): gezegen 30 Kasim'dan beri 23.934 saatlik gunle kosuyor. OLCULEN okyanus ustu yillik ortalama zonal ruzgar (1 der, model): isaret degisimleri 27K ve 62K; 0-27K doguludan, 27-62K batidan, 62K ustu doguludan. Dunya'daki gibi IKI jir: subtropik jir ~10-45K (batidan esen ruzgarin en guclu oldugu ~45K ile alize en gucunun ~10K arasi), kutup alti jir 45-62K. Subtropik jirin bati kenari (kitanin DOGU kiyisi) sicak ve kuzeye akar (Golfstrim/Kurosio), dogu kenari (kitanin BATI kiyisi) soguk ve guneye akar (Kaliforniya/Kanarya; sahibin -5 C kiyi Akdeniz'i ayari korundu). Kutup alti jirin bati kenari (dogu kiyisi) soguk (Labrador/Oyasio), dogu kenari (bati kiyisi) sicak (Kuzey Atlantik/Alaska). ESKI (15 saatlik gun, 3 jir; kusak sinirlari 17/37/57K) git gecmisinde. Donus degisirse kusaklar yeniden olculmeli.",
+ "_havza": "Tek buyuk okyanus havzasi: kitanin dogu kiyisinden dogu yonunde 180'i gecip bati kiyisina kadar, 265 derece. Havzanin BATI siniri = kitanin DOGU kiyisi (dar/hizli/sicak), havzanin DOGU siniri = kitanin BATI kiyisi (genis/yavas/SOGUK, colleri yaratan taraf).",
+ "currents": [
+  {
+   "name": "Subtropik jir batı kenarı - Doğu Kıyı Sıcak Akıntısı",
+   "path": [
+    [
+     26.7,
+     13.01
+    ],
+    [
+     25.4,
+     15.41
+    ],
+    [
+     24.6,
+     17.81
+    ],
+    [
+     24.9,
+     20.11
+    ],
+    [
+     23.3,
+     22.51
+    ],
+    [
+     24.6,
+     24.91
+    ],
+    [
+     26.5,
+     27.21
+    ],
+    [
+     28.1,
+     29.61
+    ],
+    [
+     32.3,
+     32.01
+    ],
+    [
+     43.1,
+     34.51
+    ],
+    [
+     42.5,
+     36.51
+    ],
+    [
+     45.2,
+     39.81
+    ],
+    [
+     45.7,
+     42.01
+    ],
+    [
+     45.7,
+     44.51
+    ]
+   ],
+   "anomaly_c": 4.0,
+   "taper": [
+    0.0,
+    0.5,
+    0.9,
+    1.0,
+    1.0,
+    1.0,
+    0.8,
+    0.0
+   ],
+   "width_km": 400,
+   "note": "24 saatlik gun: 10-45K subtropik jir (Golfstrim/Kuroşio benzeri), kuzeye akar."
+  },
+  {
+   "name": "Subtropik jir doğu kenarı - Batı Kıyı Soğuk Akıntısı",
+   "path": [
+    [
+     -42.0,
+     44.51
+    ],
+    [
+     -44.4,
+     42.01
+    ],
+    [
+     -42.8,
+     39.51
+    ],
+    [
+     -42.3,
+     37.01
+    ],
+    [
+     -40.5,
+     34.51
+    ],
+    [
+     -47.3,
+     32.01
+    ],
+    [
+     -46.5,
+     29.61
+    ],
+    [
+     -45.2,
+     27.21
+    ],
+    [
+     -43.9,
+     24.91
+    ],
+    [
+     -43.4,
+     22.51
+    ],
+    [
+     -42.8,
+     20.11
+    ],
+    [
+     -42.3,
+     17.81
+    ],
+    [
+     -43.6,
+     15.41
+    ],
+    [
+     -42.8,
+     13.01
+    ]
+   ],
+   "anomaly_c": -5.0,
+   "taper": [
+    0.0,
+    0.6,
+    1.0,
+    1.0,
+    1.0,
+    0.8,
+    0.0
+   ],
+   "width_km": 450,
+   "note": "Kaliforniya/Kanarya benzeri, guneye akar; sahibin -5 C kiyi Akdeniz'i ayari korunur."
+  },
+  {
+   "name": "Kutup altı jir batı kenarı - Doğu Kıyı Soğuk Akıntısı",
+   "path": [
+    [
+     38.6,
+     63.01
+    ],
+    [
+     38.3,
+     61.61
+    ],
+    [
+     38.9,
+     60.21
+    ],
+    [
+     39.1,
+     58.91
+    ],
+    [
+     39.9,
+     57.51
+    ],
+    [
+     40.6,
+     55.91
+    ],
+    [
+     41.8,
+     54.81
+    ],
+    [
+     42.0,
+     53.41
+    ],
+    [
+     43.6,
+     52.01
+    ],
+    [
+     44.9,
+     49.51
+    ],
+    [
+     45.5,
+     47.01
+    ],
+    [
+     45.7,
+     44.51
+    ]
+   ],
+   "anomaly_c": -3.0,
+   "taper": [
+    0.0,
+    0.6,
+    1.0,
+    1.0,
+    0.7,
+    0.0
+   ],
+   "width_km": 350,
+   "note": "Labrador/Oyaşio benzeri, guneye akar."
+  },
+  {
+   "name": "Kutup altı jir doğu kenarı - Batı Kıyı Sıcak Akıntısı",
+   "path": [
+    [
+     -42.0,
+     44.51
+    ],
+    [
+     -42.3,
+     47.01
+    ],
+    [
+     -42.3,
+     49.51
+    ],
+    [
+     -42.3,
+     52.01
+    ],
+    [
+     -41.8,
+     53.41
+    ],
+    [
+     -42.0,
+     54.81
+    ],
+    [
+     -41.8,
+     56.11
+    ],
+    [
+     -41.0,
+     57.51
+    ],
+    [
+     -40.5,
+     58.91
+    ],
+    [
+     -39.4,
+     60.21
+    ]
+   ],
+   "anomaly_c": 3.5,
+   "taper": [
+    0.0,
+    0.6,
+    1.0,
+    1.0,
+    0.8,
+    0.0
+   ],
+   "width_km": 450,
+   "note": "Kuzey Atlantik/Alaska akintisi benzeri, kuzeye akar."
+  },
+  {
+   "name": "Ekvator soğuk dili",
+   "path": [
+    [
+     -144.5,
+     5.01
+    ],
+    [
+     -114.5,
+     5.01
+    ],
+    [
+     -84.5,
+     5.01
+    ],
+    [
+     -59.0,
+     6.01
+    ],
+    [
+     -41.8,
+     7.01
+    ]
+   ],
+   "anomaly_c": -3.0,
+   "taper": [
+    0.0,
+    0.3,
+    0.7,
+    1.0,
+    1.0,
+    0.8,
+    0.0
+   ],
+   "width_km": 450,
+   "note": "Akinti degil yukselim, ama ayni formatla temsil edilir. Alizeler ekvatorda sicak yuzey suyunu batiya suruyor, yerine soguk su cikiyor. Havzanin dogu yarisinda guclu; kitanin guney ucunu serinletir."
+  },
+  {
+   "name": "İç Deniz - mevsimsel genlik",
+   "path": [
+    [
+     -14.2,
+     42.41
+    ],
+    [
+     -20.9,
+     30.51
+    ],
+    [
+     -19.5,
+     27.31
+    ],
+    [
+     -15.3,
+     24.21
+    ],
+    [
+     -1.6,
+     20.31
+    ],
+    [
+     9.3,
+     8.01
+    ],
+    [
+     10.4,
+     7.61
+    ]
+   ],
+   "anomaly_c": [
+    4.2,
+    4.0,
+    4.4,
+    5.6,
+    7.2,
+    8.9,
+    10.2,
+    10.6,
+    9.3,
+    7.5,
+    5.9,
+    4.9
+   ],
+   "width_km": 900,
+   "note": "Ic denizi Akdeniz gibi ILIK ve mevsimi abartan bir havza yapar. Dunyanin sahibi acikca istedi (denizcilik icin). BEDELI acikca yazilir: bu havza fizik olarak Akdeniz DEGIL — agizlari ~840 ve ~780 km genisliginde (Cebelitarik 14 km), yani su degisimi kisitli degil. Mevsimsel genlik Dunya'daki Akdeniz'in ayni enlemdeki Atlantik'e gore olculen farkindan alindi (kis ~-1 C, yaz ~+5 C). Motorda SST zaten yalniz enlemden cozuluyor (temperature.ocean_profile), havza geometrisinin kendiliginden bir etkisi YOK; bu terim o etkiyi ELLE koyar.",
+   "taper": [
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "_not": "deney-dunya (30 Kasim): ic deniz her ay +5 C (mevsimsel genlik korundu: [-0.8, -1.0, -0.6, 0.6, 2.2, 3.9, 5.2, 5.6, 4.3, 2.5, 0.9, -0.1]) ve 450 -> 900 km. Ada ve 18-36K kuşaginin colunu kaldirir: k_itcz 0.3 ile birlikte 0.25 derecede ada BW %82 -> %1, 18-36K kara BW %25 -> %7 (deney/DENEY.md 8)."
+  }
+ ],
+ "_olcek_notu": "Yollarin boylamlari kita genisligi 71.8 -> 94.8 derece degistiginde 1.3200 ile olceklendi. Enlemler degismedi.",
+ "_tasima_notu": "Kara kusagi 70N..3N iken 60N..-7N'e tasindi (dunya cok sertti). Jir ENLEMLERI degismedi: onlari ruzgar kusaklari belirler, kita degil. Yalniz Jir 3'un kiyi yollari kirpildi — kita artik 60N'in kuzeyine uzanmiyor, orada tutunacak kiyi yok. (7 Aralik: iki jire gecildi, bkz _neden_boyle.)",
+ "_hizalama_notu": "Enlemler olculen ruzgar kusaklarina hizalandi (gun 23.934 saat, sinirlar 27K/62K): jir sinirlari 45K'de. Kiyi yollari eski uc jirin yollarinin birlesimi, boylamlar degismedi. 0.5 derecede (eski -> yeni): sinifi degisen kara %5.8, Cs 5.8 -> 6.2, Dfb 7.0 -> 7.9, E 11.9 -> 11.0; bati kiyisi 45-62K Temmuz 7.3 -> 9.8 C, yagis 676 -> 861 mm, Ocak -9.9 -> -9.3 (deniz kisin donma noktasinda, anomali islemiyor).",
+ "_turetme_notu": "KIYI v2 (23 Kasim, sahibin ana haritasi): _akinti_kur.py bu repoda yok; yollar elle denetlendi. Hicbir nokta karaya dusmuyor; kiyiya uzakligi eskisinden 50 km'den fazla artan noktalar en yakin kiyi yonunde eski uzakliga cekildi: Jir 2 bati kenari - Kuzeydogu  nokta 5 (45.7,34.5)->(45.2,34.8), 323->381 km; Jir 2 bati kenari - Kuzeydogu  nokta 6 (44.4,32.0)->(42.5,31.5), 250->477 km; Jir 3 bati kenari - Kuzeydogu  nokta 3 (41.0,51.1)->(40.6,50.9), 260->310 km. Diger noktalarda fark 50 km'nin altinda (kiyi cogunlukla bir piksellik seritte degisti). Yollar _akinti_kur.py ile GERCEK kiyi cizgisinden turetildi, elle yazilmadi. Kiyi, ANA KITANIN bagli bileseninden okunur — satir bazli min/max adalari kiyi saniyor ve yolu 40 derece kaydirabiliyor (olculdu). Kara ya da donus her degistiginde bu betik yeniden kosulmali; _denetim.py karada nokta kalmadigini dogrular.",
+ "_taper_notu": "Taper UCLARDA SIFIRA inmeli. Onceden hepsi 0.3-0.6 ile baslayip 0.8-0.9 ile bitiyordu: anomali denizin ortasinda birden basliyor ve tam gucunde kesiliyordu. Olculdu — akinti uclarinda tek hucrede 3.17 C'ye varan SST sicramasi, oysa okyanus genelinde tipik degisim 0.15 C/hucre (p99). Haritada bunlar cizgi/kanca olarak gorunuyordu. Gercek akintilar uclarda dagilir. Duzeltme: her aktif akintinin taper dizisinin basina ve sonuna 0.0 eklendi, ic sekil korundu. Sinamasi: _kusur.py akinti uclarindaki gradyani olcer."
 }
