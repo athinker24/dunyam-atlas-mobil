@@ -1,8 +1,30 @@
 # DURUM — aktif durum (her oturumun başında oku)
 
-Son güncelleme: 6 Aralık 2026 (kış girdabı main'e birleşti); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
+Son güncelleme: 7 Aralık 2026 (rüzgâr ve nem bütçesi denemesi, `deney-ruzgar`); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
+
+## Rüzgâr ve nem bütçesi gerçek Dünya'ya göre (7 Aralık, `deney-ruzgar` dalı; DENEME, main'e birleşmedi)
+
+Sahibi: "yapalım, deney dalında", "kalan sorunları da düzeltmeye çalışalım", "yap hadi". İki tur, gerçek Dünya düzeneğinde
+(1°, 54 koşu): `c_eddy` 2 → 1,25, `cloud_fall_tau_s` 0, `convective_c` 1,0, `land_recycle` 0,6, `rh_ocean` 0,85, `storm_c` 60
+(`storm_contrast_sigma_k` 10), `monsoon_k_hpa_per_k` 0,8, `eddy_baro_k` 16 → 6. Gerçek Dünya: Köppen ana 0,585 → 0,599, yağışın
+yeri r 0,36 → 0,55, mevsimsellik 0,074 → 0,104 (gözlem 0,159); 0,25°'de en çok 4.546 mm (gözlem 7.202; main ayarı 39.948).
+Gerekçe ve elenenler `dunyam.json` → `_ruzgar_ayari`.
+
+Tam üretim (atlas sürüm c4c8d17da5, 12/12; buzul çağı iklimi, kıta buzu, izler, su zinciri, bitki, toprak, tarım, hayvan;
+uygulama testi 36/36). Main'e göre (0,25°, alan ağırlıklı kara):
+
+- Uç yağış gitti: 5.000 mm üstü %1,75 → %0,01, en çok 22.563 → 5.370 mm. Kara 880 → 761 mm.
+- **Kış yağışı main'den az:** ≥50°K Kasım-Mart 210 → 160 mm, 36-50°K 298 → 162. Main'in kışının bir kısmı tau 2000'in
+  sırt lekeleriydi, ama kıta içi de kurudu. Aynı ayar gerçek Dünya'da kıta içi kış yağışını gözleme yakın veriyor
+  (kıyıdan 700-1200 km 0,83); fark Dünyam'ın coğrafyasından. Sahibinin "kış yağışı öncelikli" isteğine ters yönde.
+- Çöl küçüldü, bozkır büyüdü: BW 14,8 → 5,9, BS 16,7 → 23,8. Bozkır poligonunda bozkır biyomu %13 → %23, bozkır
+  sürüleri %12 → %20; Çanak 701 → 524 mm (kış 99 → 50).
+- Buzul çağı kuzeyi de kurudu (40-50°K kış 143 → 93 mm): kıta buzu doruğu 5,32 → 1,76 milyon km². Göl 63 → 52,
+  nehir kolu 2.544 → 1.799.
+
+Önizleme: https://deney-ruzgar-dunyam-atlas-mobil.qarb0natalha2434.workers.dev
 
 ## Bulut düşme süresi kapalı, k 16 (7 Aralık, `bulut-kapali` dalı; DENEME, main'e birleşmedi)
 
