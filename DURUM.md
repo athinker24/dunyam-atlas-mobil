@@ -1,12 +1,12 @@
 # DURUM — aktif durum (her oturumun başında oku)
 
-Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` main'e birleşti); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
+Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` ve `akinti-iki-jir` main'e birleşti); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
 ## Ertelenen kararlar (7 Aralık, sahibi: "bu ertelenmiş kararlara bakalım", sonra "akıntıları düzeltelim sadece, diğerleri ok")
 
-Karar: akıntılar iki jire geçti (`akinti-iki-jir` dalı); tropik kuşak ve bozkır olduğu gibi kalıyor.
+Karar: akıntılar iki jire geçti (`akinti-iki-jir` dalı, sahibi: "maine al", main'e birleşti); tropik kuşak ve bozkır olduğu gibi kalıyor.
 
 Tam üretim (atlas sürüm df1744a308, 12/12; buzul çağı iklimi, kıta buzu, izler, su, bitki, toprak, tarım, hayvan; test 36/36).
 Üç jire göre (0,25°): kara yağışı 761 → 778 mm; A/B/C/D/E 9,6/29,8/21,2/27,6/11,8 → 9,5/29,1/22,0/28,5/10,9; Cs 5,7 → 6,0,
