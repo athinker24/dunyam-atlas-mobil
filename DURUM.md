@@ -4,6 +4,15 @@ Son güncelleme: 6 Aralık 2026 (kış girdabı main'e birleşti); aşağıdaki 
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## Bulut düşme süresi kapalı, k 16 (7 Aralık, `bulut-kapali` dalı; DENEME, main'e birleşmedi)
+
+Sahibi: "yağış oranları abartı değil mi… 5204 mm", "kaynağını bulalım", "üret… fırtına ayarları". Teşhis: uç yağışı
+`cloud_fall_tau_s` 2000 üretiyor (güçlü rüzgârda hücreyi geçen bulut suyunun ~yarısı o hücrede yağıyordu); gerçek Dünya'da
+da aynı (0,5°: 5.000 mm üstü kara %1,03, gözlem %0,01; kapalıyken %0,08) ve kapanınca Dünya uyumu her ölçütte iyileşiyor
+(1°: Köppen ana 0,542 → 0,585 k 16 / 0,560 k 8). Bu dalda ayar 0, `eddy_baro_k` 16. 0,25°'de 5.000 mm üstü hâlâ %1,0-1,2
+(Dünya %0,07): ikinci, çözünürlüğe bağlı bir etken var, ölçülmedi. Buzul izleri eski iklimden. Ayrıntı `dunyam.json` →
+`_bulut_dusme_kapali`. Önceki commit'ler `[skip ci]` taşıdığı için Cloudflare önizlemeyi derlememişti.
+
 ## İnce yağış (7 Aralık, `yagis-ince` dalı; `kita-buzu` ve `olcek-sabit` de içinde)
 
 Sahibi: "yağmur haritası çok detaysız". Motorun yağışı ~0,26°'lik hücrede; `doku._yagis_carpan` hücre içinde yeniden
