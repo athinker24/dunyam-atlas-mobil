@@ -114,7 +114,7 @@ elenen kollar `dunya/dunyam.json` içindeki `_` ile başlayan notlarda.
 | "en üst 60 olsun, orta olsun" | `KUZEY_KARA, GUNEY_KARA = 60, -7` | `_mk_heightmap.py` |
 | "sol üstteki bölge çok soğuk" | dünyanın sahibi araziyi kendisi alçalttı | `_bekleyen` |
 | "kış yağışı dünya genelinde çok az, kar da" | fırtına yolu terimi, `storm_c` 60 (yeni parametre) | `_firtina` |
-| "kış yağışı kıta içine ulaşmıyor; kış yağışı öncelikli" (6 Aralık) | girdap nem karışımı baroklinikliğe bağlı ve sırtlarda engelli: `eddy_baro_k` 16, `eddy_baro_mevsim` 0.33, `eddy_engel_m` 1000, `eddy_engel_serbest_m` 600 (yeni anahtarlar, motorda 0 = kapalı); gerçek Dünya'da sınandı (Köppen ana 0,488 → 0,542). Bedeli Tuzak Çanağı bozkırı; bozkırı artırma yolları sonra. `deney-ruzgar`'da (DENEME) k 6, rüzgâr ve nem bütçesiyle birlikte | `_kis_girdabi`, `_ruzgar_ayari` |
+| "kış yağışı kıta içine ulaşmıyor; kış yağışı öncelikli" (6 Aralık) | girdap nem karışımı baroklinikliğe bağlı ve sırtlarda engelli: `eddy_baro_k` 16, `eddy_baro_mevsim` 0.33, `eddy_engel_m` 1000, `eddy_engel_serbest_m` 600 (yeni anahtarlar, motorda 0 = kapalı); gerçek Dünya'da sınandı (Köppen ana 0,488 → 0,542). Bedeli Tuzak Çanağı bozkırı; bozkırı artırma yolları sonra. `deney-ruzgar`'da (7 Aralık, main'de) k 6, rüzgâr ve nem bütçesiyle birlikte | `_kis_girdabi`, `_ruzgar_ayari` |
 | "kendi içinde tutarlı olsun" (su bütçesi Dünya'nın 2 katıydı) | nem korunumu (`conserve_moisture` 1, yeni anahtar), `land_recycle` 0.25 → 0.65, `eddy_blend` 0.005 → 0.02 (etkin difüzivite motor notundaki ~1e6 m²/s); sabit buharlaşma tavanı denenip **reddedildi** | `_su_butcesi` |
 
 ### 2.3 Çalışma biçimi istekleri
@@ -479,7 +479,7 @@ buraya bak.
   difüzyonla telafi eder. Gerçek Dünya sınaması `gorunum-arastirma` dalında (`dogrulama/`), kıta içi kış
   yağışı (kıyıdan 700-1200 km) gözlenenin %10'undan %71'ine; yıllık yağışın uzamsal korelasyonu
   0,29 → 0,24. Ayrıntı `_kis_girdabi`.
-  **7 Aralık `deney-ruzgar` (DENEME):** rüzgâr ve nem bütçesi gerçek Dünya'da birlikte yeniden ayarlandı:
+  **7 Aralık `deney-ruzgar` (main'e birleşti):** rüzgâr ve nem bütçesi gerçek Dünya'da birlikte yeniden ayarlandı:
   `c_eddy` 2 → 1,25 (orta enlem yüzey rüzgârı fazla güçlüydü, Temmuz kara 90. yüzdelik 17,5 m/s), `cloud_fall_tau_s`
   2000 → 0 (uç yağışın kaynağı), `convective_c` 1,0, `land_recycle` 0,6, `rh_ocean` 0,85, `storm_c` 60, muson 0,8,
   `eddy_baro_k` 6. Gerçek Dünya 1°: Köppen ana 0,585 → 0,599, yağışın yeri r 0,36 → 0,55, mevsimsellik 0,074 → 0,104;

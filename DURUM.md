@@ -1,10 +1,10 @@
 # DURUM — aktif durum (her oturumun başında oku)
 
-Son güncelleme: 7 Aralık 2026 (rüzgâr ve nem bütçesi denemesi, `deney-ruzgar`); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
+Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` main'e birleşti); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
-## Rüzgâr ve nem bütçesi gerçek Dünya'ya göre (7 Aralık, `deney-ruzgar` dalı; DENEME, main'e birleşmedi)
+## Rüzgâr ve nem bütçesi gerçek Dünya'ya göre (7 Aralık, `deney-ruzgar` dalı; sahibi: "bunu maine geçir", main'e birleşti; `yagis-ince`, `kita-buzu`, `olcek-sabit` de içinde)
 
 Sahibi: "yapalım, deney dalında", "kalan sorunları da düzeltmeye çalışalım", "yap hadi". İki tur, gerçek Dünya düzeneğinde
 (1°, 54 koşu): `c_eddy` 2 → 1,25, `cloud_fall_tau_s` 0, `convective_c` 1,0, `land_recycle` 0,6, `rh_ocean` 0,85, `storm_c` 60
