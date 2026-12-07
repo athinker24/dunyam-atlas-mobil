@@ -4,6 +4,22 @@ Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` ve `akinti-iki-jir` main'e birle
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## 12-30°K kuşağı çöl olsun (7 Aralık, `col-kusagi` dalı; sahibi işaretli ekran görüntüsüyle: "çizgilerin arası bozkır değil de çöl olsaydı çok iyi olurdu"; karar bekliyor)
+
+Teşhis (0,5°, iki jirli main): kuşakta kara %13 çöl, %62 bozkır; yıllık ortalama ~17 °C (Sahra kuşağı 22-25), yağış ~400 mm.
+Bozkır hücrelerinin yarısı için yağış %32 azalmalı ya da hava 10 °C ısınmalı. Terimler (1°, kapatınca kuşak yağışı / çöl payı):
+yakınsama 482 → 331 mm / %14 → %36; muson %35; kış girdabı %42; fırtına %34; iç deniz ısınması (akıntı dosyası, yazın +10 °C)
+kaldırılınca 351 mm / %31. Isıtmak yaramıyor (14 °C: yağış artıyor, çöl %13). Gerçek Dünya'da model Sahra kuşağının çölünü doğru
+veriyor (20-30°: %54 / %54); fazla bozkır oradaki tropik eksikliğinden.
+Reddedilen: yakınsama yağışına sütun nemi kapısı (Bretherton 2004): gerçek Dünya'yı her eşikte bozdu (Köppen 0,599 → 0,50-0,57),
+çünkü bütün karayı kurutuyor; motor değişikliği geri alındı.
+Seçenekler (0,5°, kuşakta çöl / bozkır; gerçek Dünya Köppen ana):
+1. muson 0,8 → 0,4: %23 / %58; Dünya 0,599 → 0,611 (kıta içi kış oranı 1,2-2,4, fazla). Kuzeyde Dw azalır, Dfb 7,9 → 11,4.
+2. 1 + iç deniz ısınması yarıya: %27 / %60.
+3. muson 0 + iç deniz yarıya: %46 / %42; Dünya 0,586. Kuzeyin yazı kurur: Cs 6 → 13, Ds yayılır, Cw 14 → 6.
+4. muson 0 + iç deniz ılık değil: %56 / %36; ada kısmen çöl olur.
+Görsel: oturum karalama alanında `col_secenek.png`.
+
 ## Ertelenen kararlar (7 Aralık, sahibi: "bu ertelenmiş kararlara bakalım", sonra "akıntıları düzeltelim sadece, diğerleri ok")
 
 Karar: akıntılar iki jire geçti (`akinti-iki-jir` dalı, sahibi: "maine al", main'e birleşti); tropik kuşak ve bozkır olduğu gibi kalıyor.
