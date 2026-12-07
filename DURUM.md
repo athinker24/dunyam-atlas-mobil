@@ -8,6 +8,12 @@ ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
 Karar: akıntılar iki jire geçti (`akinti-iki-jir` dalı); tropik kuşak ve bozkır olduğu gibi kalıyor.
 
+Tam üretim (atlas sürüm df1744a308, 12/12; buzul çağı iklimi, kıta buzu, izler, su, bitki, toprak, tarım, hayvan; test 36/36).
+Üç jire göre (0,25°): kara yağışı 761 → 778 mm; A/B/C/D/E 9,6/29,8/21,2/27,6/11,8 → 9,5/29,1/22,0/28,5/10,9; Cs 5,7 → 6,0,
+Cf 0,7 → 1,0. Buzul çağı kara buzu %6,4 → %5,5 (kaba doruk 1,76 → 1,50 milyon km²), fiyort 32 → 17. Nehir kolu 1.799 → 1.852,
+göl 52 → 53. Tarım ortalama puanı 41,3 → 42,1. Bozkır poligonu değişmedi (bozkır biyomu %23, sürüler %20).
+Önizleme: https://akinti-iki-jir-dunyam-atlas-mobil.qarb0natalha2434.workers.dev
+
 **Akıntılar 24 saatlik güne göre değildi.** Model okyanus üstünde rüzgârı 27°K ve 62°K'de döndürüyor (1°, yıllık zonal ortalama);
 `dunyam.currents.json` 15 saatlik günün 17/37/57°K kuşaklarına göre üç jirliydi. İki jirli düzen artık `dunyam.currents.json`'da
 (aynı kıyı yolları; 13-45°K doğu kıyısı +4, batı kıyısı −5; 45-62°K doğu kıyısı −3, batı kıyısı +3,5; ekvator dili ve iç deniz
