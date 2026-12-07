@@ -4,6 +4,15 @@ Son güncelleme: 6 Aralık 2026 (kış girdabı main'e birleşti); aşağıdaki 
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## İnce yağış (7 Aralık, `yagis-ince` dalı; `kita-buzu` ve `olcek-sabit` de içinde)
+
+Sahibi: "yağmur haritası çok detaysız". Motorun yağışı ~0,26°'lik hücrede; `doku._yagis_carpan` hücre içinde yeniden
+dağıtır (rüzgâr yönüne göre yamaç etkisi, CHELSA, Karger vd. 2017; yükseklik etkisi %6/100 m, PRISM türü; hücre
+ortalaması korunur). Uygulama Yağış katmanında `yagis_01..12.png` / `yagis_yil.png` (yarım çözünürlük, 13 dosya 3,1 MB)
+bağlar; balon noktanın ince değerini gösterir. Köppen ve kar dokuları ince yağışla: doku piksellerinin %3,4'ünün sınıfı
+değişti, hiçbir sınıfın payı 0,2 puandan fazla değişmedi. Kart (klimagram) ve yaşam katmanları (bitki, toprak, tarım,
+hayvan) hâlâ hücre yağışından. %6/100 m bu oturumda kaynaktan doğrulanmadı (`YAGIS_YUKSEKLIK`). Test geçti.
+
 ## Kıta buzu (7 Aralık, `kita-buzu` dalı)
 
 Sahibi: "önerini yap". Buzul izleri (göller, morenler, fiyortlar, kazıma) artık buzul doruğundaki kıta buzu örtüsünden
