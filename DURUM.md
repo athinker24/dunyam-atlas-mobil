@@ -16,6 +16,17 @@ izler, su, bitki, toprak, tarım, hayvan; test 36/36). Main'e (iki jir, muson 0,
   ortalaması 42,1 → 40,5.
 Önizleme: https://col-kusagi-dunyam-atlas-mobil.qarb0natalha2434.workers.dev
 
+**Bozkırın yayılması (sahibi: "hiç istemediğim yerler bozkır oldu… genel olarak").** Sabahki main'e (k 16, muson 1,3, fırtına
+kapalı) göre karanın %9,8'i çölden, %7,8'i nemli iklimden bozkıra geçti; kuşak sabah %42 çöldü. Atıf (1°, bugünkü ayardan tek
+tek geri alınarak; kuşakta çöl / karada bozkır): şimdi %21 / %23; `storm_c` 0 %48 / %14; `eddy_baro_k` 16 %45 / %11; `rh_ocean`
+0,80 %24 / %23; `convective_c` 0,42 %27 / %25; `land_recycle` 0,25 %28 / %27; `c_eddy` 2 %17 / %17. Kış fırtınası subtropiğe kış
+yağmuru ekliyor; Köppen kuraklık eşiği kış yağmurunda düşük olduğu için çöl bozkır sayılıyor. Fırtına kapalıyken kuzeyin kışı
+azalmıyor (≥50°K 209 → 222 mm, 36-50°K 333 → 371). Gerçek Dünya 1° (muson 0,4): fırtına kapalı Köppen 0,611 → 0,609, r 0,55 → 0,53,
+subtropik bozkır %25 → %16 (gözlem %16,5), çöl %53 → %61 (gözlem %39), kıta içi kış oranı 1,2/2,3/2,4 → 1,5/2,9/3,5.
+0,5° seçenekler: A muson 0,4 + fırtına kapalı: kuşakta çöl %48 / bozkır %35, karada bozkır %16 (col-kusagi %25), Cs 5,4;
+B A + kış girdabı 16: çöl %49 / bozkır %25, karada bozkır %11 ama kuzey değişir (Cs 11,6, Cw 8; gerçek Dünya'da r 0,47, kıta içi
+kış oranı 4-5). Görsel: karalama alanında `firtina_secenek.png`, `bozkir_genel.png`.
+
 Teşhis ve elenen seçenekler:
 
 Teşhis (0,5°, iki jirli main): kuşakta kara %13 çöl, %62 bozkır; yıllık ortalama ~17 °C (Sahra kuşağı 22-25), yağış ~400 mm.
