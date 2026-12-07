@@ -287,8 +287,7 @@ Bu sayılar dünyanın kendisidir; değiştirmek başka bir gezegen yapar.
 `dunyam.json` → `_dunya_deneyi`, `DURUM.md`). Yayındaki veri: gün 23,934 saat, eğiklik 23,44°, yıl 365,25 gün,
 deniz seviyesi sıcaklığı girdisi 13 °C; künyede kara payı %6,3, kara kuşağı 65°K-2°G, en yüksek nokta 5.440 m. Aşağıdaki
 tablonun gün, eğiklik, sıcaklık ve kuşak satırları 15 saatlik dönemin kararlarıdır ve `_donus`, `_savan`, `_yumusatma`
-notlarında duruyor; bugünkü değer değiller. Akıntılar (`dunyam.currents.json`) hâlâ 15 saatlik günün üç jirine göre
-çizili (aşağıda), 24 saatlik gezegenin tek subtropikal jirine uyarlanmadı.
+notlarında duruyor; bugünkü değer değiller. Akıntılar 7 Aralık'ta 24 saatlik güne uyarlandı (aşağıda).
 
 | ne | değer (15 saatlik dönem) | neden |
 |---|---|---|
@@ -327,9 +326,11 @@ notlarında duruyor; bugünkü değer değiller. Akıntılar (`dunyam.currents.j
   bozkır sürüleri %59; Dünya parametreleriyle (`deney-dunya`) %19 / %18, yerine serin karışık orman %59.
   6 Aralık kış girdabı (k 16) öncesi ve sonrası, ince ızgarada poligonda bozkır biyomu %42,9 → %13,4 (`DURUM.md`).
 
-Akıntılar: 15 saatlik gün gezegeni çok hücreli yapıyor (ölçülen kuşak
-sınırları 17°K/37°K/57°K), o yüzden Dünya'daki tek subtropikal jir yerine
-burada **üç jir** üst üste diziliyor.
+Akıntılar (7 Aralık, sahibi: "akıntıları düzeltelim"): 24 saatlik günde okyanus üstü rüzgâr 27°K ve 62°K'de
+dönüyor (ölçüldü), Dünya'daki gibi **iki jir**: subtropik jir ~10-45°K (kıtanın doğu kıyısı sıcak, batı kıyısı soğuk;
+sahibin −5 °C'lik batı kıyısı Akdeniz'i korundu) ve kutup altı jir 45-62°K (doğu kıyısı soğuk, batı kıyısı sıcak).
+15 saatlik dönemin üç jiri (kuşak sınırları 17/37/57°K) git geçmişinde. Gün uzunluğu değişirse kuşaklar yeniden
+ölçülmeli. Ayrıntı `dunyam.currents.json` → `_neden_boyle`, `_hizalama_notu`.
 
 ---
 

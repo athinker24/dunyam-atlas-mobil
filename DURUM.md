@@ -4,10 +4,12 @@ Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` main'e birleşti); aşağıdaki 
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
-## Ertelenen kararlar (7 Aralık, sahibi: "bu ertelenmiş kararlara bakalım"; ölçüldü, karar bekliyor)
+## Ertelenen kararlar (7 Aralık, sahibi: "bu ertelenmiş kararlara bakalım", sonra "akıntıları düzeltelim sadece, diğerleri ok")
 
-**Akıntılar 24 saatlik güne göre değil.** Model okyanus üstünde rüzgârı 27°K ve 62°K'de döndürüyor (1°, yıllık zonal ortalama);
-`dunyam.currents.json` 15 saatlik günün 17/37/57°K kuşaklarına göre üç jirli. İki jirli deneme `deney/akinti_iki_jir.json`
+Karar: akıntılar iki jire geçti (`akinti-iki-jir` dalı); tropik kuşak ve bozkır olduğu gibi kalıyor.
+
+**Akıntılar 24 saatlik güne göre değildi.** Model okyanus üstünde rüzgârı 27°K ve 62°K'de döndürüyor (1°, yıllık zonal ortalama);
+`dunyam.currents.json` 15 saatlik günün 17/37/57°K kuşaklarına göre üç jirliydi. İki jirli düzen artık `dunyam.currents.json`'da
 (aynı kıyı yolları; 13-45°K doğu kıyısı +4, batı kıyısı −5; 45-62°K doğu kıyısı −3, batı kıyısı +3,5; ekvator dili ve iç deniz
 aynı). 0,5°: sınıfı değişen kara %5,8; Cs 5,8 → 6,2, Dfb 7,0 → 7,9, E 11,9 → 11,0; batı kıyısı 45-62°K Temmuz 7,3 → 9,8 °C,
 yağış 676 → 861 mm, Ocak −9,9 → −9,3 (deniz kışın donma noktasında, anomali işlemiyor). Sahibin batı kıyısı Akdeniz'i (−5 °C)
