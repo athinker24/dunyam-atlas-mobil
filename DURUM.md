@@ -4,6 +4,25 @@ Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` main'e birleşti); aşağıdaki 
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## Ertelenen kararlar (7 Aralık, sahibi: "bu ertelenmiş kararlara bakalım"; ölçüldü, karar bekliyor)
+
+**Akıntılar 24 saatlik güne göre değil.** Model okyanus üstünde rüzgârı 27°K ve 62°K'de döndürüyor (1°, yıllık zonal ortalama);
+`dunyam.currents.json` 15 saatlik günün 17/37/57°K kuşaklarına göre üç jirli. İki jirli deneme `deney/akinti_iki_jir.json`
+(aynı kıyı yolları; 13-45°K doğu kıyısı +4, batı kıyısı −5; 45-62°K doğu kıyısı −3, batı kıyısı +3,5; ekvator dili ve iç deniz
+aynı). 0,5°: sınıfı değişen kara %5,8; Cs 5,8 → 6,2, Dfb 7,0 → 7,9, E 11,9 → 11,0; batı kıyısı 45-62°K Temmuz 7,3 → 9,8 °C,
+yağış 676 → 861 mm, Ocak −9,9 → −9,3 (deniz kışın donma noktasında, anomali işlemiyor). Sahibin batı kıyısı Akdeniz'i (−5 °C)
+korunuyor.
+
+**Tropik kuşak dar (A).** Gerçek Dünya'da (1°, WorldClim tavg) model karada 0-40° enlemde 3-6 °C soğuk, 60°K üstünde kışın
+4-10 °C sıcak: ekvatordan kutba taşınım fazla. Gözlenen A'nın %29'u modelde B, %18'i C; 10-20° enleminde en soğuk ay 15,4 °C
+(gözlem 20,4; A için ≥ 18). `transport_c` 3,81 → 2,5 (mevsimsel de 2,5) gerçek Dünya'da Köppen ana 0,599 → 0,623, A %13 → %17
+(gözlem %23) ama E %12 → %14 (gözlem %4,5): kara geneli −2,6 °C soğukluk kalıyor. Dünyam'da aynı ayar: A 9,0 → 13,1, Aw
+6,9 → 10,3, C 20,9 → 16,8, sınıfı değişen %32. Dünyam'ın 13 °C'si 30 Kasım'da savanı azaltmak için seçilmişti
+(`_savan_bozkir_k5`); tropiği genişletmek o kararın tersi.
+
+**Bozkır.** Poligonda bozkır biyomu %23, bozkır sürüleri %20 (rüzgâr ayarından sonra). "Bozkır kültürü ağırlıklı" ölçütüne
+uzak. Konuşulan yollar: hikâye dönemi bitki örtüsü (yakma, otlatma; iklim değil kültür katmanı) ya da gezegen çapında bir kural.
+
 ## Rüzgâr ve nem bütçesi gerçek Dünya'ya göre (7 Aralık, `deney-ruzgar` dalı; sahibi: "bunu maine geçir", main'e birleşti; `yagis-ince`, `kita-buzu`, `olcek-sabit` de içinde)
 
 Sahibi: "yapalım, deney dalında", "kalan sorunları da düzeltmeye çalışalım", "yap hadi". İki tur, gerçek Dünya düzeneğinde
