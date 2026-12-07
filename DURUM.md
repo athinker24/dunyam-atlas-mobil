@@ -13,6 +13,16 @@ da aynı (0,5°: 5.000 mm üstü kara %1,03, gözlem %0,01; kapalıyken %0,08) v
 (Dünya %0,07): ikinci, çözünürlüğe bağlı bir etken var, ölçülmedi. Buzul izleri eski iklimden. Ayrıntı `dunyam.json` →
 `_bulut_dusme_kapali`. Önceki commit'ler `[skip ci]` taşıdığı için Cloudflare önizlemeyi derlememişti.
 
+**Mor güney eteği kuşağı (7 Aralık, sahibi: "e aynı hâlâ"):** tau kapalıyken de 34,8-43,3°K'de 338 hücrelik (0,5°) bir kuşak
+yılda ortalama 4.736 mm alıyor; yaz musonu (Mayıs-Ağustos ayda 650-780 mm). Tek terim kapatmak gidermiyor (0,5°, kuşak ortalaması):
+engel 4.043, derin konveksiyon 4.886, yakınsama 4.767, muson 3.222, kış girdabı 3.630 mm. Kök neden yüzey rüzgârının fazla
+güçlü olması: kuşakta Temmuz ortalaması 13,2 m/s; motor gerçek Dünya'da da karada Temmuz 90. yüzdelik 17,5 m/s, ABD ortası
+12 m/s, Batı Avrupa 8,8 m/s veriyor. Rüzgârı orta enlemlerde ikiye katlayan `c_eddy` 2 → 1: kuşak 1.931 mm, Dünyam kara
+914 → 504 mm; gerçek Dünya'da yağışın yeri r 0,36 → 0,48 (iyileşir) ama kara yağışı 622 → 398 mm (gözlem 751), Köppen
+0,585 → 0,483. Kara sürtünmesi `drag_land_h` 4,5 → 2: kuşak 3.389 mm, Dünya Köppen 0,533. Rüzgârı düşürmek her yeri
+kurutuyor; nem bütçesi güçlü rüzgâra göre ayarlı. Gerçek çözüm rüzgâr hızı ve nem bütçesinin birlikte, gerçek Dünya'da
+yeniden ayarlanması (ayrı iş, sahibinin kararında).
+
 ## İnce yağış (7 Aralık, `yagis-ince` dalı; `kita-buzu` ve `olcek-sabit` de içinde)
 
 Sahibi: "yağmur haritası çok detaysız". Motorun yağışı ~0,26°'lik hücrede; `doku._yagis_carpan` hücre içinde yeniden
