@@ -430,6 +430,22 @@ const RENK = async () => { const A = window.__atlas, a = [];
             await y.evaluate(() => { window.__gercek.S.hayvanMod = "topluluk"; });
             denetle("gercek: Hayvanlar, tur zenginligi, Amazon'da yuz uzeri memeli ve model sinifi", mem >= 100 && /model:/.test(hz), hz);
           }
+          // Kaya (8 Aralik): GLiM; Dekkan Yaylasi bazalt, kartin Yeryuzu bolumunde Kaya satiri, lejantta Dunyam paylari
+          if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Kaya"))) {
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Kaya").click());
+            await y.waitForFunction(() => window.__gercek.durum().katman === "kaya", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
+            const dk = await ekr(75.5, 19.5); await y.touchscreen.tap(dk.x, dk.y);
+            await y.waitForFunction(() => /Bazalt/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+            const kb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+            await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
+            const ks = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /^\s*Kaya/.test(e.textContent)));
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await y.evaluate(() => document.querySelector("#hud-katman").click()); await y.waitForTimeout(500);
+            const kl = await y.evaluate(() => ({ n: document.querySelectorAll(".yasam-pay span").length, d: document.querySelectorAll(".yasam-pay em").length }));
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            denetle("gercek: Kaya katmani, Dekkan'da bazalt, kartta Kaya satiri, lejantta Dunyam paylari", /Bazalt/.test(kb) && ks && kl.n >= 10 && kl.d >= 8, kb + " " + JSON.stringify(kl));
+          }
           // olcum: Istanbul-Ankara kus ucusu ~349 km (kure), uc nokta ve alan
           await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
           await y.evaluate(() => { const V = window.__gercek.V; V.k = 40; V.ox = innerWidth/2 - (30.5 + 180)*40; V.oy = 400 - (90 - 40)*40; });

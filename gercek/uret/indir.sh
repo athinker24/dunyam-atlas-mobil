@@ -22,3 +22,6 @@ dl https://download.geonames.org/export/dump/cities15000.zip cities15000.zip
 # Beck vd. 2023 Köppen-Geiger (figshare 21789074): koppen_geiger_tif.zip içinden
 # 1991_2020/koppen_geiger_0p00833333.tif bu klasöre konur
 echo "Beck haritası: https://figshare.com/articles/dataset/21789074 (koppen_geiger_tif.zip) -> $H/koppen_geiger_0p00833333.tif"
+
+# GLiM (Hartmann ve Moosdorf 2012), kaya türleri, 1,1 GB: kaya_gozlem.py okur (zip açılınca "LiMW_GIS 2015.gdb")
+# curl -L -o "$GERCEK_HAM/limw.zip" "https://www.dropbox.com/s/9vuowtebp9f1iud/LiMW_GIS%202015.gdb.zip?dl=1" && unzip -d "$GERCEK_HAM/glim" "$GERCEK_HAM/limw.zip"

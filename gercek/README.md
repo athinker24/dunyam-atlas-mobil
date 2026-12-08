@@ -331,6 +331,38 @@ sınıflamasını öğrenir, motorun Dünya'dan iki kat mevsimsel yağışı (CL
 [GLWD v2](https://doi.org/10.6084/m9.figshare.28519994) (`GLWD_v2_0_combined_classes_tif.zip` içinden `GLWD_v2_0_main_class.tif`, `glwd/` altına), [BiodiversityMapping.org TIFF'leri](https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip)
 (içinden üç `Richness_10km_*` dosyası ve `.tfw`'leri, `biyocesitlilik/` altına).
 
+## Kaya türleri (8 Aralık)
+
+Sahibi: "gerçek dünyanınkini görmek istiyorum" (Dünyam'ın Kaya katmanının karşılığı). Kaynak GLiM (Hartmann ve Moosdorf 2012,
+G-Cubed 13, Q12004): bölgesel jeoloji haritalarından derlenmiş küresel kaya haritası, 1.235.259 çokgen, ortalama ölçek
+1:3,75 milyon, Eckert IV. Birinci düzey 16 sınıftan 14'ü katmanda (su ve veri yok boş). `gercek/uret/kaya_gozlem.py`
+çokgenleri kendi izdüşümünde ~2,5 km ızgaraya döker, z3 enlem-boylam ızgarasına çoğunlukla taşır; GLiM'siz kıyı pikselleri
+(karanın %0,05'i) en yakın sınıfla, Köppen EF buz. Çıktı `veri/ky/` (z0-z3 paletli, ~2 MB) ve `veri/kaya_gozlem.json`.
+
+Ad standardı Dünyam'la aynı (`gorunum/kaya_taslak.py`): başlıkta yalnız kaya adı, oluştuğu ortam kartta ayrı satırda. Lejantta her
+sınıfın buzsuz kara payı ve Dünyam'daki karşılığının payı (kaya taslağının 15 grubu en yakın GLiM sınıfına toplanarak):
+
+| sınıf (GLiM) | gerçek Dünya | Dünyam | Dünyam grupları |
+|---|---|---|---|
+| Çakıl, kum ve kil (su) | %27,7 | %2,5 | Çakıl, kum ve kil |
+| Kumtaşı, şeyl ve çakıltaşı (ss) | %18,3 | %27,3 | Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı |
+| Kumtaşı, şeyl ve kireçtaşı (sm) | %16,2 | %4,1 | Fliş |
+| Gnays, şist ve mermer (mt) | %14,3 | %32,0 | Gnays ve granit, Şist ve gnays, Kuvarsit ve şist, Yeşil şist |
+| Kireçtaşı ve dolomit (sc) | %8,2 | %7,2 | Kireçtaşı |
+| Granit (pa) | %6,3 | %7,8 | Granit |
+| Bazalt (vb) | %3,8 | %9,4 | Bazalt, Bazalt ve çakıltaşı |
+| Andezit (vi) | %1,9 | %2,7 | Andezit ve tüf |
+| Riyolit ve dasit (va) | %1,1 | yok | |
+| Tüf ve volkanik breş (py) | %0,7 | yok | |
+| Gabro ve peridotit (pb) | %0,6 | %0,4 | Serpantinit ve peridotit |
+| Diyorit (pi) | %0,4 | yok | |
+| Kaya tuzu ve jips (ev) | %0,3 | %6,7 | Kızıl kumtaşı ve kaya tuzu |
+| Buz ve kar (ig) | bütün karanın %9,9'u | | |
+
+Farklar: Dünyam'da gevşek çökel çok az (%2,5; gerçekte %28: büyük ovalar, buzul ve rüzgâr çökeli, Batı Sibirya, Amazon), çünkü
+taslak yalnız büyük nehirlerin koridorlarını alüvyon yapıyor; metamorfik iki kat (kalkanlar ve eski dağ kökleri geniş), tuz
+grubu fazla (Dünyam'ınki kızıl kumtaşıyla birlikte; GLiM yalnız saf evaporiti ayırır). Kireçtaşı ve granit yakın.
+
 ## Yeniden üretmek
 
 Ham veri git'te değil (~4 GB). `gercek/uret/indir.sh` indirir (Beck haritası
@@ -351,6 +383,7 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
     python gercek/uret/yasam_gozlem.py # bitki ve hayvanlar: gözlem (~2 dk)
     python gercek/uret/yasam_model.py  # bitki ve hayvanlar: Dünyam'ın modeli (~3 dk, ~8 GB)
     python gercek/uret/yasam_kiyas.py  # karşılaştırma (gercek/kiyas/, veri/yasam_kiyas.json)
+    python gercek/uret/kaya_gozlem.py <LiMW_GIS 2015.gdb> [Dünyam reposu]   # kaya türleri, GLiM (~10 dk; pyogrio, rasterio, shapely)
     python gercek/uret/dizin.py        # hangi döşemelerin var olduğu
 
 `yayinla.sh` ve `tunel.bat` `gercek/` klasörünü `site/`ye kopyalar (iki liste aynı).
@@ -359,7 +392,7 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 
 Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
 kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
-kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. Mapzen Terrain Tiles: kaynakların kendi lisansları (SRTM, GMTED, ETOPO1 kamu malı; EU-DEM Copernicus; ayrıntı joerd attribution.md). OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları. RESOLVE Ekobölgeleri 2017: CC BY 4.0. Ramankutty ve Foley 1999: SAGE, kaynak gösterilerek. BiodiversityMapping.org (Jenkins vd. 2013): kaynak gösterilerek (IUCN ve BirdLife verisinden).
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. Mapzen Terrain Tiles: kaynakların kendi lisansları (SRTM, GMTED, ETOPO1 kamu malı; EU-DEM Copernicus; ayrıntı joerd attribution.md). OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları. RESOLVE Ekobölgeleri 2017: CC BY 4.0. Ramankutty ve Foley 1999: SAGE, kaynak gösterilerek. BiodiversityMapping.org (Jenkins vd. 2013): kaynak gösterilerek (IUCN ve BirdLife verisinden). GLiM (Hartmann ve Moosdorf 2012): CC BY 3.0 (PANGAEA).
 
 
 ## Ölçüm (4 Aralık)
