@@ -1,0 +1,403 @@
+# Gerçek Dünya atlası
+
+Dünyam uygulamasının görünümünde, gerçek Dünya'nın atlası. Arayüz 3 Aralık'tan beri Dünyam'ın C tasarımı (sahibi:
+"arayüz güncellemesini ona da uygula"): üstte başlık ve lejant şeridi, altta katman kadranı ve ay
+cetveli (oynat), dokununca halka ve açık katmanın değerini veren çağrı balonu, balondan ayrıntı
+kartı (kısa özet, dört sayı, klimagram, tek satırlık konular), katman, arama ve ayarlar alttan
+açılan levhalarda; görünüm `../style.css`'ten, farklar `gercek.css`'te. Açmak: `gercek/`
+(yayında `.../gercek/`, Dünyam'ın ayarlarında "Gerçek Dünya atlası").
+Uygulama `gercek/index.html`, `app.js`, `gercek.css`; görünüm Dünyam'ın
+`style.css`'inden. Veri `gercek/veri/`, önceden üretilmiş döşemeler.
+
+## Çözünürlük
+
+Harita eşit dereceli döşemelerden çizilir (seviye z'de dünya 1024·2^z piksel,
+döşeme 512 piksel). Ekvatorda bir piksel:
+
+| katman | en ince seviye | piksel | kaynak |
+|---|---|---|---|
+| Köppen-Geiger | z5 | ~1.2 km (~1.5 km²) | Beck vd. 2023, 1991-2020, 1 km |
+| zemin (arazi rengi, deniz derinliği), kabartma | karada z5, denizde z4 | ~1.2 km, denizde ~2.4 km | ETOPO 2022, 30″ (~0.93 km) ve 60″ |
+| yakın ölçekte kabartma, Yükseklik'te z11-12 renk de (internetle) | Web Mercator z6-z12 | ekvatorda ~38 m (z12) | Mapzen Terrain Tiles, AWS Open Data (karada çoğunlukla SRTM 30 m) |
+| aylık sıcaklık, yağış, kar örtüsü | z3 | ~4.9 km | WorldClim 2.1, 1970-2000, 2.5′ (~4.6 km) |
+| kart için yükseklik | karada z4, denizde z2 | ~2.4 km, denizde ~9.8 km | ETOPO 2022 30″, 4 m adım |
+| deniz yüzeyi sıcaklığı ve buz | 0.5° | ~55 km | NOAA OISST v2.1, 1991-2020 |
+| okyanus akıntıları | 0.5° | ~55 km | NOAA GDP şamandıra iklimsel ortalaması (Laurindo vd. 2017) |
+| rüzgâr | 1° (kaynak ~1.9°) | ~110 km | NCEP/NCAR Reanalysis 1, 10 m, 1991-2020 |
+| Tarım (en uygun ekin, verimlilik; ekin modeli) | z3 (harita z0-z3) | ~4,9 km | iklim WorldClim (z3), arazi ETOPO, toprak SoilGrids 2.0 (250 m, çoğunluk), nehir ve göl Natural Earth |
+| göller, nehirler, buzullar, sınırlar | çizgi | 1:10 milyon | Natural Earth |
+| il sınırları | çizgi, 0.005° | | Natural Earth 10m admin-1 |
+| ilçe sınırları | çizgi, 0.001° | | geoBoundaries CGAZ ADM2 (~49 bin birim) |
+| yer adları, çevrimdışı arama | ~40 bin yer | | Natural Earth (Türkçe adlar) ve GeoNames cities15000 |
+
+## Yakın ölçekte kabartma ve renk (5 Aralık)
+
+Sahibi: "gerçek dünyaya da gerçek dünya verileri ile olan bir versiyonunu yap" (Dünyam'daki arazi ayrıntısının
+karşılığı). Dünyam'da ince arazi verisi olmadığı için ayrıntı üretilir; burada gerçek veri var, o yüzden üretilmez,
+okunur. Kendi gölge döşemelerimiz z5'te (ETOPO 2022 30″) bitiyor; ekranda bir z5 pikseli ~1,1 cihaz pikselini
+geçince (`araziGerek`) ekrandaki Mapzen Terrain Tiles döşemeleri canlı indirilir
+(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, 256 piksel, Web Mercator, Terrarium
+kodu m = R·256 + G + B/256 − 32768; CORS açık) ve gölgeye çevrilir (`araziHesap`): `uret/zemin.py`'nin `boya()`'suyla
+aynı dört yönlü ışık (315° %50, 270° %20, 0° %20, 225° %10; yükseklik açısı 45°), piksel boyu enlemle düzeltilir,
+denizde %35. Abartı ince ölçekte 1 (zemin.py'nin formülü 60 m'lik pikselde ~0,2 verip dağları düzlüyordu). Seviye
+ekranın yoğunluğundan seçilir (z6-z12, ekranda en çok 90 döşeme, son 160 döşeme bellekte), Mercator döşeme eşit
+dereceli haritaya yatay şeritlerle oturtulur. ETOPO gölgesi alt kat olarak kalır; döşeme gelmediyse elde olan üst
+seviye döşeme büyütülür, o da yoksa ETOPO görünür (başarısız döşeme 30 s sonra yeniden denenir).
+
+**Renk (Yükseklik katmanı, z11-12; ekran ~1 boylam derecesinden darken):** kendi zeminimiz ~1,2 km, renk vadileri
+tutmuyordu; yakında renk de 30 m'lik yükseklikten (`ARAZI_DURAK`). Kara/su ayrımı düzlükle: SRTM'de göl ve deniz
+yüzeyleri tamamen düz (3×3 komşulukta fark 2 cm'den az), z11-12'de deniz de düz 0 m (derinlik verisi yok), deniz
+altı kara (Flevoland, Hazar çöküntüsü) pürüzlü (ölçüldü). Düz maskeye 5×5 açma uygulanır, tarla gibi küçük düz
+parçalar kara kalır. Su saydam, altında kendi derinlik renkli zeminimiz; yalnız kıyıdan ~3 km içinde zemin.py'nin sığ
+deniz rengi ve kıyı köpüğü boyanır ve dışa doğru saydamlaşır (yoksa zeminin bulanık kara rengi denize taşıyordu).
+z6-10'da renk yok: orada denizde ETOPO1 derinliği var ve ara değer izleri kıyı açığında +19 m'ye çıkıyor (Finike
+körfezi, 10/598/401), kara güvenle ayrılmıyor.
+
+**İstek düzeni (sahibi: "bazen zoom yapınca yükseltmiyor normal kalıyor"):** eskiden her karede ekrandaki bütün
+döşemeler isteniyordu; hızlı bir yakınlaşma her ara seviyeyi istiyordu (ölçüldü: tek hareket 297-396 istek, son
+görünüm döşeme başına 150 ms gecikmeyle 10,7 s'de tamamlandı). Şimdi istek listesi yalnız son görünüm, ortadan dışa;
+görünüm değişirken yeni istek açılmaz, 120 ms durunca listede olmayan yoldaki istekler kesilir, aynı anda en çok 6.
+Aynı ölçüm: 28 istek, 2,2 s (1,2 s'lik hareket dahil). Gelen döşemeler en çok 150 ms'de bir yeniden çizdirir.
+
+**Worker:** indirme, PNG çözme ve hesap bir Web Worker'da (kodu `araziHesap`'ın kendi kaynağından kurulur, ayrı dosya
+yok); ana iş parçacığında döşeme başına 5-16 ms, CPU 4 kat yavaşken 40-46 ms sürüyordu. Worker ya da OffscreenCanvas
+yoksa aynı hesap ana iş parçacığında. İki yolun çıktısı piksel piksel aynı (ölçüldü). Bulut makinesinde yavaşlatılmış
+CPU ile Worker yolu daha geç bitti (8,6 s / 3,8 s; yavaşlatmasız ikisi ~1,4 s); CDP yavaşlatmasının Worker'a etkisi
+bilinmiyor, telefonda bakılacak.
+
+**Piksellenme (sahibi, telefonda):** eski arayüzün "Piksel görünümü" anahtarı C arayüzünde kalkmıştı ama kayıtlı
+değeri okunmaya devam ediyordu; açık kalmışsa renk en yakın komşuyla büyüyor, kapatacak yer de yoktu. Artık okunmaz.
+
+Karışım: Yükseklik katmanında soft-light (önceki gibi). Renkli katmanlarda (Köppen, sıcaklık, tarım...) yakın
+ölçekte hard-light, %50: soft-light kanalı 0 ya da 255 olan renge hiç dokunmuyor, Köppen'in saf sarısında ve
+morunda kabartma görünmüyordu (uzak ölçekte bu hâlâ böyle; geçiş eşiğinde Köppen'de kabartma birden belirir).
+
+Yalnız görüntüdür: kartın yüksekliği, ölçüm profili ve iklim hâlâ kendi döşemelerimizden (ETOPO) okunur.
+Kaynak dökümü tilezen/joerd `docs/attribution.md`; uygulamada "Kaynaklar" listesinde. Gizlilik: yakınlaşınca
+bakılan bölgenin döşemeleri AWS'den istenir, yani AWS hangi bölgeye bakıldığını ve IP adresini görür; uzak
+ölçekte ve çevrimdışıyken istek yok. Döşemeler service worker'dan geçmez (yalnız aynı kaynak önbelleklenir),
+tarayıcının HTTP önbelleğinde kalır. Testte istekler kesilir, ağa çıkılmaz.
+
+## Sınırlar
+
+Ayarlardaki "Sınırlar" açıkken ülke sınırları her ölçekte (Natural Earth kara sınırı çizgileri, 0.001°; kıyı çizgisi sınır diye çizilmez, tartışmalı sınırlar kesik), il ve eyalet sınırları (kesik çizgi) ~8 km/piksel yakınında, ilçe sınırları ~2 km/piksel yakınında çizilir; il adları büyük harfle, ilçe adları daha yakında. Döşemeli (`veri/idari/1/` 45°, `veri/idari/2/` 22,5°), yalnız ekrandaki döşemeler yüklenir; en büyük ilçe döşemesi 1,6 MB (sıkıştırılınca ~0,6 MB). Kartta "Yer:" satırı ilçe, il ve ülkeyi verir. İl ve ilçe çizgileri yalnız iç sınırlardır (aynı ülkedeki iki birimin ortak kenarı); kıyı ve ülke sınırı bu katmanda yok. İki kademe farklı kaynaklardan geldiği için il çizgisi ile ilçe çizgisi bazı yerlerde birkaç yüz metre ayrışır.
+
+## Yer arama
+
+Büyüteç düğmesi. Yazdıkça `veri/yerler.json`'da arar (~40 bin yer: Natural Earth yerleşimleri Türkçe adlarıyla, GeoNames'te nüfusu 15 binden büyük yerleşimler, Natural Earth dağ, doruk, deniz, göl, nehir, çöl, ada adları; Türkçe karakter ve aksan duyarsız). Ara tuşu ya da "OpenStreetMap'te ara" düğmesi aynı sözcüğü OpenStreetMap'in Nominatim hizmetine sorar (köy, mahalle, doruk, her şey). Nominatim kullanım kuralları gereği yazdıkça sorulmaz (otomatik tamamlama yasak), istekler en az 1,1 saniye arayla gider ve sonuçlar oturum boyunca önbelleğe alınır; OSM atfı sonuçların altında. Sonuca dokununca harita oraya uçar ve hücre kartı açılır. Haritadaki şehir adları `veri/etiket.json` (Natural Earth, MIN_ZOOM'a göre yakınlaştıkça belirir; ayarlardan kapatılır).
+
+Kar örtüsü ölçülmüş değil: WorldClim'in aylık sıcaklık ve yağışından Dünyam'ın
+kar modeliyle (app.js `karHesapla`; −2..+4 °C kar payı, 75 mm/°C/ay erime,
+ay ortasında 10 mm su eşiği) hesaplanır. Sınıflar 1991-2020'den, aylık iklim
+1970-2000'den: kartta sınıf ile klimagram bazen birbirini tam tutmaz.
+
+## Tarım katmanı
+
+**6 Aralık: düzeltmeler** (sahibi: "Tamam düzeltmeleri yap"; tanı ve sayılar `tarim/GERCEK_EKSIKLER.md`). En uygun ekin
+artık uygunluk × değer (gözlenen tercihten kestirildi) × yılda hasatla seçiliyor; toprakta ekin toleransı, patateste gece
+sıcaklığı, derece-gün sınırları, çeltikte teras, sızma ve set içi birikim; sulamaya Tarihsel Sulama Verisi 1900 (Siebert vd.
+2015; `uret/sulama1900.png`) eklendi. Haritanın en uygun ekini gözlenen baskın ekinle (2010) %23 yerine %45 aynı; puanın
+gözlenen tarım alanıyla Pearson'ı 0,46 → 0,43, GAEZ düşük girdiyle Spearman 0,79 → 0,75. Dağılım (sulamalı, kara): elverişsiz
+%32, çok düşük %7, düşük %20, orta %17, yüksek %12, çok yüksek %3, buz %10; en uygun ekin buğday %18, mısır %15, çeltik %12,
+darı %4, yulaf %2. Aşağıdaki 5 Aralık sayıları eski sıralamayla.
+
+**5 Aralık: ekin modeli** (sahibi: "Gerçek dünyaya da uygula bunu"). Dünyam'daki ekin modeli (`tarim/ekin.py`, `TARIM.md`)
+gerçek veriyle: 22 ekin, 16-17. yüzyıl tarımı, GAEZ v4'ün sadeleştirilmiş yöntemi, aynı sınıf eşikleri (GAEZ uygunluk sınıfları)
+ve aynı kart (ilk üç ekin, beş etken, ekim zamanı, yılda ürün, nadas). Harita varsayılan olarak en uygun ekin (`te`, `tey`),
+seçenek "Verimlilik" (`tep`, `tepy`, viridis); kart verisi `tev`, `tevy` (z3, 512 × 2560, dikey 5 bölüm, iki su seçeneği
+birlikte okunur). Üretici `uret/tarim_ekin.py` (~14 dk, 4 çekirdek; ham veri gerekmez, girdiler döşemelerden):
+iklim WorldClim z3, toprak `tara` z4'ün 2 × 2 çoğunluğu, eğim eski modelin `egim_olc`'u × 0,4 (eski modelin bölgesel çapraz
+doğrulaması Dünyam'ın eğim eşiklerini gerçek arazide ~2,5 kat sert bulmuştu), gezegen Dünya. SoilGrids'in 30 türünün
+özellikleri (pH, drenaj, derinlik, tuz, su tutma, besin, işlenebilirlik, nadas) `TOPRAK_OZ`'da; Dünyam'da olan 14 tür
+aynı değerlerle, ötekiler WRB tanımlarından (seçim). Sulamalı seçenekte kurak bölgede (yağış < 500 mm) nehir koridorunda
+~10 km içindeki en verimli tür kullanılır: 4,9 km'lik piksel dar vadide platonun toprağını alıyordu (Nil, Asyut: Leptosol,
+sulamalı 28 → 68); nemli bölgede kural Moskova'yı 41'den 94'e çıkardığı için uygulanmaz.
+
+Sonuç (kara, alan ağırlıklı, sulamalı): elverişsiz %33, çok düşük %8, düşük %26, orta %10, yüksek %10, çok yüksek %3, buz %10;
+buzsuz kara ortalaması 27 (yağmurla 26). En uygun ekin: buğday %12, manyok %6, patates %6, arpa %5, tatlı patates %4, darı,
+sorgum, bakla ve bezelye, yam %3. Sağlama (sulamalı; en uygun ekin ve puanı): Ukrayna arpa 97, Iowa buğday 95, Yangtze çeltik 90,
+Pampalar buğday 89, Endülüs buğday 78, Paris buğday 74, Po ve Kuzey Çin buğday 70, Nil Asyut sorgum 68 (yağmurla 0), Ganj
+sorgum 61 (çeltik 57), Bengal çeltik 52, Etiyopya buğday 43, Moskova yulaf 41, Murray buğday 30, Orta Anadolu arpa 30, Kongo
+manyok 29, Amazon manyok 27, Cava yam 25, Sahel darı 21; Sahra, Tibet, Orta Sibirya, Gobi 0.
+
+Karşılaştırma (z3, kara, alan ağırlıklı; yeni / eski dört etkenli model): GAEZ yağmurla Pearson 0,76 / 0,82, Spearman 0,79 / 0,78;
+GAEZ sulamalı Pearson 0,59 / 0,60, Spearman 0,61 / 0,55; gözlenen tarım alanıyla Pearson 0,46 / 0,42, Spearman 0,46 / 0,44;
+gözlenen tarımın modelin en elverişli %20 alanındaki payı %59 / %63. Sınıfa göre ortalama tarım alanı (yeni): elverişsiz %0,9,
+çok düşük %3,6, düşük %7,6, orta %17, yüksek %24, çok yüksek %48. Eski model bu iki hedefe göre ayarlanmıştı, yenisi hiç
+ayarlanmadı (Dünyam'da kurulan eşikler aynen); gözlemle uyumu biraz daha iyi, GAEZ'le Pearson biraz daha düşük. GAEZ yüksek
+girdilidir (gübre, ıslah tohum), bizimki 16-17. yüzyıl.
+
+Bilinen kusurlar: Nil Deltası'nın ortası 0 (Natural Earth'te deltanın kanal ağı yok, iki kola 20 km'den uzak); Cava'nın teraslı
+çeltiği yok (eğim çeltiği eliyor, teras modellenmedi); Kanada Kalkanı buğday 67 (SoilGrids orada Cambisol veriyor; Moskova'nın
+Albeluvisol'ü 41); Orta Anadolu düşük (Regosol, toprak %35); yayla çeşitleri yok (Dünyam'daki sınamayla aynı). Kartta gösterilen
+toprak türü dokunulan z4 pikselinin SoilGrids sınıfıdır; hesap z3 çoğunluğunu kullanır.
+
+### Önceki model (3 Aralık, dört etken)
+
+Dünyam'daki Tarım katmanının (`tarim/tarim.py`) gerçek veriyle karşılığı: aynı dört etken (ısı, su, toprak, arazi), aynı
+birleşim (karekök(en zayıf × geometrik ortalama)), aynı sınıf eşikleri ve viridis rampası; iki varyant, "Nehirle sulamalı"
+ve "Yalnız yağmur". Girdiler: aylık sıcaklık ve yağış mevcut `t0-t3`, `p0-p3` döşemelerinden (WorldClim); potansiyel
+buharlaşma Oudin vd. 2005, kar ve toprak kovası `su/akim.py` ile aynı; eğim ve yükseklik `yuk` döşemelerinden (ETOPO);
+toprak SoilGrids 2.0 WRB en olası sınıfı (30 tür, tarımsal sıra `uret/tarim.py` `TOPRAK`, seçimdir); nehir ve göl kıyısı
+`su.json` çizgilerinden (nehir 20 km, göl 15 km, kosinüs profili). Bu doğal elverişliliktir: bugünkü arazi kullanımı, gübre,
+makine ve gerçek verim yok; Nil vadisi gibi sulanan çöl şeritleri baskın toprak türü ve su kaynağı çözünürlüğü
+yüzünden düşük çıkabilir.
+
+**Ayar (3 Aralık).** İlk sürüm Dünyam'ın eşiklerini aynen taşıyordu; gözlem ve GAEZ ile karşılaştırınca fazla sertti (özellikle eğim:
+Dünyam'ın kurgusal arazisine göre ayarlı eşik gerçek ETOPO arazisinde dağlık ama işlenen yerleri eliyordu). `uret/tarim_kalibre.py`
+girdileri bir önbelleğe toplar; ısı, su, eğim, yükseklik ve toprak ölçeğindeki 14 eşik bölgesel çapraz doğrulamayla ayarlandı (12°'lik
+bloklar iki yarıya bölündü, bir yarıda ayarlanıp öbüründe sınandı, ölçüt: gözlenen tarım alanı ve GAEZ ile alan ağırlıklı Spearman).
+İki yönde de sınama kümesi iyileşti (birleşik ölçüt +0,08 ve +0,06) ve ayarlar iki yarıda aynı yöne gitti; değerler yuvarlanıp
+uzlaştırıldı. Yapı (dört etken, birleşim) aynı, toprak türü sırasına dokunulmadı: ılıman topraklarda gözlemle uyumlu
+(Chernozem > Phaeozem > Fluvisol > Kastanozem), tropik topraklarda gözlem ormanla karıştığı için güvenilir bir hedef değil. Sonra
+ham puan, GAEZ'in yağmurla uygunluk dağılımına tekdüze bir dönüşümle kalibre edildi (`tarim_donusum.json`, sıralama değişmez):
+puan ve sınıf eşikleri artık GAEZ ölçeğiyle karşılaştırılabilir (kara ortalaması 36, GAEZ 35).
+
+Sonuç (alan ağırlıklı, kara; önce → sonra): GAEZ yağmurla Pearson 0,77 → 0,82, sulamalı 0,56 → 0,59; gözlenen tarım alanıyla Spearman
+0,33 → 0,38 (örneklem), tarım alanının ilk %20 alanda yakalanan payı %54 → %61 (GAEZ %54), "tarım alanı ≥ %20" ayrımında ROC altındaki alan
+0,80 → 0,83. Gözlenen tarım alanıyla Pearson değişmedi (0,41); model hâlâ gözlenen tarımın yarıdan azını açıklıyor, çünkü tarım alanı
+nüfus, sulama altyapısı ve tarihe de bağlı. Sağlama (sulamalı puan): Iowa, Pampalar, Po, Paris, Kuzey Çin ve Ganj 100, Etiyopya
+Yaylası 76, Kuzeydoğu ABD 81, Amazon 59, Cerrado 53, Kanada Kalkanı 43, Orta Anadolu 38, Patagonya 27, Murray 22, Sahel 8, Sahra ve Tibet 0.
+Bilinen: üst uçta çok piksel 100'e doyuyor (dört etken de 1), orada ayrım kalmıyor.
+
+## Tarım alanı (gözlem)
+
+Tarım katmanıyla karşılaştırmak için gözlenmiş harita: Potapov vd. (2021, Nature Food 2) küresel tarım alanı haritası, 2019,
+30 m uydu verisinden 3 km'ye özetlenmiş piksel başına tarım alanı yüzdesi (GLAD, Maryland Üniversitesi, CC BY 4.0).
+Model değil gözlemdir; otlak, meyve bahçesi ve kaydırmalı tarım sayılmaz, kapsam 70°K ile 60°G. Balonda "%88 tarım alanı" ve
+"Model: çok yüksek · 100/100", kartta yorumlu karşılaştırma satırı. Sayısal karşılaştırma (ayardan sonra, alan ağırlıklı, kara): modelin puanı ile tarım alanı payı arasında Pearson r = 0,41;
+model sınıfına göre ortalama tarım alanı Elverişsiz %1,6, Çok düşük %6,8, Düşük %8,0, Orta %9,8, Yüksek %20, Çok yüksek %39.
+Sıralama tutuyor, ama elverişli yerlerin de büyük kısmı işlenmiyor: tarım alanı doğal elverişlilikten fazlasına bağlı (nüfus, sulama
+altyapısı, politika, tarih).
+
+## GAEZ uygunluğu
+
+FAO ve IIASA'nın GAEZ v4 modelinin (Fischer vd. 2021) ekin uygunluk indeksi, Tarım katmanıyla karşılaştırmak için. GAEZ ekin
+başına hesaplanır; burada her hücrede 15 ana ekinin (buğday, arpa, mısır, pirinç, sorgum, inci darı, soya, patates, manyok,
+şeker kamışı, şeker pancarı, pamuk, ayçiçeği, yerfıstığı, kolza) en yüksek uygunluğu alınır (Suitability Index, hücrenin bütün
+arazisi için, 0-10000 → 0-100; 1981-2010 CRU TS iklimi, yüksek girdi, CO2 gübrelemesi dahil, 5 yay dakikası ~9 km). Yağmurla
+ve sulamalı iki varyant (Tarım'daki su seçimiyle birlikte döner); sulamalıda GAEZ her yeri sulanabilir sayar, bizim modelimiz yalnız
+nehir ve göl kıyısını. Ağaç ve çok yıllık ekinler (zeytin, çay, yağ palmiyesi, kahve) yok. Veri FAO'nun S3 kovasından
+(`data.gaezdev.aws.fao.org`, katalog `gaez-services.fao.org`). Sayısal karşılaştırma (ayardan sonra, alan ağırlıklı, kara): Tarım modeli yalnız yağmurla GAEZ ile Pearson r = 0,82 (ortalama
+puan 36 ve 35), sulamalı r = 0,59 (36 ve 47; GAEZ her yeri sulanabilir sayıyor). Ayar öncesi 0,77 ve 0,56 idi. Kalan farklar: GAEZ yüksek girdi ve en
+uygun ekin seçimi varsayıyor, Amazon'da ve Ganj'da toprak etkenini farklı ağırlıklandırıyor.
+
+## Bitki ve hayvanlar (8 Aralık)
+
+Sahibi: "Bitki ve hayvan katmanını gerçek dünyaya ekleyelim. Önce mümkünse gerçek araştırmalardan bak. Ve uygulamaya koy. Sonra
+bizimkini koş. Sonra karşılaştırma yapalım." İki katman, ikisinde de "Gözlem / Model" seçimi; Hayvanlar'da ayrıca "Topluluklar /
+Tür zenginliği". Gözlem Dünyam'ın sınıflarına çevrilir, böylece iki harita aynı renklerle yan yana okunur. Kartın Yaşam bölümünde
+her katmanda üç satır (bitki örtüsü, hayvan topluluğu, tür zenginliği), gözlem ve model birlikte.
+
+Gözlem verileri (araştırma sonucu seçilenler):
+- Bitki örtüsü: Ramankutty ve Foley 1999, potansiyel doğal bitki örtüsü, 5' (SAGE). Seçildi çünkü Dünyam'ın katmanı da
+  potansiyel örtüdür (insan etkisi yok). 15 sınıf; DISCover uydu örtüsünden, tarım alanı %50'yi geçen hücrelerde Haxeltine ve
+  Prentice'in BIOME3 modeliyle doldurulmuş (o hücreler gözlem değil). Hengl vd. 2018'in (PeerJ 6, e5457) makine öğrenmesiyle
+  kestirilmiş potansiyel biyom haritası daha yeni ama kendisi de bir model; elendi. Çeviri `yasam_gozlem.py` RF_BIYOM ve
+  rf_biyom: doğrudan eşleşenler (tropik yaprak dökmeyen → yağmur ormanı, karışık orman → serin karışık orman, kuzey yaprak
+  dökmeyen → tayga...), iklim nitelikli sınıflar (savan, otlak, çalılık, çöl) gözlenen Köppen'le (Beck) ayrılır: tropikte
+  savan → tropik kuru orman ve savan, sıcak kurakta dikenli savan, Akdeniz ikliminde çalılık → maki.
+- Hayvan toplulukları: Dinerstein vd. 2017, RESOLVE Ekobölgeleri (846 ekobölge, 14 biyom). Biyom Dünyam'ın topluluğuna
+  (RESOLVE_TOPLULUK): dağ otlağı → dağ, sel basan otlak ve mangrov → sulak alan, kuru tropik orman → tropikal orman. Kartta
+  ekobölgenin adı (İngilizce).
+- Tür zenginliği: Jenkins vd. 2013 (PNAS 110), BiodiversityMapping.org: memeli (2018), üreyen kuş (v7, deniz kuşu yok),
+  kurbağa (2017) tür sayısı, 10 km, Eckert IV (döşemeye ileri izdüşümle örneklenir). Raster sıfır türü "veri yok" yazıyor;
+  60°G kuzeyinde karada boş sıfır sayılır (kurbağa Sahra'da, Tibet'te yok: karanın %15'i). Haritada bileşik indeks: üç grubun
+  karada 99,9. yüzdeliğe (193, 552, 118) bölünmüş sayılarının ortalaması, Dünyam'ın eşikleriyle (0,2 adım) sınıflanır.
+
+Model (`yasam_model.py`): Dünyam'ın kodu olduğu gibi yüklenir (`bitki/bitki.py` siniflandir ve yangın otlağı, `hayvan/hayvan.py`
+topluluk ve zenginlik). Girdiler WorldClim (z3, ~4,9 km), su/akim.py ile aynı kova (PE, AET, buzul), kendi Köppen sınıfı
+(`motor/koppen.py`, aynı WorldClim'den), ETOPO yüksekliği ve eğimi (Dünyam ölçeği × 0,4, tarım modelindeki gibi), Natural Earth
+nehirleri (kademe ≤ 6, Dünyam'daki ≥ 200 m³/s yerine) ve gölleri. Yangın otlağı penceresi ve zenginlikteki yükseklik std
+9,8 km'lik hücrede (Dünyam'ın kaba ızgarasına yakın).
+
+Karşılaştırma (`yasam_kiyas.py`; alan ağırlıklı, buzsuz kara; görseller `gercek/kiyas/`, yayınlanmaz). 8 Aralık düzeltmelerinden sonra (yangın kuralı, tropik ormanlar nem oranıyla, sıcak çöl yalnız BWh, sulak alan kuralı); parantezde ilk sürüm:
+
+| ölçü | değer |
+|---|---|
+| biyom, aynı sınıf (16 sınıf) | %54,1, kappa 0,50 (%48,2, 0,44) |
+| biyom, sekiz geniş grup | %61,8, kappa 0,54 (%62,1) |
+| orman / açık / çöl / tundra | %74,1, kappa 0,61 (%74,6) |
+| biyom, tarım alanı > %50 (Potapov 2019, RF'nin BIOME3 doldurmasının vekili, karanın %8,4'ü) çıkarılınca | %55,4 (%49,1) |
+| buz (Beck EF ile modelin buzulu), ortak alan / birleşim | %95 |
+| topluluk, aynı sınıf (10 sınıf) | %59,6, kappa 0,53 (%59,6) |
+| topluluk, dağ ve sulak alan dışı: model-RESOLVE / RF'den türetilen-RESOLVE | %63,6 / %60,8 (%63,3) |
+| dağ: gözlem %3,8, model %4,1, ortak / birleşim | %43 |
+| sulak alan, RESOLVE: gözlem %1,3, model %5,3, ortak / birleşim | %6 (%3) |
+| sulak alan, GLWD v2 (pikselin yarısından çoğu sulak): gözlem %5,5, model %5,3, ortak / birleşim | %17 (%10) |
+| tür zenginliği, Spearman (bileşik; memeli, kuş, kurbağa) | 0,86 (0,78; 0,80; 0,88); ~1,4° bloklarda 0,88 (değişmedi) |
+| zenginlik, yalnız AET ile Spearman | 0,87 |
+| zenginlik sınıfı, aynı sınıf | %51, kappa 0,30 |
+
+Okuma:
+- Topluluklarda model RESOLVE'a, RF'den türetilen gözlemin RESOLVE'a uyduğu kadar uyuyor (%63 ve %61): iki gözlem kümesinin
+  kendi arasındaki uyumsuzluk modelinkiyle aynı büyüklükte. Biyom düzeyinde kesin sınır çizgisi verinin kendisinde de belirsiz.
+- Yağmur ormanı az (gözlem %13,1, model %5,1): gözlenen yağmur ormanının %40'ı modelde mevsimsel orman. BIOME1'de tropik
+  yaprak dökmeyen (α ≥ 0,80) ile yağmurla yeşeren (0,45 ≤ α ≤ 0,95) birlikte varsa biyom mevsimsel orman; yağmur ormanı için
+  α > 0,95 gerekiyor. Bu piksellerde α medyanı 0,88 (Amazon'un kurak mevsiminde 150 mm'lik kova boşalıyor). Kural Dünyam'ın;
+  değiştirilmedi.
+- Tayga fazla (gözlem %4,6, model %15,3): RF'nin karışık ormanının çoğu (modelde tayga çıkan kısmın %73'ü Dfc, Tc medyanı
+  −22,5 °C) kuzeyin huş-kavak-ladin karışığı. RF bunu karışık orman sayıyor, Dünyam'ın kuralı tayga; kısmen tanım farkı.
+- Ilık yaprak dökmeyen orman fazla (gözlem %0,9, model %7,5): ABD'nin güneydoğusu, Güney Çin, Uruguay ve Pampa, Güneydoğu
+  Afrika. Pampa'da gözlem otlak; iklim ormana yeter, otlak yangın ve tarihle açıklanıyor (yangın kuralı yalnız Tc < 5 °C).
+- Kuru ağaçlık ve açık orman (gözlem %5,5, model %1,4) yalnız %9 tutuyor; gözlem tarafı benim çevirimden geliyor (RF'de
+  ılıman savan ve çalılık), modelde ılık orman, tayga ve bozkıra dağılıyor. Bu sınıfın eşleşmesi zayıf.
+- Sıcak çöl %97, tayga %92 yakalanıyor; maki %54.
+- Tür zenginliğinin sırası iyi tutuyor ama formülün AET dışındaki çarpanları (sıcaklık, arazi çeşitliliği, sulak alan) gerçek
+  Dünya'da Spearman'ı artırmıyor (yalnız AET 0,87, tam formül 0,86). Sınıflar tutmuyor: model yüksek sınıfları fazla buluyor
+  (yüksek + çok yüksek %32, gözlem %6); bileşik indeksin ölçeği seçim olduğu için sınıf uyumu anlamlı bir ölçü değil.
+- Sulak alan iki ayrı şey: RESOLVE büyük taşkın ovaları (Sudd, Pantanal, Okavango), model her büyük nehrin ~10 km'lik koridoru.
+
+### Farkların analizi ve iyileştirme yolları (8 Aralık; sahibi: "Genel olarak farkları analiz et ve en iyi şekilde nasıl yapabileceğimizin yolunu ara")
+
+Yöntem: modelin girdileri (Tc, Tw, GDD5, α, Köppen, kurak ay, MCWD) önbelleğe alındı; her uyuşmazlık için gözlenen sınıfların iklim
+dağılımına bakıldı, kural seçenekleri gerçek Dünya'da ölçüldü, sonra aynı seçenekler Dünyam'a uygulandı (görseller
+`gercek/kiyas/bitki_secenek_*.png`). Model değiştirilmedi.
+
+Tavan: aynı iklim değişkenleriyle gerçek Dünya'dan öğrenilen bir iklim zarfı sınıflayıcısı (iklim uzayında kutu başına en yaygın
+gözlenen sınıf, 10°'lik dama tahtası bloklarla çapraz doğrulama) biyomda %64-65, toplulukta %72 (yükseklik ve rölyef eklenince
+%77) tutuyor. Kurallarımız %48 ve %60. İki gözlem (RF ve RESOLVE) kendi aralarında %61 tutuyor; %100 hedef değil.
+
+Uyuşmazlıklar ve nedenleri:
+- Kuzeyde karışık orman → tayga (karanın %6,8'i). RF'nin karışık ormanı (Tc medyanı −22 °C, GDD5 837) ile kuzey yaprak
+  dökmeyen ormanı (−18 °C, 913) iklimce aynı yerde; ayrım iklimden çıkmıyor, sınıflama farkı. Düzeltilmedi; ikisi birleşik
+  sayılınca uyum %55.
+- Yağmur ormanı → mevsimsel orman. BIOME1'in örtüşme kuralı (α 0,80-0,95 arası mevsimsel orman). RF'nin tropik yaprak dökmeyen
+  ormanında α medyanı 0,92 (çeyrekler 0,83-0,99), tropik yaprak döken ormanda 0,69 (0,55-0,79). Malhi vd. 2009'un MCWD > −200 mm
+  ölçütü de denendi (%50,8), α eşiği daha iyi.
+- Kurak çalılık → sıcak çöl (%4,3) ve soğuk çöl → sıcak çöl (%1,8). Model sıcak çölü yalnız en sıcak aydan ayırıyor (Tw ≥ 22);
+  RF'nin açık çalılığı α 0,08-0,32'de, yani modelin çöl dediği nem aralığında.
+- Ilık yaprak dökmeyen orman fazla (Pampa, ABD güneydoğusu, Güney Çin) ve tropik savan → yağmur ormanı: iklimle ayrılmıyor.
+  Pampa'da α 0,94, kurak ay yok; otlak otlatma ve yangınla açıklanıyor (Paruelo vd. 2022). Tropikte 1000-2500 mm yağışta ağaç
+  örtüsü iki durumlu, savan ile ormanı yangın ayırıyor (Staver vd. 2011). Tc eşiği (8, 10, 12 °C) ve ılık kışa genişletilmiş
+  yangın kuralı denendi: kazanç yok (±0,1).
+
+Seçenekler (gerçek Dünya, RF'ye uyum / RESOLVE topluluk uyumu; Dünyam'a etkisi):
+
+| seçenek | RF biyom | RESOLVE topluluk | Dünyam |
+|---|---|---|---|
+| yangın kuralı genişlemeden önce | %48,2 (κ 0,44) | %59,6 | |
+| A: yağmur ormanı α ≥ 0,80, mevsimsel 0,70-0,80, örtüşme kalkar | %51,7 (κ 0,48) | %59,3 | yağmur ormanı %0 → 2,8, tropik savan 6,9 → 4,6 |
+| A + B: çöl sıcak/soğuk Köppen h ile (kodda kurak çalılık için zaten böyle) | %53,4 (κ 0,49) | %59,3 | sıcak çöl 6,9 → 3,7, soğuk çöl 12,8 → 16,0; çanakta değişiklik yok |
+| A + B + C: Tw ≥ 22 ve α ≥ 0,10 kurak çalılık | %55,5 (κ 0,52) | %57,8 | sıcak çöl → %0,7; 12-30°K kuşağında kurak çalılık 18 → 28 |
+
+A ve B iki gözleme göre de kötüleştirmiyor. C yalnız RF'ye göre iyileştiriyor, RESOLVE'a göre kötüleştiriyor (RESOLVE kurak
+çalılığı çöl biyomunda sayıyor) ve Dünyam'ın çöl kuşağını çalılığa çeviriyor; önerilmiyor.
+
+Tür zenginliği: formülün AET dışındaki çarpanları gerçek Dünya'da sırayı iyileştirmiyor (Spearman: yalnız AET 0,864, AET ×
+sıcaklık 0,864, tam formül 0,861; yalnız yağış 0,78, yalnız sıcaklık 0,34). Sınıf eşikleri gözlenen sınıf paylarına göre
+ayarlanırsa (0,30 / 0,77 / 0,81 / 0,92) sınıf uyumu %51 → %65; ama Dünyam'da yüksek ve çok yüksek sınıf %19,5 → %1,3'e iner
+(kıta ılıman ve kuzey ağırlıklı, Dünya'nın zengin yerleri tropik yağmur ormanı).
+
+Sulak alan: RESOLVE'un sel basan otlakları (Sudd, Pantanal) ile modelin nehir koridoru aynı şey değil; adil sınama için bir sulak
+alan haritası gerekir (ör. Global Lakes and Wetlands Database, Lehner ve Döll 2004). Yapılmadı.
+
+Yangın (8 Aralık; sahibi: "Bu yangın olayını ekleyemez miyiz modele?"): modelin orman dediği yerde gözlemin savan dediği tropik
+piksellerde kurak mevsim uzun (kurak ay 4, ormanda 2; MCWD −323, ormanda −138 mm; en kurak ay 12, ormanda 45 mm), ılık kuşakta açık
+alanlar daha kuru ve düz (α 0,85 ve 0,92; rölyef 242 ve 414 m). Kural olarak denendi (A + B üstüne): tropikte orman → savan
+(MCWD < −300, kurak ay ≥ 4, rölyef < 300 m) biyom +0,3, topluluk +0,5 puan; ılık kuşakta orman → açık orman (α < 0,85,
+rölyef < 300 m) +0,4 ve +0,4 daha; serin kuraldaki eşik değişiklikleri ±0,1. Toplam ~+0,7 / +0,9. Kazanç küçük, çünkü aynı
+iklimde yerin yarısı orman yarısı savan: hangisinin yandığını iklim değil geçmiş belirliyor (Staver vd. 2011, iki kararlı durum).
+
+Uygulanan (8 Aralık, sahibi: "1 olsun"): kural bütün enlemlere genişletildi (`bitki/bitki.py` yangin_maske; Dünyam ve bu atlas
+aynı kodu kullanır). Bir orman hücresi (tropik, ılık, ılıman, karışık, kuru ağaçlık; tayga hariç) nem oranı < 0,90, kurak mevsimin
+birikimli su açığı yıllık potansiyel buharlaşmanın %25'inden derin, en az bir büyüme ayında yağış < PE/2 ve ~50 km'de rölyef
+< 300 m ise yanar; yerine kışa göre tropik savan (Tc ≥ 18), açık orman (5-18) ya da bozkır (< 5) gelir. Sabit −300 mm eşiği
+ve α < 0,85 gerçek Dünya'da biraz daha iyiydi (%49,1 / %59,9) ama serin iklimde çok sertti: Tuzak Çanağı'nın bozkırını %44'ten
+%34'e indiriyordu; oranlı açık çanağı %44'te tutuyor. Gerçek Dünya: biyom %48,2 → 48,8, topluluk %59,6 → 59,7; geniş gruplar
+ve orman/açık ayrımı ~0,5 puan geriledi (yangının açtığı yerlerin bir kısmında gözlem orman).
+
+Uygulanan düzeltmeler (8 Aralık, sahibi: "Bitki ve hayvan şeylerini düzeltme işine"; Dünyam'da `bitki-duzeltme` dalı, aynı kod):
+A (tropik ormanlar nem oranıyla) ve B (sıcak çöl yalnız BWh) `bitki/bitki.py`'de; sulak alan kuralı `hayvan/hayvan.py`'de (büyük nehir
+ya da göl kıyısında eğim < 20 ve < 1200 m, ya da eğim < 5 ve < 100 m ova). Sulak alan gözlemi GLWD v2 (Lehner vd. 2025,
+Earth System Science Data 17, 2277; CC BY 4.0; HAM/glwd/GLWD_v2_0_main_class.tif): taşkın ovası, göl kıyısı, bataklık, delta,
+mangrov, tuzlu bataklık sayıldı; turbalık, geçici sulak alan, tuz düzlüğü ve çeltik sayılmadı. Gözlenen sulak alan en çok çok düz
+arazide (eğim < 5: pikseli sulak olan pay %22), 100 m altında (%18) ve büyük nehre 5 km'de (%21); kara geneli %5,5. Sonuç: biyom
+%48,8 → 54,1, sulak alan GLWD örtüşmesi %10 → 17; RESOLVE topluluğu %59,7 → 59,6. Karar bekleyen: zenginlik sınıf eşikleri
+(gözlenen sınıf paylarına ayarlanırsa 0,30 / 0,77 / 0,82 / 0,92: sınıf uyumu %51 → %65, Dünyam'da yüksek sınıflar %19 → %1).
+
+Daha büyük adım: kuralların yerine gerçek Dünya'dan öğrenilmiş iklim zarfı (biyomda +10-12 puan). Bedeli: kara kutu, RF'nin
+sınıflamasını öğrenir, motorun Dünya'dan iki kat mevsimsel yağışı (CLAUDE.md §8) zarfın görmediği iklimler üretir.
+
+Üretim:
+
+    python gercek/uret/yasam_gozlem.py   # ~2 dk; HAM: vegtype_5min.nc, resolve/Ecoregions2017.*, biyocesitlilik/Richness_10km_*.tif
+    python gercek/uret/yasam_model.py    # ~3 dk, ~8 GB
+    python gercek/uret/yasam_kiyas.py    # ~1 dk, gercek/kiyas/ ve veri/yasam_kiyas.json
+    python gercek/uret/dizin.py
+
+İndirme: [SAGE potansiyel bitki örtüsü](https://sage-public-files.s3.amazonaws.com/global-potential-vegetation/potveg_nc.tar.gz)
+(içinden `vegtype_5min.nc`), [RESOLVE Ekobölgeleri 2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zip),
+[GLWD v2](https://doi.org/10.6084/m9.figshare.28519994) (`GLWD_v2_0_combined_classes_tif.zip` içinden `GLWD_v2_0_main_class.tif`, `glwd/` altına), [BiodiversityMapping.org TIFF'leri](https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip)
+(içinden üç `Richness_10km_*` dosyası ve `.tfw`'leri, `biyocesitlilik/` altına).
+
+## Kaya türleri (8 Aralık)
+
+Sahibi: "gerçek dünyanınkini görmek istiyorum" (Dünyam'ın Kaya katmanının karşılığı). Kaynak GLiM (Hartmann ve Moosdorf 2012,
+G-Cubed 13, Q12004): bölgesel jeoloji haritalarından derlenmiş küresel kaya haritası, 1.235.259 çokgen, ortalama ölçek
+1:3,75 milyon, Eckert IV. Birinci düzey 16 sınıftan 14'ü katmanda (su ve veri yok boş). `gercek/uret/kaya_gozlem.py`
+çokgenleri kendi izdüşümünde ~2,5 km ızgaraya döker, z3 enlem-boylam ızgarasına çoğunlukla taşır; GLiM'siz kıyı pikselleri
+(karanın %0,05'i) en yakın sınıfla, Köppen EF buz. Çıktı `veri/ky/` (z0-z3 paletli, ~2 MB) ve `veri/kaya_gozlem.json`.
+
+Ad standardı Dünyam'la aynı (`gorunum/kaya_taslak.py`): başlıkta yalnız kaya adı, oluştuğu ortam kartta ayrı satırda. Lejantta her
+sınıfın buzsuz kara payı ve Dünyam'daki karşılığının payı (kaya taslağının 15 grubu en yakın GLiM sınıfına toplanarak):
+
+| sınıf (GLiM) | gerçek Dünya | Dünyam | Dünyam grupları |
+|---|---|---|---|
+| Çakıl, kum ve kil (su) | %27,7 | %28,3 | Çakıl, kum ve kil |
+| Kumtaşı, şeyl ve çakıltaşı (ss) | %18,3 | %19,2 | Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı |
+| Kumtaşı, şeyl ve kireçtaşı (sm) | %16,2 | %3,8 | Fliş |
+| Gnays, şist ve mermer (mt) | %14,3 | %26,6 | Gnays ve granit, Şist ve gnays, Kuvarsit ve şist, Yeşil şist |
+| Kireçtaşı ve dolomit (sc) | %8,2 | %5,6 | Kireçtaşı, Mermer |
+| Granit (pa) | %6,3 | %6,4 | Granit |
+| Bazalt (vb) | %3,8 | %4,1 | Bazalt, Bazalt ve çakıltaşı |
+| Andezit (vi) | %1,9 | %2,1 | Andezit ve tüf |
+| Riyolit ve dasit (va) | %1,1 | yok | |
+| Tüf ve volkanik breş (py) | %0,7 | yok | |
+| Gabro ve peridotit (pb) | %0,6 | %0,3 | Serpantinit ve peridotit |
+| Diyorit (pi) | %0,4 | yok | |
+| Kaya tuzu ve jips (ev) | %0,3 | %3,6 | Kızıl kumtaşı ve kaya tuzu |
+| Buz ve kar (ig) | bütün karanın %9,9'u | | |
+
+Dünyam payları 8 Aralık'taki son karşılaştırmadan sonra (main'deki `gorunum/ARASTIRMA.md` → "Gerçek Dünya ile son
+karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`gorunum/gevsek_ayar.py`), mermer eklendi. Altı kümede
+(gevşek, tortul, kireçtaşı, kristalin, bazik, volkanik) Dünyam gerçek kıtaların aralığında, yalnız kristalin %33 ile Afrika'nın
+(%28,5) üstünde (kaya haritası ince ızgarada yeniden kuruldu, 8 Aralık). ss ile sm ayrımı adlandırma farkı: Dünyam'ın yatay örtüsü (Kumtaşı ve şeyl, yer yer kireçtaşı) GLiM'de
+çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
+satırı da tam karşılaştırılamaz: Dünyam'ın grubu kızıl kumtaşıyla birlikte, GLiM yalnız saf evaporiti ayırır.
+
+## Yeniden üretmek
+
+Ham veri git'te değil (~4 GB). `gercek/uret/indir.sh` indirir (Beck haritası
+figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
+`tifffile`, `imagecodecs`, `pyshp` (yalnız üretim için; uygulama bunları istemez).
+
+    export GERCEK_HAM=/ham/klasor
+    sh gercek/uret/indir.sh
+    python gercek/uret/kop.py          # Köppen döşemeleri (~1 dk)
+    python gercek/uret/zemin.py        # zemin, kabartma, yükseklik z0-z4 (~3 dk, ~8 GB bellek)
+    python gercek/uret/ince.py         # karada z5 zemin ve kabartma, z4 kart yüksekliği (~12 dk, ~9 GB)
+    python gercek/uret/yuk_webp.py     # kart yüksekliği kayıpsız WebP'ye (~15 dk)
+    python gercek/uret/iklim.py        # aylık sıcaklık, yağış, kar (~3 dk)
+    python gercek/uret/deniz_hava.py   # rüzgâr, akıntı, deniz sıcaklığı ve buz
+    python gercek/uret/vektor.py       # göl, nehir, buzul, sınır
+    python gercek/uret/idari.py        # il ve ilçe sınırları (pyarrow, shapely ister)
+    python gercek/uret/yerler.py       # yer adı dizini ve harita etiketleri
+    python gercek/uret/yasam_gozlem.py # bitki ve hayvanlar: gözlem (~2 dk)
+    python gercek/uret/yasam_model.py  # bitki ve hayvanlar: Dünyam'ın modeli (~3 dk, ~8 GB)
+    python gercek/uret/yasam_kiyas.py  # karşılaştırma (gercek/kiyas/, veri/yasam_kiyas.json)
+    python gercek/uret/kaya_gozlem.py <LiMW_GIS 2015.gdb> [Dünyam reposu]   # kaya türleri, GLiM (~10 dk; pyogrio, rasterio, shapely)
+    python gercek/uret/dizin.py        # hangi döşemelerin var olduğu
+
+`yayinla.sh` ve `tunel.bat` `gercek/` klasörünü `site/`ye kopyalar (iki liste aynı).
+
+## Lisanslar
+
+Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
+kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. Mapzen Terrain Tiles: kaynakların kendi lisansları (SRTM, GMTED, ETOPO1 kamu malı; EU-DEM Copernicus; ayrıntı joerd attribution.md). OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları. RESOLVE Ekobölgeleri 2017: CC BY 4.0. Ramankutty ve Foley 1999: SAGE, kaynak gösterilerek. BiodiversityMapping.org (Jenkins vd. 2013): kaynak gösterilerek (IUCN ve BirdLife verisinden). GLiM (Hartmann ve Moosdorf 2012): CC BY 3.0 (PANGAEA).
+
+
+## Ölçüm (4 Aralık)
+
+Dünyam'daki araçla aynı: sağ üstte cetvel düğmesi ya da ayrıntı kartında "Buradan ölç". Dokunuş nokta koyar, köşe sürüklenince taşınır ve büyüteç açılır, uzun basış parmağın altına köşe koyar, ilk köşeye dokununca alan kapanır. Mesafe büyük daire, alan büyük daire kenarlı küresel çokgen; Dünya'nın ortalama yarıçapı 6.371 km (WGS84'e göre hata %0,5'in altında; İstanbul-Ankara 349 km). Kart: yolda yükseklik profili (ETOPO z2, ~10 km; denizde derinlik) ve Köppen şeridi; alanda kara payı, ilk üç Köppen sınıfı, yağış ve sıcaklık (WorldClim z2), en yüksek nokta, Türkiye ile oran (~430 örnek).

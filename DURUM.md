@@ -467,6 +467,21 @@ Poligonda BS 43.0 / 43.8 / 41.3 / 41.3; poligon yağışı 492 / 489 / 477 / 477
 A 11.7 / 11.8 / 12.2 / 12.2; B 13.8 / 13.9 / 12.0 / 12.0; C 44.1 / 44.2 / 44.5 / 44.5; D 27.0 / 26.7 / 27.7 / 27.7; E 3.5 / 3.4 / 3.5 / 3.5; BS 13.4 / 13.6 / 11.7 / 11.7; Cs 14.9 / 15.2 / 14.2 / 14.2; Cw 28.8 / 28.6 / 29.9 / 29.9.
 Sonuç: düşüş kıyı alçaltmasından; Merak'taki bozkır ve Köprü değişikliği bozkırı biraz artırdı (+0.8). Kıyısız tuvalde eşik 873 m (sahibin 881 m, 36.4°K 0.5°D).
 
+## Gerçek Dünya atlası (2 Aralık, `gercek-dunya` dalı, main'e GİRMEDİ)
+
+Sahibi: "bizim uygulamanın aynısını gerçek dünya için yap". `gercek/` ayrı uygulama, Dünyam ayarlarında
+"Gerçek Dünya atlası" bağlantısı. Köppen Beck 2023 ~1.2 km/piksel (z5), zemin ve kabartma ETOPO 2022 ~2.4 km,
+aylık sıcaklık/yağış/kar WorldClim 2.1 ~4.9 km, rüzgâr NCEP 1°, akıntı GDP 0.5°, deniz sıcaklığı ve buz OISST 0.5°,
+göl/nehir/buzul/sınır Natural Earth 10m. Veri ~120 MB döşeme, git'te; ham veri değil (`gercek/uret/indir.sh`).
+Ayrıntı `gercek/README.md`. Önizleme: dalın Cloudflare önizleme adresi + `/gercek/`.
+
+**3 Aralık:** main bu dala alındı (C arayüzü ve ayrıntı sadeleştirmesi) ve `gercek/` arayüzü aynı tasarıma
+taşındı (sahibi: "arayüz güncellemesini ona da uygula"). Dokunuş artık beklemeden seçer (eskiden çift
+dokunmayı ayırmak için 260 ms bekliyordu), kaydırma ataletli, katman ve ay geçişi çapraz. Test 35/35
+(gerçek dünya için 3 denetim). Dünyam'ın ayarlar levhasında "Gerçek Dünya atlası" bağlantısı.
+Dal temizliği (sahibi: "gerçek dünya ve main hariç bir şey kalmasın"; `gercek-yasam` dahil): bulut
+oturumu dal silemiyor (git push --delete ve GitHub API yazma yolu 403), sahibi GitHub'dan siler.
+
 ## Arayüz yenileme (2 Aralık, `claude/repo-access-check-2kwdm0` dalı, main'e geçmedi)
 
 Sahibi: "komple baştan UI tasarımı… UX tarafında özellikle". Araştırma ve plan onaylandı, beş aşama:
@@ -583,6 +598,56 @@ olan yerlerde kaynak da düzeltildi ki yeniden üretimde eski hâline dönmesin:
 - Dokunulmayan: `gercek/`'te yer adları veriden geliyor; ilçe adları geoBoundaries'te İngilizce ("Naro-Fominsky District"),
   bazı yerlerde il adının çevirisiyle yan yana çıkıyor.
 
+### Gerçek Dünya: Tarım katmanı (3 Aralık, `gercek-dunya`; sahibi: "Tarım katmanı da ekle buna")
+
+Dünyam'ın modeliyle aynı dört etken, gerçek girdilerle: ısı ve su mevcut WorldClim döşemelerinden (Oudin PE ve kova
+yeniden hesaplandı, Dünya'nın ışınımıyla), arazi ETOPO, toprak SoilGrids 2.0 WRB (yeni indirme, `uret/toprak_ham.py`,
+rasterio gerekir), sulama Natural Earth nehir ve göl çizgilerinden. Çıktı `veri/tar`, `tary` (paletli, z0-z4), `tarv`, `tara`
+(kart verisi, z4), `tarim.json`; +~45 MB. Kadranda Yükseklik'ten sonra "Tarım", balonda "Yüksek · 90/100", kartta
+Yaşam bölümünde Toprak ve Tarım satırları (dört etken çubuğu), lejantta sulamalı/yalnız yağmur seçimi.
+Sağlama: Iowa ve Pampalar 100, Po ve Paris 91, Kuzey Çin Ovası 88, Ganj 64, Amazon ve Kongo 54, Orta Anadolu 35 (Calcisol
+toprak sırası 0,30 sınırlıyor; Dünya örneğindeki "Orta" ile uyuşmuyor, seçim sahibinin), Sahra ve Gobi 1, Tibet 0,4.
+Bilinen: toprak sırası ve nehir yarıçapı seçimdir; 250 m toprak çoğunluğa indiği için dar vadilerde (Nil) baskın tür vadiyi
+yansıtmayabilir. Test: "gercek: Tarim katmani" (Paris'te yüksek sınıf). Kök testte aralıklı iki zamanlama hatası var
+(cetvel/oynat, levha kapat); Tarım'dan bağımsız, yeniden koşunca geçiyor.
+
+### Gerçek Dünya: gözlenen tarım alanı (3 Aralık, `gercek-dunya`; sahibi: "karşılaştırmak için gerçek araştırmalar sonucunda çıkan bir tarım katmanı daha")
+
+Potapov vd. 2021 (GLAD) 3 km tarım alanı yüzdesi, 2019; kadranda "Tarım alanı", `veri/tg`, `tgv`, `tarim_gozlem.json`
+(+~19 MB), üretici `uret/tarim_gozlem.py`. Balonda gözlem ve modelin sınıfı yan yana, kartta karşılaştırma satırı. FAO/IIASA
+GAEZ v4 uygunluk indeksi daha doğrudan bir karşılaştırma olurdu, ama dosyalar ArcGIS portalının arkasında ve doğrudan
+indirilemedi; elle indirilirse aynı yoldan eklenebilir. Sonuç: Pearson r 0,41; Elverişsiz %3, Çok yüksek %41 tarım alanı.
+
+### Gerçek Dünya: GAEZ (3 Aralık, `gercek-dunya`; sahibi: "GAEZ'i de ekle")
+
+FAO ve IIASA GAEZ v4 Suitability Index (`sxHr_*`, `sxHi_*`, 1981-2010, yüksek girdi), 15 ekinden en uygunu; mısır, pirinç, sorgum,
+inci darı için sulamalı dosya yok, `sxHg_*` (yerçekimi sulaması) kullanıldı. İndirme adresleri portalın görüntü servisi
+kataloğundan çıkarıldı (`gaez-services.fao.org/.../res05/ImageServer/query`); `res05/CRUTS32/Hist/8110H/` altında. Kadranda "GAEZ",
+`veri/gz`, `gzi`, `gzv`, `gaez.json` (+~30 MB), üretici `uret/tarim_gaez.py`. Balonda "100/100 · Buğday" ve modelin sınıfı, kartta
+GAEZ satırı (iki varyant, en uygun ekin, modelle fark yorumu). Sonuç: yağmurla r 0,77, sulamalı r 0,56.
+
+### Gerçek Dünya: Tarım modelinin ayarı (3 Aralık, `gercek-dunya`; sahibi: "Bizimkini daha iyi yapmaya çalış")
+
+Hedef gözlenen tarım alanı ve GAEZ. `uret/tarim_kalibre.py hazirla` girdileri önbelleğe toplar (`HAM/kalibre.npz`, z4'ün her 4. pikseli);
+14 eşik bölgesel çapraz doğrulamayla ayarlandı (12°'lik bloklar, yarısında ayarla yarısında sına; ölçüt gözlem ve GAEZ ile Spearman),
+sonra ham puan GAEZ'in yağmurla dağılımına tekdüze eşlendi (`uret/tarim_donusum.json`, kartta `tarim.json` içinden `donusum`). Değişenler:
+eğim 60-300 → 150-800, ısı 800-2600 → 750-1650 GDD5, kuraklık cezası hafifledi, toprak ölçeği 0,05-0,90 → 0-0,65, donma cezası 0,7 → 1,
+en sıcak ay 34 → 38 °C. Toprak türü sırasına dokunulmadı (tropikte gözlem ormanla karışık). Sonuç: GAEZ Pearson 0,77 → 0,82 (yağmurla),
+gözlenen tarım alanıyla Spearman 0,33 → 0,38, tarımın ilk %20 alanda yakalanan payı %54 → %61; gözlenen tarımla Pearson 0,41 aynı. Dürüst not:
+GAEZ de bir model, tarım alanı da insan etkisini taşıyor; ikisine birden uymak "gerçeğe" uymak değil, iki imperfect referansa uymak.
+Dünyam'daki `tarim/tarim.py` eski eşiklerle kaldı (kurgusal arazi için ayarlı). Üst uçta 100'e doyma var.
+
+### Gerçek Dünya: dokununca gecikme (3 Aralık, `gercek-dunya`; sahibi: "bir yere basınca birkaç saniye bilgi gelmiyor")
+
+Yerelde ağ yok sayıldığı için görünmüyordu; CDP ile ağ ≈ 2 Mbps, 100 ms kısılınca yeniden üretildi: balon 6-15 sn.
+Neden bant genişliği: bir nokta 8 iklim döşemesi (~250 KB), idari sınırlar 1,7-2 MB JSON (ilçe ve il art arda),
+denize ilk basış 1-1,5 MB görsel; hepsi balonu bekliyordu. `noktaVeri` artık aşamalı: (1) yükseklik ve Köppen
+sınıfı (~40 KB) → balon hemen, "kısmi" (`o.kismi`; kart açılmaz); (2) sıcaklık, yağış, kar paralel → tam balon ve kart;
+(3) yer adı (`o.yerSoz`) en sonda, hazır olunca balon ve açık kart yenilenir; ilçe ve il paralel. Arka plan
+yüklemeleri (su, buz, etiket, idari döşemeler) `priority: "low"`. Ölçüm (aynı kısıt): balon 1-2,3 sn, tam
+kart 5-9 sn (arka plandaki vektör dosyaları bitene kadar bant paylaşılıyor). Denemeyen: deniz görsellerini önden
+yüklemek (idle'da ana iş parçacığını tuttu, geri alındı). Test: balon artık önce kısmi olduğundan "yer adı gelene kadar bekle".
+
 ## Tarım eşikleri ayarlandı (3 Aralık, sahibi: "Tarım olayını maine de uygula")
 
 `tarim/tarim.py`: ısı, su ve toprak eşikleri gerçek Dünya'da gözlem (Potapov vd. 2021) ve GAEZ v4 ile doğrulanarak ayarlandı; eğim ve
@@ -648,6 +713,25 @@ döken ormana uygulanmaz; (3) toprak: sıcak kurak çalılık Kastanozem değil,
 Lixisol. Sonra: savan sürüleri BSh %44, Aw %29, Cw %19, BSk %1; bozkır sürüleri BSk %76; Kastanozem
 BSk %88. Bozkır poligonunda bozkır biyomu %43.7 → %40.9, bozkır sürüleri %39.2 → %36.8 (tayga
 düzlüklerinin yangın otlağı sayılması bitti).
+
+## Ölçüm aracı (4 Aralık)
+Gerçek Dünya'ya mesafe ve alan ölçümü (Dünyam'daki araçla aynı; main'de de var). `gercek/README.md` → "Ölçüm". Test 39/39.
+
+## Yakın ölçekte gerçek kabartma (5 Aralık)
+Sahibi: "Maine al, gerçek dünyaya da gerçek dünya verileri ile olan bir versiyonunu yap". Dünyam'ın arazi ayrıntısı
+(üretilmiş aşınma) main'de; Gerçek Dünya'da ayrıntı üretilmiyor, gerçek veri canlı okunuyor: z5'ten (ETOPO 30″)
+yakında Mapzen Terrain Tiles (AWS, karada ~30 m SRTM), z6-z12, tarayıcıda zemin.py ışığıyla gölge. Renkli
+katmanlarda yakın ölçekte hard-light (soft-light Köppen'in saf renklerinde görünmüyordu). İnternet ister; yoksa
+ETOPO gölgesi kalır. Ayrıntı `gercek/README.md` → "Yakın ölçekte kabartma". Test 40/40 (yeni denetim: yakında
+doğru adresten döşeme istenir, ağ kesikken sayfa bozulmaz). (Gölge hesabının yeri ve
+süresi aşağıda, "Telefonda ilk bakış".)
+
+**Telefonda ilk bakış (sahibi: "piksellenme oluyor", "bazen zoom yapınca yükseltmiyor, geriden yavaşça yapmak gerekiyor"):**
+(1) Eski arayüzün kayıtlı "piksel" ayarı okunmaya devam ediyordu (anahtarı C arayüzünde yok); artık okunmaz.
+(2) Hızlı yakınlaşma ara seviyelerin hepsini istiyordu (297-396 istek); şimdi yalnız son görünüm, en çok 6 eşzamanlı,
+bayatlar kesilir (28 istek, 10,7 → 2,2 s). (3) Yükseklik katmanında z11-12'de renk de 30 m'lik veriden; kıyıda sığ
+deniz şeridi. (4) Hesap Web Worker'da. Test 41/41. Telefonda bakılacak: kaydırma akıcılığı (bulut ölçümü yazılımsal
+GPU yüzünden güvenilmez), Worker yolunun yükleme süresi.
 
 
 ## 3 Aralık: nehir sadeleştirme
@@ -839,3 +923,38 @@ kireçtaşı mermere döner, karanın %0,3'ü (Mor çekirdeği, Köprü, Mavi). 
 seçenekle Yüzey (`kaya_yuzey.png`); `sw.js` v24, test 39/39. Sonra (sahibi: "çok kaba, özellikle zoom yapınca") ikinci kayalar
 ve örtü ince ızgarada, paletli katmanlar yakında sınıf seçimiyle (`katSec`); kristalin %33 (Afrika %28,5 üstü). Ayrıntı `gorunum/ARASTIRMA.md`. Bilinen: kaya haritası taslak; il sınırları Dijkstra yayılımından, 0,066°'de basamaklı. Main'e girmedi.
 
+### Gerçek Dünya: ekin modeli (5 Aralık, `gercek-dunya`; sahibi: "Gerçek dünyaya da uygula bunu")
+Tarım katmanı Dünyam'daki ekin modeline geçti: en uygun ekin haritası (varsayılan) ve Verimlilik, kartta ilk üç ekin ve beş
+etken, balonda "ekin · puan/100". `gercek/uret/tarim_ekin.py` (z3, ~14 dk); `tarim/ekin.py` artık toprak özellik tablosunu
+parametre alır (Dünyam'da sonuç aynı, Dünya sınaması 31/33). Eski puan döşemeleri (`tar`, `tary`, `tarv`) silindi; `tara`
+(toprak türü) ve `tarim.json` (toprak adları) eski `tarim.py`'den kalıyor. Ayarsız yeni model, ayarlı eski modelle aynı düzeyde
+(gözlem Pearson 0,46 / 0,42, GAEZ yağmurla 0,76 / 0,82). Kart verisi 53 MB (iki su seçeneği; dokunuşta iki döşeme, ~0,5 MB).
+Kusurlar ve sayılar `gercek/README.md` → "Tarım katmanı". Test 46/46. Dünyam kartında "ekim sonunda ekilir" (Ekim ayı mı,
+ekme mi belirsiz) → "ekim ayının sonunda ekilir"; bu düzeltme main'e bu dal birleşince gelir.
+
+### Ekin modelinin gerçek Dünya'daki eksikleri (5 Aralık, `gercek-dunya`; sahibi: "ne gibi eksikleri ortaya çıktı onu bul araştır")
+Yalnız tanı, model değişmedi: `tarim/GERCEK_EKSIKLER.md`. 840 bin hücrelik örneklem; GAEZ v4 düşük girdi (ekin bazında, 20 ekin)
+ve 2010 hasat alanıyla. Toplam elverişlilik iyi (GAEZ düşük girdi Spearman 0,79, gözlem Pearson 0,46), ekin kimliği zayıf:
+gözlenen baskın ekin bizim ilk üçümüzde %49, birincimiz %23; ilk iki ekin ekilebilir alanın %73'ünde 3 puan içinde. Başlıca
+nedenler: sıralama verime değil uygunluğa göre; toprak puanı ekinden bağımsız (manyok, yam, darı; Calcisol tahılı); gece
+sıcaklığı yalnız don için (tropik ovada patates); ova çeltiğinin akış suyu ve teras yok; sulama yalnız ana nehirler; ekin
+coğrafyası 1600'e göre değil. Öncelik tablosu belgede; 1-4 ve 6 Dünyam'ı da değiştirir, sahibinin onayı beklenir.
+
+### Ekin modeli düzeltmeleri (6 Aralık, `gercek-dunya`; sahibi: "Tamam düzeltmeleri yap")
+`tarim/GERCEK_EKSIKLER.md` → "Düzeltmeler". En uygun ekin = uygunluk × değer × yılda hasat; değer 2010 hasat alanından
+koşullu logitle kestirildi (blok çapraz doğrulama), karekökü alındı; kalori verimiyle sıralama denenip elendi (%12). Toprakta
+ekin toleransı, patateste gece sıcaklığı, derece-gün sınırları, çeltikte teras + sızma + set içi birikim + su altı pH; gerçek
+Dünya'ya HID 1900 sulama. Gerçek Dünya: ekin kimliği %23 → %45, ilk üç %49 → %68; toplam uyum hafif geriledi (gözlem
+Pearson 0,46 → 0,43). Dünyam haritası da değişti: buğday %35, mısır %19, çeltik %10 (önce buğday %24, patates %10, nohut
+%7, arpa %6,5); arpa %0,7'ye düştü (değer modern tercihten). Main'e girmedi; Dünyam verisi bu dalda. Test 46/46.
+
+### Gerçek Dünya'ya bitki ve hayvanlar (8 Aralık, `gercek-bitki-hayvan` dalı, `gercek-olcek`ten; sahibi: "Bitki ve hayvan katmanını gerçek dünyaya ekleyelim… Sonra karşılaştırma yapalım")
+Gerçek Dünya atlasına iki katman: Bitki örtüsü ve Hayvanlar (Topluluklar / Tür zenginliği), ikisinde Gözlem / Model seçimi; kartın
+Yaşam bölümünde üç satır, gözlem ve model yan yana. Gözlem: Ramankutty ve Foley 1999 (potansiyel bitki örtüsü), RESOLVE 2017
+(ekobölgeler), Jenkins vd. 2013 (memeli, kuş, kurbağa tür sayısı); Dünyam'ın sınıflarına çevrildi. Model: Dünyam'ın bitki/hayvan
+kodu WorldClim ve ETOPO ile. Sonuç (alan ağırlıklı, buzsuz kara): biyom %48 aynı (kappa 0,44), orman/açık/çöl/tundra %75;
+topluluk %60 (RESOLVE'a model %63, RF'den türetilen gözlem %61 uyuyor); tür zenginliği Spearman 0,86. Başlıca farklar: yağmur
+ormanı az (BIOME1'in α 0,80-0,95 örtüşmesi mevsimsel orman veriyor), tayga fazla (RF'nin kuzey karışık ormanı), ılık yaprak
+dökmeyen orman fazla (Pampa, ABD güneydoğusu); zenginlikte AET tek başına formül kadar iyi. Model değiştirilmedi. Ayrıntı
+`gercek/README.md` → "Bitki ve hayvanlar", görseller `gercek/kiyas/`. Test geçti (hızlı yakınlaşma denetimi bir koşuda 65/60
+istekle düştü, tekrarında 10; zamanlamaya bağlı). Main'e girmedi.

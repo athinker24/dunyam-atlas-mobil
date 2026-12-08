@@ -1,0 +1,31 @@
+{
+ "ruzgar": {
+  "cozunurluk": 1.0,
+  "w": 360,
+  "h": 180,
+  "ofset": 32,
+  "olcek": 4,
+  "kaynak": "NCEP/NCAR Reanalysis 1, 10 m rüzgâr, 1991-2020 aylık uzun dönem ortalaması (NOAA PSL)"
+ },
+ "akinti": {
+  "cozunurluk": 0.5,
+  "w": 720,
+  "h": 316,
+  "kuzey": 85.0,
+  "guney": -73.0,
+  "ofset": 2.5,
+  "olcek": 50,
+  "kaynak": "NOAA Global Drifter Program, aylık iklimsel ortalama (Laurindo vd. 2017), veri Şubat 2023'e kadar"
+ },
+ "deniz": {
+  "cozunurluk": 0.5,
+  "w": 720,
+  "h": 360,
+  "sst": {
+   "ofset": 3,
+   "olcek": 7
+  },
+  "buz_olcek": 2.5,
+  "kaynak": "NOAA OISST v2.1 yüksek çözünürlük, 1991-2020 aylık uzun dönem ortalaması (NOAA PSL)"
+ }
+}
