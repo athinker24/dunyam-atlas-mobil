@@ -4,6 +4,16 @@ Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` ve `akinti-iki-jir` main'e birle
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## 0,176° deneme koşusu (8 Aralık, sahibi: "daha ince bir şekilde yapmak mümkün mü", "0,176 ile bir deneyelim sadece"; veri yazılmadı)
+
+Tuval 4096×2048 (0,088°/piksel); "0,25" koşu 3 piksel (0,264°), bu deneme 2 piksel (0,1758°, 2048×1024). `col-kusagi` ayarıyla
+(muson 0,4, fırtına kapalı) yalnız iklim motoru: 23,3 dk (0,25°'de uret.py toplam 11,5 dk); bütün python süreçlerinin RSS toplamı
+tepede 15,3 GB (çatallanan işçiler belleği paylaştığı için gerçek kullanım bundan az; 15 GB'lık makinede taşmadı; GitHub
+koşucusu 7 GB, orada denenmedi). 0,25° ile kara aynı sınıf %88,2 (alan ağırlıklı, en yakın komşu). Fark küçük: kara 735 → 725 mm,
+36-50°K kış 267 → 245, ≥50°K kış 195 → 187 (ince arazide engellenme daha sert, CLAUDE.md §7.2), kuşakta çöl %45 → %46,
+poligonda BS %15 → %18, en yağışlı hücre 4.895 → 5.064 mm. Ayarlar 0,25°'de seçildi; 0,176°'ye geçilirse gerçek Dünya'da o
+çözünürlükte yeniden sınanmalı. Görsel: karalama alanında `ince_kiyas.png`.
+
 ## 12-30°K kuşağı çöl olsun (7 Aralık, `col-kusagi` dalı; sahibi işaretli ekran görüntüsüyle: "çizgilerin arası bozkır değil de çöl olsaydı çok iyi olurdu", sonra "işe yarayanlar çok değiştiriyor… 1 veya 2 olabilir")
 
 Son karar (sahibi: "A deneyelim"): muson 0,4 + kış fırtınası kapalı (`storm_c` 60 → 0). Tam üretim (atlas sürüm 0f8529e1d0,
