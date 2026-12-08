@@ -150,6 +150,35 @@ def karisiklik_ciz(M, siniflar, adlar, yol, baslik):
     im.save(yol, optimize=True)
 
 
+GLWD_SULAK = (8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 28, 29, 30, 31)   # taşkın ovası, göl kıyısı, bataklık, mangrov, tuzlu bataklık, delta
+
+
+def glwd_z3(H, W):
+    """GLWD v2 (Lehner vd. 2025) ana sınıfından z3 pikseli başına sulak yaşam alanı payı (turbalık, geçici sulak alan,
+    tuz düzlüğü, çeltik ve açık su hariç) ve kapsam. 15", 84°K-56°G. Önbellek uret/_glwd_z3.npz."""
+    onb = os.path.join(BURASI, "_glwd_z3.npz")
+    if os.path.exists(onb):
+        d = np.load(onb); return d["pay"], d["kapsam"]
+    yol = os.path.join(O.HAM, "glwd", "GLWD_v2_0_main_class.tif")
+    if not os.path.exists(yol):
+        return None, None
+    import rasterio
+    from rasterio.windows import Window
+    lut = np.isin(np.arange(256), GLWD_SULAK)
+    top = np.zeros(H * W); say = np.zeros(H * W)
+    with rasterio.open(yol) as r:
+        t = r.transform; h, w = r.shape
+        xi = ((t.c + (np.arange(w) + 0.5) * t.a + 180) / 360 * W).astype(np.int64).clip(0, W - 1)
+        for y0 in range(0, h, 480):
+            a = r.read(1, window=Window(0, y0, w, min(480, h - y0)))
+            yi = ((90 - (t.f + (y0 + np.arange(a.shape[0]) + 0.5) * t.e)) / 180 * H).astype(np.int64).clip(0, H - 1)
+            idx = (yi[:, None] * W + xi[None, :]).ravel(); v = a.ravel(); g = v != 255
+            say += np.bincount(idx[g], minlength=H * W); top += np.bincount(idx[g], weights=lut[v[g]], minlength=H * W)
+    pay = (top / np.maximum(say, 1)).reshape(H, W).astype(np.float32); kapsam = (say > 0).reshape(H, W)
+    np.savez_compressed(onb, pay=pay, kapsam=kapsam)
+    return pay, kapsam
+
+
 def main():
     os.makedirs(CIKTI, exist_ok=True)
     G = np.load(os.path.join(BURASI, "_yasam_gozlem.npz")); M = np.load(os.path.join(BURASI, "_yasam_model.npz"))
@@ -226,6 +255,13 @@ def main():
     wz = np.where(gec, w, 0)
     Z["sinif"] = ozet(karisiklik(G["zg"], M["zm"], wz, [1, 2, 3, 4, 5]), [1, 2, 3, 4, 5], {c: v[0] for c, v in HY.ZENGIN.items()})
     S["zenginlik"] = Z
+    # sulak alan: modelin sulak alan maskesi GLWD'ye karşı (RESOLVE'un sel basan otlağı sulak alan haritası değil)
+    gp, gk = glwd_z3(H, W)
+    if gp is not None:
+        km = kara & gk & (M["hm"] != 11); ob = (gp >= 0.5) & km; sm = M["sulak"] & km; wk_ = np.where(km, w, 0)
+        S["sulak_glwd"] = dict(gozlem=round(100 * float(wk_[ob].sum() / wk_.sum()), 1), model=round(100 * float(wk_[sm].sum() / wk_.sum()), 1),
+                               iou=round(100 * float(wk_[ob & sm].sum() / wk_[ob | sm].sum()), 1),
+                               yakalama=round(100 * float(wk_[ob & sm].sum() / wk_[ob].sum()), 1), dogruluk=round(100 * float(wk_[ob & sm].sum() / max(wk_[sm].sum(), 1e-9)), 1))
     with open(os.path.join(CIKTI, "yasam_kiyas.json"), "w", encoding="utf-8") as f:
         json.dump(S, f, ensure_ascii=False, indent=1)
     # uygulamanın lejantı için kısa özet (veri/yasam_kiyas.json)
@@ -233,7 +269,8 @@ def main():
         json.dump(dict(biyom=S["biyom"]["uyum"], biyom_kappa=S["biyom"]["kappa"], biyom_genis=S["biyom_genis"]["uyum"],
                        orman_acik=S["biyom_orman_acik"]["uyum"], topluluk=S["topluluk"]["uyum"], topluluk_kappa=S["topluluk"]["kappa"],
                        rf_resolve=S["topluluk_dag_sulak_disi"]["rf_resolve"], model_resolve=S["topluluk_dag_sulak_disi"]["model_resolve"],
-                       zenginlik_spearman=Z["bilesik"]["z3"], zenginlik_spearman_blok=Z["bilesik"]["blok14"]), f, ensure_ascii=False, separators=(",", ":"))
+                       zenginlik_spearman=Z["bilesik"]["z3"], zenginlik_spearman_blok=Z["bilesik"]["blok14"],
+                       sulak_iou=S.get("sulak_glwd", {}).get("iou")), f, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({k_: (v if not isinstance(v, dict) or "siniflar" not in v else {a: b for a, b in v.items() if a != "siniflar"})
                       for k_, v in S.items()}, ensure_ascii=False, indent=1))
 

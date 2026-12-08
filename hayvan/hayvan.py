@@ -5,7 +5,7 @@
 1. Topluluklar: bir hücrede hangi hayvan topluluğu yaşar. Taban biyomdur
    (bitki/bitki.py, BIOME1): savan sürüleri, bozkır sürüleri, kuzey ormanı...
    Üstüne iki yerel yaşam alanı biner: dağ (yükseklik >= 2200 m ve dik) ve
-   sulak alan (büyük nehir yatağı ve göl kıyısı, alçak ve düz). Kartta Dünya'dan
+   sulak alan (büyük nehir yatağı ve göl kıyısı, ya da çok düz alçak ova). Kartta Dünya'dan
    tipik hayvanlar örnek olarak verilir; Dünyam'ın türleri tanımlı değil.
 
 2. Tür zenginliği: ne kadar çok tür yaşar, 0-1. Kaba ölçekte en iyi açıklayıcı
@@ -59,6 +59,12 @@ KISA = {2: "Savan", 5: "Bozkır", 7: "Tundra", 10: "Sulak alan"}
 ZENGIN = {1: ("Çok düşük", (70, 60, 90)), 2: ("Düşük", (70, 100, 150)), 3: ("Orta", (60, 150, 140)),
           4: ("Yüksek", (120, 190, 90)), 5: ("Çok yüksek", (230, 210, 80)), 6: ("Buz", (232, 236, 240))}
 ZENGIN_ESIK = [0.2, 0.4, 0.6, 0.8]
+# Sulak alan (8 Aralık, gerçek Dünya'da GLWD v2 sulak alan haritasıyla sınandı, Lehner vd. 2025; gercek/README.md):
+# büyük nehir (>= 200 m³/s) ya da göl kıyısında eğim < SULAK_EGIM_KIYI (önce 80) ve < 1200 m, YA DA çok düz alçak ova
+# (eğim < SULAK_EGIM_OVA, yükseklik < SULAK_OVA_M). Gözlenen sulak alan (taşkın ovası, göl kıyısı, bataklık, delta,
+# mangrov) en çok bu ikisinde: eğim < 5'te karanın %22'si, 100 m altında %18'i, büyük nehre 5 km'de %21'i (kara geneli
+# %5,5). Önceki kural GLWD ile kesişim / birleşim %10, bu %17; sulak alan payı gözlenene yakın (%5,3, gözlem %5,5).
+SULAK_EGIM_KIYI, SULAK_EGIM_OVA, SULAK_OVA_M = 20.0, 5.0, 100.0
 
 
 def zenginlik(aet, T, het, sulak):
@@ -88,7 +94,8 @@ def main():
     T = d["Tay"].mean(0)
     # sulak alan: debi sınıfı >= 2 nehir (>= 200 m³/s) ve göl kıyısı, alçak ve düz
     sinif = ys.nehir_sinifi(lat, lon, kara.shape)
-    sulak = (ndimage.binary_dilation(sinif >= 2, iterations=1) | (ndimage.distance_transform_edt(~gol) <= 1.5)) & kara & (z < 1200) & (egim < 80)
+    sulak = (((ndimage.binary_dilation(sinif >= 2, iterations=1) | (ndimage.distance_transform_edt(~gol) <= 1.5)) & (z < 1200) & (egim < SULAK_EGIM_KIYI))
+             | ((egim < SULAK_EGIM_OVA) & (z < SULAK_OVA_M))) & kara
     zs = np.where(kara, z, 0).astype(float)
     m1 = ndimage.uniform_filter(zs, 7); m2 = ndimage.uniform_filter(zs * zs, 7)
     het = np.sqrt(np.maximum(m2 - m1 * m1, 0))
@@ -117,7 +124,8 @@ def main():
     kbf, zf, karaf, golf = I["k"], I["z"], I["kara"], I["gol"]
     egimf = Gz.ara(egim, doldur=False)
     sinf = ince.nehirler(Gz, (0.0, 200.0, 2000.0))
-    sulakf = (ndimage.binary_dilation(sinf >= 2, iterations=int(round(F))) | (ndimage.distance_transform_edt(~golf) <= 1.5 * F)) & karaf & (zf < 1200) & (egimf < 80)
+    sulakf = (((ndimage.binary_dilation(sinf >= 2, iterations=int(round(F))) | (ndimage.distance_transform_edt(~golf) <= 1.5 * F)) & (zf < 1200) & (egimf < SULAK_EGIM_KIYI))
+              | ((egimf < SULAK_EGIM_OVA) & (zf < SULAK_OVA_M))) & karaf
     buzf = (kbf == 15) | I["buzul"]
     wk = np.cos(np.radians(lat))[:, None] * kara
     pay_t_kaba = {c: float(wk[top == c].sum() / wk.sum()) for c in TOPLULUK}

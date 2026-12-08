@@ -131,8 +131,15 @@ def siniflandir(Tc, Tw, gdd5, gdd0, alfa, buz, K=None):
     k[wte & ~te & ~tr] = 4
     k[wte & ts & (Tc < 5)] = 5
     k[tr & ~te] = 3
-    k[tr & te] = 2
-    k[te & ~tr] = 1
+    # Tropik ormanlar nem oranıyla (8 Aralık, gerçek Dünya sınaması; sahibi: "Bitki ve hayvan
+    # şeylerini düzeltme işine"). BIOME1'de tropik yaprak dökmeyen (α >= 0.80) ile yağmurla
+    # yeşeren (0.45-0.95) birlikteyse biyom mevsimsel ormandı: yağmur ormanı için α > 0.95
+    # gerekiyordu. Gerçek Dünya'da gözlenen yağmur ormanının α medyanı 0.92 (çeyrekler
+    # 0.83-0.99), yaprak döken tropik ormanınki 0.69 (0.55-0.79); eski kural gözlenen yağmur
+    # ormanının %36'sını buluyordu, bu %74'ünü (Ramankutty ve Foley 1999; gercek/README.md).
+    # Şimdi: α >= 0.80 yağmur ormanı, 0.70-0.80 mevsimsel orman, 0.45-0.70 kuru orman ve savan.
+    k[(Tc >= TROPIK) & (alfa >= 0.70) & (alfa < 0.80)] = 2
+    k[te] = 1
     # Köppen'le (motorun kendi sınıfı, aynı ızgarada) üç düzeltme, 27 Eylül
     # denetimi (sahibi: "savan çok mu oldu", "dünyamın bilgilerine uygun"):
     # 1) Tundra: BIOME1'in serin otu (GDD0 >= 500) Tw < 10 °C yerleri de
@@ -176,6 +183,10 @@ def siniflandir(Tc, Tw, gdd5, gdd0, alfa, buz, K=None):
         #    hayvan sürüleri iklimle uyuşmuyor"). Soğuk kurakta (k): BSk bozkır, BWk soğuk çöl.
         k[(k == 10) & (K == 7)] = 11
         k[(k == 10) & (K == 5)] = 14
+        # 8) Çöl de aynı ölçütle: "Sıcak çöl" Köppen BWh, BWk soğuk çöl ve yarı çöl (8 Aralık).
+        #    BIOME1'in sıcak çöl çalısı yalnız en sıcak aya bakıyordu (Tw >= 22): kışı soğuk
+        #    çöller (gerçek Dünya'da İran platosu, Gobi'nin güneyi, Taklamakan) sıcak çöl çıkıyordu.
+        k[(k == 13) & (K == 5)] = 14
     k[buz] = 15
     return k
 

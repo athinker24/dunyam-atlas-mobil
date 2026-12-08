@@ -7,7 +7,7 @@ Sahibi (8 Aralık): "... uygulamaya koy. Sonra bizimkini koş. Sonra karşılaş
 kendisi, kod oradan yüklenir (değişirse burası da değişir):
   biyom      bitki/bitki.py siniflandir (BIOME1 eşikleri ve Köppen düzeltmeleri) ve yangın kuralı (yangin_maske)
   topluluk   hayvan/hayvan.py BIYOM_TOPLULUK, dağ (>= 2200 m ve eğim >= 120), sulak alan (büyük nehir ve göl kıyısı,
-             < 1200 m, eğim < 80)
+             < 1200 m, eğim < 20; ya da eğim < 5 ve < 100 m ova)
   zenginlik  hayvan/hayvan.py zenginlik(AET, yıllık sıcaklık, yerel yükseklik std, sulak)
 
 Girdiler, Dünyam'daki karşılıklarıyla:
@@ -167,7 +167,8 @@ def main():
 
     # hayvan: hayvan.py'nin ince ızgara kuralları (sulak koridor ~10 km, göl kıyısı ~15 km, yumuşatma 1,5 kaba hücre)
     nh, gl = su_maskeleri(H, W)
-    sulak = (ndimage.binary_dilation(nh, iterations=2) | (ndimage.distance_transform_edt(~gl) <= 3)) & kara & (z < 1200) & (egim < 80)
+    sulak = ((((ndimage.binary_dilation(nh, iterations=2) | (ndimage.distance_transform_edt(~gl) <= 3)) & (z < 1200) & (egim < HY.SULAK_EGIM_KIYI))
+              | ((egim < HY.SULAK_EGIM_OVA) & (z < HY.SULAK_OVA_M))) & kara)          # hayvan.py'nin kuralı (8 Aralık, GLWD v2 ile sınandı)
     zs = np.where(kara, z, 0).astype(np.float64).reshape(h2, 2, w2, 2).mean((1, 3))
     m1 = ndimage.uniform_filter(zs, 7, mode=("nearest", "wrap")); m2 = ndimage.uniform_filter(zs * zs, 7, mode=("nearest", "wrap"))
     het = np.repeat(np.repeat(np.sqrt(np.maximum(m2 - m1 * m1, 0)), 2, 0), 2, 1).astype(np.float32)

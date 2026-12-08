@@ -211,20 +211,21 @@ topluluk ve zenginlik). Girdiler WorldClim (z3, ~4,9 km), su/akim.py ile aynı k
 nehirleri (kademe ≤ 6, Dünyam'daki ≥ 200 m³/s yerine) ve gölleri. Yangın otlağı penceresi ve zenginlikteki yükseklik std
 9,8 km'lik hücrede (Dünyam'ın kaba ızgarasına yakın).
 
-Karşılaştırma (`yasam_kiyas.py`; alan ağırlıklı, buzsuz kara; görseller `gercek/kiyas/`, yayınlanmaz). 8 Aralık birleşik yangın kuralından sonra; parantezde önceki:
+Karşılaştırma (`yasam_kiyas.py`; alan ağırlıklı, buzsuz kara; görseller `gercek/kiyas/`, yayınlanmaz). 8 Aralık düzeltmelerinden sonra (yangın kuralı, tropik ormanlar nem oranıyla, sıcak çöl yalnız BWh, sulak alan kuralı); parantezde ilk sürüm:
 
 | ölçü | değer |
 |---|---|
-| biyom, aynı sınıf (16 sınıf) | %48,8, kappa 0,45 (%48,2, 0,44) |
-| biyom, sekiz geniş grup | %61,7, kappa 0,54 (%62,1) |
-| orman / açık / çöl / tundra | %73,9, kappa 0,61 (%74,6) |
-| biyom, tarım alanı > %50 (Potapov 2019, RF'nin BIOME3 doldurmasının vekili, karanın %8,4'ü) çıkarılınca | %49,7 (%49,1) |
+| biyom, aynı sınıf (16 sınıf) | %54,1, kappa 0,50 (%48,2, 0,44) |
+| biyom, sekiz geniş grup | %61,8, kappa 0,54 (%62,1) |
+| orman / açık / çöl / tundra | %74,1, kappa 0,61 (%74,6) |
+| biyom, tarım alanı > %50 (Potapov 2019, RF'nin BIOME3 doldurmasının vekili, karanın %8,4'ü) çıkarılınca | %55,4 (%49,1) |
 | buz (Beck EF ile modelin buzulu), ortak alan / birleşim | %95 |
-| topluluk, aynı sınıf (10 sınıf) | %59,7, kappa 0,53 (%59,6) |
-| topluluk, dağ ve sulak alan dışı: model-RESOLVE / RF'den türetilen-RESOLVE | %63,4 / %60,8 (%63,3) |
+| topluluk, aynı sınıf (10 sınıf) | %59,6, kappa 0,53 (%59,6) |
+| topluluk, dağ ve sulak alan dışı: model-RESOLVE / RF'den türetilen-RESOLVE | %63,6 / %60,8 (%63,3) |
 | dağ: gözlem %3,8, model %4,1, ortak / birleşim | %43 |
-| sulak alan: gözlem %1,3, model %4,3, ortak / birleşim | %3 |
-| tür zenginliği, Spearman (bileşik; memeli, kuş, kurbağa) | 0,86 (0,78; 0,80; 0,88); ~1,4° bloklarda 0,88 |
+| sulak alan, RESOLVE: gözlem %1,3, model %5,3, ortak / birleşim | %6 (%3) |
+| sulak alan, GLWD v2 (pikselin yarısından çoğu sulak): gözlem %5,5, model %5,3, ortak / birleşim | %17 (%10) |
+| tür zenginliği, Spearman (bileşik; memeli, kuş, kurbağa) | 0,86 (0,78; 0,80; 0,88); ~1,4° bloklarda 0,88 (değişmedi) |
 | zenginlik, yalnız AET ile Spearman | 0,87 |
 | zenginlik sınıfı, aynı sınıf | %51, kappa 0,30 |
 
@@ -306,6 +307,15 @@ ve α < 0,85 gerçek Dünya'da biraz daha iyiydi (%49,1 / %59,9) ama serin iklim
 %34'e indiriyordu; oranlı açık çanağı %44'te tutuyor. Gerçek Dünya: biyom %48,2 → 48,8, topluluk %59,6 → 59,7; geniş gruplar
 ve orman/açık ayrımı ~0,5 puan geriledi (yangının açtığı yerlerin bir kısmında gözlem orman).
 
+Uygulanan düzeltmeler (8 Aralık, sahibi: "Bitki ve hayvan şeylerini düzeltme işine"; Dünyam'da `bitki-duzeltme` dalı, aynı kod):
+A (tropik ormanlar nem oranıyla) ve B (sıcak çöl yalnız BWh) `bitki/bitki.py`'de; sulak alan kuralı `hayvan/hayvan.py`'de (büyük nehir
+ya da göl kıyısında eğim < 20 ve < 1200 m, ya da eğim < 5 ve < 100 m ova). Sulak alan gözlemi GLWD v2 (Lehner vd. 2025,
+Earth System Science Data 17, 2277; CC BY 4.0; HAM/glwd/GLWD_v2_0_main_class.tif): taşkın ovası, göl kıyısı, bataklık, delta,
+mangrov, tuzlu bataklık sayıldı; turbalık, geçici sulak alan, tuz düzlüğü ve çeltik sayılmadı. Gözlenen sulak alan en çok çok düz
+arazide (eğim < 5: pikseli sulak olan pay %22), 100 m altında (%18) ve büyük nehre 5 km'de (%21); kara geneli %5,5. Sonuç: biyom
+%48,8 → 54,1, sulak alan GLWD örtüşmesi %10 → 17; RESOLVE topluluğu %59,7 → 59,6. Karar bekleyen: zenginlik sınıf eşikleri
+(gözlenen sınıf paylarına ayarlanırsa 0,30 / 0,77 / 0,82 / 0,92: sınıf uyumu %51 → %65, Dünyam'da yüksek sınıflar %19 → %1).
+
 Daha büyük adım: kuralların yerine gerçek Dünya'dan öğrenilmiş iklim zarfı (biyomda +10-12 puan). Bedeli: kara kutu, RF'nin
 sınıflamasını öğrenir, motorun Dünya'dan iki kat mevsimsel yağışı (CLAUDE.md §8) zarfın görmediği iklimler üretir.
 
@@ -318,7 +328,7 @@ sınıflamasını öğrenir, motorun Dünya'dan iki kat mevsimsel yağışı (CL
 
 İndirme: [SAGE potansiyel bitki örtüsü](https://sage-public-files.s3.amazonaws.com/global-potential-vegetation/potveg_nc.tar.gz)
 (içinden `vegtype_5min.nc`), [RESOLVE Ekobölgeleri 2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zip),
-[BiodiversityMapping.org TIFF'leri](https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip)
+[GLWD v2](https://doi.org/10.6084/m9.figshare.28519994) (`GLWD_v2_0_combined_classes_tif.zip` içinden `GLWD_v2_0_main_class.tif`, `glwd/` altına), [BiodiversityMapping.org TIFF'leri](https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip)
 (içinden üç `Richness_10km_*` dosyası ve `.tfw`'leri, `biyocesitlilik/` altına).
 
 ## Yeniden üretmek
