@@ -247,6 +247,53 @@ Okuma:
   (yüksek + çok yüksek %32, gözlem %6); bileşik indeksin ölçeği seçim olduğu için sınıf uyumu anlamlı bir ölçü değil.
 - Sulak alan iki ayrı şey: RESOLVE büyük taşkın ovaları (Sudd, Pantanal, Okavango), model her büyük nehrin ~10 km'lik koridoru.
 
+### Farkların analizi ve iyileştirme yolları (8 Aralık; sahibi: "Genel olarak farkları analiz et ve en iyi şekilde nasıl yapabileceğimizin yolunu ara")
+
+Yöntem: modelin girdileri (Tc, Tw, GDD5, α, Köppen, kurak ay, MCWD) önbelleğe alındı; her uyuşmazlık için gözlenen sınıfların iklim
+dağılımına bakıldı, kural seçenekleri gerçek Dünya'da ölçüldü, sonra aynı seçenekler Dünyam'a uygulandı (görseller
+`gercek/kiyas/bitki_secenek_*.png`). Model değiştirilmedi.
+
+Tavan: aynı iklim değişkenleriyle gerçek Dünya'dan öğrenilen bir iklim zarfı sınıflayıcısı (iklim uzayında kutu başına en yaygın
+gözlenen sınıf, 10°'lik dama tahtası bloklarla çapraz doğrulama) biyomda %64-65, toplulukta %72 (yükseklik ve rölyef eklenince
+%77) tutuyor. Kurallarımız %48 ve %60. İki gözlem (RF ve RESOLVE) kendi aralarında %61 tutuyor; %100 hedef değil.
+
+Uyuşmazlıklar ve nedenleri:
+- Kuzeyde karışık orman → tayga (karanın %6,8'i). RF'nin karışık ormanı (Tc medyanı −22 °C, GDD5 837) ile kuzey yaprak
+  dökmeyen ormanı (−18 °C, 913) iklimce aynı yerde; ayrım iklimden çıkmıyor, sınıflama farkı. Düzeltilmedi; ikisi birleşik
+  sayılınca uyum %55.
+- Yağmur ormanı → mevsimsel orman. BIOME1'in örtüşme kuralı (α 0,80-0,95 arası mevsimsel orman). RF'nin tropik yaprak dökmeyen
+  ormanında α medyanı 0,92 (çeyrekler 0,83-0,99), tropik yaprak döken ormanda 0,69 (0,55-0,79). Malhi vd. 2009'un MCWD > −200 mm
+  ölçütü de denendi (%50,8), α eşiği daha iyi.
+- Kurak çalılık → sıcak çöl (%4,3) ve soğuk çöl → sıcak çöl (%1,8). Model sıcak çölü yalnız en sıcak aydan ayırıyor (Tw ≥ 22);
+  RF'nin açık çalılığı α 0,08-0,32'de, yani modelin çöl dediği nem aralığında.
+- Ilık yaprak dökmeyen orman fazla (Pampa, ABD güneydoğusu, Güney Çin) ve tropik savan → yağmur ormanı: iklimle ayrılmıyor.
+  Pampa'da α 0,94, kurak ay yok; otlak otlatma ve yangınla açıklanıyor (Paruelo vd. 2022). Tropikte 1000-2500 mm yağışta ağaç
+  örtüsü iki durumlu, savan ile ormanı yangın ayırıyor (Staver vd. 2011). Tc eşiği (8, 10, 12 °C) ve ılık kışa genişletilmiş
+  yangın kuralı denendi: kazanç yok (±0,1).
+
+Seçenekler (gerçek Dünya, RF'ye uyum / RESOLVE topluluk uyumu; Dünyam'a etkisi):
+
+| seçenek | RF biyom | RESOLVE topluluk | Dünyam |
+|---|---|---|---|
+| şimdiki | %48,2 (κ 0,44) | %59,6 | |
+| A: yağmur ormanı α ≥ 0,80, mevsimsel 0,70-0,80, örtüşme kalkar | %51,7 (κ 0,48) | %59,3 | yağmur ormanı %0 → 2,8, tropik savan 6,9 → 4,6 |
+| A + B: çöl sıcak/soğuk Köppen h ile (kodda kurak çalılık için zaten böyle) | %53,4 (κ 0,49) | %59,3 | sıcak çöl 6,9 → 3,7, soğuk çöl 12,8 → 16,0; çanakta değişiklik yok |
+| A + B + C: Tw ≥ 22 ve α ≥ 0,10 kurak çalılık | %55,5 (κ 0,52) | %57,8 | sıcak çöl → %0,7; 12-30°K kuşağında kurak çalılık 18 → 28 |
+
+A ve B iki gözleme göre de kötüleştirmiyor. C yalnız RF'ye göre iyileştiriyor, RESOLVE'a göre kötüleştiriyor (RESOLVE kurak
+çalılığı çöl biyomunda sayıyor) ve Dünyam'ın çöl kuşağını çalılığa çeviriyor; önerilmiyor.
+
+Tür zenginliği: formülün AET dışındaki çarpanları gerçek Dünya'da sırayı iyileştirmiyor (Spearman: yalnız AET 0,864, AET ×
+sıcaklık 0,864, tam formül 0,861; yalnız yağış 0,78, yalnız sıcaklık 0,34). Sınıf eşikleri gözlenen sınıf paylarına göre
+ayarlanırsa (0,30 / 0,77 / 0,81 / 0,92) sınıf uyumu %51 → %65; ama Dünyam'da yüksek ve çok yüksek sınıf %19,5 → %1,3'e iner
+(kıta ılıman ve kuzey ağırlıklı, Dünya'nın zengin yerleri tropik yağmur ormanı).
+
+Sulak alan: RESOLVE'un sel basan otlakları (Sudd, Pantanal) ile modelin nehir koridoru aynı şey değil; adil sınama için bir sulak
+alan haritası gerekir (ör. Global Lakes and Wetlands Database, Lehner ve Döll 2004). Yapılmadı.
+
+Daha büyük adım: kuralların yerine gerçek Dünya'dan öğrenilmiş iklim zarfı (biyomda +10-12 puan). Bedeli: kara kutu, RF'nin
+sınıflamasını öğrenir, motorun Dünya'dan iki kat mevsimsel yağışı (CLAUDE.md §8) zarfın görmediği iklimler üretir.
+
 Üretim:
 
     python gercek/uret/yasam_gozlem.py   # ~2 dk; HAM: vegtype_5min.nc, resolve/Ecoregions2017.*, biyocesitlilik/Richness_10km_*.tif
