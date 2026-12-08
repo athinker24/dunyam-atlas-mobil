@@ -1,5 +1,5 @@
 # Uygulama kodu ya da verisi degisince tarayici testini kosar
-# (test/uygulama_test.js). Dusen denetim push'u geri almaz ama Actions
+# (uygulama/test/uygulama_test.js). Dusen denetim push'u geri almaz ama Actions
 # sekmesinde kirmizi gorunur; Cloudflare yine yayinlar, yani bu bir uyari.
 # Veri is akisi (veri.yml) ayni testi commit ONCESI kosar ve dusunce veriyi
 # commit etmez: orasi gercek kapidir.
@@ -8,14 +8,11 @@ name: uygulama testi
 on:
   push:
     paths:
-      - 'index.html'
-      - 'app.js'
-      - 'style.css'
-      - 'sw.js'
-      - 'manifest.webmanifest'
-      - 'icons/**'
+      - 'uygulama/**'
       - 'data/**'
-      - 'test/**'
+      - 'gercek/index.html'
+      - 'gercek/app.js'
+      - 'gercek/gercek.css'
       - 'yayinla.sh'
       - '.github/workflows/uygulama.yml'
   workflow_dispatch:
@@ -33,4 +30,4 @@ jobs:
       # Cloudflare'in yayinladigi kume (yayinla.sh -> site/) test edilir, repo
       # koku degil: yayinla.sh'ye eklenmesi unutulan bir dosya telefonda
       # eksik kalirdi ama kokte test gecerdi (gece denetimi).
-      - run: sh yayinla.sh && node test/uygulama_test.js site
+      - run: sh yayinla.sh && node uygulama/test/uygulama_test.js site

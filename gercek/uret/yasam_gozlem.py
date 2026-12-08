@@ -3,7 +3,7 @@
 
     python gercek/uret/yasam_gozlem.py      # ~3 dk, ~6 GB bellek; kop döşemelerinden sonra
 
-Dünyam'daki Bitki ve Hayvanlar katmanlarının (bitki/bitki.py, hayvan/hayvan.py) gerçek Dünya'daki gözlem karşılığı.
+Dünyam'daki Bitki ve Hayvanlar katmanlarının (uretim/bitki/bitki.py, uretim/hayvan/hayvan.py) gerçek Dünya'daki gözlem karşılığı.
 Sahibi (8 Aralık): "Bitki ve hayvan katmanını gerçek dünyaya ekleyelim. Önce mümkünse gerçek araştırmalardan bak."
 Modelin aynı girdilerle (WorldClim) koşusu yasam_model.py'de; karşılaştırma yasam_kiyas.py.
 
@@ -38,6 +38,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "uretim", "ortak")); import yollar as _Y  # noqa: E401,E402 (uretim/ortak/yollar.py)
 BURASI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(BURASI))
 sys.path.insert(0, BURASI)
@@ -50,9 +51,9 @@ def _yukle(ad, yol):
 
 
 GT = _yukle("gercek_tarim", os.path.join(BURASI, "tarim.py"))
-sys.path.insert(0, os.path.join(REPO, "su")); sys.path.insert(0, REPO)
-BK = _yukle("dunyam_bitki", os.path.join(REPO, "bitki", "bitki.py"))       # BIYOM
-HY = _yukle("dunyam_hayvan", os.path.join(REPO, "hayvan", "hayvan.py"))    # TOPLULUK, ZENGIN, ZENGIN_ESIK
+sys.path.insert(0, os.path.join(_Y.U("su"))); _Y.ekle("iklim")
+BK = _yukle("dunyam_bitki", os.path.join(_Y.U("bitki"), "bitki.py"))       # BIYOM
+HY = _yukle("dunyam_hayvan", os.path.join(_Y.U("hayvan"), "hayvan.py"))    # TOPLULUK, ZENGIN, ZENGIN_ESIK
 
 Z = 3
 ONBELLEK = os.path.join(BURASI, "_yasam_gozlem.npz")
@@ -288,7 +289,7 @@ def main():
     GT.doseme_yaz(np.stack([sayi("memeli"), sayi("kurbaga"), sayi("kus", 3)], -1), "zgv", Z, bos=lambda p: not (p != 255).any())
     veri = dict(
         ne="Gözlenen bitki örtüsü, hayvan toplulukları ve tür zenginliği (gercek/uret/yasam_gozlem.py)",
-        # Dünyam'ın sınıf tabloları (bitki/bitki.py BIYOM, hayvan/hayvan.py TOPLULUK, ZENGIN): uygulama ad ve renkleri buradan okur
+        # Dünyam'ın sınıf tabloları (uretim/bitki/bitki.py BIYOM, uretim/hayvan/hayvan.py TOPLULUK, ZENGIN): uygulama ad ve renkleri buradan okur
         biyomlar={str(c): dict(ad=a, ne=n, ornek=o, renk=list(r)) for c, (a, n, o, r) in BK.BIYOM.items()},
         topluluklar={str(c): dict(ad=a, kisa=HY.KISA.get(c, a), ne=n, hayvanlar=h, ornek=o, renk=list(r)) for c, (a, n, h, o, r) in HY.TOPLULUK.items()},
         zengin={str(c): dict(ad=a, renk=list(r)) for c, (a, r) in HY.ZENGIN.items()}, zengin_esik=HY.ZENGIN_ESIK,

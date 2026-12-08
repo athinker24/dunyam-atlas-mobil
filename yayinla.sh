@@ -1,15 +1,16 @@
 #!/bin/sh
 # Cloudflare Workers derleme komutu: yalniz uygulamanin dosyalarini site/'ye
-# kopyalar. Motor, dunya tanimi, kabartma kaynagi ve belgeler yayinlanmaz.
-# Ayar: derleme komutu "sh yayinla.sh", yayin "npx wrangler deploy"
-# (wrangler.jsonc assets.directory = ./site). uygulama.yml testi site/'de kosar.
-# Dosya listesi tunel.bat ile ayni olmali (tunel de yalniz bu kumeyi sunar).
+# kopyalar (uygulama/, data/ kumesi, gercek/ atlasi). Ureticiler, girdiler ve
+# belgeler yayinlanmaz. Ayar Cloudflare panelinde: derleme komutu
+# "sh yayinla.sh", yayin "npx wrangler deploy" (wrangler.jsonc
+# assets.directory = ./site). Bu dosya ve wrangler.jsonc KOKTE KALMALI:
+# panel onlari kokte arar. uygulama.yml testi site/'de kosar.
 set -eu
 cd "$(dirname "$0")"
 rm -rf site
 mkdir -p site/data
-cp index.html app.js style.css sw.js manifest.webmanifest site/
-cp -R icons site/
+cp uygulama/index.html uygulama/app.js uygulama/style.css uygulama/sw.js uygulama/manifest.webmanifest site/
+cp -R uygulama/icons site/
 cp data/atlas.json data/doku.png data/derinlik.png data/ayrinti.png data/kar_yil.png data/kar_01.png data/kar_02.png data/kar_03.png data/kar_04.png data/kar_05.png data/kar_06.png data/kar_07.png data/kar_08.png data/kar_09.png data/kar_10.png data/kar_11.png data/kar_12.png data/yagis_yil.png data/yagis_01.png data/yagis_02.png data/yagis_03.png data/yagis_04.png data/yagis_05.png data/yagis_06.png data/yagis_07.png data/yagis_08.png data/yagis_09.png data/yagis_10.png data/yagis_11.png data/yagis_12.png data/yukseklik.png data/kabartma.jpg data/kabartma_gri.jpg data/kabartma_bir.jpg data/dolasim.png data/su.json data/tektonik.json data/levha.png data/bitki.json data/bitki.png data/bitki_veri.png data/toprak.json data/toprak.png data/toprak_veri.png data/tarim.json data/tarim.png data/tarim_veri.png data/tarim_yagmur.png data/tarim_yagmur_veri.png data/tarim_ekin.png data/tarim_yagmur_ekin.png data/hayvan.json data/hayvan.png data/hayvan_zengin.png data/hayvan_veri.png data/kaya.json data/kaya.png data/kaya_yuzey.png data/kaya_veri.png site/data/
 # gercek Dunya atlasi (gercek/README.md): uygulama ve on-uretilmis dosemeler
 mkdir -p site/gercek

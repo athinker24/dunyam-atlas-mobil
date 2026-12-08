@@ -1,16 +1,12 @@
+# Yerel ve üretilen, repoya girmeyenler (CLAUDE.md, "Dosya hiyerarşisi")
 node_modules/
 __pycache__/
 *.log
 site/
-bitki/_*.npz
-toprak/_*.npz
-deney/*.npz
-deney/*.log
-deney/akinti_*.json
+# üreticilerin önbellekleri: adı _ ile başlar, yeniden üretilir
+uretim/**/_*.npz
+uretim/**/_*.pkl
+uretim/iklim/_tara/
+# Gerçek Dünya ham indirmeleri (~380 MB, gercek/uret/indir.sh) ve önbellekleri
 gercek/_ham/
-tarim/_tarim_ekin.npz
-gercek/uret/_tarim_ekin.npz
-gercek/uret/_yasam_gozlem.npz
-gercek/uret/_yasam_model.npz
-gercek/uret/_glwd_z3.npz
-gercek/uret/_kaya_gozlem.npz
+gercek/uret/_*.npz

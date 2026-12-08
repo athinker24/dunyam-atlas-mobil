@@ -7,12 +7,12 @@ koşulursa yeniden yazar ama okunmaz. Hâlâ gerekli çıktıları: tara (toprak
     python gercek/uret/toprak_ham.py   # önce: SoilGrids toprak sınıfı (ağ ister, ~15 dk)
     python gercek/uret/tarim.py        # ~5 dk, ~8 GB bellek; kop, iklim ve zemin döşemelerinden sonra
 
-Dünyam'daki Tarım katmanının (tarim/tarim.py) gerçek veriyle karşılığı. Aynı dört etken, aynı birleşim,
+Dünyam'daki Tarım katmanının (uretim/tarim/tarim.py) gerçek veriyle karşılığı. Aynı dört etken, aynı birleşim,
 aynı sınıf eşikleri; fark yalnız girdilerin kaynağı:
 
   ısı     büyüme derece günü (GDD5) ve en sıcak ay      WorldClim 2.1 aylık sıcaklık (veri/t0-t3, z3)
   su      gerçek / potansiyel buharlaşma (AET/PE), kurak ay sayısı, aşırı yağış: WorldClim yağış (veri/p0-p3);
-          PE Oudin vd. 2005 (atmosfer üstü ışınım ve sıcaklık), kar ve toprak kovası su/akim.py ile aynı
+          PE Oudin vd. 2005 (atmosfer üstü ışınım ve sıcaklık), kar ve toprak kovası uretim/su/akim.py ile aynı
           (150 mm, kar payı -2..+4 °C, erime 75 mm/°C/ay); sulamalı varyantta nehir ve göl kıyısında
           su eksiği kapanır (Natural Earth çizgileri, veri/su.json)
   toprak  WRB türü, SoilGrids 2.0 en olası sınıf (250 m → çoğunluk, HAM/soilgrids_wrb_z4.npy);
@@ -43,7 +43,7 @@ import ortak as O  # noqa: E402
 Z = 4
 KM_PX = 40075.0 / (1024 * 2 ** Z)          # ekvatorda z4 pikseli, ~2,45 km
 
-# kod: (ad, açıklama, Dünya'da örnek, renk, alt sınır puan); tarim/tarim.py ile aynı
+# kod: (ad, açıklama, Dünya'da örnek, renk, alt sınır puan); uretim/tarim/tarim.py ile aynı
 SINIF = {
     1: ("Elverişsiz", "Ekin yetişmez: don, çöl, buz ya da çok dik ve yüksek arazi.",
         "Sahra'nın içi, Tibet Platosu, Sibirya'nın kuzeyi", (110, 84, 70), 0),
@@ -112,7 +112,7 @@ def ss(x, a, b):
 
 
 def etkenler(T, Tw, gdd5, alfa, P, kuru_ay, egim, z, toprak_f, w):
-    """Dört etken (0-1); yapı tarim/tarim.py (Dünyam) ile aynı, eşikler gözlem ve GAEZ ile ayarlı (3 Aralık).
+    """Dört etken (0-1); yapı uretim/tarim/tarim.py (Dünyam) ile aynı, eşikler gözlem ve GAEZ ile ayarlı (3 Aralık).
     w: nehir/göl erişimi 0-1.
 
     Ayar: tarim_kalibre.py, bölgesel çapraz doğrulama (12°'lik bloklar, yarısında ayarla yarısında sına). Dünyam'daki değerler

@@ -1,0 +1,96 @@
+# Uygulama (PWA)
+
+Telefona kurulan, koyu temalı atlas. Dosyalar: `index.html`, `app.js`, `style.css`, `sw.js` (önbellek ve çevrimdışı),
+`manifest.webmanifest`, `icons/`, tarayıcı testi `uygulama/test/uygulama_test.js`. Veriyi kökteki `data/`'dan okur; Cloudflare'e
+`yayinla.sh` ile `site/` kümesi olarak gider (kök `README.md`). Üçüncü taraf kodu ve lisansları: `UCUNCU_TARAF.md`.
+
+## Arayüz ("C tasarımı", 3 Aralık)
+
+Sahibi: "tamamen sıfırdan… yüksek kaliteli bir uygulama gibi; tuşlarda ve dokunuşta gecikme olmasın; harita hiçbir şeyin
+arkasında kalmasın; koyu mod".
+
+- **Harita bütün ekran**, kenarlarda yalnız saydam karartma, panel yok. Haritanın serbest alanını yalnız `gorunen()`
+  hesaplar, değerleri `yerOlc` yazar. Yatay kısa ekranda ayrıntı ve levhalar sağda.
+- **Üstte başlık** (`#hud`): katman adı, alt satır, küçük lejant şeridi. Dokununca tam lejant ve katman seçenekleri levhası
+  (`#katman-levha`, `aciklamaYaz`). Sağ üstte ayarlar (`#ayar-levha`: kabartma, su, bantlı renk, Gerçek Dünya atlasına
+  bağlantı, künye, iç tutarlılık, sürüm).
+- **Altta kadran** (`#kadran`, `KATMANLAR`): katmanlar tek satırda, kamera kipi seçicisi gibi. Yalnız elle (parmak,
+  tekerlek) kaydırma ortadakini açar (`elle`); kadranın kendi kaydırması katman değiştirmez (yarıda kalınca önceki katmanı
+  geri açıyordu). Aylık katmanlarda ay cetveli (`#cetvel`) ve oynat.
+- İç model: `katman` + arazi için `ayar.araziMod`; son katman hatırlanır (`ayar.sonKatman`).
+- Köşeler orta (kart 14 px, balon ve düğmeler 10-12 px, seçimler 7 px; sahibi: "aşırı köşeli yapıyı değiştir", "tamamen
+  yumuşak da yapma"). Hareket transform/opacity ile (katman ve ayda çapraz geçiş `fotoAl`, halka dalgası, yaylı levhalar,
+  kaydırmada atalet `akis`). Dokunma alanları en az 44-48 px.
+
+## Seçim ve ayrıntı kartı
+
+- Dokununca halka (`#halka`) ve çağrı balonu (`#cagri`, `noktaOzet`): o noktada AÇIK KATMANIN değeri. Halka sürüklenince
+  büyüteç (Shift, Vogel ve Baudisch 2007; uzun basış ~300 ms da açar; ekran görüntüsünü 3 kat büyütür).
+- Balona dokununca ayrıntı kartı (`#detay`, yarı / tam): bölümler İklim / Yeryüzü / Yaşam / Su (`karaDetay`,
+  `denizDetay`); harita noktayı kartın üstünde tutar (`noktayiGoster`). Geri tuşu önce levhayı, sonra ayrıntıyı, sonra
+  seçimi kapatır.
+- Sadelik (sahibi: "hâlâ çok kalabalık ve zor anlaşılır"): ilk ekranda iki kısa cümle (`iklimCumlesi`; kuruluk Gaussen,
+  yağış < 2 × sıcaklık), dört büyük sayı (`kutular`), klimagram; konular tek satır "ad · değer" (`kalem`), ayrıntı satıra
+  dokununca açılır.
+- Dokunuş hücreyi değil noktayı seçer (`secN`): Köppen sınıfı `doku.png` B, yükseklik `yukseklik.png` (`inceBilgi`),
+  sıcaklık o yüksekliğe `lapse_k_per_km` ile indirilir, kar o sıcaklıkla yeniden; klimagramın yağışı hücreden.
+- Yaşam bölümü dört katmanın satırını birden gösterir (`pikselOku` veri görselinden tek piksel okur); veri görselleri
+  (~13 MB) açılıştan sonra boşta yüklenir (`veriGorsel`).
+- **Klimagram** (`klimagram(V, ay)`, `KLIM`): üstte sıcaklık ve gece-gündüz bandı, altta yağış (beyaz kısım kar), ay
+  adlarının altında kar örtüsü şeridi; "su açığı" gölgesi Gaussen ölçütü (Köppen'in kurak mevsimi değil). Grafiğe
+  dokununca o ayın değerleri (`klimOku`).
+- **Deniz kartı**: su sıcaklığı, aylık rüzgâr ve Beaufort şeridi, deniz buzu ayları, tropikal fırtına koşulu (su ≥ 26,5 °C,
+  enlem 5-30°; yalnız eşik), yakındaki akıntı (`girdi/dunyam.currents.json`), en yakın kara.
+
+## Uygulamanın kendisi hesapladıkları
+
+- **Kar** (`karHesapla`): aylık sıcaklık ve yağıştan kar kovası; kar payı −2..+4 °C arası doğrusal, erime 75 mm/°C/ay,
+  örtü eşiği ay ortasında 10 mm su. Sınama: Moskova 5 ay örtü (gerçekte ~4,5). Hiç erimeyen hücre "kalıcı (buzul)".
+- **Gündüz/gece, tepe/dip, ~30 yılda bir rekor** (`gunlukHazirla`): aylık sıcaklık, yağış, yükseklik, kıyıya uzaklık,
+  güneş ışınımı ve yıllık genlikten. Katsayılar 209 ABD istasyonunun 1991-2019 günlük verisinden (GHCN-D); dışarıda
+  bırakılan istasyon hatası gündüz-gece farkı 1,9, tepe 1,7, dip 1,35 °C. Fark √(gün/24) ile ölçeklenir. Kalibrasyon
+  25-48°K; tropikte ve çok yüksekte kaba.
+- **Ölçüm** (`#olc-ac`, kartta "Buradan ölç"): küre üstünde mesafe (büyük daire) ve alan (küresel çokgen, Van Oosterom ve
+  Strackee 1983). Kart (`#olc-kart`): yükseklik profili, Köppen şeridi, alan payları (~900 örnek, alan ağırlıklı).
+
+## Harita çizimi
+
+- WebGL; WebGL yoksa Canvas2D. Paletli katmanlar (bitki, toprak, kaya, tarım, hayvan) ve kar ayları GPU dokusu: görseller
+  açılışta dilimli iş kuyruğunda (`isEkle`, en çok ~10 ms) 8 bit indeks + palete çevrilir (`indeksle`, `katHazir`,
+  `karHazirla`). İnce doku ve yükseklik diziye çıkarılır (`dokuKod`, `yukDizi`). Görünümler önbellekte (`gorAl`).
+- **Yakında** (doku pikseli > 1,25 cihaz pikseli, `uYumusak`): Köppen sınırı ve paletli katmanlar dört komşunun sınıf
+  ağırlığından seçilir (`sinifSec`, `katSec`; renk karıştırmak bulanık kare çiziyordu); `ayrinti.png`, kara maskesi ve
+  derinlik kübik B-spline ile (`kubik`).
+- **Arazi ayrıntısı** (ayarlarda): doku pikseli 1 → 3 cihaz pikseline büyürken gölge yükseklikten hesaplanır (`uAyrT`) ve
+  dağlara Johansen'in aşınma süzgeci eklenir (`erozyon`, `#ifdef AYR`; `data/ayrinti.png`). Görünmeyen tampona şerit
+  şerit hesaplanır (`ayrSerit`, ~8 ms'lik şeritler, her şeritten sonra tek piksel `readPixels`), bitince gösterilir;
+  kaydırırken tampon görünüme taşınarak okunur (`uAyrEski`). Üretilmiş görüntüdür, veri değil; nehirlerle örtüşmez.
+- **Deniz** (`denizRenk`): Gerçek Dünya'nın renkleri, derinlik `data/derinlik.png`'den (levha modelinden kurallarla;
+  `uretim/tektonik/README.md`).
+- **Su** (`data/su.json`, ayarlarda "Ana kollar / Bütün kollar"): her kol tek kalınlıkta ince çizgi; "Ana kollar"da her
+  ölçekte yalnız 1. kademe, uzakta 1.000 km² altı göller çizilmez. Kaydırırken su tuvali yeniden boyanmaz. Dolaşım
+  katmanında su yok.
+
+## Katmanlar ve okudukları
+
+| katman | veri | üretici |
+|---|---|---|
+| Sıcaklık, Yağış, Köppen, Kar | `atlas.json`, `doku.png`, `yukseklik.png`, `yagis_*.png`, `kar_*.png`, `kabartma*.jpg` | `uretim/iklim/` |
+| Dolaşım (rüzgâr, deniz sıcaklığı, akıntılar) | `dolasim.png`, `atlas.json` | `uretim/iklim/` |
+| Yeryüzü: Yükseklik, Levhalar, Kaya | `tektonik.json`, `levha.png`, `derinlik.png`, `kaya*.png`, `kaya.json` | `uretim/tektonik/`, `uretim/kaya/` |
+| Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*` | `uretim/bitki/` ... `uretim/hayvan/` |
+| Su (kaplama) | `su.json` | `uretim/su/` |
+
+## Önbellek ve güncelleme
+
+- `sw.js` içindeki `AD` sürümü yalnız önbelleğe alınan dosya LİSTESİ değişince artırılır.
+- Kurulu PWA kurulduğu adrese bağlıdır; sabit adres Cloudflare (CLAUDE.md, "Yayın").
+- `index.html`'deki manifest bağlantısı `crossorigin="use-credentials"` taşır: Cloudflare Access çerezi gitsin diye.
+  Kaldırılırsa telefona kurulum sessizce bozulur. Access oturumu dolunca `sw.js` yönlendirmeyi tarayıcıya bırakır.
+
+## Test
+
+`node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
+rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası: 53
+denetim. GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

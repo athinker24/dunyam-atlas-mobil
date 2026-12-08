@@ -1,0 +1,198 @@
+# Bitki örtüsü
+
+Doğal (potansiyel) bitki örtüsü: insan dokunmasaydı iklimin kuracağı biyom.
+Üretici `uretim/bitki/bitki.py` (~1,5 dk), çıktı `data/bitki.png` + `data/bitki.json` + `data/bitki_veri.png`.
+`bitki.png` paletli (renkler dosyada), harita dokusunun ~0,033° ızgarasında (`uretim/ortak/ince.py`; aşağıda "İnce
+ızgara"); sınıf sınırları yumuşak argmax ile. Kartın değerleri aynı ızgarada `data/bitki_veri.png`'de (R = kod, G = nem
+oranı×200, B = en soğuk ay + 100 °C). Kaya haritasını da okur (ofiyolitte serpantin çalılığı, aşağıda); kayadan sonra koşulur.
+Uygulamada Arazi sekmesi → **Bitki örtüsü**; dokununca kartta biyom, ne olduğu,
+Dünya'daki örnekleri ve nedeni (en soğuk ay, nem oranı).
+
+**Veri iş akışı (veri.yml) bunu üretmez**: iklim değişirse
+`python uretim/su/akim.py uretim/buzul/_iklim_bugun025.npz` sonrası `python uretim/bitki/bitki.py`
+elle koşulur (iklim dosyası `uretim/buzul/iklim_kos.py` ile, `uretim/su/README.md`).
+
+## Yöntem (27 Eylül)
+
+BIOME1 (Prentice vd. 1992) biyoiklim sınırlarından uyarlanmış kural tablosu;
+eşikler `uretim/bitki/bitki.py` başındaki tabloda. Değişkenler kaynak arazi
+çözünürlüğünde (~0.088°), su modeliyle aynı yoldan:
+
+- en soğuk ay ve en sıcak ay ortalaması (sıcaklık yükseklikle 5.2 K/km düşer,
+  ağaç sınırı kendiliğinden çıkar);
+- GDD5 ve GDD0: 5 ve 0 °C üstü gün-derece (aylık ortalamadan);
+- alfa = gerçek / olası buharlaşma (su modelinin Oudin PE'si ve 150 mm toprak
+  kovası). BIOME1'de Priestley-Taylor alfası; aynı büyüklük.
+
+Hiç erimeyen kar buz sayılır. Göl ve deniz boş.
+
+**Denetlenmesi gereken:** eşikler makalenin Tablo 1'inden alındı, ama bu
+oturumdan makaleye ağ kısıtı yüzünden erişilemedi; değerler yeniden
+karşılaştırılmalı.
+
+## Sonuç (kara alanına göre)
+
+| biyom | pay |
+|---|---|
+| Ilık yaprak dökmeyen orman | %27 |
+| Bozkır (serin otlak) | %14 |
+| Ilıman yaprak döken orman | %10 |
+| Maki ve sert yapraklı çalılık | %8 |
+| Tropikal kuru orman ve savan | %8 |
+| Serin karışık orman | %8 |
+| Tayga | %7 |
+| Tundra | %7 |
+| Tropikal mevsimsel orman | %4 |
+| Buz ve kutup çölü | %2 |
+| Kurak çalılık ve dikenli savan | %2 |
+| Soğuk yaprak döken orman | %2 |
+| Kuru ağaçlık ve açık orman | %1 |
+| Soğuk çöl ve yarı çöl | %0.4 |
+
+## Köppen'le denetim (27 Eylül, sahibi: "savan çok mu oldu", "tekrar kontrol et, dünyamın bilgilerine uygun")
+
+Biyom, motorun kendi Köppen sınıfıyla (`uretim/iklim/motor/koppen.py`, aynı ince ızgarada,
+aynı aylık sıcaklık ve yağıştan) sınıf sınıf karşılaştırıldı. Bulunan dört
+tutarsızlık ve düzeltmesi (`bitki.siniflandir` sonu):
+
+1. **ET'nin yarısı bozkırdı.** BIOME1'in serin otu yalnız GDD0 >= 500 ister;
+   Köppen ET'de (en sıcak ay < 10 °C) GDD5 medyanı 62, Tw 6.5 °C iken bozkır
+   çıkıyordu. En sıcak ay < 10 °C ya da GDD5 < 350 olan otlak tundra: ET →
+   %81 tundra, %10 buz. Kuzey kıyısı artık tundra.
+2. **İlk savan düzeltmesi tropikte yanlıştı.** Yazı kurak ölçütü kendi
+   hesabımla aranıyordu; tropikte kurak mevsim en sıcak aylara düştüğü için
+   Aw'nin yarısı ve BSh'nin %92'si maki olmuştu (güneydeki şeritler de
+   buradandı). Düzeltme yalnız Köppen Cs'de uygulanıyor.
+3. **Cs dışında maki.** Sert yapraklı çalı (BIOME1) yağışı yazın olan kurak
+   yerde (BSh, kurak Cw) Akdeniz makisi değil: yeni ad "Kurak çalılık ve
+   dikenli savan" (Sahel, Caatinga benzeri).
+4. **Am savan çıkıyordu.** Köppen Am muson ormanı iklimidir; nem oranı
+   burada düşük (Am medyan 0.74 < 0.80), çünkü motorun yağışı Dünya'nınkinin
+   iki katı mevsimsel (CLAUDE.md §8): yağış birkaç ayda boşalıp akışa
+   gidiyor. Am → tropikal mevsimsel orman.
+
+İkinci denetim (sahibi işaretli bölge: "iklim olarak çok az kısmı savan ama
+tamamen kurak bitki örtüsü yazmışsın"):
+
+5. **Tropik sınırı 18 °C (Köppen A).** BIOME1 tropik bitkileri en soğuk ay
+   15.5 °C'den başlatır; kışı 15.5-18 °C olan C iklimleri (Cwa, Cwb, Cfa)
+   tropik sayılıp savan çıkıyordu, atlasın iklim haritası oraya C diyor.
+   Köppen'in 18 °C sınırı da sıcak isteyen (megaterm) bitkilerden türetildi.
+6. **Kurak çalılık yalnız Köppen B'de.** İklimi kurak olmayan (Cw, Dw) ama
+   nem oranı ormana yetmeyen yerde (0.28-0.65) yeni sınıf "kuru ağaçlık ve
+   açık orman" (Hindistan'ın kuru yaprak döken ormanı, bushveld); Cf/Df (her
+   ay yağışlı) yerde orman. İşaretli bölgede kurak örtü %52 → %12 (yalnız
+   BS'de), savan %40 → %22 (bölgenin Aw payı %25). Görsel
+   9 Aralık'ta silindi, git geçmişinde.
+
+Denetim sonrası eşleşme (Köppen sınıfının kara alanında biyom payı):
+
+| Köppen | pay | biyom |
+|---|---|---|
+| Am | %2.9 | %100 mevsimsel orman |
+| Aw | %9.0 | %88 savan ve kuru orman, %12 mevsimsel orman |
+| BSh | %1.5 | %81 kurak çalılık, %19 savan |
+| BSk | %11.2 | %85 bozkır (plato), %6 tundra (yüksek) |
+| Csa / Csb | %8.2 / %6.8 | %61 / %49 maki, gerisi ılık yaprak dökmeyen (daha nemli Akdeniz: pırnal, defne ormanı) |
+| Cwa | %13.5 | %70 ılık yaprak dökmeyen, %21 ılıman yaprak döken, %9 kuru ağaçlık |
+| Cwb | %10.9 | %89 ılık yaprak dökmeyen (yayla ormanı, Yunnan benzeri) |
+| Dw* | %10.3 | karışık ve yaprak döken orman, tayga; %13 bozkır |
+| Df* | %10.6 | yaprak döken, karışık, tayga; %13-21 bozkır (orman-bozkır geçişi) |
+| Ds* | %4.4 | tayga ve bozkır (yazı kurak kıta içi) |
+| ET | %6.7 | %81 tundra |
+| EF | %1.3 | %100 buz |
+
+Dünyam'a özgü kalanlar (hata değil): tropikal yağmur ormanı %0 (`k_itcz`
+kararı, Af yok); ılık yaprak dökmeyen ormanın büyük olması Cw'nin baskınlığından
+(motor sınırı: yağış çok mevsimsel, Cf azınlık); Dfc'nin %13'ü bozkır (Tc
+−26 °C, nem oranı 0.62: permafrostun tuttuğu su hesaba girmiyor, gerçekte
+Yakutya karaçam ormanıdır). Karşılaştırma görseli 9 Aralık'ta silindi, git geçmişinde.
+
+## Yangınla ayakta kalan otlak (30 Kasım, deney-dunya-k5)
+
+BIOME1 potansiyel örtüdür, yangını bilmez. `bitki.py` `yangin_otlagi`: Tc < 5 °C bir orman hücresi, nem oranı < 0.90,
+en az bir büyüme ayında (T > 5 °C) yağış < potansiyel buharlaşmanın yarısı ve ~50 km pencerede yükseklik farkı < 300 m ise
+bozkır (11) olur. Dayanak: yangınsız dünyada kapalı orman %27 → %56 (Bond, Woodward ve Midgley 2005); uzun otlu çayır 625-1200 mm
+yağışta yangınla otlak kalır, orman yangından korunan yarlarda tutunur (USDA FEIS). 0.90 ve 300 m çıkarımdır, ölçülmüş eşik değil.
+Kapatmak: `YANGIN = False`. Etki (deney-dunya-k5): kara bozkır payı %4.4 → %9.6, çoğu orman-otlak geçiş şeritlerinde.
+
+**8 Aralık: bütün enlemlere genişledi** (sahibi, gerçek Dünya karşılaştırmasından sonra: "Bu yangın olayını ekleyemez miyiz
+modele?", sonra "1 olsun"). `yangin_maske`: bir orman hücresi (tropik yağmur ve mevsimsel, ılık, ılıman, karışık, kuru ağaçlık;
+tayga ve soğuk yaprak döken hariç) nem oranı < 0.90, kurak mevsimin birikimli su açığı (yağış eksi potansiyel buharlaşma, iki
+yıl dönülür; `su_acigi`) yıllık potansiyel buharlaşmanın %25'inden derin, en az bir büyüme ayında yağış < PE/2 ve rölyef
+< 300 m ise yanar. Yerine kışa göre açık örtü gelir (`yangin_hedef`): Tc ≥ 18 tropik kuru orman ve savan, 5-18 kuru ağaçlık ve
+açık orman, < 5 bozkır. Gerçek Dünya'da (`gercek/README.md` → "Bitki ve hayvanlar"; Ramankutty ve Foley 1999 ve RESOLVE ile):
+biyom uyumu %48,2 → 48,8, topluluk %59,6 → 59,7. Kazanç küçük: aynı iklimde orman ile savan iki kararlı durum, hangisinin
+olduğunu yangın geçmişi belirler (Staver vd. 2011). Su açığı mm yerine orana bağlı, çünkü sabit −300 mm serin iklimde çok sert:
+Tuzak Çanağı'nın bozkırını %44'ten %34'e indiriyordu; oranla %44'te kalıyor.
+
+## İnce ızgara (2 Aralık)
+
+Çıktı artık harita dokusunun ~0,033° ızgarasında (`uretim/ortak/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
+Yangın maskesi kaba ızgarada (rölyef penceresi) hesaplanıp büyütülür, ince ızgarada yanan orman sınıflarına uygulanır; açık örtü ince Tc ile seçilir (8 Aralık).
+
+## Gerçek Dünya sınamasından iki düzeltme (8 Aralık, `bitki-duzeltme`; sahibi: "Bitki ve hayvan şeylerini düzeltme işine")
+
+Aynı kurallar WorldClim ile gerçek Dünya'da koşulup Ramankutty ve Foley 1999'un potansiyel bitki örtüsüyle karşılaştırıldı
+(`gercek/README.md` → "Bitki ve hayvanlar").
+- **Tropik ormanlar nem oranıyla.** BIOME1'in örtüşme kuralı (α 0.80-0.95 arası mevsimsel orman) gözlenen yağmur ormanının
+  %36'sını buluyordu; gözlenen yağmur ormanının α medyanı 0.92. Şimdi α ≥ 0.80 yağmur ormanı, 0.70-0.80 mevsimsel orman,
+  0.45-0.70 kuru orman ve savan.
+- **Sıcak çöl yalnız Köppen BWh.** BWk soğuk çöl ve yarı çöl (kurak çalılıktaki 7. düzeltmeyle aynı ölçüt). BIOME1'in sıcak
+  çöl çalısı yalnız en sıcak aya bakıyordu.
+Gerçek Dünya biyom uyumu (yangın kuralıyla birlikte) %48,8 → %54,1, kappa 0,45 → 0,50; RESOLVE topluluk uyumu değişmedi
+(%59,7 → 59,6). Dünyam: yağmur ormanı %0,5 → 2,5, mevsimsel orman 2,0 → 0,8, sıcak çöl 6,9 → 4,1, soğuk çöl 12,8 → 15,6
+(12-30°K kuşağı yine çöl, bir kısmı soğuk çöl etiketiyle); Tuzak Çanağı aynı (bozkır %44).
+Denenip seçilmeyen: çölün nemli kenarı kurak çalılık (α ≥ 0.10; RF'ye göre +2 puan, RESOLVE'a göre −1,5, Dünyam'da sıcak
+çöl neredeyse biter); ılık yaprak dökmeyen orman için daha yüksek Tc eşiği (kazanç yok).
+
+## İnce yağış ve piksel başına su dengesi (8 Aralık, `ince-yasam`; sahibi: "İnce yağışı yaşam katmanlarına ver, düzelt")
+
+Yaşam katmanları (bitki, toprak, tarım, hayvan) aynı ~0,033° ızgaradaydı ama yağış ve nem oranı su modelinin ~10 km'lik
+ızgarasından ara değerdi; Yağış ve Köppen katmanları 7 Aralık'tan beri hücre içinde yeniden dağıtılmış ince yağışı
+kullanıyordu (`doku._yagis_carpan`: rüzgâr yönüne göre yamaç 0,7-1,3 ve yükseklik). Islak ve kuru yamaç bitki örtüsünde
+ayrılmıyordu. Şimdi `uretim/ortak/ince.py` `iklim`: aynı çarpan (rüzgâr `uretim/buzul/_iklim_bugun025.npz` U, V; `iklim_kos.py` yazar)
+ve su dengesi (PE, AET, nem oranı, kalıcı kar) her pikselde (`su_dengesi`, `uretim/su/akim.py` ile aynı kova). Yangın kuralının
+nem oranı, su açığı ve kurak ayı da ince; rölyef penceresi kaba ızgarada kaldı. Çarpansız denemede piksel başına su dengesi
+eski ara değeri veriyor (nem oranı farkı medyan 0,000). Sonuç: biyomu değişen kara %3,8; sınır pikseli payı %4,6 → %6,9
+(Köppen %5,6); nem oranının 3 piksellik yerel değişkenliği 0,004 → 0,012. Paylar en çok 0,1 puan oynadı. Fark en çok yağışla
+sınırlanan geçişlerde (çöl, çalılık, savan kenarı); nemli bölgede yağış potansiyel buharlaşmayı zaten aştığı için ±%30
+çarpan nem oranını pek değiştirmiyor, orada sınırlar sıcaklıktan (yükseklikten) geliyor.
+
+## Serpantin çalılığı (8 Aralık, kaya haritasından)
+
+Ofiyolitin serpantinit toprağı (magnezyum çok, kalsiyum az, nikel ve krom) kapalı ormana izin vermez: iklim orman
+kaldırsa da bodur ağaç, çalı ve bu toprağa özgü otlar (Brady vd. 2005; Kruckeberg 2002; Klamath, Yeni Kaledonya,
+Balkanlar). Kural: açıktaki ana kaya ofiyolitse (`toprak.kaya_oku`, gevşek örtü yok) orman ve ağaçlık biyomları (1-9, 16)
+yeni biyom 17 "Serpantin çalılığı" olur; otlak, çöl, tundra değişmez. Karanın %0,1'i. Hayvanlarda maki topluluğuna sayılır
+(`hayvan.py` `BIYOM_TOPLULUK`), toprakta Leptosol. Kartın "Neden" satırı bu biyomda da iklimi yazar (ana kaya nedeni
+kartta Kaya satırında).
+
+## Yangın otlağı eşiği gerçek Dünya'da (6 Aralık)
+
+`dogrulama/yangin_ayar.py`: bitki katmanının kuralları gerçek Dünya'nın gözlenen iklimiyle (WorldClim 2.1, 0,25°) ve aynı su
+dengesiyle koşuldu, RESOLVE Ecoregions 2017 biyomlarıyla (uzman çizimi) karşılaştırıldı. Ramankutty ve Foley 1999 potansiyel
+bitki örtüsü kullanılmadı: ekili alanı %50'yi aşan hücreleri (tam Büyük Ovalar ve Ukrayna) BIOME modeliyle doldurulmuş.
+
+Yangın kuralının uygulanabildiği alanda (orman sınıfı, kışı soğuk, düz; 9,6 milyon km²) RESOLVE'a göre %25 otlak, %75 orman:
+
+| koşul | otlak yakalanan | orman doğru | dengeli isabet |
+|---|---|---|---|
+| kurak ay şart, eşik 0,80 | %52 | %92 | 0,72 |
+| kurak ay şart, eşik 0,90 (bugünkü) | %57 | %78 | 0,68 |
+| kurak ay şart, eşik 0,95-1,00 | %58 | %76 | 0,67 |
+| kurak ay yok, eşik 0,95 | %85 | %35 | 0,60 |
+
+Bölgeler (gözlenen iklim): Büyük Ovalar 536 mm, nem oranı 0,78, RESOLVE %93 otlak; Orta Avrupa 724 mm, 0,93, %100 orman;
+Doğu ABD 1054 mm, 0,95, %81 orman; Macar Ovası 554 mm, 0,77, RESOLVE'da orman (Panon karışık ormanları).
+
+**Sonuç:** gerçek Dünya eşiğin YÜKSELTİLMESİNİ desteklemiyor; tersine 0,80 biraz daha iyi. Nem oranı ~0,9'u aşan, kurak ayı
+olmayan serin iklim gerçek Dünya'da ormandır. Kış girdabı seçeneklerinde Çanak'ın nem oranı 0,94-0,98'e çıkıyor ve kurak ayı
+kalmıyor: orada orman ölçülmüş sonuç, kuralın kusuru değil. 0,80 eşiğiyle Dünyam'da (0,5°) bugünkü poligon bozkırı %35 → %32,
+k 8 engelli %16 → %14.
+
+**0,25° sınaması (atlasın çözünürlüğü; mevsimli, engelli girdap):** Tuzak Çanağı yağışı yayındaki 436 mm (kış 39) → k 8: 545 (104),
+k 16: 701 (177). Köppen: yayındaki Dwb 40, BSk 33, Dwc 13; k 8 Dwb 30, Dwc 20, Dfb 19, BSk 9; k 16 Dfb 26, Dwb 26, Dwc 18, BSk 0.
+Biyom (kaba ızgara kuralları): bozkır %43 → %18 → %13, nem oranı 0,75 → 0,91 → 0,97. Çanak serin olduğundan küçük bir su
+artışı bile onu ormana çeviriyor; 0,25°'te de sonuç aynı yönde.
+

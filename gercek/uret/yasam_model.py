@@ -5,16 +5,16 @@
 
 Sahibi (8 Aralık): "... uygulamaya koy. Sonra bizimkini koş. Sonra karşılaştırma yapalım". Kurallar Dünyam'dakinin
 kendisi, kod oradan yüklenir (değişirse burası da değişir):
-  biyom      bitki/bitki.py siniflandir (BIOME1 eşikleri ve Köppen düzeltmeleri) ve yangın kuralı (yangin_maske)
-  topluluk   hayvan/hayvan.py BIYOM_TOPLULUK, dağ (>= 2200 m ve eğim >= 120), sulak alan (büyük nehir ve göl kıyısı,
+  biyom      uretim/bitki/bitki.py siniflandir (BIOME1 eşikleri ve Köppen düzeltmeleri) ve yangın kuralı (yangin_maske)
+  topluluk   uretim/hayvan/hayvan.py BIYOM_TOPLULUK, dağ (>= 2200 m ve eğim >= 120), sulak alan (büyük nehir ve göl kıyısı,
              < 1200 m, eğim < 20; ya da eğim < 5 ve < 100 m ova)
-  zenginlik  hayvan/hayvan.py zenginlik(AET, yıllık sıcaklık, yerel yükseklik std, sulak)
+  zenginlik  uretim/hayvan/hayvan.py zenginlik(AET, yıllık sıcaklık, yerel yükseklik std, sulak)
 
 Girdiler, Dünyam'daki karşılıklarıyla:
-  sıcaklık, yağış   WorldClim 2.1 aylık (veri/t0-t3, p0-p3); Dünyam'da motorun iklimi araziye indirilmiş (su/akim.py)
-  PE, AET, buzul    su/akim.py ile aynı kova (150 mm, kar -2..+4 °C, erime 75 mm/°C/ay, dört yıl dönülür, Oudin PE);
+  sıcaklık, yağış   WorldClim 2.1 aylık (veri/t0-t3, p0-p3); Dünyam'da motorun iklimi araziye indirilmiş (uretim/su/akim.py)
+  PE, AET, buzul    uretim/su/akim.py ile aynı kova (150 mm, kar -2..+4 °C, erime 75 mm/°C/ay, dört yıl dönülür, Oudin PE);
                     atmosfer üstü ışınım Dünya yörüngesiyle (tarim.py atmosfer_ustu_isinim). Buzul = yıl boyunca biriken kar
-  Köppen            motor/koppen.py, aynı WorldClim'den (Beck'in gözlenen haritası değil: model kendi iklim sınıfını kullanır)
+  Köppen            uretim/iklim/motor/koppen.py, aynı WorldClim'den (Beck'in gözlenen haritası değil: model kendi iklim sınıfını kullanır)
   yükseklik, eğim   ETOPO 2022 (veri/yuk z4, z3'e ortalama); eğim tarim.py egim_olc (Dünyam ölçeği) × EGIM_OLCEK
   yerel rölyef      yangın kuralının penceresi ve zenginlikteki yükseklik std Dünyam'ın kaba ızgarasına yakın 9,8 km'de
                     (z3'ün 2 x 2'si) hesaplanır, z3'e büyütülür
@@ -40,13 +40,14 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "uretim", "ortak")); import yollar as _Y  # noqa: E401,E402 (uretim/ortak/yollar.py)
 BURASI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BURASI)
 import ortak as O  # noqa: E402
 import yasam_gozlem as YG  # noqa: E402  (GT, BK, HY, piramit, palet, paylar)
 
 GT, BK, HY = YG.GT, YG.BK, YG.HY
-sys.path.insert(0, YG.REPO)
+_Y.ekle("iklim")
 from motor import koppen  # noqa: E402
 
 Z = 3
@@ -76,7 +77,7 @@ def iklim():
 
 
 def su_dengesi(T, P, lat):
-    """su/akim.py hesapla ile aynı kova. Dönüş: aylık PE, yıllık AET, buzul (yıl boyunca biriken kar)."""
+    """uretim/su/akim.py hesapla ile aynı kova. Dönüş: aylık PE, yıllık AET, buzul (yıl boyunca biriken kar)."""
     TOP, KA, KU, ER = 150.0, -2.0, 4.0, 75.0
     Re = GT.atmosfer_ustu_isinim(lat, (np.arange(12) + 0.5) * AY)[:, :, None].astype(np.float32)
     PE = np.where(T > -5, Re / 2.45 * (T + 5) / 100, 0).astype(np.float32) * AY

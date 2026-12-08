@@ -4,10 +4,9 @@ Dünyam uygulamasının görünümünde, gerçek Dünya'nın atlası. Arayüz 3 
 "arayüz güncellemesini ona da uygula"): üstte başlık ve lejant şeridi, altta katman kadranı ve ay
 cetveli (oynat), dokununca halka ve açık katmanın değerini veren çağrı balonu, balondan ayrıntı
 kartı (kısa özet, dört sayı, klimagram, tek satırlık konular), katman, arama ve ayarlar alttan
-açılan levhalarda; görünüm `../style.css`'ten, farklar `gercek.css`'te. Açmak: `gercek/`
+açılan levhalarda; görünüm Dünyam'ın `style.css`'inden (yayında `site/style.css`; repoda `uygulama/style.css`, `yayinla.sh` kopyalar), farklar `gercek.css`'te. Açmak: `gercek/`
 (yayında `.../gercek/`, Dünyam'ın ayarlarında "Gerçek Dünya atlası").
-Uygulama `gercek/index.html`, `app.js`, `gercek.css`; görünüm Dünyam'ın
-`style.css`'inden. Veri `gercek/veri/`, önceden üretilmiş döşemeler.
+Uygulama `gercek/index.html`, `app.js`, `gercek.css`. Veri `gercek/veri/`, önceden üretilmiş döşemeler.
 
 ## Çözünürlük
 
@@ -93,7 +92,7 @@ ay ortasında 10 mm su eşiği) hesaplanır. Sınıflar 1991-2020'den, aylık ik
 
 ## Tarım katmanı
 
-**6 Aralık: düzeltmeler** (sahibi: "Tamam düzeltmeleri yap"; tanı ve sayılar `tarim/GERCEK_EKSIKLER.md`). En uygun ekin
+**6 Aralık: düzeltmeler** (sahibi: "Tamam düzeltmeleri yap"; tanı ve sayılar `belge/arastirma/TARIM_GERCEK_EKSIKLER.md`). En uygun ekin
 artık uygunluk × değer (gözlenen tercihten kestirildi) × yılda hasatla seçiliyor; toprakta ekin toleransı, patateste gece
 sıcaklığı, derece-gün sınırları, çeltikte teras, sızma ve set içi birikim; sulamaya Tarihsel Sulama Verisi 1900 (Siebert vd.
 2015; `uret/sulama1900.png`) eklendi. Haritanın en uygun ekini gözlenen baskın ekinle (2010) %23 yerine %45 aynı; puanın
@@ -101,7 +100,7 @@ gözlenen tarım alanıyla Pearson'ı 0,46 → 0,43, GAEZ düşük girdiyle Spea
 %32, çok düşük %7, düşük %20, orta %17, yüksek %12, çok yüksek %3, buz %10; en uygun ekin buğday %18, mısır %15, çeltik %12,
 darı %4, yulaf %2. Aşağıdaki 5 Aralık sayıları eski sıralamayla.
 
-**5 Aralık: ekin modeli** (sahibi: "Gerçek dünyaya da uygula bunu"). Dünyam'daki ekin modeli (`tarim/ekin.py`, `TARIM.md`)
+**5 Aralık: ekin modeli** (sahibi: "Gerçek dünyaya da uygula bunu"). Dünyam'daki ekin modeli (`uretim/tarim/ekin.py`, `uretim/tarim/README.md`)
 gerçek veriyle: 22 ekin, 16-17. yüzyıl tarımı, GAEZ v4'ün sadeleştirilmiş yöntemi, aynı sınıf eşikleri (GAEZ uygunluk sınıfları)
 ve aynı kart (ilk üç ekin, beş etken, ekim zamanı, yılda ürün, nadas). Harita varsayılan olarak en uygun ekin (`te`, `tey`),
 seçenek "Verimlilik" (`tep`, `tepy`, viridis); kart verisi `tev`, `tevy` (z3, 512 × 2560, dikey 5 bölüm, iki su seçeneği
@@ -134,10 +133,10 @@ toprak türü dokunulan z4 pikselinin SoilGrids sınıfıdır; hesap z3 çoğunl
 
 ### Önceki model (3 Aralık, dört etken)
 
-Dünyam'daki Tarım katmanının (`tarim/tarim.py`) gerçek veriyle karşılığı: aynı dört etken (ısı, su, toprak, arazi), aynı
+Dünyam'daki Tarım katmanının (`uretim/tarim/tarim.py`) gerçek veriyle karşılığı: aynı dört etken (ısı, su, toprak, arazi), aynı
 birleşim (karekök(en zayıf × geometrik ortalama)), aynı sınıf eşikleri ve viridis rampası; iki varyant, "Nehirle sulamalı"
 ve "Yalnız yağmur". Girdiler: aylık sıcaklık ve yağış mevcut `t0-t3`, `p0-p3` döşemelerinden (WorldClim); potansiyel
-buharlaşma Oudin vd. 2005, kar ve toprak kovası `su/akim.py` ile aynı; eğim ve yükseklik `yuk` döşemelerinden (ETOPO);
+buharlaşma Oudin vd. 2005, kar ve toprak kovası `uretim/su/akim.py` ile aynı; eğim ve yükseklik `yuk` döşemelerinden (ETOPO);
 toprak SoilGrids 2.0 WRB en olası sınıfı (30 tür, tarımsal sıra `uret/tarim.py` `TOPRAK`, seçimdir); nehir ve göl kıyısı
 `su.json` çizgilerinden (nehir 20 km, göl 15 km, kosinüs profili). Bu doğal elverişliliktir: bugünkü arazi kullanımı, gübre,
 makine ve gerçek verim yok; Nil vadisi gibi sulanan çöl şeritleri baskın toprak türü ve su kaynağı çözünürlüğü
@@ -205,9 +204,9 @@ Gözlem verileri (araştırma sonucu seçilenler):
   60°G kuzeyinde karada boş sıfır sayılır (kurbağa Sahra'da, Tibet'te yok: karanın %15'i). Haritada bileşik indeks: üç grubun
   karada 99,9. yüzdeliğe (193, 552, 118) bölünmüş sayılarının ortalaması, Dünyam'ın eşikleriyle (0,2 adım) sınıflanır.
 
-Model (`yasam_model.py`): Dünyam'ın kodu olduğu gibi yüklenir (`bitki/bitki.py` siniflandir ve yangın otlağı, `hayvan/hayvan.py`
-topluluk ve zenginlik). Girdiler WorldClim (z3, ~4,9 km), su/akim.py ile aynı kova (PE, AET, buzul), kendi Köppen sınıfı
-(`motor/koppen.py`, aynı WorldClim'den), ETOPO yüksekliği ve eğimi (Dünyam ölçeği × 0,4, tarım modelindeki gibi), Natural Earth
+Model (`yasam_model.py`): Dünyam'ın kodu olduğu gibi yüklenir (`uretim/bitki/bitki.py` siniflandir ve yangın otlağı, `uretim/hayvan/hayvan.py`
+topluluk ve zenginlik). Girdiler WorldClim (z3, ~4,9 km), uretim/su/akim.py ile aynı kova (PE, AET, buzul), kendi Köppen sınıfı
+(`uretim/iklim/motor/koppen.py`, aynı WorldClim'den), ETOPO yüksekliği ve eğimi (Dünyam ölçeği × 0,4, tarım modelindeki gibi), Natural Earth
 nehirleri (kademe ≤ 6, Dünyam'daki ≥ 200 m³/s yerine) ve gölleri. Yangın otlağı penceresi ve zenginlikteki yükseklik std
 9,8 km'lik hücrede (Dünyam'ın kaba ızgarasına yakın).
 
@@ -251,8 +250,7 @@ Okuma:
 ### Farkların analizi ve iyileştirme yolları (8 Aralık; sahibi: "Genel olarak farkları analiz et ve en iyi şekilde nasıl yapabileceğimizin yolunu ara")
 
 Yöntem: modelin girdileri (Tc, Tw, GDD5, α, Köppen, kurak ay, MCWD) önbelleğe alındı; her uyuşmazlık için gözlenen sınıfların iklim
-dağılımına bakıldı, kural seçenekleri gerçek Dünya'da ölçüldü, sonra aynı seçenekler Dünyam'a uygulandı (görseller
-`gercek/kiyas/bitki_secenek_*.png`). Model değiştirilmedi.
+dağılımına bakıldı, kural seçenekleri gerçek Dünya'da ölçüldü, sonra aynı seçenekler Dünyam'a uygulandı (seçenek görselleri 9 Aralık'ta silindi, git geçmişinde). Model değiştirilmedi.
 
 Tavan: aynı iklim değişkenleriyle gerçek Dünya'dan öğrenilen bir iklim zarfı sınıflayıcısı (iklim uzayında kutu başına en yaygın
 gözlenen sınıf, 10°'lik dama tahtası bloklarla çapraz doğrulama) biyomda %64-65, toplulukta %72 (yükseklik ve rölyef eklenince
@@ -299,7 +297,7 @@ alanlar daha kuru ve düz (α 0,85 ve 0,92; rölyef 242 ve 414 m). Kural olarak 
 rölyef < 300 m) +0,4 ve +0,4 daha; serin kuraldaki eşik değişiklikleri ±0,1. Toplam ~+0,7 / +0,9. Kazanç küçük, çünkü aynı
 iklimde yerin yarısı orman yarısı savan: hangisinin yandığını iklim değil geçmiş belirliyor (Staver vd. 2011, iki kararlı durum).
 
-Uygulanan (8 Aralık, sahibi: "1 olsun"): kural bütün enlemlere genişletildi (`bitki/bitki.py` yangin_maske; Dünyam ve bu atlas
+Uygulanan (8 Aralık, sahibi: "1 olsun"): kural bütün enlemlere genişletildi (`uretim/bitki/bitki.py` yangin_maske; Dünyam ve bu atlas
 aynı kodu kullanır). Bir orman hücresi (tropik, ılık, ılıman, karışık, kuru ağaçlık; tayga hariç) nem oranı < 0,90, kurak mevsimin
 birikimli su açığı yıllık potansiyel buharlaşmanın %25'inden derin, en az bir büyüme ayında yağış < PE/2 ve ~50 km'de rölyef
 < 300 m ise yanar; yerine kışa göre tropik savan (Tc ≥ 18), açık orman (5-18) ya da bozkır (< 5) gelir. Sabit −300 mm eşiği
@@ -308,7 +306,7 @@ ve α < 0,85 gerçek Dünya'da biraz daha iyiydi (%49,1 / %59,9) ama serin iklim
 ve orman/açık ayrımı ~0,5 puan geriledi (yangının açtığı yerlerin bir kısmında gözlem orman).
 
 Uygulanan düzeltmeler (8 Aralık, sahibi: "Bitki ve hayvan şeylerini düzeltme işine"; Dünyam'da `bitki-duzeltme` dalı, aynı kod):
-A (tropik ormanlar nem oranıyla) ve B (sıcak çöl yalnız BWh) `bitki/bitki.py`'de; sulak alan kuralı `hayvan/hayvan.py`'de (büyük nehir
+A (tropik ormanlar nem oranıyla) ve B (sıcak çöl yalnız BWh) `uretim/bitki/bitki.py`'de; sulak alan kuralı `uretim/hayvan/hayvan.py`'de (büyük nehir
 ya da göl kıyısında eğim < 20 ve < 1200 m, ya da eğim < 5 ve < 100 m ova). Sulak alan gözlemi GLWD v2 (Lehner vd. 2025,
 Earth System Science Data 17, 2277; CC BY 4.0; HAM/glwd/GLWD_v2_0_main_class.tif): taşkın ovası, göl kıyısı, bataklık, delta,
 mangrov, tuzlu bataklık sayıldı; turbalık, geçici sulak alan, tuz düzlüğü ve çeltik sayılmadı. Gözlenen sulak alan en çok çok düz
@@ -339,7 +337,7 @@ G-Cubed 13, Q12004): bölgesel jeoloji haritalarından derlenmiş küresel kaya 
 çokgenleri kendi izdüşümünde ~2,5 km ızgaraya döker, z3 enlem-boylam ızgarasına çoğunlukla taşır; GLiM'siz kıyı pikselleri
 (karanın %0,05'i) en yakın sınıfla, Köppen EF buz. Çıktı `veri/ky/` (z0-z3 paletli, ~2 MB) ve `veri/kaya_gozlem.json`.
 
-Ad standardı Dünyam'la aynı (`gorunum/kaya_taslak.py`): başlıkta yalnız kaya adı, oluştuğu ortam kartta ayrı satırda. Lejantta her
+Ad standardı Dünyam'la aynı (`uretim/kaya/kaya_taslak.py`): başlıkta yalnız kaya adı, oluştuğu ortam kartta ayrı satırda. Lejantta her
 sınıfın buzsuz kara payı ve Dünyam'daki karşılığının payı (kaya taslağının 15 grubu en yakın GLiM sınıfına toplanarak):
 
 | sınıf (GLiM) | gerçek Dünya | Dünyam | Dünyam grupları |
@@ -359,8 +357,8 @@ sınıfın buzsuz kara payı ve Dünyam'daki karşılığının payı (kaya tasl
 | Kaya tuzu ve jips (ev) | %0,3 | %3,6 | Kızıl kumtaşı ve kaya tuzu |
 | Buz ve kar (ig) | bütün karanın %9,9'u | | |
 
-Dünyam payları 8 Aralık'taki son karşılaştırmadan sonra (main'deki `gorunum/ARASTIRMA.md` → "Gerçek Dünya ile son
-karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`gorunum/gevsek_ayar.py`), mermer eklendi. Altı kümede
+Dünyam payları 8 Aralık'taki son karşılaştırmadan sonra (main'deki `belge/arastirma/GORUNUM.md` → "Gerçek Dünya ile son
+karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`uretim/kaya/gevsek_ayar.py`), mermer eklendi. Altı kümede
 (gevşek, tortul, kireçtaşı, kristalin, bazik, volkanik) Dünyam gerçek kıtaların aralığında, yalnız kristalin %33 ile Afrika'nın
 (%28,5) üstünde (kaya haritası ince ızgarada yeniden kuruldu, 8 Aralık). ss ile sm ayrımı adlandırma farkı: Dünyam'ın yatay örtüsü (Kumtaşı ve şeyl, yer yer kireçtaşı) GLiM'de
 çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
@@ -389,7 +387,7 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
     python gercek/uret/kaya_gozlem.py <LiMW_GIS 2015.gdb> [Dünyam reposu]   # kaya türleri, GLiM (~10 dk; pyogrio, rasterio, shapely)
     python gercek/uret/dizin.py        # hangi döşemelerin var olduğu
 
-`yayinla.sh` ve `tunel.bat` `gercek/` klasörünü `site/`ye kopyalar (iki liste aynı).
+`yayinla.sh` `gercek/` klasörünü `site/`ye kopyalar.
 
 ## Lisanslar
 

@@ -4,7 +4,7 @@
     python gercek/uret/tarim_ekin.py           # ~15-25 dk (4 çekirdek), ~8 GB bellek
     python gercek/uret/tarim_ekin.py --ciz     # hesap önbellekten, yalnız döşemeler ve tarim_ekin.json
 
-Dünyam'daki ekin modelinin (tarim/tarim.py, tarim/ekin.py, TARIM.md) gerçek veriyle karşılığı: aynı 22 ekin, aynı
+Dünyam'daki ekin modelinin (uretim/tarim/tarim.py, uretim/tarim/ekin.py, uretim/tarim/README.md) gerçek veriyle karşılığı: aynı 22 ekin, aynı
 hesap, aynı sınıf eşikleri (GAEZ uygunluk sınıfları), aynı kart verisi. Sahibi: "Gerçek dünyaya da uygula bunu".
 Önceki dört etkenli model (tarim.py) yalnız toprak türü döşemesini (tara) ve toprak payları için tarim.json'u
 yazmaya devam eder; puan döşemeleri (tar, tary, tarv) kullanılmıyor.
@@ -44,6 +44,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "uretim", "ortak")); import yollar as _Y  # noqa: E401,E402 (uretim/ortak/yollar.py)
 BURASI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(BURASI))
 sys.path.insert(0, BURASI)
@@ -56,7 +57,7 @@ def _yukle(ad, yol):
 
 
 GT = _yukle("gercek_tarim", os.path.join(BURASI, "tarim.py"))          # eski model: girdi yardımcıları, toprak adları
-DT = _yukle("dunyam_tarim", os.path.join(REPO, "tarim", "tarim.py"))    # Dünyam: sınıflar, etkenler, paletler
+DT = _yukle("dunyam_tarim", os.path.join(_Y.U("tarim"), "tarim.py"))    # Dünyam: sınıflar, etkenler, paletler
 import ekin as M  # noqa: E402  (DT yolu ekledi)
 import ekinler as EK  # noqa: E402
 
@@ -70,7 +71,7 @@ ONBELLEK = os.path.join(BURASI, "_tarim_ekin.npz")
 EGIM_OLCEK = 0.4
 YOK = 31                                        # tara G: 1-30 tür + 1, 31 veri yok (kaya, buz, kent)
 
-# SoilGrids WRB türlerinin özellikleri (tarim/ekin.py toprak_puani girdileri). Dünyam'da olan 14 tür ekinler.TOPRAK_OZ
+# SoilGrids WRB türlerinin özellikleri (uretim/tarim/ekin.py toprak_puani girdileri). Dünyam'da olan 14 tür ekinler.TOPRAK_OZ
 # ile aynı; ötekiler FAO WRB 2022 tanımlarından ve GAEZ v4 düşük girdi toprak sıralamasından (Ek 6-7), kaba seçim:
 # ph, dren (0 iyi, 1 orta, 2 kötü), der (kök derinliği cm), ec (tuzluluk dS/m), awc (mm/m), sq1 (besin), isle
 # (işlenebilirlik), nad (düşük girdide nadas payı %).
@@ -143,7 +144,7 @@ def girdiler():
     kara4 = np.repeat(np.repeat(kara, 2, 0), 2, 1)
     w = iki(GT.nehir_gol_agirligi(kara4)); del kara4, z4
     # Tarihsel sulama (6 Aralık): Natural Earth'te kanal, delta ve kehriz yok (Nil Deltası 0, Pencap yağmurla 6;
-    # tarim/GERCEK_EKSIKLER.md madde 5). Siebert vd. 2015 Tarihsel Sulama Verisi (HID), 1900, sulamaya donatılmış alan
+    # belge/arastirma/TARIM_GERCEK_EKSIKLER.md madde 5). Siebert vd. 2015 Tarihsel Sulama Verisi (HID), 1900, sulamaya donatılmış alan
     # payı, 5' (Zenodo 6886564, G_AEI_1900; uret/sulama1900.png, 255 = hücrenin tamamı). 1900 1600'den geniş ama modern
     # sulamadan çok dar (63 milyon ha). Payı %2'den %20'ye çıkan hücre tam sulanabilir sayılır.
     hid = np.asarray(Image.open(os.path.join(BURASI, "sulama1900.png")), np.float32) / 255

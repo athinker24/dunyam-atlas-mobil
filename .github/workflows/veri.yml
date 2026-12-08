@@ -1,15 +1,16 @@
 # Dunya dosyalari ya da motor degisince atlas verisini YENIDEN URETIR ve
 # commit eder. Boylece telefondaki uygulamanin verisini guncellemek icin
-# masaustune gerek yok: dunya/dunyam.json'u GitHub'da duzenlemek yeter.
+# masaustune gerek yok: girdi/dunyam.json'u GitHub'da duzenlemek yeter.
 name: atlas verisi
 
 on:
   push:
     paths:
-      - 'dunya/**'
-      - 'motor/**'
-      - 'uret.py'
-      - 'doku.py'
+      - 'girdi/dunyam.json'
+      - 'girdi/dunyam.currents.json'
+      - 'girdi/dunyam_heightmap.png'
+      - 'girdi/kabartma_kaynak.jpg'
+      - 'uretim/iklim/**'
       - '.github/workflows/veri.yml'
   workflow_dispatch:
     inputs:
@@ -37,13 +38,13 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: veriyi uret
-        # uret.py dokulari (doku.png, yukseklik.png, kabartma.jpg) ciktinin
+        # uretim/iklim/uret.py dokulari (doku.png, yukseklik.png, kabartma.jpg) ciktinin
         # yanina yazar; hepsi birlikte tasinir.
         # girdi kabuga ortam degiskeniyle gecer, satira gomulmez (enjeksiyon
         # kalibi; gece denetimi). "0,5" de kabul edilir (uret.py).
         env:
           RES: ${{ github.event.inputs.res || '0.25' }}
-        run: python uret.py --res "$RES" --cikti /tmp/yeni/atlas.json --ozet
+        run: python uretim/iklim/uret.py --res "$RES" --cikti /tmp/yeni/atlas.json --ozet
       # Dosyayi dogrudan yazip "git diff" ile bakmak ISE YARAMAZ: her ciktida
       # bir "uretim" zaman damgasi var, yani dosya iklim hic degismese de her
       # kosuda farkli cikar ve 2 MB'lik bos commit'ler birikir. Icerik ozeti
@@ -66,7 +67,7 @@ jobs:
               fh.write("DEGISTI=" + str(int(degisti)) + chr(10))
           PY
       # Yeni veriyle uygulama gercekten aciliyor mu? Dusen test commit'i
-      # durdurur: bozuk veri telefona gitmez (test/uygulama_test.js).
+      # durdurur: bozuk veri telefona gitmez (uygulama/test/uygulama_test.js).
       - uses: actions/setup-node@v4
         if: env.DEGISTI == '1'
         with:
@@ -76,7 +77,7 @@ jobs:
         run: |
           npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
           # yayinlanan kume (site/) test edilir; site/ .gitignore'da, commit'e girmez
-          sh yayinla.sh && node test/uygulama_test.js site
+          sh yayinla.sh && node uygulama/test/uygulama_test.js site
       - name: degistiyse commit et
         if: env.DEGISTI == '1'
         run: |

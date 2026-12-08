@@ -12,7 +12,7 @@ Yöntem: çokgenler kendi eşit alanlı izdüşümünde ~2,5 km ızgaraya dökü
 çoğunlukla (mode) taşınır; kop döşemelerinin kara maskesinde GLiM'siz kalan kıyı pikselleri en yakın sınıfla (en çok
 6 piksel). wb ve nd boş.
 
-Ad standardı Dünyam'la aynı (gorunum/kaya_taslak.py, 8 Aralık): ad yalnız kaya adı, oluştuğu ortam ayrı alanda.
+Ad standardı Dünyam'la aynı (uretim/kaya/kaya_taslak.py, 8 Aralık): ad yalnız kaya adı, oluştuğu ortam ayrı alanda.
 
 Çıktı (veri/):
   ky/z  paletli, indeks = sınıf (KAYA sırası), z0-z3 (alt seviyelerde çoğunluk)
@@ -118,7 +118,7 @@ def dunyam_paylari(kok=REPO):
     yol = os.path.join(kok, "data", "kaya.json")
     if not os.path.exists(yol):
         return {}
-    KT = _yukle("kaya_taslak", os.path.join(kok, "gorunum", "kaya_taslak.py"))
+    KT = _yukle("kaya_taslak", os.path.join(kok, "uretim", "kaya", "kaya_taslak.py"))
     J = json.load(open(yol, encoding="utf-8"))
     anah = list(KT.GRUP)
     p = {anah[int(c) - 1]: g["pay"] for c, g in J["gruplar"].items()}

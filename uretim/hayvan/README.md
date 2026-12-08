@@ -1,0 +1,74 @@
+# Hayvanlar
+
+Yaşam bölümü → **Hayvanlar**. `uretim/hayvan/hayvan.py` üretir (`data/hayvan.png`, `hayvan_zengin.png`,
+`hayvan_veri.png`, `hayvan.json`); `veri.yml` ÜRETMEZ, elle koşulur (`python uretim/hayvan/hayvan.py`, ~1 dk;
+`uretim/bitki/_bitki.npz`, `uretim/su/_su.npz` ve `uretim/buzul/_iklim_bugun025.npz` hazır olmalı).
+
+Sahibi 2 Ekim'de iki okumayı birlikte istedi ("İkisi de, iki seçenek"). Kurgu tür yok: harita hangi
+**tür topluluğunun** ve ne kadar **çeşitliliğin** bu iklim ve araziyle uyuştuğunu gösterir; kartta
+Dünya'dan tipik hayvanlar örnek olarak verilir. Dünyam'ın kendi türleri tanımlanmadı. Yüzdeler alan
+ağırlıklı.
+
+## 1. Topluluklar
+
+Taban biyomdur (`uretim/bitki/bitki.py`, BIOME1). Üstüne iki yerel yaşam alanı biner:
+
+- **Dağ:** yükseklik ≥ 2200 m ve yumuşatılmış eğim ≥ 120 (`toprak._egim`).
+- **Sulak alan, nehir:** debi sınıfı ≥ 2 (≥ 200 m³/s) nehir yatağı bir hücre genişletilmiş ve göl
+  kıyısı (1.5 hücre), 1200 m altında ve eğim < 80. Taslakta bütün nehirler alınınca karanın %17'si
+  çıkıyordu; şimdi %7.
+
+| topluluk | biyomlar | pay | Dünya'da tipik |
+|---|---|---|---|
+| Ilıman orman | ılık yaprak dökmeyen, ılıman yaprak döken, serin karışık, soğuk yaprak döken | 39.1 | kızıl geyik, yaban domuzu, boz ayı, kurt |
+| Bozkır sürüleri | bozkır | 12.3 | yaban atı, saiga, bizon, step kartalı |
+| Savan sürüleri | tropikal kuru orman ve savan, kurak çalılık, kuru ağaçlık | 10.3 | zebra, antilop, fil, aslan |
+| Dağ | (yerel) | 9.3 | yaban keçisi, kar leoparı, yak |
+| Maki | maki | 8.0 | yaban keçisi, kertenkele, kartal |
+| Sulak alan, nehir | (yerel) | 7.2 | balıkçıl, flamingo, su samuru |
+| Kuzey ormanı | tayga | 5.4 | sığın, kurt, vaşak, samur |
+| Tropik orman | tropikal yağmur ve mevsimsel orman | 3.0 | primatlar, papağan, jaguar |
+| Tundra göçmenleri | tundra | 2.8 | ren geyiği, kutup tilkisi, lemming |
+| Buz | buz ve kutup çölü, buzul | 2.0 | (kıyıda fok) |
+| Çöl | sıcak ve soğuk çöl | 0.4 | deve, çöl tilkisi, jerboa |
+
+## 2. Tür zenginliği
+
+Kaba ölçekte en iyi açıklayıcı su-enerji dengesi: gerçek buharlaşma (AET) ve birincil üretim; sıcak
+bölgelerde su, soğukta enerji sınırlar (Hawkins vd. 2003, Ecology). Dağlık, parçalı arazi türleşmeyi
+artırır (Rahbek vd. 2019, Science).
+
+    R = ss(AET, 50, 1200)^0.6 × (0.35 + 0.65 ss(T, −8, 18)) × (1 + 0.45 ss(yükseklik std, 50, 700 m)) × (1 + 0.15 sulak) / 1.3
+
+Yükseklik std 7×7 hücrelik pencerede. Sınıflar 0.2 adımla: çok düşük %22.9, düşük %14.4, orta %15.9,
+yüksek %37.8, çok yüksek %6.8, buz %2.0.
+
+Dünya sağlaması (kaba normaller, `hayvan.py` → `DUNYA`): Ekvador And yamacı 1.00, Himalaya eteği 1.00,
+Amazon 0.83, Kongo 0.82, Serengeti 0.55, Akdeniz 0.48, Orta Avrupa 0.34, Kazak bozkırı 0.15, Yakutsk
+0.03, Kuzey Kanada tundrası 0.03, Sahra 0.00. Sıralama gözlenen küresel desene uyuyor (And ve Himalaya
+eteği dünyanın sıcak noktaları, Avrupa tropiklerin çok gerisinde).
+
+## Sınırlar
+
+- Topluluklar biyomdan türetildiği için biyom sınırları keskin; gerçekte geçiş kuşakları var.
+- Ada etkisi (izole adada az tür, endemizm) ve göç engelleri (Büyük Duvar gibi) yok.
+- Tür zenginliği bir göreli endeks, tür sayısı değil.
+- Okyanus ve kıyı faunası yok.
+
+## İnce ızgara (2 Aralık)
+
+Çıktı artık harita dokusunun ~0,033° ızgarasında (`uretim/ortak/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
+
+## Sulak alan kuralı GLWD ile (8 Aralık, `bitki-duzeltme`)
+
+Gerçek Dünya'da önce RESOLVE'un sel basan otlaklarıyla karşılaştırılmıştı; o bir sulak alan haritası değil. Global Lakes and
+Wetlands Database v2 (Lehner vd. 2025, 33 sınıf, ~500 m; taşkın ovası, göl kıyısı, bataklık, delta, mangrov, tuzlu bataklık
+sayıldı; turbalık, geçici sulak alan, tuz düzlüğü, çeltik sayılmadı) ile: pikselin yarısından çoğu sulak alan olan yer karanın
+%5,5'i. Gözlenen sulak alan en çok çok düz arazide (eğim < 5: %22), 100 m altında (%18) ve büyük nehre 5 km'de (%21).
+Kural: büyük nehir ya da göl kıyısında eğim < 20 (önce 80) ve < 1200 m, YA DA eğim < 5 ve < 100 m ova (`SULAK_*`).
+GLWD ile kesişim / birleşim %10,3 → %17,1, sulak alan payı %4,3 → 5,3 (gözlem 5,5). RESOLVE topluluk uyumu 0,3 puan düştü.
+Dünyam: sulak alan topluluğu %6,6 → 5,6; Tuzak Çanağı'nda %12 → %10, bozkır sürüleri %37 → %38.
+
+Zenginlik sınıf eşikleri (karar bekliyor): formül gerçek Dünya'da tür sayılarının sırasını iyi veriyor (Spearman 0,86), ama
+sınıflar fazla yüksek (yüksek ve çok yüksek %32, gözlem %6). Eşikler gözlenen sınıf paylarına göre ayarlanırsa (0,30 / 0,77 /
+0,82 / 0,92) sınıf uyumu %51 → %65; Dünyam'da yüksek ve çok yüksek %19 → %1 olur.
