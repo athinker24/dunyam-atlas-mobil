@@ -1,5 +1,5 @@
 """Kaya illeri TASLAĞI (6 Aralık; 4. sürüm 8 Aralık: tektonik çizgiler, kıyı şeritleri, debiyle alüvyon, doğrultulu şeritler): tektonik hikâyedeki yer ve olaylar, etiketli
-haritadaki konumlarla. Uygulamaya girmez; sahibine göstermek ve sınırları tartışmak için.
+haritadaki konumlarla. 8 Aralık'tan beri uygulamada (Yeryüzü > Kaya): data/kaya.png, kaya_veri.png, kaya.json.
 
 Yöntem (ızgara ~0,066°, ince yüksekliğin ikiye küçültülmüşü):
 - DAĞ illeri gerçek yükseklikten: yerel yükseklik farkı ve yükseklikle "dağlık" maskesi;
@@ -14,7 +14,7 @@ Yöntem (ızgara ~0,066°, ince yüksekliğin ikiye küçültülmüşü):
 Konumlar etiketli haritanın 2000 piksel genişlikteki görüntüsünden: boylam = (x - 1017) / 22.8,
 enlem = (1367 - y) / 22.8, artı k5 kaydırması.
 
-Çıktı: gorunum/kaya_taslak.png
+Çıktı: gorunum/kaya_taslak.png, gorunum/kaya_veri.npz (toprak kalınlığı okur), data/kaya.png, data/kaya_veri.png, data/kaya.json
 """
 import os, json
 import numpy as np
@@ -51,6 +51,25 @@ GRUP = {
     "yesiltas": ("Yeşil taş kuşağı (eski volkanik ve tortul, metamorfik)", (95, 160, 105)),
     "ofiyolit": ("Ofiyolit (ultramafik, serpantin)", (40, 105, 80)),
     "aluvyon":  ("Genç alüvyon (nehir ovası, delta)", (200, 214, 222)),
+}
+
+# Uygulamadaki kart için: grubun kısa açıklaması ve Dünya'dan örneği
+GRUP_BILGI = {
+    "kalkan":   ("Kıtanın en yaşlı çekirdeği: 2,5 milyar yıldan yaşlı granit ve gnays; düz, derin aşınmış yüzey.", "Kanada Kalkanı, Baltık Kalkanı"),
+    "kok":      ("Eski bir dağ kuşağının aşınmış kökü: metamorfik kaya (gnays, şist) ve granit.", "İskoç Dağlıkları, Apalaşlar'ın Piedmont'u"),
+    "granit":   ("Yerin derinliğinde soğuyup aşınmayla yüzeye çıkmış büyük granit kütlesi.", "Sierra Nevada, Bohemya Masifi"),
+    "eskikiv":  ("Yüz milyonlarca yıl önce kıvrılmış tortullar: şist, kuvarsit, kireçtaşı.", "Ural Dağları, Apalaşlar"),
+    "kivrim":   ("Genç kıvrım kuşağı: kıvrılıp bindirmiş tortul, yer yer metamorfik.", "Alpler, Kafkaslar"),
+    "karbonat": ("Sığ denizde birikmiş kireçtaşı; platformda yatay, dağda kıvrımlı; mağara ve karst.", "Toroslar, Dinar Alpleri"),
+    "ortu":     ("Eski temelin üstünde yatay yatan kumtaşı, şeyl ve kireçtaşı katmanları.", "Rus Platformu, Büyük Ovalar"),
+    "molas":    ("Dağdan aşınan çakıl ve kumun önündeki havzada birikmesi: kumtaşı, çakıltaşı.", "Po Havzası, Ganj Ovası'nın tabanı"),
+    "tuz":      ("Kurak, kapalı havzalarda birikmiş kızıl kumtaşı ve kalın tuz katmanları.", "Permiyen Havzası (ABD), Zechstein tuzları"),
+    "bazalt":   ("Kısa sürede dökülen dev bazalt akıntıları; basamaklı yayla.", "Dekkan Yaylası, Sibirya Tuzakları"),
+    "yay":      ("Dalma-batma kuşağının volkanları: andezit, kül ve tüf.", "And Dağları, Japonya"),
+    "yarik":    ("Kıtanın yarıldığı yerde bazalt akıntıları ve karasal tortul.", "Doğu Afrika Yarığı, Kızıldeniz kıyısı"),
+    "yesiltas": ("Çok eski volkanik ve tortul kayaların metamorfizmayla yeşillenmiş kuşakları; altın ve maden yatakları.", "Abitibi (Kanada), Barberton (Güney Afrika)"),
+    "ofiyolit": ("Karaya bindirmiş eski okyanus tabanı: ultramafik kaya ve serpantin.", "Troodos (Kıbrıs), Umman"),
+    "aluvyon":  ("Nehirlerin taşıdığı genç çakıl, kum ve çamur: taşkın ovası ve delta.", "Nil Deltası, Mississippi Ovası"),
 }
 
 # İllerin içindeki ikinci (ve üçüncü) kayalar: (grup, ilin payı, yerleşim)
@@ -452,9 +471,63 @@ def main():
     # veri: kaya grubu (GRUP sırası, 255 deniz) ve il; toprak kalınlığı modeli okur
     np.savez_compressed(os.path.join(KOK, "gorunum", "kaya_veri.npz"), grup=np.where(grp < 0, 255, grp).astype(np.uint8),
                         il=np.where(sec < 0, 255, sec).astype(np.uint8), lat=lat, lon=lon, grup_ad=np.array(GAD))
+    uygulama_yaz(grp, sec, karaf, GAD, pay_gr, pay_il, B, FH, FW, r0, c0)
     print("gruplar:", {g: round(100 * v, 1) for g, v in sorted(pay_gr.items(), key=lambda t: -t[1])})
     print("iller:", {k: round(100 * v, 1) for k, v in sorted(pay_il.items(), key=lambda t: -t[1])})
     print("ust %.0f m, ızgara %dx%d" % (ust, w, h))
+
+
+def _yumusak_buyut(k, n, maske):
+    """Sınıf haritasını (kaba, -1 deniz) iki kat büyütür: deniz en yakın sınıfla doldurulur, her sınıfın göstergesi
+    çift doğrusal büyütülüp en ağır sınıf seçilir (kare basamak yerine yuvarlak sınır), sonra ince kara maskesi."""
+    _, (ir, ic) = ndimage.distance_transform_edt(k < 0, return_indices=True)
+    k = k[ir, ic]
+    en = np.full((k.shape[0] * 2, k.shape[1] * 2), -1.0, np.float32); out = np.zeros(en.shape, np.int16)
+    for c in range(n):
+        if not (k == c).any():
+            continue
+        f = ndimage.zoom((k == c).astype(np.float32), 2, order=1, grid_mode=True, mode="nearest")
+        b = f > en; out[b] = c; en[b] = f[b]
+    out[~maske] = -1
+    return out
+
+
+def uygulama_yaz(grp, sec, karaf, GAD, pay_gr, pay_il, B, FH, FW, r0, c0):
+    """Uygulamanın Yeryüzü > Kaya katmanı (8 Aralık): harita dokusunun ızgarasında (~0,033°).
+    data/kaya.png paletli: 1-15 kaya grubu, 17-31 aynı grubun il sınırındaki koyu tonu, 0 deniz.
+    data/kaya_veri.png: R = grup + 1, G = il + 1 (kart). data/kaya.json: kesit, gruplar, iller."""
+    h2, w2 = grp.shape[0] * 2, grp.shape[1] * 2
+    m = karaf[:h2, :w2]
+    gf = _yumusak_buyut(grp, len(GAD), m)
+    sf = _yumusak_buyut(np.where(grp >= 0, sec, -1), len(ILLER), m)
+    gf[m & (gf < 0)] = GAD.index("ortu")
+    sinir = m & ((sf != np.roll(sf, 1, 0)) | (sf != np.roll(sf, 1, 1)))
+    idx = np.where(m, gf + 1, 0).astype(np.uint8)
+    idx[sinir & (gf >= 0)] += 16
+    pal = [0, 0, 0] * 256
+    for i, g in enumerate(GAD):
+        r = GRUP[g][1]
+        pal[3 * (i + 1):3 * (i + 2)] = list(r)
+        pal[3 * (i + 17):3 * (i + 18)] = [int(v * 0.55) for v in r]
+    im = Image.fromarray(idx, "P"); im.putpalette(pal)
+    im.save(os.path.join(KOK, "data", "kaya.png"), optimize=True, transparency=0)
+    veri = np.zeros((h2, w2, 3), np.uint8)
+    veri[..., 0] = np.where(m, gf + 1, 0); veri[..., 1] = np.where(m, sf + 1, 0)
+    Image.fromarray(veri, "RGB").save(os.path.join(KOK, "data", "kaya_veri.png"), optimize=True)
+    dla, dlo = (B[3] - B[1]) / FH, (B[2] - B[0]) / FW
+    kesit = [B[0] + c0 * dlo, B[3] - (r0 + h2) * dla, B[0] + (c0 + w2) * dlo, B[3] - r0 * dla]
+    J = dict(ne="Dünyam kaya illeri (gorunum/kaya_taslak.py); yöntem gorunum/ARASTIRMA.md \"Kaya illeri taslağı\"",
+             kesit=[round(v, 6) for v in kesit],
+             gruplar={str(i + 1): dict(ad=GRUP[g][0].split(" (")[0], kaya=GRUP[g][0].split(" (")[1].rstrip(")") if " (" in GRUP[g][0] else "",
+                                       ne=GRUP_BILGI[g][0], ornek=GRUP_BILGI[g][1], renk=list(GRUP[g][1]),
+                                       pay=round(pay_gr.get(g, 0.0), 4)) for i, g in enumerate(GAD)},
+             iller={str(k + 1): dict(ad=il[0], grup=GAD.index(il[3]) + 1, ne=il[6],
+                                     ikinci=[GAD.index(x[0]) + 1 for x in IKINCI.get(il[0], [])],
+                                     pay=round(pay_il.get(il[0], 0.0), 4)) for k, il in enumerate(ILLER)})
+    with open(os.path.join(KOK, "data", "kaya.json"), "w", encoding="utf-8") as fh:
+        json.dump(J, fh, ensure_ascii=False, indent=1)
+    print("kaya.png %dx%d %.0f KB, kaya_veri.png %.0f KB" % (w2, h2, os.path.getsize(os.path.join(KOK, "data", "kaya.png")) / 1024,
+                                                           os.path.getsize(os.path.join(KOK, "data", "kaya_veri.png")) / 1024))
 
 
 if __name__ == "__main__":

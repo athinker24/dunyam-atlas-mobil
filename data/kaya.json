@@ -1,0 +1,480 @@
+{
+ "ne": "Dünyam kaya illeri (gorunum/kaya_taslak.py); yöntem gorunum/ARASTIRMA.md \"Kaya illeri taslağı\"",
+ "kesit": [
+  -48.000024,
+  -3.991947,
+  41.93407,
+  66.015359
+ ],
+ "gruplar": {
+  "1": {
+   "ad": "Granit ve gnays",
+   "kaya": "kalkan, 2,5 milyar yıldan yaşlı",
+   "ne": "Kıtanın en yaşlı çekirdeği: 2,5 milyar yıldan yaşlı granit ve gnays; düz, derin aşınmış yüzey.",
+   "ornek": "Kanada Kalkanı, Baltık Kalkanı",
+   "renk": [
+    233,
+    160,
+    178
+   ],
+   "pay": 0.0848
+  },
+  "2": {
+   "ad": "Metamorfik ve granit",
+   "kaya": "aşınmış eski dağ kökü",
+   "ne": "Eski bir dağ kuşağının aşınmış kökü: metamorfik kaya (gnays, şist) ve granit.",
+   "ornek": "İskoç Dağlıkları, Apalaşlar'ın Piedmont'u",
+   "renk": [
+    190,
+    100,
+    140
+   ],
+   "pay": 0.1462
+  },
+  "3": {
+   "ad": "Granit masifi",
+   "kaya": "",
+   "ne": "Yerin derinliğinde soğuyup aşınmayla yüzeye çıkmış büyük granit kütlesi.",
+   "ornek": "Sierra Nevada, Bohemya Masifi",
+   "renk": [
+    224,
+    80,
+    80
+   ],
+   "pay": 0.0783
+  },
+  "4": {
+   "ad": "Eski kıvrım kuşağı",
+   "kaya": "şist, kuvarsit, kireçtaşı",
+   "ne": "Yüz milyonlarca yıl önce kıvrılmış tortullar: şist, kuvarsit, kireçtaşı.",
+   "ornek": "Ural Dağları, Apalaşlar",
+   "renk": [
+    150,
+    120,
+    190
+   ],
+   "pay": 0.0812
+  },
+  "5": {
+   "ad": "Genç kıvrım kuşağı",
+   "kaya": "kıvrımlı tortul, metamorfik",
+   "ne": "Genç kıvrım kuşağı: kıvrılıp bindirmiş tortul, yer yer metamorfik.",
+   "ornek": "Alpler, Kafkaslar",
+   "renk": [
+    120,
+    160,
+    215
+   ],
+   "pay": 0.041
+  },
+  "6": {
+   "ad": "Kireçtaşı",
+   "kaya": "platformda yatay, dağda kıvrımlı",
+   "ne": "Sığ denizde birikmiş kireçtaşı; platformda yatay, dağda kıvrımlı; mağara ve karst.",
+   "ornek": "Toroslar, Dinar Alpleri",
+   "renk": [
+    90,
+    200,
+    220
+   ],
+   "pay": 0.0715
+  },
+  "7": {
+   "ad": "Yatay tortul örtü",
+   "kaya": "kumtaşı, şeyl, kireçtaşı",
+   "ne": "Eski temelin üstünde yatay yatan kumtaşı, şeyl ve kireçtaşı katmanları.",
+   "ornek": "Rus Platformu, Büyük Ovalar",
+   "renk": [
+    215,
+    195,
+    130
+   ],
+   "pay": 0.1858
+  },
+  "8": {
+   "ad": "Ön havza ve çöküntü tortulu",
+   "kaya": "kumtaşı, çakıltaşı",
+   "ne": "Dağdan aşınan çakıl ve kumun önündeki havzada birikmesi: kumtaşı, çakıltaşı.",
+   "ornek": "Po Havzası, Ganj Ovası'nın tabanı",
+   "renk": [
+    240,
+    220,
+    100
+   ],
+   "pay": 0.0873
+  },
+  "9": {
+   "ad": "Kızıl kumtaşı ve tuz",
+   "kaya": "",
+   "ne": "Kurak, kapalı havzalarda birikmiş kızıl kumtaşı ve kalın tuz katmanları.",
+   "ornek": "Permiyen Havzası (ABD), Zechstein tuzları",
+   "renk": [
+    215,
+    120,
+    80
+   ],
+   "pay": 0.0667
+  },
+  "10": {
+   "ad": "Bazalt basamakları",
+   "kaya": "taşkın bazaltı",
+   "ne": "Kısa sürede dökülen dev bazalt akıntıları; basamaklı yayla.",
+   "ornek": "Dekkan Yaylası, Sibirya Tuzakları",
+   "renk": [
+    110,
+    80,
+    120
+   ],
+   "pay": 0.0887
+  },
+  "11": {
+   "ad": "Volkan yayı",
+   "kaya": "andezit, kül",
+   "ne": "Dalma-batma kuşağının volkanları: andezit, kül ve tüf.",
+   "ornek": "And Dağları, Japonya",
+   "renk": [
+    235,
+    140,
+    50
+   ],
+   "pay": 0.0269
+  },
+  "12": {
+   "ad": "Yarık",
+   "kaya": "bazalt ve karasal tortul",
+   "ne": "Kıtanın yarıldığı yerde bazalt akıntıları ve karasal tortul.",
+   "ornek": "Doğu Afrika Yarığı, Kızıldeniz kıyısı",
+   "renk": [
+    150,
+    70,
+    60
+   ],
+   "pay": 0.0052
+  },
+  "13": {
+   "ad": "Yeşil taş kuşağı",
+   "kaya": "eski volkanik ve tortul, metamorfik",
+   "ne": "Çok eski volkanik ve tortul kayaların metamorfizmayla yeşillenmiş kuşakları; altın ve maden yatakları.",
+   "ornek": "Abitibi (Kanada), Barberton (Güney Afrika)",
+   "renk": [
+    95,
+    160,
+    105
+   ],
+   "pay": 0.0076
+  },
+  "14": {
+   "ad": "Ofiyolit",
+   "kaya": "ultramafik, serpantin",
+   "ne": "Karaya bindirmiş eski okyanus tabanı: ultramafik kaya ve serpantin.",
+   "ornek": "Troodos (Kıbrıs), Umman",
+   "renk": [
+    40,
+    105,
+    80
+   ],
+   "pay": 0.0035
+  },
+  "15": {
+   "ad": "Genç alüvyon",
+   "kaya": "nehir ovası, delta",
+   "ne": "Nehirlerin taşıdığı genç çakıl, kum ve çamur: taşkın ovası ve delta.",
+   "ornek": "Nil Deltası, Mississippi Ovası",
+   "renk": [
+    200,
+    214,
+    222
+   ],
+   "pay": 0.0254
+  }
+ },
+ "iller": {
+  "1": {
+   "ad": "Ulu Dağlar",
+   "grup": 2,
+   "ne": "1100 MYÖ çarpışma kuşağı, 1080 MYÖ Ulu granitleri doruklarda",
+   "ikinci": [
+    3
+   ],
+   "pay": 0.0089
+  },
+  "2": {
+   "ad": "Ak Kalkan",
+   "grup": 1,
+   "ne": "3400 MYÖ granit ve gnays çekirdeği; kıtanın en yaşlı kayaları",
+   "ikinci": [
+    3,
+    13
+   ],
+   "pay": 0.0326
+  },
+  "3": {
+   "ad": "Ak güney platformu",
+   "grup": 7,
+   "ne": "1850 MYÖ eklenen yay kabuğunun üstünde 900 MYÖ düzlükleri ve 640 MYÖ sonrası sığ deniz tortulları",
+   "ikinci": [
+    6,
+    2
+   ],
+   "pay": 0.0599
+  },
+  "4": {
+   "ad": "Orta yay kökü (1'in güney kenarı)",
+   "grup": 2,
+   "ne": "380 MYÖ volkan yayı; 380 milyon yılda volkanlar aşındı, kökündeki granit ve yeşil taşlar kaldı",
+   "ikinci": [
+    3
+   ],
+   "pay": 0.0369
+  },
+  "5": {
+   "ad": "Ata kenarı tortulları",
+   "grup": 7,
+   "ne": "600 MYÖ Ata Okyanusu'nun iki edilgen kenarı: kireçtaşı ve kumtaşı; doğuda 1750 MYÖ Kaynak granit sokulumları",
+   "ikinci": [
+    6,
+    3
+   ],
+   "pay": 0.0611
+  },
+  "6": {
+   "ad": "Mavi Dağlar",
+   "grup": 2,
+   "ne": "430 MYÖ 1 ile 2'nin dikişi, 420 MYÖ Mavi granitleri, batı yamacında 490 MYÖ Ata ofiyoliti",
+   "ikinci": [
+    3,
+    14
+   ],
+   "pay": 0.007
+  },
+  "7": {
+   "ad": "Kaynak Sırası",
+   "grup": 2,
+   "ne": "2000 MYÖ Kaynak dikişi; 1750 MYÖ granit sokulumları; 30 MYÖ yeniden sıkışma; 12 MYÖ Kaynak eşiği",
+   "ikinci": [
+    3
+   ],
+   "pay": 0.0101
+  },
+  "8": {
+   "ad": "Çanak Sıraları",
+   "grup": 2,
+   "ne": "Kır Çekirdeği'nin kenarındaki eski dikişler; 30 MYÖ yükselir",
+   "ikinci": [
+    3
+   ],
+   "pay": 0.019
+  },
+  "9": {
+   "ad": "Uzak Sıra",
+   "grup": 2,
+   "ne": "28 MYÖ eski dikişler boyunca yeniden yükselme",
+   "ikinci": [
+    3
+   ],
+   "pay": 0.0145
+  },
+  "10": {
+   "ad": "Tuzak Çanağı",
+   "grup": 10,
+   "ne": "252 MYÖ Kuzey Tuzakları: Kır Çekirdeği'nin üstünde basamaklı bazalt yaylası",
+   "ikinci": [
+    1,
+    9
+   ],
+   "pay": 0.061
+  },
+  "11": {
+   "ad": "Kum Havzası",
+   "grup": 8,
+   "ne": "28 MYÖ Uzak Sıra ile Çanak Sıraları arasında çöküntü havzası",
+   "ikinci": [
+    9
+   ],
+   "pay": 0.0108
+  },
+  "12": {
+   "ad": "Boz Kalkan",
+   "grup": 1,
+   "ne": "3100 MYÖ, 2'nin doğu yarısının çekirdeği; en geniş kalkan",
+   "ikinci": [
+    3,
+    13
+   ],
+   "pay": 0.0575
+  },
+  "13": {
+   "ad": "Şerit Yaylası",
+   "grup": 9,
+   "ne": "210 MYÖ İnce Şerit eklenir; 205 MYÖ kapalı havzalarda kalın tuz; 240 ve 170 MYÖ yay volkanları",
+   "ikinci": [
+    5,
+    11
+   ],
+   "pay": 0.072
+  },
+  "14": {
+   "ad": "Mor Sıradağları",
+   "grup": 5,
+   "ne": "50 MYÖ'den beri 3 ile 2'nin çarpışması; 155 MYÖ kireçtaşı platformları, güney yamaçta 70 MYÖ ofiyolitler",
+   "ikinci": [
+    6,
+    3,
+    14
+   ],
+   "pay": 0.0194
+  },
+  "15": {
+   "ad": "Mor Ön Ovası",
+   "grup": 8,
+   "ne": "42 MYÖ sıradağın yükü altında esneyen ön ova",
+   "ikinci": [],
+   "pay": 0.0392
+  },
+  "16": {
+   "ad": "Kızıl kuzey platformu",
+   "grup": 7,
+   "ne": "1800 MYÖ Kızıl kenar kuşağının üstünde yatay tortul örtü",
+   "ikinci": [
+    6,
+    2
+   ],
+   "pay": 0.0442
+  },
+  "17": {
+   "ad": "Kızıl kenar kuşağı (güney)",
+   "grup": 2,
+   "ne": "1800 MYÖ Kızıl Kalkan çevresine eklenen kuşak; 15 MYÖ güney kubbesiyle kalkıp açığa çıkar",
+   "ikinci": [
+    1,
+    3
+   ],
+   "pay": 0.0532
+  },
+  "18": {
+   "ad": "Kızıl Basamaklar",
+   "grup": 10,
+   "ne": "66 MYÖ sıcak nokta taşkın bazaltları; altında 2900 MYÖ Kızıl Kalkan",
+   "ikinci": [
+    1
+   ],
+   "pay": 0.0388
+  },
+  "19": {
+   "ad": "Doğu Yay Dağları",
+   "grup": 11,
+   "ne": "60 MYÖ'den beri Doğu dalmasının volkan yayı",
+   "ikinci": [],
+   "pay": 0.0138
+  },
+  "20": {
+   "ad": "Güney omzu",
+   "grup": 12,
+   "ne": "9 MYÖ kanala bakan dik basamak (Asir gibi)",
+   "ikinci": [
+    2
+   ],
+   "pay": 0.0035
+  },
+  "21": {
+   "ad": "Köprü Dağları",
+   "grup": 5,
+   "ne": "130-55 MYÖ kara köprüsünde bindirmeler",
+   "ikinci": [
+    6
+   ],
+   "pay": 0.0063
+  },
+  "22": {
+   "ad": "Batı Körfezi tuzları",
+   "grup": 9,
+   "ne": "125 MYÖ dar körfezde tuz",
+   "ikinci": [],
+   "pay": 0.0089
+  },
+  "23": {
+   "ad": "Köz kıvrım kuşağı",
+   "grup": 4,
+   "ne": "320 MYÖ Köz orojeni 4'ün tamamını kıvırır; 335 MYÖ ofiyolitler",
+   "ikinci": [
+    3,
+    14
+   ],
+   "pay": 0.0581
+  },
+  "24": {
+   "ad": "Köz ön ülke havzası",
+   "grup": 7,
+   "ne": "305 MYÖ kömür bataklıkları: kumtaşı, şeyl, kömür",
+   "ikinci": [
+    6
+   ],
+   "pay": 0.0899
+  },
+  "25": {
+   "ad": "Köz Masifleri",
+   "grup": 3,
+   "ne": "300 MYÖ Köz granitleri",
+   "ikinci": [
+    4
+   ],
+   "pay": 0.038
+  },
+  "26": {
+   "ad": "Batı kıyısı (Batı yarığı)",
+   "grup": 12,
+   "ne": "195 MYÖ Batı yarığı bazaltları; 180 MYÖ kıyı havzalarında tuz ve organik çamur",
+   "ikinci": [],
+   "pay": 0.0027
+  },
+  "27": {
+   "ad": "Köz mikro kıtası (güney)",
+   "grup": 2,
+   "ne": "345 MYÖ 4'ün güneyine eklenen kıta parçası; 7 bin yıl önce boğulmuş vadiler",
+   "ikinci": [
+    3
+   ],
+   "pay": 0.0162
+  },
+  "28": {
+   "ad": "Sarı yayı",
+   "grup": 11,
+   "ne": "14 MYÖ 4'ün doğu kenarında volkanlar",
+   "ikinci": [],
+   "pay": 0.0051
+  },
+  "29": {
+   "ad": "Sarı Sıradağları",
+   "grup": 6,
+   "ne": "8 MYÖ'den beri 5 ile 4'ün çarpışması; Zagros gibi",
+   "ikinci": [
+    8,
+    9
+   ],
+   "pay": 0.014
+  },
+  "30": {
+   "ad": "Sarı Ön Havzası",
+   "grup": 8,
+   "ne": "Sarı Sıradağları'nın önündeki havza",
+   "ikinci": [],
+   "pay": 0.0368
+  },
+  "31": {
+   "ad": "Ada (6)",
+   "grup": 4,
+   "ne": "18 MYÖ 4'ten kopan Köz kayaları; horst ve graben; 10 MYÖ güney açığında volkan adaları",
+   "ikinci": [
+    3
+   ],
+   "pay": 0.023
+  },
+  "32": {
+   "ad": "Uzun Yarımada Sırtı",
+   "grup": 5,
+   "ne": "6 MYÖ 7'nin 5'e bastırmasıyla dar sırt",
+   "ikinci": [],
+   "pay": 0.0122
+  }
+ }
+}

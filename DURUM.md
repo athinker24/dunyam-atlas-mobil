@@ -823,5 +823,12 @@ artık her kıta-okyanus dalma çiftinde hendeği üst levhanın kıyısından ~
 gezegen çapında). Doğu Hendeği kuşağı karada, yarımadanın doğu kıyısı boyunca. Bedeli: Doğu Dil / Doğu Okyanusu sınırında
 Bird SUB %100 → %74, Ada Hendeği %79 → %64. Yeniden koşulanlar: tektonik zinciri (`levhalar`, `ozet`, `harita`, `uygulama`;
 derinlik 16k'dan, değişmedi), toprak (Andosol %0,4 → %1,8), tarım, hayvan, kaya illeri (Doğu Yay Dağları kuşağı izler;
-volkan yayı kayası %2,0 → %2,7), toprak kalınlığı. Ayrıntı `TEKTONIK.md` → "Ön yay kuralı". Main'e girmedi.
+volkan yayı kayası %2,0 → %2,7), toprak kalınlığı. Ayrıntı `TEKTONIK.md` → "Ön yay kuralı". 8 Aralık'ta main'e girdi.
+
+## Kaya katmanı uygulamada (8 Aralık, `kaya-uygulama` dalı; sahibi: "Kaya illerini uygulamaya koyalım")
+Kadranda Yeryüzü > Kaya: 15 kaya grubu, il sınırları koyu ince çizgi. `gorunum/kaya_taslak.py` artık `data/kaya.png`,
+`kaya_veri.png`, `kaya.json` da yazar (kaba 0,066° haritası sınıf göstergeleri çift doğrusal büyütülüp en ağırı seçilerek
+0,033°'ye; kare basamak yok). Balonda grup ve il; kartın Yeryüzü bölümünde Kaya satırı (grup açıklaması, Dünya örneği, ilin
+hikâyesi, içindeki ikinci kayalar). Veri ~0,5 MB. `sw.js` v23. Test 38/38 (Kaya katmanı GL dokusu, balon, kart satırı).
+Bilinen: kaya haritası taslak; il sınırları Dijkstra yayılımından, 0,066°'de basamaklı. Main'e girmedi.
 

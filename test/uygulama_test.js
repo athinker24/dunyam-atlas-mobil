@@ -149,6 +149,23 @@ const RENK = async () => { const A = window.__atlas, a = [];
         denetle("Bitki katmani GL dokusuyla ciziliyor, cagri biyom adi", fark > 20 && biy.t.length > 2 && !/°C/.test(biy.t), `piksel ${pY} -> ${pB}, cagri ${biy.t}`);
         await kad("Köppen"); await bekle(300);
       }
+      // Kaya (8 Aralik): GL dokusuyla cizilir; cagri kaya grubu ve il adi, ayrinti kartinin Yeryuzu bolumunde Kaya satiri
+      if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Kaya"))) {
+        await kad("Yükseklik"); await bekle(300);
+        const nk = await ekr(10, 40), pY = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]);
+        await kad("Kaya"); await p.waitForFunction(() => window.__atlas.durum().araziMod === "kaya", null, { timeout: 3000 }).catch(() => {}); await bekle(2500);
+        const pK = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]);
+        const fark = Math.abs(pY[0] - pK[0]) + Math.abs(pY[1] - pK[1]) + Math.abs(pY[2] - pK[2]);
+        const kj = await p.evaluate(() => fetch("data/kaya.json").then(r => r.json()));
+        const t = await p.evaluate(() => document.querySelector("#cagri").textContent);
+        const gr = Object.values(kj.gruplar).some(g => t.includes(g.ad)), il = Object.values(kj.iller).some(i => t.includes(i.ad));
+        denetle("Kaya katmani GL dokusuyla ciziliyor, cagri kaya grubu ve il", fark > 20 && gr && il, `piksel ${pY} -> ${pK}, cagri ${t.trim().slice(0, 60)}`);
+        await p.tap("#cagri .c-yazi"); await bekle(600);
+        const ic = await p.evaluate(() => document.querySelector("#detay-ic").textContent);
+        denetle("ayrinti kartinda Yeryuzu > Kaya satiri", /Yeryüzü/.test(ic) && /Kaya/.test(ic), ic.slice(ic.indexOf("Yeryüzü"), ic.indexOf("Yeryüzü") + 80));
+        await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(500);
+        await kad("Köppen"); await bekle(300);
+      }
       // nehirler: ana kollar her olcekte yalniz 1. kademe; butun kollar dort kademe
       if (await p.evaluate(() => !!window.__atlas.D.su)) {
         await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));

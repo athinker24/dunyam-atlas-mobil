@@ -279,6 +279,8 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
   ~100 km'ye geldi (`TEKTONIK.md` → "Ön yay kuralı"); il artık kuşağın cephesini izler (`("kusak", "Doğu Hendeği")`) ve
   yarımadanın doğu kıyısı boyunca uzanır (önce etiket çizgisinin kuzey ucunda küçük bir alandı).
 - Toprak kalınlığı (`toprak_kalinlik_dunyam.py`) yeni kaya haritasıyla yeniden koşuldu.
+- **Uygulamada (8 Aralık):** Yeryüzü > Kaya katmanı; betik `data/kaya.png`, `kaya_veri.png`, `kaya.json` da yazar
+  (grup açıklamaları ve Dünya örnekleri `GRUP_BILGI`).
 
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,
 volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.
