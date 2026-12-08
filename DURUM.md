@@ -836,5 +836,6 @@ kireçtaşı mermere döner, karanın %0,3'ü (Mor çekirdeği, Köprü, Mavi). 
 (%2,5), kristalin (%40) ve bazik (%9,7) gerçek kıtaların aralığı dışındaydı: gerçek Dünya'da ayarlanmış gevşek örtü kuralı
 (`gorunum/gevsek_ayar.py`) eklendi, şimdi %36 / %30 / %3,6 (Afrika'ya benzer); Tuzak Çanağı'nın %70'i örtülü, bazalt kartta
 "örtünün altında". Örtü haritada ana kayayı gizlediği için (sahibi) Kaya katmanı iki harita: varsayılan Ana kaya (örtüsüz),
-seçenekle Yüzey (`kaya_yuzey.png`); `sw.js` v24, test 39/39. Ayrıntı `gorunum/ARASTIRMA.md`. Bilinen: kaya haritası taslak; il sınırları Dijkstra yayılımından, 0,066°'de basamaklı. Main'e girmedi.
+seçenekle Yüzey (`kaya_yuzey.png`); `sw.js` v24, test 39/39. Sonra (sahibi: "çok kaba, özellikle zoom yapınca") ikinci kayalar
+ve örtü ince ızgarada, paletli katmanlar yakında sınıf seçimiyle (`katSec`); kristalin %33 (Afrika %28,5 üstü). Ayrıntı `gorunum/ARASTIRMA.md`. Bilinen: kaya haritası taslak; il sınırları Dijkstra yayılımından, 0,066°'de basamaklı. Main'e girmedi.
 

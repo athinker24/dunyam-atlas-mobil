@@ -328,6 +328,15 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
   seçenekle yüzey"i seçti (İngiliz Jeoloji Kurumu da ana kaya ve yüzey çökeli haritalarını ayrı yayımlar). Uygulamada
   varsayılan `data/kaya.png` örtüsüz ana kaya, katman seçeneklerinde "Yüzey" `kaya_yuzey.png`. Paylar ikisi için ayrı
   (`pay_ana`, `pay`); gerçek Dünya karşılaştırması yüzeyle (GLiM de yüzeyi haritalar). Taslak görseli artık ana kaya.
+- **İnce ızgara (8 Aralık, sahibi: "Çok kaba gözüküyor özellikle zoom yapınca"):** iki kaynak vardı. (1) Model ~7 km'de
+  hesaplanıp büyütülüyordu: ikinci kayalar düz, yuvarlak lekelerdi. Artık il ataması kabada (Dijkstra), il sınırı ince
+  ızgaraya yumuşak eğriyle taşınıyor (`ince_il`), ikinci kayalar, mermer ve gevşek örtü doğrudan harita dokusunun ızgarasında
+  (~0,033°, ince yükseklik): dorukta granit, vadide pencere, çukurda tuz ince araziden; gürültüye bir ince oktav, 8 pikselden
+  küçük parça yok. (2) Uygulama paletli katmanları yakında dört komşunun RENGİNİ karıştırıyordu (bulanık kareler); artık
+  Köppen'deki gibi sınıf seçimi (`katSec`; bitki, toprak, tarım, hayvan da yararlanır). Denenip bırakılan: kaba haritanın
+  sınırlarını ince arazide dayanıma göre oynatmak (küçük kayaları siliyor, dağlarda gürültü bırakıyordu).
+  İnce örtüyle paylar değişti: gevşek %28,3 (Dünya %27,2), tortul %26,6, kireçtaşı %5,6, kristalin %33,0, bazik %4,3,
+  volkanik %2,1. Kristalin yine en yüksek kıtanın (Afrika %28,5) 4,5 puan üstünde: kaba ızgarada daha çok düzlük örtülüyordu.
 
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,
 volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.

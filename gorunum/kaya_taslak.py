@@ -399,10 +399,24 @@ def main():
     grp = np.full((h, w), -1, int)
     for k, il in enumerate(ILLER):
         grp[sec == k] = GAD.index(il[3])
+    # 8 Aralık (sahibi: "çok kaba gözüküyor, özellikle zoom yapınca"): il haritası ve ikinci kayalar harita dokusunun
+    # ızgarasında (~0,033°, ince yükseklik). Dorukta granit, vadide pencere, çukurda tuz ince araziden; gürültü bir ince
+    # oktavla (kenarlar düzgün leke değil). Kaba sürüm yalnız tohum ve il ataması için.
+    sf = ince_il(sec, kara, karaf)
+    HF, WF = karaf.shape
+    zF = np.where(karaf, zf, 0.0)
+    dyF = dy / 2; dxF = np.radians(dlon / 2) * R_KM * np.cos(np.radians(latf))
+    farkF = ndimage.maximum_filter(zF, 13) - ndimage.minimum_filter(np.where(karaf, zF, 0), 13)
+    egimF = np.hypot(np.gradient(zF, dyF, axis=0), np.gradient(zF, axis=1) / dxF[:, None])
+    grpF = np.full((HF, WF), -1, int)
+    for k, il in enumerate(ILLER):
+        grpF[sf == k] = GAD.index(il[3])
     rng2 = np.random.default_rng(11)
 
     def gurultu(sig):
-        g_ = ndimage.gaussian_filter(rng2.standard_normal((h, w)), sig)
+        g_ = ndimage.gaussian_filter(rng2.standard_normal((HF, WF)), 2 * sig)
+        g2 = ndimage.gaussian_filter(rng2.standard_normal((HF, WF)), 1.2)
+        g_ = g_ / g_.std() + 0.3 * g2 / g2.std()
         return (g_ - g_.mean()) / g_.std()
 
     def norm(a_, m_):
@@ -416,11 +430,11 @@ def main():
     for il in ILLER:
         if il[1] in ("dag", "serit", "kiyi"):
             tum |= cizgi_maske(eksen(il[2]), ll=True)
-    d_eksen = ndimage.distance_transform_edt(~tum, sampling=(dy, dx0))
+    d_eksen = ndimage.zoom(ndimage.distance_transform_edt(~tum, sampling=(dy, dx0)), 2, order=1, grid_mode=True, mode="nearest")[:HF, :WF]
     BANT_KM = 90.0
     for k, il in enumerate(ILLER):
-        m = (sec == k) & kara
-        if m.sum() < 20 or il[0] not in IKINCI:
+        m = (sf == k) & karaf
+        if m.sum() < 80 or il[0] not in IKINCI:
             continue
         bos_ = m.copy()
         for g, pay, tur in IKINCI[il[0]]:
@@ -431,11 +445,11 @@ def main():
                 bant = 200.0 if g == "karbonat" else BANT_KM               # kireçtaşı geniş katman kuşakları, ofiyolit ve yeşil taş ince
                 sk = np.cos(2 * np.pi * (d_eksen + 0.35 * bant * gurultu(10)) / bant + faz) + 0.4 * gurultu(2) + 0.4 * gurultu(12)
             elif tur == "pencere":
-                sk = gurultu(3) + 1.5 * norm(fark, m)
+                sk = gurultu(3) + 1.5 * norm(farkF, m)
             elif tur == "yuksek":
-                sk = 0.6 * gurultu(3) + 1.5 * norm(z, m)
+                sk = 0.6 * gurultu(3) + 1.5 * norm(zF, m)
             else:                                                  # cukur
-                sk = 0.6 * gurultu(3) - 1.5 * norm(z, m) - 0.8 * norm(egim, m)
+                sk = 0.6 * gurultu(3) - 1.5 * norm(zF, m) - 0.8 * norm(egimF, m)
             hedef_n = int(round(pay * m.sum()))
             aday = bos_ & np.isfinite(sk)
             if hedef_n < 3 or aday.sum() < hedef_n:
@@ -443,42 +457,54 @@ def main():
             esik = np.sort(sk[aday])[-hedef_n]
             sec_ = aday & (sk >= esik)
             sec_ = ndimage.binary_opening(sec_)                  # tek piksellik kırıntıları at
-            grp[sec_] = GAD.index(g)
+            et_, n_ = ndimage.label(sec_)                          # ~100 km²'den küçük parçaları da (8 ince piksel)
+            if n_:
+                boy_ = ndimage.sum(sec_, et_, np.arange(1, n_ + 1))
+                sec_ &= np.isin(et_, np.nonzero(boy_ >= 8)[0] + 1)
+            grpF[sec_] = GAD.index(g)
             bos_ &= ~sec_
     # mermer (yukarıda MERMER kuralı): yaşlı dağ ilinin kireçtaşı kesimi
     kc, mc = GAD.index("karbonat"), GAD.index("mermer")
     for k, il in enumerate(ILLER):
         if OROJEN_YAS.get(il[0], 0) < MERMER_YAS:
             continue
-        m = (sec == k) & kara & (grp == kc)
-        if m.sum() < 5:
+        m = (sf == k) & karaf & (grpF == kc)
+        if m.sum() < 20:
             continue
         if il[3] == "kok":
-            grp[m] = mc
+            grpF[m] = mc
         else:
-            grp[m & (z >= np.quantile(z[m], 1 - MERMER_CEKIRDEK))] = mc
-    grp_ana = np.where(kara, grp, -1).copy()                 # örtünün altındaki ana kaya (nehir alüvyonu da örtü)
-    grp[gevsek | alv] = GAD.index("aluvyon")
-    grp[~kara] = -1
+            grpF[m & (zF >= np.quantile(zF[m], 1 - MERMER_CEKIRDEK))] = mc
+    gf_ana = np.where(karaf, grpF, -1)
+    grp = gf_ana[::2, ::2][:h, :w].copy(); grp[~kara] = -1        # kaba özet (toprak kalınlığı ve eski çizim için)
+    grp_ana = grp.copy()                                     # örtünün altındaki ana kaya (kaba özet)
 
-    # paylar
+    # ince ızgara (harita dokusu, ~0,033°): kaya ve il sınırları araziye oturur, örtü ince araziden
+    kbf = np.array(Image.open(os.path.join(KOK, "data", "doku.png")))[r0:r1, c0:c1, 2]
+    fi_ = np.clip(np.searchsorted(-BZ["lat"], -latf), 0, len(BZ["lat"]) - 1); fj_ = np.clip(np.searchsorted(BZ["lon"], lonf), 0, len(BZ["lon"]) - 1)
+    of = ince_gevsek(alv, zf, karaf, latf, lonf, kbf, BZ["ortu"][fi_][:, fj_])
+    gf_yuz = np.where(of, GAD.index("aluvyon"), gf_ana)
+    ortu_k = of[::2, ::2][:h, :w] & kara
+    grp[ortu_k] = GAD.index("aluvyon")
+
+    # paylar (ince ızgarada, alan ağırlıklı)
+    awf = np.cos(np.radians(latf))[:, None] * karaf
+    top = awf.sum()
+    pay_il = {il[0]: float((awf * (sf == k)).sum() / top) for k, il in enumerate(ILLER)}
+    pay_gr = {g: float((awf * (gf_yuz == i)).sum() / top) for i, g in enumerate(GAD)}
+    pay_ana = {g: float((awf * (gf_ana == i)).sum() / top) for i, g in enumerate(GAD)}
     aw = np.cos(np.radians(lat))[:, None] * np.ones((1, w))
-    top = (aw * kara).sum()
-    pay_il = {il[0]: float((aw * ((sec == k) & ~alv)).sum() / top) for k, il in enumerate(ILLER)}
-    pay_gr = {g: float((aw * (grp == i)).sum() / top) for i, g in enumerate(GAD)}
-    pay_ana = {g: float((aw * (grp_ana == i)).sum() / top) for i, g in enumerate(GAD)}
-    print("dağlık kara %%%.1f" % (100 * (aw * dag).sum() / top))
+    print("dağlık kara %%%.1f" % (100 * (aw * dag).sum() / (aw * kara).sum()))
 
     # çizim, ince ızgarada
     S = 2
-    secf = np.repeat(np.repeat(sec, S, 0), S, 1)
-    alvf = np.repeat(np.repeat(alv, S, 0), S, 1)
+    secf = sf
     karaF = karaf[:secf.shape[0], :secf.shape[1]]
     zF = zf[:secf.shape[0], :secf.shape[1]]
     gyF = np.gradient(zF, axis=0) / (dy * 500); gxF = np.gradient(zF, axis=1) / (dx0 * 500)
     golge = np.clip(0.82 + 1.6 * (-gxF * 0.7 + gyF * 0.7), 0.5, 1.2)
     img = np.zeros(secf.shape + (3,), np.float32); img[:] = (28, 40, 58)
-    grpf = np.repeat(np.repeat(grp_ana, S, 0), S, 1)              # taslak görseli ana kaya (uygulamanın varsayılanı)
+    grpf = gf_ana                                                  # taslak görseli ana kaya (uygulamanın varsayılanı)
     for i, g in enumerate(GAD):
         img[(grpf == i) & karaF] = GRUP[g][2]
     img[karaF] *= golge[karaF, None]
@@ -519,13 +545,45 @@ def main():
     tuval.save(os.path.join(KOK, "gorunum", "kaya_taslak.png"), optimize=True)
     # veri: kaya grubu (GRUP sırası, 255 deniz) ve il; toprak kalınlığı modeli okur
     np.savez_compressed(os.path.join(KOK, "gorunum", "kaya_veri.npz"), grup=np.where(grp < 0, 255, grp).astype(np.uint8),
-                        il=np.where(sec < 0, 255, sec).astype(np.uint8), lat=lat, lon=lon, grup_ad=np.array(GAD),
-                        ana=np.where(grp_ana < 0, 255, grp_ana).astype(np.uint8), ortu=(gevsek | alv) & kara,
+                        il=np.where(sf[::2, ::2][:h, :w] < 0, 255, sf[::2, ::2][:h, :w]).astype(np.uint8), lat=lat, lon=lon, grup_ad=np.array(GAD),
+                        ana=np.where(grp_ana < 0, 255, grp_ana).astype(np.uint8), ortu=ortu_k,
                         golge=np.clip(0.82 + 1.6 * (-np.gradient(z, axis=1) / (dx0 * 500) * 0.7 + np.gradient(z, axis=0) / (dy * 500) * 0.7), 0.5, 1.2).astype(np.float32))
-    uygulama_yaz(grp_ana, (gevsek | alv) & kara, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW, r0, c0)
+    uygulama_yaz(gf_ana, of, sf, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW, r0, c0)
     print("gruplar:", {g: round(100 * v, 1) for g, v in sorted(pay_gr.items(), key=lambda t: -t[1])})
     print("iller:", {k: round(100 * v, 1) for k, v in sorted(pay_il.items(), key=lambda t: -t[1])})
     print("ust %.0f m, ızgara %dx%d" % (ust, w, h))
+
+
+def ince_il(sec, kara, karaf):
+    """Kaba il haritasını harita dokusunun ızgarasına (~0,033°) taşır: her ilin göstergesi Gauss (0,7 kaba piksel) ve çift
+    doğrusal büyütülür, hafif ince gürültüyle en büyüğü seçilir. Sınır yumuşak bir eğri olur, kare basamak kalmaz."""
+    H, W = karaf.shape
+    _, (ir, ic) = ndimage.distance_transform_edt(~kara, return_indices=True)
+    s0 = sec[ir, ic]
+    rng = np.random.default_rng(23)
+    gur = ndimage.gaussian_filter(rng.standard_normal((H, W)), 1.5); gur = (gur / gur.std()).astype(np.float32)
+    en = np.full((H, W), -9.0, np.float32); out = np.zeros((H, W), np.int32)
+    for c in np.unique(s0):
+        f = ndimage.gaussian_filter((s0 == c).astype(np.float32), 0.7)
+        fi = ndimage.zoom(f, 2, order=1, grid_mode=True, mode="nearest")[:H, :W]
+        skor = fi + 0.08 * gur * np.minimum(fi * 4, 1)
+        b = skor > en; en[b] = skor[b]; out[b] = c
+    return np.where(karaf, out, -1)
+
+
+def ince_gevsek(alv, zf, karaf, latf, lonf, kbf, buz_ince):
+    """Gevşek çökel örtüsü ince arazide (gevsek_ayar.py, gerçek Dünya katsayıları); nehir alüvyonu kabadan büyütülür."""
+    H, W = zf.shape
+    dyf = abs(latf[0] - latf[1]) * np.pi / 180 * R_KM
+    dxf = np.radians(abs(lonf[1] - lonf[0])) * R_KM * np.cos(np.radians(latf))
+    GA = json.load(open(os.path.join(KOK, "gorunum", "gevsek_ayar.json"), encoding="utf-8"))
+    import importlib.util as _iu
+    _s = _iu.spec_from_file_location("gevsek_ayar", os.path.join(KOK, "gorunum", "gevsek_ayar.py")); GV = _iu.module_from_spec(_s); _s.loader.exec_module(GV)
+    X = GV.ozellik(np.where(karaf, zf, 0), dyf, dxf, karaf, np.isin(kbf, (4, 5)), np.isin(kbf, (6, 7)), buz_ince)
+    P = 1 / (1 + np.exp(-np.clip(X @ np.array(GA["katsayi"], np.float32), -30, 30)))
+    gev = ndimage.binary_opening(karaf & (P >= GA["esik"]))
+    gev |= ndimage.zoom(alv.astype(np.float32), 2, order=1, grid_mode=True, mode="nearest")[:H, :W] > 0.5
+    return gev & karaf
 
 
 def _yumusak_buyut(k, n, maske):
@@ -549,12 +607,11 @@ def uygulama_yaz(grp, ortu, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW,
     data/kaya.png ana kaya (örtüsüz), data/kaya_yuzey.png yüzey (gevşek çökel örtüsüyle). Paletli: 1-16 kaya grubu, 17-32
     aynı grubun il sınırındaki koyu tonu, 0 deniz. data/kaya_veri.png: R = ana kaya + 1, G = il + 1, B = 255 örtülü
     (yüzey = çakıl, kum ve kil). data/kaya.json: kesit, gruplar (pay yüzey, pay_ana ana kaya), iller.
-    grp: ana kaya (örtüsüz), ortu: gevşek çökel maskesi, ikisi de kaba ızgarada."""
-    h2, w2 = grp.shape[0] * 2, grp.shape[1] * 2
+    grp: ana kaya (örtüsüz), ortu: gevşek çökel maskesi, sec: il; üçü de ince ızgarada (ince_kur)."""
+    h2, w2 = grp.shape
     m = karaf[:h2, :w2]
-    gf = _yumusak_buyut(grp, len(GAD), m)
-    of = (ndimage.zoom(ortu.astype(np.float32), 2, order=1, grid_mode=True, mode="nearest") > 0.5) & m
-    sf = _yumusak_buyut(np.where(grp >= 0, sec, -1), len(ILLER), m)
+    gf = np.where(m, grp, -1); of = ortu & m
+    sf = np.where(m, sec, -1)
     gf[m & (gf < 0)] = GAD.index("ortu")
     sinir = m & ((sf != np.roll(sf, 1, 0)) | (sf != np.roll(sf, 1, 1)))
     pal = [0, 0, 0] * 256

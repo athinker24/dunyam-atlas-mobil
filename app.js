@@ -603,6 +603,21 @@ vec3 denizRenk(vec2 uv, float px){
 // Yaşam katmanı 8 bit sınıf indeksi + palet: dört komşu indeksin RENGİ çift doğrusal karıştırılır
 // (indeks karıştırılmaz); sınır yumuşak, sınıf uydurulmaz. Palet saydam = denizi gösterir.
 vec4 katPal(vec2 q){ float v = texture2D(tKat, q).r; return texture2D(tKatPal, vec2((v * 255.0 + 0.5) / 256.0, 0.5)); }
+// Yakında (uYumusak; 8 Aralık, sahibi: kaya katmanı "zoom yapınca çok kaba"): renk karıştırmak doku pikseli boyunda
+// bulanık kareler çiziyordu. Köppen'deki gibi dört komşu indeksin çift doğrusal ağırlıkları indeks başına toplanır, en
+// ağır indeksin rengi alınır: keskin, eğri sınır; sınıf uydurulmaz. Saydamlık (kıyı) yine çift doğrusal.
+vec4 katSec(vec2 bk, vec2 fk, vec2 d){
+  vec4 k = floor(vec4(texture2D(tKat, bk).r, texture2D(tKat, bk + vec2(d.x, 0.0)).r,
+                      texture2D(tKat, bk + vec2(0.0, d.y)).r, texture2D(tKat, bk + d).r) * 255.0 + 0.5);
+  vec4 w = vec4((1.0 - fk.x) * (1.0 - fk.y), fk.x * (1.0 - fk.y), (1.0 - fk.x) * fk.y, fk.x * fk.y);
+  vec4 t = vec4(dot(w, vec4(equal(k, vec4(k.x)))), dot(w, vec4(equal(k, vec4(k.y)))),
+                dot(w, vec4(equal(k, vec4(k.z)))), dot(w, vec4(equal(k, vec4(k.w)))));
+  float kara = dot(w, vec4(greaterThan(k, vec4(0.5))));
+  t -= vec4(lessThan(k, vec4(0.5))) * 2.0;
+  float en = k.x, ew = t.x;
+  if(t.y > ew){ en = k.y; ew = t.y; } if(t.z > ew){ en = k.z; ew = t.z; } if(t.w > ew){ en = k.w; }
+  vec4 c = texture2D(tKatPal, vec2((en + 0.5) / 256.0, 0.5));
+  return vec4(c.rgb * kara, kara * step(0.5, c.a)); }
 // --- Yakın ölçekte arazi ayrıntısı (4 Aralık, deneme; sahibi: "zoom yapıldığında terrain detaylarını arttıracak bir şey").
 // Johansen'in aşınma süzgeci ("Advanced Terrain Erosion Filter", 2026; blog.runevision.com, Shadertoy wXcfWn), Mozilla
 // Public License 2.0; bevy_erosion_filter'ın WGSL portundan GLSL ES 1.0'a. Gürültü ve özet: Inigo Quilez (MIT).
@@ -746,7 +761,8 @@ void main(){
       vec2 kuv = vec2((lon - uKesit.x) / (uKesit.z - uKesit.x), (uKesit.w - lat) / (uKesit.w - uKesit.y));
       if(kuv.x >= 0.0 && kuv.y >= 0.0 && kuv.x <= 1.0 && kuv.y <= 1.0){
         vec2 pk = kuv * uKatBoy - 0.5, fk = fract(pk), bk = (floor(pk) + 0.5) / uKatBoy, dk1 = 1.0 / uKatBoy;
-        vec4 kt = mix(mix(katPal(bk), katPal(bk + vec2(dk1.x, 0.0)), fk.x), mix(katPal(bk + vec2(0.0, dk1.y)), katPal(bk + dk1), fk.x), fk.y);
+        vec4 kt; if(uYumusak > 0.5) kt = katSec(bk, fk, dk1);
+        else kt = mix(mix(katPal(bk), katPal(bk + vec2(dk1.x, 0.0)), fk.x), mix(katPal(bk + vec2(0.0, dk1.y)), katPal(bk + dk1), fk.x), fk.y);
         if(kt.a > 0.01){ vec3 kc = clamp(kt.rgb / kt.a, 0.0, 1.0);
           if(uKabartma > 0.0) kc = min(kc * 2.0 * (s * 0.5 + 0.5), vec3(1.0));
           c = mix(c, kc, smoothstep(0.2, 0.7, kt.a)); } } }
