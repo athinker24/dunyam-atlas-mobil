@@ -795,3 +795,11 @@ yerine tropik savan, açık orman ya da bozkır. Sabit −300 mm denendi, çana�
 Dünyam: ılık yaprak dökmeyen orman %7,2 → 3,5, kuru ağaçlık ve açık orman %4,4 → 8,1, tropik savan 6,9 → 7,4, mevsimsel orman
 2,5 → 2,0; savan sürüleri %16,4 → 20,2, ılıman orman 18,7 → 15,3. Tuzak Çanağı aynı (bozkır %44, bozkır sürüleri %37).
 Gerçek Dünya: biyom uyumu %48,2 → 48,8, topluluk %59,6 → 59,7. Test 36/36. Main'e girmedi.
+
+## Bitki ve hayvan düzeltmeleri (8 Aralık, `bitki-duzeltme` dalı; `yangin-kurali` main'e birleşti)
+Sahibi: "yangin-kurali'yi maine al. Sonra önceki konuya geri dön. Bitki ve hayvan şeylerini düzeltme işine". Gerçek Dünya
+analizinde önerilen iki bitki düzeltmesi (tropik ormanlar nem oranıyla; sıcak çöl yalnız BWh, `BITKI.md`) ve GLWD v2 ile sınanan
+yeni sulak alan kuralı (`HAYVAN.md`). Gerçek Dünya: biyom uyumu %48,8 → 54,1 (kappa 0,50), topluluk 59,6, sulak alan GLWD
+örtüşmesi %10 → 17. Dünyam: yağmur ormanı 0,5 → 2,5, sıcak çöl 6,9 → 4,1, soğuk çöl 12,8 → 15,6, sulak alan 6,6 → 5,6; çanak
+bozkır %44, bozkır sürüleri %38. Test 36/36. Karar bekleyen: zenginlik sınıf eşikleri (gerçek Dünya'ya ayarlanırsa Dünyam'da
+yüksek sınıflar %19 → %1). Main'e girmedi.

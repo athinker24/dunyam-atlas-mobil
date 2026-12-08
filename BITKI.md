@@ -140,3 +140,18 @@ Tuzak Çanağı'nın bozkırını %44'ten %34'e indiriyordu; oranla %44'te kalı
 
 Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
 Yangın maskesi kaba ızgarada (rölyef penceresi) hesaplanıp büyütülür, ince ızgarada yanan orman sınıflarına uygulanır; açık örtü ince Tc ile seçilir (8 Aralık).
+
+## Gerçek Dünya sınamasından iki düzeltme (8 Aralık, `bitki-duzeltme`; sahibi: "Bitki ve hayvan şeylerini düzeltme işine")
+
+Aynı kurallar WorldClim ile gerçek Dünya'da koşulup Ramankutty ve Foley 1999'un potansiyel bitki örtüsüyle karşılaştırıldı
+(`gercek/README.md` → "Bitki ve hayvanlar").
+- **Tropik ormanlar nem oranıyla.** BIOME1'in örtüşme kuralı (α 0.80-0.95 arası mevsimsel orman) gözlenen yağmur ormanının
+  %36'sını buluyordu; gözlenen yağmur ormanının α medyanı 0.92. Şimdi α ≥ 0.80 yağmur ormanı, 0.70-0.80 mevsimsel orman,
+  0.45-0.70 kuru orman ve savan.
+- **Sıcak çöl yalnız Köppen BWh.** BWk soğuk çöl ve yarı çöl (kurak çalılıktaki 7. düzeltmeyle aynı ölçüt). BIOME1'in sıcak
+  çöl çalısı yalnız en sıcak aya bakıyordu.
+Gerçek Dünya biyom uyumu (yangın kuralıyla birlikte) %48,8 → %54,1, kappa 0,45 → 0,50; RESOLVE topluluk uyumu değişmedi
+(%59,7 → 59,6). Dünyam: yağmur ormanı %0,5 → 2,5, mevsimsel orman 2,0 → 0,8, sıcak çöl 6,9 → 4,1, soğuk çöl 12,8 → 15,6
+(12-30°K kuşağı yine çöl, bir kısmı soğuk çöl etiketiyle); Tuzak Çanağı aynı (bozkır %44).
+Denenip seçilmeyen: çölün nemli kenarı kurak çalılık (α ≥ 0.10; RF'ye göre +2 puan, RESOLVE'a göre −1,5, Dünyam'da sıcak
+çöl neredeyse biter); ılık yaprak dökmeyen orman için daha yüksek Tc eşiği (kazanç yok).

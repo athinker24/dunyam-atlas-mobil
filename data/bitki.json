@@ -17,7 +17,7 @@
     92,
     48
    ],
-   "pay": 0.0049
+   "pay": 0.0245
   },
   "2": {
    "ad": "Tropikal mevsimsel orman",
@@ -28,7 +28,7 @@
     128,
     52
    ],
-   "pay": 0.0203
+   "pay": 0.0083
   },
   "3": {
    "ad": "Tropikal kuru orman ve savan",
@@ -39,7 +39,7 @@
     170,
     62
    ],
-   "pay": 0.0737
+   "pay": 0.066
   },
   "4": {
    "ad": "Ilık yaprak dökmeyen orman",
@@ -50,7 +50,7 @@
     138,
     108
    ],
-   "pay": 0.0354
+   "pay": 0.0353
   },
   "5": {
    "ad": "Ilıman yaprak döken orman",
@@ -149,7 +149,7 @@
     206,
     146
    ],
-   "pay": 0.069
+   "pay": 0.0409
   },
   "14": {
    "ad": "Soğuk çöl ve yarı çöl",
@@ -160,7 +160,7 @@
     176,
     150
    ],
-   "pay": 0.128
+   "pay": 0.1561
   },
   "16": {
    "ad": "Kuru ağaçlık ve açık orman",
@@ -171,7 +171,7 @@
     150,
     78
    ],
-   "pay": 0.0805
+   "pay": 0.0806
   },
   "15": {
    "ad": "Buz ve kutup çölü",

@@ -58,3 +58,17 @@ eteği dünyanın sıcak noktaları, Avrupa tropiklerin çok gerisinde).
 ## İnce ızgara (2 Aralık)
 
 Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
+
+## Sulak alan kuralı GLWD ile (8 Aralık, `bitki-duzeltme`)
+
+Gerçek Dünya'da önce RESOLVE'un sel basan otlaklarıyla karşılaştırılmıştı; o bir sulak alan haritası değil. Global Lakes and
+Wetlands Database v2 (Lehner vd. 2025, 33 sınıf, ~500 m; taşkın ovası, göl kıyısı, bataklık, delta, mangrov, tuzlu bataklık
+sayıldı; turbalık, geçici sulak alan, tuz düzlüğü, çeltik sayılmadı) ile: pikselin yarısından çoğu sulak alan olan yer karanın
+%5,5'i. Gözlenen sulak alan en çok çok düz arazide (eğim < 5: %22), 100 m altında (%18) ve büyük nehre 5 km'de (%21).
+Kural: büyük nehir ya da göl kıyısında eğim < 20 (önce 80) ve < 1200 m, YA DA eğim < 5 ve < 100 m ova (`SULAK_*`).
+GLWD ile kesişim / birleşim %10,3 → %17,1, sulak alan payı %4,3 → 5,3 (gözlem 5,5). RESOLVE topluluk uyumu 0,3 puan düştü.
+Dünyam: sulak alan topluluğu %6,6 → 5,6; Tuzak Çanağı'nda %12 → %10, bozkır sürüleri %37 → %38.
+
+Zenginlik sınıf eşikleri (karar bekliyor): formül gerçek Dünya'da tür sayılarının sırasını iyi veriyor (Spearman 0,86), ama
+sınıflar fazla yüksek (yüksek ve çok yüksek %32, gözlem %6). Eşikler gözlenen sınıf paylarına göre ayarlanırsa (0,30 / 0,77 /
+0,82 / 0,92) sınıf uyumu %51 → %65; Dünyam'da yüksek ve çok yüksek %19 → %1 olur.

@@ -131,8 +131,8 @@
     70
    ],
    "deger": 1.0,
-   "pay": 0.4194,
-   "pay_yagmur": 0.4351
+   "pay": 0.4188,
+   "pay_yagmur": 0.4343
   },
   {
    "kod": "arpa",
@@ -187,8 +187,8 @@
     48
    ],
    "deger": 1.22,
-   "pay": 0.124,
-   "pay_yagmur": 0.1546
+   "pay": 0.1233,
+   "pay_yagmur": 0.1531
   },
   {
    "kod": "celtik",
@@ -201,8 +201,8 @@
     216
    ],
    "deger": 1.72,
-   "pay": 0.1254,
-   "pay_yagmur": 0.0709
+   "pay": 0.1268,
+   "pay_yagmur": 0.0732
   },
   {
    "kod": "sorgum",
@@ -286,7 +286,7 @@
    ],
    "deger": 0.89,
    "pay": 0.0002,
-   "pay_yagmur": 0.0004
+   "pay_yagmur": 0.0003
   },
   {
    "kod": "nohut",
@@ -480,8 +480,8 @@
     92
    ],
    "alt": 20,
-   "pay": 0.1804,
-   "pay_yagmur": 0.1916
+   "pay": 0.1815,
+   "pay_yagmur": 0.1929
   },
   "4": {
    "ad": "Orta",
@@ -493,8 +493,8 @@
     100
    ],
    "alt": 40,
-   "pay": 0.206,
-   "pay_yagmur": 0.2085
+   "pay": 0.2031,
+   "pay_yagmur": 0.2055
   },
   "5": {
    "ad": "Yüksek",
@@ -506,8 +506,8 @@
     90
    ],
    "alt": 60,
-   "pay": 0.1841,
-   "pay_yagmur": 0.1883
+   "pay": 0.1859,
+   "pay_yagmur": 0.19
   },
   "6": {
    "ad": "Çok yüksek",
