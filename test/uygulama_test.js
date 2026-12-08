@@ -164,6 +164,15 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const ic = await p.evaluate(() => document.querySelector("#detay-ic").textContent);
         denetle("ayrinti kartinda Yeryuzu > Kaya satiri", /Yeryüzü/.test(ic) && /Kaya/.test(ic), ic.slice(ic.indexOf("Yeryüzü"), ic.indexOf("Yeryüzü") + 80));
         await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(500);
+        // Ana kaya (varsayilan) / Yuzey secimi: lejantta iki dugme, Yuzey'de alt satir ve harita degisir
+        const ky0 = await p.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, pay: [...document.querySelectorAll(".bk-not span")].map(e => e.textContent).join("|") }));
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        const varY = await p.evaluate(() => !!document.querySelector('[data-kayamod="yuzey"]'));
+        if (varY) { await p.evaluate(() => document.querySelector('[data-kayamod="yuzey"]').click()); await bekle(2500); }
+        const ky1 = await p.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, cakil: /Çakıl, kum ve kil/.test(document.querySelector("#aciklama").textContent) }));
+        if (varY) { await p.evaluate(() => document.querySelector('[data-kayamod="ana"]').click()); await bekle(400); }
+        await p.keyboard.press("Escape"); await bekle(300);
+        denetle("Kaya: varsayilan ana kaya, Yuzey seceneginde gevsek ortu", /ana kaya/.test(ky0.alt) && varY && /yüzey/.test(ky1.alt) && ky1.cakil, JSON.stringify({ ky0: ky0.alt, ky1 }));
         await kad("Köppen"); await bekle(300);
       }
       // nehirler: ana kollar her olcekte yalniz 1. kademe; butun kollar dort kademe

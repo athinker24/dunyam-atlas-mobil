@@ -142,7 +142,7 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  ayrinti:true, dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"ekin", hayvanMod:"topluluk"},
+  ayrinti:true, dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"ekin", hayvanMod:"topluluk", kayaMod:"ana"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Eylul 2026: birlesik kabartma varsayilan oldu. Eski surumde "editor"
 // kaydedilmis telefonlar bir kez birlesige gecer; sonra secim kullanicinin.
@@ -1207,23 +1207,30 @@ function baslat(J, resimler){
   }
 
 
-  /* --- kaya (Yeryüzü > Kaya, 8 Aralık): gorunum/kaya_taslak.py'nin kaya illeri. Toprakla aynı çizim yolu:
-     data/kaya.png paletli (1-16 kaya grubu, 17-32 aynı grubun il sınırındaki koyu tonu), kabartmayla çarpılır;
-     kart ve balon data/kaya_veri.png'den (R = grup + 1, G = il + 1). */
+  /* --- kaya (Yeryüzü > Kaya, 8 Aralık): gorunum/kaya_taslak.py'nin kaya illeri. Toprakla aynı çizim yolu, iki harita
+     (sahibi: gevşek örtü "bölgenin asıl kimliği olan kayaları" gizliyordu): "Ana kaya" (varsayılan, data/kaya.png, örtüsüz)
+     ve "Yüzey" (data/kaya_yuzey.png, gevşek çökel örtüsüyle). Paletli: 1-16 kaya grubu, 17-32 il sınırındaki koyu tonu.
+     Kart ve balon data/kaya_veri.png'den (R = ana kaya + 1, G = il + 1, B = 255 örtülü). */
   const KYJ = resimler.kayaJ, KY = KYJ && resimler.kaya ? resimler.kaya : null;
+  const kayaYuzey = () => ayar.kayaMod === "yuzey" && !!resimler.kayaYuzey;
+  const kayaRes = () => kayaYuzey() ? resimler.kayaYuzey : KY;
+  const KY_ORTU = KYJ && Object.values(KYJ.gruplar).find(g => g.ad === "Çakıl, kum ve kil");
+  // seçili haritanın payları (yüzey: pay, ana kaya: pay_ana; eski veride pay_ana yok)
+  const kayaPaylar = () => Object.fromEntries(Object.entries(KYJ.gruplar).map(([c, g]) => [c, {...g, pay: kayaYuzey() || g.pay_ana === undefined ? g.pay : g.pay_ana}]));
   function kayaOku(lon, lat){
     const V = KY && veriGorsel("kaya_veri"); if(!V) return null;
     const K = KYJ.kesit, W2 = V.naturalWidth, H2 = V.naturalHeight;
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return null;
-    const p = pikselOku(V, x, y), g = KYJ.gruplar[p[0]]; if(!g) return null;
-    return {g, il: KYJ.iller[p[1]]}; }
+    const p = pikselOku(V, x, y), ana = KYJ.gruplar[p[0]]; if(!ana) return null;
+    const ortu = p[2] > 127 && ana !== KY_ORTU;
+    return {ana, ortu, g: kayaYuzey() && ortu ? KY_ORTU : ana, il: KYJ.iller[p[1]]}; }
   function kayaSatiri(lon, lat){
     const o = kayaOku(lon, lat); if(!o) return "";
-    const {g, il} = o, ana = il && KYJ.gruplar[il.grup];
+    const {ana: g, il, ortu} = o, ana = il && KYJ.gruplar[il.grup];
     const ik = il ? il.ikinci.map(k => KYJ.gruplar[k]).filter(Boolean).map(x => x.ad.toLocaleLowerCase("tr-TR")) : [];
     return kalem("Kaya", g.ad, `<p>${g.ne}</p><p class="soluk">Oluştuğu ortam: ${g.ortam}. Dünya'da: ${g.ornek}.</p>`
-      + (il && ana && ana !== g && g.ad === "Çakıl, kum ve kil" ? `<p>Örtünün altında: ${ana.ad.toLocaleLowerCase("tr-TR")} (ilin ana kayası).</p>` : "")
+      + (ortu && KY_ORTU ? `<p>Yüzeyde gevşek örtü: ${KY_ORTU.ad.toLocaleLowerCase("tr-TR")}. ${KY_ORTU.ne}</p>` : "")
       + (il ? `<p>${il.ad}: ${il.ne}.</p><p class="soluk">İlin ana kayası ${ana ? ana.ad.toLocaleLowerCase("tr-TR") : "—"}`
         + (ik.length ? `; içinde ${ik.join(", ")}` : "") + `.</p>` : ""), `rgb(${g.renk.join(",")})`);
   }
@@ -1293,7 +1300,7 @@ function baslat(J, resimler){
     const m = ayar.araziMod;
     if(m === "bitki" && BI) return [BI, BJ.kesit, "bitki"];
     if(m === "toprak" && TP) return [TP, TPJ.kesit, "toprak"];
-    if(m === "kaya" && KY) return [KY, KYJ.kesit, "kaya"];
+    if(m === "kaya" && KY) return [kayaRes(), KYJ.kesit, "kaya|" + (kayaYuzey() ? "y" : "a")];
     if(m === "tarim" && TR){ const r = tarimRes(); return [r[0], TRJ.kesit, "tarim|" + r[1] + r[2]]; }
     if(m === "hayvan" && HY) return [hayvanRes(), HYJ.kesit, "hayvan|" + (hayvanRes() === HY ? "t" : "z")];
     return null; }
@@ -1560,7 +1567,7 @@ function baslat(J, resimler){
     {g:"iklim", t:"Rüzgâr", ad:"Rüzgâr ve akıntılar", k:"dolasim", var:!!D.dol, not:"Yüzey rüzgârı ve okyanus akıntıları. Zemin rengi deniz sıcaklığını ya da rüzgâr hızını gösterir; akıntılar elle tanımlandı."},
     {g:"yeryuzu", t:"Yükseklik", ad:"Yükseklik", k:"arazi", am:"yukseklik", not:"Metre cinsinden. Kabartma gölgesi ayarlardan açılıp kapanır."},
     {g:"yeryuzu", t:"Levhalar", ad:"Levhalar", k:"arazi", am:"levha", var:!!D.tk, not:"Tektonik levhalar, sınırları ve volkan kuşakları."},
-    {g:"yeryuzu", t:"Kaya", ad:"Kaya", k:"arazi", am:"kaya", var:!!KY, not:"Yüzeydeki ana kaya: tektonik hikâyeden kaya illeri (koyu çizgi il sınırı) ve içlerindeki kaya grupları. Taslak; hikâyeden kurallarla."},
+    {g:"yeryuzu", t:"Kaya", ad:"Kaya", k:"arazi", am:"kaya", var:!!KY, not:"Ana kaya: tektonik hikâyeden kaya illeri (koyu çizgi il sınırı) ve içlerindeki kaya grupları; Yüzey seçeneğinde ovaları ve havzaları örten gevşek çökel de. Taslak; hikâyeden kurallarla."},
     {g:"yasam", t:"Bitki", ad:"Bitki örtüsü", k:"arazi", am:"bitki", var:!!BI, not:"İklime göre beklenen doğal bitki örtüsü (BIOME1 eşikleri)."},
     {g:"yasam", t:"Toprak", ad:"Toprak", k:"arazi", am:"toprak", var:!!TP, not:"İklime ve araziye göre WRB toprak türleri."},
     {g:"yasam", t:"Tarım", ad:"Tarım", k:"arazi", am:"tarim", var:!!TR, not:"16-17. yüzyıl tarımıyla en uygun ekin (22 ekin) ya da verimlilik puanı; ısı, su, ıslaklık, toprak ve araziden."},
@@ -1672,7 +1679,7 @@ function baslat(J, resimler){
     kar: cssRampa(RAMPA.kar), dolasim: cssRampa(RAMPA.ruzgar), yukseklik: `linear-gradient(90deg,${ARAZI_DURAK.map(d => d[1]).join(",")})`,
     levha: kucukSerit(Object.values(LEVHA_RENK).slice(0, 6).map(c => `rgb(${c.join(",")})`)),
     bitki: BJ && kucukSerit(jsonRenk(BJ.biyomlar).slice(0, 8)), toprak: TPJ && kucukSerit(jsonRenk(TPJ.topraklar).slice(0, 8)),
-    kaya: KYJ && kucukSerit(jsonRenk(KYJ.gruplar).slice(0, 8)),
+    kaya: KYJ && kucukSerit(jsonRenk(kayaPaylar()).slice(0, 8)),
     tarim: TRJ && TRJ.rampa && `linear-gradient(90deg,${TRJ.rampa.map(([v, c]) => `rgb(${c.join(",")}) ${v}%`).join(",")})`,
     hayvan: HYJ && kucukSerit(jsonRenk(HYJ.topluluklar).slice(0, 8))};
   kadran.innerHTML = KATMANLAR.map((c, i) => (i && KATMANLAR[i-1].g !== c.g ? `<span class="ayrac" aria-hidden="true"></span>` : "")
@@ -1721,7 +1728,7 @@ function baslat(J, resimler){
       yagis: ay || "yıllık toplam",
       kar: ay ? `${ay} ortasında yerdeki kar` : "kar örtülü ay sayısı",
       dolasim: (ayar.dolZemin === "hiz" ? "rüzgâr hızı" : "deniz sıcaklığı") + " · " + (ay || "yıllık"),
-      arazi: m === "levha" ? "sınırlar ve volkanlar" : m === "bitki" ? "iklime göre doğal örtü" : m === "toprak" ? "WRB toprak türleri" : m === "kaya" ? "kaya grupları ve iller"
+      arazi: m === "levha" ? "sınırlar ve volkanlar" : m === "bitki" ? "iklime göre doğal örtü" : m === "toprak" ? "WRB toprak türleri" : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
         : m === "tarim" ? (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
     // küçük lejant: sürekli ölçekte şerit ve iki uç, sınıflıda en geniş sınıfların payı kadar dilimler
@@ -1734,7 +1741,7 @@ function baslat(J, resimler){
       u0 = `${Object.keys(paylar).length} sınıf`; u1 = "kara alanı"; }
     else if(katman === "arazi" && m === "levha"){ serit = KSERIT.levha; u0 = `${Object.keys(D.tk.levhalar).length} levha`; }
     else if(katman === "arazi" && m === "bitki" && BJ){ const [s, b] = pay(BJ.biyomlar); serit = s; u0 = b.ad.replace(/ \(.*\)/, ""); u1 = "%" + Math.round(b.pay*100); }
-    else if(katman === "arazi" && m === "kaya" && KYJ){ const [s, b] = pay(KYJ.gruplar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
+    else if(katman === "arazi" && m === "kaya" && KYJ){ const [s, b] = pay(kayaPaylar()); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "toprak" && TPJ){ const [s, b] = pay(TPJ.topraklar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ && !(ayar.hayvanMod === "zengin" && resimler.hayvanZengin)){ const [s, b] = pay(HYJ.topluluklar); serit = s; u0 = b.kisa || b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ){ serit = kucukSerit(Object.values(HYJ.zenginlik).map(z => `rgb(${z.renk.join(",")})`)); u0 = "az tür"; u1 = "çok tür"; }
@@ -1838,10 +1845,14 @@ function baslat(J, resimler){
         `<span><i style="background:rgb(${c.renk.join(",")})"></i>${c.kisa || c.ad} <b>%${Math.round(c.pay*100)}</b></span>`).join("") + `</div>`;
       return; }
     if(katman==="arazi" && KY && ayar.araziMod==="kaya"){
-      const liste = Object.entries(KYJ.gruplar).filter(([, t]) => t.pay >= 0.003).sort((a, b) => b[1].pay - a[1].pay);
-      el.innerHTML = araziSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">` + liste.map(([, t]) =>
+      const yz = kayaYuzey();
+      const sec = resimler.kayaYuzey ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Kaya haritası">`
+        + [["ana","Ana kaya"],["yuzey","Yüzey"]].map(([k, t]) => `<button role="radio" data-kayamod="${k}" aria-checked="${yz ? k==="yuzey" : k==="ana"}">${t}</button>`).join("") + `</div></div>` : "";
+      const liste = Object.entries(kayaPaylar()).filter(([, t]) => t.pay >= 0.003).sort((a, b) => b[1].pay - a[1].pay);
+      el.innerHTML = araziSec + sec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">` + liste.map(([, t]) =>
         `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${Math.round(t.pay*100)}</b></span>`).join("")
-        + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">Koyu çizgi: kaya ili sınırı. ${Object.keys(KYJ.iller).length} il, tektonik hikâyeden.</p>`;
+        + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">Koyu çizgi: kaya ili sınırı. ${Object.keys(KYJ.iller).length} il, tektonik hikâyeden. `
+        + (yz ? "Yüzey: ovaları, havza tabanlarını ve çölleri örten gevşek çökel (çakıl, kum, kil) de çizilir." : "Ana kaya: gevşek örtünün altındaki kaya; örtü Yüzey seçeneğinde.") + `</p>`;
       return; }
     if(katman==="arazi" && TP && ayar.araziMod==="toprak"){
       const liste = Object.entries(TPJ.topraklar).filter(([, t]) => t.pay >= 0.005).sort((a, b) => b[1].pay - a[1].pay);
@@ -1874,6 +1885,8 @@ function baslat(J, resimler){
   $("#aciklama").addEventListener("click", e => {
     const z = e.target.closest("[data-zemin]"), p = e.target.closest("#parcacik-ac"), sm = e.target.closest("[data-sicmod]"), am = e.target.closest("[data-arazimod]"), ts = e.target.closest("[data-tarimsu]"), hm = e.target.closest("[data-hayvanmod]");
     if(hm){ ayar.hayvanMod = hm.dataset.hayvanmod; ayarYaz(); katmanSec("arazi"); }
+    const km = e.target.closest("[data-kayamod]");
+    if(km){ ayar.kayaMod = km.dataset.kayamod; ayarYaz(); katmanSec("arazi"); }
     if(ts){ ayar.tarimSu = ts.dataset.tarimsu; ayarYaz(); katmanSec("arazi"); }
     const tm = e.target.closest("[data-tarimmod]");
     if(tm){ ayar.tarimMod = tm.dataset.tarimmod; ayarYaz(); katmanSec("arazi"); }
@@ -2067,8 +2080,9 @@ function baslat(J, resimler){
       return {renk: L ? `rgb(${(LEVHA_RENK[TK.levhaAt(n.lon, n.lat)] || [128,128,128]).join(",")})` : "#888", bas: L ? L.ad : "Levha yok", alt: L && L.hiz ? `${L.yon} · yılda ${virgul(L.hiz.toFixed(1))} cm` : iklim}; }
     if(m === "bitki" && BI){ const b = renkSinif(BJ.biyomlar, "bitki", BI, BJ.kesit, n); if(b) return {renk: `rgb(${b.renk.join(",")})`, bas: b.ad, alt: iklim}; }
     if(m === "kaya" && KY){ const o = kayaOku(n.lon, n.lat);
-      if(o) return {renk: `rgb(${o.g.renk.join(",")})`, bas: o.g.ad, alt: o.il ? o.il.ad : iklim};
-      const t = renkSinif(KYJ.gruplar, "kaya", KY, KYJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
+      if(o) return {renk: `rgb(${o.g.renk.join(",")})`, bas: o.g.ad,
+        alt: o.ortu && kayaYuzey() ? `altında ${o.ana.ad.toLocaleLowerCase("tr-TR")}` : o.il ? o.il.ad + (o.ortu ? " · üstü örtülü" : "") : iklim};
+      const t = renkSinif(KYJ.gruplar, katKaynak()[2], kayaRes(), KYJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
     if(m === "toprak" && TP){ const t = renkSinif(TPJ.topraklar, "toprak", TP, TPJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
     if(m === "hayvan" && HY){ const zen = ayar.hayvanMod === "zengin" && resimler.hayvanZengin;
       const t = renkSinif(zen ? HYJ.zenginlik : HYJ.topluluklar, "hayvan|" + (zen ? "z" : "t"), hayvanRes(), HYJ.kesit, n);
@@ -2664,7 +2678,7 @@ function baslat(J, resimler){
     if(resimler.yukseklik) isEkle(indeksle(resimler.yukseklik, "yuk", v => { yukDizi = v; }));
     const isler = [() => karAl(D), () => gunlukAl(D), () => gorAl("sicaklik", -1), () => gorAl("yagis", -1), () => gorAl("arazi", -1),
       () => gorAl("kar", -1), () => D.dol && gorAl("dolasim", -1), () => karHazirla(-1, false),
-      isle("bitki", BI), isle("toprak", TP), isle("kaya", KY), isle("tarim|tarim_veri", TR), isle("hayvan|t", HY),
+      isle("bitki", BI), isle("toprak", TP), isle("kaya|a", KY), isle("kaya|y", resimler.kayaYuzey), isle("tarim|tarim_veri", TR), isle("hayvan|t", HY),
       isle("tarim|tarim_yagmur_veri", resimler.tarimYagmur), isle("hayvan|z", resimler.hayvanZengin),
       isle("tarim|tarim_veri|e", resimler.tarimEkin), isle("tarim|tarim_yagmur_veri|e", resimler.tarimYagmurEkin),
 
@@ -2749,7 +2763,7 @@ async function acilis(){
   let J, resimler;
   try {
     J = await veriCek();
-    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya] = await Promise.all([
+    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey] = await Promise.all([
       ...["data/doku.png","data/yukseklik.png","data/kabartma.jpg"].map(resimYukle),
       resimYukle("data/kabartma_gri.jpg").catch(() => null),     // eski veride yok
       resimYukle("data/kabartma_bir.jpg").catch(() => null),
@@ -2784,8 +2798,8 @@ async function acilis(){
       resimYukle("data/tarim_ekin.png").catch(() => null), resimYukle("data/tarim_yagmur_ekin.png").catch(() => null),
       // kaya illeri de isteğe bağlı (gorunum/kaya_taslak.py, 8 Aralık); kaya_veri ilk istekte (veriGorsel)
       fetch("data/kaya.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
-      resimYukle("data/kaya.png").catch(() => null)]);
-    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya};
+      resimYukle("data/kaya.png").catch(() => null), resimYukle("data/kaya_yuzey.png").catch(() => null)]);
+    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekir; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi: "+tarih(J.uretim)), 600);

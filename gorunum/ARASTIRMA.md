@@ -323,6 +323,11 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
   **Hikâyeyle çatışma:** Tuzak Çanağı'nın %70'i gevşek örtü (kapalı, çok düz havza: Kalahari, Çad gibi). Hikâyede taban
   bazalt yaylası; bazalt örtünün altında duruyor, kart "Örtünün altında: bazalt (ilin ana kayası)" yazıyor. Bölgeye özel
   istisna yok (sahibi, 30 Kasım).
+- **Örtünün gösterimi (8 Aralık, sahibi: "Gevşek çökel çok gözüküyor… ilk bakışta bölgenin asıl kimliği olan kayalar belli
+  olmuyor"):** dört seçenek görselle sunuldu (düz gri örtü, yalnız ana kaya, noktalı örtü, soluk örtü); sahibi "ana kaya,
+  seçenekle yüzey"i seçti (İngiliz Jeoloji Kurumu da ana kaya ve yüzey çökeli haritalarını ayrı yayımlar). Uygulamada
+  varsayılan `data/kaya.png` örtüsüz ana kaya, katman seçeneklerinde "Yüzey" `kaya_yuzey.png`. Paylar ikisi için ayrı
+  (`pay_ana`, `pay`); gerçek Dünya karşılaştırması yüzeyle (GLiM de yüzeyi haritalar). Taslak görseli artık ana kaya.
 
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,
 volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.

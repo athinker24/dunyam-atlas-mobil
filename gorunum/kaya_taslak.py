@@ -457,6 +457,7 @@ def main():
             grp[m] = mc
         else:
             grp[m & (z >= np.quantile(z[m], 1 - MERMER_CEKIRDEK))] = mc
+    grp_ana = np.where(kara, grp, -1).copy()                 # örtünün altındaki ana kaya (nehir alüvyonu da örtü)
     grp[gevsek | alv] = GAD.index("aluvyon")
     grp[~kara] = -1
 
@@ -465,6 +466,7 @@ def main():
     top = (aw * kara).sum()
     pay_il = {il[0]: float((aw * ((sec == k) & ~alv)).sum() / top) for k, il in enumerate(ILLER)}
     pay_gr = {g: float((aw * (grp == i)).sum() / top) for i, g in enumerate(GAD)}
+    pay_ana = {g: float((aw * (grp_ana == i)).sum() / top) for i, g in enumerate(GAD)}
     print("dağlık kara %%%.1f" % (100 * (aw * dag).sum() / top))
 
     # çizim, ince ızgarada
@@ -476,7 +478,7 @@ def main():
     gyF = np.gradient(zF, axis=0) / (dy * 500); gxF = np.gradient(zF, axis=1) / (dx0 * 500)
     golge = np.clip(0.82 + 1.6 * (-gxF * 0.7 + gyF * 0.7), 0.5, 1.2)
     img = np.zeros(secf.shape + (3,), np.float32); img[:] = (28, 40, 58)
-    grpf = np.repeat(np.repeat(grp, S, 0), S, 1)
+    grpf = np.repeat(np.repeat(grp_ana, S, 0), S, 1)              # taslak görseli ana kaya (uygulamanın varsayılanı)
     for i, g in enumerate(GAD):
         img[(grpf == i) & karaF] = GRUP[g][2]
     img[karaF] *= golge[karaF, None]
@@ -506,19 +508,21 @@ def main():
     d.text((x0, y), "Kaya illeri taslağı (4. sürüm)", font=fb, fill=(240, 240, 240)); y += 34
     d.text((x0, y), "il sınırları koyu çizgi; içinde ikinci kayalar", font=f, fill=(180, 180, 180)); y += 36
     for g, (ad, ortam, renk) in GRUP.items():
-        if pay_gr.get(g, 0) <= 0:
+        if pay_ana.get(g, 0) <= 0:
             continue
         d.rectangle([x0, y + 2, x0 + 26, y + 20], fill=renk, outline=(0, 0, 0))
         d.text((x0 + 36, y), ad, font=f, fill=(230, 230, 230))
-        alt = "%s · %%%.1f" % (ortam.split(":")[0].split(";")[0], 100 * pay_gr[g])
+        alt = "%s · %%%.1f" % (ortam.split(":")[0].split(";")[0], 100 * pay_ana[g])
         alt = alt if len(alt) < 50 else alt[:47].rsplit(" ", 1)[0] + "…"
         d.text((x0 + 36, y + 20), alt, font=f, fill=(160, 160, 160))
         y += 50
     tuval.save(os.path.join(KOK, "gorunum", "kaya_taslak.png"), optimize=True)
     # veri: kaya grubu (GRUP sırası, 255 deniz) ve il; toprak kalınlığı modeli okur
     np.savez_compressed(os.path.join(KOK, "gorunum", "kaya_veri.npz"), grup=np.where(grp < 0, 255, grp).astype(np.uint8),
-                        il=np.where(sec < 0, 255, sec).astype(np.uint8), lat=lat, lon=lon, grup_ad=np.array(GAD))
-    uygulama_yaz(grp, sec, karaf, GAD, pay_gr, pay_il, B, FH, FW, r0, c0)
+                        il=np.where(sec < 0, 255, sec).astype(np.uint8), lat=lat, lon=lon, grup_ad=np.array(GAD),
+                        ana=np.where(grp_ana < 0, 255, grp_ana).astype(np.uint8), ortu=(gevsek | alv) & kara,
+                        golge=np.clip(0.82 + 1.6 * (-np.gradient(z, axis=1) / (dx0 * 500) * 0.7 + np.gradient(z, axis=0) / (dy * 500) * 0.7), 0.5, 1.2).astype(np.float32))
+    uygulama_yaz(grp_ana, (gevsek | alv) & kara, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW, r0, c0)
     print("gruplar:", {g: round(100 * v, 1) for g, v in sorted(pay_gr.items(), key=lambda t: -t[1])})
     print("iller:", {k: round(100 * v, 1) for k, v in sorted(pay_il.items(), key=lambda t: -t[1])})
     print("ust %.0f m, ızgara %dx%d" % (ust, w, h))
@@ -539,27 +543,33 @@ def _yumusak_buyut(k, n, maske):
     return out
 
 
-def uygulama_yaz(grp, sec, karaf, GAD, pay_gr, pay_il, B, FH, FW, r0, c0):
-    """Uygulamanın Yeryüzü > Kaya katmanı (8 Aralık): harita dokusunun ızgarasında (~0,033°).
-    data/kaya.png paletli: 1-16 kaya grubu, 17-32 aynı grubun il sınırındaki koyu tonu, 0 deniz.
-    data/kaya_veri.png: R = grup + 1, G = il + 1 (kart). data/kaya.json: kesit, gruplar, iller."""
+def uygulama_yaz(grp, ortu, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW, r0, c0):
+    """Uygulamanın Yeryüzü > Kaya katmanı (8 Aralık): harita dokusunun ızgarasında (~0,033°). İki harita (sahibi: gevşek
+    örtü "ilk bakışta bölgenin asıl kimliği olan kayaları" gizliyordu; seçtiği yol: varsayılan ana kaya, seçenekle yüzey):
+    data/kaya.png ana kaya (örtüsüz), data/kaya_yuzey.png yüzey (gevşek çökel örtüsüyle). Paletli: 1-16 kaya grubu, 17-32
+    aynı grubun il sınırındaki koyu tonu, 0 deniz. data/kaya_veri.png: R = ana kaya + 1, G = il + 1, B = 255 örtülü
+    (yüzey = çakıl, kum ve kil). data/kaya.json: kesit, gruplar (pay yüzey, pay_ana ana kaya), iller.
+    grp: ana kaya (örtüsüz), ortu: gevşek çökel maskesi, ikisi de kaba ızgarada."""
     h2, w2 = grp.shape[0] * 2, grp.shape[1] * 2
     m = karaf[:h2, :w2]
     gf = _yumusak_buyut(grp, len(GAD), m)
+    of = (ndimage.zoom(ortu.astype(np.float32), 2, order=1, grid_mode=True, mode="nearest") > 0.5) & m
     sf = _yumusak_buyut(np.where(grp >= 0, sec, -1), len(ILLER), m)
     gf[m & (gf < 0)] = GAD.index("ortu")
     sinir = m & ((sf != np.roll(sf, 1, 0)) | (sf != np.roll(sf, 1, 1)))
-    idx = np.where(m, gf + 1, 0).astype(np.uint8)
-    idx[sinir & (gf >= 0)] += 16
     pal = [0, 0, 0] * 256
     for i, g in enumerate(GAD):
         r = GRUP[g][2]
         pal[3 * (i + 1):3 * (i + 2)] = list(r)
         pal[3 * (i + 17):3 * (i + 18)] = [int(v * 0.55) for v in r]
-    im = Image.fromarray(idx, "P"); im.putpalette(pal)
-    im.save(os.path.join(KOK, "data", "kaya.png"), optimize=True, transparency=0)
+    yf = np.where(of, GAD.index("aluvyon"), gf)
+    for ad, k in (("kaya.png", gf), ("kaya_yuzey.png", yf)):
+        idx = np.where(m, k + 1, 0).astype(np.uint8)
+        idx[sinir & (k >= 0)] += 16
+        im = Image.fromarray(idx, "P"); im.putpalette(pal)
+        im.save(os.path.join(KOK, "data", ad), optimize=True, transparency=0)
     veri = np.zeros((h2, w2, 3), np.uint8)
-    veri[..., 0] = np.where(m, gf + 1, 0); veri[..., 1] = np.where(m, sf + 1, 0)
+    veri[..., 0] = np.where(m, gf + 1, 0); veri[..., 1] = np.where(m, sf + 1, 0); veri[..., 2] = np.where(of, 255, 0)
     Image.fromarray(veri, "RGB").save(os.path.join(KOK, "data", "kaya_veri.png"), optimize=True)
     dla, dlo = (B[3] - B[1]) / FH, (B[2] - B[0]) / FW
     kesit = [B[0] + c0 * dlo, B[3] - (r0 + h2) * dla, B[0] + (c0 + w2) * dlo, B[3] - r0 * dla]
@@ -567,13 +577,14 @@ def uygulama_yaz(grp, sec, karaf, GAD, pay_gr, pay_il, B, FH, FW, r0, c0):
              kesit=[round(v, 6) for v in kesit],
              gruplar={str(i + 1): dict(ad=GRUP[g][0], ortam=GRUP[g][1],
                                        ne=GRUP_BILGI[g][0], ornek=GRUP_BILGI[g][1], renk=list(GRUP[g][2]),
-                                       pay=round(pay_gr.get(g, 0.0), 4)) for i, g in enumerate(GAD)},
+                                       pay=round(pay_gr.get(g, 0.0), 4), pay_ana=round(pay_ana.get(g, 0.0), 4)) for i, g in enumerate(GAD)},
              iller={str(k + 1): dict(ad=il[0], grup=GAD.index(il[3]) + 1, ne=il[6],
                                      ikinci=[GAD.index(x[0]) + 1 for x in IKINCI.get(il[0], [])],
                                      pay=round(pay_il.get(il[0], 0.0), 4)) for k, il in enumerate(ILLER)})
     with open(os.path.join(KOK, "data", "kaya.json"), "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, indent=1)
-    print("kaya.png %dx%d %.0f KB, kaya_veri.png %.0f KB" % (w2, h2, os.path.getsize(os.path.join(KOK, "data", "kaya.png")) / 1024,
+    print("kaya.png (ana) %dx%d %.0f KB, kaya_yuzey.png %.0f KB, kaya_veri.png %.0f KB" % (w2, h2, os.path.getsize(os.path.join(KOK, "data", "kaya.png")) / 1024,
+                                                           os.path.getsize(os.path.join(KOK, "data", "kaya_yuzey.png")) / 1024,
                                                            os.path.getsize(os.path.join(KOK, "data", "kaya_veri.png")) / 1024))
 
 
