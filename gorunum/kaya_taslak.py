@@ -54,7 +54,7 @@ GRUP = {
     "yarik":    ("Bazalt ve çakıltaşı",          "kıta yarığı",                                     (150, 70, 60)),    # vb + ss
     "yesiltas": ("Yeşil şist",                   "yeşil taş kuşağı: çok eski volkanik ve tortul",   (95, 160, 105)),   # mt
     "ofiyolit": ("Serpantinit ve peridotit",     "ofiyolit: karaya bindirmiş okyanus tabanı",       (40, 105, 80)),    # pu
-    "aluvyon":  ("Çakıl, kum ve kil",            "nehir ovası ve delta (gevşek çökel)",             (200, 214, 222)),  # su
+    "aluvyon":  ("Çakıl, kum ve kil",            "gevşek çökel: ova, havza tabanı, delta, çöl kumu", (200, 214, 222)),  # su
 }
 
 # Uygulamadaki kart için: grubun kısa açıklaması ve Dünya'dan örneği
@@ -74,7 +74,7 @@ GRUP_BILGI = {
     "yarik":    ("Bazalt akıntıları ve aralarında karasal çakıltaşı. Kıtanın yarıldığı çukurlarda.", "Doğu Afrika Yarığı, Kızıldeniz kıyısı"),
     "yesiltas": ("Klorit ve epidotla yeşillenmiş metamorfik kaya (eski bazalt ve tortul). Kalkanların içindeki çok eski kuşaklarda; altın ve maden yatakları.", "Abitibi (Kanada), Barberton (Güney Afrika)"),
     "ofiyolit": ("Serpantinit ve peridotit (manto kayası). Karaya bindirmiş eski okyanus tabanında; toprağı cılız.", "Troodos (Kıbrıs), Umman"),
-    "aluvyon":  ("Pekişmemiş çakıl, kum ve kil. Nehir taşkın ovasında ve deltada birikir.", "Nil Deltası, Mississippi Ovası"),
+    "aluvyon":  ("Pekişmemiş çakıl, kum ve kil: genç örtü, altında ilin ana kayası durur. Düz ovalarda, havza tabanlarında, deltalarda ve çöllerde birikir.", "Nil Deltası, Kalahari kumları, Batı Sibirya Ovası"),
 }
 
 # İllerin içindeki ikinci (ve üçüncü) kayalar: (grup, ilin payı, yerleşim)
@@ -376,6 +376,24 @@ def main():
     alv &= kara & ~dag & (egim < 4.0) & (fark < 250)
     alv = ndimage.binary_opening(alv, iterations=1)
 
+    # Gevşek çökel örtüsü (8 Aralık, sahibi: "tutmayan oranlar varsa düzeltelim"): yalnız nehir koridoru %2,5 veriyordu,
+    # GLiM'de kıtalar %14,5-63. Gerçek Dünya'da ayarlanmış lojistik kural (gevsek_ayar.py, gevsek_ayar.json): eğim, rölyef,
+    # yükseklik, havza dibi, çöl/bozkır, son buzul çağı buzu. Katsayı ve eşik olduğu gibi; pay Dünyam'ın arazisinden çıkar.
+    GA = json.load(open(os.path.join(KOK, "gorunum", "gevsek_ayar.json"), encoding="utf-8"))
+    import importlib.util as _iu
+    _s = _iu.spec_from_file_location("gevsek_ayar", os.path.join(KOK, "gorunum", "gevsek_ayar.py")); GV = _iu.module_from_spec(_s); _s.loader.exec_module(GV)
+    kb = np.array(Image.open(os.path.join(KOK, "data", "doku.png")))[r0:r1, c0:c1, 2][::2, ::2][:h, :w]
+    BZ = np.load(os.path.join(KOK, "buzul", "_izler.npz"))
+    bi = np.clip(np.searchsorted(-BZ["lat"], -lat), 0, len(BZ["lat"]) - 1); bj = np.clip(np.searchsorted(BZ["lon"], lon), 0, len(BZ["lon"]) - 1)
+    buz_lgm = BZ["ortu"][bi][:, bj]
+    Xg = GV.ozellik(z, dy, dxr, kara, np.isin(kb, (4, 5)), np.isin(kb, (6, 7)), buz_lgm)
+    Pg = 1 / (1 + np.exp(-np.clip(Xg @ np.array(GA["katsayi"]), -30, 30)))
+    esik_g = GA["esik"]
+    if os.environ.get("GEVSEK_PAY"):                        # deneme: Dünyam'ın payını sabitleyen eşik
+        aw_ = np.cos(np.radians(lat))[:, None] * kara; srt = np.argsort(-Pg[kara]); kum = np.cumsum(aw_[kara][srt]) / aw_.sum()
+        esik_g = float(Pg[kara][srt][np.searchsorted(kum, float(os.environ["GEVSEK_PAY"]))])
+    gevsek = kara & (Pg >= esik_g)
+
     # kaya grubu haritası: ilin ana kayası, sonra ikinci kayalar, en üstte alüvyon
     GAD = list(GRUP)
     grp = np.full((h, w), -1, int)
@@ -439,7 +457,7 @@ def main():
             grp[m] = mc
         else:
             grp[m & (z >= np.quantile(z[m], 1 - MERMER_CEKIRDEK))] = mc
-    grp[alv] = GAD.index("aluvyon")
+    grp[gevsek | alv] = GAD.index("aluvyon")
     grp[~kara] = -1
 
     # paylar

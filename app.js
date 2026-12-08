@@ -1223,6 +1223,7 @@ function baslat(J, resimler){
     const {g, il} = o, ana = il && KYJ.gruplar[il.grup];
     const ik = il ? il.ikinci.map(k => KYJ.gruplar[k]).filter(Boolean).map(x => x.ad.toLocaleLowerCase("tr-TR")) : [];
     return kalem("Kaya", g.ad, `<p>${g.ne}</p><p class="soluk">Oluştuğu ortam: ${g.ortam}. Dünya'da: ${g.ornek}.</p>`
+      + (il && ana && ana !== g && g.ad === "Çakıl, kum ve kil" ? `<p>Örtünün altında: ${ana.ad.toLocaleLowerCase("tr-TR")} (ilin ana kayası).</p>` : "")
       + (il ? `<p>${il.ad}: ${il.ne}.</p><p class="soluk">İlin ana kayası ${ana ? ana.ad.toLocaleLowerCase("tr-TR") : "—"}`
         + (ik.length ? `; içinde ${ik.join(", ")}` : "") + `.</p>` : ""), `rgb(${g.renk.join(",")})`);
   }

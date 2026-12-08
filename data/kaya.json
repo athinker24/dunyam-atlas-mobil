@@ -17,7 +17,7 @@
     160,
     178
    ],
-   "pay": 0.0848
+   "pay": 0.0715
   },
   "2": {
    "ad": "Şist ve gnays",
@@ -29,7 +29,7 @@
     100,
     140
    ],
-   "pay": 0.1456
+   "pay": 0.1073
   },
   "3": {
    "ad": "Granit",
@@ -41,7 +41,7 @@
     80,
     80
    ],
-   "pay": 0.0785
+   "pay": 0.0626
   },
   "4": {
    "ad": "Kuvarsit ve şist",
@@ -53,7 +53,7 @@
     120,
     190
    ],
-   "pay": 0.0812
+   "pay": 0.0541
   },
   "5": {
    "ad": "Fliş",
@@ -65,7 +65,7 @@
     160,
     215
    ],
-   "pay": 0.041
+   "pay": 0.0366
   },
   "6": {
    "ad": "Kireçtaşı",
@@ -77,7 +77,7 @@
     200,
     220
    ],
-   "pay": 0.0693
+   "pay": 0.0487
   },
   "7": {
    "ad": "Mermer",
@@ -101,7 +101,7 @@
     195,
     130
    ],
-   "pay": 0.1858
+   "pay": 0.1107
   },
   "9": {
    "ad": "Çakıltaşı ve kumtaşı",
@@ -113,7 +113,7 @@
     220,
     100
    ],
-   "pay": 0.0872
+   "pay": 0.0518
   },
   "10": {
    "ad": "Kızıl kumtaşı ve kaya tuzu",
@@ -125,7 +125,7 @@
     120,
     80
    ],
-   "pay": 0.0664
+   "pay": 0.0317
   },
   "11": {
    "ad": "Bazalt",
@@ -137,7 +137,7 @@
     80,
     120
    ],
-   "pay": 0.0887
+   "pay": 0.0313
   },
   "12": {
    "ad": "Andezit ve tüf",
@@ -149,7 +149,7 @@
     140,
     50
    ],
-   "pay": 0.0271
+   "pay": 0.0204
   },
   "13": {
    "ad": "Bazalt ve çakıltaşı",
@@ -161,7 +161,7 @@
     70,
     60
    ],
-   "pay": 0.0053
+   "pay": 0.0027
   },
   "14": {
    "ad": "Yeşil şist",
@@ -173,7 +173,7 @@
     160,
     105
    ],
-   "pay": 0.0076
+   "pay": 0.0068
   },
   "15": {
    "ad": "Serpantinit ve peridotit",
@@ -185,19 +185,19 @@
     105,
     80
    ],
-   "pay": 0.0034
+   "pay": 0.0025
   },
   "16": {
    "ad": "Çakıl, kum ve kil",
-   "ortam": "nehir ovası ve delta (gevşek çökel)",
-   "ne": "Pekişmemiş çakıl, kum ve kil. Nehir taşkın ovasında ve deltada birikir.",
-   "ornek": "Nil Deltası, Mississippi Ovası",
+   "ortam": "gevşek çökel: ova, havza tabanı, delta, çöl kumu",
+   "ne": "Pekişmemiş çakıl, kum ve kil: genç örtü, altında ilin ana kayası durur. Düz ovalarda, havza tabanlarında, deltalarda ve çöllerde birikir.",
+   "ornek": "Nil Deltası, Kalahari kumları, Batı Sibirya Ovası",
    "renk": [
     200,
     214,
     222
    ],
-   "pay": 0.0254
+   "pay": 0.359
   }
  },
  "iller": {

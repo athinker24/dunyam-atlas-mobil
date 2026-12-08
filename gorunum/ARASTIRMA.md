@@ -299,6 +299,30 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
   Carrara ve Kiklad mermerlerine rağmen). Kaba kutularda: Türkiye %0,92 (kireçtaşının %6'sı), Alpler %2,9, Apalaşlar %0,93,
   İskandinav Kaledonyaları %1,65 (oradaki karbonatın tamamı başkalaşmış). Dünyam %0,3 (kireçtaşının %4,2'si): oranı gerçeğin
   alt sınırına yakın, alanı ~2/3'ü.
+- **Gerçek Dünya ile son karşılaştırma (8 Aralık, sahibi: "tutmayan oranlar varsa onları düzeltelim"):** altı kümede
+  (gevşek, tortul, kireçtaşı, kristalin, bazik, volkanik; GLiM birinci düzey sınıfları ve taslağın grupları aynı kümelere)
+  gerçek kıtaların aralığıyla (GLiM çokgen merkezleri, kaba kıta kutuları, buzsuz kara, alan ağırlıklı):
+
+  | küme | Dünya | kıtaların aralığı | Dünyam önce | Dünyam şimdi |
+  |---|---|---|---|---|
+  | gevşek | %27,2 | %14,5 (K. Amerika) - %62,7 (Avustralya) | %2,5 | %35,9 |
+  | tortul | %34,6 | %22,1 (Afrika) - %47,4 (Avrupa) | %38,0 | %23,1 |
+  | kireçtaşı | %8,7 | %1,6 (G. Amerika) - %14,4 (Avrupa) | %7,2 | %5,1 |
+  | kristalin | %21,2 | %6,2 (Avustralya) - %28,5 (Afrika) | %39,8 | %30,2 |
+  | bazik | %4,6 | %2,6 (Avustralya) - %6,1 (Asya) | %9,7 | %3,6 |
+  | volkanik | %3,7 | %0,7 (Afrika) - %5,7 (G. Amerika) | %2,7 | %2,0 |
+
+  Üç küme aralık dışındaydı ve kök neden tekti: gevşek çökel yalnız büyük nehir koridorlarındaydı. Gerçekte ovaları, havza
+  tabanlarını, çölleri örtüyor ve altındaki kalkanı, bazalt yaylasını gizliyor. Kural gerçek Dünya'da ayarlandı
+  (`gevsek_ayar.py` → `gevsek_ayar.json`; lojistik, GLiM 'su' sınıfı, z3; doğruluk %77,6, kappa 0,44, gevşeğin %60'ı bulunuyor):
+  eğim (en güçlü, eksi), havza dibi (eksi: dipte daha çok), yükseklik (artı: yüksek iç havzalar), çöl ve bozkır (artı), son buzul
+  çağı buzu (eksi: Kanada ve İskandinav kalkanlarında buz örtüyü kazımış). Katsayı ve eşik Dünyam'a olduğu gibi uygulandı;
+  pay Dünyam'ın arazisinden çıktı. Dünyam şimdi Afrika'ya benziyor (gevşek %36, tortul %22, kristalin %28,5); kristalin
+  %30,2 ile en yüksek kıtanın 1,7 puan üstünde, bırakıldı. Dünyam'ın gevşek payını Dünya ortalamasına (%27) indiren eşik
+  denendi: kristalin %33'e çıkıyor (daha kötü), Tuzak Çanağı yine %61 örtülü; seçilmedi.
+  **Hikâyeyle çatışma:** Tuzak Çanağı'nın %70'i gevşek örtü (kapalı, çok düz havza: Kalahari, Çad gibi). Hikâyede taban
+  bazalt yaylası; bazalt örtünün altında duruyor, kart "Örtünün altında: bazalt (ilin ana kayası)" yazıyor. Bölgeye özel
+  istisna yok (sahibi, 30 Kasım).
 
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,
 volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.

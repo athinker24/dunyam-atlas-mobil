@@ -832,5 +832,8 @@ Kadranda Yeryüzü > Kaya: 15 kaya grubu, il sınırları koyu ince çizgi. `gor
 hikâyesi, içindeki ikinci kayalar). Veri ~0,5 MB. `sw.js` v23. Test 38/38 (Kaya katmanı GL dokusu, balon, kart satırı).
 Grup adları yalnız kaya adı (sahibi: "bir standart belirle"; ör. "Volkan yayı" → "Andezit ve tüf", "Genç kıvrım kuşağı" → "Fliş"),
 ortam kartta ayrı satırda. Mermer grubu eklendi (`mermer` dalı; sahibi: "Bizde mermer hiç yok gibi"): yaşlı dağ ilinin
-kireçtaşı mermere döner, karanın %0,3'ü (Mor çekirdeği, Köprü, Mavi). Bilinen: kaya haritası taslak; il sınırları Dijkstra yayılımından, 0,066°'de basamaklı. Main'e girmedi.
+kireçtaşı mermere döner, karanın %0,3'ü (Mor çekirdeği, Köprü, Mavi). Gerçek Dünya'yla son karşılaştırmada gevşek çökel
+(%2,5), kristalin (%40) ve bazik (%9,7) gerçek kıtaların aralığı dışındaydı: gerçek Dünya'da ayarlanmış gevşek örtü kuralı
+(`gorunum/gevsek_ayar.py`) eklendi, şimdi %36 / %30 / %3,6 (Afrika'ya benzer); Tuzak Çanağı'nın %70'i örtülü, bazalt kartta
+"örtünün altında". Ayrıntı `gorunum/ARASTIRMA.md`. Bilinen: kaya haritası taslak; il sınırları Dijkstra yayılımından, 0,066°'de basamaklı. Main'e girmedi.
 

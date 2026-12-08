@@ -1,0 +1,30 @@
+{
+ "girdi": [
+  "sabit",
+  "log_rolyef",
+  "log_egim",
+  "z_km",
+  "cukur",
+  "col",
+  "bozkir",
+  "buzul",
+  "col_x_duz"
+ ],
+ "katsayi": [
+  1.0884,
+  0.0025,
+  -1.0307,
+  0.3162,
+  -1.7795,
+  0.9241,
+  0.7671,
+  -1.3245,
+  0.02
+ ],
+ "esik": 0.4089,
+ "gozlenen_pay": 0.2791,
+ "dogruluk": 0.7757,
+ "kappa": 0.4425,
+ "gevsegin_bulunan_payi": 0.5981,
+ "not_": "GLiM su sınıfı, z3 (~4,9 km), 72°K-72°G, buzsuz kara; eşik payı eşitler"
+}
