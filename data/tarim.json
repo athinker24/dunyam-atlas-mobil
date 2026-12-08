@@ -6,8 +6,8 @@
   43.25275150602409,
   64.95964071428571
  ],
- "ortalama": 38.2,
- "ortalama_yagmur": 36.5,
+ "ortalama": 38.5,
+ "ortalama_yagmur": 36.9,
  "yukseklik": 1015,
  "rampa": [
   [
@@ -131,8 +131,8 @@
     70
    ],
    "deger": 1.0,
-   "pay": 0.4057,
-   "pay_yagmur": 0.4183
+   "pay": 0.4194,
+   "pay_yagmur": 0.4351
   },
   {
    "kod": "arpa",
@@ -173,8 +173,8 @@
     120
    ],
    "deger": 0.62,
-   "pay": 0.035,
-   "pay_yagmur": 0.0357
+   "pay": 0.0334,
+   "pay_yagmur": 0.0338
   },
   {
    "kod": "misir",
@@ -187,8 +187,8 @@
     48
    ],
    "deger": 1.22,
-   "pay": 0.1274,
-   "pay_yagmur": 0.1608
+   "pay": 0.124,
+   "pay_yagmur": 0.1546
   },
   {
    "kod": "celtik",
@@ -201,8 +201,8 @@
     216
    ],
    "deger": 1.72,
-   "pay": 0.1333,
-   "pay_yagmur": 0.0788
+   "pay": 0.1254,
+   "pay_yagmur": 0.0709
   },
   {
    "kod": "sorgum",
@@ -229,8 +229,8 @@
     120
    ],
    "deger": 0.77,
-   "pay": 0.0028,
-   "pay_yagmur": 0.0037
+   "pay": 0.0022,
+   "pay_yagmur": 0.0031
   },
   {
    "kod": "patates",
@@ -243,8 +243,8 @@
     170
    ],
    "deger": 0.54,
-   "pay": 0.0004,
-   "pay_yagmur": 0.0005
+   "pay": 0.0002,
+   "pay_yagmur": 0.0003
   },
   {
    "kod": "tpatates",
@@ -467,8 +467,8 @@
     78
    ],
    "alt": 10,
-   "pay": 0.0943,
-   "pay_yagmur": 0.1
+   "pay": 0.0938,
+   "pay_yagmur": 0.0996
   },
   "3": {
    "ad": "Düşük",
@@ -480,8 +480,8 @@
     92
    ],
    "alt": 20,
-   "pay": 0.1981,
-   "pay_yagmur": 0.2133
+   "pay": 0.1804,
+   "pay_yagmur": 0.1916
   },
   "4": {
    "ad": "Orta",
@@ -493,8 +493,8 @@
     100
    ],
    "alt": 40,
-   "pay": 0.1843,
-   "pay_yagmur": 0.1837
+   "pay": 0.206,
+   "pay_yagmur": 0.2085
   },
   "5": {
    "ad": "Yüksek",
@@ -506,8 +506,8 @@
     90
    ],
    "alt": 60,
-   "pay": 0.1876,
-   "pay_yagmur": 0.1908
+   "pay": 0.1841,
+   "pay_yagmur": 0.1883
   },
   "6": {
    "ad": "Çok yüksek",
@@ -519,8 +519,8 @@
     82
    ],
    "alt": 80,
-   "pay": 0.0985,
-   "pay_yagmur": 0.0717
+   "pay": 0.0984,
+   "pay_yagmur": 0.0716
   },
   "7": {
    "ad": "Buz",

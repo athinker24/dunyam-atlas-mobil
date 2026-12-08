@@ -126,7 +126,17 @@ bozkır (11) olur. Dayanak: yangınsız dünyada kapalı orman %27 → %56 (Bond
 yağışta yangınla otlak kalır, orman yangından korunan yarlarda tutunur (USDA FEIS). 0.90 ve 300 m çıkarımdır, ölçülmüş eşik değil.
 Kapatmak: `YANGIN = False`. Etki (deney-dunya-k5): kara bozkır payı %4.4 → %9.6, çoğu orman-otlak geçiş şeritlerinde.
 
+**8 Aralık: bütün enlemlere genişledi** (sahibi, gerçek Dünya karşılaştırmasından sonra: "Bu yangın olayını ekleyemez miyiz
+modele?", sonra "1 olsun"). `yangin_maske`: bir orman hücresi (tropik yağmur ve mevsimsel, ılık, ılıman, karışık, kuru ağaçlık;
+tayga ve soğuk yaprak döken hariç) nem oranı < 0.90, kurak mevsimin birikimli su açığı (yağış eksi potansiyel buharlaşma, iki
+yıl dönülür; `su_acigi`) yıllık potansiyel buharlaşmanın %25'inden derin, en az bir büyüme ayında yağış < PE/2 ve rölyef
+< 300 m ise yanar. Yerine kışa göre açık örtü gelir (`yangin_hedef`): Tc ≥ 18 tropik kuru orman ve savan, 5-18 kuru ağaçlık ve
+açık orman, < 5 bozkır. Gerçek Dünya'da (`gercek/README.md` → "Bitki ve hayvanlar"; Ramankutty ve Foley 1999 ve RESOLVE ile):
+biyom uyumu %48,2 → 48,8, topluluk %59,6 → 59,7. Kazanç küçük: aynı iklimde orman ile savan iki kararlı durum, hangisinin
+olduğunu yangın geçmişi belirler (Staver vd. 2011). Su açığı mm yerine orana bağlı, çünkü sabit −300 mm serin iklimde çok sert:
+Tuzak Çanağı'nın bozkırını %44'ten %34'e indiriyordu; oranla %44'te kalıyor.
+
 ## İnce ızgara (2 Aralık)
 
 Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
-Yangın otlağı maskesi kaba ızgarada (rölyef penceresi) hesaplanıp büyütülür, ince ızgarada da yalnız ılıman orman ve Tc < 5 °C piksellerine uygulanır.
+Yangın maskesi kaba ızgarada (rölyef penceresi) hesaplanıp büyütülür, ince ızgarada yanan orman sınıflarına uygulanır; açık örtü ince Tc ile seçilir (8 Aralık).

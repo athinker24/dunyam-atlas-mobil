@@ -786,3 +786,12 @@ uygunluk × değer × yılda hasat; değer 2010 hasat alanından koşullu logitl
 gece sıcaklığı, derece-gün sınırları, çeltikte teras, sızma, set içi birikim, su altı pH. Gerçek Dünya'da ekin kimliği
 %23 → %45. Dünyam: buğday %35, mısır %19, çeltik %10, yulaf %3, zeytin %2 (önce buğday %24, patates %10, nohut %7, arpa
 %6,5); arpa %0,7'ye düştü (değer modern tercihten; bozkırın en uygun ekini artık buğday). Telefonda bakılacak.
+
+## Birleşik yangın kuralı (8 Aralık, `yangin-kurali` dalı; sahibi: "Bu yangın olayını ekleyemez miyiz modele?", sonra "1 olsun")
+Gerçek Dünya karşılaştırmasından (`gercek-bitki-hayvan` dalı, `gercek/README.md` → "Bitki ve hayvanlar") sonra: yangın kuralı
+yalnız kışı soğuk ormanlardan bütün enlemlere genişledi (`bitki/bitki.py` yangin_maske, yangin_hedef, su_acigi; `BITKI.md`).
+Orman hücresi nem oranı < 0,90, kurak mevsim su açığı yıllık PE'nin %25'inden derin, bir büyüme ayında P < PE/2 ve düzse yanar;
+yerine tropik savan, açık orman ya da bozkır. Sabit −300 mm denendi, çanağı %44'ten %34'e indirdiği için oran seçildi.
+Dünyam: ılık yaprak dökmeyen orman %7,2 → 3,5, kuru ağaçlık ve açık orman %4,4 → 8,1, tropik savan 6,9 → 7,4, mevsimsel orman
+2,5 → 2,0; savan sürüleri %16,4 → 20,2, ılıman orman 18,7 → 15,3. Tuzak Çanağı aynı (bozkır %44, bozkır sürüleri %37).
+Gerçek Dünya: biyom uyumu %48,2 → 48,8, topluluk %59,6 → 59,7. Test 36/36. Main'e girmedi.
