@@ -5,7 +5,7 @@
 
 Sahibi (8 Aralık): "... uygulamaya koy. Sonra bizimkini koş. Sonra karşılaştırma yapalım". Kurallar Dünyam'dakinin
 kendisi, kod oradan yüklenir (değişirse burası da değişir):
-  biyom      bitki/bitki.py siniflandir (BIOME1 eşikleri ve Köppen düzeltmeleri) ve yangin_otlagi
+  biyom      bitki/bitki.py siniflandir (BIOME1 eşikleri ve Köppen düzeltmeleri) ve yangın kuralı (yangin_maske)
   topluluk   hayvan/hayvan.py BIYOM_TOPLULUK, dağ (>= 2200 m ve eğim >= 120), sulak alan (büyük nehir ve göl kıyısı,
              < 1200 m, eğim < 80)
   zenginlik  hayvan/hayvan.py zenginlik(AET, yıllık sıcaklık, yerel yükseklik std, sulak)
@@ -16,7 +16,7 @@ Girdiler, Dünyam'daki karşılıklarıyla:
                     atmosfer üstü ışınım Dünya yörüngesiyle (tarim.py atmosfer_ustu_isinim). Buzul = yıl boyunca biriken kar
   Köppen            motor/koppen.py, aynı WorldClim'den (Beck'in gözlenen haritası değil: model kendi iklim sınıfını kullanır)
   yükseklik, eğim   ETOPO 2022 (veri/yuk z4, z3'e ortalama); eğim tarim.py egim_olc (Dünyam ölçeği) × EGIM_OLCEK
-  yerel rölyef      yangın otlağı penceresi ve zenginlikteki yükseklik std Dünyam'ın kaba ızgarasına yakın 9,8 km'de
+  yerel rölyef      yangın kuralının penceresi ve zenginlikteki yükseklik std Dünyam'ın kaba ızgarasına yakın 9,8 km'de
                     (z3'ün 2 x 2'si) hesaplanır, z3'e büyütülür
   nehir, göl        Natural Earth (veri/su.json): kademe (scalerank) <= NEHIR_KADEME nehirler ve bütün göller. Dünyam'da
                     debisi >= 200 m³/s olan kollar; Natural Earth'te debi yok, kademe vekil
@@ -134,7 +134,8 @@ def main():
 
     k = np.zeros((H, W), np.uint8); K = np.zeros((H, W), np.uint8)
     AET = np.zeros((H, W), np.float32); alfa = np.zeros((H, W), np.float32); buz = np.zeros((H, W), bool)
-    kuru_ay = np.zeros((H, W), bool); Tc = np.zeros((H, W), np.float32)
+    kuru_ay = np.zeros((H, W), bool); Tc = np.zeros((H, W), np.float32); acik = np.zeros((H, W), np.float32)
+    PEy_ = np.zeros((H, W), np.float32)
     for i0 in range(0, H, 256):
         s = slice(i0, i0 + 256)
         Ts, Ps = T[:, s], P[:, s]
@@ -146,22 +147,23 @@ def main():
         K[s] = koppen.classify(Ts, Ps)
         k[s] = BK.siniflandir(Tc[s], Tw, gdd5, gdd0, alfa[s], buz[s], K[s])
         kuru_ay[s] = ((Ts > 5) & (Ps < 0.5 * PE)).any(0)
+        acik[s] = BK.su_acigi(Ps, PE); PEy_[s] = PEy
     print("biyom %.0f s" % (time.time() - t0), flush=True)
 
-    # yangınla ayakta kalan otlak: bitki.yangin_otlagi'nın kuralı; rölyef 9,8 km'lik hücrede ~50 km pencere (Dünyam'ın
+    # yangınla açık kalan orman: bitki.yangin_maske; rölyef 9,8 km'lik hücrede ~50 km pencere (Dünyam'ın
     # kaba ızgarasıyla aynı ölçek), kuru ay z3'te
     h2, w2 = H // 2, W // 2
     z2 = np.maximum(z, 0).reshape(h2, 2, w2, 2).mean((1, 3))
     n = max(3, int(round(BK.YANGIN_PENCERE_KM / (180 / h2 * 111.0))) | 1)
     rolyef = ndimage.maximum_filter(z2, n, mode=("nearest", "wrap")) - ndimage.minimum_filter(z2, n, mode=("nearest", "wrap"))
     rolyef = np.repeat(np.repeat(rolyef, 2, 0), 2, 1)
-    yo = np.isin(k, (5, 6, 16)) & (Tc < 5) & (alfa < BK.YANGIN_ALFA) & kuru_ay & (rolyef < BK.YANGIN_ROLYEF) if BK.YANGIN else np.zeros_like(kara)
-    k[yo] = 11
+    yo = BK.yangin_maske(k, alfa, acik, PEy_, kuru_ay, rolyef)          # bitki.py'nin kuralı (8 Aralık'tan beri bütün enlemlerde)
+    k[yo] = BK.yangin_hedef(Tc)[yo]
     k[~kara] = 0
-    del rolyef, kuru_ay
+    del rolyef, kuru_ay, acik, PEy_
     Tort = T.mean(0); del T, P
     wgt = np.cos(np.radians(lat))[:, None] * kara
-    print("yangın otlağı kara payı %.3f" % (wgt[yo].sum() / wgt.sum()), flush=True)
+    print("yangınla açık kalan orman, kara payı %.3f" % (wgt[yo].sum() / wgt.sum()), flush=True)
 
     # hayvan: hayvan.py'nin ince ızgara kuralları (sulak koridor ~10 km, göl kıyısı ~15 km, yumuşatma 1,5 kaba hücre)
     nh, gl = su_maskeleri(H, W)

@@ -211,17 +211,17 @@ topluluk ve zenginlik). Girdiler WorldClim (z3, ~4,9 km), su/akim.py ile aynı k
 nehirleri (kademe ≤ 6, Dünyam'daki ≥ 200 m³/s yerine) ve gölleri. Yangın otlağı penceresi ve zenginlikteki yükseklik std
 9,8 km'lik hücrede (Dünyam'ın kaba ızgarasına yakın).
 
-Karşılaştırma (`yasam_kiyas.py`; alan ağırlıklı, buzsuz kara; görseller `gercek/kiyas/`, yayınlanmaz):
+Karşılaştırma (`yasam_kiyas.py`; alan ağırlıklı, buzsuz kara; görseller `gercek/kiyas/`, yayınlanmaz). 8 Aralık birleşik yangın kuralından sonra; parantezde önceki:
 
 | ölçü | değer |
 |---|---|
-| biyom, aynı sınıf (16 sınıf) | %48,2, kappa 0,44 |
-| biyom, sekiz geniş grup | %62,1, kappa 0,55 |
-| orman / açık / çöl / tundra | %74,6, kappa 0,62 |
-| biyom, tarım alanı > %50 (Potapov 2019, RF'nin BIOME3 doldurmasının vekili, karanın %8,4'ü) çıkarılınca | %49,1 |
+| biyom, aynı sınıf (16 sınıf) | %48,8, kappa 0,45 (%48,2, 0,44) |
+| biyom, sekiz geniş grup | %61,7, kappa 0,54 (%62,1) |
+| orman / açık / çöl / tundra | %73,9, kappa 0,61 (%74,6) |
+| biyom, tarım alanı > %50 (Potapov 2019, RF'nin BIOME3 doldurmasının vekili, karanın %8,4'ü) çıkarılınca | %49,7 (%49,1) |
 | buz (Beck EF ile modelin buzulu), ortak alan / birleşim | %95 |
-| topluluk, aynı sınıf (10 sınıf) | %59,6, kappa 0,53 |
-| topluluk, dağ ve sulak alan dışı: model-RESOLVE / RF'den türetilen-RESOLVE | %63,3 / %60,8 |
+| topluluk, aynı sınıf (10 sınıf) | %59,7, kappa 0,53 (%59,6) |
+| topluluk, dağ ve sulak alan dışı: model-RESOLVE / RF'den türetilen-RESOLVE | %63,4 / %60,8 (%63,3) |
 | dağ: gözlem %3,8, model %4,1, ortak / birleşim | %43 |
 | sulak alan: gözlem %1,3, model %4,3, ortak / birleşim | %3 |
 | tür zenginliği, Spearman (bileşik; memeli, kuş, kurbağa) | 0,86 (0,78; 0,80; 0,88); ~1,4° bloklarda 0,88 |
@@ -275,7 +275,7 @@ Seçenekler (gerçek Dünya, RF'ye uyum / RESOLVE topluluk uyumu; Dünyam'a etki
 
 | seçenek | RF biyom | RESOLVE topluluk | Dünyam |
 |---|---|---|---|
-| şimdiki | %48,2 (κ 0,44) | %59,6 | |
+| yangın kuralı genişlemeden önce | %48,2 (κ 0,44) | %59,6 | |
 | A: yağmur ormanı α ≥ 0,80, mevsimsel 0,70-0,80, örtüşme kalkar | %51,7 (κ 0,48) | %59,3 | yağmur ormanı %0 → 2,8, tropik savan 6,9 → 4,6 |
 | A + B: çöl sıcak/soğuk Köppen h ile (kodda kurak çalılık için zaten böyle) | %53,4 (κ 0,49) | %59,3 | sıcak çöl 6,9 → 3,7, soğuk çöl 12,8 → 16,0; çanakta değişiklik yok |
 | A + B + C: Tw ≥ 22 ve α ≥ 0,10 kurak çalılık | %55,5 (κ 0,52) | %57,8 | sıcak çöl → %0,7; 12-30°K kuşağında kurak çalılık 18 → 28 |
@@ -297,6 +297,14 @@ alanlar daha kuru ve düz (α 0,85 ve 0,92; rölyef 242 ve 414 m). Kural olarak 
 (MCWD < −300, kurak ay ≥ 4, rölyef < 300 m) biyom +0,3, topluluk +0,5 puan; ılık kuşakta orman → açık orman (α < 0,85,
 rölyef < 300 m) +0,4 ve +0,4 daha; serin kuraldaki eşik değişiklikleri ±0,1. Toplam ~+0,7 / +0,9. Kazanç küçük, çünkü aynı
 iklimde yerin yarısı orman yarısı savan: hangisinin yandığını iklim değil geçmiş belirliyor (Staver vd. 2011, iki kararlı durum).
+
+Uygulanan (8 Aralık, sahibi: "1 olsun"): kural bütün enlemlere genişletildi (`bitki/bitki.py` yangin_maske; Dünyam ve bu atlas
+aynı kodu kullanır). Bir orman hücresi (tropik, ılık, ılıman, karışık, kuru ağaçlık; tayga hariç) nem oranı < 0,90, kurak mevsimin
+birikimli su açığı yıllık potansiyel buharlaşmanın %25'inden derin, en az bir büyüme ayında yağış < PE/2 ve ~50 km'de rölyef
+< 300 m ise yanar; yerine kışa göre tropik savan (Tc ≥ 18), açık orman (5-18) ya da bozkır (< 5) gelir. Sabit −300 mm eşiği
+ve α < 0,85 gerçek Dünya'da biraz daha iyiydi (%49,1 / %59,9) ama serin iklimde çok sertti: Tuzak Çanağı'nın bozkırını %44'ten
+%34'e indiriyordu; oranlı açık çanağı %44'te tutuyor. Gerçek Dünya: biyom %48,2 → 48,8, topluluk %59,6 → 59,7; geniş gruplar
+ve orman/açık ayrımı ~0,5 puan geriledi (yangının açtığı yerlerin bir kısmında gözlem orman).
 
 Daha büyük adım: kuralların yerine gerçek Dünya'dan öğrenilmiş iklim zarfı (biyomda +10-12 puan). Bedeli: kara kutu, RF'nin
 sınıflamasını öğrenir, motorun Dünya'dan iki kat mevsimsel yağışı (CLAUDE.md §8) zarfın görmediği iklimler üretir.

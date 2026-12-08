@@ -1,7 +1,7 @@
 {
  "biyom": {
-  "uyum": 48.2,
-  "kappa": 0.44,
+  "uyum": 48.8,
+  "kappa": 0.446,
   "siniflar": {
    "Tropikal yağmur ormanı": {
     "gozlem": 13.1,
@@ -11,27 +11,27 @@
    },
    "Tropikal mevsimsel orman": {
     "gozlem": 4.5,
-    "model": 7.4,
-    "yakalanan": 15.1,
-    "dogru": 9.2
+    "model": 5.5,
+    "yakalanan": 7.4,
+    "dogru": 6.1
    },
    "Tropikal kuru orman ve savan": {
     "gozlem": 7.0,
-    "model": 9.7,
-    "yakalanan": 70.5,
-    "dogru": 50.9
+    "model": 11.8,
+    "yakalanan": 78.8,
+    "dogru": 47.1
    },
    "Ilık yaprak dökmeyen orman": {
     "gozlem": 0.9,
-    "model": 7.5,
-    "yakalanan": 60.9,
-    "dogru": 7.1
+    "model": 6.2,
+    "yakalanan": 57.3,
+    "dogru": 8.2
    },
    "Ilıman yaprak döken orman": {
     "gozlem": 3.8,
-    "model": 3.7,
-    "yakalanan": 47.1,
-    "dogru": 47.2
+    "model": 3.8,
+    "yakalanan": 47.3,
+    "dogru": 47.1
    },
    "Serin karışık orman": {
     "gozlem": 14.4,
@@ -67,7 +67,7 @@
     "gozlem": 9.3,
     "model": 9.2,
     "yakalanan": 51.5,
-    "dogru": 51.7
+    "dogru": 51.9
    },
    "Tundra": {
     "gozlem": 5.6,
@@ -89,29 +89,29 @@
    },
    "Kuru ağaçlık ve açık orman": {
     "gozlem": 5.5,
-    "model": 1.4,
-    "yakalanan": 9.0,
-    "dogru": 34.5
+    "model": 2.7,
+    "yakalanan": 17.0,
+    "dogru": 34.2
    }
   },
-  "tarimsiz": 49.1,
+  "tarimsiz": 49.7,
   "tarim_payi": 8.4
  },
  "biyom_genis": {
-  "uyum": 62.1,
-  "kappa": 0.551,
+  "uyum": 61.7,
+  "kappa": 0.544,
   "siniflar": {
    "Tropik orman": {
     "gozlem": 17.6,
-    "model": 12.5,
-    "yakalanan": 60.6,
-    "dogru": 85.3
+    "model": 10.6,
+    "yakalanan": 52.7,
+    "dogru": 87.9
    },
    "Ilıman orman": {
     "gozlem": 19.0,
-    "model": 15.8,
-    "yakalanan": 45.5,
-    "dogru": 54.7
+    "model": 14.5,
+    "yakalanan": 44.6,
+    "dogru": 58.7
    },
    "Kuzey ormanı": {
     "gozlem": 6.3,
@@ -121,15 +121,15 @@
    },
    "Savan, kurak çalılık": {
     "gozlem": 26.1,
-    "model": 19.9,
-    "yakalanan": 56.0,
-    "dogru": 73.4
+    "model": 23.2,
+    "yakalanan": 60.2,
+    "dogru": 67.6
    },
    "Bozkır": {
     "gozlem": 9.3,
     "model": 9.2,
     "yakalanan": 51.5,
-    "dogru": 51.7
+    "dogru": 51.9
    },
    "Çöl": {
     "gozlem": 15.4,
@@ -152,20 +152,20 @@
   }
  },
  "biyom_orman_acik": {
-  "uyum": 74.6,
-  "kappa": 0.616,
+  "uyum": 73.9,
+  "kappa": 0.607,
   "siniflar": {
    "Orman": {
     "gozlem": 43.0,
-    "model": 46.0,
-    "yakalanan": 83.4,
-    "dogru": 78.0
+    "model": 42.6,
+    "yakalanan": 78.7,
+    "dogru": 79.3
    },
    "Açık (savan, çalılık, otlak)": {
     "gozlem": 36.1,
-    "model": 29.9,
-    "yakalanan": 60.1,
-    "dogru": 72.4
+    "model": 33.3,
+    "yakalanan": 63.6,
+    "dogru": 69.1
    },
    "Çöl": {
     "gozlem": 15.4,
@@ -187,26 +187,26 @@
   "ortak": 95.2
  },
  "topluluk": {
-  "uyum": 59.6,
-  "kappa": 0.532,
+  "uyum": 59.7,
+  "kappa": 0.533,
   "siniflar": {
    "Tropikal orman": {
     "gozlem": 18.1,
-    "model": 11.8,
-    "yakalanan": 53.4,
-    "dogru": 81.7
+    "model": 10.0,
+    "yakalanan": 48.1,
+    "dogru": 86.6
    },
    "Savan sürüleri": {
     "gozlem": 16.1,
-    "model": 18.8,
-    "yakalanan": 60.9,
-    "dogru": 52.1
+    "model": 21.8,
+    "yakalanan": 68.7,
+    "dogru": 50.6
    },
    "Ilıman orman": {
     "gozlem": 13.0,
-    "model": 16.2,
-    "yakalanan": 54.8,
-    "dogru": 44.0
+    "model": 14.9,
+    "yakalanan": 53.1,
+    "dogru": 46.3
    },
    "Maki": {
     "gozlem": 2.6,
@@ -217,7 +217,7 @@
    "Bozkır sürüleri": {
     "gozlem": 8.0,
     "model": 8.2,
-    "yakalanan": 46.4,
+    "yakalanan": 46.3,
     "dogru": 45.4
    },
    "Kuzey ormanı": {
@@ -253,9 +253,9 @@
   }
  },
  "topluluk_dag_sulak_disi": {
-  "model_resolve": 63.3,
+  "model_resolve": 63.4,
   "rf_resolve": 60.8,
-  "model_rf": 62.7
+  "model_rf": 62.1
  },
  "topluluk_dag": {
   "gozlem": 3.8,
