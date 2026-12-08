@@ -28,8 +28,8 @@
    "ad": "Kuzey Levhası",
    "tur": "kıta + okyanus",
    "kapsam": "1, 2 (şerit dahil), 4; Köprü Kıstağı; iç denizin batısı; kuzey, batı ve güney sahanlıkları",
-   "alan_milyon_km2": 118.81,
-   "kara_payi": 0.194,
+   "alan_milyon_km2": 117.85,
+   "kara_payi": 0.196,
    "tohum_enlem_boylam": [
     44.43,
     -21.37
@@ -55,8 +55,8 @@
    "ad": "Doğu Dil Levhası",
    "tur": "kıta + okyanus",
    "kapsam": "3 ve doğu kıyısının önü, Doğu Hendeği'ne kadar",
-   "alan_milyon_km2": 13.72,
-   "kara_payi": 0.474,
+   "alan_milyon_km2": 10.19,
+   "kara_payi": 0.638,
    "tohum_enlem_boylam": [
     19.16,
     14.99
@@ -134,8 +134,8 @@
    "ad": "Ada Bloğu",
    "tur": "kıta + okyanus",
    "kapsam": "6 (iç denizdeki ada)",
-   "alan_milyon_km2": 2.03,
-   "kara_payi": 0.363,
+   "alan_milyon_km2": 1.77,
+   "kara_payi": 0.417,
    "tohum_enlem_boylam": [
     31.03,
     -11.33
@@ -158,7 +158,7 @@
    "ad": "Doğu Havza Levhası",
    "tur": "okyanus",
    "kapsam": "iç denizin doğusu ve güneyi (eski Mor Okyanusu kalıntısı)",
-   "alan_milyon_km2": 1.84,
+   "alan_milyon_km2": 2.1,
    "kara_payi": 0.006,
    "tohum_enlem_boylam": [
     27.96,
@@ -184,17 +184,17 @@
    "ad": "Doğu Okyanusu Levhası",
    "tur": "okyanus",
    "kapsam": "Doğu Hendeği'nin dışındaki okyanus",
-   "alan_milyon_km2": 76.16,
+   "alan_milyon_km2": 80.66,
    "kara_payi": 0.0,
    "tohum_enlem_boylam": [
-    12.61,
-    65.26
+    11.03,
+    63.5
    ],
    "hiz_cm_yil": 6.5,
    "yon": "batıya",
    "euler_kutbu": [
-    -77.39,
-    65.26
+    -78.97,
+    63.5
    ],
    "euler_hizi_derece_My": 0.5846,
    "komsular": [
@@ -407,10 +407,10 @@
     "OTF": 0.14,
     "OCB": 0.0
    },
-   "ort_yaklasma_cm_yil": -4.55,
+   "ort_yaklasma_cm_yil": -4.53,
    "ust_levha": null,
    "amaclanan_tur": null,
-   "anlam": "[tasarım] Büyük Okyanus Levhası ile Doğu Okyanusu Levhası birbirinden ayrılıyor (4.6 cm/yıl).",
+   "anlam": "[tasarım] Büyük Okyanus Levhası ile Doğu Okyanusu Levhası birbirinden ayrılıyor (4.5 cm/yıl).",
    "kaba_iz_enlem_boylam": [
     [
      85.1,
@@ -632,11 +632,11 @@
    "hikayede_cizili_km": 0,
    "baskin_sinif": "OCB",
    "sinif_paylari": {
-    "OCB": 0.61,
-    "OTF": 0.35,
+    "OCB": 0.6,
+    "OTF": 0.36,
     "OSR": 0.04
    },
-   "ort_yaklasma_cm_yil": 2.25,
+   "ort_yaklasma_cm_yil": 2.18,
    "ust_levha": "Güney Okyanusu Levhası",
    "amaclanan_tur": "dalma (Subduction)",
    "anlam": "[tasarım] Doğu Okyanusu Levhası, Güney Okyanusu Levhası altına dalıyor (2.2 cm/yıl).",
@@ -783,147 +783,74 @@
     "Doğu Dil Levhası",
     "Doğu Okyanusu Levhası"
    ],
-   "uzunluk_km": 6793,
-   "hikayede_cizili_km": 4454,
+   "uzunluk_km": 6867,
+   "hikayede_cizili_km": 5815,
    "baskin_sinif": "SUB",
    "sinif_paylari": {
-    "SUB": 0.68,
-    "OTF": 0.32
+    "SUB": 0.64,
+    "OTF": 0.34,
+    "OSR": 0.02
    },
-   "ort_yaklasma_cm_yil": 4.49,
+   "ort_yaklasma_cm_yil": 3.81,
    "ust_levha": "Doğu Dil Levhası",
    "amaclanan_tur": "dalma (Subduction)",
-   "anlam": "Doğu Okyanusu Levhası, Doğu Dil Levhası altına dalıyor (4.5 cm/yıl). Hikâyede: dalma (Subduction), Doğu Hendeği: Doğu Okyanusu 3'ün altına dalıyor; Doğu Yay Dağları.",
+   "anlam": "Doğu Okyanusu Levhası, Doğu Dil Levhası altına dalıyor (3.8 cm/yıl). Hikâyede: dalma (Subduction), Doğu Hendeği: Doğu Okyanusu 3'ün altına dalıyor; Doğu Yay Dağları.",
    "kaba_iz_enlem_boylam": [
     [
-     28.5,
-     32.6
-    ],
-    [
-     24.2,
-     29.8
-    ],
-    [
-     19.5,
-     27.9
-    ],
-    [
-     14.7,
-     26.6
-    ],
-    [
-     9.7,
-     25.9
-    ],
-    [
-     4.9,
-     24.9
-    ],
-    [
-     0.6,
-     22.3
-    ],
-    [
-     -4.3,
-     21.7
-    ],
-    [
-     -9.2,
-     21.1
-    ],
-    [
-     -12.1,
-     16.9
-    ],
-    [
-     -14.9,
-     12.6
-    ],
-    [
-     -17.8,
-     8.4
-    ],
-    [
-     -20.8,
-     4.1
-    ],
-    [
-     -21.4,
+     -11.4,
      3.3
-    ]
-   ]
-  },
-  {
-   "sinir": "kuzey_kutup",
-   "ad": "kuzey okyanus sırtı (uzak)",
-   "levhalar": [
-    "Kutup Levhası",
-    "Kuzey Levhası"
-   ],
-   "uzunluk_km": 6503,
-   "hikayede_cizili_km": 0,
-   "baskin_sinif": "OSR",
-   "sinif_paylari": {
-    "OSR": 0.57,
-    "SUB": 0.25,
-    "OTF": 0.18
-   },
-   "ort_yaklasma_cm_yil": -0.16,
-   "ust_levha": null,
-   "amaclanan_tur": "ayrılma (Divergent)",
-   "anlam": "[tasarım] Kutup Levhası ile Kuzey Levhası birbirinden ayrılıyor (0.2 cm/yıl).",
-   "kaba_iz_enlem_boylam": [
-    [
-     84.0,
-     -150.0
     ],
     [
-     79.5,
-     -134.7
+     -11.1,
+     7.3
     ],
     [
-     76.0,
-     -119.9
+     -8.3,
+     11.5
     ],
     [
-     75.2,
-     -105.1
+     -5.5,
+     15.5
     ],
     [
-     77.7,
-     -88.3
+     -0.5,
+     16.2
     ],
     [
-     75.2,
-     -70.7
+     2.7,
+     19.4
     ],
     [
-     78.0,
-     -54.3
+     6.6,
+     21.5
     ],
     [
-     77.1,
-     -35.1
+     11.0,
+     24.0
     ],
     [
-     73.9,
-     -20.2
+     15.8,
+     23.8
     ],
     [
-     73.1,
-     -6.5
+     20.5,
+     22.5
     ],
     [
-     76.4,
-     7.4
+     24.8,
+     23.4
     ],
     [
-     74.8,
-     24.1
+     28.6,
+     26.7
     ],
     [
-     76.3,
-     36.4
+     32.2,
+     30.5
+    ],
+    [
+     34.1,
+     31.3
     ]
    ]
   },
@@ -934,78 +861,154 @@
     "Doğu Okyanusu Levhası",
     "Kuzey Levhası"
    ],
-   "uzunluk_km": 6421,
-   "hikayede_cizili_km": 5755,
+   "uzunluk_km": 6219,
+   "hikayede_cizili_km": 5720,
    "baskin_sinif": "SUB",
    "sinif_paylari": {
-    "SUB": 0.9,
+    "SUB": 0.84,
     "CRB": 0.06,
-    "CTF": 0.03
+    "OTF": 0.04,
+    "OSR": 0.04,
+    "CTF": 0.02
    },
-   "ort_yaklasma_cm_yil": 3.85,
+   "ort_yaklasma_cm_yil": 3.23,
    "ust_levha": "Kuzey Levhası",
    "amaclanan_tur": "dalma (Subduction)",
-   "anlam": "Doğu Okyanusu Levhası, Kuzey Levhası altına dalıyor (3.9 cm/yıl). Hikâyede: dalma (Subduction), 2'nin doğu açığı: Doğu Okyanusu batıya 6,5 cm/yıl kıtanın doğu kenarına dik yaklaşır, dalma (Doğu Hendeği'nin kuzeye devamı).",
+   "anlam": "Doğu Okyanusu Levhası, Kuzey Levhası altına dalıyor (3.2 cm/yıl). Hikâyede: dalma (Subduction), 2'nin doğu açığı: Doğu Okyanusu batıya 6,5 cm/yıl kıtanın doğu kenarına dik yaklaşır, dalma (Doğu Hendeği'nin kuzeye devamı).",
    "kaba_iz_enlem_boylam": [
     [
-     76.2,
-     36.5
+     34.1,
+     31.3
     ],
     [
-     72.1,
-     42.5
+     33.0,
+     35.1
     ],
     [
-     67.7,
-     44.6
+     33.5,
+     38.2
     ],
     [
-     63.2,
-     43.9
-    ],
-    [
-     58.8,
-     43.2
-    ],
-    [
-     54.3,
-     42.5
-    ],
-    [
-     49.9,
-     42.0
-    ],
-    [
-     45.6,
-     42.8
-    ],
-    [
-     41.3,
-     42.8
-    ],
-    [
-     39.5,
-     40.0
-    ],
-    [
-     35.1,
+     35.4,
      40.3
     ],
     [
-     33.3,
-     37.8
+     39.8,
+     40.1
     ],
     [
-     32.5,
-     35.3
+     41.7,
+     42.7
     ],
     [
-     28.6,
-     32.7
+     46.0,
+     42.8
     ],
     [
-     28.6,
-     32.7
+     50.2,
+     42.1
+    ],
+    [
+     54.5,
+     39.8
+    ],
+    [
+     58.9,
+     38.1
+    ],
+    [
+     63.2,
+     36.3
+    ],
+    [
+     67.6,
+     34.6
+    ],
+    [
+     71.8,
+     29.6
+    ],
+    [
+     74.2,
+     28.4
+    ]
+   ]
+  },
+  {
+   "sinir": "kuzey_kutup",
+   "ad": "kuzey okyanus sırtı (uzak)",
+   "levhalar": [
+    "Kutup Levhası",
+    "Kuzey Levhası"
+   ],
+   "uzunluk_km": 6152,
+   "hikayede_cizili_km": 0,
+   "baskin_sinif": "OSR",
+   "sinif_paylari": {
+    "OSR": 0.59,
+    "SUB": 0.21,
+    "OTF": 0.2
+   },
+   "ort_yaklasma_cm_yil": -0.2,
+   "ust_levha": null,
+   "amaclanan_tur": "ayrılma (Divergent)",
+   "anlam": "[tasarım] Kutup Levhası ile Kuzey Levhası birbirinden ayrılıyor (0.2 cm/yıl).",
+   "kaba_iz_enlem_boylam": [
+    [
+     84.0,
+     -150.0
+    ],
+    [
+     79.9,
+     -135.8
+    ],
+    [
+     76.4,
+     -123.6
+    ],
+    [
+     74.3,
+     -109.1
+    ],
+    [
+     77.2,
+     -95.5
+    ],
+    [
+     76.3,
+     -78.9
+    ],
+    [
+     76.2,
+     -63.7
+    ],
+    [
+     78.9,
+     -48.4
+    ],
+    [
+     76.3,
+     -31.3
+    ],
+    [
+     73.6,
+     -18.0
+    ],
+    [
+     73.3,
+     -6.0
+    ],
+    [
+     76.2,
+     6.7
+    ],
+    [
+     75.1,
+     21.5
+    ],
+    [
+     74.3,
+     28.3
     ]
    ]
   },
@@ -1333,163 +1336,6 @@
    ]
   },
   {
-   "sinir": "kuzey_dogudil",
-   "ad": "Mor Sıradağları",
-   "levhalar": [
-    "Doğu Dil Levhası",
-    "Kuzey Levhası"
-   ],
-   "uzunluk_km": 3287,
-   "hikayede_cizili_km": 3287,
-   "baskin_sinif": "CCB",
-   "sinif_paylari": {
-    "CCB": 0.76,
-    "OTF": 0.2,
-    "SUB": 0.03
-   },
-   "ort_yaklasma_cm_yil": 1.35,
-   "ust_levha": "Kuzey Levhası",
-   "amaclanan_tur": "kıta çarpışması (Continental collision)",
-   "anlam": "Doğu Dil Levhası, Kuzey Levhası levhasına çarpıyor, altına giriyor (1.3 cm/yıl). Hikâyede: kıta çarpışması (Continental collision), Mor Sıradağları: 3, 2'nin altına giriyor (Himalaya benzeri, 50 MYÖ'den beri).",
-   "kaba_iz_enlem_boylam": [
-    [
-     38.7,
-     3.2
-    ],
-    [
-     40.2,
-     5.8
-    ],
-    [
-     40.0,
-     9.0
-    ],
-    [
-     39.9,
-     12.3
-    ],
-    [
-     39.1,
-     15.4
-    ],
-    [
-     38.3,
-     18.4
-    ],
-    [
-     37.4,
-     21.4
-    ],
-    [
-     36.6,
-     24.3
-    ],
-    [
-     35.7,
-     27.2
-    ],
-    [
-     35.0,
-     30.2
-    ],
-    [
-     33.0,
-     31.6
-    ],
-    [
-     30.5,
-     32.0
-    ],
-    [
-     28.6,
-     32.6
-    ]
-   ]
-  },
-  {
-   "sinir": "kuzey_ada",
-   "ad": "Ada'nın çevresi",
-   "levhalar": [
-    "Ada Bloğu",
-    "Kuzey Levhası"
-   ],
-   "uzunluk_km": 3052,
-   "hikayede_cizili_km": 3052,
-   "baskin_sinif": "OSR",
-   "sinif_paylari": {
-    "OSR": 0.55,
-    "OTF": 0.22,
-    "SUB": 0.22,
-    "CRB": 0.02
-   },
-   "ort_yaklasma_cm_yil": -0.24,
-   "ust_levha": null,
-   "amaclanan_tur": "ayrılma (Divergent)",
-   "anlam": "Ada Bloğu ile Kuzey Levhası birbirinden ayrılıyor (0.2 cm/yıl). Hikâyede: ayrılma (Divergent), Ada'nın çevresi: ada güneye çekilirken kuzey kolu ayrılma (yay ardı gerilmesi), batı ve doğu kolları yanal.",
-   "kaba_iz_enlem_boylam": [
-    [
-     24.1,
-     -16.2
-    ],
-    [
-     25.6,
-     -17.7
-    ],
-    [
-     27.2,
-     -18.9
-    ],
-    [
-     28.7,
-     -20.0
-    ],
-    [
-     29.8,
-     -21.0
-    ],
-    [
-     31.1,
-     -19.3
-    ],
-    [
-     32.0,
-     -17.5
-    ],
-    [
-     34.0,
-     -17.6
-    ],
-    [
-     36.0,
-     -17.4
-    ],
-    [
-     37.7,
-     -16.0
-    ],
-    [
-     38.9,
-     -14.0
-    ],
-    [
-     38.8,
-     -11.5
-    ],
-    [
-     38.3,
-     -9.0
-    ],
-    [
-     37.4,
-     -6.7
-    ],
-    [
-     36.7,
-     -5.1
-    ]
-   ]
-  },
-  {
    "sinir": "dogudil_doguhavza",
    "ad": "Doğu Havza'nın doğu kenarı",
    "levhalar": [
@@ -1570,6 +1416,84 @@
     [
      19.7,
      -1.2
+    ]
+   ]
+  },
+  {
+   "sinir": "kuzey_dogudil",
+   "ad": "Mor Sıradağları",
+   "levhalar": [
+    "Doğu Dil Levhası",
+    "Kuzey Levhası"
+   ],
+   "uzunluk_km": 2652,
+   "hikayede_cizili_km": 2652,
+   "baskin_sinif": "CCB",
+   "sinif_paylari": {
+    "CCB": 0.94,
+    "SUB": 0.04,
+    "CTF": 0.02
+   },
+   "ort_yaklasma_cm_yil": 1.63,
+   "ust_levha": "Kuzey Levhası",
+   "amaclanan_tur": "kıta çarpışması (Continental collision)",
+   "anlam": "Doğu Dil Levhası, Kuzey Levhası levhasına çarpıyor, altına giriyor (1.6 cm/yıl). Hikâyede: kıta çarpışması (Continental collision), Mor Sıradağları: 3, 2'nin altına giriyor (Himalaya benzeri, 50 MYÖ'den beri).",
+   "kaba_iz_enlem_boylam": [
+    [
+     34.1,
+     31.3
+    ],
+    [
+     35.2,
+     29.4
+    ],
+    [
+     35.8,
+     27.1
+    ],
+    [
+     36.5,
+     24.7
+    ],
+    [
+     37.1,
+     22.4
+    ],
+    [
+     37.8,
+     20.0
+    ],
+    [
+     38.4,
+     17.6
+    ],
+    [
+     39.1,
+     15.3
+    ],
+    [
+     39.8,
+     12.8
+    ],
+    [
+     39.9,
+     10.3
+    ],
+    [
+     40.1,
+     7.7
+    ],
+    [
+     39.9,
+     5.2
+    ],
+    [
+     38.7,
+     3.2
+    ],
+    [
+     38.7,
+     3.2
     ]
    ]
   },
@@ -1670,85 +1594,69 @@
     "Ada Bloğu",
     "Doğu Havza Levhası"
    ],
-   "uzunluk_km": 1868,
-   "hikayede_cizili_km": 1868,
+   "uzunluk_km": 2170,
+   "hikayede_cizili_km": 2115,
    "baskin_sinif": "SUB",
    "sinif_paylari": {
-    "SUB": 0.79,
-    "OTF": 0.21
+    "SUB": 0.59,
+    "OTF": 0.41
    },
-   "ort_yaklasma_cm_yil": 0.51,
+   "ort_yaklasma_cm_yil": 0.36,
    "ust_levha": "Ada Bloğu",
    "amaclanan_tur": "dalma (Subduction)",
-   "anlam": "Doğu Havza Levhası, Ada Bloğu altına dalıyor (0.5 cm/yıl). Hikâyede: dalma (Subduction), Ada Hendeği: doğu iç deniz tabanı 6'nın altına dalıyor.",
+   "anlam": "Doğu Havza Levhası, Ada Bloğu altına dalıyor (0.4 cm/yıl). Hikâyede: dalma (Subduction), Ada Hendeği: doğu iç deniz tabanı 6'nın altına dalıyor.",
    "kaba_iz_enlem_boylam": [
     [
-     36.6,
-     -5.1
+     38.5,
+     -10.3
     ],
     [
-     35.6,
-     -4.8
+     37.4,
+     -9.0
+    ],
+    [
+     36.0,
+     -8.3
     ],
     [
      34.8,
-     -4.2
+     -7.1
     ],
     [
-     33.9,
-     -3.6
+     33.7,
+     -5.9
     ],
     [
-     33.0,
-     -3.1
-    ],
-    [
-     32.0,
-     -3.1
-    ],
-    [
-     31.0,
-     -3.1
-    ],
-    [
-     30.1,
-     -3.2
-    ],
-    [
-     29.1,
-     -3.3
-    ],
-    [
-     28.1,
-     -3.4
-    ],
-    [
-     27.1,
-     -3.4
-    ],
-    [
-     26.2,
-     -3.7
-    ],
-    [
-     25.9,
+     32.6,
      -4.8
     ],
     [
-     25.5,
-     -5.8
+     31.1,
+     -4.2
     ],
     [
-     25.3,
-     -6.9
+     29.6,
+     -4.1
     ],
     [
-     25.1,
-     -7.9
+     28.1,
+     -4.0
     ],
     [
-     24.8,
-     -9.0
+     26.7,
+     -4.3
+    ],
+    [
+     25.6,
+     -5.4
+    ],
+    [
+     25.6,
+     -7.0
+    ],
+    [
+     25.2,
+     -8.6
     ],
     [
      24.3,
@@ -1761,35 +1669,285 @@
    ]
   },
   {
-   "sinir": "dogudil_orta",
-   "ad": "Güneydoğu Kanalı'nın kuzey ucu",
+   "sinir": "kuzey_ada",
+   "ad": "Ada'nın çevresi",
    "levhalar": [
-    "Doğu Dil Levhası",
-    "Orta Blok"
+    "Ada Bloğu",
+    "Kuzey Levhası"
    ],
-   "uzunluk_km": 1427,
-   "hikayede_cizili_km": 55,
+   "uzunluk_km": 1977,
+   "hikayede_cizili_km": 1977,
    "baskin_sinif": "OSR",
    "sinif_paylari": {
-    "OSR": 1.0
+    "OSR": 0.47,
+    "OTF": 0.33,
+    "SUB": 0.14,
+    "CRB": 0.06
    },
-   "ort_yaklasma_cm_yil": -4.57,
+   "ort_yaklasma_cm_yil": -0.25,
    "ust_levha": null,
    "amaclanan_tur": "ayrılma (Divergent)",
-   "anlam": "[tasarım] Doğu Dil Levhası ile Orta Blok birbirinden ayrılıyor (4.6 cm/yıl).",
+   "anlam": "Ada Bloğu ile Kuzey Levhası birbirinden ayrılıyor (0.2 cm/yıl). Hikâyede: ayrılma (Divergent), Ada'nın çevresi: ada güneye çekilirken kuzey kolu ayrılma (yay ardı gerilmesi), batı ve doğu kolları yanal.",
    "kaba_iz_enlem_boylam": [
     [
-     -8.6,
-     3.3
+     38.8,
+     -11.9
     ],
     [
-     -9.6,
-     3.3
+     38.9,
+     -13.8
     ],
     [
-     -10.5,
-     3.3
+     38.2,
+     -15.4
     ],
+    [
+     37.1,
+     -16.7
+    ],
+    [
+     35.8,
+     -17.5
+    ],
+    [
+     34.3,
+     -17.6
+    ],
+    [
+     32.8,
+     -17.7
+    ],
+    [
+     31.5,
+     -17.9
+    ],
+    [
+     30.9,
+     -19.6
+    ],
+    [
+     30.0,
+     -20.9
+    ],
+    [
+     28.7,
+     -20.9
+    ],
+    [
+     28.3,
+     -19.4
+    ],
+    [
+     27.0,
+     -18.9
+    ],
+    [
+     27.0,
+     -18.9
+    ]
+   ]
+  },
+  {
+   "sinir": "doguok_kutup",
+   "ad": "Doğu Okyanusu Levhası / Kutup Levhası",
+   "levhalar": [
+    "Doğu Okyanusu Levhası",
+    "Kutup Levhası"
+   ],
+   "uzunluk_km": 1656,
+   "hikayede_cizili_km": 109,
+   "baskin_sinif": "OCB",
+   "sinif_paylari": {
+    "OCB": 0.92,
+    "OSR": 0.05,
+    "OTF": 0.03
+   },
+   "ort_yaklasma_cm_yil": 1.99,
+   "ust_levha": "Doğu Okyanusu Levhası",
+   "amaclanan_tur": "dalma (Subduction)",
+   "anlam": "[tasarım] Kutup Levhası, Doğu Okyanusu Levhası altına dalıyor (2.0 cm/yıl).",
+   "kaba_iz_enlem_boylam": [
+    [
+     85.2,
+     71.9
+    ],
+    [
+     85.8,
+     69.5
+    ],
+    [
+     84.9,
+     66.6
+    ],
+    [
+     83.9,
+     64.6
+    ],
+    [
+     82.9,
+     62.4
+    ],
+    [
+     82.0,
+     59.5
+    ],
+    [
+     81.2,
+     55.7
+    ],
+    [
+     80.4,
+     52.0
+    ],
+    [
+     79.7,
+     48.2
+    ],
+    [
+     78.9,
+     44.9
+    ],
+    [
+     78.1,
+     42.2
+    ],
+    [
+     77.3,
+     39.6
+    ],
+    [
+     76.5,
+     37.0
+    ],
+    [
+     75.7,
+     34.6
+    ],
+    [
+     75.0,
+     32.2
+    ],
+    [
+     74.2,
+     30.1
+    ],
+    [
+     74.2,
+     28.5
+    ]
+   ]
+  },
+  {
+   "sinir": "kuzey_doguhavza",
+   "ad": "iç denizin kuzey kıyısı",
+   "levhalar": [
+    "Doğu Havza Levhası",
+    "Kuzey Levhası"
+   ],
+   "uzunluk_km": 1643,
+   "hikayede_cizili_km": 1488,
+   "baskin_sinif": "SUB",
+   "sinif_paylari": {
+    "SUB": 0.37,
+    "OSR": 0.31,
+    "OTF": 0.23,
+    "CRB": 0.06,
+    "CTF": 0.03
+   },
+   "ort_yaklasma_cm_yil": 0.01,
+   "ust_levha": "Kuzey Levhası",
+   "amaclanan_tur": "yanal (Transform)",
+   "anlam": "Doğu Havza Levhası, Kuzey Levhası altına dalıyor (0.0 cm/yıl). Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal).",
+   "kaba_iz_enlem_boylam": [
+    [
+     38.7,
+     3.1
+    ],
+    [
+     39.6,
+     2.7
+    ],
+    [
+     39.3,
+     1.7
+    ],
+    [
+     38.4,
+     1.4
+    ],
+    [
+     39.3,
+     0.9
+    ],
+    [
+     39.7,
+     -0.2
+    ],
+    [
+     39.7,
+     -1.4
+    ],
+    [
+     39.7,
+     -2.7
+    ],
+    [
+     39.0,
+     -3.5
+    ],
+    [
+     38.1,
+     -4.1
+    ],
+    [
+     37.2,
+     -4.7
+    ],
+    [
+     36.9,
+     -5.6
+    ],
+    [
+     37.4,
+     -6.7
+    ],
+    [
+     37.9,
+     -7.8
+    ],
+    [
+     38.3,
+     -9.0
+    ],
+    [
+     38.5,
+     -10.2
+    ],
+    [
+     38.5,
+     -10.2
+    ]
+   ]
+  },
+  {
+   "sinir": "orta_doguok",
+   "ad": "Doğu Okyanusu Levhası / Orta Blok",
+   "levhalar": [
+    "Doğu Okyanusu Levhası",
+    "Orta Blok"
+   ],
+   "uzunluk_km": 1355,
+   "hikayede_cizili_km": 0,
+   "baskin_sinif": "SUB",
+   "sinif_paylari": {
+    "SUB": 0.96,
+    "OSR": 0.04
+   },
+   "ort_yaklasma_cm_yil": 2.69,
+   "ust_levha": "Orta Blok",
+   "amaclanan_tur": null,
+   "anlam": "[tasarım] Doğu Okyanusu Levhası, Orta Blok altına dalıyor (2.7 cm/yıl).",
+   "kaba_iz_enlem_boylam": [
     [
      -11.5,
      3.3
@@ -1815,105 +1973,36 @@
      3.3
     ],
     [
-     -17.5,
+     -17.6,
      3.3
     ],
     [
-     -18.4,
+     -18.6,
      3.3
     ],
     [
-     -19.4,
+     -19.6,
      3.3
     ],
     [
-     -20.4,
+     -20.6,
      3.3
     ],
     [
-     -21.4,
-     3.3
+     -21.6,
+     3.1
     ],
     [
-     -21.4,
-     3.3
-    ]
-   ]
-  },
-  {
-   "sinir": "doguok_kutup",
-   "ad": "Doğu Okyanusu Levhası / Kutup Levhası",
-   "levhalar": [
-    "Doğu Okyanusu Levhası",
-    "Kutup Levhası"
-   ],
-   "uzunluk_km": 1300,
-   "hikayede_cizili_km": 111,
-   "baskin_sinif": "OCB",
-   "sinif_paylari": {
-    "OCB": 0.94,
-    "OSR": 0.06
-   },
-   "ort_yaklasma_cm_yil": 2.1,
-   "ust_levha": "Doğu Okyanusu Levhası",
-   "amaclanan_tur": "dalma (Subduction)",
-   "anlam": "[tasarım] Kutup Levhası, Doğu Okyanusu Levhası altına dalıyor (2.1 cm/yıl).",
-   "kaba_iz_enlem_boylam": [
-    [
-     85.2,
-     71.9
+     -22.3,
+     2.3
     ],
     [
-     85.8,
-     69.4
+     -23.0,
+     1.5
     ],
     [
-     84.8,
-     66.5
-    ],
-    [
-     83.8,
-     64.5
-    ],
-    [
-     82.9,
-     62.2
-    ],
-    [
-     82.0,
-     59.1
-    ],
-    [
-     81.1,
-     55.3
-    ],
-    [
-     80.3,
-     51.5
-    ],
-    [
-     79.6,
-     47.7
-    ],
-    [
-     78.8,
-     44.4
-    ],
-    [
-     78.0,
-     41.7
-    ],
-    [
-     77.2,
-     38.9
-    ],
-    [
-     76.3,
-     36.5
-    ],
-    [
-     76.3,
-     36.5
+     -23.0,
+     1.5
     ]
    ]
   },
@@ -1993,117 +2082,121 @@
    ]
   },
   {
-   "sinir": "kuzey_doguhavza",
+   "sinir": "kuzey_doguhavza_2",
    "ad": "iç denizin kuzey kıyısı",
    "levhalar": [
     "Doğu Havza Levhası",
     "Kuzey Levhası"
    ],
-   "uzunluk_km": 1157,
-   "hikayede_cizili_km": 1102,
+   "uzunluk_km": 1171,
+   "hikayede_cizili_km": 1062,
    "baskin_sinif": "SUB",
    "sinif_paylari": {
-    "SUB": 0.52,
-    "OTF": 0.19,
-    "OSR": 0.15,
-    "CRB": 0.14
+    "SUB": 0.59,
+    "CTF": 0.23,
+    "CRB": 0.13,
+    "OTF": 0.05
    },
-   "ort_yaklasma_cm_yil": 0.1,
+   "ort_yaklasma_cm_yil": 0.16,
    "ust_levha": "Kuzey Levhası",
    "amaclanan_tur": "yanal (Transform)",
-   "anlam": "Doğu Havza Levhası, Kuzey Levhası altına dalıyor (0.1 cm/yıl). Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal).",
+   "anlam": "Doğu Havza Levhası, Kuzey Levhası altına dalıyor (0.2 cm/yıl). Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal).",
    "kaba_iz_enlem_boylam": [
     [
-     38.7,
-     3.1
+     22.5,
+     -10.3
     ],
     [
-     39.2,
-     2.9
+     22.3,
+     -10.8
     ],
     [
-     39.6,
-     2.7
+     22.4,
+     -11.3
     ],
     [
-     39.7,
-     2.0
+     22.6,
+     -11.7
     ],
     [
-     39.3,
-     1.7
+     22.5,
+     -12.3
     ],
     [
-     38.8,
-     1.7
+     22.4,
+     -12.8
     ],
     [
-     38.4,
-     1.4
+     22.1,
+     -13.2
     ],
     [
-     38.9,
-     1.2
+     22.4,
+     -13.6
     ],
     [
-     39.3,
-     0.8
+     22.6,
+     -14.1
     ],
     [
-     39.7,
-     0.4
+     23.0,
+     -14.4
     ],
     [
-     39.7,
-     -0.3
+     22.6,
+     -14.7
     ],
     [
-     39.5,
-     -0.9
+     22.2,
+     -14.9
     ],
     [
-     39.7,
-     -1.5
+     22.2,
+     -15.4
     ],
     [
-     39.7,
-     -2.1
+     22.4,
+     -15.9
     ],
     [
-     39.7,
-     -2.8
+     22.6,
+     -16.4
     ],
     [
-     39.4,
-     -3.3
+     23.0,
+     -16.8
     ],
     [
-     38.9,
-     -3.6
+     23.3,
+     -17.2
     ],
     [
-     38.5,
-     -3.9
+     23.7,
+     -17.4
     ],
     [
-     38.0,
-     -4.2
+     23.9,
+     -17.0
     ],
     [
-     37.6,
-     -4.5
+     24.0,
+     -16.5
     ],
     [
-     37.1,
-     -4.8
+     24.5,
+     -16.5
     ],
     [
-     36.7,
-     -5.1
+     24.8,
+     -16.9
     ],
     [
-     36.7,
-     -5.1
+     25.3,
+     -17.1
+    ],
+    [
+     25.3,
+     -17.1
     ]
    ]
   },
@@ -2218,113 +2311,6 @@
     [
      81.0,
      -180.0
-    ]
-   ]
-  },
-  {
-   "sinir": "kuzey_doguhavza_2",
-   "ad": "iç denizin kuzey kıyısı",
-   "levhalar": [
-    "Doğu Havza Levhası",
-    "Kuzey Levhası"
-   ],
-   "uzunluk_km": 1034,
-   "hikayede_cizili_km": 979,
-   "baskin_sinif": "SUB",
-   "sinif_paylari": {
-    "SUB": 0.47,
-    "CTF": 0.27,
-    "CRB": 0.16,
-    "OTF": 0.11
-   },
-   "ort_yaklasma_cm_yil": 0.11,
-   "ust_levha": "Kuzey Levhası",
-   "amaclanan_tur": "yanal (Transform)",
-   "anlam": "Doğu Havza Levhası, Kuzey Levhası altına dalıyor (0.1 cm/yıl). Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal).",
-   "kaba_iz_enlem_boylam": [
-    [
-     22.5,
-     -10.3
-    ],
-    [
-     22.3,
-     -10.8
-    ],
-    [
-     22.4,
-     -11.3
-    ],
-    [
-     22.6,
-     -11.8
-    ],
-    [
-     22.5,
-     -12.3
-    ],
-    [
-     22.4,
-     -12.8
-    ],
-    [
-     22.1,
-     -13.3
-    ],
-    [
-     22.4,
-     -13.7
-    ],
-    [
-     22.7,
-     -14.1
-    ],
-    [
-     23.0,
-     -14.5
-    ],
-    [
-     22.5,
-     -14.7
-    ],
-    [
-     22.2,
-     -15.0
-    ],
-    [
-     22.3,
-     -15.5
-    ],
-    [
-     22.5,
-     -16.0
-    ],
-    [
-     22.7,
-     -16.5
-    ],
-    [
-     23.1,
-     -16.9
-    ],
-    [
-     23.4,
-     -17.3
-    ],
-    [
-     23.9,
-     -17.3
-    ],
-    [
-     24.0,
-     -16.8
-    ],
-    [
-     24.0,
-     -16.3
-    ],
-    [
-     24.0,
-     -16.3
     ]
    ]
   },
@@ -2523,6 +2509,97 @@
    ]
   },
   {
+   "sinir": "kuzey_doguhavza_3",
+   "ad": "iç denizin kuzey kıyısı",
+   "levhalar": [
+    "Doğu Havza Levhası",
+    "Kuzey Levhası"
+   ],
+   "uzunluk_km": 788,
+   "hikayede_cizili_km": 639,
+   "baskin_sinif": "OTF",
+   "sinif_paylari": {
+    "OTF": 0.68,
+    "CTF": 0.13,
+    "OSR": 0.12,
+    "CRB": 0.07
+   },
+   "ort_yaklasma_cm_yil": -0.1,
+   "ust_levha": null,
+   "amaclanan_tur": "yanal (Transform)",
+   "anlam": "Doğu Havza Levhası ile Kuzey Levhası yan yana kayıyor. Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal).",
+   "kaba_iz_enlem_boylam": [
+    [
+     24.0,
+     -9.9
+    ],
+    [
+     23.9,
+     -10.4
+    ],
+    [
+     24.3,
+     -10.7
+    ],
+    [
+     24.4,
+     -11.3
+    ],
+    [
+     24.3,
+     -11.8
+    ],
+    [
+     24.3,
+     -12.3
+    ],
+    [
+     24.3,
+     -12.9
+    ],
+    [
+     24.2,
+     -13.4
+    ],
+    [
+     24.2,
+     -13.9
+    ],
+    [
+     24.2,
+     -14.4
+    ],
+    [
+     24.1,
+     -15.0
+    ],
+    [
+     24.4,
+     -14.7
+    ],
+    [
+     24.6,
+     -14.3
+    ],
+    [
+     24.7,
+     -13.7
+    ],
+    [
+     24.9,
+     -13.2
+    ],
+    [
+     25.2,
+     -12.8
+    ],
+    [
+     25.2,
+     -12.8
+    ]
+   ]
+  },
+  {
    "sinir": "orta_guneyok",
    "ad": "Güney Okyanusu Levhası / Orta Blok",
    "levhalar": [
@@ -2603,18 +2680,131 @@
    ]
   },
   {
+   "sinir": "ada_doguhavza_2",
+   "ad": "Ada Hendeği",
+   "levhalar": [
+    "Ada Bloğu",
+    "Doğu Havza Levhası"
+   ],
+   "uzunluk_km": 431,
+   "hikayede_cizili_km": 377,
+   "baskin_sinif": "SUB",
+   "sinif_paylari": {
+    "SUB": 0.88,
+    "OSR": 0.12
+   },
+   "ort_yaklasma_cm_yil": 0.53,
+   "ust_levha": "Ada Bloğu",
+   "amaclanan_tur": "dalma (Subduction)",
+   "anlam": "Doğu Havza Levhası, Ada Bloğu altına dalıyor (0.5 cm/yıl). Hikâyede: dalma (Subduction), Ada Hendeği: doğu iç deniz tabanı 6'nın altına dalıyor.",
+   "kaba_iz_enlem_boylam": [
+    [
+     25.2,
+     -12.9
+    ],
+    [
+     25.3,
+     -13.4
+    ],
+    [
+     25.3,
+     -13.9
+    ],
+    [
+     25.2,
+     -14.5
+    ],
+    [
+     25.1,
+     -15.0
+    ],
+    [
+     25.0,
+     -15.5
+    ],
+    [
+     25.0,
+     -16.0
+    ],
+    [
+     25.1,
+     -16.6
+    ],
+    [
+     25.3,
+     -17.1
+    ],
+    [
+     25.3,
+     -17.1
+    ]
+   ]
+  },
+  {
+   "sinir": "dogudil_orta",
+   "ad": "Güneydoğu Kanalı'nın kuzey ucu",
+   "levhalar": [
+    "Doğu Dil Levhası",
+    "Orta Blok"
+   ],
+   "uzunluk_km": 313,
+   "hikayede_cizili_km": 52,
+   "baskin_sinif": "OSR",
+   "sinif_paylari": {
+    "OSR": 1.0
+   },
+   "ort_yaklasma_cm_yil": -4.35,
+   "ust_levha": null,
+   "amaclanan_tur": "ayrılma (Divergent)",
+   "anlam": "[tasarım] Doğu Dil Levhası ile Orta Blok birbirinden ayrılıyor (4.3 cm/yıl).",
+   "kaba_iz_enlem_boylam": [
+    [
+     -11.4,
+     3.3
+    ],
+    [
+     -10.9,
+     3.3
+    ],
+    [
+     -10.4,
+     3.3
+    ],
+    [
+     -10.0,
+     3.3
+    ],
+    [
+     -9.5,
+     3.3
+    ],
+    [
+     -9.0,
+     3.3
+    ],
+    [
+     -8.6,
+     3.3
+    ],
+    [
+     -8.6,
+     3.3
+    ]
+   ]
+  },
+  {
    "sinir": "kuzey_ada_2",
    "ad": "Ada'nın çevresi",
    "levhalar": [
     "Ada Bloğu",
     "Kuzey Levhası"
    ],
-   "uzunluk_km": 608,
-   "hikayede_cizili_km": 441,
+   "uzunluk_km": 312,
+   "hikayede_cizili_km": 260,
    "baskin_sinif": "SUB",
    "sinif_paylari": {
-    "SUB": 0.91,
-    "CCB": 0.09
+    "SUB": 0.83,
+    "CCB": 0.17
    },
    "ort_yaklasma_cm_yil": 0.64,
    "ust_levha": "Kuzey Levhası",
@@ -2622,175 +2812,124 @@
    "anlam": "Ada Bloğu, Kuzey Levhası altına dalıyor (0.6 cm/yıl). Hikâyede: ayrılma (Divergent), Ada'nın çevresi: ada güneye çekilirken kuzey kolu ayrılma (yay ardı gerilmesi), batı ve doğu kolları yanal.",
    "kaba_iz_enlem_boylam": [
     [
-     24.3,
-     -10.0
+     25.3,
+     -12.8
     ],
     [
-     24.5,
-     -10.5
+     25.2,
+     -12.3
     ],
     [
-     24.7,
-     -11.0
+     25.1,
+     -11.8
     ],
     [
      24.9,
      -11.4
     ],
     [
-     25.1,
-     -12.0
-    ],
-    [
-     25.2,
-     -12.5
-    ],
-    [
-     25.1,
-     -13.0
-    ],
-    [
-     24.8,
-     -13.4
-    ],
-    [
-     24.7,
-     -13.9
-    ],
-    [
      24.6,
-     -14.5
+     -10.9
+    ],
+    [
+     24.4,
+     -10.4
     ],
     [
      24.3,
-     -15.0
+     -10.0
     ],
     [
-     24.1,
-     -15.5
-    ],
-    [
-     24.1,
-     -15.5
+     24.3,
+     -10.0
     ]
    ]
   },
   {
-   "sinir": "kuzey_doguhavza_3",
+   "sinir": "ada_doguhavza_3",
+   "ad": "Ada Hendeği",
+   "levhalar": [
+    "Ada Bloğu",
+    "Doğu Havza Levhası"
+   ],
+   "uzunluk_km": 211,
+   "hikayede_cizili_km": 0,
+   "baskin_sinif": "OTF",
+   "sinif_paylari": {
+    "OTF": 1.0
+   },
+   "ort_yaklasma_cm_yil": 0.0,
+   "ust_levha": null,
+   "amaclanan_tur": "dalma (Subduction)",
+   "anlam": "[tasarım] Ada Bloğu ile Doğu Havza Levhası yan yana kayıyor.",
+   "kaba_iz_enlem_boylam": [
+    [
+     25.5,
+     -17.5
+    ],
+    [
+     25.9,
+     -17.8
+    ],
+    [
+     26.3,
+     -18.2
+    ],
+    [
+     26.7,
+     -18.5
+    ],
+    [
+     27.0,
+     -18.9
+    ],
+    [
+     27.0,
+     -18.9
+    ]
+   ]
+  },
+  {
+   "sinir": "kuzey_doguhavza_4",
    "ad": "iç denizin kuzey kıyısı",
    "levhalar": [
     "Doğu Havza Levhası",
     "Kuzey Levhası"
    ],
-   "uzunluk_km": 577,
-   "hikayede_cizili_km": 471,
-   "baskin_sinif": "OTF",
+   "uzunluk_km": 207,
+   "hikayede_cizili_km": 0,
+   "baskin_sinif": "OSR",
    "sinif_paylari": {
-    "OTF": 0.74,
-    "CTF": 0.17,
-    "CRB": 0.09
+    "OSR": 1.0
    },
-   "ort_yaklasma_cm_yil": -0.05,
+   "ort_yaklasma_cm_yil": -0.42,
    "ust_levha": null,
    "amaclanan_tur": "yanal (Transform)",
-   "anlam": "Doğu Havza Levhası ile Kuzey Levhası yan yana kayıyor. Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal).",
+   "anlam": "[tasarım] Doğu Havza Levhası ile Kuzey Levhası birbirinden ayrılıyor (0.4 cm/yıl).",
    "kaba_iz_enlem_boylam": [
     [
-     24.0,
-     -9.9
+     26.9,
+     -18.9
     ],
     [
-     23.9,
-     -10.4
+     26.5,
+     -18.6
     ],
     [
-     24.3,
-     -10.7
+     26.1,
+     -18.3
     ],
     [
-     24.4,
-     -11.2
+     25.7,
+     -18.0
     ],
     [
-     24.3,
-     -11.8
+     25.5,
+     -17.5
     ],
     [
-     24.3,
-     -12.3
-    ],
-    [
-     24.3,
-     -12.8
-    ],
-    [
-     24.2,
-     -13.3
-    ],
-    [
-     24.2,
-     -13.9
-    ],
-    [
-     24.2,
-     -14.4
-    ],
-    [
-     24.1,
-     -14.9
-    ],
-    [
-     24.1,
-     -15.4
-    ],
-    [
-     24.1,
-     -15.4
-    ]
-   ]
-  },
-  {
-   "sinir": "orta_doguok",
-   "ad": "Doğu Okyanusu Levhası / Orta Blok",
-   "levhalar": [
-    "Doğu Okyanusu Levhası",
-    "Orta Blok"
-   ],
-   "uzunluk_km": 246,
-   "hikayede_cizili_km": 0,
-   "baskin_sinif": "SUB",
-   "sinif_paylari": {
-    "SUB": 0.5,
-    "OTF": 0.5
-   },
-   "ort_yaklasma_cm_yil": 1.16,
-   "ust_levha": "Orta Blok",
-   "amaclanan_tur": null,
-   "anlam": "[tasarım] Doğu Okyanusu Levhası, Orta Blok altına dalıyor (1.2 cm/yıl).",
-   "kaba_iz_enlem_boylam": [
-    [
-     -21.5,
-     3.3
-    ],
-    [
-     -21.9,
-     2.8
-    ],
-    [
-     -22.2,
-     2.4
-    ],
-    [
-     -22.6,
-     1.9
-    ],
-    [
-     -23.0,
-     1.5
-    ],
-    [
-     -23.0,
-     1.5
+     25.5,
+     -17.5
     ]
    ]
   },
@@ -2947,7 +3086,7 @@
    "bird": null,
    "uyum": null,
    "km": 0,
-   "disarida_km": 6503,
+   "disarida_km": 6152,
    "paylar": {},
    "aciklama": "kuzey okyanus sırtı (uzak)"
   },
@@ -2971,13 +3110,15 @@
    ],
    "amac": "dalma",
    "bird": "SUB",
-   "uyum": 0.89,
-   "km": 5755,
-   "disarida_km": 666,
+   "uyum": 0.83,
+   "km": 5720,
+   "disarida_km": 500,
    "paylar": {
-    "SUB": 0.89,
+    "SUB": 0.83,
     "CRB": 0.07,
-    "CTF": 0.04
+    "OTF": 0.05,
+    "OSR": 0.03,
+    "CTF": 0.03
    },
    "aciklama": "2'nin doğu açığı: Doğu Okyanusu batıya 6,5 cm/yıl kıtanın doğu kenarına dik yaklaşır, dalma (Doğu Hendeği'nin kuzeye devamı)"
   },
@@ -3001,11 +3142,12 @@
    ],
    "amac": "dalma",
    "bird": "SUB",
-   "uyum": 1.0,
-   "km": 4454,
-   "disarida_km": 2339,
+   "uyum": 0.74,
+   "km": 5815,
+   "disarida_km": 1051,
    "paylar": {
-    "SUB": 1.0
+    "SUB": 0.74,
+    "OTF": 0.26
    },
    "aciklama": "Doğu Hendeği: Doğu Okyanusu 3'ün altına dalıyor; Doğu Yay Dağları"
   },
@@ -3016,15 +3158,15 @@
    ],
    "amac": "ayrılma",
    "bird": "OSR",
-   "uyum": 0.49,
-   "km": 3493,
-   "disarida_km": 167,
+   "uyum": 0.47,
+   "km": 2236,
+   "disarida_km": 52,
    "paylar": {
-    "OSR": 0.48,
-    "SUB": 0.3,
-    "OTF": 0.19,
-    "CCB": 0.02,
-    "CRB": 0.02
+    "OSR": 0.42,
+    "OTF": 0.3,
+    "SUB": 0.21,
+    "CRB": 0.05,
+    "CCB": 0.02
    },
    "aciklama": "Ada'nın çevresi: ada güneye çekilirken kuzey kolu ayrılma (yay ardı gerilmesi), batı ve doğu kolları yanal"
   },
@@ -3067,8 +3209,8 @@
    "amac": "dalma",
    "bird": "OCB",
    "uyum": 1.0,
-   "km": 111,
-   "disarida_km": 1189,
+   "km": 109,
+   "disarida_km": 1547,
    "paylar": {
     "OCB": 1.0
    },
@@ -3100,13 +3242,13 @@
    ],
    "amac": "kıta çarpışması",
    "bird": "CCB",
-   "uyum": 0.8,
-   "km": 3287,
+   "uyum": 0.98,
+   "km": 2652,
    "disarida_km": 0,
    "paylar": {
-    "CCB": 0.76,
-    "OTF": 0.2,
-    "SUB": 0.03
+    "CCB": 0.94,
+    "SUB": 0.04,
+    "CTF": 0.02
    },
    "aciklama": "Mor Sıradağları: 3, 2'nin altına giriyor (Himalaya benzeri, 50 MYÖ'den beri)"
   },
@@ -3133,15 +3275,15 @@
    ],
    "amac": "yanal",
    "bird": "SUB",
-   "uyum": 0.38,
-   "km": 2552,
-   "disarida_km": 217,
+   "uyum": 0.39,
+   "km": 3189,
+   "disarida_km": 621,
    "paylar": {
-    "SUB": 0.43,
-    "OTF": 0.26,
-    "CRB": 0.15,
+    "SUB": 0.37,
+    "OTF": 0.27,
+    "OSR": 0.16,
     "CTF": 0.12,
-    "OSR": 0.04
+    "CRB": 0.08
    },
    "aciklama": "iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal)"
   },
@@ -3172,12 +3314,12 @@
    ],
    "amac": "dalma",
    "bird": "SUB",
-   "uyum": 0.79,
-   "km": 1868,
-   "disarida_km": 0,
+   "uyum": 0.64,
+   "km": 2492,
+   "disarida_km": 321,
    "paylar": {
-    "SUB": 0.79,
-    "OTF": 0.21
+    "SUB": 0.64,
+    "OTF": 0.36
    },
    "aciklama": "Ada Hendeği: doğu iç deniz tabanı 6'nın altına dalıyor"
   },
@@ -3233,8 +3375,8 @@
    "amac": "ayrılma",
    "bird": "OSR",
    "uyum": 1.0,
-   "km": 172,
-   "disarida_km": 1551,
+   "km": 169,
+   "disarida_km": 440,
    "paylar": {
     "OSR": 1.0
    },
@@ -3268,10 +3410,10 @@
    "no": "3",
    "ad": "Doğu Yay Dağları",
    "enlem_boylam": [
-    10.0,
-    21.8
+    8.6,
+    18.0
    ],
-   "yukseklik_m": 936,
+   "yukseklik_m": 2249,
    "gercek_benzeri": "And benzeri yay",
    "koken": "Doğu Okyanusu, Doğu Hendeği'nde 3'ün altına dalıyor."
   },

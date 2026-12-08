@@ -6,6 +6,27 @@ Dünyanın sahibiyle adım adım kuruluyor. 23 Kasım'dan beri hikâye sahibinin
 geliyor (aşağıda "YENİ HİKÂYE"); eskiden arazi elle çizilip hikâye araziden geriye doğru okunuyordu. Motor levha bilmez, iklimi etkilemez. Numaralar
 26 Eylül dağ ölçümündeki sıradağlar (tepe yüksekliğine göre sıralı).
 
+## ÖN YAY KURALI (8 Aralık, sahibi: "Dağlar karada kalsın, tektonik modeli düzelt", `tektonik-dogu-yay` dalı)
+
+Sahibin levha görüntüsünde (`kaynak/levha_kimlik_8k.png`) Doğu Hendeği Doğu Dil'in kıyısından 300-720 km açıkta çiziliydi.
+Yay kuralı (cephe hendekten 150 km içeride) bu yüzden Doğu Hendeği volkan kuşağını denize koyuyordu; hikâyedeki Doğu Yay
+Dağları ise karada. Gerçekte hendek kıyıya yakındır: And'da ~80-150 km, Japonya'da ~200 km; ön yay 100-300 km ve kıyı
+çoğunlukla onun içinde (Dickinson 1973; Syracuse ve Abers 2006).
+
+`levhalar.py`, hikâyede "dalma" olan her levha çiftinde, biri kıta (karası kendi alanının %5'inden fazla) biri okyanus ise:
+üst levhanın denizdeki parçası, kendi karasından `ON_YAY_KM` (100 km) uzaksa, kıyı ile hendek arasındaysa (hücre dalan levhaya
+en yakın kıyı noktasından daha yakın) ve hendeğe 900 km'den yakınsa dalan levhaya geçer. Hendek çizgisi sonra ~125 km'lik
+Gauss ile düzleştirilir (kıyı girintisini izlemesin); kıyıya 50 km'den yakın deniz üst levhada kalır. Bölgeye özel değil,
+bütün dalma çiftlerine aynı kural. Değişen hücreler (0,088°): Doğu Dil → Doğu Okyanusu 38.458, Kuzey → Doğu Okyanusu 24.303
+(2'nin doğu açığı), Ada Bloğu → Doğu Havza 3.252. Sahibin görüntüsüyle karşılaştırma (`karsilastir`) kuralı uygulanmış görüntüyü
+okur.
+
+Sonuç: Doğu Hendeği kuşağı yarımadanın doğu kıyısı boyunca karada, sahibin etiketli haritasındaki Doğu Yay Dağları çizgisinin
+güney yarısıyla örtüşüyor. Bedeli: hendek kıyıyı izlediği için Doğu Dil / Doğu Okyanusu sınırında Bird SUB payı %100 → %74
+(kalanı OTF: kıyının levha hareketine paralel kesimleri); kuzey kesimde kuşak kısa parçalara bölünüyor. Ada Hendeği SUB %79 →
+%64. Aşağı katmanlar: Andosol karanın %0,4'ünden %1,8'ine (kuşak artık karada), kaya illerinde Doğu Yay Dağları kuşağın
+cephesini izler. Derinlik (`data/derinlik.png`) sahibin 16k haritasından geldiği için değişmedi.
+
 ## HİKÂYE GÜNCELLEMESİ 3 (3 Aralık, `atlas_tektonik_paket_4`, `arazi-ana-5` dalı)
 
 Sahibinin son Merak haritasıyla (`atlas_ana_paket_5`: kendi batimetrisi, kara değişiklikleri, Köprü Kıstağı geri eklendi) güncel

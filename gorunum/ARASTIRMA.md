@@ -274,8 +274,10 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
 - **Kayaçların doğrultusu:** şerit hâlindeki ikinci kayalar (yeşil taş, ofiyolit, kıvrımlı kireçtaşı) en yakın dağ, dikiş ya da
   yarık çizgisine paralel bantlar; çizgi kıvrıldıkça kıvrılır (bant aralığı ~90 km, kireçtaşında ~200 km). Önce ilin uzun
   ekseni boyunca tek yönlü gürültüydü, tarama çizgisi gibi görünüyordu.
-- **Çelişki: Doğu Yay Dağları.** Tektonik modelin Doğu Hendeği volkan kuşağı açık denizde (ada yayı gibi), hikâyedeki Doğu Yay
-  Dağları karada. İl etiketli haritadaki çizgide bırakıldı.
+- **Doğu Yay Dağları (çelişki giderildi, 8 Aralık):** tektonik modelin Doğu Hendeği volkan kuşağı açık denizdeydi, hikâyedeki
+  Doğu Yay Dağları karada. Sahibi: "Dağlar karada kalsın, tektonik modeli düzelt". `levhalar.py` ön yay kuralıyla hendek kıyıya
+  ~100 km'ye geldi (`TEKTONIK.md` → "Ön yay kuralı"); il artık kuşağın cephesini izler (`("kusak", "Doğu Hendeği")`) ve
+  yarımadanın doğu kıyısı boyunca uzanır (önce etiket çizgisinin kuzey ucunda küçük bir alandı).
 - Toprak kalınlığı (`toprak_kalinlik_dunyam.py`) yeni kaya haritasıyla yeniden koşuldu.
 
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,

@@ -817,3 +817,11 @@ görselleri). Test 36/36. Main'e girmedi; birleşirse `bitki-duzeltme` de gelir.
 düşük, alüvyon debiyle (%9,2 → %2,5), ikinci kaya şeritleri dağ çizgilerine paralel. Doğu Yay Dağları'nda tektonik model ile
 hikâye çelişiyor (kuşak denizde, dağlar karada). Uygulamaya girmedi. Ayrıntı `gorunum/ARASTIRMA.md` → "Kaya illeri taslağı".
 
+## Ön yay kuralı (8 Aralık, `tektonik-dogu-yay` dalı, `kaya-illeri`'nden; sahibi: "Dağlar karada kalsın, tektonik modeli düzelt")
+Sahibin levha görüntüsünde Doğu Hendeği kıyıdan 300-720 km açıktaydı, volkan kuşağı denize düşüyordu. `tektonik/levhalar.py`
+artık her kıta-okyanus dalma çiftinde hendeği üst levhanın kıyısından ~100 km'ye çeker (gerçek hendekler 80-200 km; kural
+gezegen çapında). Doğu Hendeği kuşağı karada, yarımadanın doğu kıyısı boyunca. Bedeli: Doğu Dil / Doğu Okyanusu sınırında
+Bird SUB %100 → %74, Ada Hendeği %79 → %64. Yeniden koşulanlar: tektonik zinciri (`levhalar`, `ozet`, `harita`, `uygulama`;
+derinlik 16k'dan, değişmedi), toprak (Andosol %0,4 → %1,8), tarım, hayvan, kaya illeri (Doğu Yay Dağları kuşağı izler;
+volkan yayı kayası %2,0 → %2,7), toprak kalınlığı. Ayrıntı `TEKTONIK.md` → "Ön yay kuralı". Main'e girmedi.
+
