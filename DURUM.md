@@ -84,7 +84,7 @@ korunuyor.
 6,9 → 10,3, C 20,9 → 16,8, sınıfı değişen %32. Dünyam'ın 13 °C'si 30 Kasım'da savanı azaltmak için seçilmişti
 (`_savan_bozkir_k5`); tropiği genişletmek o kararın tersi.
 
-**Bozkır.** Poligonda bozkır biyomu %23, bozkır sürüleri %20 (rüzgâr ayarından sonra). "Bozkır kültürü ağırlıklı" ölçütüne
+**Bozkır (8 Aralık KAPANDI, sahibi bitki katmanının ekran görüntüsüyle: "çanağın yeteri kadarı şu an bozkır bitki örtüsünde gösteriyor zaten").** Muson 0,4 ve fırtına kapalıyla poligonda bozkır biyomu %44, bozkır sürüleri %37. Hikâye dönemi bitki örtüsü katmanına gerek kalmadı. Önceki durum: poligonda bozkır biyomu %23, bozkır sürüleri %20 (rüzgâr ayarından sonra). "Bozkır kültürü ağırlıklı" ölçütüne
 uzak. Konuşulan yollar: hikâye dönemi bitki örtüsü (yakma, otlatma; iklim değil kültür katmanı) ya da gezegen çapında bir kural.
 
 ## Rüzgâr ve nem bütçesi gerçek Dünya'ya göre (7 Aralık, `deney-ruzgar` dalı; sahibi: "bunu maine geçir", main'e birleşti; `yagis-ince`, `kita-buzu`, `olcek-sabit` de içinde)

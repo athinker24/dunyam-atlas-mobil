@@ -326,6 +326,8 @@ notlarında duruyor; bugünkü değer değiller. Akıntılar 7 Aralık'ta 24 saa
   payı. Moğolistan Platosu da yalnız ~%34 BSk (%38 BWk, gerisi Dw). Ölçüldü: yayındaki iklimde poligonda bozkır biyomu %63,
   bozkır sürüleri %59; Dünya parametreleriyle (`deney-dunya`) %19 / %18, yerine serin karışık orman %59.
   6 Aralık kış girdabı (k 16) öncesi ve sonrası, ince ızgarada poligonda bozkır biyomu %42,9 → %13,4 (`DURUM.md`).
+  8 Aralık (muson 0,4, kış fırtınası kapalı, `_col_kusagi`): bozkır biyomu %44, bozkır sürüleri %37; sahibi: "çanağın yeteri
+  kadarı şu an bozkır bitki örtüsünde gösteriyor zaten". Bozkır isteği karşılandı.
 
 Akıntılar (7 Aralık, sahibi: "akıntıları düzeltelim"): 24 saatlik günde okyanus üstü rüzgâr 27°K ve 62°K'de
 dönüyor (ölçüldü), Dünya'daki gibi **iki jir**: subtropik jir ~10-45°K (kıtanın doğu kıyısı sıcak, batı kıyısı soğuk;
