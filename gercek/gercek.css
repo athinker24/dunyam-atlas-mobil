@@ -60,3 +60,6 @@ body.olcum #alt,body.olcum .perde.alt{display:none}
 .sayfa-d .olc-buradan svg{width:16px;height:16px}
 .sayfa-d .d-bas{padding-right:88px}
 body.olcum #olcekcubugu{bottom:calc(var(--alt) + 250px)}
+/* bitki ve hayvanlar: sınıf, seçili kaynağın payı, öbür kaynağın payı (8 Aralık) */
+.yasam-pay{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+.yasam-pay em{font-style:normal;font-size:11px;color:var(--soluk);width:72px;text-align:right;flex:none}

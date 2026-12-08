@@ -58,3 +58,7 @@ eteği dünyanın sıcak noktaları, Avrupa tropiklerin çok gerisinde).
 ## İnce ızgara (2 Aralık)
 
 Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
+
+## Gerçek Dünya sınaması (8 Aralık)
+
+Aynı kurallar WorldClim ve ETOPO ile gerçek Dünya'da koşuldu ve gözlemle karşılaştırıldı (`gercek/uret/yasam_model.py`, `yasam_kiyas.py`): sonuçlar `gercek/README.md` → "Bitki ve hayvanlar". Kurallar değiştirilmedi.

@@ -182,6 +182,83 @@ nehir ve göl kıyısını. Ağaç ve çok yıllık ekinler (zeytin, çay, yağ 
 puan 36 ve 35), sulamalı r = 0,59 (36 ve 47; GAEZ her yeri sulanabilir sayıyor). Ayar öncesi 0,77 ve 0,56 idi. Kalan farklar: GAEZ yüksek girdi ve en
 uygun ekin seçimi varsayıyor, Amazon'da ve Ganj'da toprak etkenini farklı ağırlıklandırıyor.
 
+## Bitki ve hayvanlar (8 Aralık)
+
+Sahibi: "Bitki ve hayvan katmanını gerçek dünyaya ekleyelim. Önce mümkünse gerçek araştırmalardan bak. Ve uygulamaya koy. Sonra
+bizimkini koş. Sonra karşılaştırma yapalım." İki katman, ikisinde de "Gözlem / Model" seçimi; Hayvanlar'da ayrıca "Topluluklar /
+Tür zenginliği". Gözlem Dünyam'ın sınıflarına çevrilir, böylece iki harita aynı renklerle yan yana okunur. Kartın Yaşam bölümünde
+her katmanda üç satır (bitki örtüsü, hayvan topluluğu, tür zenginliği), gözlem ve model birlikte.
+
+Gözlem verileri (araştırma sonucu seçilenler):
+- Bitki örtüsü: Ramankutty ve Foley 1999, potansiyel doğal bitki örtüsü, 5' (SAGE). Seçildi çünkü Dünyam'ın katmanı da
+  potansiyel örtüdür (insan etkisi yok). 15 sınıf; DISCover uydu örtüsünden, tarım alanı %50'yi geçen hücrelerde Haxeltine ve
+  Prentice'in BIOME3 modeliyle doldurulmuş (o hücreler gözlem değil). Hengl vd. 2018'in (PeerJ 6, e5457) makine öğrenmesiyle
+  kestirilmiş potansiyel biyom haritası daha yeni ama kendisi de bir model; elendi. Çeviri `yasam_gozlem.py` RF_BIYOM ve
+  rf_biyom: doğrudan eşleşenler (tropik yaprak dökmeyen → yağmur ormanı, karışık orman → serin karışık orman, kuzey yaprak
+  dökmeyen → tayga...), iklim nitelikli sınıflar (savan, otlak, çalılık, çöl) gözlenen Köppen'le (Beck) ayrılır: tropikte
+  savan → tropik kuru orman ve savan, sıcak kurakta dikenli savan, Akdeniz ikliminde çalılık → maki.
+- Hayvan toplulukları: Dinerstein vd. 2017, RESOLVE Ekobölgeleri (846 ekobölge, 14 biyom). Biyom Dünyam'ın topluluğuna
+  (RESOLVE_TOPLULUK): dağ otlağı → dağ, sel basan otlak ve mangrov → sulak alan, kuru tropik orman → tropikal orman. Kartta
+  ekobölgenin adı (İngilizce).
+- Tür zenginliği: Jenkins vd. 2013 (PNAS 110), BiodiversityMapping.org: memeli (2018), üreyen kuş (v7, deniz kuşu yok),
+  kurbağa (2017) tür sayısı, 10 km, Eckert IV (döşemeye ileri izdüşümle örneklenir). Raster sıfır türü "veri yok" yazıyor;
+  60°G kuzeyinde karada boş sıfır sayılır (kurbağa Sahra'da, Tibet'te yok: karanın %15'i). Haritada bileşik indeks: üç grubun
+  karada 99,9. yüzdeliğe (193, 552, 118) bölünmüş sayılarının ortalaması, Dünyam'ın eşikleriyle (0,2 adım) sınıflanır.
+
+Model (`yasam_model.py`): Dünyam'ın kodu olduğu gibi yüklenir (`bitki/bitki.py` siniflandir ve yangın otlağı, `hayvan/hayvan.py`
+topluluk ve zenginlik). Girdiler WorldClim (z3, ~4,9 km), su/akim.py ile aynı kova (PE, AET, buzul), kendi Köppen sınıfı
+(`motor/koppen.py`, aynı WorldClim'den), ETOPO yüksekliği ve eğimi (Dünyam ölçeği × 0,4, tarım modelindeki gibi), Natural Earth
+nehirleri (kademe ≤ 6, Dünyam'daki ≥ 200 m³/s yerine) ve gölleri. Yangın otlağı penceresi ve zenginlikteki yükseklik std
+9,8 km'lik hücrede (Dünyam'ın kaba ızgarasına yakın).
+
+Karşılaştırma (`yasam_kiyas.py`; alan ağırlıklı, buzsuz kara; görseller `gercek/kiyas/`, yayınlanmaz):
+
+| ölçü | değer |
+|---|---|
+| biyom, aynı sınıf (16 sınıf) | %48,2, kappa 0,44 |
+| biyom, sekiz geniş grup | %62,1, kappa 0,55 |
+| orman / açık / çöl / tundra | %74,6, kappa 0,62 |
+| biyom, tarım alanı > %50 (Potapov 2019, RF'nin BIOME3 doldurmasının vekili, karanın %8,4'ü) çıkarılınca | %49,1 |
+| buz (Beck EF ile modelin buzulu), ortak alan / birleşim | %95 |
+| topluluk, aynı sınıf (10 sınıf) | %59,6, kappa 0,53 |
+| topluluk, dağ ve sulak alan dışı: model-RESOLVE / RF'den türetilen-RESOLVE | %63,3 / %60,8 |
+| dağ: gözlem %3,8, model %4,1, ortak / birleşim | %43 |
+| sulak alan: gözlem %1,3, model %4,3, ortak / birleşim | %3 |
+| tür zenginliği, Spearman (bileşik; memeli, kuş, kurbağa) | 0,86 (0,78; 0,80; 0,88); ~1,4° bloklarda 0,88 |
+| zenginlik, yalnız AET ile Spearman | 0,87 |
+| zenginlik sınıfı, aynı sınıf | %51, kappa 0,30 |
+
+Okuma:
+- Topluluklarda model RESOLVE'a, RF'den türetilen gözlemin RESOLVE'a uyduğu kadar uyuyor (%63 ve %61): iki gözlem kümesinin
+  kendi arasındaki uyumsuzluk modelinkiyle aynı büyüklükte. Biyom düzeyinde kesin sınır çizgisi verinin kendisinde de belirsiz.
+- Yağmur ormanı az (gözlem %13,1, model %5,1): gözlenen yağmur ormanının %40'ı modelde mevsimsel orman. BIOME1'de tropik
+  yaprak dökmeyen (α ≥ 0,80) ile yağmurla yeşeren (0,45 ≤ α ≤ 0,95) birlikte varsa biyom mevsimsel orman; yağmur ormanı için
+  α > 0,95 gerekiyor. Bu piksellerde α medyanı 0,88 (Amazon'un kurak mevsiminde 150 mm'lik kova boşalıyor). Kural Dünyam'ın;
+  değiştirilmedi.
+- Tayga fazla (gözlem %4,6, model %15,3): RF'nin karışık ormanının çoğu (modelde tayga çıkan kısmın %73'ü Dfc, Tc medyanı
+  −22,5 °C) kuzeyin huş-kavak-ladin karışığı. RF bunu karışık orman sayıyor, Dünyam'ın kuralı tayga; kısmen tanım farkı.
+- Ilık yaprak dökmeyen orman fazla (gözlem %0,9, model %7,5): ABD'nin güneydoğusu, Güney Çin, Uruguay ve Pampa, Güneydoğu
+  Afrika. Pampa'da gözlem otlak; iklim ormana yeter, otlak yangın ve tarihle açıklanıyor (yangın kuralı yalnız Tc < 5 °C).
+- Kuru ağaçlık ve açık orman (gözlem %5,5, model %1,4) yalnız %9 tutuyor; gözlem tarafı benim çevirimden geliyor (RF'de
+  ılıman savan ve çalılık), modelde ılık orman, tayga ve bozkıra dağılıyor. Bu sınıfın eşleşmesi zayıf.
+- Sıcak çöl %97, tayga %92 yakalanıyor; maki %54.
+- Tür zenginliğinin sırası iyi tutuyor ama formülün AET dışındaki çarpanları (sıcaklık, arazi çeşitliliği, sulak alan) gerçek
+  Dünya'da Spearman'ı artırmıyor (yalnız AET 0,87, tam formül 0,86). Sınıflar tutmuyor: model yüksek sınıfları fazla buluyor
+  (yüksek + çok yüksek %32, gözlem %6); bileşik indeksin ölçeği seçim olduğu için sınıf uyumu anlamlı bir ölçü değil.
+- Sulak alan iki ayrı şey: RESOLVE büyük taşkın ovaları (Sudd, Pantanal, Okavango), model her büyük nehrin ~10 km'lik koridoru.
+
+Üretim:
+
+    python gercek/uret/yasam_gozlem.py   # ~2 dk; HAM: vegtype_5min.nc, resolve/Ecoregions2017.*, biyocesitlilik/Richness_10km_*.tif
+    python gercek/uret/yasam_model.py    # ~3 dk, ~8 GB
+    python gercek/uret/yasam_kiyas.py    # ~1 dk, gercek/kiyas/ ve veri/yasam_kiyas.json
+    python gercek/uret/dizin.py
+
+İndirme: [SAGE potansiyel bitki örtüsü](https://sage-public-files.s3.amazonaws.com/global-potential-vegetation/potveg_nc.tar.gz)
+(içinden `vegtype_5min.nc`), [RESOLVE Ekobölgeleri 2017](https://storage.googleapis.com/teow2016/Ecoregions2017.zip),
+[BiodiversityMapping.org TIFF'leri](https://biodiversitymapping.org/wp-content/uploads/2020/02/BiodiversityMapping_TIFFs_2019_03d14_revised.zip)
+(içinden üç `Richness_10km_*` dosyası ve `.tfw`'leri, `biyocesitlilik/` altına).
+
 ## Yeniden üretmek
 
 Ham veri git'te değil (~4 GB). `gercek/uret/indir.sh` indirir (Beck haritası
@@ -199,6 +276,9 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
     python gercek/uret/vektor.py       # göl, nehir, buzul, sınır
     python gercek/uret/idari.py        # il ve ilçe sınırları (pyarrow, shapely ister)
     python gercek/uret/yerler.py       # yer adı dizini ve harita etiketleri
+    python gercek/uret/yasam_gozlem.py # bitki ve hayvanlar: gözlem (~2 dk)
+    python gercek/uret/yasam_model.py  # bitki ve hayvanlar: Dünyam'ın modeli (~3 dk, ~8 GB)
+    python gercek/uret/yasam_kiyas.py  # karşılaştırma (gercek/kiyas/, veri/yasam_kiyas.json)
     python gercek/uret/dizin.py        # hangi döşemelerin var olduğu
 
 `yayinla.sh` ve `tunel.bat` `gercek/` klasörünü `site/`ye kopyalar (iki liste aynı).
@@ -207,7 +287,7 @@ figshare'den elle). Python: numpy, scipy, pillow ve ek olarak `netCDF4`,
 
 Beck vd. 2023: CC BY 4.0. WorldClim 2.1: akademik ve ticari olmayan kullanım,
 kaynak gösterilerek. ETOPO 2022, NCEP/NCAR, OISST, GDP: ABD hükümeti verisi,
-kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. Mapzen Terrain Tiles: kaynakların kendi lisansları (SRTM, GMTED, ETOPO1 kamu malı; EU-DEM Copernicus; ayrıntı joerd attribution.md). OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları.
+kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0: CC BY 4.0 (Poggio vd. 2021). GAEZ v4: FAO ve IIASA, kaynak gösterilerek. GeoNames ve geoBoundaries: CC BY 4.0. Mapzen Terrain Tiles: kaynakların kendi lisansları (SRTM, GMTED, ETOPO1 kamu malı; EU-DEM Copernicus; ayrıntı joerd attribution.md). OpenStreetMap: ODbL, sonuçlar © OpenStreetMap katkıcıları. RESOLVE Ekobölgeleri 2017: CC BY 4.0. Ramankutty ve Foley 1999: SAGE, kaynak gösterilerek. BiodiversityMapping.org (Jenkins vd. 2013): kaynak gösterilerek (IUCN ve BirdLife verisinden).
 
 
 ## Ölçüm (4 Aralık)

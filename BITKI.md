@@ -130,3 +130,7 @@ Kapatmak: `YANGIN = False`. Etki (deney-dunya-k5): kara bozkır payı %4.4 → %
 
 Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
 Yangın otlağı maskesi kaba ızgarada (rölyef penceresi) hesaplanıp büyütülür, ince ızgarada da yalnız ılıman orman ve Tc < 5 °C piksellerine uygulanır.
+
+## Gerçek Dünya sınaması (8 Aralık)
+
+Aynı kurallar WorldClim ve ETOPO ile gerçek Dünya'da koşuldu ve gözlemle karşılaştırıldı (`gercek/uret/yasam_model.py`, `yasam_kiyas.py`): sonuçlar `gercek/README.md` → "Bitki ve hayvanlar". Kurallar değiştirilmedi.

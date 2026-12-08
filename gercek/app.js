@@ -36,10 +36,10 @@ const YONE = ["kuzeye","kuzeydoğuya","doğuya","güneydoğuya","güneye","güne
 const BFT = [0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
 const KATMANLAR = {
   iklim: [["kop","Köppen"],["sicaklik","Sıcaklık"],["yagis","Yağış"],["kar","Kar"],["dolasim","Rüzgâr, akıntı"]],
-  yeryuzu: [["yukseklik","Yükseklik"],["tarim","Tarım"],["tarimg","Tarım alanı"],["gaez","GAEZ"]],
+  yeryuzu: [["yukseklik","Yükseklik"],["tarim","Tarım"],["tarimg","Tarım alanı"],["gaez","GAEZ"],["bitki","Bitki"],["hayvan","Hayvanlar"]],
 };
 const ALTBASLIK = {kop:"İklim sınıfları, Köppen-Geiger", sicaklik:"Sıcaklık", yagis:"Yağış", kar:"Kar örtüsü",
-  dolasim:"Rüzgâr, akıntı ve deniz sıcaklığı", yukseklik:"Yükseklik ve deniz tabanı", tarim:"Tarım", tarimg:"Tarım alanı (gözlem)", gaez:"GAEZ uygunluk"};
+  dolasim:"Rüzgâr, akıntı ve deniz sıcaklığı", yukseklik:"Yükseklik ve deniz tabanı", tarim:"Tarım", tarimg:"Tarım alanı (gözlem)", gaez:"GAEZ uygunluk", bitki:"Bitki örtüsü", hayvan:"Hayvanlar"};
 const DEG = Math.PI/180, R_KM = 6371.0;
 
 const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
@@ -60,10 +60,10 @@ const bofor = h => { let b = 0; while(b < BFT.length && h >= BFT[b]) b++; return
 
 /* ---- durum ---- */
 const S = {g:"iklim", katman:"kop", son:{iklim:"kop", yeryuzu:"yukseklik"}, ay:-1, kabartma:true, su:true, buz:true, ad:true,
-  sinir:false, piksel:false, izole:null, akim:"ruzgar", tarimSu:"sulamali", tarimMod:"ekin"};
-try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","ad","tarimSu","tarimMod"]) if(a in k) S[a] = k[a]; } catch(e){}
+  sinir:false, piksel:false, izole:null, akim:"ruzgar", tarimSu:"sulamali", tarimMod:"ekin", yasamKay:"gozlem", hayvanMod:"topluluk"};
+try { const k = JSON.parse(localStorage.getItem("gercek-ayar") || "{}"); for(const a of ["kabartma","su","buz","sinir","ad","tarimSu","tarimMod","yasamKay","hayvanMod"]) if(a in k) S[a] = k[a]; } catch(e){}
 // "piksel" eski arayüzün anahtarıydı (C arayüzünde yok); kayıtlı değeri okunmaz, açık kalınca renk kare kare büyüyordu
-const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, ad:S.ad, tarimSu:S.tarimSu, tarimMod:S.tarimMod})); } catch(e){} };
+const kaydet = () => { try { localStorage.setItem("gercek-ayar", JSON.stringify({kabartma:S.kabartma, su:S.su, buz:S.buz, sinir:S.sinir, ad:S.ad, tarimSu:S.tarimSu, tarimMod:S.tarimMod, yasamKay:S.yasamKay, hayvanMod:S.hayvanMod})); } catch(e){} };
 let D = null;                    // dizin, kop.json, iklim.json, deniz_hava.json
 const V = {k: 3, ox: 0, oy: 0};  // ekran = (boylam+180)*k + ox, (90-enlem)*k + oy (CSS piksel)
 let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -423,6 +423,7 @@ function ciz(){
   else if(k === "tarim"){ const a = tarimKat(); zKat = dosemeleriCiz(a, D.dizin[a].ust, hamAl(a)); }
   else if(k === "gaez") zKat = dosemeleriCiz(S.tarimSu === "yagmur" ? "gz" : "gzi", D.dizin.gz.ust, hamAl(S.tarimSu === "yagmur" ? "gz" : "gzi"));
   else if(k === "tarimg") zKat = dosemeleriCiz("tg", D.dizin.tg.ust, hamAl("tg"));
+  else if((k === "bitki" || k === "hayvan") && YS()){ const a = yasamKat(); zKat = dosemeleriCiz(a, D.dizin[a].ust, hamAl(a)); }
   else if(k === "dolasim"){ zx.fillStyle = "rgba(11,17,22,.45)"; zx.fillRect(0, 0, W, H);
     const s = sstAy(S.ay); if(s){ zx.imageSmoothingEnabled = !S.piksel;
       const [a, b] = ekranA(-180, 90); zx.drawImage(s, a*dpr, b*dpr, 360*V.k*dpr, 180*V.k*dpr); }
@@ -761,18 +762,22 @@ async function noktaVeri(lon, lat, ilk){
   if(S.katman === "tarim" || S.katman === "tarimg" || S.katman === "gaez"){ sozler.tev = teOku(lon, lat); sozler.tara = oku("tara"); }
   if(S.katman === "tarimg") sozler.tgv = oku("tgv");
   if(S.katman === "gaez") sozler.gzv = oku("gzv");       // Tarım açıkken balon bunlarsız çıkamaz
+  if(YS() && (S.katman === "bitki" || S.katman === "hayvan")) sozler.yasam = yasamOku(lon, lat);
   let yk = await oku("yuk"); if(!yk || !(yk[2] & 128)) yk = await pikselOku("yuk", lon, lat, 2);   // ince seviye yalnız karada
   const o = {lon, lat, yuk: yk ? (yk[0]*256 + yk[1] - D.zemin.yuk_ofset) : null, kara: yk ? !!(yk[2] & 128) && !(yk[2] & 64) : false, gol: yk ? !!(yk[2] & 64) : false};
   if(o.kara){
     const kp = await kopSoz; for(const k of ["kar","t0","t1","t2","t3","p0","p1","p2","p3"]) sozler[k] = oku(k);
     if(kp && kp[3]) for(const [k, c] of Object.entries(KPAL)){ const h = hex(c); if(h[0] === kp[0] && h[1] === kp[1] && h[2] === kp[2]){ o.kod = k; break; } }
     if(S.katman === "tarim" || S.katman === "tarimg" || S.katman === "gaez") await tarimOku(o, sozler);
+    if(sozler.yasam) o.ya = await sozler.yasam;
     o.kismi = true; if(ilk) ilk(o);
+    if(!sozler.yasam && YS()) sozler.yasam = yasamOku(lon, lat);
     const tp = await Promise.all(["t0","t1","t2","t3","p0","p1","p2","p3"].map(k => sozler[k])), T = [], P = []; let veri = true;
     for(let q=0;q<4;q++) for(let c=0;c<3;c++){ const t = tp[q], p = tp[4+q]; if(!t || !t[3] || !t[c]){ veri = false; break; } T.push(t[c]/2 - 60); P.push(((p[c]-1)/5.68)**2); }
     if(veri){ o.T = T; o.P = P; const kr = await sozler.kar;
       o.ortu = kr ? (kr[0] | ((kr[1] & 15) << 8)) : 0; o.kalici = kr ? !!(kr[2] & 2) : false; }
     if(!o.tarOk) await tarimOku(o, sozler);
+    if(sozler.yasam) o.ya = await sozler.yasam;
     o.kismi = false;
     // yer adı en sonda: iki büyük dosya, balonu beklemez
     o.yerSoz = idariBul(lon, lat).catch(() => []).then(([ilce, il]) => { o.yer = [ilce && ilce.ad, il && il.ad, (il || ilce) && (il || ilce).ulke].filter((v, i, a) => v && a.indexOf(v) === i); return o.yer; }); }
@@ -823,6 +828,39 @@ function tarimHesap(o){ const T = D.te, v = T && o.te && (S.tarimSu === "yagmur"
     renk: buz ? "rgb(232,236,240)" : trEkin() ? rgb(ekilir ? ek[0].renk : T.ekilmez.renk) : tarimRenk(v.puan)}; }
 const tarimKisa = h => h.buz ? "buz" : h.ekilir ? `${h.ad} · ${h.puan}/100` : "ekilmez";
 
+// Bitki ve hayvanlar (8 Aralık; gercek/uret/yasam_gozlem.py, yasam_model.py, yasam_kiyas.py). Gözlem: Ramankutty ve Foley 1999
+// (bitki, Dünyam biyomlarına çevrilmiş), RESOLVE 2017 (topluluk), Jenkins vd. 2013 (tür sayısı). Model: Dünyam'ın kuralları
+// WorldClim ve ETOPO ile. Kart verisi z3: yg (R biyom, G RF sınıfı, B RESOLVE biyomu), ev (R, G ekobölge + 1; B bileşik indeks
+// × 250), zgv (R memeli, G kurbağa, B kuş / 3; 255 yok), ym (R biyom, G topluluk, B zenginlik × 250).
+const YS = () => !!(D && D.yg && D.dizin.bg && D.dizin.bm);
+function yasamKat(){ const m = S.yasamKay === "model" ? "m" : "g"; return (S.katman === "bitki" ? "b" : S.hayvanMod === "zengin" ? "z" : "h") + m; }
+async function yasamOku(lon, lat){ const [g, e, v, m] = await Promise.all(["yg", "ev", "zgv", "ym"].map(k => pikselOku(k, lon, lat).catch(() => null)));
+  if(!g && !m) return null;
+  const y = {};
+  if(g && g[0]) Object.assign(y, {bg: g[0], rf: g[1], rbio: g[2]});
+  if(e && (e[0] || e[1])) Object.assign(y, {eko: e[0]*256 + e[1] - 1, ri: e[2]/250});
+  if(v && v[0] !== 255) Object.assign(y, {mem: v[0], kurb: v[1] === 255 ? null : v[1], kus: v[2] === 255 ? null : v[2]*3});
+  if(m && m[0]) Object.assign(y, {bm: m[0], hm: m[1], rm: m[2]/250});
+  return y; }
+const zSinif = r => r === undefined || r === null ? null : 1 + D.yg.zengin_esik.filter(t => r >= t).length;
+// gözlem ve modelin sınıfları ad ve renkleriyle
+function yasamBil(y, kod){ const Y = D.yg, B = Y.biyomlar, T = Y.topluluklar, Zn = Y.zengin;
+  const buzG = kod === "EF", hg = buzG ? 11 : y.rbio ? Y.topluluk.esle[y.rbio] : null;
+  const zg = buzG ? 6 : y.ri !== undefined && y.mem !== undefined ? zSinif(y.ri) : null, zm = y.hm === 11 ? 6 : y.rm !== undefined ? zSinif(y.rm) : null;
+  return {bg: B[y.bg], bm: B[y.bm], hg: T[hg], hm: T[y.hm], zg: Zn[zg], zm: Zn[zm], hgk: hg, zgk: zg, zmk: zm}; }
+const rgbA = r => `rgb(${r.join(",")})`;
+function yasamOzet(o){ const y = o.ya, b = yasamBil(y, o.kod), mod = S.yasamKay === "model", diger = mod ? "Gözlem" : "Model";
+  const ayni = (a, c) => a && c && a.ad === c.ad;
+  if(S.katman === "bitki"){ const [a, c] = mod ? [b.bm, b.bg] : [b.bg, b.bm]; if(!a) return null;
+    return {renk: rgbA(a.renk), bas: a.ad, alt: c ? (ayni(a, c) ? "model ve gözlem aynı" : `${diger}: ${c.ad}`) : mod ? "model" : "gözlem"}; }
+  if(S.hayvanMod !== "zengin"){ const [a, c] = mod ? [b.hm, b.hg] : [b.hg, b.hm]; if(!a) return null;
+    return {renk: rgbA(a.renk), bas: a.ad, alt: c ? (ayni(a, c) ? "model ve gözlem aynı" : `${diger}: ${c.kisa || c.ad}`) : mod ? "model" : "gözlem"}; }
+  if(mod){ if(!b.zm) return null; return {renk: rgbA(b.zm.renk), bas: b.zmk === 6 ? b.zm.ad : `${b.zm.ad} · ${r2(y.rm)}`, alt: b.zg ? `Gözlem: ${b.zg.ad.toLocaleLowerCase("tr-TR")}` : "model"}; }
+  if(!b.zg) return null;
+  if(b.zgk === 6) return {renk: rgbA(b.zg.renk), bas: b.zg.ad, alt: "gözlem"};
+  return {renk: rgbA(b.zg.renk), bas: `${y.mem} memeli · ~${y.kus ?? 0} kuş`, alt: `${y.kurb ?? 0} kurbağa · model: ${b.zm ? b.zm.ad.toLocaleLowerCase("tr-TR") : "yok"}`}; }
+const r2 = v => (Math.round(v*100)/100).toLocaleString("tr-TR", {minimumFractionDigits: 2});
+
 /* ---- çağrı balonu ve halka (C) ---- */
 const cagri = $("#cagri"), halka = $("#halka"); let secO = null, cagriBoy = [0, 0], okuSira = 0;
 const r0 = v => eksi(Math.round(v)), r1 = v => eksi((Math.round(v*10)/10).toLocaleString("tr-TR")), bin = v => eksi(Math.round(v).toLocaleString("tr-TR"));
@@ -834,6 +872,7 @@ function noktaOzet(o){
   if(k === "tarimg" && o.kara){ const h = tarimHesap(o), m = h ? tarimKisa(h) : "";
     if(o.tgPay !== undefined) return {renk: rampaTg(o.tgPay), bas: `%${o.tgPay} tarım alanı`, alt: m ? `Model: ${m}` : (o.yer && o.yer.length ? o.yer.slice(0, 2).join(", ") : "gözlem, 2019")};
     return {renk: "#888", bas: "Kapsam dışı", alt: "Veri 70°K ile 60°G arasında"}; }
+  if((k === "bitki" || k === "hayvan") && o.kara && o.ya && YS()){ const v = yasamOzet(o); if(v) return v; }
   if(k === "tarim" && o.kara){ const h = tarimHesap(o);
     // sayı sınıfı zaten söyler: yanında sınıf adı değil ekin (sahibi, Dünyam'da 5 Aralık)
     if(h) return {renk: h.renk, bas: h.buz ? h.sinif.ad : h.ekilir ? `${h.ad} · ${h.puan}/100` : trEkin() ? h.ad : `${h.puan}/100`,
@@ -1028,8 +1067,28 @@ function karaDetay(o){
     + kutular([[`${r0(ort)}°`, "yıllık ortalama"], [bin(top), "mm yıllık yağış"], [`${r0(T[s])}°`, `en sıcak ay · ${ay3(s)}`], [`${r0(T[c])}°`, `en soğuk ay · ${ay3(c)}`]])
     + bol("İklim", klimKutu(klimV = {T, P, gun: null, kar: null, ortuAy: o.ortu}, klimAy = S.ay) + kar)
     + bol("Yeryüzü", o.yuk !== null ? kalem("Yükseklik", `${bin(o.yuk)} m`) : "")
-    + bol("Yaşam", toprakSatiri(o) + tarimSatiri(o) + gaezSatiri(o) + tarimGozlemSatiri(o))
+    + bol("Yaşam", bitkiSatiri(o) + hayvanSatiri(o) + zenginSatiri(o) + toprakSatiri(o) + tarimSatiri(o) + gaezSatiri(o) + tarimGozlemSatiri(o))
     + `<p class="d-not">Sınıf: Beck vd., 1991-2020 (1 km). İklim: WorldClim, 1970-2000 (~4,6 km). Dönemler farklı olduğundan sınıf ile grafik her zaman örtüşmeyebilir.</p>`; }
+// gözlem ve model yan yana; satırın değeri gözlem (gerçek Dünya), model karşılaştırma için
+function bitkiSatiri(o){ if(!o.ya || !YS()) return ""; const y = o.ya, b = yasamBil(y, o.kod), Y = D.yg; if(!b.bg && !b.bm) return "";
+  const a = b.bg || b.bm, ayni = b.bg && b.bm && b.bg.ad === b.bm.ad;
+  return kalem("Bitki örtüsü", a.ad, `<p>${a.ne}</p><p class="soluk">Dünya'da örnek: ${a.ornek}.</p>`
+    + (y.rf ? `<p class="soluk">Gözlem (Ramankutty ve Foley 1999, potansiyel doğal örtü): ${Y.bitki.rf[y.rf]}.</p>` : "")
+    + (b.bm ? `<p>${ayni ? "Model de aynı biyomu buluyor." : `Model (Dünyam'ın bitki kuralları, WorldClim iklimiyle): <b>${b.bm.ad}</b>.`}</p>` : "")
+    + `<p class="soluk">Potansiyel örtü: insan etkisi olmasaydı. Tarımın yoğun olduğu yerlerde gözlem verisi de bir modelle (BIOME3) doldurulmuş.</p>`, rgbA(a.renk)); }
+function hayvanSatiri(o){ if(!o.ya || !YS()) return ""; const y = o.ya, b = yasamBil(y, o.kod), Y = D.yg; if(!b.hg && !b.hm) return "";
+  const a = b.hg || b.hm, ayni = b.hg && b.hm && b.hg.ad === b.hm.ad, eko = y.eko >= 0 ? Y.topluluk.ekobolgeler[y.eko] : null;
+  return kalem("Hayvan topluluğu", a.ad, `<p>${a.ne}</p><p class="soluk">Tipik hayvanlar: ${a.hayvanlar}. Örnek: ${a.ornek}.</p>`
+    + (eko ? `<p class="soluk">Ekobölge (RESOLVE 2017): ${esc(eko[0])}; ${Y.topluluk.resolve[eko[1]] || ""}.</p>` : "")
+    + (b.hm ? `<p>${ayni ? "Model de aynı topluluğu buluyor." : `Model (Dünyam'ın kuralı: biyom, dağ, sulak alan): <b>${b.hm.ad}</b>.`}</p>` : ""), rgbA(a.renk)); }
+function zenginSatiri(o){ if(!o.ya || !YS()) return ""; const y = o.ya, b = yasamBil(y, o.kod); if(!b.zg && !b.zm) return "";
+  const sayi = b.zg && b.zgk !== 6 ? `${y.mem} memeli, ~${y.kus ?? 0} kuş, ${y.kurb ?? 0} kurbağa` : "";
+  return kalem("Tür zenginliği", sayi ? `${y.mem + (y.kus ?? 0) + (y.kurb ?? 0)} tür` : (b.zg || b.zm).ad,
+    (sayi ? `<p>~10 km'lik hücrede yaşayan tür sayısı: ${sayi} (Jenkins vd. 2013, BiodiversityMapping.org; kuş sayısı 3'lük adımla saklandı).</p>`
+      + `<p class="soluk">Üç grubun dünyadaki en yüksek değerlere göre ortalaması: ${r2(y.ri)}, ${b.zg.ad.toLocaleLowerCase("tr-TR")}.</p>` : "")
+    + (b.zm ? `<p>Model (su-enerji dengesi, arazi çeşitliliği, sulak alan): ${b.zmk === 6 ? b.zm.ad : `${r2(y.rm)}, ${b.zm.ad.toLocaleLowerCase("tr-TR")}`}.</p>` : "")
+    + `<p class="soluk">İki ölçek aynı değil: modelin sınıfları kendi indeksinin eşikleri. Karşılaştırma sıraya bakar (Spearman ${virgul(String(D.yk ? D.yk.zenginlik_spearman : ""))}).</p>`,
+    rgbA((b.zg || b.zm).renk)); }
 function toprakSatiri(o){ const t = o.topId !== undefined && D.tarim.topraklar[o.topId]; if(!t) return "";
   return kalem("Toprak", t.ad, `<p>${t.ne}</p><p class="soluk">SoilGrids 2.0, en olası WRB sınıfı.</p>`); }
 const URUN = {0: "ekin yetişmez", 1: "yılda bir ürün", 1.5: "yılda bir, kimi yıl iki ürün", 2: "yılda iki ürün",
@@ -1277,7 +1336,9 @@ const KAT = [
   {k:"yukseklik", t:"Yükseklik", ad:"Yükseklik", not:"ETOPO 2022: karada yükseklik, denizde derinlik (karada ~1,2 km çözünürlük)."},
   {k:"tarim", t:"Tarım", ad:"Tarım", not:"22 ekinin 16-17. yüzyıl tarımıyla uygunluğu (Dünyam'daki ekin modeli): en uygun ekin ya da verimlilik puanı. Doğal elverişlilik; bugünkü arazi kullanımı değil."},
   {k:"tarimg", t:"Tarım alanı", ad:"Tarım alanı", not:"Gözlem, model değil: 2019'da uydu görüntülerinden haritalanan tarım alanı payı (Potapov vd. 2021, 3 km). Tarım katmanının doğal elverişliliğiyle karşılaştırmak için."},
-  {k:"gaez", t:"GAEZ", ad:"GAEZ uygunluk", not:"FAO ve IIASA'nın GAEZ v4 modeli: 15 ana ekinden en uygunun uygunluk indeksi (0-100), 1981-2010 iklimi, yüksek girdi. Tarım katmanıyla karşılaştırmak için."}];
+  {k:"gaez", t:"GAEZ", ad:"GAEZ uygunluk", not:"FAO ve IIASA'nın GAEZ v4 modeli: 15 ana ekinden en uygunun uygunluk indeksi (0-100), 1981-2010 iklimi, yüksek girdi. Tarım katmanıyla karşılaştırmak için."},
+  {k:"bitki", t:"Bitki", ad:"Bitki örtüsü", not:"Potansiyel doğal bitki örtüsü: gözlem (Ramankutty ve Foley 1999, Dünyam'ın biyomlarına çevrildi) ya da Dünyam'ın bitki modeli (BIOME1 kuralları) WorldClim iklimiyle. Karşılaştırmak için."},
+  {k:"hayvan", t:"Hayvanlar", ad:"Hayvanlar", not:"Hayvan toplulukları (gözlem: RESOLVE Ekobölgeleri 2017) ve tür zenginliği (gözlem: Jenkins vd. 2013, memeli, kuş, kurbağa); model: Dünyam'ın hayvan kuralları WorldClim ve ETOPO ile."}];
 const aylik = k => ["sicaklik","yagis","kar","dolasim"].includes(k);
 const kadran = $("#kadran");
 const KSERIT = {kop: `linear-gradient(90deg,${Object.values(GRUP_RENK).join(",")})`, sicaklik: `linear-gradient(90deg,${RAMPA.sicaklik.join(",")})`,
@@ -1285,7 +1346,9 @@ const KSERIT = {kop: `linear-gradient(90deg,${Object.values(GRUP_RENK).join(",")
   yukseklik: `linear-gradient(90deg,${ARAZI_DURAK.map(d => d[1]).join(",")})`,
   tarim: "linear-gradient(90deg,rgb(68,1,84),rgb(59,82,139),rgb(33,145,140),rgb(94,201,98),rgb(253,231,37))",
   gaez: "linear-gradient(90deg,rgb(68,1,84),rgb(59,82,139),rgb(33,145,140),rgb(94,201,98),rgb(253,231,37))",
-  tarimg: "linear-gradient(90deg,rgb(52,58,62) 0%,rgb(240,232,190) 6%,rgb(226,196,120) 20%,rgb(204,150,64) 45%,rgb(160,96,32) 75%,rgb(96,48,14))"};
+  tarimg: "linear-gradient(90deg,rgb(52,58,62) 0%,rgb(240,232,190) 6%,rgb(226,196,120) 20%,rgb(204,150,64) 45%,rgb(160,96,32) 75%,rgb(96,48,14))",
+  bitki: "linear-gradient(90deg,rgb(22,92,48),rgb(176,170,62),rgb(120,170,70),rgb(40,84,78),rgb(208,200,138),rgb(232,206,146))",
+  hayvan: "linear-gradient(90deg,rgb(30,110,70),rgb(196,170,80),rgb(92,150,90),rgb(52,96,92),rgb(214,196,120),rgb(222,190,140))"};
 kadran.innerHTML = KAT.map((c, i) => (c.k === "yukseklik" ? `<span class="ayrac" aria-hidden="true"></span>` : "")
   + `<button role="tab" data-i="${i}" aria-selected="false" style="--serit:${KSERIT[c.k]}">${c.t}</button>`).join("");
 const kDugme = [...kadran.querySelectorAll("button")];
@@ -1293,7 +1356,7 @@ let otoHedef = null, otoSon = 0;
 function kadranOrtala(anim){ const b = kDugme.find(x => x.getAttribute("aria-selected") === "true"); if(!b) return;
   if(anim){ otoHedef = b; otoSon = performance.now() + 900; }
   kadran.scrollTo({left: b.offsetLeft + b.offsetWidth/2 - kadran.clientWidth/2, behavior: anim ? "smooth" : "instant"}); }
-function katmanSec(k, gecis = 0){ if(k === S.katman) return; if(gecis) fotoAl(gecis); S.katman = k; S.g = k === "yukseklik" || k === "tarim" || k === "tarimg" || k === "gaez" ? "yeryuzu" : "iklim"; arayuz(); }
+function katmanSec(k, gecis = 0){ if(k === S.katman) return; if(gecis) fotoAl(gecis); S.katman = k; S.g = ["yukseklik", "tarim", "tarimg", "gaez", "bitki", "hayvan"].includes(k) ? "yeryuzu" : "iklim"; arayuz(); }
 kadran.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if(!b) return; katmanSec(KAT[+b.dataset.i].k, 260); kadranOrtala(true); });
 { let zz = 0, kr = 0;
   const ortadaki = () => { const m = kadran.scrollLeft + kadran.clientWidth/2;
@@ -1368,9 +1431,31 @@ function aciklamaYaz(){ const el = $("#aciklama"), k = S.katman, yil = S.ay < 0;
       + `<p class="not">Ortalama (kara, alan ağırlıklı): ${yag ? "yağmurla" : "sulamalı"} ${virgul(String(yag ? D.gaez.ortalama : D.gaez.ortalama_sulamali))}.</p>`; }
   if(k === "tarimg") el.innerHTML = olcekHtml(D.tg.durak.map(([v, c]) => `rgb(${c.join(",")}) ${v}%`), [[0, "0"], [.1, "10"], [.3, "30"], [.6, "60"], [1, "100 %"]], "Pikselin tarım alanı payı, 2019. Gri: tarım alanı yok; kapsam 70°K ile 60°G arası.")
     + `<p class="not">Haritadaki ortalama (kapsamdaki kara, alan ağırlıklı) %${virgul(String(D.tg.ortalama))}.</p>`;
+  if((k === "bitki" || k === "hayvan") && YS()) el.innerHTML = yasamLejant();
+  el.querySelectorAll("[data-yasamkay], [data-hayvanmod]").forEach(b => b.onclick = () => { if(b.dataset.yasamkay) S.yasamKay = b.dataset.yasamkay; else S.hayvanMod = b.dataset.hayvanmod;
+    kaydet(); aciklamaYaz(); hudYaz(); cizIste(); if(secO){ cagriYaz(noktaOzet(secO)); if(dDurak) detayYaz(); } });
   el.querySelectorAll("[data-akim]").forEach(b => b.onclick = () => { S.akim = b.dataset.akim; aciklamaYaz(); parcacikBaslat(); if(secO) cagriYaz(noktaOzet(secO)); });
   el.querySelectorAll("[data-tarimmod]").forEach(b => b.onclick = () => { S.tarimMod = b.dataset.tarimmod; kaydet(); aciklamaYaz(); hudYaz(); cizIste(); if(secO){ cagriYaz(noktaOzet(secO)); if(dDurak) detayYaz(); } });
   el.querySelectorAll("[data-tarimsu]").forEach(b => b.onclick = () => { S.tarimSu = b.dataset.tarimsu; kaydet(); aciklamaYaz(); hudYaz(); cizIste(); if(secO){ cagriYaz(noktaOzet(secO)); if(dDurak) detayYaz(); } }); }
+// sınıflar gözlem ve model payıyla (kara alanı, alan ağırlıklı); seçili kaynağın payına göre sıralı
+function yasamPay(){ const Y = D.yg, M = D.ym, zen = S.katman === "hayvan" && S.hayvanMod === "zengin";
+  const anah = S.katman === "bitki" ? "bitki" : zen ? "zenginlik" : "topluluk", tab = S.katman === "bitki" ? Y.biyomlar : zen ? Y.zengin : Y.topluluklar;
+  const g = Y[anah].paylar || {}, m = (M && M[anah]) || {}, mod = S.yasamKay === "model";
+  return Object.entries(tab).map(([c, v]) => ({c, ...v, g: g[c] || 0, m: m[c] || 0})).filter(v => v.g >= 0.001 || v.m >= 0.001)
+    .sort((a, b) => zen ? a.c - b.c : (mod ? b.m - a.m : b.g - a.g)); }
+function yasamSerit(){ const L = yasamPay(), mod = S.yasamKay === "model", top = L.reduce((a, e) => a + (mod ? e.m : e.g), 0); let x = 0;
+  return `linear-gradient(90deg,${L.map(e => { const a = x; x += (mod ? e.m : e.g)/top*100; return `rgb(${e.renk.join(",")}) ${a.toFixed(1)}% ${x.toFixed(1)}%`; }).join(",")})`; }
+function yasamLejant(){ const mod = S.yasamKay === "model", yk = D.yk, zen = S.katman === "hayvan" && S.hayvanMod === "zengin";
+  const secim = (ad, d) => `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="${ad}">` + d.join("") + `</div></div>`;
+  let h = (S.katman === "hayvan" ? secim("Harita", [["topluluk", "Topluluklar"], ["zengin", "Tür zenginliği"]].map(([a, t]) => `<button role="radio" data-hayvanmod="${a}" aria-checked="${(S.hayvanMod === "zengin") === (a === "zengin")}">${t}</button>`)) : "")
+    + secim("Kaynak", [["gozlem", "Gözlem"], ["model", "Model"]].map(([a, t]) => `<button role="radio" data-yasamkay="${a}" aria-checked="${mod === (a === "model")}">${t}</button>`));
+  h += `<div class="bk-not yasam-pay">` + yasamPay().map(e => `<span><i style="background:rgb(${e.renk.join(",")})"></i>${e.kisa || e.ad} <b>%${Math.round((mod ? e.m : e.g)*100)}</b><em>${mod ? "gözlem" : "model"} %${Math.round((mod ? e.g : e.m)*100)}</em></span>`).join("") + `</div>`;
+  if(yk){ const n = v => virgul(String(v));
+    h += S.katman === "bitki" ? `<p class="not">Model ile gözlem aynı biyomda: buzsuz karanın %${n(yk.biyom)}'i (kappa ${n(yk.biyom_kappa)}); geniş gruplarda %${n(yk.biyom_genis)}, orman, açık alan, çöl ve tundra ayrımında %${n(yk.orman_acik)}.</p>`
+      : zen ? `<p class="not">Modelin zenginliği ile gözlenen tür sayısının sıra korelasyonu (Spearman) ${n(yk.zenginlik_spearman)} (~5 km), ${n(yk.zenginlik_spearman_blok)} (~1,4°). Sınıf eşikleri iki tarafta aynı ama ölçekler aynı değil: model yüksek sınıfları fazla buluyor.</p>`
+      : `<p class="not">Model ile gözlem aynı toplulukta: buzsuz karanın %${n(yk.topluluk)}'i (kappa ${n(yk.topluluk_kappa)}). Dağ ve sulak alan dışında model %${n(yk.model_resolve)}; iki gözlem (RF bitki örtüsünden ve RESOLVE) kendi aralarında %${n(yk.rf_resolve)}.</p>`; }
+  h += `<p class="not">${zen ? (mod ? "Model: su-enerji dengesi (gerçek buharlaşma, sıcaklık), arazi çeşitliliği ve sulak alandan 0-1 indeks." : "Gözlem: memeli, kuş (deniz kuşu yok) ve kurbağa tür sayılarının dünyadaki en yüksek değerlere bölünüp ortalaması (0-1), ~10 km.") : mod ? "Model: Dünyam'daki kurallar, WorldClim iklimi ve ETOPO arazisiyle; kendi Köppen sınıfıyla." : S.katman === "bitki" ? "Gözlem: insan etkisi olmasaydı bulunacak örtü; uydu verisinden, tarımın yoğun olduğu yerlerde bir modelle (BIOME3) doldurulmuş." : "Gözlem: RESOLVE ekobölgelerinin biyomu Dünyam'ın topluluklarına çevrildi (dağ otlağı dağ, sel basan otlak ve mangrov sulak alan)."}</p>`;
+  return h; }
 function katmanLevhaYaz(){ const c = KAT.find(x => x.k === S.katman); $("#kl-baslik").textContent = c.ad; $("#kl-not").textContent = c.not;
   aciklamaYaz(); $("#sinif-listesi").hidden = S.katman !== "kop"; }
 // küçük lejant şeridi: ekinler payları kadar (en büyükten), sonra ekilmez
@@ -1380,11 +1465,14 @@ function ekinSerit(){ const T = D.te, L = T.ekinler.filter(e => e.pay >= 0.003).
 function hudYaz(){ const c = KAT.find(x => x.k === S.katman), ay = S.ay < 0 ? null : AYLAR[S.ay], ha = $("#hud-ad");
   if(ha.textContent !== c.ad){ ha.textContent = c.ad; const hk = $("#hud-katman"); hk.classList.remove("yeni"); void hk.offsetWidth; hk.classList.add("yeni"); }
   $("#hud-alt").textContent = {kop: S.izole ? `yalnız ${S.izole} · ${KNAME[S.izole]}` : "Köppen-Geiger, gerçek Dünya", sicaklik: ay || "yıllık ortalama", yagis: ay || "yıllık toplam",
-    kar: ay ? `${ay} ortasında` : "kar örtülü ay sayısı", dolasim: (S.akim === "akinti" ? "akıntı" : "rüzgâr") + " · " + (ay || "yıllık"), yukseklik: "metre · deniz derinliği", tarim: (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (S.tarimSu === "yagmur" ? "yalnız yağmur" : "nehirle sulamalı"), tarimg: "gözlem · 2019", gaez: "FAO ve IIASA · " + (S.tarimSu === "yagmur" ? "yağmurla" : "sulamalı")}[S.katman];
+    kar: ay ? `${ay} ortasında` : "kar örtülü ay sayısı", dolasim: (S.akim === "akinti" ? "akıntı" : "rüzgâr") + " · " + (ay || "yıllık"), yukseklik: "metre · deniz derinliği", tarim: (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (S.tarimSu === "yagmur" ? "yalnız yağmur" : "nehirle sulamalı"), tarimg: "gözlem · 2019", gaez: "FAO ve IIASA · " + (S.tarimSu === "yagmur" ? "yağmurla" : "sulamalı"),
+    bitki: S.yasamKay === "model" ? "model · Dünyam'ın kuralları" : "gözlem · Ramankutty ve Foley", hayvan: (S.hayvanMod === "zengin" ? "tür zenginliği · " : "topluluklar · ") + (S.yasamKay === "model" ? "model" : "gözlem")}[S.katman];
   const serit = $("#hud-olcek i"), sol = $("#hud-olcek .sol"), sag = $("#hud-olcek .sag");
   const d = {kop: [KSERIT.kop, `${Object.keys(D.kop.pay).length} sınıf`, "kara alanı"],
     sicaklik: [KSERIT.sicaklik, ay ? "−30°" : "−20°", "30 °C"], yagis: [KSERIT.yagis, "0", ay ? "300 mm" : "3000 mm"],
-    kar: [`linear-gradient(90deg,#343a3e,${RAMPA.kar.join(",")})`, "karsız", "12 ay"], dolasim: [KSERIT.dolasim, "−2°", "32 °C"], yukseklik: [KSERIT.yukseklik, "0", "6000 m"], tarim: trEkin() ? [ekinSerit(), `${D.te.ekinler.filter(e => e.pay >= 0.003).length} ekin`, "kara alanı"] : [KSERIT.tarim, "0", "100 puan"], tarimg: [KSERIT.tarimg, "%0", "%100 tarım alanı"], gaez: [KSERIT.gaez, "0", "100 uygunluk"]}[S.katman];
+    kar: [`linear-gradient(90deg,#343a3e,${RAMPA.kar.join(",")})`, "karsız", "12 ay"], dolasim: [KSERIT.dolasim, "−2°", "32 °C"], yukseklik: [KSERIT.yukseklik, "0", "6000 m"], tarim: trEkin() ? [ekinSerit(), `${D.te.ekinler.filter(e => e.pay >= 0.003).length} ekin`, "kara alanı"] : [KSERIT.tarim, "0", "100 puan"], tarimg: [KSERIT.tarimg, "%0", "%100 tarım alanı"], gaez: [KSERIT.gaez, "0", "100 uygunluk"],
+    bitki: YS() ? [yasamSerit(), `${yasamPay().length} biyom`, "kara alanı"] : [KSERIT.bitki, "", ""],
+    hayvan: YS() ? (S.hayvanMod === "zengin" ? [yasamSerit(), "çok düşük", "çok yüksek"] : [yasamSerit(), `${yasamPay().length} topluluk`, "kara alanı"]) : [KSERIT.hayvan, "", ""]}[S.katman];
   serit.style.background = d[0]; sol.textContent = d[1]; sag.textContent = d[2]; }
 function arayuz(){
   for(const b of kDugme) b.setAttribute("aria-selected", String(KAT[+b.dataset.i].k === S.katman));
@@ -1415,6 +1503,10 @@ function kaynaklarYaz(){ const k = [
   ["Tarım", "Isı ve su: WorldClim 2.1 (Oudin vd. 2005 potansiyel buharlaşması, toprak kovası); arazi: ETOPO 2022; nehir ve göl: Natural Earth. Dünyam'daki Tarım katmanıyla aynı dört etken ve birleşim", null],
   ["GAEZ uygunluk", "FAO ve IIASA, GAEZ v4 ekin uygunluk indeksi (Fischer vd. 2021), 15 ekinden en uygunu, 1981-2010, yüksek girdi, 5 yay dakikası", "https://gaez.fao.org/"],
   ["Tarım alanı (gözlem)", "Potapov vd. 2021, Nature Food 2: küresel tarım alanı haritası, 30 m uydu verisinden 3 km'ye özetlenmiş, 2019 (GLAD, Maryland Üniversitesi, CC BY 4.0)", "https://glad.umd.edu/dataset/croplands"],
+  ["Bitki örtüsü (gözlem)", "Ramankutty ve Foley 1999, Global Biogeochemical Cycles 13: potansiyel doğal bitki örtüsü, 5 yay dakikası (SAGE, Wisconsin Üniversitesi); tarım alanı %50'yi geçen hücreler BIOME3 modeliyle doldurulmuş", "https://doi.org/10.1029/1999GB900046"],
+  ["Hayvan toplulukları (gözlem)", "Dinerstein vd. 2017, BioScience 67: RESOLVE Ekobölgeleri 2017, 846 ekobölge, 14 biyom (CC BY 4.0)", "https://ecoregions.appspot.com/"],
+  ["Tür zenginliği (gözlem)", "Jenkins, Pimm ve Joppa 2013, PNAS 110; BiodiversityMapping.org: memeli (2018), üreyen kuş (v7, deniz kuşu yok), kurbağa (2017), 10 km", "https://biodiversitymapping.org/"],
+  ["Bitki ve hayvan modeli", "Dünyam'ın kuralları (BIOME1, Prentice vd. 1992 eşikleri; su-enerji dengesi, Hawkins vd. 2003) WorldClim 2.1 ve ETOPO 2022 ile; nehir ve göl Natural Earth", null],
   ["Toprak türleri", "SoilGrids 2.0, WRB en olası sınıf, 250 m (Poggio vd. 2021, CC BY 4.0); tarımsal sıra seçimdir", "https://soilgrids.org/"],
   ["Kar örtüsü", "WorldClim aylık sıcaklık ve yağıştan, Dünyam'ın kar modeliyle (kar payı −2 ile +4 °C arasında doğrusal; erime ayda °C başına 75 mm)", null],
   ["Rüzgâr", "NCEP/NCAR Reanalysis 1, 10 m rüzgârı, 1991-2020 aylık uzun dönem ortalaması (NOAA PSL)", "https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.derived.html"],
@@ -1442,7 +1534,8 @@ addEventListener("keydown", e => { if(e.target.closest && e.target.closest("inpu
 async function baslat(){
   const [dizin, kop, zemin, iklim, dh, tarim, tg, gaez] = await Promise.all(["dizin","kop","zemin","iklim","deniz_hava","tarim","tarim_gozlem","gaez"].map(a => fetch(`veri/${a}.json`).then(r => r.json())));
   const te = await fetch("veri/tarim_ekin.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  D = {dizin, kop, zemin, iklim, dh, tarim, tg, gaez, te};
+  const [yg, ym, yk] = await Promise.all(["yasam_gozlem", "yasam_model", "yasam_kiyas"].map(a => fetch(`veri/${a}.json`).then(r => r.ok ? r.json() : null).catch(() => null)));
+  D = {dizin, kop, zemin, iklim, dh, tarim, tg, gaez, te, yg, ym, yk};
   kop.adlar.forEach((a, i) => { if(i) KPAL[a] = "#" + kop.renkler[i].map(v => v.toString(16).padStart(2, "0")).join(""); });
   try { const s = localStorage.getItem("gercek-son"); if(KAT.some(c => c.k === s)) S.katman = s; } catch(_){}
   kaynaklarYaz(); sinifListesi();

@@ -700,3 +700,14 @@ ekin toleransı, patateste gece sıcaklığı, derece-gün sınırları, çeltik
 Dünya'ya HID 1900 sulama. Gerçek Dünya: ekin kimliği %23 → %45, ilk üç %49 → %68; toplam uyum hafif geriledi (gözlem
 Pearson 0,46 → 0,43). Dünyam haritası da değişti: buğday %35, mısır %19, çeltik %10 (önce buğday %24, patates %10, nohut
 %7, arpa %6,5); arpa %0,7'ye düştü (değer modern tercihten). Main'e girmedi; Dünyam verisi bu dalda. Test 46/46.
+
+### Gerçek Dünya'ya bitki ve hayvanlar (8 Aralık, `gercek-bitki-hayvan` dalı, `gercek-olcek`ten; sahibi: "Bitki ve hayvan katmanını gerçek dünyaya ekleyelim… Sonra karşılaştırma yapalım")
+Gerçek Dünya atlasına iki katman: Bitki örtüsü ve Hayvanlar (Topluluklar / Tür zenginliği), ikisinde Gözlem / Model seçimi; kartın
+Yaşam bölümünde üç satır, gözlem ve model yan yana. Gözlem: Ramankutty ve Foley 1999 (potansiyel bitki örtüsü), RESOLVE 2017
+(ekobölgeler), Jenkins vd. 2013 (memeli, kuş, kurbağa tür sayısı); Dünyam'ın sınıflarına çevrildi. Model: Dünyam'ın bitki/hayvan
+kodu WorldClim ve ETOPO ile. Sonuç (alan ağırlıklı, buzsuz kara): biyom %48 aynı (kappa 0,44), orman/açık/çöl/tundra %75;
+topluluk %60 (RESOLVE'a model %63, RF'den türetilen gözlem %61 uyuyor); tür zenginliği Spearman 0,86. Başlıca farklar: yağmur
+ormanı az (BIOME1'in α 0,80-0,95 örtüşmesi mevsimsel orman veriyor), tayga fazla (RF'nin kuzey karışık ormanı), ılık yaprak
+dökmeyen orman fazla (Pampa, ABD güneydoğusu); zenginlikte AET tek başına formül kadar iyi. Model değiştirilmedi. Ayrıntı
+`gercek/README.md` → "Bitki ve hayvanlar", görseller `gercek/kiyas/`. Test geçti (hızlı yakınlaşma denetimi bir koşuda 65/60
+istekle düştü, tekrarında 10; zamanlamaya bağlı). Main'e girmedi.

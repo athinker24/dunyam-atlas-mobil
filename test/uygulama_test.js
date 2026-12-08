@@ -403,6 +403,33 @@ const RENK = async () => { const A = window.__atlas, a = [];
           const zk = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /GAEZ uygunluk/.test(e.textContent)));
           const zp = +(/^(\d+)\/100/.exec(zb) || [0, 0])[1];
           denetle("gercek: GAEZ katmani, Iowa'da yuksek uygunluk, en uygun ekin, modelle karsilastirma", zp >= 70 && /Tarım modeli/.test(zb) && zk, zb);
+          // Bitki ve hayvanlar (8 Aralik): Amazon'da gozlem yagmur ormani, kartta uc satir; Model secenegi; tur zenginligi sayilari
+          if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Bitki"))) {
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Bitki").click());
+            await y.waitForFunction(() => window.__gercek.durum().katman === "bitki", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
+            const am = await ekr(-62, -4); await y.touchscreen.tap(am.x, am.y);
+            await y.waitForFunction(() => /orman/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+            const bb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+            await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
+            const bk = await y.evaluate(() => ["Bitki örtüsü", "Hayvan topluluğu", "Tür zenginliği"].every(a => [...document.querySelectorAll("#detay .kalem")].some(e => e.textContent.includes(a))));
+            denetle("gercek: Bitki katmani, Amazon'da gozlenen yagmur ormani, kartta bitki, topluluk, zenginlik", /Tropikal yağmur ormanı/.test(bb) && bk, bb);
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await y.evaluate(() => document.querySelector("#hud-katman").click()); await y.waitForTimeout(500);
+            await y.evaluate(() => document.querySelector('[data-yasamkay="model"]').click()); await y.waitForTimeout(300);
+            const bm = await y.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, pay: document.querySelectorAll(".yasam-pay span").length, not: document.querySelector("#aciklama").textContent }));
+            await y.evaluate(() => document.querySelector('[data-yasamkay="gozlem"]').click()); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            denetle("gercek: Bitki, Model secenegi ve lejantta gozlem-model paylari, uyum notu", /model/.test(bm.alt) && bm.pay >= 10 && /kappa/.test(bm.not), JSON.stringify({ alt: bm.alt, pay: bm.pay }));
+            await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Hayvanlar").click());
+            await y.waitForFunction(() => window.__gercek.durum().katman === "hayvan", null, { timeout: 5000 }).catch(() => {});
+            await y.evaluate(() => { window.__gercek.S.hayvanMod = "zengin"; }); await y.waitForTimeout(1500);
+            const am2 = await ekr(-62, -4); await y.touchscreen.tap(am2.x, am2.y);
+            await y.waitForFunction(() => /memeli/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+            const hz = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+            const mem = +(/(\d+) memeli/.exec(hz) || [0, 0])[1];
+            await y.evaluate(() => { window.__gercek.S.hayvanMod = "topluluk"; });
+            denetle("gercek: Hayvanlar, tur zenginligi, Amazon'da yuz uzeri memeli ve model sinifi", mem >= 100 && /model:/.test(hz), hz);
+          }
           // olcum: Istanbul-Ankara kus ucusu ~349 km (kure), uc nokta ve alan
           await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
           await y.evaluate(() => { const V = window.__gercek.V; V.k = 40; V.ox = innerWidth/2 - (30.5 + 180)*40; V.oy = 400 - (90 - 40)*40; });
