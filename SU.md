@@ -229,7 +229,7 @@ değil (yalnız τ'ya ekleme). Taşkın riski (`yasam.py`) henüz yıllık debi 
 Yeniden üretmek:
 
 ```bash
-python buzul/iklim_kos.py --res 0.25 --cikti buzul/_iklim_bugun025.npz   # ~16 dk
+python buzul/iklim_kos.py --res 0.25 --cikti buzul/_iklim_bugun025.npz   # ~16 dk; 8 Aralık'tan beri aylık rüzgârı da (U, V) yazar, yaşam katmanlarının ince yağışı için
 python buzul/iklim_kos.py --res 0.5 --dT -6 --deniz -120 --egiklik 22 --cikti buzul/_iklim_6e22.npz
 python su/akim.py buzul/_iklim_bugun025.npz
 python su/uret_su.py

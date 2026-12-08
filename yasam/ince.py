@@ -86,19 +86,78 @@ class Izgara:
         return np.cos(np.radians(self.lat))[:, None] * kara
 
 
-def iklim(d, G, z_ince):
-    """Su modelinin aylık iklimi (akim.hesapla) ince ızgarada: Tay, Pay (12, h, w), alfa, AET, buzul."""
+def _ince_yagis_carpani(G, z_ince, iklim_npz):
+    """doku.py'deki ince yağışın hücre içi çarpanı (rüzgâr yönüne göre yamaç ve yükseklik; hücre ortalaması 1),
+    aylık (12, h, w). Rüzgâr motorun koşusundan (iklim npz'sinde U, V); yoksa None (eski npz)."""
+    import doku
+    k = np.load(iklim_npz)
+    if "U" not in k.files:
+        print("UYARI: %s rüzgâr taşımıyor (eski önbellek): yaşam katmanları ince yağışsız" % os.path.basename(iklim_npz))
+        return None
+    lat, lon = k["lat"], k["lon"]
+    ci = ((lat[0] - G.lat) / (lat[0] - lat[1])).astype(np.float32); cj = ((G.lon - lon[0]) / (lon[1] - lon[0])).astype(np.float32)
+    CI, CJ = np.meshgrid(ci, cj, indexing="ij")
+    olcek = max(1, int(round(abs(lat[1] - lat[0]) / G.dl)))              # motor hücresi / ince piksel (doku.py ile aynı)
+    pxkm = G.dl * 111.2
+    f = np.empty((12,) + G.shape, np.float32)
+    for m in range(12):
+        u = ndimage.map_coordinates(k["U"][m].astype(np.float32), [CI, CJ], order=1, mode="nearest")
+        v = ndimage.map_coordinates(k["V"][m].astype(np.float32), [CI, CJ], order=1, mode="nearest")
+        f[m] = doku._yagis_carpan(z_ince, u, v, olcek, pxkm)
+    return f
+
+
+def su_dengesi(Tay, Pay, lat, w):
+    """su/akim.py hesapla'daki kova, ince ızgarada (piksel başına): Oudin PE, 150 mm toprak, kar -2..+4 °C,
+    erime 75 mm/°C/ay, dört yıl dönülür. Dönüş: PEay (12, h, w), AET, buzul (yıl boyu biriken kar)."""
+    import akim
+    from motor import temperature
+    gunler, ay_gun = akim.ay_gunleri(w)
+    Re = (temperature.daily_insolation(lat, gunler, w) * 0.0864).astype(np.float32)          # (12, nlat)
+    PE = np.where(Tay > -5, Re[:, :, None] / 2.45 * (Tay + 5) / 100, 0.0).astype(np.float32) * np.float32(ay_gun)
+    sh = Tay.shape[1:]
+    kar = np.zeros(sh, np.float32); top = np.full(sh, akim.TOPRAK, np.float32); AET = np.zeros(sh, np.float32)
+    for tur in range(4):
+        if tur == 3:
+            AET[:] = 0; kar0 = kar.copy()
+        for m in range(12):
+            fr = np.clip((akim.KAR_UST - Tay[m]) / (akim.KAR_UST - akim.KAR_ALT), 0, 1)
+            kar += Pay[m] * fr
+            er = np.minimum(kar, akim.ERIME * np.maximum(Tay[m], 0)); kar -= er
+            su = Pay[m] * (1 - fr) + er
+            fazla = su - PE[m]
+            et = np.where(fazla >= 0, PE[m], su + top * (1 - np.exp(fazla / akim.TOPRAK)))
+            top = np.minimum(np.where(fazla >= 0, top + fazla, top * np.exp(fazla / akim.TOPRAK)), akim.TOPRAK)
+            if tur == 3:
+                AET += et
+    return PE, AET, (kar - kar0) > 0
+
+
+def iklim(d, G, z_ince, su=True):
+    """Su modelinin aylık iklimi (akim.hesapla) ince ızgarada: Tay, Pay (12, h, w), alfa, AET, PEay, buzul.
+
+    8 Aralık'tan beri (sahibi: "İnce yağışı yaşam katmanlarına ver, düzelt"): yağış Yağış ve Köppen katmanlarıyla
+    aynı ince yağış (doku.py _yagis_carpan: hücre içinde rüzgâr yönüne göre yamaç ve yükseklik), su dengesi (gerçek
+    buharlaşma, nem oranı, kalıcı kar) her pikselde ince sıcaklık ve ince yağışla yeniden. Önce yağış ve nem oranı
+    su modelinin ~10 km'lik ızgarasından ara değerdi: ıslak ve kuru yamaç bitki örtüsünde ayrılmıyordu.
+    su=False: yalnız Tay, Pay (tarım kendi dekad su dengesini kurar)."""
     import buzul as BZ
-    kara = d["z"] >= 0
     s = np.maximum(d["z"], 0)
     Tay = np.empty((12,) + G.shape, np.float32); Pay = np.empty((12,) + G.shape, np.float32)
     zi = np.maximum(z_ince, 0)
+    f = _ince_yagis_carpani(G, z_ince, os.path.join(KOK, "buzul", "_iklim_bugun025.npz"))
     for m in range(12):
         Tay[m] = G.ara(d["Tay"][m] + BZ.LAPSE * s) - BZ.LAPSE * zi
         Pay[m] = np.maximum(G.ara(d["Pay"][m]), 0)
-    alfa = np.where(d["PE"] > 1, d["AET"] / np.maximum(d["PE"], 1), 1.0)
-    return dict(Tay=Tay, Pay=Pay, alfa=np.clip(G.ara(np.clip(alfa, 0, 1)), 0, 1), AET=np.maximum(G.ara(d["AET"]), 0),
-                buzul=G.maske(d["buzul"] & kara))
+        if f is not None:
+            Pay[m] *= f[m]
+    if not su:
+        return dict(Tay=Tay, Pay=Pay)
+    import uret
+    PE, AET, buz = su_dengesi(Tay, Pay, G.lat, uret.dunya_yukle())
+    PEy = PE.sum(0)
+    alfa = np.clip(np.where(PEy > 1, AET / np.maximum(PEy, 1), 1.0), 0, 1).astype(np.float32)
+    return dict(Tay=Tay, Pay=Pay, alfa=alfa, AET=AET, PEay=PE, buzul=buz)
 
 
 def yumusak_argmax(k, sigma=0.7):

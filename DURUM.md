@@ -803,3 +803,11 @@ yeni sulak alan kuralı (`HAYVAN.md`). Gerçek Dünya: biyom uyumu %48,8 → 54,
 örtüşmesi %10 → 17. Dünyam: yağmur ormanı 0,5 → 2,5, sıcak çöl 6,9 → 4,1, soğuk çöl 12,8 → 15,6, sulak alan 6,6 → 5,6; çanak
 bozkır %44, bozkır sürüleri %38. Test 36/36. Karar bekleyen: zenginlik sınıf eşikleri (gerçek Dünya'ya ayarlanırsa Dünyam'da
 yüksek sınıflar %19 → %1). Main'e girmedi.
+
+## İnce yağış yaşam katmanlarında (8 Aralık, `ince-yasam` dalı, `bitki-duzeltme`'nin üstünde; sahibi: "İnce yağışı yaşam katmanlarına ver, düzelt")
+Bitki, toprak, tarım ve hayvan katmanları Yağış ve Köppen'in ince yağışını (`doku._yagis_carpan`) ve piksel başına su dengesini
+kullanıyor (`yasam/ince.py`; `BITKI.md` → "İnce yağış"). `buzul/iklim_kos.py` önbelleğe aylık rüzgârı da yazıyor (U, V;
+0,25° yeniden koşuldu, T ve P bit bit aynı). Biyomu değişen kara %3,8, sınır pikseli payı %4,6 → %6,9 (Köppen %5,6); paylar ve
+Tuzak Çanağı değişmedi (bozkır %44, bozkır sürüleri %38). Veri görselleri 9,6 → 12,9 MB (çoğu kartın boşta yüklenen veri
+görselleri). Test 36/36. Main'e girmedi; birleşirse `bitki-duzeltme` de gelir.
+

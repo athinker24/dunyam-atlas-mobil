@@ -90,7 +90,7 @@ def girdiler():
     I = ince.ince_oku()
     tk = np.load(os.path.join(KOK, "toprak", "_toprak_ince.npz"))["k"]
     assert I["k"].shape == Gz.shape == tk.shape, "ince girdiler eski: önce bitki/bitki.py, toprak/toprak.py"
-    C = ince.iklim(d, Gz, I["z"])
+    C = ince.iklim(d, Gz, I["z"], su=False)
     sinif = ince.nehirler(Gz, (0.0, 200.0, 2000.0))
     w = ys.su_agirligi(sinif, I["gol"], True, Gz.F) * I["kara"]
     km_y = Gz.dl * 111.32; km_x = Gz.dn * 111.32 * np.cos(np.radians(np.mean(Gz.lat)))

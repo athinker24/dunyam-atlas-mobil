@@ -155,3 +155,16 @@ Gerçek Dünya biyom uyumu (yangın kuralıyla birlikte) %48,8 → %54,1, kappa 
 (12-30°K kuşağı yine çöl, bir kısmı soğuk çöl etiketiyle); Tuzak Çanağı aynı (bozkır %44).
 Denenip seçilmeyen: çölün nemli kenarı kurak çalılık (α ≥ 0.10; RF'ye göre +2 puan, RESOLVE'a göre −1,5, Dünyam'da sıcak
 çöl neredeyse biter); ılık yaprak dökmeyen orman için daha yüksek Tc eşiği (kazanç yok).
+
+## İnce yağış ve piksel başına su dengesi (8 Aralık, `ince-yasam`; sahibi: "İnce yağışı yaşam katmanlarına ver, düzelt")
+
+Yaşam katmanları (bitki, toprak, tarım, hayvan) aynı ~0,033° ızgaradaydı ama yağış ve nem oranı su modelinin ~10 km'lik
+ızgarasından ara değerdi; Yağış ve Köppen katmanları 7 Aralık'tan beri hücre içinde yeniden dağıtılmış ince yağışı
+kullanıyordu (`doku._yagis_carpan`: rüzgâr yönüne göre yamaç 0,7-1,3 ve yükseklik). Islak ve kuru yamaç bitki örtüsünde
+ayrılmıyordu. Şimdi `yasam/ince.py` `iklim`: aynı çarpan (rüzgâr `buzul/_iklim_bugun025.npz` U, V; `iklim_kos.py` yazar)
+ve su dengesi (PE, AET, nem oranı, kalıcı kar) her pikselde (`su_dengesi`, `su/akim.py` ile aynı kova). Yangın kuralının
+nem oranı, su açığı ve kurak ayı da ince; rölyef penceresi kaba ızgarada kaldı. Çarpansız denemede piksel başına su dengesi
+eski ara değeri veriyor (nem oranı farkı medyan 0,000). Sonuç: biyomu değişen kara %3,8; sınır pikseli payı %4,6 → %6,9
+(Köppen %5,6); nem oranının 3 piksellik yerel değişkenliği 0,004 → 0,012. Paylar en çok 0,1 puan oynadı. Fark en çok yağışla
+sınırlanan geçişlerde (çöl, çalılık, savan kenarı); nemli bölgede yağış potansiyel buharlaşmayı zaten aştığı için ±%30
+çarpan nem oranını pek değiştirmiyor, orada sınırlar sıcaklıktan (yükseklikten) geliyor.

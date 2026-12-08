@@ -36,5 +36,7 @@ print("hucre", g.shape, "kara %", 100 * g.land.mean(), flush=True)
 r = model.run(g)
 np.savez_compressed(a.cikti, T=r["temp"].astype(np.float32), P=r["precip"].astype(np.float32),
                     elev=g.elev.astype(np.float32), land=g.land, lat=g.lat, lon=g.lon,
-                    K=r["koppen"])
+                    K=r["koppen"], U=np.asarray(r["u"]).astype(np.float32), V=np.asarray(r["v"]).astype(np.float32))
+# U, V: aylik yuzey ruzgari (m/s); yasam katmanlari ince yagisi doku.py'deki gibi hucre icinde dagitmak icin
+# ister (yasam/ince.py, 8 Aralik)
 print("yazildi", a.cikti)

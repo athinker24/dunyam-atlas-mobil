@@ -254,14 +254,18 @@ def yangin_hedef(Tc):
     return np.where(Tc >= 18, 3, np.where(Tc >= 5, 16, 11)).astype(np.uint8)
 
 
-def yangin_otlagi(k, alfa, Tc, d):
+def yangin_rolyef(d):
+    """~50 km pencerede yükseklik farkı (m), su modelinin kaba ızgarasında (eşik bu ölçekte seçildi)."""
     from scipy import ndimage
     z = np.maximum(d["z"], 0.0)
     hucre_km = abs(float(d["lat"][0] - d["lat"][1])) * 111.0
     n = max(3, int(round(YANGIN_PENCERE_KM / hucre_km)) | 1)
-    rolyef = ndimage.maximum_filter(z, n) - ndimage.minimum_filter(z, n)
+    return ndimage.maximum_filter(z, n) - ndimage.minimum_filter(z, n)
+
+
+def yangin_otlagi(k, alfa, Tc, d):
     kuru_ay = ((d["Tay"] > 5) & (d["Pay"] < 0.5 * d["PEay"])).any(axis=0)
-    return yangin_maske(k, alfa, su_acigi(d["Pay"], d["PEay"]), d["PEay"].sum(0), kuru_ay, rolyef)
+    return yangin_maske(k, alfa, su_acigi(d["Pay"], d["PEay"]), d["PEay"].sum(0), kuru_ay, yangin_rolyef(d))
 
 
 def main():
@@ -298,9 +302,10 @@ def main():
     g5 = (np.maximum(T - 5, 0) * ay_gun).sum(0); g0 = (np.maximum(T, 0) * ay_gun).sum(0)
     Kf = koppen.classify(T, I["Pay"])
     kf = siniflandir(Tcf, Twf, g5, g0, I["alfa"], I["buzul"], Kf)
-    # yangınla ayakta kalan otlak: komşuluk (~50 km rölyef penceresi) kaba ızgarada, maske
-    # büyütülür; ince ızgarada yanan orman sınıflarına uygulanır, açık örtü ince Tc ile seçilir (8 Aralık)
-    yf = G.maske(yo) & np.isin(kf, YANGIN_ORMAN)
+    # yangın: rölyef (~50 km penceresi) kaba ızgarada, büyütülür; nem oranı, su açığı ve kurak ay ince
+    # ızgarada ince yağışla (8 Aralık); açık örtü ince Tc ile seçilir
+    kuruf = ((T > 5) & (I["Pay"] < 0.5 * I["PEay"])).any(axis=0)
+    yf = yangin_maske(kf, I["alfa"], su_acigi(I["Pay"], I["PEay"]), I["PEay"].sum(0), kuruf, G.ara(yangin_rolyef(d), doldur=False))
     kf[yf] = yangin_hedef(Tcf)[yf]
     kf[~karaf] = 0
     kf = ince.yumusak_argmax(kf)
