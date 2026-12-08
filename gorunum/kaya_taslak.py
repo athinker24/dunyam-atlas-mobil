@@ -45,6 +45,7 @@ GRUP = {
     "eskikiv":  ("Kuvarsit ve şist",             "eski kıvrım kuşağı",                              (150, 120, 190)),  # mt
     "kivrim":   ("Fliş",                         "genç kıvrım kuşağı",                              (120, 160, 215)),  # sm
     "karbonat": ("Kireçtaşı",                    "sığ deniz platformu; dağda kıvrımlı",             (90, 200, 220)),   # sc
+    "mermer":   ("Mermer",                       "dağ oluşumunda gömülüp ısınmış kireçtaşı",        (240, 236, 250)),  # mt (GLiM ayırmaz)
     "ortu":     ("Kumtaşı ve şeyl",              "eski temelin üstünde yatay örtü",                 (215, 195, 130)),  # ss, sm
     "molas":    ("Çakıltaşı ve kumtaşı",         "dağ önündeki çöküntü havzası (molas)",            (240, 220, 100)),  # ss
     "tuz":      ("Kızıl kumtaşı ve kaya tuzu",   "kurak kapalı havza",                              (215, 120, 80)),   # ev + ss
@@ -64,6 +65,7 @@ GRUP_BILGI = {
     "eskikiv":  ("Kuvarsit, şist, yer yer mermer. Yüz milyonlarca yıl önce kıvrılıp hafif metamorfizmaya uğramış tortullar.", "Ural Dağları, Apalaşlar"),
     "kivrim":   ("Kumtaşı ve şeylin ardalandığı tortul (fliş). Genç dağ kuşağında kıvrılmış ve bindirmiş.", "Alpler, Kafkaslar"),
     "karbonat": ("Kalsiyum karbonattan tortul kaya. Sığ denizde birikir; platformda yatay, dağda kıvrımlı; mağara ve karst verir.", "Toroslar, Dinar Alpleri"),
+    "mermer":   ("Kireçtaşının ısı ve basınçla yeniden kristalleşmesiyle oluşan iri taneli karbonat kayası. Kireçtaşı birikip sonra bir dağ oluşumunda gömüldüğü yerde, dağın aşınmış çekirdeğinde açığa çıkar.", "Menderes Masifi, Carrara (Apuan Alpleri), Marmara Adası"),
     "ortu":     ("Kumtaşı ve şeyl, yer yer kireçtaşı. Eski temelin üstünde yatay katmanlar hâlinde.", "Rus Platformu, Büyük Ovalar"),
     "molas":    ("Çakıltaşı ve kumtaşı. Dağdan aşınan malzeme önündeki çöküntü havzasında birikir.", "Po Havzası, Ganj Ovası'nın tabanı"),
     "tuz":      ("Demir oksitle kızarmış kumtaşı ve kalın kaya tuzu katmanları. Kurak, kapalı havzalarda birikir.", "Permiyen Havzası (ABD), Zechstein tuzları"),
@@ -89,7 +91,7 @@ IKINCI = {
     "Orta yay kökü (1'in güney kenarı)": [("granit", 0.20, "pluton")],
     "Ata kenarı tortulları": [("karbonat", 0.35, "kusak"), ("granit", 0.08, "pluton")],  # 600 MYÖ kireçtaşı; 1750 Kaynak granitleri
     "Ulu Dağlar": [("granit", 0.25, "yuksek")],                                     # 1080 MYÖ granitleri doruklarda
-    "Mavi Dağlar": [("granit", 0.20, "yuksek"), ("ofiyolit", 0.08, "kusak")],         # 420 MYÖ granitleri; 490 Ata ofiyoliti
+    "Mavi Dağlar": [("granit", 0.20, "yuksek"), ("ofiyolit", 0.08, "kusak"), ("karbonat", 0.10, "kusak")],  # 420 MYÖ granitleri; 490 Ata ofiyoliti; 600 MYÖ Ata kenarı kireçtaşı dikişte (mermere döner, MERMER)
     "Kaynak Sırası": [("granit", 0.20, "pluton")],                                  # 1750 MYÖ sokulumlar
     "Çanak Sıraları": [("granit", 0.10, "pluton")],
     "Uzak Sıra": [("granit", 0.10, "pluton")],
@@ -109,6 +111,17 @@ IKINCI = {
     "Sarı Sıradağları": [("molas", 0.15, "cukur"), ("tuz", 0.05, "pluton")],          # Zagros gibi: senklinlerde molas, tuz domları
     "Ada (6)": [("granit", 0.10, "pluton")],
 }
+
+# Mermer kuralı (8 Aralık, sahibi: "Bizde mermer hiç yok gibi"). Gezegen çapında: kireçtaşı, kendisinden SONRA gelen bir dağ
+# oluşumunda gömülüp ısınırsa mermere döner; mermerin yüzeye çıkması için dağın çekirdeğinin aşınması gerekir. Yani bir dağ ilinde
+# kireçtaşı varsa ve dağ oluşumu MERMER_YAS milyon yıldan eskiyse: eski dağ kökü illerinde (grup "kok", derin aşınmış) bütün
+# kireçtaşı, daha genç dağlarda ilin en yüksek (en çok aşınmış çekirdek) %35'lik kireçtaşı kesimi mermer. Gerçekte: Menderes ve
+# Alplerin çekirdeğinde mermer, genç Zagros'ta kıvrımlı ama metamorfizmaya uğramamış kireçtaşı. Yaşlar hikâyeden (HIKAYE.md);
+# kireçtaşı olmayan dağ ilinde mermer çıkmaz (Ulu, Kaynak, Çanak, Uzak: dağ oluşumundan önce kireçtaşı birikmemiş).
+OROJEN_YAS = {"Ulu Dağlar": 1100, "Mavi Dağlar": 430, "Kaynak Sırası": 2000, "Çanak Sıraları": 30, "Uzak Sıra": 28,
+              "Mor Sıradağları": 50, "Doğu Yay Dağları": 60, "Köprü Dağları": 95, "Sarı Sıradağları": 8, "Uzun Yarımada Sırtı": 6}
+MERMER_YAS = 30
+MERMER_CEKIRDEK = 0.35
 
 # (ad, tür, noktalar [çizgiler ya da tohumlar], grup, levhalar, kuşak: (çekirdek km, en geniş km, eşik m), hikâye)
 ILLER = [
@@ -414,6 +427,18 @@ def main():
             sec_ = ndimage.binary_opening(sec_)                  # tek piksellik kırıntıları at
             grp[sec_] = GAD.index(g)
             bos_ &= ~sec_
+    # mermer (yukarıda MERMER kuralı): yaşlı dağ ilinin kireçtaşı kesimi
+    kc, mc = GAD.index("karbonat"), GAD.index("mermer")
+    for k, il in enumerate(ILLER):
+        if OROJEN_YAS.get(il[0], 0) < MERMER_YAS:
+            continue
+        m = (sec == k) & kara & (grp == kc)
+        if m.sum() < 5:
+            continue
+        if il[3] == "kok":
+            grp[m] = mc
+        else:
+            grp[m & (z >= np.quantile(z[m], 1 - MERMER_CEKIRDEK))] = mc
     grp[alv] = GAD.index("aluvyon")
     grp[~kara] = -1
 
@@ -498,7 +523,7 @@ def _yumusak_buyut(k, n, maske):
 
 def uygulama_yaz(grp, sec, karaf, GAD, pay_gr, pay_il, B, FH, FW, r0, c0):
     """Uygulamanın Yeryüzü > Kaya katmanı (8 Aralık): harita dokusunun ızgarasında (~0,033°).
-    data/kaya.png paletli: 1-15 kaya grubu, 17-31 aynı grubun il sınırındaki koyu tonu, 0 deniz.
+    data/kaya.png paletli: 1-16 kaya grubu, 17-32 aynı grubun il sınırındaki koyu tonu, 0 deniz.
     data/kaya_veri.png: R = grup + 1, G = il + 1 (kart). data/kaya.json: kesit, gruplar, iller."""
     h2, w2 = grp.shape[0] * 2, grp.shape[1] * 2
     m = karaf[:h2, :w2]

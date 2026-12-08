@@ -29,7 +29,7 @@
     100,
     140
    ],
-   "pay": 0.1462
+   "pay": 0.1456
   },
   "3": {
    "ad": "Granit",
@@ -41,7 +41,7 @@
     80,
     80
    ],
-   "pay": 0.0783
+   "pay": 0.0785
   },
   "4": {
    "ad": "Kuvarsit ve şist",
@@ -77,9 +77,21 @@
     200,
     220
    ],
-   "pay": 0.0715
+   "pay": 0.0693
   },
   "7": {
+   "ad": "Mermer",
+   "ortam": "dağ oluşumunda gömülüp ısınmış kireçtaşı",
+   "ne": "Kireçtaşının ısı ve basınçla yeniden kristalleşmesiyle oluşan iri taneli karbonat kayası. Kireçtaşı birikip sonra bir dağ oluşumunda gömüldüğü yerde, dağın aşınmış çekirdeğinde açığa çıkar.",
+   "ornek": "Menderes Masifi, Carrara (Apuan Alpleri), Marmara Adası",
+   "renk": [
+    240,
+    236,
+    250
+   ],
+   "pay": 0.0026
+  },
+  "8": {
    "ad": "Kumtaşı ve şeyl",
    "ortam": "eski temelin üstünde yatay örtü",
    "ne": "Kumtaşı ve şeyl, yer yer kireçtaşı. Eski temelin üstünde yatay katmanlar hâlinde.",
@@ -91,7 +103,7 @@
    ],
    "pay": 0.1858
   },
-  "8": {
+  "9": {
    "ad": "Çakıltaşı ve kumtaşı",
    "ortam": "dağ önündeki çöküntü havzası (molas)",
    "ne": "Çakıltaşı ve kumtaşı. Dağdan aşınan malzeme önündeki çöküntü havzasında birikir.",
@@ -101,9 +113,9 @@
     220,
     100
    ],
-   "pay": 0.0873
+   "pay": 0.0872
   },
-  "9": {
+  "10": {
    "ad": "Kızıl kumtaşı ve kaya tuzu",
    "ortam": "kurak kapalı havza",
    "ne": "Demir oksitle kızarmış kumtaşı ve kalın kaya tuzu katmanları. Kurak, kapalı havzalarda birikir.",
@@ -113,9 +125,9 @@
     120,
     80
    ],
-   "pay": 0.0667
+   "pay": 0.0664
   },
-  "10": {
+  "11": {
    "ad": "Bazalt",
    "ortam": "taşkın bazaltı basamakları",
    "ne": "Koyu, ince taneli volkanik kaya. Kısa sürede dökülen dev akıntılar basamaklı yayla kurar.",
@@ -127,7 +139,7 @@
    ],
    "pay": 0.0887
   },
-  "11": {
+  "12": {
    "ad": "Andezit ve tüf",
    "ortam": "volkan yayı",
    "ne": "Andezit (orta bileşimli volkanik kaya) ve volkan külünden tüf. Dalma-batma kuşağının volkanlarında.",
@@ -137,9 +149,9 @@
     140,
     50
    ],
-   "pay": 0.0269
+   "pay": 0.0271
   },
-  "12": {
+  "13": {
    "ad": "Bazalt ve çakıltaşı",
    "ortam": "kıta yarığı",
    "ne": "Bazalt akıntıları ve aralarında karasal çakıltaşı. Kıtanın yarıldığı çukurlarda.",
@@ -149,9 +161,9 @@
     70,
     60
    ],
-   "pay": 0.0052
+   "pay": 0.0053
   },
-  "13": {
+  "14": {
    "ad": "Yeşil şist",
    "ortam": "yeşil taş kuşağı: çok eski volkanik ve tortul",
    "ne": "Klorit ve epidotla yeşillenmiş metamorfik kaya (eski bazalt ve tortul). Kalkanların içindeki çok eski kuşaklarda; altın ve maden yatakları.",
@@ -163,7 +175,7 @@
    ],
    "pay": 0.0076
   },
-  "14": {
+  "15": {
    "ad": "Serpantinit ve peridotit",
    "ortam": "ofiyolit: karaya bindirmiş okyanus tabanı",
    "ne": "Serpantinit ve peridotit (manto kayası). Karaya bindirmiş eski okyanus tabanında; toprağı cılız.",
@@ -173,9 +185,9 @@
     105,
     80
    ],
-   "pay": 0.0035
+   "pay": 0.0034
   },
-  "15": {
+  "16": {
    "ad": "Çakıl, kum ve kil",
    "ortam": "nehir ovası ve delta (gevşek çökel)",
    "ne": "Pekişmemiş çakıl, kum ve kil. Nehir taşkın ovasında ve deltada birikir.",
@@ -204,13 +216,13 @@
    "ne": "3400 MYÖ granit ve gnays çekirdeği; kıtanın en yaşlı kayaları",
    "ikinci": [
     3,
-    13
+    14
    ],
    "pay": 0.0326
   },
   "3": {
    "ad": "Ak güney platformu",
-   "grup": 7,
+   "grup": 8,
    "ne": "1850 MYÖ eklenen yay kabuğunun üstünde 900 MYÖ düzlükleri ve 640 MYÖ sonrası sığ deniz tortulları",
    "ikinci": [
     6,
@@ -229,7 +241,7 @@
   },
   "5": {
    "ad": "Ata kenarı tortulları",
-   "grup": 7,
+   "grup": 8,
    "ne": "600 MYÖ Ata Okyanusu'nun iki edilgen kenarı: kireçtaşı ve kumtaşı; doğuda 1750 MYÖ Kaynak granit sokulumları",
    "ikinci": [
     6,
@@ -243,7 +255,8 @@
    "ne": "430 MYÖ 1 ile 2'nin dikişi, 420 MYÖ Mavi granitleri, batı yamacında 490 MYÖ Ata ofiyoliti",
    "ikinci": [
     3,
-    14
+    15,
+    6
    ],
    "pay": 0.007
   },
@@ -276,20 +289,20 @@
   },
   "10": {
    "ad": "Tuzak Çanağı",
-   "grup": 10,
+   "grup": 11,
    "ne": "252 MYÖ Kuzey Tuzakları: Kır Çekirdeği'nin üstünde basamaklı bazalt yaylası",
    "ikinci": [
     1,
-    9
+    10
    ],
    "pay": 0.061
   },
   "11": {
    "ad": "Kum Havzası",
-   "grup": 8,
+   "grup": 9,
    "ne": "28 MYÖ Uzak Sıra ile Çanak Sıraları arasında çöküntü havzası",
    "ikinci": [
-    9
+    10
    ],
    "pay": 0.0108
   },
@@ -299,17 +312,17 @@
    "ne": "3100 MYÖ, 2'nin doğu yarısının çekirdeği; en geniş kalkan",
    "ikinci": [
     3,
-    13
+    14
    ],
    "pay": 0.0575
   },
   "13": {
    "ad": "Şerit Yaylası",
-   "grup": 9,
+   "grup": 10,
    "ne": "210 MYÖ İnce Şerit eklenir; 205 MYÖ kapalı havzalarda kalın tuz; 240 ve 170 MYÖ yay volkanları",
    "ikinci": [
     5,
-    11
+    12
    ],
    "pay": 0.072
   },
@@ -320,20 +333,20 @@
    "ikinci": [
     6,
     3,
-    14
+    15
    ],
    "pay": 0.0194
   },
   "15": {
    "ad": "Mor Ön Ovası",
-   "grup": 8,
+   "grup": 9,
    "ne": "42 MYÖ sıradağın yükü altında esneyen ön ova",
    "ikinci": [],
    "pay": 0.0392
   },
   "16": {
    "ad": "Kızıl kuzey platformu",
-   "grup": 7,
+   "grup": 8,
    "ne": "1800 MYÖ Kızıl kenar kuşağının üstünde yatay tortul örtü",
    "ikinci": [
     6,
@@ -353,7 +366,7 @@
   },
   "18": {
    "ad": "Kızıl Basamaklar",
-   "grup": 10,
+   "grup": 11,
    "ne": "66 MYÖ sıcak nokta taşkın bazaltları; altında 2900 MYÖ Kızıl Kalkan",
    "ikinci": [
     1
@@ -362,14 +375,14 @@
   },
   "19": {
    "ad": "Doğu Yay Dağları",
-   "grup": 11,
+   "grup": 12,
    "ne": "60 MYÖ'den beri Doğu dalmasının volkan yayı",
    "ikinci": [],
    "pay": 0.0138
   },
   "20": {
    "ad": "Güney omzu",
-   "grup": 12,
+   "grup": 13,
    "ne": "9 MYÖ kanala bakan dik basamak (Asir gibi)",
    "ikinci": [
     2
@@ -387,7 +400,7 @@
   },
   "22": {
    "ad": "Batı Körfezi tuzları",
-   "grup": 9,
+   "grup": 10,
    "ne": "125 MYÖ dar körfezde tuz",
    "ikinci": [],
    "pay": 0.0089
@@ -398,13 +411,13 @@
    "ne": "320 MYÖ Köz orojeni 4'ün tamamını kıvırır; 335 MYÖ ofiyolitler",
    "ikinci": [
     3,
-    14
+    15
    ],
    "pay": 0.0581
   },
   "24": {
    "ad": "Köz ön ülke havzası",
-   "grup": 7,
+   "grup": 8,
    "ne": "305 MYÖ kömür bataklıkları: kumtaşı, şeyl, kömür",
    "ikinci": [
     6
@@ -422,7 +435,7 @@
   },
   "26": {
    "ad": "Batı kıyısı (Batı yarığı)",
-   "grup": 12,
+   "grup": 13,
    "ne": "195 MYÖ Batı yarığı bazaltları; 180 MYÖ kıyı havzalarında tuz ve organik çamur",
    "ikinci": [],
    "pay": 0.0027
@@ -438,7 +451,7 @@
   },
   "28": {
    "ad": "Sarı yayı",
-   "grup": 11,
+   "grup": 12,
    "ne": "14 MYÖ 4'ün doğu kenarında volkanlar",
    "ikinci": [],
    "pay": 0.0051
@@ -448,14 +461,14 @@
    "grup": 6,
    "ne": "8 MYÖ'den beri 5 ile 4'ün çarpışması; Zagros gibi",
    "ikinci": [
-    8,
-    9
+    9,
+    10
    ],
    "pay": 0.014
   },
   "30": {
    "ad": "Sarı Ön Havzası",
-   "grup": 8,
+   "grup": 9,
    "ne": "Sarı Sıradağları'nın önündeki havza",
    "ikinci": [],
    "pay": 0.0368

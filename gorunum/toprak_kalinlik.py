@@ -24,7 +24,7 @@ LIT = ["tortul", "gevsek", "karbonat", "kristalin", "bazik", "volkanik"]
 GLIM_LIT = {"su": "gevsek", "ss": "tortul", "sm": "tortul", "sc": "karbonat", "ev": "tortul", "mt": "kristalin",
             "pa": "kristalin", "pi": "kristalin", "vb": "bazik", "pb": "bazik", "va": "volkanik", "vi": "volkanik", "py": "volkanik"}
 DUNYAM_LIT = {"kalkan": "kristalin", "kok": "kristalin", "granit": "kristalin", "eskikiv": "kristalin", "yesiltas": "kristalin",
-              "kivrim": "tortul", "karbonat": "karbonat", "ortu": "tortul", "molas": "tortul", "tuz": "tortul",
+              "kivrim": "tortul", "karbonat": "karbonat", "mermer": "karbonat", "ortu": "tortul", "molas": "tortul", "tuz": "tortul",
               "bazalt": "bazik", "ofiyolit": "bazik", "yarik": "bazik", "yay": "volkanik", "aluvyon": "gevsek"}
 
 

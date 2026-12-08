@@ -286,6 +286,14 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
   Granit, Kuvarsit ve şist, Fliş, Kireçtaşı, Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı, Kızıl kumtaşı ve kaya tuzu, Bazalt, Andezit ve
   tüf, Bazalt ve çakıltaşı, Yeşil şist, Serpantinit ve peridotit, Çakıl, kum ve kil. Oluştuğu ortam (kalkan, kuşak, yay, yarık)
   ayrı alanda (`GRUP` ikinci öğe, `kaya.json` `ortam`); ortamı il adı zaten taşır. Yukarıdaki tablo ortam → kaya eşlemesidir.
+- **Mermer (8 Aralık, sahibi: "Bizde mermer hiç yok gibi"):** yoktu; yalnız bir açıklamada geçiyordu. Gezegen çapında kural
+  (`OROJEN_YAS`, `MERMER_YAS` 30 My, `MERMER_CEKIRDEK` %35): kireçtaşı kendisinden sonra gelen bir dağ oluşumunda gömülürse
+  mermere döner, yüzeye çıkması için dağın çekirdeği aşınmış olmalı. Eski dağ kökünde (grup kök) bütün kireçtaşı, daha genç dağda
+  ilin kireçtaşının en yüksek %35'i mermer; 30 My'dan genç dağda (Sarı, Uzun Yarımada) mermer yok (Zagros gibi). Hikâyeden iki
+  kaynak: Ata kenarı kireçtaşı (600 MYÖ) Mavi orojeninde (430 MYÖ; Mavi Dağlar'a ikinci kaya olarak kireçtaşı eklendi), Yeni Mor
+  platformları (155 MYÖ) Mor çarpışmasında (50 MYÖ'den beri). Köprü Dağları'nın kireçtaşı da (95 MYÖ). Sonuç karanın %0,3'ü.
+  Ulu, Kaynak, Çanak, Uzak dağlarında mermer yok: hikâyede dağ oluşumundan önce orada kireçtaşı birikmemiş. GLiM mermeri
+  ayırmıyor (metamorfik sınıfında); gerçek Dünya'daki alan payını bilmiyorum.
 
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,
 volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.

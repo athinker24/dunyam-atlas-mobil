@@ -1208,7 +1208,7 @@ function baslat(J, resimler){
 
 
   /* --- kaya (Yeryüzü > Kaya, 8 Aralık): gorunum/kaya_taslak.py'nin kaya illeri. Toprakla aynı çizim yolu:
-     data/kaya.png paletli (1-15 kaya grubu, 17-31 aynı grubun il sınırındaki koyu tonu), kabartmayla çarpılır;
+     data/kaya.png paletli (1-16 kaya grubu, 17-32 aynı grubun il sınırındaki koyu tonu), kabartmayla çarpılır;
      kart ve balon data/kaya_veri.png'den (R = grup + 1, G = il + 1). */
   const KYJ = resimler.kayaJ, KY = KYJ && resimler.kaya ? resimler.kaya : null;
   function kayaOku(lon, lat){
