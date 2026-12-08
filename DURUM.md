@@ -4,6 +4,62 @@ Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` ve `akinti-iki-jir` main'e birle
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## 0,176° deneme koşusu (8 Aralık, sahibi: "daha ince bir şekilde yapmak mümkün mü", "0,176 ile bir deneyelim sadece"; veri yazılmadı)
+
+Tuval 4096×2048 (0,088°/piksel); "0,25" koşu 3 piksel (0,264°), bu deneme 2 piksel (0,1758°, 2048×1024). `col-kusagi` ayarıyla
+(muson 0,4, fırtına kapalı) yalnız iklim motoru: 23,3 dk (0,25°'de uret.py toplam 11,5 dk); bütün python süreçlerinin RSS toplamı
+tepede 15,3 GB (çatallanan işçiler belleği paylaştığı için gerçek kullanım bundan az; 15 GB'lık makinede taşmadı; GitHub
+koşucusu 7 GB, orada denenmedi). 0,25° ile kara aynı sınıf %88,2 (alan ağırlıklı, en yakın komşu). Fark küçük: kara 735 → 725 mm,
+36-50°K kış 267 → 245, ≥50°K kış 195 → 187 (ince arazide engellenme daha sert, CLAUDE.md §7.2), kuşakta çöl %45 → %46,
+poligonda BS %15 → %18, en yağışlı hücre 4.895 → 5.064 mm. Ayarlar 0,25°'de seçildi; 0,176°'ye geçilirse gerçek Dünya'da o
+çözünürlükte yeniden sınanmalı. Görsel: karalama alanında `ince_kiyas.png`.
+
+## 12-30°K kuşağı çöl olsun (7 Aralık, `col-kusagi` dalı; sahibi işaretli ekran görüntüsüyle: "çizgilerin arası bozkır değil de çöl olsaydı çok iyi olurdu", sonra "işe yarayanlar çok değiştiriyor… 1 veya 2 olabilir")
+
+Son karar (sahibi: "A deneyelim"): muson 0,4 + kış fırtınası kapalı (`storm_c` 60 → 0). Tam üretim (atlas sürüm 0f8529e1d0,
+12/12; test 36/36). Main'e (iki jir, muson 0,8, fırtına açık) göre 0,25°: kuşakta çöl %16 → %45, bozkır %57 → %37; karada
+bozkır %23,4 → %18,2, çöl %5,7 → %15,7; kara yağışı 778 → 735 mm; 36-50°K kış 173 → 267 mm, yaz 359 → 253; ≥50°K kış 168 → 195;
+Cs 6,0 → 4,9, Cw 15,1 → 11,7. Bozkır poligonunda bozkır biyomu %23 → %44, bozkır sürüleri %20 → %37. Buzul çağı kara buzu
+%5,5 → %8,8 (kaba doruk 1,50 → 2,70 milyon km²), bugünkü buz %1,5 → %1,7. Nehir kolu 1.852 → 1.954, göl 53 → 55. Tarım
+ortalaması 42,1 → 38,2.
+
+Ara adım (yalnız muson 0,4): seçenek 1, muson 0,8 → 0,4 (iç deniz ılık kaldı). Tam üretim (atlas sürüm d56bae502b, 12/12; buzul çağı, kıta buzu,
+izler, su, bitki, toprak, tarım, hayvan; test 36/36). Main'e (iki jir, muson 0,8) göre 0,25°:
+- Kuşakta çöl %16 → %28, bozkır %57 → %52; kuşak yağışı 495 → 412 mm.
+- Yaz yağışı azaldı, kış yağışı arttı: 36-50°K kış 173 → 238 mm, yaz 359 → 247; ≥50°K kış 168 → 181. Kara 778 → 723 mm.
+- A/B/C/D/E 9,5/29,1/22,0/28,5/10,9 → 9,5/33,5/19,7/28,1/9,2; BW 5,7 → 9,4; Cw 15,1 → 11,8, Cf 1,0 → 2,1.
+- Bozkır poligonu: bozkır biyomu %23 → %45, bozkır sürüleri %20 → %38, BS %11 → %18.
+- Buzul çağı kara buzu %5,5 → %7,1 (kaba doruk 1,50 → 2,15 milyon km²); nehir kolu 1.852 → 1.768, göl 53 → 56. Tarım
+  ortalaması 42,1 → 40,5.
+Önizleme: https://col-kusagi-dunyam-atlas-mobil.qarb0natalha2434.workers.dev
+
+**Bozkırın yayılması (sahibi: "hiç istemediğim yerler bozkır oldu… genel olarak").** Sabahki main'e (k 16, muson 1,3, fırtına
+kapalı) göre karanın %9,8'i çölden, %7,8'i nemli iklimden bozkıra geçti; kuşak sabah %42 çöldü. Atıf (1°, bugünkü ayardan tek
+tek geri alınarak; kuşakta çöl / karada bozkır): şimdi %21 / %23; `storm_c` 0 %48 / %14; `eddy_baro_k` 16 %45 / %11; `rh_ocean`
+0,80 %24 / %23; `convective_c` 0,42 %27 / %25; `land_recycle` 0,25 %28 / %27; `c_eddy` 2 %17 / %17. Kış fırtınası subtropiğe kış
+yağmuru ekliyor; Köppen kuraklık eşiği kış yağmurunda düşük olduğu için çöl bozkır sayılıyor. Fırtına kapalıyken kuzeyin kışı
+azalmıyor (≥50°K 209 → 222 mm, 36-50°K 333 → 371). Gerçek Dünya 1° (muson 0,4): fırtına kapalı Köppen 0,611 → 0,609, r 0,55 → 0,53,
+subtropik bozkır %25 → %16 (gözlem %16,5), çöl %53 → %61 (gözlem %39), kıta içi kış oranı 1,2/2,3/2,4 → 1,5/2,9/3,5.
+0,5° seçenekler: A muson 0,4 + fırtına kapalı: kuşakta çöl %48 / bozkır %35, karada bozkır %16 (col-kusagi %25), Cs 5,4;
+B A + kış girdabı 16: çöl %49 / bozkır %25, karada bozkır %11 ama kuzey değişir (Cs 11,6, Cw 8; gerçek Dünya'da r 0,47, kıta içi
+kış oranı 4-5). Görsel: karalama alanında `firtina_secenek.png`, `bozkir_genel.png`.
+
+Teşhis ve elenen seçenekler:
+
+Teşhis (0,5°, iki jirli main): kuşakta kara %13 çöl, %62 bozkır; yıllık ortalama ~17 °C (Sahra kuşağı 22-25), yağış ~400 mm.
+Bozkır hücrelerinin yarısı için yağış %32 azalmalı ya da hava 10 °C ısınmalı. Terimler (1°, kapatınca kuşak yağışı / çöl payı):
+yakınsama 482 → 331 mm / %14 → %36; muson %35; kış girdabı %42; fırtına %34; iç deniz ısınması (akıntı dosyası, yazın +10 °C)
+kaldırılınca 351 mm / %31. Isıtmak yaramıyor (14 °C: yağış artıyor, çöl %13). Gerçek Dünya'da model Sahra kuşağının çölünü doğru
+veriyor (20-30°: %54 / %54); fazla bozkır oradaki tropik eksikliğinden.
+Reddedilen: yakınsama yağışına sütun nemi kapısı (Bretherton 2004): gerçek Dünya'yı her eşikte bozdu (Köppen 0,599 → 0,50-0,57),
+çünkü bütün karayı kurutuyor; motor değişikliği geri alındı.
+Seçenekler (0,5°, kuşakta çöl / bozkır; gerçek Dünya Köppen ana):
+1. muson 0,8 → 0,4: %23 / %58; Dünya 0,599 → 0,611 (kıta içi kış oranı 1,2-2,4, fazla). Kuzeyde Dw azalır, Dfb 7,9 → 11,4.
+2. 1 + iç deniz ısınması yarıya: %27 / %60.
+3. muson 0 + iç deniz yarıya: %46 / %42; Dünya 0,586. Kuzeyin yazı kurur: Cs 6 → 13, Ds yayılır, Cw 14 → 6.
+4. muson 0 + iç deniz ılık değil: %56 / %36; ada kısmen çöl olur.
+Görsel: oturum karalama alanında `col_secenek.png`.
+
 ## Ertelenen kararlar (7 Aralık, sahibi: "bu ertelenmiş kararlara bakalım", sonra "akıntıları düzeltelim sadece, diğerleri ok")
 
 Karar: akıntılar iki jire geçti (`akinti-iki-jir` dalı, sahibi: "maine al", main'e birleşti); tropik kuşak ve bozkır olduğu gibi kalıyor.
