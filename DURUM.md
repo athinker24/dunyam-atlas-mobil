@@ -811,3 +811,9 @@ kullanıyor (`yasam/ince.py`; `BITKI.md` → "İnce yağış"). `buzul/iklim_kos
 Tuzak Çanağı değişmedi (bozkır %44, bozkır sürüleri %38). Veri görselleri 9,6 → 12,9 MB (çoğu kartın boşta yüklenen veri
 görselleri). Test 36/36. Main'e girmedi; birleşirse `bitki-duzeltme` de gelir.
 
+## Kaya illeri 4. sürüm (8 Aralık, `kaya-illeri` dalı; sahibi: "kaya yerleşimi işine geri dönelim artık")
+`gorunum/` (araştırma, kaya illeri, yer şekli, toprak kalınlığı) `gorunum-arastirma` dalından main'in üstüne alındı. Kaya illeri
+4. sürüm: Mor ve Sarı Sıradağları ekseni tektonik modelin çarpışma sınırından, yarık kenarları kıyı şeridi, Ulu Dağlar eşiği
+düşük, alüvyon debiyle (%9,2 → %2,5), ikinci kaya şeritleri dağ çizgilerine paralel. Doğu Yay Dağları'nda tektonik model ile
+hikâye çelişiyor (kuşak denizde, dağlar karada). Uygulamaya girmedi. Ayrıntı `gorunum/ARASTIRMA.md` → "Kaya illeri taslağı".
+

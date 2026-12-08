@@ -1,0 +1,462 @@
+"""Kaya illeri TASLAĞI (6 Aralık; 4. sürüm 8 Aralık: tektonik çizgiler, kıyı şeritleri, debiyle alüvyon, doğrultulu şeritler): tektonik hikâyedeki yer ve olaylar, etiketli
+haritadaki konumlarla. Uygulamaya girmez; sahibine göstermek ve sınırları tartışmak için.
+
+Yöntem (ızgara ~0,066°, ince yüksekliğin ikiye küçültülmüşü):
+- DAĞ illeri gerçek yükseklikten: yerel yükseklik farkı ve yükseklikle "dağlık" maskesi;
+  her dağlık piksel en yakın sıradağ çizgisine (250 km içinde, aynı levhada) gider.
+- ŞERİT illeri (volkan yayı, yarık omzu) çizgi boyunca sabit genişlikte.
+- ALAN illeri tohumlardan araziye göre yayılır: en ucuz yol uzaklığı (Dijkstra), adım
+  maliyeti eğimle ve dağlık pikselde artar, bir de düşük frekanslı gürültüyle oynar (jeolojik
+  sınırlar düz çizgi değildir; gürültü sabit tohumlu, bütün kıtada aynı kural). Sınırlar böylece
+  sırtlara ve vadilere oturur. Her il yalnız kendi levhasında (tektonik/levha_kimlik.png).
+- GENÇ ALÜVYON (yüzey çökeli) üste: 1-2. kademe nehirlerin düz koridorları ve deltalar
+  (data/su.json).
+Konumlar etiketli haritanın 2000 piksel genişlikteki görüntüsünden: boylam = (x - 1017) / 22.8,
+enlem = (1367 - y) / 22.8, artı k5 kaydırması.
+
+Çıktı: gorunum/kaya_taslak.png
+"""
+import os, json
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage, sparse
+from scipy.sparse.csgraph import dijkstra
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+R_KM = 6371.0
+
+
+K5 = 57 * 180 / 2048      # etiketli harita ve hikâye tablosu k5 kaydırmasından önceki çerçevede (kara 60°K..7°G);
+                          # atlas tuvali 57 satır (~5,0°) kuzeyde (DURUM.md, "Ana arazi 5")
+
+
+def P(x, y):
+    return ((1367 - y) / 22.8 + K5, (x - 1017) / 22.8)   # (atlas enlemi, boylam)
+
+
+# kaya grupları (GLiM sınıflarına yakın)
+GRUP = {
+    "kalkan":   ("Granit ve gnays (kalkan, 2,5 milyar yıldan yaşlı)", (233, 160, 178)),
+    "kok":      ("Metamorfik ve granit (aşınmış eski dağ kökü)", (190, 100, 140)),
+    "granit":   ("Granit masifi", (224, 80, 80)),
+    "eskikiv":  ("Eski kıvrım kuşağı (şist, kuvarsit, kireçtaşı)", (150, 120, 190)),
+    "kivrim":   ("Genç kıvrım kuşağı (kıvrımlı tortul, metamorfik)", (120, 160, 215)),
+    "karbonat": ("Kireçtaşı (platformda yatay, dağda kıvrımlı)", (90, 200, 220)),
+    "ortu":     ("Yatay tortul örtü (kumtaşı, şeyl, kireçtaşı)", (215, 195, 130)),
+    "molas":    ("Ön havza ve çöküntü tortulu (kumtaşı, çakıltaşı)", (240, 220, 100)),
+    "tuz":      ("Kızıl kumtaşı ve tuz", (215, 120, 80)),
+    "bazalt":   ("Bazalt basamakları (taşkın bazaltı)", (110, 80, 120)),
+    "yay":      ("Volkan yayı (andezit, kül)", (235, 140, 50)),
+    "yarik":    ("Yarık (bazalt ve karasal tortul)", (150, 70, 60)),
+    "yesiltas": ("Yeşil taş kuşağı (eski volkanik ve tortul, metamorfik)", (95, 160, 105)),
+    "ofiyolit": ("Ofiyolit (ultramafik, serpantin)", (40, 105, 80)),
+    "aluvyon":  ("Genç alüvyon (nehir ovası, delta)", (200, 214, 222)),
+}
+
+# İllerin içindeki ikinci (ve üçüncü) kayalar: (grup, ilin payı, yerleşim)
+#   pluton  : yuvarlak sokulumlar (20-80 km)
+#   kusak   : ilin uzun ekseni boyunca uzanan şeritler
+#   pencere : örtünün aşınıp altındaki kayanın göründüğü yerler (yerel yükseklik farkı büyük: vadi ve yar)
+#   yuksek  : dayanıklı kaya dorukta (yüksek yerler)
+#   cukur   : en alçak düzlükler (tuz tavası, çökük havza)
+# Paylar seçim; gerekçe hikâyedeki olay (sağda).
+IKINCI = {
+    "Ak Kalkan": [("granit", 0.15, "pluton"), ("yesiltas", 0.10, "kusak")],          # 3000 MYÖ Yeşiltaş kuşakları
+    "Boz Kalkan": [("granit", 0.15, "pluton"), ("yesiltas", 0.10, "kusak")],
+    "Ak güney platformu": [("karbonat", 0.20, "pluton"), ("kok", 0.12, "pencere")],  # sığ deniz; 1850 MYÖ yay kabuğu altta
+    "Orta yay kökü (1'in güney kenarı)": [("granit", 0.20, "pluton")],
+    "Ata kenarı tortulları": [("karbonat", 0.35, "kusak"), ("granit", 0.08, "pluton")],  # 600 MYÖ kireçtaşı; 1750 Kaynak granitleri
+    "Ulu Dağlar": [("granit", 0.25, "yuksek")],                                     # 1080 MYÖ granitleri doruklarda
+    "Mavi Dağlar": [("granit", 0.20, "yuksek"), ("ofiyolit", 0.08, "kusak")],         # 420 MYÖ granitleri; 490 Ata ofiyoliti
+    "Kaynak Sırası": [("granit", 0.20, "pluton")],                                  # 1750 MYÖ sokulumlar
+    "Çanak Sıraları": [("granit", 0.10, "pluton")],
+    "Uzak Sıra": [("granit", 0.10, "pluton")],
+    "Tuzak Çanağı": [("kalkan", 0.08, "pencere"), ("tuz", 0.06, "cukur")],          # Kır Çekirdeği vadilerde; batıdaki kapalı çukur
+    "Kum Havzası": [("tuz", 0.10, "cukur")],
+    "Şerit Yaylası": [("kivrim", 0.15, "yuksek"), ("yay", 0.12, "pluton")],          # 210 MYÖ Şerit dağları; 240 ve 170 MYÖ yaylar
+    "Mor Sıradağları": [("karbonat", 0.25, "kusak"), ("granit", 0.08, "yuksek"), ("ofiyolit", 0.06, "kusak")],  # 155, 70 MYÖ
+    "Kızıl kuzey platformu": [("karbonat", 0.20, "pluton"), ("kok", 0.10, "pencere")],
+    "Kızıl kenar kuşağı (güney)": [("kalkan", 0.15, "pluton"), ("granit", 0.12, "pluton")],  # 2900 MYÖ Kızıl Kalkan
+    "Kızıl Basamaklar": [("kalkan", 0.08, "pencere")],                               # bazaltın altında Kızıl Kalkan
+    "Güney omzu": [("kok", 0.30, "pencere")],                                        # yarık omzunda temel kaya
+    "Köprü Dağları": [("karbonat", 0.20, "kusak")],
+    "Köz kıvrım kuşağı": [("granit", 0.12, "pluton"), ("ofiyolit", 0.05, "kusak")],   # 335 MYÖ Köz ofiyolitleri
+    "Köz ön ülke havzası": [("karbonat", 0.15, "pluton")],
+    "Köz Masifleri": [("eskikiv", 0.30, "pluton")],                                  # granitlerin arasında kıvrımlı kaya
+    "Köz mikro kıtası (güney)": [("granit", 0.15, "pluton")],
+    "Sarı Sıradağları": [("molas", 0.15, "cukur"), ("tuz", 0.05, "pluton")],          # Zagros gibi: senklinlerde molas, tuz domları
+    "Ada (6)": [("granit", 0.10, "pluton")],
+}
+
+# (ad, tür, noktalar [çizgiler ya da tohumlar], grup, levhalar, kuşak: (çekirdek km, en geniş km, eşik m), hikâye)
+ILLER = [
+    ('Ulu Dağlar', "dag", [[(190, 120), (150, 250), (130, 400), (110, 550)]], 'kok', [1], 350,
+     '1100 MYÖ çarpışma kuşağı, 1080 MYÖ Ulu granitleri doruklarda'),
+    ('Ak Kalkan', "alan", [(310, 250), (450, 190), (560, 140), (300, 130)], 'kalkan', [1], None,
+     '3400 MYÖ granit ve gnays çekirdeği; kıtanın en yaşlı kayaları'),
+    ('Ak güney platformu', "alan", [(380, 470), (520, 420), (300, 560)], 'ortu', [1], None,
+     '1850 MYÖ eklenen yay kabuğunun üstünde 900 MYÖ düzlükleri ve 640 MYÖ sonrası sığ deniz tortulları'),
+    ("Orta yay kökü (1'in güney kenarı)", "alan", [(330, 680), (480, 660), (560, 600)], 'kok', [1], None,
+     '380 MYÖ volkan yayı; 380 milyon yılda volkanlar aşındı, kökündeki granit ve yeşil taşlar kaldı'),
+    ("Ata kenarı tortulları", "alan", [(620, 230), (640, 430), (600, 120), (830, 200), (830, 400), (900, 120), (820, 500)], "ortu", [1], None,
+     "600 MYÖ Ata Okyanusu'nun iki edilgen kenarı: kireçtaşı ve kumtaşı; doğuda 1750 MYÖ Kaynak granit sokulumları"),
+    ('Mavi Dağlar', "dag", [[(715, 90), (735, 250), (745, 400), (760, 500)]], 'kok', [1], 250,
+     "430 MYÖ 1 ile 2'nin dikişi, 420 MYÖ Mavi granitleri, batı yamacında 490 MYÖ Ata ofiyoliti"),
+    ('Kaynak Sırası', "dag", [[(870, 525), (920, 420), (990, 330), (1060, 220)]], 'kok', [1], 250,
+     '2000 MYÖ Kaynak dikişi; 1750 MYÖ granit sokulumları; 30 MYÖ yeniden sıkışma; 12 MYÖ Kaynak eşiği'),
+    ('Çanak Sıraları', "dag", [[(1060, 215), (1250, 140), (1430, 70)], [(1100, 240), (1300, 215), (1450, 230)]], 'kok', [1], 250,
+     "Kır Çekirdeği'nin kenarındaki eski dikişler; 30 MYÖ yükselir"),
+    ('Uzak Sıra', "dag", [[(1450, 230), (1600, 300), (1720, 390), (1790, 410)]], 'kok', [1], 250,
+     '28 MYÖ eski dikişler boyunca yeniden yükselme'),
+    ('Tuzak Çanağı', "alan", [(1250, 380), (1450, 400), (1150, 320), (1600, 420)], 'bazalt', [1], None,
+     "252 MYÖ Kuzey Tuzakları: Kır Çekirdeği'nin üstünde basamaklı bazalt yaylası"),
+    ('Kum Havzası', "alan", [(1520, 165), (1380, 175)], 'molas', [1], None,
+     '28 MYÖ Uzak Sıra ile Çanak Sıraları arasında çöküntü havzası'),
+    ('Boz Kalkan', "alan", [(1470, 55), (1650, 120), (1850, 230), (1880, 380), (1950, 150), (950, 100), (1150, 90), (870, 60)], 'kalkan', [1], None,
+     "3100 MYÖ, 2'nin doğu yarısının çekirdeği; en geniş kalkan"),
+    ('Şerit Yaylası', "alan", [(1250, 500), (1450, 505), (1650, 520), (1850, 450)], 'tuz', [1], None,
+     '210 MYÖ İnce Şerit eklenir; 205 MYÖ kapalı havzalarda kalın tuz; 240 ve 170 MYÖ yay volkanları'),
+    ('Mor Sıradağları', "dag", ("tek", "Mor Sıradağları"), 'kivrim', [1, 2], 300,
+     "50 MYÖ'den beri 3 ile 2'nin çarpışması; 155 MYÖ kireçtaşı platformları, güney yamaçta 70 MYÖ ofiyolitler"),
+    ('Mor Ön Ovası', "alan", [(1200, 660), (1400, 690), (1650, 720), (1100, 640)], 'molas', [2], None,
+     '42 MYÖ sıradağın yükü altında esneyen ön ova'),
+    ('Kızıl kuzey platformu', "alan", [(1450, 790), (1330, 790), (1250, 760)], 'ortu', [2], None,
+     '1800 MYÖ Kızıl kenar kuşağının üstünde yatay tortul örtü'),
+    ('Kızıl kenar kuşağı (güney)', "alan", [(1380, 1200), (1420, 1350), (1330, 1120)], 'kok', [2], None,
+     '1800 MYÖ Kızıl Kalkan çevresine eklenen kuşak; 15 MYÖ güney kubbesiyle kalkıp açığa çıkar'),
+    ('Kızıl Basamaklar', "alan", [(1170, 910), (1230, 960)], 'bazalt', [2], None,
+     '66 MYÖ sıcak nokta taşkın bazaltları; altında 2900 MYÖ Kızıl Kalkan'),
+    # Tektonik modelin Doğu Hendeği volkan kuşağı açık denizde (ada yayı gibi); hikâyedeki Doğu Yay Dağları karada
+    # (etiketli harita). Çelişki; il etiketli haritadaki çizgide kaldı (4. sürüm)
+    ('Doğu Yay Dağları', "dag", [[(1580, 780), (1510, 950), (1480, 1080)]], 'yay', [2], 250,
+     "60 MYÖ'den beri Doğu dalmasının volkan yayı"),
+    ('Güney omzu', "kiyi", ("tek", "Güneydoğu Kanalı"), 'yarik', [2], (130, 220),
+     '9 MYÖ kanala bakan dik basamak (Asir gibi)'),
+    ('Köprü Dağları', "dag", [[(40, 780), (100, 795), (170, 820)]], 'kivrim', [1], 250,
+     '130-55 MYÖ kara köprüsünde bindirmeler'),
+    ('Batı Körfezi tuzları', "alan", [(250, 860), (330, 870)], 'tuz', [1], None,
+     '125 MYÖ dar körfezde tuz'),
+    ('Köz kıvrım kuşağı', "alan", [(200, 990), (300, 930), (150, 1120), (380, 900)], 'eskikiv', [1], None,
+     "320 MYÖ Köz orojeni 4'ün tamamını kıvırır; 335 MYÖ ofiyolitler"),
+    ('Köz ön ülke havzası', "alan", [(450, 1000), (470, 1150)], 'ortu', [1], None,
+     '305 MYÖ kömür bataklıkları: kumtaşı, şeyl, kömür'),
+    ('Köz Masifleri', "alan", [(300, 1250), (250, 1350), (350, 1300)], 'granit', [1], None,
+     '300 MYÖ Köz granitleri'),
+    ('Batı kıyısı (Batı yarığı)', "kiyi", [[(60, 940), (75, 1050), (90, 1150), (130, 1280), (170, 1380)]], 'yarik', [1], (90, 150),
+     '195 MYÖ Batı yarığı bazaltları; 180 MYÖ kıyı havzalarında tuz ve organik çamur'),
+    ('Köz mikro kıtası (güney)', "alan", [(420, 1420), (560, 1400), (330, 1450)], 'kok', [1], None,
+     "345 MYÖ 4'ün güneyine eklenen kıta parçası; 7 bin yıl önce boğulmuş vadiler"),
+    ('Sarı yayı', "serit", [[(610, 990), (585, 1120), (585, 1260)]], 'yay', [1], 45,
+     "14 MYÖ 4'ün doğu kenarında volkanlar"),
+    ('Sarı Sıradağları', "dag", ("tek", "Sarı Sıradağları"), 'karbonat', [1, 3], 250,
+     "8 MYÖ'den beri 5 ile 4'ün çarpışması; Zagros gibi"),
+    ('Sarı Ön Havzası', "alan", [(830, 1200), (880, 1080), (930, 1300)], 'molas', [3], None,
+     "Sarı Sıradağları'nın önündeki havza"),
+    ('Ada (6)', "alan", [(730, 780), (800, 800), (690, 860)], 'eskikiv', [5], None,
+     "18 MYÖ 4'ten kopan Köz kayaları; horst ve graben; 10 MYÖ güney açığında volkan adaları"),
+    ('Uzun Yarımada Sırtı', "dag", [[(900, 1180), (1000, 1230), (1130, 1280)]], 'kivrim', [4], 250,
+     "6 MYÖ 7'nin 5'e bastırmasıyla dar sırt"),
+]
+
+
+def main():
+    B = json.load(open(os.path.join(KOK, "data", "atlas.json"), encoding="utf-8"))["data"]["regions"]["global"]["bounds"]
+    hm = json.load(open(os.path.join(KOK, "dunya", "dunyam.json"), encoding="utf-8"))["heightmap"]
+    Image.MAX_IMAGE_PIXELS = None
+    Y = np.array(Image.open(os.path.join(KOK, "data", "yukseklik.png"))).astype(np.float32)
+    FH, FW = Y.shape
+    la0, la1, lo0, lo1 = 66.0, -4.0, -48.0, 42.0
+    r0 = int((B[3] - la0) / (B[3] - B[1]) * FH); r1 = int((B[3] - la1) / (B[3] - B[1]) * FH)
+    c0 = int((lo0 - B[0]) / (B[2] - B[0]) * FW); c1 = int((lo1 - B[0]) / (B[2] - B[0]) * FW)
+    r1 = r0 + (r1 - r0) // 2 * 2; c1 = c0 + (c1 - c0) // 2 * 2
+    Yf = Y[r0:r1, c0:c1]
+    # ince yükseklik karekök ölçekte 0..ust; ust'u kaba tuvalle eşle (kara medyanı)
+    G = np.array(Image.open(os.path.join(KOK, "dunya", "dunyam_heightmap.png"))).astype(np.float32)
+    ny, nx = G.shape
+    sl = float(hm["sea_level_value"])
+    latf = B[3] - (np.arange(r0, r1) + 0.5) * (B[3] - B[1]) / FH
+    lonf = B[0] + (np.arange(c0, c1) + 0.5) * (B[2] - B[0]) / FW
+    gi = np.clip(((90 - latf) / 180 * ny).astype(int), 0, ny - 1)
+    gj = np.clip(((lonf + 180) / 360 * nx).astype(int), 0, nx - 1)
+    zg = (G[gi][:, gj] - sl) / (65535 - sl) * float(hm["max_elev_m"])
+    karaf = np.array(Image.open(os.path.join(KOK, "data", "doku.png")))[r0:r1, c0:c1, 0] >= 128   # kara oranı (tuvalden)
+    ust = np.median(zg[karaf & (zg > 300)] / (Yf[karaf & (zg > 300)] / 255) ** 2)
+    zf = np.where(karaf, (Yf / 255) ** 2 * ust, 0)
+    LVf = np.array(Image.open(os.path.join(KOK, "tektonik", "levha_kimlik.png")))[gi][:, gj]
+    # çalışma ızgarası: 2x küçült
+    h, w = zf.shape[0] // 2, zf.shape[1] // 2
+    z = zf.reshape(h, 2, w, 2).mean((1, 3))
+    kara = karaf.reshape(h, 2, w, 2).mean((1, 3)) >= 0.5
+    LV = LVf[::2, ::2]
+    lat = latf.reshape(h, 2).mean(1); lon = lonf.reshape(w, 2).mean(1)
+    dlat = (latf[0] - latf[2]); dlon = (lonf[2] - lonf[0])
+    dy = np.radians(dlat) * R_KM
+    dxr = np.radians(dlon) * R_KM * np.cos(np.radians(lat))          # satır başına
+    dx0 = float(np.radians(dlon) * R_KM * np.cos(np.radians(35)))
+
+    def piks(la, lo):
+        return int(round((la0 - la) / (la0 - la1) * h)), int(round((lo - lo0) / (lo1 - lo0) * w))
+
+    # tektonik modelin çizgileri (data/tektonik.json, atlas çerçevesi; lon, lat × 100 fark kodlu)
+    TK = json.load(open(os.path.join(KOK, "data", "tektonik.json"), encoding="utf-8"))
+    def coz(kod):
+        x = np.cumsum(kod[0::2]) / 100.0; y = np.cumsum(kod[1::2]) / 100.0
+        return list(zip(y, x))
+    def eksen(nokta):
+        """İlin çizgileri (enlem, boylam): etiketli haritadan okunan pikseller ya da tektonik modelden ("tek", ad) sınır,
+        ("kusak", ad) volkan kuşağının cephesi."""
+        if isinstance(nokta, tuple) and nokta[0] == "tek":
+            return [coz(b["p"]) for b in TK["sinirlar"] if b.get("ad") == nokta[1]]
+        if isinstance(nokta, tuple) and nokta[0] == "kusak":
+            return [coz(k["on"]) for k in TK["kusaklar"] if k["ad"] == nokta[1]]
+        return [[P(*q) for q in c] for c in nokta]
+
+    def cizgi_maske(cizgiler, ll=False):
+        m = np.zeros((h, w), bool)
+        for c in cizgiler:
+            pts = [piks(*(p if ll else P(*p))) for p in c]
+            if len(pts) == 1:
+                i, j = pts[0]; m[np.clip(i, 0, h - 1), np.clip(j, 0, w - 1)] = True
+            for (a, b), (c_, d) in zip(pts[:-1], pts[1:]):
+                n = max(abs(c_ - a), abs(d - b)) + 1
+                m[np.clip(np.round(np.linspace(a, c_, n)).astype(int), 0, h - 1),
+                  np.clip(np.round(np.linspace(b, d, n)).astype(int), 0, w - 1)] = True
+        return m
+
+    # eğim (m/km) ve dağlık maske
+    gy, gx = np.gradient(z, dy, axis=0), np.gradient(z, axis=1) / dxr[:, None]
+    egim = np.hypot(gy, gx)
+    fark = ndimage.maximum_filter(z, 7) - ndimage.minimum_filter(np.where(kara, z, 0), 7)
+    def dag_maske(f_esik, z_esik):
+        m = kara & (((fark > f_esik) & (z > z_esik)) | (z > 2000))
+        m = ndimage.binary_closing(m, iterations=2) & kara
+        et, n = ndimage.label(m)
+        boy = ndimage.sum(m, et, np.arange(1, n + 1))
+        m &= np.isin(et, np.nonzero(boy >= 25)[0] + 1)
+        return ndimage.binary_dilation(m, iterations=1) & kara
+    # eski, aşınmış sıradağlar alçak: eşikleri düşük (yerel fark m, yükseklik m)
+    ESIK = {"Ulu Dağlar": (200, 150), "Mavi Dağlar": (300, 250), "Köprü Dağları": (400, 300),
+            "Doğu Yay Dağları": (400, 300), "Uzun Yarımada Sırtı": (300, 200)}
+    maske = {e: dag_maske(*e) for e in set(ESIK.values()) | {(700, 800)}}
+    dag = np.zeros((h, w), bool)
+
+    N = len(ILLER)
+    sec = np.full((h, w), -1, int)
+    izin = [np.isin(LV, il[4]) for il in ILLER]
+    # dağ illeri
+    Dd = np.full((N, h, w), np.inf, np.float32)
+    for k, il in enumerate(ILLER):
+        if il[1] == "dag":
+            d = ndimage.distance_transform_edt(~cizgi_maske(eksen(il[2]), ll=True), sampling=(dy, dx0))
+            mk = maske[ESIK.get(il[0], (700, 800))]
+            Dd[k] = np.where(izin[k] & (d < il[5]) & mk, d, np.inf)
+    en = Dd.min(0)
+    al = np.isfinite(en)
+    sec[al] = Dd.argmin(0)[al]
+    dag |= al
+    rng = np.random.default_rng(7)
+    gur = sum(ndimage.gaussian_filter(rng.standard_normal((h, w)), s_) * s_ for s_ in (4, 10, 25))
+    gur = (gur - gur.mean()) / gur.std()
+    # şerit illeri: genişlik gürültüyle oynar (yarı genişliğin %40-160'ı)
+    for k, il in enumerate(ILLER):
+        if il[1] == "serit":
+            d = ndimage.distance_transform_edt(~cizgi_maske(eksen(il[2]), ll=True), sampling=(dy, dx0))
+            sec[kara & izin[k] & (d < il[5] * np.clip(1 + 0.6 * gur, 0.4, 1.6)) & (sec < 0)] = k
+    # kıyı şeritleri (4. sürüm): yarık kenarı kıyıdan içeri W km, eksen çizgisinin R km yakınındaki kıyıda. Çizgi denizde
+    # kaldığı için önceki şerit neredeyse görünmüyordu (Batı kıyısı %0,1)
+    kiyi_km = ndimage.distance_transform_edt(kara, sampling=(dy, dx0))
+    for k, il in enumerate(ILLER):
+        if il[1] == "kiyi":
+            W_, R_ = il[5]
+            d = ndimage.distance_transform_edt(~cizgi_maske(eksen(il[2]), ll=True), sampling=(dy, dx0))
+            sec[kara & izin[k] & (d < R_) & (kiyi_km < W_ * np.clip(1 + 0.5 * gur, 0.5, 1.5)) & (sec < 0)] = k
+
+    # alan illeri: maliyetli uzaklık
+    maliyet = (1 + egim / 15.0) * np.exp(0.45 * gur) * np.where(dag, 4.0, 1.0)
+    alan_k = [k for k, il in enumerate(ILLER) if il[1] == "alan"]
+    for lv in np.unique(LV[kara]):
+        bolge = kara & (LV == lv)
+        kaynak = []
+        for k in alan_k:
+            if lv in ILLER[k][4]:
+                m = cizgi_maske([[p] for p in ILLER[k][2]]) & bolge
+                kaynak += [(k, q) for q in np.flatnonzero(m)]
+        if not kaynak:
+            continue
+        idx = np.full(h * w, -1, np.int64); dug = np.flatnonzero(bolge); idx[dug] = np.arange(len(dug))
+        satir = dug // w
+        A, Bn, W_ = [], [], []
+        for di, dj in ((0, 1), (1, 0), (1, 1), (1, -1)):
+            ii, jj = dug // w + di, dug % w + dj
+            ok = (ii < h) & (jj >= 0) & (jj < w)
+            q = np.where(ok, ii * w + np.clip(jj, 0, w - 1), 0)
+            ok &= idx[q] >= 0
+            uz = np.hypot(di * dy, dj * dxr[satir])
+            ml = 0.5 * (maliyet.ravel()[dug] + maliyet.ravel()[q])
+            A.append(idx[dug][ok]); Bn.append(idx[q][ok]); W_.append((uz * ml)[ok])
+        A, Bn, W_ = np.concatenate(A), np.concatenate(Bn), np.concatenate(W_)
+        Gr = sparse.coo_matrix((W_, (A, Bn)), shape=(len(dug), len(dug))).tocsr()
+        kay = np.array([idx[q] for _, q in kaynak]); hangi = np.array([k for k, _ in kaynak])
+        dist, _, src = dijkstra(Gr, directed=False, indices=kay, min_only=True, return_predecessors=True)
+        ulas = np.isfinite(dist) & (src >= 0)
+        lut = {int(a): int(b) for a, b in zip(kay, hangi)}
+        hedef = dug[ulas & (sec.ravel()[dug] < 0)]
+        sec.ravel()[hedef] = [lut[int(t)] for t in src[idx[hedef]]]
+        print("levha %d: %d piksel, %d tohum" % (lv, len(dug), len(kay)), flush=True)
+    # ulaşılmayan kara (küçük adalar): en yakın atanmış komşu
+    bos = kara & (sec < 0)
+    if bos.any():
+        _, (ii, jj) = ndimage.distance_transform_edt(sec < 0, return_indices=True)
+        sec[bos] = sec[ii[bos], jj[bos]]
+    sec[~kara] = -1
+
+    # genç alüvyon
+    su = json.load(open(os.path.join(KOK, "data", "su.json"), encoding="utf-8"))
+    alv = np.zeros((h, w), bool)
+    # 4. sürüm: koridor eni kolun o kesimdeki debisinden (yarı genişlik 4 km + 6 km × log10(Q / 300 m³/s), en çok 25 km),
+    # 300 m³/s altı kollar alüvyon bırakmaz; yalnız alçak rölyefte (~25 km'de yükseklik farkı < 250 m). Önceki sürüm 1-2.
+    # kademenin bütün kollarına 15-30 km veriyordu: platoların ve bazalt yaylasının içinde damar damar alüvyon çıkıyordu
+    yaricap = np.zeros((h, w), np.float32)
+    for kol in su["nehirler"]:
+        p = kol["p"]; X = np.cumsum(p[0::2]) / 100.0; Yy = np.cumsum(p[1::2]) / 100.0
+        Q = 10 ** (np.asarray(kol["q"], float) / 10.0)
+        for a in range(len(X) - 1):
+            qa = max(Q[a], Q[min(a + 1, len(Q) - 1)])
+            if qa < 300:
+                continue
+            rk = min(25.0, 4.0 + 6.0 * np.log10(qa / 300.0))
+            (i1, j1), (i2, j2) = piks(Yy[a], X[a]), piks(Yy[a + 1], X[a + 1])
+            n = max(abs(i2 - i1), abs(j2 - j1)) + 1
+            ii = np.clip(np.round(np.linspace(i1, i2, n)).astype(int), 0, h - 1)
+            jj = np.clip(np.round(np.linspace(j1, j2, n)).astype(int), 0, w - 1)
+            yaricap[ii, jj] = np.maximum(yaricap[ii, jj], rk)
+    # her piksel en yakın kol pikselinin yarıçapı içindeyse alüvyon
+    uz, (ii, jj) = ndimage.distance_transform_edt(yaricap <= 0, sampling=(dy, dx0), return_indices=True)
+    alv |= uz < yaricap[ii, jj]
+    for dl in su.get("deltalar", []):
+        for c in dl["c"]:
+            X = np.cumsum(c[0::2]) / 100.0; Yy = np.cumsum(c[1::2]) / 100.0
+            poly = [piks(a, b)[::-1] for a, b in zip(Yy, X)]
+            im_ = Image.new("1", (w, h), 0); ImageDraw.Draw(im_).polygon(poly, fill=1)
+            alv |= np.array(im_)
+    alv &= kara & ~dag & (egim < 4.0) & (fark < 250)
+    alv = ndimage.binary_opening(alv, iterations=1)
+
+    # kaya grubu haritası: ilin ana kayası, sonra ikinci kayalar, en üstte alüvyon
+    GAD = list(GRUP)
+    grp = np.full((h, w), -1, int)
+    for k, il in enumerate(ILLER):
+        grp[sec == k] = GAD.index(il[3])
+    rng2 = np.random.default_rng(11)
+
+    def gurultu(sig):
+        g_ = ndimage.gaussian_filter(rng2.standard_normal((h, w)), sig)
+        return (g_ - g_.mean()) / g_.std()
+
+    def norm(a_, m_):
+        v = a_[m_]
+        return (a_ - v.mean()) / (v.std() + 1e-9)
+
+    # kayaçların doğrultusu (4. sürüm): şerit hâlindeki ikinci kayalar (yeşil taş, ofiyolit, kıvrımlı kireçtaşı) en yakın
+    # dağ, dikiş ya da yay çizgisine paralel bantlar; çizgi kıvrıldıkça bantlar da kıvrılır. Önceki sürüm ilin uzun ekseni
+    # boyunca tek yönlü gürültüydü, tarama çizgisi gibi görünüyordu. Bant aralığı ~90 km, gürültüyle bükülür.
+    tum = np.zeros((h, w), bool)
+    for il in ILLER:
+        if il[1] in ("dag", "serit", "kiyi"):
+            tum |= cizgi_maske(eksen(il[2]), ll=True)
+    d_eksen = ndimage.distance_transform_edt(~tum, sampling=(dy, dx0))
+    BANT_KM = 90.0
+    for k, il in enumerate(ILLER):
+        m = (sec == k) & kara
+        if m.sum() < 20 or il[0] not in IKINCI:
+            continue
+        bos_ = m.copy()
+        for g, pay, tur in IKINCI[il[0]]:
+            if tur == "pluton":
+                sk = 0.7 * gurultu(3) + 0.5 * gurultu(6)
+            elif tur == "kusak":
+                faz = rng2.uniform(0, 2 * np.pi)
+                bant = 200.0 if g == "karbonat" else BANT_KM               # kireçtaşı geniş katman kuşakları, ofiyolit ve yeşil taş ince
+                sk = np.cos(2 * np.pi * (d_eksen + 0.35 * bant * gurultu(10)) / bant + faz) + 0.4 * gurultu(2) + 0.4 * gurultu(12)
+            elif tur == "pencere":
+                sk = gurultu(3) + 1.5 * norm(fark, m)
+            elif tur == "yuksek":
+                sk = 0.6 * gurultu(3) + 1.5 * norm(z, m)
+            else:                                                  # cukur
+                sk = 0.6 * gurultu(3) - 1.5 * norm(z, m) - 0.8 * norm(egim, m)
+            hedef_n = int(round(pay * m.sum()))
+            aday = bos_ & np.isfinite(sk)
+            if hedef_n < 3 or aday.sum() < hedef_n:
+                continue
+            esik = np.sort(sk[aday])[-hedef_n]
+            sec_ = aday & (sk >= esik)
+            sec_ = ndimage.binary_opening(sec_)                  # tek piksellik kırıntıları at
+            grp[sec_] = GAD.index(g)
+            bos_ &= ~sec_
+    grp[alv] = GAD.index("aluvyon")
+    grp[~kara] = -1
+
+    # paylar
+    aw = np.cos(np.radians(lat))[:, None] * np.ones((1, w))
+    top = (aw * kara).sum()
+    pay_il = {il[0]: float((aw * ((sec == k) & ~alv)).sum() / top) for k, il in enumerate(ILLER)}
+    pay_gr = {g: float((aw * (grp == i)).sum() / top) for i, g in enumerate(GAD)}
+    print("dağlık kara %%%.1f" % (100 * (aw * dag).sum() / top))
+
+    # çizim, ince ızgarada
+    S = 2
+    secf = np.repeat(np.repeat(sec, S, 0), S, 1)
+    alvf = np.repeat(np.repeat(alv, S, 0), S, 1)
+    karaF = karaf[:secf.shape[0], :secf.shape[1]]
+    zF = zf[:secf.shape[0], :secf.shape[1]]
+    gyF = np.gradient(zF, axis=0) / (dy * 500); gxF = np.gradient(zF, axis=1) / (dx0 * 500)
+    golge = np.clip(0.82 + 1.6 * (-gxF * 0.7 + gyF * 0.7), 0.5, 1.2)
+    img = np.zeros(secf.shape + (3,), np.float32); img[:] = (28, 40, 58)
+    grpf = np.repeat(np.repeat(grp, S, 0), S, 1)
+    for i, g in enumerate(GAD):
+        img[(grpf == i) & karaF] = GRUP[g][1]
+    img[karaF] *= golge[karaF, None]
+    sinir = karaF & (ndimage.maximum_filter(secf, 3) != ndimage.minimum_filter(secf, 3))
+    img[sinir] = img[sinir] * 0.35
+    OL = 0.62
+    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    im = im.resize((int(im.width * OL), int(im.height * OL)), Image.LANCZOS)
+    pan = 560
+    tuval = Image.new("RGB", (im.width + pan, im.height), (20, 24, 32)); tuval.paste(im, (0, 0))
+    d = ImageDraw.Draw(tuval)
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 17)
+    fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
+    olc = S * OL
+    for k, il in enumerate(ILLER):
+        m = (sec == k)
+        if m.sum() < 30:
+            continue
+        et_, n_ = ndimage.label(m)
+        buyuk = 1 + int(np.argmax(ndimage.sum(m, et_, np.arange(1, n_ + 1))))
+        icd = ndimage.distance_transform_edt(np.pad(et_ == buyuk, 1))[1:-1, 1:-1]
+        i, j = np.unravel_index(np.argmax(icd), icd.shape)
+        x, y = j * olc, i * olc
+        bw = d.textlength(il[0], font=f)
+        d.text((x - bw / 2, y - 9), il[0], font=f, fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0))
+    x0 = im.width + 20; y = 20
+    d.text((x0, y), "Kaya illeri taslağı (4. sürüm)", font=fb, fill=(240, 240, 240)); y += 34
+    d.text((x0, y), "il sınırları koyu çizgi; içinde ikinci kayalar", font=f, fill=(180, 180, 180)); y += 36
+    for g, (ad, renk) in GRUP.items():
+        if pay_gr.get(g, 0) <= 0:
+            continue
+        d.rectangle([x0, y + 2, x0 + 26, y + 20], fill=renk, outline=(0, 0, 0))
+        sat = ad if len(ad) < 44 else ad[:44].rsplit(" ", 1)[0] + "…"
+        d.text((x0 + 36, y), sat, font=f, fill=(230, 230, 230))
+        d.text((x0 + 36, y + 20), "karanın %%%.1f'i" % (100 * pay_gr[g]), font=f, fill=(160, 160, 160))
+        y += 50
+    tuval.save(os.path.join(KOK, "gorunum", "kaya_taslak.png"), optimize=True)
+    # veri: kaya grubu (GRUP sırası, 255 deniz) ve il; toprak kalınlığı modeli okur
+    np.savez_compressed(os.path.join(KOK, "gorunum", "kaya_veri.npz"), grup=np.where(grp < 0, 255, grp).astype(np.uint8),
+                        il=np.where(sec < 0, 255, sec).astype(np.uint8), lat=lat, lon=lon, grup_ad=np.array(GAD))
+    print("gruplar:", {g: round(100 * v, 1) for g, v in sorted(pay_gr.items(), key=lambda t: -t[1])})
+    print("iller:", {k: round(100 * v, 1) for k, v in sorted(pay_il.items(), key=lambda t: -t[1])})
+    print("ust %.0f m, ızgara %dx%d" % (ust, w, h))
+
+
+if __name__ == "__main__":
+    main()
