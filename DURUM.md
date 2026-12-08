@@ -1,10 +1,10 @@
 # DURUM — aktif durum (her oturumun başında oku)
 
-Son güncelleme: 7 Aralık 2026 (`deney-ruzgar` ve `akinti-iki-jir` main'e birleşti); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
+Son güncelleme: 8 Aralık 2026 (`col-kusagi` main'e birleşti; çözünürlük 0,25°'de kaldı); aşağıdaki eski bölümlerin bir kısmı 24 Kasım'dan. Bu dosya "şu an
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
-## 0,176° deneme koşusu (8 Aralık, sahibi: "daha ince bir şekilde yapmak mümkün mü", "0,176 ile bir deneyelim sadece"; veri yazılmadı)
+## 0,176° deneme koşusu (8 Aralık, sahibi: "daha ince bir şekilde yapmak mümkün mü", "0,176 ile bir deneyelim sadece", sonra "0,25 kalsın"; veri yazılmadı)
 
 Tuval 4096×2048 (0,088°/piksel); "0,25" koşu 3 piksel (0,264°), bu deneme 2 piksel (0,1758°, 2048×1024). `col-kusagi` ayarıyla
 (muson 0,4, fırtına kapalı) yalnız iklim motoru: 23,3 dk (0,25°'de uret.py toplam 11,5 dk); bütün python süreçlerinin RSS toplamı
@@ -14,7 +14,7 @@ koşucusu 7 GB, orada denenmedi). 0,25° ile kara aynı sınıf %88,2 (alan ağ�
 poligonda BS %15 → %18, en yağışlı hücre 4.895 → 5.064 mm. Ayarlar 0,25°'de seçildi; 0,176°'ye geçilirse gerçek Dünya'da o
 çözünürlükte yeniden sınanmalı. Görsel: karalama alanında `ince_kiyas.png`.
 
-## 12-30°K kuşağı çöl olsun (7 Aralık, `col-kusagi` dalı; sahibi işaretli ekran görüntüsüyle: "çizgilerin arası bozkır değil de çöl olsaydı çok iyi olurdu", sonra "işe yarayanlar çok değiştiriyor… 1 veya 2 olabilir")
+## 12-30°K kuşağı çöl olsun (7 Aralık, `col-kusagi` dalı, 8 Aralık main'e birleşti (sahibi: "0,25 kalsın, col-kusagi'yi maine al"); sahibi işaretli ekran görüntüsüyle: "çizgilerin arası bozkır değil de çöl olsaydı çok iyi olurdu", sonra "işe yarayanlar çok değiştiriyor… 1 veya 2 olabilir")
 
 Son karar (sahibi: "A deneyelim"): muson 0,4 + kış fırtınası kapalı (`storm_c` 60 → 0). Tam üretim (atlas sürüm 0f8529e1d0,
 12/12; test 36/36). Main'e (iki jir, muson 0,8, fırtına açık) göre 0,25°: kuşakta çöl %16 → %45, bozkır %57 → %37; karada
