@@ -293,7 +293,12 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
   kaynak: Ata kenarı kireçtaşı (600 MYÖ) Mavi orojeninde (430 MYÖ; Mavi Dağlar'a ikinci kaya olarak kireçtaşı eklendi), Yeni Mor
   platformları (155 MYÖ) Mor çarpışmasında (50 MYÖ'den beri). Köprü Dağları'nın kireçtaşı da (95 MYÖ). Sonuç karanın %0,3'ü.
   Ulu, Kaynak, Çanak, Uzak dağlarında mermer yok: hikâyede dağ oluşumundan önce orada kireçtaşı birikmemiş. GLiM mermeri
-  ayırmıyor (metamorfik sınıfında); gerçek Dünya'daki alan payını bilmiyorum.
+  ana sınıf olarak ayırmıyor, ama üçüncü düzeyde başkalaşım işareti taşıyor (`sc....mt`, ör. `scshmt`, `scmxmt`): başkalaşmış
+  karbonat buzsuz karanın %0,45'i, kireçtaşının %5,2'si (alan ağırlıklı, 1.235.259 çokgen). Bu alt sınır: birçok ulusal harita
+  mermeri doğrudan metamorfik (`mt`) sınıfına koymuş ve orada kaynak kayası ayrılmıyor (Yunanistan %0,20, İtalya %0,11 çıkıyor,
+  Carrara ve Kiklad mermerlerine rağmen). Kaba kutularda: Türkiye %0,92 (kireçtaşının %6'sı), Alpler %2,9, Apalaşlar %0,93,
+  İskandinav Kaledonyaları %1,65 (oradaki karbonatın tamamı başkalaşmış). Dünyam %0,3 (kireçtaşının %4,2'si): oranı gerçeğin
+  alt sınırına yakın, alanı ~2/3'ü.
 
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,
 volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.
