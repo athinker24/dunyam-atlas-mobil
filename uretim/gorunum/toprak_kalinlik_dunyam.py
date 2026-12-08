@@ -42,7 +42,7 @@ def main():
     bi = np.clip(np.searchsorted(-I["lat"], -lat), 0, len(I["lat"]) - 1); bj = np.clip(np.searchsorted(I["lon"], lon), 0, len(I["lon"]) - 1)
     buz = I["ortu"][bi][:, bj]
     # kaya türü: kaya taslağının grubu (uretim/kaya/kaya_veri.npz), en yakın piksel
-    KV = np.load(os.path.join(BURASI, "kaya_veri.npz"))
+    KV = np.load(os.path.join(_Y.U("kaya"), "kaya_veri.npz"))
     gad = [str(x) for x in KV["grup_ad"]]
     lut = np.array([TK.LIT.index(TK.DUNYAM_LIT[g]) for g in gad] + [0] * (256 - len(gad)))
     ki = np.clip(np.searchsorted(-KV["lat"], -lat), 0, len(KV["lat"]) - 1); kj = np.clip(np.searchsorted(KV["lon"], lon), 0, len(KV["lon"]) - 1)

@@ -5,9 +5,13 @@ Son güncelleme: 9 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a k
 
 ## Yayında (main)
 
-- **Repo düzeni** (9 Aralık, `repo-duzen` dalı; sahibi: "klasör yapısını düzeltmek için bir plan kur… her şeyi kategorilere
+- **Repo düzeni** (9 Aralık, `repo-duzen` dalı, main'e GİRMEDİ, sahibinin bakmasını bekliyor; sahibi: "klasör yapısını düzeltmek için bir plan kur… her şeyi kategorilere
   ayır… gereksizleri sil… Claude.md yi baştan yaz"): kök yalnız giriş noktaları; `uygulama/`, `girdi/`, `uretim/<katman>/`,
-  `belge/`; tek yol tablosu `uretim/ortak/yollar.py`. Bütün zincir yeni yerlerinden koşuldu, `data/` bayt bayt aynı.
+  `belge/`; tek yol tablosu `uretim/ortak/yollar.py`. Doğrulama: bütün zincir yeni yerlerinden koşuldu; tektonik, iklim
+  (`surum` 0f8529e1d0), arazi ayrıntısı, buzul izleri, yer şekli main'le bayt bayt aynı; su ve aşağısı taşımadan önceki kodla
+  aynı girdilerde bayt bayt aynı (main'deki su verisi bugünkü önbellekle yeniden üretilemiyor, aşağıda). Taşımanın iki yol
+  hatası (16k harita ve kabartma görseli bulunamayınca sessiz yedek yol; toprak kalınlığının kaya özeti) bu karşılaştırmayla
+  bulundu ve düzeltildi.
   Silinenler: `deney/` (40 görsel, eski tarama çıktıları, arazi ayrıntısı prototipleri), `gece_resim/`, `GECE.md`,
   `YASAM.md` (arşive), `_senkron_kontrol.py`, `baslat.bat`, `tunel.bat`, kararı verilmiş seçenek görselleri.
 - **Gerçek Dünya atlası main'de** (9 Aralık, sahibi: "Birleştir"): ayarlarda bağlantı; `gercek/veri` 372 MB.
@@ -18,6 +22,11 @@ Son güncelleme: 9 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a k
   su kaplaması. İklim: muson 0,4, kış fırtınası kapalı, çözünürlük 0,25° (8 Aralık; `_col_kusagi`).
 
 ## Sahibinin kararını bekleyen
+
+- **Su ağı bugünkü iklimle yeniden üretilmeli mi?** Main'deki `data/su.json` 7 Aralık'taki "Fırtına kapalı: su ağı (ara adım)"
+  koşusundan; diskteki bugünkü iklim önbelleğiyle (`uretim/buzul/_iklim_bugun025.npz`, 8 Aralık) su zinciri 1.954 yerine
+  1.735 kol, 55 yerine 56 göl, 154 yerine 134 delta veriyor ve kaya, bitki, toprak, tarım, hayvan da buna göre değişir.
+  Hangisinin son iklimle tutarlı olduğu ayrıca bakılmadı; yeniden üretmek görsel karşılaştırmayla sahibine sorulmalı.
 
 - **Kaya hikâyesindeki varsayımlar** (`uretim/kaya/README.md` → "Hikâyede eksik ya da çelişen yerler"): Kaynak dikişi
   hikâyede iki farklı yerde (taslak 30 MYÖ satırını ve etiketli haritayı esas aldı); Derin Göl Yarığı en derin gölün
