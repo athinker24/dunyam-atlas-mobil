@@ -155,8 +155,8 @@ def main():
     veri = dict(
         ne="Gerçek Dünya'nın kaya türleri (gercek/uret/kaya_gozlem.py)",
         kaynak="Hartmann ve Moosdorf 2012, G-Cubed 13, Q12004; GLiM, 1:3,75 milyon",
-        dunyam_not="Gnays ve şist: kalkan, eski dağ kökü, eski kıvrım ve yeşil taş; Kumtaşı ve şeyl: yatay örtü ve ön havza; "
-                   "Kumtaşı, şeyl ve kireçtaşı: fliş; Bazalt: bazalt ve yarık; Kaya tuzu: kızıl kumtaşı ve tuz",
+        dunyam_not="Gnays, şist ve mermer: Gnays ve granit, Şist ve gnays, Kuvarsit ve şist, Yeşil şist; Kumtaşı, şeyl ve "
+                   "çakıltaşı: Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı; Bazalt: Bazalt, Bazalt ve çakıltaşı; ayrıntı kartta",
         siniflar={str(c): dict(glim=v[0], ad=v[1], ortam=v[2], ne=v[3], ornek=v[4], renk=list(v[5]), pay=round(pay[c], 4),
                                **({"dpay": round(dp[c][0], 4), "dunyam": dp[c][1]} if c in dp else {}))
                   for c, v in KAYA.items()})
