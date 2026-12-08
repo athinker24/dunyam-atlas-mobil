@@ -344,25 +344,25 @@ sınıfın buzsuz kara payı ve Dünyam'daki karşılığının payı (kaya tasl
 
 | sınıf (GLiM) | gerçek Dünya | Dünyam | Dünyam grupları |
 |---|---|---|---|
-| Çakıl, kum ve kil (su) | %27,7 | %35,9 | Çakıl, kum ve kil |
-| Kumtaşı, şeyl ve çakıltaşı (ss) | %18,3 | %16,3 | Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı |
-| Kumtaşı, şeyl ve kireçtaşı (sm) | %16,2 | %3,7 | Fliş |
-| Gnays, şist ve mermer (mt) | %14,3 | %24,0 | Gnays ve granit, Şist ve gnays, Kuvarsit ve şist, Yeşil şist |
-| Kireçtaşı ve dolomit (sc) | %8,2 | %5,1 | Kireçtaşı, Mermer |
-| Granit (pa) | %6,3 | %6,3 | Granit |
-| Bazalt (vb) | %3,8 | %3,4 | Bazalt, Bazalt ve çakıltaşı |
-| Andezit (vi) | %1,9 | %2,0 | Andezit ve tüf |
+| Çakıl, kum ve kil (su) | %27,7 | %28,3 | Çakıl, kum ve kil |
+| Kumtaşı, şeyl ve çakıltaşı (ss) | %18,3 | %19,2 | Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı |
+| Kumtaşı, şeyl ve kireçtaşı (sm) | %16,2 | %3,8 | Fliş |
+| Gnays, şist ve mermer (mt) | %14,3 | %26,6 | Gnays ve granit, Şist ve gnays, Kuvarsit ve şist, Yeşil şist |
+| Kireçtaşı ve dolomit (sc) | %8,2 | %5,6 | Kireçtaşı, Mermer |
+| Granit (pa) | %6,3 | %6,4 | Granit |
+| Bazalt (vb) | %3,8 | %4,1 | Bazalt, Bazalt ve çakıltaşı |
+| Andezit (vi) | %1,9 | %2,1 | Andezit ve tüf |
 | Riyolit ve dasit (va) | %1,1 | yok | |
 | Tüf ve volkanik breş (py) | %0,7 | yok | |
 | Gabro ve peridotit (pb) | %0,6 | %0,3 | Serpantinit ve peridotit |
 | Diyorit (pi) | %0,4 | yok | |
-| Kaya tuzu ve jips (ev) | %0,3 | %3,2 | Kızıl kumtaşı ve kaya tuzu |
+| Kaya tuzu ve jips (ev) | %0,3 | %3,6 | Kızıl kumtaşı ve kaya tuzu |
 | Buz ve kar (ig) | bütün karanın %9,9'u | | |
 
 Dünyam payları 8 Aralık'taki son karşılaştırmadan sonra (main'deki `gorunum/ARASTIRMA.md` → "Gerçek Dünya ile son
 karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`gorunum/gevsek_ayar.py`), mermer eklendi. Altı kümede
-(gevşek, tortul, kireçtaşı, kristalin, bazik, volkanik) Dünyam gerçek kıtaların aralığında, yalnız kristalin %30 ile Afrika'nın
-(%28,5) biraz üstünde. ss ile sm ayrımı adlandırma farkı: Dünyam'ın yatay örtüsü (Kumtaşı ve şeyl, yer yer kireçtaşı) GLiM'de
+(gevşek, tortul, kireçtaşı, kristalin, bazik, volkanik) Dünyam gerçek kıtaların aralığında, yalnız kristalin %33 ile Afrika'nın
+(%28,5) üstünde (kaya haritası ince ızgarada yeniden kuruldu, 8 Aralık). ss ile sm ayrımı adlandırma farkı: Dünyam'ın yatay örtüsü (Kumtaşı ve şeyl, yer yer kireçtaşı) GLiM'de
 çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
 satırı da tam karşılaştırılamaz: Dünyam'ın grubu kızıl kumtaşıyla birlikte, GLiM yalnız saf evaporiti ayırır.
 
