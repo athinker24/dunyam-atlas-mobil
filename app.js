@@ -1222,7 +1222,7 @@ function baslat(J, resimler){
     const o = kayaOku(lon, lat); if(!o) return "";
     const {g, il} = o, ana = il && KYJ.gruplar[il.grup];
     const ik = il ? il.ikinci.map(k => KYJ.gruplar[k]).filter(Boolean).map(x => x.ad.toLocaleLowerCase("tr-TR")) : [];
-    return kalem("Kaya", g.ad, `<p>${g.ne}${g.kaya ? ` <span class="soluk">(${g.kaya})</span>` : ""}</p><p class="soluk">Dünya'da: ${g.ornek}.</p>`
+    return kalem("Kaya", g.ad, `<p>${g.ne}</p><p class="soluk">Oluştuğu ortam: ${g.ortam}. Dünya'da: ${g.ornek}.</p>`
       + (il ? `<p>${il.ad}: ${il.ne}.</p><p class="soluk">İlin ana kayası ${ana ? ana.ad.toLocaleLowerCase("tr-TR") : "—"}`
         + (ik.length ? `; içinde ${ik.join(", ")}` : "") + `.</p>` : ""), `rgb(${g.renk.join(",")})`);
   }

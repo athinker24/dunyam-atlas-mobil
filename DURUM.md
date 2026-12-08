@@ -830,5 +830,6 @@ Kadranda Yeryüzü > Kaya: 15 kaya grubu, il sınırları koyu ince çizgi. `gor
 `kaya_veri.png`, `kaya.json` da yazar (kaba 0,066° haritası sınıf göstergeleri çift doğrusal büyütülüp en ağırı seçilerek
 0,033°'ye; kare basamak yok). Balonda grup ve il; kartın Yeryüzü bölümünde Kaya satırı (grup açıklaması, Dünya örneği, ilin
 hikâyesi, içindeki ikinci kayalar). Veri ~0,5 MB. `sw.js` v23. Test 38/38 (Kaya katmanı GL dokusu, balon, kart satırı).
-Bilinen: kaya haritası taslak; il sınırları Dijkstra yayılımından, 0,066°'de basamaklı. Main'e girmedi.
+Grup adları yalnız kaya adı (sahibi: "bir standart belirle"; ör. "Volkan yayı" → "Andezit ve tüf", "Genç kıvrım kuşağı" → "Fliş"),
+ortam kartta ayrı satırda. Bilinen: kaya haritası taslak; il sınırları Dijkstra yayılımından, 0,066°'de basamaklı. Main'e girmedi.
 

@@ -34,42 +34,45 @@ def P(x, y):
     return ((1367 - y) / 22.8 + K5, (x - 1017) / 22.8)   # (atlas enlemi, boylam)
 
 
-# kaya grupları (GLiM sınıflarına yakın)
+# Kaya grupları (GLiM sınıflarına yakın). Ad standardı (8 Aralık, sahibi: "bazılarında taş ismi, bazılarında kuşak, yay
+# yazmışsın; bir standart belirle"): ad YALNIZ kaya adıdır (litoloji, GLiM'in yaptığı gibi; Hartmann ve Moosdorf 2012);
+# oluştuğu ortam (kalkan, kuşak, yay, yarık) ikinci alanda. Ortamı il adı zaten taşır (Doğu Yay Dağları, Köz kıvrım kuşağı).
+#           ad (kaya)                         ortam                                              renk          GLiM
 GRUP = {
-    "kalkan":   ("Granit ve gnays (kalkan, 2,5 milyar yıldan yaşlı)", (233, 160, 178)),
-    "kok":      ("Metamorfik ve granit (aşınmış eski dağ kökü)", (190, 100, 140)),
-    "granit":   ("Granit masifi", (224, 80, 80)),
-    "eskikiv":  ("Eski kıvrım kuşağı (şist, kuvarsit, kireçtaşı)", (150, 120, 190)),
-    "kivrim":   ("Genç kıvrım kuşağı (kıvrımlı tortul, metamorfik)", (120, 160, 215)),
-    "karbonat": ("Kireçtaşı (platformda yatay, dağda kıvrımlı)", (90, 200, 220)),
-    "ortu":     ("Yatay tortul örtü (kumtaşı, şeyl, kireçtaşı)", (215, 195, 130)),
-    "molas":    ("Ön havza ve çöküntü tortulu (kumtaşı, çakıltaşı)", (240, 220, 100)),
-    "tuz":      ("Kızıl kumtaşı ve tuz", (215, 120, 80)),
-    "bazalt":   ("Bazalt basamakları (taşkın bazaltı)", (110, 80, 120)),
-    "yay":      ("Volkan yayı (andezit, kül)", (235, 140, 50)),
-    "yarik":    ("Yarık (bazalt ve karasal tortul)", (150, 70, 60)),
-    "yesiltas": ("Yeşil taş kuşağı (eski volkanik ve tortul, metamorfik)", (95, 160, 105)),
-    "ofiyolit": ("Ofiyolit (ultramafik, serpantin)", (40, 105, 80)),
-    "aluvyon":  ("Genç alüvyon (nehir ovası, delta)", (200, 214, 222)),
+    "kalkan":   ("Gnays ve granit",              "kalkan: 2,5 milyar yıldan yaşlı kıta çekirdeği",  (233, 160, 178)),  # mt + pa
+    "kok":      ("Şist ve gnays",                "aşınmış eski dağ kökü",                            (190, 100, 140)),  # mt
+    "granit":   ("Granit",                       "derinde soğumuş magma kütlesi (pluton)",          (224, 80, 80)),    # pa
+    "eskikiv":  ("Kuvarsit ve şist",             "eski kıvrım kuşağı",                              (150, 120, 190)),  # mt
+    "kivrim":   ("Fliş",                         "genç kıvrım kuşağı",                              (120, 160, 215)),  # sm
+    "karbonat": ("Kireçtaşı",                    "sığ deniz platformu; dağda kıvrımlı",             (90, 200, 220)),   # sc
+    "ortu":     ("Kumtaşı ve şeyl",              "eski temelin üstünde yatay örtü",                 (215, 195, 130)),  # ss, sm
+    "molas":    ("Çakıltaşı ve kumtaşı",         "dağ önündeki çöküntü havzası (molas)",            (240, 220, 100)),  # ss
+    "tuz":      ("Kızıl kumtaşı ve kaya tuzu",   "kurak kapalı havza",                              (215, 120, 80)),   # ev + ss
+    "bazalt":   ("Bazalt",                       "taşkın bazaltı basamakları",                      (110, 80, 120)),   # vb
+    "yay":      ("Andezit ve tüf",               "volkan yayı",                                     (235, 140, 50)),   # vi + py
+    "yarik":    ("Bazalt ve çakıltaşı",          "kıta yarığı",                                     (150, 70, 60)),    # vb + ss
+    "yesiltas": ("Yeşil şist",                   "yeşil taş kuşağı: çok eski volkanik ve tortul",   (95, 160, 105)),   # mt
+    "ofiyolit": ("Serpantinit ve peridotit",     "ofiyolit: karaya bindirmiş okyanus tabanı",       (40, 105, 80)),    # pu
+    "aluvyon":  ("Çakıl, kum ve kil",            "nehir ovası ve delta (gevşek çökel)",             (200, 214, 222)),  # su
 }
 
 # Uygulamadaki kart için: grubun kısa açıklaması ve Dünya'dan örneği
 GRUP_BILGI = {
-    "kalkan":   ("Kıtanın en yaşlı çekirdeği: 2,5 milyar yıldan yaşlı granit ve gnays; düz, derin aşınmış yüzey.", "Kanada Kalkanı, Baltık Kalkanı"),
-    "kok":      ("Eski bir dağ kuşağının aşınmış kökü: metamorfik kaya (gnays, şist) ve granit.", "İskoç Dağlıkları, Apalaşlar'ın Piedmont'u"),
-    "granit":   ("Yerin derinliğinde soğuyup aşınmayla yüzeye çıkmış büyük granit kütlesi.", "Sierra Nevada, Bohemya Masifi"),
-    "eskikiv":  ("Yüz milyonlarca yıl önce kıvrılmış tortullar: şist, kuvarsit, kireçtaşı.", "Ural Dağları, Apalaşlar"),
-    "kivrim":   ("Genç kıvrım kuşağı: kıvrılıp bindirmiş tortul, yer yer metamorfik.", "Alpler, Kafkaslar"),
-    "karbonat": ("Sığ denizde birikmiş kireçtaşı; platformda yatay, dağda kıvrımlı; mağara ve karst.", "Toroslar, Dinar Alpleri"),
-    "ortu":     ("Eski temelin üstünde yatay yatan kumtaşı, şeyl ve kireçtaşı katmanları.", "Rus Platformu, Büyük Ovalar"),
-    "molas":    ("Dağdan aşınan çakıl ve kumun önündeki havzada birikmesi: kumtaşı, çakıltaşı.", "Po Havzası, Ganj Ovası'nın tabanı"),
-    "tuz":      ("Kurak, kapalı havzalarda birikmiş kızıl kumtaşı ve kalın tuz katmanları.", "Permiyen Havzası (ABD), Zechstein tuzları"),
-    "bazalt":   ("Kısa sürede dökülen dev bazalt akıntıları; basamaklı yayla.", "Dekkan Yaylası, Sibirya Tuzakları"),
-    "yay":      ("Dalma-batma kuşağının volkanları: andezit, kül ve tüf.", "And Dağları, Japonya"),
-    "yarik":    ("Kıtanın yarıldığı yerde bazalt akıntıları ve karasal tortul.", "Doğu Afrika Yarığı, Kızıldeniz kıyısı"),
-    "yesiltas": ("Çok eski volkanik ve tortul kayaların metamorfizmayla yeşillenmiş kuşakları; altın ve maden yatakları.", "Abitibi (Kanada), Barberton (Güney Afrika)"),
-    "ofiyolit": ("Karaya bindirmiş eski okyanus tabanı: ultramafik kaya ve serpantin.", "Troodos (Kıbrıs), Umman"),
-    "aluvyon":  ("Nehirlerin taşıdığı genç çakıl, kum ve çamur: taşkın ovası ve delta.", "Nil Deltası, Mississippi Ovası"),
+    "kalkan":   ("Bantlı metamorfik kaya (gnays) ve granit. Kıtanın en yaşlı çekirdeğinde, derin aşınmış düz yüzeyde açığa çıkar.", "Kanada Kalkanı, Baltık Kalkanı"),
+    "kok":      ("Yapraklanmış metamorfik kaya (şist, gnays), yer yer granit. Eski bir dağ kuşağının aşınmış kökünde.", "İskoç Dağlıkları, Apalaşlar'ın Piedmont'u"),
+    "granit":   ("İri kristalli, açık renkli derinlik kayası. Derinde soğuyan magma aşınmayla yüzeye çıkmış.", "Sierra Nevada, Bohemya Masifi"),
+    "eskikiv":  ("Kuvarsit, şist, yer yer mermer. Yüz milyonlarca yıl önce kıvrılıp hafif metamorfizmaya uğramış tortullar.", "Ural Dağları, Apalaşlar"),
+    "kivrim":   ("Kumtaşı ve şeylin ardalandığı tortul (fliş). Genç dağ kuşağında kıvrılmış ve bindirmiş.", "Alpler, Kafkaslar"),
+    "karbonat": ("Kalsiyum karbonattan tortul kaya. Sığ denizde birikir; platformda yatay, dağda kıvrımlı; mağara ve karst verir.", "Toroslar, Dinar Alpleri"),
+    "ortu":     ("Kumtaşı ve şeyl, yer yer kireçtaşı. Eski temelin üstünde yatay katmanlar hâlinde.", "Rus Platformu, Büyük Ovalar"),
+    "molas":    ("Çakıltaşı ve kumtaşı. Dağdan aşınan malzeme önündeki çöküntü havzasında birikir.", "Po Havzası, Ganj Ovası'nın tabanı"),
+    "tuz":      ("Demir oksitle kızarmış kumtaşı ve kalın kaya tuzu katmanları. Kurak, kapalı havzalarda birikir.", "Permiyen Havzası (ABD), Zechstein tuzları"),
+    "bazalt":   ("Koyu, ince taneli volkanik kaya. Kısa sürede dökülen dev akıntılar basamaklı yayla kurar.", "Dekkan Yaylası, Sibirya Tuzakları"),
+    "yay":      ("Andezit (orta bileşimli volkanik kaya) ve volkan külünden tüf. Dalma-batma kuşağının volkanlarında.", "And Dağları, Japonya"),
+    "yarik":    ("Bazalt akıntıları ve aralarında karasal çakıltaşı. Kıtanın yarıldığı çukurlarda.", "Doğu Afrika Yarığı, Kızıldeniz kıyısı"),
+    "yesiltas": ("Klorit ve epidotla yeşillenmiş metamorfik kaya (eski bazalt ve tortul). Kalkanların içindeki çok eski kuşaklarda; altın ve maden yatakları.", "Abitibi (Kanada), Barberton (Güney Afrika)"),
+    "ofiyolit": ("Serpantinit ve peridotit (manto kayası). Karaya bindirmiş eski okyanus tabanında; toprağı cılız.", "Troodos (Kıbrıs), Umman"),
+    "aluvyon":  ("Pekişmemiş çakıl, kum ve kil. Nehir taşkın ovasında ve deltada birikir.", "Nil Deltası, Mississippi Ovası"),
 }
 
 # İllerin içindeki ikinci (ve üçüncü) kayalar: (grup, ilin payı, yerleşim)
@@ -432,7 +435,7 @@ def main():
     img = np.zeros(secf.shape + (3,), np.float32); img[:] = (28, 40, 58)
     grpf = np.repeat(np.repeat(grp, S, 0), S, 1)
     for i, g in enumerate(GAD):
-        img[(grpf == i) & karaF] = GRUP[g][1]
+        img[(grpf == i) & karaF] = GRUP[g][2]
     img[karaF] *= golge[karaF, None]
     sinir = karaF & (ndimage.maximum_filter(secf, 3) != ndimage.minimum_filter(secf, 3))
     img[sinir] = img[sinir] * 0.35
@@ -459,13 +462,14 @@ def main():
     x0 = im.width + 20; y = 20
     d.text((x0, y), "Kaya illeri taslağı (4. sürüm)", font=fb, fill=(240, 240, 240)); y += 34
     d.text((x0, y), "il sınırları koyu çizgi; içinde ikinci kayalar", font=f, fill=(180, 180, 180)); y += 36
-    for g, (ad, renk) in GRUP.items():
+    for g, (ad, ortam, renk) in GRUP.items():
         if pay_gr.get(g, 0) <= 0:
             continue
         d.rectangle([x0, y + 2, x0 + 26, y + 20], fill=renk, outline=(0, 0, 0))
-        sat = ad if len(ad) < 44 else ad[:44].rsplit(" ", 1)[0] + "…"
-        d.text((x0 + 36, y), sat, font=f, fill=(230, 230, 230))
-        d.text((x0 + 36, y + 20), "karanın %%%.1f'i" % (100 * pay_gr[g]), font=f, fill=(160, 160, 160))
+        d.text((x0 + 36, y), ad, font=f, fill=(230, 230, 230))
+        alt = "%s · %%%.1f" % (ortam.split(":")[0].split(";")[0], 100 * pay_gr[g])
+        alt = alt if len(alt) < 50 else alt[:47].rsplit(" ", 1)[0] + "…"
+        d.text((x0 + 36, y + 20), alt, font=f, fill=(160, 160, 160))
         y += 50
     tuval.save(os.path.join(KOK, "gorunum", "kaya_taslak.png"), optimize=True)
     # veri: kaya grubu (GRUP sırası, 255 deniz) ve il; toprak kalınlığı modeli okur
@@ -506,7 +510,7 @@ def uygulama_yaz(grp, sec, karaf, GAD, pay_gr, pay_il, B, FH, FW, r0, c0):
     idx[sinir & (gf >= 0)] += 16
     pal = [0, 0, 0] * 256
     for i, g in enumerate(GAD):
-        r = GRUP[g][1]
+        r = GRUP[g][2]
         pal[3 * (i + 1):3 * (i + 2)] = list(r)
         pal[3 * (i + 17):3 * (i + 18)] = [int(v * 0.55) for v in r]
     im = Image.fromarray(idx, "P"); im.putpalette(pal)
@@ -518,8 +522,8 @@ def uygulama_yaz(grp, sec, karaf, GAD, pay_gr, pay_il, B, FH, FW, r0, c0):
     kesit = [B[0] + c0 * dlo, B[3] - (r0 + h2) * dla, B[0] + (c0 + w2) * dlo, B[3] - r0 * dla]
     J = dict(ne="Dünyam kaya illeri (gorunum/kaya_taslak.py); yöntem gorunum/ARASTIRMA.md \"Kaya illeri taslağı\"",
              kesit=[round(v, 6) for v in kesit],
-             gruplar={str(i + 1): dict(ad=GRUP[g][0].split(" (")[0], kaya=GRUP[g][0].split(" (")[1].rstrip(")") if " (" in GRUP[g][0] else "",
-                                       ne=GRUP_BILGI[g][0], ornek=GRUP_BILGI[g][1], renk=list(GRUP[g][1]),
+             gruplar={str(i + 1): dict(ad=GRUP[g][0], ortam=GRUP[g][1],
+                                       ne=GRUP_BILGI[g][0], ornek=GRUP_BILGI[g][1], renk=list(GRUP[g][2]),
                                        pay=round(pay_gr.get(g, 0.0), 4)) for i, g in enumerate(GAD)},
              iller={str(k + 1): dict(ad=il[0], grup=GAD.index(il[3]) + 1, ne=il[6],
                                      ikinci=[GAD.index(x[0]) + 1 for x in IKINCI.get(il[0], [])],

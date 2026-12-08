@@ -281,6 +281,11 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
 - Toprak kalınlığı (`toprak_kalinlik_dunyam.py`) yeni kaya haritasıyla yeniden koşuldu.
 - **Uygulamada (8 Aralık):** Yeryüzü > Kaya katmanı; betik `data/kaya.png`, `kaya_veri.png`, `kaya.json` da yazar
   (grup açıklamaları ve Dünya örnekleri `GRUP_BILGI`).
+- **Ad standardı (8 Aralık, sahibi: "bazılarında taş ismi, bazılarında kuşak, yay yazmışsın; bir standart belirle"):** grup adı
+  yalnız kaya adıdır (litoloji; GLiM de sınıflarını böyle adlandırır, Hartmann ve Moosdorf 2012): Gnays ve granit, Şist ve gnays,
+  Granit, Kuvarsit ve şist, Fliş, Kireçtaşı, Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı, Kızıl kumtaşı ve kaya tuzu, Bazalt, Andezit ve
+  tüf, Bazalt ve çakıltaşı, Yeşil şist, Serpantinit ve peridotit, Çakıl, kum ve kil. Oluştuğu ortam (kalkan, kuşak, yay, yarık)
+  ayrı alanda (`GRUP` ikinci öğe, `kaya.json` `ortam`); ortamı il adı zaten taşır. Yukarıdaki tablo ortam → kaya eşlemesidir.
 
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,
 volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.

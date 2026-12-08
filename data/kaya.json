@@ -8,9 +8,9 @@
  ],
  "gruplar": {
   "1": {
-   "ad": "Granit ve gnays",
-   "kaya": "kalkan, 2,5 milyar yıldan yaşlı",
-   "ne": "Kıtanın en yaşlı çekirdeği: 2,5 milyar yıldan yaşlı granit ve gnays; düz, derin aşınmış yüzey.",
+   "ad": "Gnays ve granit",
+   "ortam": "kalkan: 2,5 milyar yıldan yaşlı kıta çekirdeği",
+   "ne": "Bantlı metamorfik kaya (gnays) ve granit. Kıtanın en yaşlı çekirdeğinde, derin aşınmış düz yüzeyde açığa çıkar.",
    "ornek": "Kanada Kalkanı, Baltık Kalkanı",
    "renk": [
     233,
@@ -20,9 +20,9 @@
    "pay": 0.0848
   },
   "2": {
-   "ad": "Metamorfik ve granit",
-   "kaya": "aşınmış eski dağ kökü",
-   "ne": "Eski bir dağ kuşağının aşınmış kökü: metamorfik kaya (gnays, şist) ve granit.",
+   "ad": "Şist ve gnays",
+   "ortam": "aşınmış eski dağ kökü",
+   "ne": "Yapraklanmış metamorfik kaya (şist, gnays), yer yer granit. Eski bir dağ kuşağının aşınmış kökünde.",
    "ornek": "İskoç Dağlıkları, Apalaşlar'ın Piedmont'u",
    "renk": [
     190,
@@ -32,9 +32,9 @@
    "pay": 0.1462
   },
   "3": {
-   "ad": "Granit masifi",
-   "kaya": "",
-   "ne": "Yerin derinliğinde soğuyup aşınmayla yüzeye çıkmış büyük granit kütlesi.",
+   "ad": "Granit",
+   "ortam": "derinde soğumuş magma kütlesi (pluton)",
+   "ne": "İri kristalli, açık renkli derinlik kayası. Derinde soğuyan magma aşınmayla yüzeye çıkmış.",
    "ornek": "Sierra Nevada, Bohemya Masifi",
    "renk": [
     224,
@@ -44,9 +44,9 @@
    "pay": 0.0783
   },
   "4": {
-   "ad": "Eski kıvrım kuşağı",
-   "kaya": "şist, kuvarsit, kireçtaşı",
-   "ne": "Yüz milyonlarca yıl önce kıvrılmış tortullar: şist, kuvarsit, kireçtaşı.",
+   "ad": "Kuvarsit ve şist",
+   "ortam": "eski kıvrım kuşağı",
+   "ne": "Kuvarsit, şist, yer yer mermer. Yüz milyonlarca yıl önce kıvrılıp hafif metamorfizmaya uğramış tortullar.",
    "ornek": "Ural Dağları, Apalaşlar",
    "renk": [
     150,
@@ -56,9 +56,9 @@
    "pay": 0.0812
   },
   "5": {
-   "ad": "Genç kıvrım kuşağı",
-   "kaya": "kıvrımlı tortul, metamorfik",
-   "ne": "Genç kıvrım kuşağı: kıvrılıp bindirmiş tortul, yer yer metamorfik.",
+   "ad": "Fliş",
+   "ortam": "genç kıvrım kuşağı",
+   "ne": "Kumtaşı ve şeylin ardalandığı tortul (fliş). Genç dağ kuşağında kıvrılmış ve bindirmiş.",
    "ornek": "Alpler, Kafkaslar",
    "renk": [
     120,
@@ -69,8 +69,8 @@
   },
   "6": {
    "ad": "Kireçtaşı",
-   "kaya": "platformda yatay, dağda kıvrımlı",
-   "ne": "Sığ denizde birikmiş kireçtaşı; platformda yatay, dağda kıvrımlı; mağara ve karst.",
+   "ortam": "sığ deniz platformu; dağda kıvrımlı",
+   "ne": "Kalsiyum karbonattan tortul kaya. Sığ denizde birikir; platformda yatay, dağda kıvrımlı; mağara ve karst verir.",
    "ornek": "Toroslar, Dinar Alpleri",
    "renk": [
     90,
@@ -80,9 +80,9 @@
    "pay": 0.0715
   },
   "7": {
-   "ad": "Yatay tortul örtü",
-   "kaya": "kumtaşı, şeyl, kireçtaşı",
-   "ne": "Eski temelin üstünde yatay yatan kumtaşı, şeyl ve kireçtaşı katmanları.",
+   "ad": "Kumtaşı ve şeyl",
+   "ortam": "eski temelin üstünde yatay örtü",
+   "ne": "Kumtaşı ve şeyl, yer yer kireçtaşı. Eski temelin üstünde yatay katmanlar hâlinde.",
    "ornek": "Rus Platformu, Büyük Ovalar",
    "renk": [
     215,
@@ -92,9 +92,9 @@
    "pay": 0.1858
   },
   "8": {
-   "ad": "Ön havza ve çöküntü tortulu",
-   "kaya": "kumtaşı, çakıltaşı",
-   "ne": "Dağdan aşınan çakıl ve kumun önündeki havzada birikmesi: kumtaşı, çakıltaşı.",
+   "ad": "Çakıltaşı ve kumtaşı",
+   "ortam": "dağ önündeki çöküntü havzası (molas)",
+   "ne": "Çakıltaşı ve kumtaşı. Dağdan aşınan malzeme önündeki çöküntü havzasında birikir.",
    "ornek": "Po Havzası, Ganj Ovası'nın tabanı",
    "renk": [
     240,
@@ -104,9 +104,9 @@
    "pay": 0.0873
   },
   "9": {
-   "ad": "Kızıl kumtaşı ve tuz",
-   "kaya": "",
-   "ne": "Kurak, kapalı havzalarda birikmiş kızıl kumtaşı ve kalın tuz katmanları.",
+   "ad": "Kızıl kumtaşı ve kaya tuzu",
+   "ortam": "kurak kapalı havza",
+   "ne": "Demir oksitle kızarmış kumtaşı ve kalın kaya tuzu katmanları. Kurak, kapalı havzalarda birikir.",
    "ornek": "Permiyen Havzası (ABD), Zechstein tuzları",
    "renk": [
     215,
@@ -116,9 +116,9 @@
    "pay": 0.0667
   },
   "10": {
-   "ad": "Bazalt basamakları",
-   "kaya": "taşkın bazaltı",
-   "ne": "Kısa sürede dökülen dev bazalt akıntıları; basamaklı yayla.",
+   "ad": "Bazalt",
+   "ortam": "taşkın bazaltı basamakları",
+   "ne": "Koyu, ince taneli volkanik kaya. Kısa sürede dökülen dev akıntılar basamaklı yayla kurar.",
    "ornek": "Dekkan Yaylası, Sibirya Tuzakları",
    "renk": [
     110,
@@ -128,9 +128,9 @@
    "pay": 0.0887
   },
   "11": {
-   "ad": "Volkan yayı",
-   "kaya": "andezit, kül",
-   "ne": "Dalma-batma kuşağının volkanları: andezit, kül ve tüf.",
+   "ad": "Andezit ve tüf",
+   "ortam": "volkan yayı",
+   "ne": "Andezit (orta bileşimli volkanik kaya) ve volkan külünden tüf. Dalma-batma kuşağının volkanlarında.",
    "ornek": "And Dağları, Japonya",
    "renk": [
     235,
@@ -140,9 +140,9 @@
    "pay": 0.0269
   },
   "12": {
-   "ad": "Yarık",
-   "kaya": "bazalt ve karasal tortul",
-   "ne": "Kıtanın yarıldığı yerde bazalt akıntıları ve karasal tortul.",
+   "ad": "Bazalt ve çakıltaşı",
+   "ortam": "kıta yarığı",
+   "ne": "Bazalt akıntıları ve aralarında karasal çakıltaşı. Kıtanın yarıldığı çukurlarda.",
    "ornek": "Doğu Afrika Yarığı, Kızıldeniz kıyısı",
    "renk": [
     150,
@@ -152,9 +152,9 @@
    "pay": 0.0052
   },
   "13": {
-   "ad": "Yeşil taş kuşağı",
-   "kaya": "eski volkanik ve tortul, metamorfik",
-   "ne": "Çok eski volkanik ve tortul kayaların metamorfizmayla yeşillenmiş kuşakları; altın ve maden yatakları.",
+   "ad": "Yeşil şist",
+   "ortam": "yeşil taş kuşağı: çok eski volkanik ve tortul",
+   "ne": "Klorit ve epidotla yeşillenmiş metamorfik kaya (eski bazalt ve tortul). Kalkanların içindeki çok eski kuşaklarda; altın ve maden yatakları.",
    "ornek": "Abitibi (Kanada), Barberton (Güney Afrika)",
    "renk": [
     95,
@@ -164,9 +164,9 @@
    "pay": 0.0076
   },
   "14": {
-   "ad": "Ofiyolit",
-   "kaya": "ultramafik, serpantin",
-   "ne": "Karaya bindirmiş eski okyanus tabanı: ultramafik kaya ve serpantin.",
+   "ad": "Serpantinit ve peridotit",
+   "ortam": "ofiyolit: karaya bindirmiş okyanus tabanı",
+   "ne": "Serpantinit ve peridotit (manto kayası). Karaya bindirmiş eski okyanus tabanında; toprağı cılız.",
    "ornek": "Troodos (Kıbrıs), Umman",
    "renk": [
     40,
@@ -176,9 +176,9 @@
    "pay": 0.0035
   },
   "15": {
-   "ad": "Genç alüvyon",
-   "kaya": "nehir ovası, delta",
-   "ne": "Nehirlerin taşıdığı genç çakıl, kum ve çamur: taşkın ovası ve delta.",
+   "ad": "Çakıl, kum ve kil",
+   "ortam": "nehir ovası ve delta (gevşek çökel)",
+   "ne": "Pekişmemiş çakıl, kum ve kil. Nehir taşkın ovasında ve deltada birikir.",
    "ornek": "Nil Deltası, Mississippi Ovası",
    "renk": [
     200,
