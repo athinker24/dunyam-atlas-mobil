@@ -480,6 +480,16 @@ Arazi sekmesi → **Levhalar**. Veri `tektonik/uygulama.py`'den (`data/tektonik.
   volkaniktir, su altında; ayrı kuşak çizilmez. Sıcak nokta tanımlı değil.
 - Sonuç: 35 yay kuşağı parçası (4'ü sönmüş), 7 yarık. Okyanustaki sınırlar
   ve onların yayları [tasarım]; kart bunu belirtir.
+- **Köprü (8 Aralık, kaya tutarlılığı):** yay, hendek kesiminin değil altındaki
+  dalan levhanın ürünüdür. Doğu Hendeği'nin levha hareketine paralel kıvrıldığı
+  kısa kesimler dönüşüm (OTF) sınıflanıyor ve yayı 25-31°K'de 200-300 km'lik
+  boşluklarla bölüyordu. Kural (`KOPRU_KM` 350): baskın sınıfı dalma olan
+  sınırda iki yanı aynı üst levhalı yay veren kesimlerle çevrili kısa OTF dizisi
+  de yay verir (Sumatra, Aleut gibi eğik dalmada yay kesintisiz); ardışık
+  kesimler cephe noktaları dışbükey kıvrımda 90 km'den açılsa da birleşir.
+  Doğu Hendeği yayı 4 parçadan 2'ye (2-4°K'deki boşluk ~350 km'den uzun, kaldı),
+  doğu açığınınki 7'den 3'e. Kaya haritası bu kuşakta karada andezit ve tüf,
+  toprak Andosol koyar (aynı çokgen).
 
 
 ## Deniz derinliği (3 Aralık, `tektonik/derinlik.py`)

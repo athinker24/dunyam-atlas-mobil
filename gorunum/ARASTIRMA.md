@@ -341,11 +341,39 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
 4. sürüm payları: tortul ~49 (yatay örtü 18,6, ön havza 8,7, kireçtaşı 7,1, tuz 6,7, kıvrımlı 4,1, alüvyon 2,5), kristalin ~40,
 volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.
 
-**Hikâyede eksik ya da çelişen yerler (taslakta varsayımla dolduruldu):**
-- Kaynak dikişi "2'nin ortasında kuzey güney uzanan eski dikiş" deniyor, ama Kaynak Sırası 2'nin batısında, Tuzak Çanağı'nın
-  batı kenarında. Taslak Kaynak Sırası'nın yerini esas aldı.
-- Derin Göl Yarığı (30 MYÖ) ve Kaçış Bloğu'nun yeri tabloda yok; taslağa girmedi.
-- 2'nin doğu açığında dalma var (Doğu Okyanusu, 6,5 cm/yıl), ama hikâye orada volkan yayı anmıyor; taslakta yay yok.
+- **Tutarlılık turu (8 Aralık, sahibi: "hepsini yap"):**
+  - *Volkan yayı:* tektonik modelin etkin kuşağı karada olan yerde (toprak aynı çokgenden Andosol koyuyordu) kaya haritasında
+    kuşağın yalnız %26'sı andezitti, gerisi kalkan, tuz, molas. Artık kuşak çokgeni karada ana kayayı andezit ve tüf yapar
+    (bazalt, yarık bazaltı, ofiyolit korunur). Doğu Hendeği'nin kuşağı da 25-31°K'de parçalıydı: hendeğin levha hareketine
+    paralel kıvrıldığı kısa kesimler dönüşüm (OTF) sınıflanıyordu. Gezegen çapında köprü kuralı (`tektonik/uygulama.py`
+    `KOPRU_KM` 350): baskın sınıfı dalma olan sınırda iki yanı aynı üst levhalı yayla çevrili kısa OTF dizisi de yay verir;
+    ardışık kesimler cephe noktaları 90 km'den açılsa da birleşir. Doğu Hendeği yayı 4 parçadan 2'ye (güneydeki 2-4°K boşluğu
+    uzun ve gerçek), doğu açığındaki 7 parça 3'e indi.
+  - *Platform örtüsü:* kristalin %33,0 ile en yüksek kıtanın (Afrika %28,5) üstündeydi. Kalkanlar gerçekte her yerde açıkta
+    değil; alçak, düz kesimlerde genç yatay tortul korunur (Rus Platformu Baltık Kalkanı'nın, Batı Sibirya Sibirya Kalkanı'nın
+    üstünde). Kural: ALAN türü ilde kristalin ana kaya (kalkan, dağ kökü, granit, eski kıvrım), ~15 km'de yumuşatılmış yükseklik
+    150 km'lik bölge ortalamasından 40 m alçak ve yerel fark 300 m'den küçükse kumtaşı ve şeyl. Dağ illerine uygulanmaz.
+  - *Paylar şimdi (yüzey, alan ağırlıklı; Dünya GLiM):* gevşek %28,3 (27,2), tortul %29,9 (34,6), kireçtaşı %5,6 (8,7),
+    kristalin %28,1 (21,2; kıtalar 6,2-28,5), bazik %4,4 (4,6), volkanik %3,7 (3,7). Kristalin kıta aralığının üst ucunda.
+  - *Toprak ve bitki kayayı okuyor:* `toprak/toprak.py` açıktaki ana kayadan rendzik Leptosol (kireçtaşı, mermer), Vertisol
+    (bazalt, kurak mevsimli düzlük), Solonchak (kurak tuz), Arenosol (çölde gevşek örtü), Leptosol (ofiyolit); `bitki/bitki.py`
+    ofiyolitte ormanı serpantin çalılığına çevirir. Ayrıntı `TOPRAK.md`, `BITKI.md`.
+
+**Hikâyede eksik ya da çelişen yerler (VARSAYIMLA dolduruldu; sahibi düzeltebilir):**
+- *Kaynak dikişi:* 2000 MYÖ satırı "2'nin ortasında kuzey güney uzanan eski dikiş" diyor; 30 MYÖ satırı aynı dikişi Tuzak
+  Çanağı'nın batısına koyuyor ("batısında 2 milyar yıllık Kaynak dikişi yeniden sıkışıp Kaynak Sırası'nı yükseltir") ve
+  sahibin etiketli haritasında Kaynak Sırası orada. Hikâye kendi içinde çelişiyor; taslak 30 MYÖ satırını ve haritayı esas
+  aldı. 2'nin ortasından geçen ikinci bir dikiş çizilmedi.
+- *Derin Göl Yarığı (30 MYÖ):* hikâye yalnız "2'nin içinde, kuzeydoğu güneybatı" diyor. Adı derin gölden; 2'nin içindeki en
+  derin göl (`su.json`, 617 m, 57°K 28,7°D, Boz Kalkan ile Kum Havzası arası) yarığın çukuru sayıldı: eksen gölün ortasından
+  KD-GB, ~700 km, yarı genişlik ~55 km, kaya grubu bazalt ve çakıltaşı (karanın %0,1'i). Gölün kendi biçimi KD-GB uzanmıyor
+  (doğu-batıya hafif uzun); göl ve yarık uyumu zayıf.
+- *Kaçış Bloğu (26 MYÖ):* "2'nin güneydoğu köşesi Büyük Kaçış Fayı boyunca doğuya kayar"; levha haritasına küçük olduğu için
+  konmamış (hikâye kararı, `HIKAYE.md`). Doğuya kayan blok ile kuzeyindeki 2 arasındaki fay sol yanal, kabaca doğu-batı;
+  yeri Şerit Yaylası'nın doğu ucu ile Mor'un doğu ucu arası olmalı. Kaçış kaya türü değiştirmez (blok kendi kayasıyla kayar),
+  o yüzden kaya haritasında ayrı il yok; yalnız bu not.
+- *Mavi Dağlar kireçtaşı:* hikâye Mavi'de kireçtaşı anmıyor; 600 MYÖ Ata kenarı kireçtaşının 430 MYÖ dikişte kalması
+  varsayıldı (Mavi'nin mermeri buradan). Hikâyede dayanağı yok.
 - 1950 MYÖ Boz yayı "gömülü", 3000 MYÖ Yeşiltaş kuşakları kalkanların içinde: yüzeyde ayrı il değil.
 
 ## Yer şekli sınıflaması (6 Aralık)

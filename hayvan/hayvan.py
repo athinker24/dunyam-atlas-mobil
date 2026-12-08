@@ -53,7 +53,7 @@ TOPLULUK = {
          "balıkçıl ve flamingolar, ördek ve kazlar, su samuru, sıcak bölgelerde timsah ve su aygırı", "Okavango, Tuna Deltası, Pantanal", (70, 140, 190)),
     11: ("Buz", "Kalıcı buz örtüsü: kara hayvanı yok denecek kadar az.", "kıyıda fok ve deniz kuşları", "Antarktika, Grönland'ın içi", (232, 236, 240)),
 }
-BIYOM_TOPLULUK = {1: (1, 2), 2: (3, 10, 16), 3: (4, 5, 6, 8), 4: (9,), 5: (11,), 6: (7,), 7: (12,), 8: (13, 14), 11: (15,)}
+BIYOM_TOPLULUK = {1: (1, 2), 2: (3, 10, 16), 3: (4, 5, 6, 8), 4: (9, 17), 5: (11,), 6: (7,), 7: (12,), 8: (13, 14), 11: (15,)}
 # lejant için kısa ad (dar ekranda üç sütun)
 KISA = {2: "Savan", 5: "Bozkır", 7: "Tundra", 10: "Sulak alan"}
 ZENGIN = {1: ("Çok düşük", (70, 60, 90)), 2: ("Düşük", (70, 100, 150)), 3: ("Orta", (60, 150, 140)),

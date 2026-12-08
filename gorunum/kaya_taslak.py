@@ -16,7 +16,7 @@ enlem = (1367 - y) / 22.8, artı k5 kaydırması.
 
 Çıktı: gorunum/kaya_taslak.png, gorunum/kaya_veri.npz (toprak kalınlığı okur), data/kaya.png, data/kaya_veri.png, data/kaya.json
 """
-import os, json
+import os, json, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage, sparse
@@ -121,6 +121,7 @@ IKINCI = {
 OROJEN_YAS = {"Ulu Dağlar": 1100, "Mavi Dağlar": 430, "Kaynak Sırası": 2000, "Çanak Sıraları": 30, "Uzak Sıra": 28,
               "Mor Sıradağları": 50, "Doğu Yay Dağları": 60, "Köprü Dağları": 95, "Sarı Sıradağları": 8, "Uzun Yarımada Sırtı": 6}
 MERMER_YAS = 30
+PLATFORM = tuple(float(x) for x in os.environ.get("PLATFORM", "150,40,300").split(","))   # (Gauss km, alçaklık m, yerel fark m)
 MERMER_CEKIRDEK = 0.35
 
 # (ad, tür, noktalar [çizgiler ya da tohumlar], grup, levhalar, kuşak: (çekirdek km, en geniş km, eşik m), hikâye)
@@ -149,6 +150,11 @@ ILLER = [
      '28 MYÖ Uzak Sıra ile Çanak Sıraları arasında çöküntü havzası'),
     ('Boz Kalkan', "alan", [(1470, 55), (1650, 120), (1850, 230), (1880, 380), (1950, 150), (950, 100), (1150, 90), (870, 60)], 'kalkan', [1], None,
      "3100 MYÖ, 2'nin doğu yarısının çekirdeği; en geniş kalkan"),
+    # Derin Göl Yarığı (8 Aralık, VARSAYIM): hikâye yalnız "2'nin içinde, kuzeydoğu güneybatı uzanan" diyor, yer vermiyor.
+    # Adı derin gölden; 2'nin içindeki en derin göl (su.json, 617 m, 57°K 28,7°D, Boz Kalkan) yarığın çukuru sayıldı,
+    # eksen gölün ortasından KD-GB, ~700 km (Baykal gibi)
+    ('Derin Göl Yarığı', "serit", [[(1576, 230), (1669, 179), (1763, 129)]], 'yarik', [1], 55,
+     "30 MYÖ Mor çarpışmasının uzak etkisiyle açılan yarık; çukurunda Derin Göl"),
     ('Şerit Yaylası', "alan", [(1250, 500), (1450, 505), (1650, 520), (1850, 450)], 'tuz', [1], None,
      '210 MYÖ İnce Şerit eklenir; 205 MYÖ kapalı havzalarda kalın tuz; 240 ve 170 MYÖ yay volkanları'),
     ('Mor Sıradağları', "dag", ("tek", "Mor Sıradağları"), 'kivrim', [1, 2], 300,
@@ -475,6 +481,32 @@ def main():
             grpF[m] = mc
         else:
             grpF[m & (zF >= np.quantile(zF[m], 1 - MERMER_CEKIRDEK))] = mc
+    # Platform örtüsü (8 Aralık, sahibi "hepsini yap"; kristalin %33, gerçek kıtaların en çoğu Afrika %28,5, GLiM): kalkanlar
+    # ve aşınmış eski kuşaklar gerçekte her yerde açıkta değil; alçak, düz kesimlerinde genç yatay tortul örtü (kumtaşı, şeyl)
+    # korunur (Rus Platformu Baltık Kalkanı'nın, Batı Sibirya Sibirya Kalkanı'nın üstünde), kristalin kaya yalnız kalkmış ve
+    # aşınmış kesimde açığa çıkar. Gezegen çapında kural: ALAN türü ilde kristalin ana kaya (kalkan, dağ kökü, granit, eski
+    # kıvrım) bölgesel ortalamasından (Gauss PLATFORM_SIGMA_KM) PLATFORM_DZ_M alçak ve yerel farkı PLATFORM_FARK_M'den küçükse
+    # kumtaşı ve şeyl. Dağ illerinde uygulanmaz (dağ kalkıp aşınır). Yeşil taş ve mermer şeritleri korunur.
+    PLATFORM_SIGMA_KM, PLATFORM_DZ_M, PLATFORM_FARK_M = PLATFORM
+    zort = ndimage.gaussian_filter(zF * karaf, PLATFORM_SIGMA_KM / dyF) / np.maximum(ndimage.gaussian_filter(karaf.astype(np.float32), PLATFORM_SIGMA_KM / dyF), 1e-3)
+    # alçaklık ve fark ~15 km'de yumuşatılır: örtü geniş, bütün levhalar hâlinde kalır (ince arazide tek tek çukurlar benek veriyordu)
+    yum = lambda a_: ndimage.gaussian_filter(a_ * karaf, 15 / dyF) / np.maximum(ndimage.gaussian_filter(karaf.astype(np.float32), 15 / dyF), 1e-3)
+    platform = karaf & (yum(zF) - zort < -PLATFORM_DZ_M) & (yum(farkF) < PLATFORM_FARK_M) & np.isin(grpF, [GAD.index(g) for g in ("kalkan", "kok", "granit", "eskikiv")])
+    alan_il = np.isin(sf, [k for k, il in enumerate(ILLER) if il[1] == "alan"])
+    platform &= alan_il
+    platform = ndimage.binary_opening(platform, iterations=2)
+    et_, n_ = ndimage.label(platform)
+    if n_:                                                          # ~800 km²'den küçük parçalar atılır (60 ince piksel)
+        platform &= np.isin(et_, np.nonzero(ndimage.sum(platform, et_, np.arange(1, n_ + 1)) >= 60)[0] + 1)
+    grpF[platform] = GAD.index("ortu")
+    # Volkan yayı (8 Aralık): tektonik modelin etkin kuşağı karadaysa (data/tektonik.json, toprak/toprak.py Andosol'u aynı
+    # çokgenden koyar) ana kaya genç andezit ve tüftür; altındaki temel yalnız derin vadilerde çıkar, bu ölçekte çizilmez.
+    # Bazik kayalar (bazalt, yarık, ofiyolit) korunur. Önceki sürümde kuşağın %74'ü kalkan, tuz, molas gibi volkansız kayaydı.
+    sys.path.insert(0, os.path.join(KOK, "toprak"))
+    import toprak as _tp
+    TK_ = dict(TK); TK_["yariklar"] = []
+    volkan = _tp._volkan_maske(latf, lonf, (HF, WF), TK_) & karaf
+    grpF[volkan & ~np.isin(grpF, [GAD.index(g) for g in ("bazalt", "yarik", "ofiyolit")])] = GAD.index("yay")
     gf_ana = np.where(karaf, grpF, -1)
     grp = gf_ana[::2, ::2][:h, :w].copy(); grp[~kara] = -1        # kaba özet (toprak kalınlığı ve eski çizim için)
     grp_ana = grp.copy()                                     # örtünün altındaki ana kaya (kaba özet)
@@ -632,7 +664,7 @@ def uygulama_yaz(grp, ortu, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW,
     kesit = [B[0] + c0 * dlo, B[3] - (r0 + h2) * dla, B[0] + (c0 + w2) * dlo, B[3] - r0 * dla]
     J = dict(ne="Dünyam kaya illeri (gorunum/kaya_taslak.py); yöntem gorunum/ARASTIRMA.md \"Kaya illeri taslağı\"",
              kesit=[round(v, 6) for v in kesit],
-             gruplar={str(i + 1): dict(ad=GRUP[g][0], ortam=GRUP[g][1],
+             gruplar={str(i + 1): dict(kod=g, ad=GRUP[g][0], ortam=GRUP[g][1],
                                        ne=GRUP_BILGI[g][0], ornek=GRUP_BILGI[g][1], renk=list(GRUP[g][2]),
                                        pay=round(pay_gr.get(g, 0.0), 4), pay_ana=round(pay_ana.get(g, 0.0), 4)) for i, g in enumerate(GAD)},
              iller={str(k + 1): dict(ad=il[0], grup=GAD.index(il[3]) + 1, ne=il[6],

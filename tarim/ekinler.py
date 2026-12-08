@@ -311,6 +311,12 @@ TOPRAK_OZ = {
     13: dict(ph=8.3, dren=1, der=100, ec=15.0, awc=180, sq1=0.45, isle=0.9, nad=68), # Solonchak
     14: dict(ph=7.0, dren=1, der=150, ec=0.4, awc=250, sq1=0.90, isle=1.0, nad=40),  # Fluvisol
     15: dict(ph=7.0, dren=0, der=0, ec=0.0, awc=0, sq1=0.0, isle=0.0, nad=100),      # buz, kaya
+    # 8 Aralık, ana kayadan (toprak.py): Vertisol şişen kil, kötü drenaj, kuruyken taş gibi ıslakken yapışkan (GAEZ SQ7
+    # Vertisol işlenebilirlik kısıtı), baz doygunluğu yüksek; Arenosol kum, su tutmaz (GAEZ Ek 6-7 kaba doku ~60 mm/m);
+    # rendzik Leptosol sığ ve kireçli
+    16: dict(ph=7.5, dren=2, der=120, ec=0.5, awc=150, sq1=0.75, isle=0.6, nad=68, kirec=0.3),  # Vertisol
+    17: dict(ph=7.2, dren=0, der=150, ec=0.5, awc=60, sq1=0.25, isle=1.0, nad=80, kum=1.0),     # Arenosol
+    18: dict(ph=7.8, dren=0, der=30, ec=0.3, awc=150, sq1=0.60, isle=0.6, nad=68, kirec=1.0),   # Leptosol (rendzik)
 }
 # 16-17. yüzyıl: gübre olarak hayvan gübresi ve ekim nöbeti (üç tarla); GAEZ orta girdide nadası düşük girdinin üçte
 # biri sayar (Ek 6-10); sahibinin seçtiği dönem için bu kullanıldı (yaklaşık üç tarlada bir nadas, %20-27)

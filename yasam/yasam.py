@@ -68,7 +68,8 @@ ETKEN = [
 ]
 # toprak türü (toprak/toprak.py kodu) → verimlilik 0-1 (WRB türlerinin genel tarımsal sırası; yargı)
 TOPRAK_VERIM = {1: 0.40, 2: 0.55, 3: 0.45, 4: 0.80, 5: 0.70, 6: 0.35, 7: 1.00, 8: 0.85,
-                9: 0.15, 10: 0.30, 11: 0.20, 12: 0.80, 13: 0.10, 14: 0.95, 15: 0.0}
+                9: 0.15, 10: 0.30, 11: 0.20, 12: 0.80, 13: 0.10, 14: 0.95, 15: 0.0,
+                16: 0.65, 17: 0.20, 18: 0.30}
 KM_HUCRE = 9.8          # ~0.088° (enlemde); kıyı uzaklığı için kaba ölçek
 
 
