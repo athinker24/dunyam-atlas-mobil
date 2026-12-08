@@ -50,7 +50,7 @@ KAYA = {
     3: ("sm", "Kumtaşı, şeyl ve kireçtaşı", "karışık tortul (kırıntılı ve karbonat ardalanması, fliş dahil)",
         "Kırıntılı tortul ile kireçtaşının ardalandığı katmanlar.", "Alplerin önü, Rus Platformu'nun kenarları", (180, 175, 120), ["kivrim"]),
     4: ("sc", "Kireçtaşı ve dolomit", "karbonat tortul: sığ deniz platformu",
-        "Kalsiyum ve magnezyum karbonattan tortul kaya; mağara ve karst verir.", "Toroslar, Dinar Alpleri, Nullarbor", (90, 200, 220), ["karbonat"]),
+        "Kalsiyum ve magnezyum karbonattan tortul kaya; mağara ve karst verir.", "Toroslar, Dinar Alpleri, Nullarbor", (90, 200, 220), ["karbonat", "mermer"]),
     5: ("ev", "Kaya tuzu ve jips", "evaporit: kurak kapalı havza",
         "Suyun buharlaşmasıyla çökelen tuz ve jips katmanları.", "Sivas jipsleri, Zechstein tuzları", (215, 120, 80), ["tuz"]),
     6: ("py", "Tüf ve volkanik breş", "piroklastik: patlamalı volkan",
@@ -156,7 +156,7 @@ def main():
         ne="Gerçek Dünya'nın kaya türleri (gercek/uret/kaya_gozlem.py)",
         kaynak="Hartmann ve Moosdorf 2012, G-Cubed 13, Q12004; GLiM, 1:3,75 milyon",
         dunyam_not="Gnays, şist ve mermer: Gnays ve granit, Şist ve gnays, Kuvarsit ve şist, Yeşil şist; Kumtaşı, şeyl ve "
-                   "çakıltaşı: Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı; Bazalt: Bazalt, Bazalt ve çakıltaşı; ayrıntı kartta",
+                   "çakıltaşı: Kumtaşı ve şeyl, Çakıltaşı ve kumtaşı; Kireçtaşı: Kireçtaşı, Mermer (GLiM başkalaşmış kireçtaşını bu sınıfta işaretler); ayrıntı kartta",
         siniflar={str(c): dict(glim=v[0], ad=v[1], ortam=v[2], ne=v[3], ornek=v[4], renk=list(v[5]), pay=round(pay[c], 4),
                                **({"dpay": round(dp[c][0], 4), "dunyam": dp[c][1]} if c in dp else {}))
                   for c, v in KAYA.items()})
