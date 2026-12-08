@@ -291,6 +291,13 @@ ayarlanırsa (0,30 / 0,77 / 0,81 / 0,92) sınıf uyumu %51 → %65; ama Dünyam'
 Sulak alan: RESOLVE'un sel basan otlakları (Sudd, Pantanal) ile modelin nehir koridoru aynı şey değil; adil sınama için bir sulak
 alan haritası gerekir (ör. Global Lakes and Wetlands Database, Lehner ve Döll 2004). Yapılmadı.
 
+Yangın (8 Aralık; sahibi: "Bu yangın olayını ekleyemez miyiz modele?"): modelin orman dediği yerde gözlemin savan dediği tropik
+piksellerde kurak mevsim uzun (kurak ay 4, ormanda 2; MCWD −323, ormanda −138 mm; en kurak ay 12, ormanda 45 mm), ılık kuşakta açık
+alanlar daha kuru ve düz (α 0,85 ve 0,92; rölyef 242 ve 414 m). Kural olarak denendi (A + B üstüne): tropikte orman → savan
+(MCWD < −300, kurak ay ≥ 4, rölyef < 300 m) biyom +0,3, topluluk +0,5 puan; ılık kuşakta orman → açık orman (α < 0,85,
+rölyef < 300 m) +0,4 ve +0,4 daha; serin kuraldaki eşik değişiklikleri ±0,1. Toplam ~+0,7 / +0,9. Kazanç küçük, çünkü aynı
+iklimde yerin yarısı orman yarısı savan: hangisinin yandığını iklim değil geçmiş belirliyor (Staver vd. 2011, iki kararlı durum).
+
 Daha büyük adım: kuralların yerine gerçek Dünya'dan öğrenilmiş iklim zarfı (biyomda +10-12 puan). Bedeli: kara kutu, RF'nin
 sınıflamasını öğrenir, motorun Dünya'dan iki kat mevsimsel yağışı (CLAUDE.md §8) zarfın görmediği iklimler üretir.
 
