@@ -78,7 +78,14 @@ BIYOM = {
          "Hindistan'ın kuru yaprak döken ormanları, Güney Afrika bushveld'i", (132, 150, 78)),
     15: ("Buz ve kutup çölü", "Kalıcı kar ve buz ya da bitkilerin yaşayamayacağı kadar soğuk.",
          "Antarktika, Grönland; en yüksek zirveler", (238, 242, 246)),
+    # 8 Aralık: iklimden değil ana kayadan (aşağıda SERPANTIN)
+    17: ("Serpantin çalılığı", "Ofiyolitin serpantinit toprağı (magnezyum çok, kalsiyum az, nikel) kapalı ormana izin vermez; iklim orman kaldırsa da bodur ağaç, çalı ve bu toprağa özgü otlar.",
+         "Klamath Dağları (Kaliforniya), Yeni Kaledonya makisi, Balkanların serpantin tepeleri", (122, 132, 96)),
 }
+# Serpantin kuralı (8 Aralık, sahibi: "hepsini yap"): ofiyolit (gorunum/kaya_taslak.py, açıktaki ana kaya) üstünde
+# orman ve ağaçlık biyomları serpantin çalılığına döner (Brady vd. 2005, "Evolutionary ecology of plant adaptation to
+# serpentine soils"; Kruckeberg 2002). Otlak, çöl, tundra değişmez: zaten ağaçsızlar.
+SERPANTIN_ORMAN = (1, 2, 3, 4, 5, 6, 7, 8, 9, 16)
 
 
 def degiskenler(d, w):
@@ -307,6 +314,10 @@ def main():
     kuruf = ((T > 5) & (I["Pay"] < 0.5 * I["PEay"])).any(axis=0)
     yf = yangin_maske(kf, I["alfa"], su_acigi(I["Pay"], I["PEay"]), I["PEay"].sum(0), kuruf, G.ara(yangin_rolyef(d), doldur=False))
     kf[yf] = yangin_hedef(Tcf)[yf]
+    sys.path.insert(0, os.path.join(KOK, "toprak"))
+    import toprak as _tp
+    ana_, ortu_ = _tp.kaya_oku(G.kesit, G.shape)
+    kf[(ana_ == "ofiyolit") & ~ortu_ & np.isin(kf, SERPANTIN_ORMAN)] = 17
     kf[~karaf] = 0
     kf = ince.yumusak_argmax(kf)
     kf[~karaf] = 0

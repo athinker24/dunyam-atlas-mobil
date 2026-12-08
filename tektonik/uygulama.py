@@ -34,6 +34,7 @@ BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = os.path.dirname(BURAS
 R_KM = 6371.0
 CEPHE_KM, KUSAK_KM = 150.0, 280.0
 YAY_ESIK = 1.0            # cm/yıl
+KOPRU_KM = 350.0          # dalma sınırında yayı bölen kısa dönüşüm (OTF) kesiminin en uzun boyu; aşağıda "köprü"
 PAY = 6.0                 # harita kutusunun dışına taşan pay (derece)
 
 
@@ -199,8 +200,33 @@ def main():
                              km=round(s["km"]), n=anlam.get((sinir, frozenset((sol, sag))), ""), p=kodla(s["p"])))
 
     # --- volkan kuşakları
+    # Köprü (8 Aralık, kaya tutarlılığı): yay, hendek kesiminin değil altındaki dalan levhanın ürünüdür. Hendek kıvrılıp
+    # levha hareketine paralel döndüğü kısa kesimler sınıflamada dönüşüm (OTF) çıkıyor ve Doğu Hendeği'nin yayını 200-300
+    # km'lik boşluklarla bölüyordu; levha ise o kesimin altında da kesintisiz dalıyor. Gezegen çapında kural: baskın sınıfı
+    # dalma (SUB) olan bir sınırda, iki yanı aynı üst levhalı yay veren kesimlerle çevrili, toplam boyu KOPRU_KM'den kısa
+    # OTF dizisi de yay verir (Sumatra, Aleut gibi eğik dalmalarda yay kesintisizdir).
+    def yay_verir(p):
+        return p["sinif"] in ("SUB", "OCB") and p["yaklasma"] >= YAY_ESIK and p["ust"] and baskin.get(p["sinir"]) != "CCB"
+    kopru = {}                # OTF kesim sırası -> köprünün üst levhası
+    i = 0
+    while i < len(F):
+        p = F[i]["properties"]
+        if p["sinif"] == "OTF" and baskin.get(p["sinir"]) == "SUB" and i > 0 and yay_verir(F[i - 1]["properties"]) \
+                and F[i - 1]["properties"]["sinir"] == p["sinir"]:
+            j = i; boy = 0.0
+            while j < len(F) and F[j]["properties"]["sinif"] == "OTF" and F[j]["properties"]["sinir"] == p["sinir"]:
+                (a1, b1), (a2, b2) = F[j]["geometry"]["coordinates"][0], F[j]["geometry"]["coordinates"][-1]
+                boy += math.hypot((a2 - a1) * 111.2 * math.cos(math.radians((b1 + b2) / 2)), (b2 - b1) * 111.2)
+                j += 1
+            if j < len(F) and boy <= KOPRU_KM and yay_verir(F[j]["properties"]) and F[j]["properties"]["sinir"] == p["sinir"] \
+                    and F[j]["properties"]["ust"] == F[i - 1]["properties"]["ust"]:
+                for t in range(i, j):
+                    kopru[t] = F[i - 1]["properties"]["ust"]
+            i = max(j, i + 1)
+        else:
+            i += 1
     yaylar = []; yariklar = []
-    for f in F:
+    for fi, f in enumerate(F):
         p = f["properties"]; c = f["geometry"]["coordinates"]
         (lo1, la1), (lo2, la2) = c[0], c[-1]
         lo, la = (lo1 + lo2) / 2, (la1 + la2) / 2
@@ -208,7 +234,9 @@ def main():
             continue
         if p["sinif"] == "CRB":
             yariklar.append((p["sinir"], lo, la)); continue
-        if p["sinif"] not in ("SUB", "OCB") or p["yaklasma"] < YAY_ESIK or not p["ust"] or baskin.get(p["sinir"]) == "CCB":
+        if fi in kopru:
+            p = dict(p, ust=kopru[fi], yaklasma=max(p["yaklasma"], YAY_ESIK))
+        elif not yay_verir(p):
             continue
         tur = amac.get(frozenset((p["sol"], p["sag"])))
         if not tur or not tur.startswith("dalma"):   # hikâyede olmayan çift (görüntü kırıntısı) yay vermez
@@ -229,16 +257,17 @@ def main():
         on = kaydir(la, lo, (secilen[0] * CEPHE_KM, secilen[1] * CEPHE_KM))
         arka = kaydir(la, lo, (secilen[0] * KUSAK_KM, secilen[1] * KUSAK_KM))
         sonuk = False      # eski hikâyenin sönmüş batı kuşağı (23 Kasım'da geçersiz); yeni hikâyede sönmüş yay yok
-        yaylar.append(dict(sinir=p["sinir"], on=on, arka=arka, sonuk=sonuk, y=p["yaklasma"]))
+        yaylar.append(dict(sinir=p["sinir"], on=on, arka=arka, sonuk=sonuk, y=p["yaklasma"], fi=fi))
     # ardışık yay noktalarını kuşak çizgilerine bağla (aynı sınır, aynı durum, 60 km'den yakın)
     kusaklar = []; cur = None
     for v in yaylar:
-        if cur and cur["sinir"] == v["sinir"] and cur["sonuk"] == v["sonuk"] and \
+        if cur and cur["sinir"] == v["sinir"] and cur["sonuk"] == v["sonuk"] and (v["fi"] == cur["fi"] + 1 or
                 math.hypot((v["on"][0] - cur["on"][-1][0]) * 111.2,
-                           (v["on"][1] - cur["on"][-1][1]) * 111.2 * math.cos(math.radians(v["on"][0]))) < 90:
-            cur["on"].append(v["on"]); cur["arka"].append(v["arka"]); cur["y"].append(v["y"])
+                           (v["on"][1] - cur["on"][-1][1]) * 111.2 * math.cos(math.radians(v["on"][0]))) < 90):
+            # ardışık kesimler (fi + 1) cephe noktaları dışbükey kıvrımda 90 km'den açılsa da birleşir (8 Aralık)
+            cur["on"].append(v["on"]); cur["arka"].append(v["arka"]); cur["y"].append(v["y"]); cur["fi"] = v["fi"]
         else:
-            cur = dict(sinir=v["sinir"], sonuk=v["sonuk"], on=[v["on"]], arka=[v["arka"]], y=[v["y"]]); kusaklar.append(cur)
+            cur = dict(sinir=v["sinir"], sonuk=v["sonuk"], on=[v["on"]], arka=[v["arka"]], y=[v["y"]], fi=v["fi"]); kusaklar.append(cur)
     kusak_cikis = []
     for k in kusaklar:
         if len(k["on"]) < 3:

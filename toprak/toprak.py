@@ -88,6 +88,13 @@ TOPRAK = {
          "Nil, Ganj, Mekong deltaları", (108, 88, 62)),
     15: ("Buz ve çıplak kaya", "Toprak oluşmamış; kalıcı buz ya da aşınmamış kaya.",
          "Antarktika, yüksek buzullar", (232, 236, 240)),
+    # 8 Aralık: ana kayadan gelen üç tür (aşağıda "ana kaya kuralları")
+    16: ("Vertisol", "Bazalttan ayrışan şişen kilden kara toprak; yağışta şişer, kurakta derin çatlaklarla yarılır. Verimli ama işlemesi zor.",
+         "Dekkan Yaylası (kara pamuk toprağı), Sudan Cezire Ovası, Etiyopya yaylası", (92, 78, 96)),
+    17: ("Arenosol", "Kum toprağı; çöl kumu ya da kumlu çökel üstünde, katmanlanmamış ve gevşek. Su ve besin tutmaz.",
+         "Sahra ergleri, Kalahari kumları, Arap Yarımadası", (236, 222, 168)),
+    18: ("Leptosol (rendzik)", "Kireçtaşı ya da mermer üstünde sığ, taşlı, kireçli toprak; ince kara humus doğrudan kayanın üstünde durur.",
+         "Toroslar, Dinar Alpleri, Jura Dağları", (176, 172, 150)),
 }
 
 EGIM_ESIK = 220.0    # m/hücre (~9.5 km, 2 hücrelik Gauss yumuşatmalı): bu üstü Leptosol (dağlık). Kalibrasyon 27 Eylül:
@@ -99,6 +106,17 @@ TASKIN_EGIM = 25.0    # m/hücre altı düz sayılır
 TASKIN_UZAK_HUCRE = 2  # nehirden bu kadar hücre içi taşkın ovası
 VOLKAN_KM = 5.0        # yarık volkanizması buffer'ı (km, tektonik/uygulama.py'deki CEPHE_KM'den küçük: nokta veri)
 HAVZA_UZAK_HUCRE = 6
+# Ana kaya kuralları (8 Aralık, sahibi: "hepsini yap"; kaya haritası gorunum/kaya_taslak.py). Toprak iklim kadar ana
+# kayadan da gelir (Jenny 1941, beş etken: iklim, canlılar, topoğrafya, ana materyal, zaman). Yalnız gevşek örtünün
+# altında kalmayan, açıktaki ana kayaya uygulanır:
+#   kireçtaşı, mermer + eğimli (eğim >= RENDZ_EGIM) ya da dağlık  -> Leptosol (rendzik); çölde Calcisol kalır
+#   ofiyolit (serpantinit)                                       -> Leptosol (sığ, cılız; magnezyum çok, kalsiyum az)
+#   bazalt, yarık bazaltı + düz + mevsimsel nem (VERT_ALFA)      -> Vertisol (Dekkan, Etiyopya; WRB: şişen kil, kurak mevsim)
+#   tuz + kurak (alfa < 0,5)                                     -> Solonchak
+#   gevşek örtü + çöl biyomu                                     -> Arenosol (kum)
+RENDZ_EGIM = 0.35 * 220.0   # m/hücre; dağlık eşiğinin üçte biri: tepelik kireçtaşı
+VERT_EGIM = 0.5 * 220.0
+VERT_ALFA = (0.2, 0.8)      # nem oranı: yarı kurak-yarı nemli (kurak mevsimli; Sudan Cezire ~0,2); sürekli nemli ya da çöl değil
 # alüvyon ovası (önülke havzası): yüksek dağın önündeki düz, alçak, nehir ağı yoğun
 # ova, dağdan inen nehirlerin tortusuyla dolar (İndus-Ganj, Po, Mezopotamya).
 # Sahibi 1 Ekim: "duvarın güneyinin çok verimli olmasını istiyordum". Eşikler bu
@@ -108,6 +126,30 @@ ALUVYON_EGIM = 60.0      # m/hücre altı (yumuşatılmış eğim)
 ALUVYON_NEHIR_Q = 20.0   # m³/s: yoğunluğa sayılan dere
 ALUVYON_YOGUNLUK = 0.06  # 4 hücrelik Gauss içinde nehir hücresi payı
 ALUVYON_DAG_HUCRE = 50   # 2000 m üstü araziye en çok ~490 km   # kapalı gölden bu kadar hücre içi (~55 km) tuzlu toprak etkisi
+
+
+def kaya_oku(kesit, shape):
+    """Kaya haritasını (gorunum/kaya_taslak.py, data/kaya_veri.png: R = ana kaya + 1, B = 255 gevşek örtülü) başka bir
+    ince ızgaraya (kesit [batı, güney, doğu, kuzey], shape) en yakın pikselle taşır. Döndürür: ana kaya kodu dizisi
+    (kaya.json'un "kod"u, örn. "karbonat"; denizde ""), örtülü (bool). Kaya ızgarası harita dokusunun ızgarasıdır,
+    toprak ve bitkininkiyle aynı piksel boyunda; yalnız kutu farklı."""
+    yol = os.path.join(KOK, "data", "kaya.json")
+    if not os.path.exists(yol):
+        return np.full(shape, "", object), np.zeros(shape, bool)
+    K = json.load(open(yol, encoding="utf-8"))
+    kod = np.array([""] + [K["gruplar"][str(i)].get("kod", "") for i in range(1, len(K["gruplar"]) + 1)], object)
+    v = np.array(Image.open(os.path.join(KOK, "data", "kaya_veri.png")))
+    lo0, la0, lo1, la1 = K["kesit"]; Hk, Wk = v.shape[:2]
+    H, W = shape
+    lat = kesit[3] - (np.arange(H) + 0.5) * (kesit[3] - kesit[1]) / H
+    lon = kesit[0] + (np.arange(W) + 0.5) * (kesit[2] - kesit[0]) / W
+    ii = np.floor((la1 - lat) / (la1 - la0) * Hk).astype(int); jj = np.floor((lon - lo0) / (lo1 - lo0) * Wk).astype(int)
+    ic = (ii >= 0) & (ii < Hk); jc = (jj >= 0) & (jj < Wk)
+    R = np.zeros(shape, np.int32); B = np.zeros(shape, bool)
+    sub = v[np.clip(ii, 0, Hk - 1)][:, np.clip(jj, 0, Wk - 1)]
+    m = ic[:, None] & jc[None, :]
+    R[m] = sub[..., 0][m]; B[m] = sub[..., 2][m] == 255
+    return kod[R], B
 
 
 def _egim(z):
@@ -134,13 +176,15 @@ def _poligon_icinde(pts, poly):
     return icinde
 
 
-def _volkan_maske(lat, lon, shape):
+def _volkan_maske(lat, lon, shape, T=None):
     """tektonik/uygulama.py'nin data/tektonik.json'una yazdığı yay kuşağı
-    çokgenlerini (on+arka, fark kodlu) ızgaraya rasterize eder."""
+    çokgenlerini (on+arka, fark kodlu) ızgaraya rasterize eder. T verilirse o sözlük
+    (gorunum/kaya_taslak.py yarıksız okur)."""
     yol = os.path.join(KOK, "data", "tektonik.json")
-    if not os.path.exists(yol):
-        return np.zeros(shape, bool)
-    T = json.load(open(yol, encoding="utf-8"))
+    if T is None:
+        if not os.path.exists(yol):
+            return np.zeros(shape, bool)
+        T = json.load(open(yol, encoding="utf-8"))
     ny, nx = shape
     maske = np.zeros(shape, bool)
     ii, jj = np.meshgrid(np.arange(ny), np.arange(nx), indexing="ij")
@@ -180,7 +224,7 @@ def _volkan_maske(lat, lon, shape):
 def siniflandir(kb, alfa, P, z, q, kapali, lat, lon):
     ny, nx = kb.shape
     # 1) bölgesel taban: biyom kodundan (bitki.BIYOM 1-16)
-    BOLGESEL = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 6, 9: 4, 10: 8, 12: 9, 13: 10, 14: 10, 15: 9, 16: 2}
+    BOLGESEL = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 6, 9: 4, 10: 8, 12: 9, 13: 10, 14: 10, 15: 9, 16: 2, 17: 11}
     k = np.full(kb.shape, 10, np.uint8)   # varsayılan çöl (kb==0 deniz/göl sonra elenir)
     for bkod, tkod in BOLGESEL.items():
         k[kb == bkod] = tkod
@@ -212,13 +256,13 @@ def siniflandir(kb, alfa, P, z, q, kapali, lat, lon):
     return k
 
 
-def ince_siniflandir(G, I, nehir, z, q, kapali, alfa, lat, lon):
+def ince_siniflandir(G, I, nehir, z, q, kapali, alfa, lat, lon, kaya=None):
     """Aynı kurallar ince ızgarada (yasam/ince.py): bölgesel taban ince biyom ve ince yağıştan;
     eğim, alüvyon yoğunluğu, kapalı havza ve volkan maskeleri kaba ızgarada sahibin onayladığı
     eşiklerle hesaplanıp yumuşak ara değerle büyütülür (eşikler çözünürlüğe duyarlı, §7.2);
     taşkın ovası su.json'un ince nehir çizgilerinden (uzaklık F ile çarpılır)."""
     kb, P, zf = I["k"], I["P"], I["z"]
-    BOLGESEL = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 6, 9: 4, 10: 8, 12: 9, 13: 10, 14: 10, 15: 9, 16: 2}
+    BOLGESEL = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 6, 9: 4, 10: 8, 12: 9, 13: 10, 14: 10, 15: 9, 16: 2, 17: 11}
     k = np.full(kb.shape, 10, np.uint8)
     for bkod, tkod in BOLGESEL.items():
         k[kb == bkod] = tkod
@@ -230,7 +274,20 @@ def ince_siniflandir(G, I, nehir, z, q, kapali, alfa, lat, lon):
     k[sicak_kurak & (P >= 500)] = 2
     egim = _egim(z)
     egimf = G.ara(egim, doldur=False)
+    zonal = k.copy()
+    if kaya is not None:
+        ana, ortu = kaya
+        acik = ana != ""
+        acik &= ~ortu
+        bazik = acik & np.isin(ana, ["bazalt", "yarik"])
+        k[bazik & (egimf < VERT_EGIM) & (I["alfa"] >= VERT_ALFA[0]) & (I["alfa"] <= VERT_ALFA[1]) & np.isin(zonal, (2, 4, 5, 7, 8))] = 16
+        k[acik & (ana == "tuz") & (I["alfa"] < 0.5)] = 13
+        k[ortu & np.isin(kb, (13, 14)) & (zonal == 10)] = 17
     k[egimf >= EGIM_ESIK] = 11
+    if kaya is not None:
+        karb = acik & np.isin(ana, ["karbonat", "mermer"]) & (zonal != 10)
+        k[karb & ((egimf >= RENDZ_EGIM) | (k == 11))] = 18
+        k[acik & (ana == "ofiyolit")] = 11
     yog = ndimage.gaussian_filter(((q >= ALUVYON_NEHIR_Q) & (z >= 0)).astype(np.float32), 4)
     dag = ndimage.distance_transform_edt(~(z >= 2000))
     aluvyon = G.maske((yog >= ALUVYON_YOGUNLUK) & (dag <= ALUVYON_DAG_HUCRE)) & (zf >= 0) & (zf < ALUVYON_Z) & (egimf < ALUVYON_EGIM)
@@ -264,7 +321,7 @@ def main():
     I = ince.ince_oku()
     assert I["k"].shape == G.shape, "bitki/_bitki_ince.npz eski: önce bitki/bitki.py"
     karaf = I["kara"] & ~G.maske(disa["gm"])
-    kf = ince_siniflandir(G, I, ince.nehirler(G, (NEHIR_Q,)), z, q, kapali, alfa, lat, lon)
+    kf = ince_siniflandir(G, I, ince.nehirler(G, (NEHIR_Q,)), z, q, kapali, alfa, lat, lon, kaya_oku(G.kesit, G.shape))
     kf[I["buzul"]] = 15
     kf[~karaf] = 0
     kf = ince.yumusak_argmax(kf)

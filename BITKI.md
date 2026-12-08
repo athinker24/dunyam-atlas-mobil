@@ -168,3 +168,12 @@ eski ara değeri veriyor (nem oranı farkı medyan 0,000). Sonuç: biyomu deği�
 (Köppen %5,6); nem oranının 3 piksellik yerel değişkenliği 0,004 → 0,012. Paylar en çok 0,1 puan oynadı. Fark en çok yağışla
 sınırlanan geçişlerde (çöl, çalılık, savan kenarı); nemli bölgede yağış potansiyel buharlaşmayı zaten aştığı için ±%30
 çarpan nem oranını pek değiştirmiyor, orada sınırlar sıcaklıktan (yükseklikten) geliyor.
+
+## Serpantin çalılığı (8 Aralık, kaya haritasından)
+
+Ofiyolitin serpantinit toprağı (magnezyum çok, kalsiyum az, nikel ve krom) kapalı ormana izin vermez: iklim orman
+kaldırsa da bodur ağaç, çalı ve bu toprağa özgü otlar (Brady vd. 2005; Kruckeberg 2002; Klamath, Yeni Kaledonya,
+Balkanlar). Kural: açıktaki ana kaya ofiyolitse (`toprak.kaya_oku`, gevşek örtü yok) orman ve ağaçlık biyomları (1-9, 16)
+yeni biyom 17 "Serpantin çalılığı" olur; otlak, çöl, tundra değişmez. Karanın %0,1'i. Hayvanlarda maki topluluğuna sayılır
+(`hayvan.py` `BIYOM_TOPLULUK`), toprakta Leptosol. Kartın "Neden" satırı bu biyomda da iklimi yazar (ana kaya nedeni
+kartta Kaya satırında).

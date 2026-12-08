@@ -16,7 +16,7 @@
     92,
     58
    ],
-   "pay": 0.0255
+   "pay": 0.0252
   },
   "2": {
    "ad": "Lixisol",
@@ -27,7 +27,7 @@
     138,
     78
    ],
-   "pay": 0.1315
+   "pay": 0.1287
   },
   "3": {
    "ad": "Acrisol",
@@ -38,7 +38,7 @@
     100,
     66
    ],
-   "pay": 0.0289
+   "pay": 0.0232
   },
   "4": {
    "ad": "Luvisol",
@@ -49,7 +49,7 @@
     122,
     74
    ],
-   "pay": 0.0307
+   "pay": 0.0297
   },
   "5": {
    "ad": "Cambisol",
@@ -60,7 +60,7 @@
     130,
     92
    ],
-   "pay": 0.0591
+   "pay": 0.0582
   },
   "6": {
    "ad": "Podzol",
@@ -71,7 +71,7 @@
     168,
     150
    ],
-   "pay": 0.0921
+   "pay": 0.0911
   },
   "7": {
    "ad": "Chernozem",
@@ -82,7 +82,7 @@
     46,
     38
    ],
-   "pay": 0.0576
+   "pay": 0.0544
   },
   "8": {
    "ad": "Kastanozem",
@@ -93,7 +93,7 @@
     84,
     54
    ],
-   "pay": 0.0434
+   "pay": 0.0384
   },
   "9": {
    "ad": "Cryosol",
@@ -104,7 +104,7 @@
     156,
     158
    ],
-   "pay": 0.0539
+   "pay": 0.0526
   },
   "10": {
    "ad": "Calcisol",
@@ -115,7 +115,7 @@
     186,
     140
    ],
-   "pay": 0.227
+   "pay": 0.1393
   },
   "11": {
    "ad": "Leptosol",
@@ -126,7 +126,7 @@
     132,
     118
    ],
-   "pay": 0.0364
+   "pay": 0.0349
   },
   "12": {
    "ad": "Andosol",
@@ -137,7 +137,7 @@
     90,
     70
    ],
-   "pay": 0.0182
+   "pay": 0.0236
   },
   "13": {
    "ad": "Solonchak",
@@ -148,7 +148,7 @@
     192,
     176
    ],
-   "pay": 0.0
+   "pay": 0.0099
   },
   "14": {
    "ad": "Fluvisol",
@@ -159,7 +159,7 @@
     88,
     62
    ],
-   "pay": 0.1779
+   "pay": 0.1775
   },
   "15": {
    "ad": "Buz ve çıplak kaya",
@@ -171,6 +171,39 @@
     240
    ],
    "pay": 0.0178
+  },
+  "16": {
+   "ad": "Vertisol",
+   "ne": "Bazalttan ayrışan şişen kilden kara toprak; yağışta şişer, kurakta derin çatlaklarla yarılır. Verimli ama işlemesi zor.",
+   "ornek": "Dekkan Yaylası (kara pamuk toprağı), Sudan Cezire Ovası, Etiyopya yaylası",
+   "renk": [
+    92,
+    78,
+    96
+   ],
+   "pay": 0.004
+  },
+  "17": {
+   "ad": "Arenosol",
+   "ne": "Kum toprağı; çöl kumu ya da kumlu çökel üstünde, katmanlanmamış ve gevşek. Su ve besin tutmaz.",
+   "ornek": "Sahra ergleri, Kalahari kumları, Arap Yarımadası",
+   "renk": [
+    236,
+    222,
+    168
+   ],
+   "pay": 0.0773
+  },
+  "18": {
+   "ad": "Leptosol (rendzik)",
+   "ne": "Kireçtaşı ya da mermer üstünde sığ, taşlı, kireçli toprak; ince kara humus doğrudan kayanın üstünde durur.",
+   "ornek": "Toroslar, Dinar Alpleri, Jura Dağları",
+   "renk": [
+    176,
+    172,
+    150
+   ],
+   "pay": 0.0143
   }
  }
 }

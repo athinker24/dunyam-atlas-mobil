@@ -72,7 +72,7 @@
     118,
     90
    ],
-   "pay": 0.0946
+   "pay": 0.0944
   },
   "7": {
    "ad": "Tayga (iğne yapraklı kuzey ormanı)",
@@ -83,7 +83,7 @@
     84,
     78
    ],
-   "pay": 0.1228
+   "pay": 0.1224
   },
   "8": {
    "ad": "Soğuk yaprak döken orman",
@@ -105,7 +105,7 @@
     128,
     72
    ],
-   "pay": 0.0202
+   "pay": 0.02
   },
   "10": {
    "ad": "Kurak çalılık ve dikenli savan",
@@ -183,6 +183,17 @@
     246
    ],
    "pay": 0.0183
+  },
+  "17": {
+   "ad": "Serpantin çalılığı",
+   "ne": "Ofiyolitin serpantinit toprağı (magnezyum çok, kalsiyum az, nikel) kapalı ormana izin vermez; iklim orman kaldırsa da bodur ağaç, çalı ve bu toprağa özgü otlar.",
+   "ornek": "Klamath Dağları (Kaliforniya), Yeni Kaledonya makisi, Balkanların serpantin tepeleri",
+   "renk": [
+    122,
+    132,
+    96
+   ],
+   "pay": 0.001
   }
  }
 }

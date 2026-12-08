@@ -119,3 +119,29 @@ kurgu etiketli toplumlar).
 ## İnce ızgara (2 Aralık)
 
 Çıktı artık harita dokusunun ~0,033° ızgarasında (`yasam/ince.py`): sıcaklık ince yükseklikle, yağış ve nem ara değerle; komşuluk maskeleri kaba ızgarada sahibin eşikleriyle hesaplanıp büyütülür. Kaba ızgaradaki sınıf yine hesaplanır ve paylar "(kaba)" olarak yanında basılır.
+
+## Ana kaya (8 Aralık, sahibi: "hepsini yap")
+
+Toprak beş etkenden oluşur: iklim, canlılar, topoğrafya, ana materyal, zaman (Jenny 1941). Buraya kadar yalnız iklim,
+biyom ve topoğrafya vardı; artık kaya haritası (`gorunum/kaya_taslak.py`, `data/kaya_veri.png`) da okunuyor
+(`kaya_oku`, en yakın piksel; iki ızgaranın piksel boyu aynı, yalnız kutu farklı). Kurallar yalnız gevşek örtünün altında
+kalmayan, açıktaki ana kayaya uygulanır; çöl Arenosol'ü tersine yalnız gevşek örtüde:
+
+| ana kaya | koşul | toprak | Dünya'da |
+|---|---|---|---|
+| kireçtaşı, mermer | eğim >= dağlık eşiğinin 0,35'i ya da dağlık; çöl değil | Leptosol (rendzik), yeni kod 18 | Toroslar, Dinar Alpleri, Jura |
+| ofiyolit | her yerde | Leptosol | Troodos, Klamath |
+| bazalt, yarık bazaltı | eğim < eşiğin yarısı, nem oranı 0,2-0,8, zonal Lixisol/Luvisol/Cambisol/Chernozem/Kastanozem | Vertisol, yeni kod 16 | Dekkan, Sudan Cezire, Etiyopya |
+| kaya tuzu | nem oranı < 0,5 | Solonchak | Hazar çevresi |
+| gevşek örtü | sıcak ya da soğuk çöl biyomu, zonal Calcisol | Arenosol, yeni kod 17 | Sahra ergleri, Kalahari |
+
+Sıra: zonal taban → Vertisol, Solonchak, Arenosol → dağlık Leptosol → rendzik Leptosol, ofiyolit Leptosol → alüvyon →
+Andosol (volkan kuşağı) → kapalı havza → taşkın ovası → buz. Tarımın toprak puanı `tarim/ekinler.py` `TOPRAK_OZ` 16-18'den
+(Vertisol: kötü drenaj, işlenmesi zor, besince zengin; Arenosol: su tutmaz, besince fakir; rendzik: sığ, kireçli).
+Kaba ızgara (`_toprak.npz`) kayayı okumaz; yalnız ince ızgara.
+
+Paylar (kara, ince ızgara; önce → sonra; Dünya FAO WRB kabaca): Calcisol 22,7 → 13,9 (~7), Arenosol 0 → 7,7 (~10),
+Solonchak 0 → 1,0 (~2), Vertisol 0 → 0,4 (~2,5), Leptosol 3,6 → 3,5 + rendzik 1,4 (~13), Andosol 1,8 → 2,4 (volkan kuşağı
+köprüleriyle; ~1). Vertisol az: bazaltın yarısından çoğu gevşek örtü altında ya da Tuzak Çanağı gibi çok kurak; Dünya'da
+Vertisol bazalt dışında killi ovalarda da oluşur, burada yalnız bazalt sayıldı. Leptosol'ün Dünya'nın çok altında kalması
+eski (dağlık eşiği §7.2 kalibrasyonu).

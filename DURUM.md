@@ -4,6 +4,20 @@ Son güncelleme: 8 Aralık 2026 (`col-kusagi` main'e birleşti; çözünürlük 
 neredeyiz" sorusunun cevabıdır; kalıcı bilgi `CLAUDE.md`'de, gece bakımının
 ayrıntısı `GECE.md`'de. Oturumu bitirirken bu dosyayı güncelle.
 
+## Kaya tutarlılık turu (8 Aralık, `kaya-tutarlilik` dalı; sahibi: "hepsini yap")
+
+- **Volkan yayı:** `tektonik/uygulama.py` köprü kuralı (kısa OTF kesimleri dalma sınırında yay verir, `KOPRU_KM` 350); Doğu
+  Hendeği yayı 25-31°K'de artık kesintisiz. Kaya haritasında karadaki etkin kuşak andezit ve tüf (önce %26'sı).
+- **Kristalin %33,0 → %28,1:** platform örtüsü kuralı (kristalin alan illerinin alçak düzlüklerinde kumtaşı ve şeyl). Volkanik
+  %2,1 → %3,7 (Dünya 3,7).
+- **Toprak kayayı okuyor:** rendzik Leptosol (18), Vertisol (16), Arenosol (17), tuzda Solonchak, ofiyolitte Leptosol. Calcisol
+  %22,7 → %13,9, Arenosol %7,7, Solonchak %1,0, Vertisol %0,4, rendzik %1,4. Bitkide ofiyolitte serpantin çalılığı (17, %0,1).
+  Tarım ve hayvan yeniden üretildi: tarım ortalaması 38,4 → 37,7 (yağmurla 36,9 → 36,2).
+- **Hikâye:** Derin Göl Yarığı varsayımla (en derin gölün üstünden KD-GB); Kaçış Bloğu, Kaynak dikişi çelişkisi ve Mavi
+  kireçtaşı `gorunum/ARASTIRMA.md`'de not, sahibin kararı bekleniyor.
+- **Gerçek Dünya Kaya:** `gercek-kaya` dalında kaldı (Dünyam payları güncellendi). Main'e alınmadı: `gercek/veri` 372 MB ve Gerçek
+  Dünya atlası bugüne kadar hep ayrı dallarda (`gercek-*` zinciri) tutuldu; main'e almak sahibinin açık kararı ister.
+
 ## 0,176° deneme koşusu (8 Aralık, sahibi: "daha ince bir şekilde yapmak mümkün mü", "0,176 ile bir deneyelim sadece", sonra "0,25 kalsın"; veri yazılmadı)
 
 Tuval 4096×2048 (0,088°/piksel); "0,25" koşu 3 piksel (0,264°), bu deneme 2 piksel (0,1758°, 2048×1024). `col-kusagi` ayarıyla
