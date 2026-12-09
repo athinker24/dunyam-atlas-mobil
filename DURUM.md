@@ -30,6 +30,12 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
    önce, sonra yer şekli × örtü yapısı × iklim; her türe tarif ve Dünya'dan örnek. Uygulamada Yeryüzü > Görünüm, kartın
    Yeryüzü bölümünde ilk satır. Tür listesi ve eşikler sahibinin gözden geçirmesini bekliyor.
 
+10. **Haritaların sadeleştirilmesi** (sahibi, telefon görüntüleriyle: "Çok karmaşık ve mide bulandırıcı gözüküyorlar";
+   görselle seçtiği: "C uzakta, ayrıntı yakında"): bütün sınıflı katmanlarda sakin renk; kıta ölçeğinde aileler
+   (görünüm 13, kaya 6, toprak 8, biyom 9, hayvan 7, ekin 8) ve yumuşatılmış sınırlar, yakınlaşınca (2,5 kat) ayrıntılı
+   harita; kart her zaman ayrıntılı türü yazar (`uretim/ortak/README.md`). Paylar değişmedi, yalnız renkler. Aile
+   gruplamaları sahibinin gözden geçirmesini bekliyor.
+
 ## Yayında (main)
 
 - **Repo düzeni** (9 Aralık, `repo-duzen` dalı, 9 Aralık main'e birleşti (sahibi: "Maine al"); sahibi: "klasör yapısını düzeltmek için bir plan kur… her şeyi kategorilere

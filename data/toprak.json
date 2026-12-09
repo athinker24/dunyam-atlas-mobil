@@ -12,9 +12,9 @@
    "ne": "Şiddetle yıkanmış tropikal toprak; geriye demir ve alüminyum oksitleri kalır, besinlerin çoğu bitki örtüsündedir.",
    "ornek": "Amazon, Kongo Havzası",
    "renk": [
-    150,
-    92,
-    58
+    143,
+    115,
+    98
    ],
    "pay": 0.0865
   },
@@ -23,9 +23,9 @@
    "ne": "Savan toprağı; kurak mevsimi belirgindir, kil alt katmanda (B ufku) birikir. Verimi orta.",
    "ornek": "Batı Afrika savanı, Hint Yarımadası",
    "renk": [
-    176,
-    138,
-    78
+    168,
+    149,
+    120
    ],
    "pay": 0.0067
   },
@@ -34,9 +34,9 @@
    "ne": "Nemli tropikal ve astropikal orman toprağı; asitli ve yıkanmıştır, baz doygunluğu düşüktür.",
    "ornek": "Güneydoğu Asya, Güney Çin",
    "renk": [
-    140,
-    100,
-    66
+    139,
+    119,
+    103
    ],
    "pay": 0.0258
   },
@@ -45,9 +45,9 @@
    "ne": "Ilıman orman ya da Akdeniz toprağı; kil alt katmanda (B ufku) birikir, baz doygunluğu yüksektir.",
    "ornek": "Orta Avrupa, Akdeniz kıyıları",
    "renk": [
-    168,
-    122,
-    74
+    160,
+    138,
+    114
    ],
    "pay": 0.1995
   },
@@ -56,9 +56,9 @@
    "ne": "Genç, az gelişmiş orman toprağı; belirgin bir alt katman (B ufku) henüz oluşmamıştır.",
    "ornek": "Kuzey Avrupa, dağ eteği ormanları",
    "renk": [
-    150,
-    130,
-    92
+    152,
+    143,
+    124
    ],
    "pay": 0.1358
   },
@@ -67,9 +67,9 @@
    "ne": "İğne yapraklı orman toprağı; asitlidir, kül grisi bir yıkanma katmanının altında demir birikir.",
    "ornek": "Sibirya, Kanada tayga kuşağı",
    "renk": [
-    172,
-    168,
-    150
+    179,
+    177,
+    168
    ],
    "pay": 0.0486
   },
@@ -78,9 +78,9 @@
    "ne": "Nemli bozkır toprağı; derin, siyah ve humusça çok zengindir. Dünyanın en verimli topraklarındandır.",
    "ornek": "Ukrayna, Kuzey Amerika prerileri",
    "renk": [
-    58,
-    46,
-    38
+    77,
+    72,
+    68
    ],
    "pay": 0.0549
   },
@@ -89,9 +89,9 @@
    "ne": "Kurak bozkır toprağı; kestane rengindedir, Chernozem'den az humus içerir ve kireç katmanı daha sığdır.",
    "ornek": "Kazakistan bozkırı, Moğolistan",
    "renk": [
-    120,
-    84,
-    54
+    123,
+    105,
+    91
    ],
    "pay": 0.0328
   },
@@ -100,9 +100,9 @@
    "ne": "Donmuş toprak; ilk 100 cm içinde kalıcı don (permafrost) bulunur, yazın yalnız üst katman çözülür.",
    "ornek": "Sibirya ve Kanada tundrası",
    "renk": [
-    140,
-    156,
-    158
+    158,
+    166,
+    167
    ],
    "pay": 0.0187
   },
@@ -111,9 +111,9 @@
    "ne": "Kurak bölge toprağı; buharlaşma kireci yüzeye yakın biriktirir, organik madde çok azdır.",
    "ornek": "Sahra, Orta Asya çölleri",
    "renk": [
-    206,
-    186,
-    140
+    201,
+    191,
+    169
    ],
    "pay": 0.0322
   },
@@ -122,9 +122,9 @@
    "ne": "Sığ, taşlı dağ toprağı; ana kaya ilk 25 cm içindedir, aşınma toprağı sürekli yeniler.",
    "ornek": "Alp ve Himalaya yamaçları, her yüksek dağ",
    "renk": [
-    144,
-    132,
-    118
+    152,
+    146,
+    140
    ],
    "pay": 0.0338
   },
@@ -133,9 +133,9 @@
    "ne": "Taze volkanik külden oluşur; hafif ve süngerimsidir, suyu iyi tutar, genelde verimlidir.",
    "ornek": "Java, Etiyopya ve Meksika yaylaları",
    "renk": [
-    98,
-    90,
-    70
+    112,
+    108,
+    99
    ],
    "pay": 0.0254
   },
@@ -144,9 +144,9 @@
    "ne": "Tuzlu toprak; dışa akışı olmayan havzalarda buharlaşma tuzu yüzeye taşır.",
    "ornek": "Hazar çevresi, Büyük Tuz Gölü Havzası",
    "renk": [
-    196,
-    192,
-    176
+    200,
+    198,
+    190
    ],
    "pay": 0.0149
   },
@@ -155,9 +155,9 @@
    "ne": "Taşkın ovası toprağı; genç ve katmanlıdır, her taşkında yenilenir. Nehir tarımının temelidir.",
    "ornek": "Nil, Ganj, Mekong deltaları",
    "renk": [
-    108,
-    88,
-    62
+    117,
+    107,
+    95
    ],
    "pay": 0.0535
   },
@@ -166,8 +166,8 @@
    "ne": "Toprak oluşmamış; kalıcı buz ya da aşınmamış kaya.",
    "ornek": "Antarktika, yüksek buzullar",
    "renk": [
-    232,
     236,
+    238,
     240
    ],
    "pay": 0.0179
@@ -177,9 +177,9 @@
    "ne": "Bazalttan ayrışan şişen kilden kara toprak; yağışta şişer, kurakta derin çatlaklarla yarılır. Verimli ama işlemesi zor.",
    "ornek": "Dekkan Yaylası (kara pamuk toprağı), Sudan Cezire Ovası, Etiyopya yaylası",
    "renk": [
-    92,
-    78,
-    96
+    110,
+    103,
+    112
    ],
    "pay": 0.0168
   },
@@ -188,9 +188,9 @@
    "ne": "Kum toprağı; çöl kumu ya da kumlu çökel üstünde, katmanlanmamış ve gevşek. Su ve besin tutmaz.",
    "ornek": "Sahra ergleri, Kalahari kumları, Arap Yarımadası",
    "renk": [
-    236,
-    222,
-    168
+    227,
+    221,
+    195
    ],
    "pay": 0.0585
   },
@@ -199,9 +199,9 @@
    "ne": "Kireçtaşı ya da mermer üstünde sığ, taşlı, kireçli toprak; ince kara humus doğrudan kayanın üstünde durur.",
    "ornek": "Toroslar, Dinar Alpleri, Jura Dağları",
    "renk": [
-    176,
-    172,
-    150
+    182,
+    180,
+    169
    ],
    "pay": 0.0164
   },
@@ -210,9 +210,9 @@
    "ne": "Gelişmemiş, gevşek malzemeli genç toprak; kurak ya da eğimli yerde ufuk oluşamamıştır.",
    "ornek": "İran ve Anadolu yaylaları, Sahra kenarı, Sibirya'nın dağ eteği",
    "renk": [
-    190,
-    170,
-    130
+    187,
+    178,
+    158
    ],
    "pay": 0.0827
   },
@@ -221,9 +221,9 @@
    "ne": "Turba toprağı; soğuk ve sulak düzlükte bitki artığı çürümeden birikir, organik madde çok.",
    "ornek": "Batı Sibirya bataklıkları, Hudson Körfezi ovası, İrlanda turbalıkları",
    "renk": [
-    74,
-    84,
-    52
+    94,
+    99,
+    83
    ],
    "pay": 0.0348
   },
@@ -232,9 +232,9 @@
    "ne": "Yer altı suyu yüksek ya da yüzeyde su biriken toprak; havasız, gri ve pas lekeli.",
    "ornek": "Batı Sibirya ovası, Amazon taşkın düzlükleri, Bengal",
    "renk": [
-    110,
-    130,
-    140
+    134,
+    144,
+    149
    ],
    "pay": 0.0039
   }

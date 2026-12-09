@@ -23,6 +23,7 @@ from scipy import ndimage, sparse
 from scipy.sparse.csgraph import dijkstra
 
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak")); import yollar as _Y  # noqa: E401,E402 (uretim/ortak/yollar.py)
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import sakin as _sakin  # noqa: E401,E402
 KOK = _Y.KOK
 R_KM = 6371.0
 
@@ -57,6 +58,7 @@ GRUP = {
     "ofiyolit": ("Serpantinit ve peridotit",     "ofiyolit: karaya bindirmiş okyanus tabanı",       (40, 105, 80)),    # pu
     "aluvyon":  ("Çakıl, kum ve kil",            "gevşek çökel: ova, havza tabanı, delta, çöl kumu", (200, 214, 222)),  # su
 }
+GRUP = {k: v[:-1] + (_sakin(v[-1]),) for k, v in GRUP.items()}  # 9 Aralık sadeleştirme: sakin renk (uretim/ortak/sade.py)
 
 # Uygulamadaki kart için: grubun kısa açıklaması ve Dünya'dan örneği
 GRUP_BILGI = {
@@ -652,6 +654,7 @@ ORTU_TUR = [
     ("tuzla", "Göl ve tuzla çökeli", "Kurak kapalı havzalarda buharlaşan suyun bıraktığı tuz, alçı ve kil.", (255, 255, 242)),
     ("karisik", "Karışık ova çökeli", "Kökeni karışık, ince taneli ova örtüsü: eski taşkın, rüzgâr ve yamaç çökellerinin karışımı.", (218, 218, 210)),
 ]
+ORTU_TUR = [v[:-1] + (_sakin(v[-1]),) for v in ORTU_TUR]  # 9 Aralık sadeleştirme: sakin renk (uretim/ortak/sade.py)
 ORTU_AYAR = dict(buz_on_km=60.0, buz_on_fark=150.0, tuz_gol_km=25.0, cukur_km=60.0, cukur_dz=40.0, cukur_fark=80.0,
                  kumul_ic_km=80.0, kumul_fark=150.0, los_kaynak_km=250.0, ova_fark=60.0, yamac_fark=150.0)
 # 9 Aralık: eşikler gerçek Dünya'da GUM'a göre ayarlı (yuzey_ayar.py -> yuzey_ayar.json); dosya yoksa yukarıdaki elle seçilmişler

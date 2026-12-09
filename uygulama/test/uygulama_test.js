@@ -174,10 +174,22 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const gk = await p.evaluate(() => document.querySelector("#detay-ic").textContent);
         await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(500);
         denetle("ayrinti kartinda Gorunum satiri ve bilesenleri", /Görünüm/.test(gk) && /Bileşenler: yer şekli/.test(gk), gk.slice(gk.indexOf("Görünüm"), gk.indexOf("Görünüm") + 160));
+        // sadeleştirme (9 Aralık): kıta ölçeğinde genel harita ve aile lejantı, yakınlaşınca bütün türler
+        await p.evaluate(() => document.querySelector("#ortala").click()); await bekle(1500);
+        const pU = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]); await bekle(1500);
+        const dU = await p.evaluate(() => window.__atlas.durum());
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        const lejU = await p.evaluate(() => ({ n: document.querySelectorAll("#aciklama .bk-not span").length, t: document.querySelector("#aciklama").textContent }));
+        await p.keyboard.press("Escape"); await bekle(300);
+        await p.evaluate(() => { const h = document.querySelector("#harita"); for (let k = 0; k < 3; k++) h.dispatchEvent(new WheelEvent("wheel", { deltaY: -300, clientX: innerWidth / 2, clientY: innerHeight / 2, bubbles: true, cancelable: true })); });
+        await bekle(1500);
+        const dY = await p.evaluate(() => window.__atlas.durum());
         await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
         const lej = await p.evaluate(() => document.querySelectorAll("#aciklama .bk-not span").length);  // bütün türler (kaydırılabilir)
         await p.keyboard.press("Escape"); await bekle(300);
         denetle("Gorunum katmani GL dokusuyla ciziliyor, cagri tur adi, lejantta en az 50 tur", fark > 20 && tur && /gibi/.test(t) && lej >= 50, `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
+        denetle("Sadelestirme: uzakta genel harita ve aile lejanti, yakinda ayrintili", dU.genel === "gorunum" && lejU.n >= 8 && lejU.n <= 20 && /ana grup/.test(lejU.t) && !dY.uzak && pU[3] > 0,
+          JSON.stringify({ uzak: dU.genel, aile: lejU.n, yakin: dY.uzak, tur: lej }));
         await kad("Köppen"); await bekle(300);
       }
       // Kaya (8 Aralik): GL dokusuyla cizilir; cagri kaya grubu ve il adi, ayrinti kartinin Yeryuzu bolumunde Kaya satiri

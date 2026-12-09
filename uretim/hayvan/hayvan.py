@@ -29,6 +29,7 @@ import akim
 import toprak as tp
 import yasam as ys
 from yasam import ss
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import sakin as _sakin  # noqa: E401,E402
 
 # kod: (ad, açıklama, Dünya'da tipik hayvanlar, Dünya'da örnek yer, renk)
 TOPLULUK = {
@@ -54,11 +55,13 @@ TOPLULUK = {
          "balıkçıl ve flamingolar, ördek ve kazlar, su samuru, sıcak bölgelerde timsah ve su aygırı", "Okavango, Tuna Deltası, Pantanal", (70, 140, 190)),
     11: ("Buz", "Kalıcı buz örtüsü: kara hayvanı yok denecek kadar az.", "kıyıda fok ve deniz kuşları", "Antarktika, Grönland'ın içi", (232, 236, 240)),
 }
+TOPLULUK = {k: v[:-1] + (_sakin(v[-1]),) for k, v in TOPLULUK.items()}  # 9 Aralık sadeleştirme: sakin renk (uretim/ortak/sade.py)
 BIYOM_TOPLULUK = {1: (1, 2), 2: (3, 10, 16), 3: (4, 5, 6, 8), 4: (9, 17), 5: (11,), 6: (7,), 7: (12,), 8: (13, 14), 11: (15,)}
 # lejant için kısa ad (dar ekranda üç sütun)
 KISA = {2: "Savan", 5: "Bozkır", 7: "Tundra", 10: "Sulak alan"}
 ZENGIN = {1: ("Çok düşük", (70, 60, 90)), 2: ("Düşük", (70, 100, 150)), 3: ("Orta", (60, 150, 140)),
           4: ("Yüksek", (120, 190, 90)), 5: ("Çok yüksek", (230, 210, 80)), 6: ("Buz", (232, 236, 240))}
+ZENGIN = {k: (v[0], _sakin(v[1])) for k, v in ZENGIN.items()}  # 9 Aralık sadeleştirme (uretim/ortak/sade.py)
 ZENGIN_ESIK = [0.2, 0.4, 0.6, 0.8]
 # Sulak alan (8 Aralık, gerçek Dünya'da GLWD v2 sulak alan haritasıyla sınandı, Lehner vd. 2025; gercek/README.md):
 # büyük nehir (>= 200 m³/s) ya da göl kıyısında eğim < SULAK_EGIM_KIYI (önce 80) ve < 1200 m, YA DA çok düz alçak ova
