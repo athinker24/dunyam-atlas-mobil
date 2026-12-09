@@ -40,6 +40,8 @@ TURLER = [
     ("kalkan_gol", "Buzun kazıdığı kalkan", "Kıta buzunun kazıp cilaladığı alçak kaya tümsekleri; ince toprak, çıplak kaya yüzeyleri, aralarda bataklık.", "Kanada Kalkanı, Finlandiya", (96, 140, 130)),
     ("moren", "Moren ve buzul ovası", "Buzun bıraktığı tepecikler, dolambaçlı sırtlar (esker), çakıllı düzlükler ve göller.", "Kuzey Almanya ve Polonya ovası, Wisconsin", (150, 168, 150)),
     ("delta", "Delta", "Nehrin denize döküldüğü yerde kollara ayrılan, bataklıklı, çok düz alüvyon ovası.", "Nil, Mekong, Ganj deltaları", (90, 150, 170)),
+    ("mangrov", "Mangrov kıyısı", "Gelgitle su basan, tuzlu suya dayanıklı ağaçların sık kıyı ormanı; çamur düzlükleri ve kanallar.", "Sundarbans, Nijer deltasının kıyısı", (40, 120, 120)),
+    ("falez", "Yalıyarlı kıyı", "Denize dik inen kayalık sırtlar; dalganın oyduğu yarlar ve aralarında küçük koylar.", "Amalfi kıyısı, Big Sur", (196, 118, 140)),
     ("turbalik", "Turbalık ve bataklık ovası", "Soğuk ve ıslak düzlükte göller, turba yatakları ve seyrek ağaçlı bataklık.", "Batı Sibirya ovası, Hudson Körfezi ovası", (104, 120, 100)),
     ("bataklik", "Taşkın bataklığı", "Mevsimlik taşkınla su altında kalan sazlık ve ağaçlık düzlük.", "Pantanal, Sudd, Okavango", (70, 140, 120)),
     ("nehir_col", "Çölde nehir vadisi", "Çölün ortasından geçen nehrin iki yakasında dar, yemyeşil alüvyon şeridi.", "Nil vadisi, Dicle-Fırat", (120, 170, 90)),
@@ -179,7 +181,8 @@ CEVRE = dict(orman_bozkir=0.25, col_bozkir=0.30, orman_tundra=0.15, orman_savan=
 EN_KUCUK_PX = 80          # ~1.100 km²; 40'ta tek düze ormanda benekler kalıyordu
 BICIM_SIGMA_KM = 8.0      # genel türlerde yer şeklinin yumuşatılması
 CEVRE_SIGMA_KM = 40.0     # geçiş türlerinin çevresi (~100 km); 25 km'de orman tundrası ince bir çizgi gibi kalıyordu
-KUCUK_SERBEST = {"buz", "delta", "tuzla", "nehir_col", "nehir_ova", "volkan", "fiyort", "kanyon"}
+KUCUK_SERBEST = {"buz", "delta", "tuzla", "nehir_col", "nehir_ova", "volkan", "fiyort", "kanyon", "mangrov", "falez"}
+SINIR_SIGMA = 2.5         # sınır yumuşatma (ince piksel); 0,7'de kara piksellerinin %27'si tür sınırındaydı, pürüzlü
 YAYLA_M = 1800.0     # yüksek yayla: bu yüksekliğin üstünde ova ya da masa (Dünyam'da ova ve masanın %2,4'ü; 2.500 m'de %1,2)
 
 
@@ -266,6 +269,10 @@ def main():
     ata(dag & (d_kiyi < 40) & lgm & (fark > 800), "fiyort")
     ata(dag & (sirk | lgm) & (z > 1500), "buzul_dag")
     ata(delta, "delta")
+    # kıyı türleri (son iyileştirme turu, 9 Aralık): tropik düz kıyıda ıslak alüvyon ya da sulak alan mangrov; buzul izi
+    # olmayan dik kıyı yalıyar (buzullusu yukarıda fiyort)
+    ata((Tc >= 18) & (d_kiyi < 12) & (ova | (fark < 150)) & (sulak | (ot == 1) | ndimage.binary_dilation(delta, iterations=3)), "mangrov")
+    ata((dag | tepe) & (d_kiyi < 5) & (fark > 600) & ~lgm, "falez")
     ata(lgm & (ova | tepe) & np.isin(ana, ["kalkan", "kok", "granit", "eskikiv"]) & acik_ana, "kalkan_gol")
     # zemin türleri (moren, lös, karst platosu, bazalt, granit, mesa) kapalı ormanda görünmez: orman örter, görünümü orman
     # belirler (9 Aralık; ormanın ortasında yuvarlak hatlı moren ve bazalt lekeleri kalıyordu). Ölçü ~10 km çevredeki
@@ -364,7 +371,11 @@ def main():
     t[bozk & (F_col >= CEVRE["col_bozkir"])] = KOD["col_bozkir"]
     t[tur_("ova_tayga", "tepe_igne", "ova_tundra", "tepe_tundra", "plato_soguk") & (F_tun >= CEVRE["orman_tundra"]) & (F_orm >= CEVRE["orman_tundra"])] = KOD["orman_tundra"]
     t[tur_("ova_savan", "ova_agaclik", "tepe_savan", "plato_savan") & (F_trop >= CEVRE["orman_savan"])] = KOD["orman_savan"]
-    t = ince.yumusak_argmax(t); t[~kara] = 0
+    # sınır yumuşatma: genel türler daha geniş Gauss ile; ince ve doğası gereği küçük türler (nehir, delta, kanyon, kıyı)
+    # önceki hâliyle üste konur
+    ince_tur = np.isin(t, [KOD[x] for x in KUCUK_SERBEST])
+    t0 = t.copy()
+    t = ince.yumusak_argmax(t, SINIR_SIGMA); t[ince_tur] = t0[ince_tur]; t[~kara] = 0
     # küçük lekeler (~1.100 km²'den, 80 ince pikselden küçük parça) çevredeki en yakın türe katılır: tek başına kalmış bir
     # mesa ya da bazalt parçası bölgede görünüm değildir. Doğası gereği küçük olanlar dokunulmaz.
     kucuk = np.zeros((H, W), bool)
@@ -388,10 +399,13 @@ def main():
         pal[3 * (i + 1):3 * (i + 2)] = list(tr[4])
     im = Image.fromarray(t, "P"); im.putpalette(pal)
     im.save(os.path.join(KOK, "data", "gorunum.png"), optimize=True, transparency=0)
-    Image.fromarray(np.stack([t, np.zeros_like(t), np.zeros_like(t)], -1), "RGB").save(os.path.join(KOK, "data", "gorunum_veri.png"), optimize=True)
+    # veri: R tür, G yer şekli × 8 + örtü yapısı (kartın "neden" satırı), B yüzey çökel türü (0 örtüsüz)
+    G_ = (np.where(kara, d4y, 0) * 8 + np.where(kara, yap, 0)).astype(np.uint8)
+    Image.fromarray(np.stack([t, G_, np.where(kara, ot, 0).astype(np.uint8)], -1), "RGB").save(os.path.join(KOK, "data", "gorunum_veri.png"), optimize=True)
     J = dict(ne="Dünyam görünüm türleri (uretim/gorunum/gorunum.py): yer şekli, kaya ve yüzey çökeli, kayalık, bitki yapısı, "
                 "iklim ve suyun bileşimi; yöntem belge/arastirma/GORUNUM.md ve uretim/gorunum/README.md",
-             kesit=kes, kodlar="gorunum.png paletli, indeks = tür; gorunum_veri.png R = tür",
+             kesit=kes, kodlar="gorunum.png paletli, indeks = tür; gorunum_veri.png R = tür, G = yer şekli (1 ova, 2 plato, 3 tepe, "
+                               "4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz)",
              turler={str(i + 1): dict(kod=tr[0], ad=tr[1], ne=tr[2], ornek=tr[3], renk=list(tr[4]), pay=round(pay[i + 1], 4))
                      for i, tr in enumerate(TURLER)})
     json.dump(J, open(os.path.join(KOK, "data", "gorunum.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

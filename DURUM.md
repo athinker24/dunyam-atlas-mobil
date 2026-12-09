@@ -26,7 +26,7 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
 9. **Bitki: düz biyom sınırları** (sahibi: "Bitki katmanındaki düz biyom sınırlarını da düzelt"): biyom seçimine yer
    düzeltmesi (bakı, çukurluk, zemin ve ana kaya, nehir vadisi; `uretim/bitki/README.md`). Payların değişimi ≤ 0,3 puan;
    Tuzak Çanağı bozkır biyomu %43,4, bozkır sürüleri %39,3.
-8. **Görünüm katmanı** (sahibi: "Devam"; `uretim/gorunum/gorunum.py`): 68 tür (63'ü Dünyam'da var; denetim turu: tarifiyle çelişen yedek dallar, renkler, benekler düzeltildi), çevreye göre geçiş türleri, özel yer şekilleri
+8. **Görünüm katmanı** (sahibi: "Devam"; `uretim/gorunum/gorunum.py`): 70 tür (63'ü Dünyam'da var; denetim turu: tarifiyle çelişen yedek dallar, renkler, benekler; son tur: mangrov ve yalıyarlı kıyı, sınır yumuşatma, kartta bileşenler), çevreye göre geçiş türleri, özel yer şekilleri
    önce, sonra yer şekli × örtü yapısı × iklim; her türe tarif ve Dünya'dan örnek. Uygulamada Yeryüzü > Görünüm, kartın
    Yeryüzü bölümünde ilk satır. Tür listesi ve eşikler sahibinin gözden geçirmesini bekliyor.
 

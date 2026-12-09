@@ -169,6 +169,11 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await p.touchscreen.tap(nk.x, nk.y); await bekle(2500);
         const t = await p.evaluate(() => document.querySelector("#cagri").textContent);
         const tur = Object.values(gj.turler).some(g => t.includes(g.ad));
+        // ayrıntı kartında Görünüm satırı ve bileşenleri (yer şekli, örtü, zemin)
+        await p.tap("#cagri .c-yazi"); await bekle(800);
+        const gk = await p.evaluate(() => document.querySelector("#detay-ic").textContent);
+        await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(500);
+        denetle("ayrinti kartinda Gorunum satiri ve bilesenleri", /Görünüm/.test(gk) && /Bileşenler: yer şekli/.test(gk), gk.slice(gk.indexOf("Görünüm"), gk.indexOf("Görünüm") + 160));
         await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
         const lej = await p.evaluate(() => document.querySelectorAll("#aciklama .bk-not span").length);  // bütün türler (kaydırılabilir)
         await p.keyboard.press("Escape"); await bekle(300);

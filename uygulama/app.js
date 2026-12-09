@@ -1273,10 +1273,19 @@ function baslat(J, resimler){
     const K = GRJ.kesit, W2 = V.naturalWidth, H2 = V.naturalHeight;
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return null;
-    return GRJ.turler[pikselOku(V, x, y)[0]] || null; }
+    const p = pikselOku(V, x, y), t = GRJ.turler[p[0]]; return t ? {...t, _g: p[1], _b: p[2]} : null; }
+  // "neden": türün bileşenleri (gorunum_veri G = yer şekli × 8 + örtü yapısı, B = yüzey çökel türü; 0 örtüsüzse ana kaya)
+  const YS_AD = {1: "ova", 2: "plato", 3: "tepe", 4: "dağ"};
+  function gorunumNeden(t, lon, lat){
+    const ys = YS_AD[t._g >> 3], yp = BJ && BJ.yapilar && BJ.yapilar[t._g & 7];
+    const ot = t._b && KYJ && KYJ.ortu_turleri && KYJ.ortu_turleri[t._b], ka = !ot && KY ? kayaOku(lon, lat) : null;
+    const zemin = ot ? ot.ad.toLocaleLowerCase("tr-TR") : ka && ka.ana ? ka.ana.ad.toLocaleLowerCase("tr-TR") : "";
+    return [ys && "yer şekli " + ys, yp && "örtü " + yp.ad.toLocaleLowerCase("tr-TR"), zemin && "zemin " + zemin].filter(Boolean).join(" · "); }
   function gorunumSatiri(lon, lat){
     const t = gorunumOku(lon, lat); if(!t) return "";
-    return kalem("Görünüm", t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}.</p>`, `rgb(${t.renk.join(",")})`);
+    const nd = gorunumNeden(t, lon, lat);
+    return kalem("Görünüm", t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}.</p>`
+      + (nd ? `<p class="soluk">Bileşenler: ${nd}.</p>` : ""), `rgb(${t.renk.join(",")})`);
   }
 
 
