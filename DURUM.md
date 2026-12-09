@@ -36,6 +36,10 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
    yakınlaşınca (2,5 kat) ayrıntılı (`uretim/ortak/README.md`). Toprakta kare lekelerin kaynağı rölyefin kare penceresiydi;
    pencere yuvarlak, gerçek Dünya ayarı yeniden koşuldu (uyum %49,4 aynı, bölge dışı %29,4/%30,2 → %29,8/%31,6).
 
+11. **Sınıflı katmanlar baştan** (sahibi: "Bu katmanları Tamâmen sıfırdan yapalım … Önce araştırma yap. Detaylı
+   şekilde."): araştırma ve plan önerisi `belge/arastirma/KATMAN_TASARIMI.md`; kapsam, uzakta sınıf sayısı ve sıra
+   sahibinin kararını bekliyor. Kod yok.
+
 ## Yayında (main)
 
 - **Repo düzeni** (9 Aralık, `repo-duzen` dalı, 9 Aralık main'e birleşti (sahibi: "Maine al"); sahibi: "klasör yapısını düzeltmek için bir plan kur… her şeyi kategorilere

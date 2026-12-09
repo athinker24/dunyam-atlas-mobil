@@ -40,7 +40,7 @@ illeri, bitki örtüsü, toprak, tarım (16-17. yüzyıl ekinleri), hayvanlar. Y
 │  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
 ├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, uret/, veri/ (372 MB döşeme), kiyas/, README.md
 └─ belge/
-   ├─ arastirma/      araştırma belgeleri: GORUNUM, TARIM_ETKENLER, TARIM_GERCEK_EKSIKLER, IKLIM_DENEYLERI
+   ├─ arastirma/      araştırma belgeleri: GORUNUM, KATMAN_TASARIMI, TARIM_ETKENLER, TARIM_GERCEK_EKSIKLER, IKLIM_DENEYLERI
    └─ gecmis/         GUNLUK.md: arşiv (eski DURUM, geçersiz hikâye, eski modeller); güncel değildir
 ```
 
