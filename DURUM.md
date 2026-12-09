@@ -5,7 +5,7 @@ Son güncelleme: 9 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a k
 
 ## Yayında (main)
 
-- **Repo düzeni** (9 Aralık, `repo-duzen` dalı, main'e GİRMEDİ, sahibinin bakmasını bekliyor; sahibi: "klasör yapısını düzeltmek için bir plan kur… her şeyi kategorilere
+- **Repo düzeni** (9 Aralık, `repo-duzen` dalı, 9 Aralık main'e birleşti (sahibi: "Maine al"); sahibi: "klasör yapısını düzeltmek için bir plan kur… her şeyi kategorilere
   ayır… gereksizleri sil… Claude.md yi baştan yaz"): kök yalnız giriş noktaları; `uygulama/`, `girdi/`, `uretim/<katman>/`,
   `belge/`; tek yol tablosu `uretim/ortak/yollar.py`. Doğrulama: bütün zincir yeni yerlerinden koşuldu; tektonik, iklim
   (`surum` 0f8529e1d0), arazi ayrıntısı, buzul izleri, yer şekli main'le bayt bayt aynı; su ve aşağısı taşımadan önceki kodla
