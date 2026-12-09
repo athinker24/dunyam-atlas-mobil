@@ -12,130 +12,130 @@
    "ne": "Şiddetle yıkanmış tropikal toprak; geriye demir ve alüminyum oksitleri kalır, besinlerin çoğu bitki örtüsündedir.",
    "ornek": "Amazon, Kongo Havzası",
    "renk": [
-    143,
-    115,
-    98
+    139,
+    80,
+    45
    ],
-   "pay": 0.0865
+   "pay": 0.0891
   },
   "2": {
    "ad": "Lixisol",
    "ne": "Savan toprağı; kurak mevsimi belirgindir, kil alt katmanda (B ufku) birikir. Verimi orta.",
    "ornek": "Batı Afrika savanı, Hint Yarımadası",
    "renk": [
-    168,
-    149,
-    120
+    161,
+    122,
+    62
    ],
-   "pay": 0.0067
+   "pay": 0.0051
   },
   "3": {
    "ad": "Acrisol",
    "ne": "Nemli tropikal ve astropikal orman toprağı; asitli ve yıkanmıştır, baz doygunluğu düşüktür.",
    "ornek": "Güneydoğu Asya, Güney Çin",
    "renk": [
-    139,
-    119,
-    103
+    128,
+    88,
+    53
    ],
-   "pay": 0.0258
+   "pay": 0.0264
   },
   "4": {
    "ad": "Luvisol",
    "ne": "Ilıman orman ya da Akdeniz toprağı; kil alt katmanda (B ufku) birikir, baz doygunluğu yüksektir.",
    "ornek": "Orta Avrupa, Akdeniz kıyıları",
    "renk": [
-    160,
-    138,
-    114
+    154,
+    107,
+    59
    ],
-   "pay": 0.1995
+   "pay": 0.2011
   },
   "5": {
    "ad": "Cambisol",
    "ne": "Genç, az gelişmiş orman toprağı; belirgin bir alt katman (B ufku) henüz oluşmamıştır.",
    "ornek": "Kuzey Avrupa, dağ eteği ormanları",
    "renk": [
-    152,
-    143,
-    124
+    135,
+    115,
+    77
    ],
-   "pay": 0.1358
+   "pay": 0.1269
   },
   "6": {
    "ad": "Podzol",
    "ne": "İğne yapraklı orman toprağı; asitlidir, kül grisi bir yıkanma katmanının altında demir birikir.",
    "ornek": "Sibirya, Kanada tayga kuşağı",
    "renk": [
-    179,
-    177,
-    168
+    153,
+    148,
+    130
    ],
-   "pay": 0.0486
+   "pay": 0.0468
   },
   "7": {
    "ad": "Chernozem",
    "ne": "Nemli bozkır toprağı; derin, siyah ve humusça çok zengindir. Dünyanın en verimli topraklarındandır.",
    "ornek": "Ukrayna, Kuzey Amerika prerileri",
    "renk": [
-    77,
-    72,
-    68
+    52,
+    40,
+    32
    ],
-   "pay": 0.0549
+   "pay": 0.0524
   },
   "8": {
    "ad": "Kastanozem",
    "ne": "Kurak bozkır toprağı; kestane rengindedir, Chernozem'den az humus içerir ve kireç katmanı daha sığdır.",
    "ornek": "Kazakistan bozkırı, Moğolistan",
    "renk": [
-    123,
-    105,
-    91
+    110,
+    74,
+    43
    ],
-   "pay": 0.0328
+   "pay": 0.033
   },
   "9": {
    "ad": "Cryosol",
    "ne": "Donmuş toprak; ilk 100 cm içinde kalıcı don (permafrost) bulunur, yazın yalnız üst katman çözülür.",
    "ornek": "Sibirya ve Kanada tundrası",
    "renk": [
-    158,
-    166,
-    167
+    122,
+    138,
+    140
    ],
-   "pay": 0.0187
+   "pay": 0.0336
   },
   "10": {
    "ad": "Calcisol",
    "ne": "Kurak bölge toprağı; buharlaşma kireci yüzeye yakın biriktirir, organik madde çok azdır.",
    "ornek": "Sahra, Orta Asya çölleri",
    "renk": [
-    201,
-    191,
-    169
+    185,
+    165,
+    118
    ],
-   "pay": 0.0322
+   "pay": 0.033
   },
   "11": {
    "ad": "Leptosol",
    "ne": "Sığ, taşlı dağ toprağı; ana kaya ilk 25 cm içindedir, aşınma toprağı sürekli yeniler.",
    "ornek": "Alp ve Himalaya yamaçları, her yüksek dağ",
    "renk": [
-    152,
-    146,
-    140
+    128,
+    116,
+    102
    ],
-   "pay": 0.0338
+   "pay": 0.031
   },
   "12": {
    "ad": "Andosol",
    "ne": "Taze volkanik külden oluşur; hafif ve süngerimsidir, suyu iyi tutar, genelde verimlidir.",
    "ornek": "Java, Etiyopya ve Meksika yaylaları",
    "renk": [
-    112,
-    108,
-    99
+    88,
+    80,
+    59
    ],
    "pay": 0.0254
   },
@@ -144,20 +144,20 @@
    "ne": "Tuzlu toprak; dışa akışı olmayan havzalarda buharlaşma tuzu yüzeye taşır.",
    "ornek": "Hazar çevresi, Büyük Tuz Gölü Havzası",
    "renk": [
-    200,
-    198,
-    190
+    174,
+    169,
+    153
    ],
-   "pay": 0.0149
+   "pay": 0.0156
   },
   "14": {
    "ad": "Fluvisol",
    "ne": "Taşkın ovası toprağı; genç ve katmanlıdır, her taşkında yenilenir. Nehir tarımının temelidir.",
    "ornek": "Nil, Ganj, Mekong deltaları",
    "renk": [
-    117,
-    107,
-    95
+    98,
+    78,
+    51
    ],
    "pay": 0.0535
   },
@@ -166,9 +166,9 @@
    "ne": "Toprak oluşmamış; kalıcı buz ya da aşınmamış kaya.",
    "ornek": "Antarktika, yüksek buzullar",
    "renk": [
-    236,
-    238,
-    240
+    204,
+    208,
+    212
    ],
    "pay": 0.0179
   },
@@ -177,66 +177,66 @@
    "ne": "Bazalttan ayrışan şişen kilden kara toprak; yağışta şişer, kurakta derin çatlaklarla yarılır. Verimli ama işlemesi zor.",
    "ornek": "Dekkan Yaylası (kara pamuk toprağı), Sudan Cezire Ovası, Etiyopya yaylası",
    "renk": [
-    110,
-    103,
-    112
+    81,
+    67,
+    85
    ],
-   "pay": 0.0168
+   "pay": 0.0166
   },
   "17": {
    "ad": "Arenosol",
    "ne": "Kum toprağı; çöl kumu ya da kumlu çökel üstünde, katmanlanmamış ve gevşek. Su ve besin tutmaz.",
    "ornek": "Sahra ergleri, Kalahari kumları, Arap Yarımadası",
    "renk": [
-    227,
-    221,
-    195
+    211,
+    197,
+    142
    ],
-   "pay": 0.0585
+   "pay": 0.0639
   },
   "18": {
    "ad": "Leptosol (rendzik)",
    "ne": "Kireçtaşı ya da mermer üstünde sığ, taşlı, kireçli toprak; ince kara humus doğrudan kayanın üstünde durur.",
    "ornek": "Toroslar, Dinar Alpleri, Jura Dağları",
    "renk": [
-    182,
-    180,
-    169
+    156,
+    152,
+    130
    ],
-   "pay": 0.0164
+   "pay": 0.0163
   },
   "19": {
    "ad": "Regosol",
    "ne": "Gelişmemiş, gevşek malzemeli genç toprak; kurak ya da eğimli yerde ufuk oluşamamıştır.",
    "ornek": "İran ve Anadolu yaylaları, Sahra kenarı, Sibirya'nın dağ eteği",
    "renk": [
-    187,
-    178,
-    158
+    171,
+    150,
+    110
    ],
-   "pay": 0.0827
+   "pay": 0.076
   },
   "20": {
    "ad": "Histosol",
    "ne": "Turba toprağı; soğuk ve sulak düzlükte bitki artığı çürümeden birikir, organik madde çok.",
    "ornek": "Batı Sibirya bataklıkları, Hudson Körfezi ovası, İrlanda turbalıkları",
    "renk": [
-    94,
-    99,
-    83
+    66,
+    76,
+    43
    ],
-   "pay": 0.0348
+   "pay": 0.032
   },
   "21": {
    "ad": "Gleysol",
    "ne": "Yer altı suyu yüksek ya da yüzeyde su biriken toprak; havasız, gri ve pas lekeli.",
    "ornek": "Batı Sibirya ovası, Amazon taşkın düzlükleri, Bengal",
    "renk": [
-    134,
-    144,
-    149
+    95,
+    115,
+    125
    ],
-   "pay": 0.0039
+   "pay": 0.0045
   }
  }
 }

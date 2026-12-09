@@ -6,8 +6,8 @@
   43.25275150602409,
   64.95964071428571
  ],
- "ortalama": 36.4,
- "ortalama_yagmur": 35.1,
+ "ortalama": 36.3,
+ "ortalama_yagmur": 35.0,
  "yukseklik": 1015,
  "rampa": [
   [
@@ -126,13 +126,13 @@
    "grup": "tahil",
    "cok_yillik": false,
    "renk": [
-    204,
-    184,
-    128
+    208,
+    167,
+    50
    ],
    "deger": 1.0,
-   "pay": 0.3403,
-   "pay_yagmur": 0.351
+   "pay": 0.3415,
+   "pay_yagmur": 0.352
   },
   {
    "kod": "arpa",
@@ -140,13 +140,13 @@
    "grup": "tahil",
    "cok_yillik": false,
    "renk": [
-    185,
-    166,
-    136
+    179,
+    140,
+    77
    ],
    "deger": 0.66,
-   "pay": 0.0088,
-   "pay_yagmur": 0.009
+   "pay": 0.0084,
+   "pay_yagmur": 0.0086
   },
   {
    "kod": "cavdar",
@@ -154,13 +154,13 @@
    "grup": "tahil",
    "cok_yillik": false,
    "renk": [
-    149,
-    133,
-    114
+    137,
+    104,
+    64
    ],
    "deger": 0.62,
-   "pay": 0.0194,
-   "pay_yagmur": 0.0194
+   "pay": 0.0201,
+   "pay_yagmur": 0.02
   },
   {
    "kod": "yulaf",
@@ -168,13 +168,13 @@
    "grup": "tahil",
    "cok_yillik": false,
    "renk": [
-    186,
-    191,
-    155
+    164,
+    176,
+    99
    ],
    "deger": 0.62,
-   "pay": 0.0219,
-   "pay_yagmur": 0.0235
+   "pay": 0.0216,
+   "pay_yagmur": 0.0233
   },
   {
    "kod": "misir",
@@ -182,13 +182,13 @@
    "grup": "tahil",
    "cok_yillik": false,
    "renk": [
-    200,
-    147,
-    108
+    223,
+    111,
+    30
    ],
    "deger": 1.22,
-   "pay": 0.1146,
-   "pay_yagmur": 0.1381
+   "pay": 0.1138,
+   "pay_yagmur": 0.1373
   },
   {
    "kod": "celtik",
@@ -196,13 +196,13 @@
    "grup": "tahil",
    "cok_yillik": false,
    "renk": [
-    121,
-    171,
-    194
+    45,
+    150,
+    199
    ],
    "deger": 1.72,
-   "pay": 0.1258,
-   "pay_yagmur": 0.0834
+   "pay": 0.1267,
+   "pay_yagmur": 0.0845
   },
   {
    "kod": "sorgum",
@@ -210,13 +210,13 @@
    "grup": "tahil",
    "cok_yillik": false,
    "renk": [
-    165,
-    115,
-    106
+    174,
+    70,
+    50
    ],
    "deger": 0.79,
-   "pay": 0.0054,
-   "pay_yagmur": 0.0061
+   "pay": 0.0058,
+   "pay_yagmur": 0.0066
   },
   {
    "kod": "dari",
@@ -224,13 +224,13 @@
    "grup": "tahil",
    "cok_yillik": false,
    "renk": [
-    205,
-    166,
-    154
+    207,
+    126,
+    100
    ],
    "deger": 0.77,
-   "pay": 0.022,
-   "pay_yagmur": 0.0224
+   "pay": 0.0237,
+   "pay_yagmur": 0.0242
   },
   {
    "kod": "patates",
@@ -238,13 +238,13 @@
    "grup": "kok",
    "cok_yillik": false,
    "renk": [
-    158,
-    132,
-    168
+    133,
+    79,
+    154
    ],
    "deger": 0.54,
-   "pay": 0.0003,
-   "pay_yagmur": 0.0006
+   "pay": 0.0005,
+   "pay_yagmur": 0.0008
   },
   {
    "kod": "tpatates",
@@ -252,9 +252,9 @@
    "grup": "kok",
    "cok_yillik": false,
    "renk": [
-    198,
-    148,
-    172
+    195,
+    90,
+    141
    ],
    "deger": 0.54,
    "pay": 0.0005,
@@ -266,9 +266,9 @@
    "grup": "kok",
    "cok_yillik": false,
    "renk": [
-    89,
-    126,
-    99
+    42,
+    118,
+    62
    ],
    "deger": 0.71,
    "pay": 0.0081,
@@ -280,9 +280,9 @@
    "grup": "kok",
    "cok_yillik": false,
    "renk": [
-    124,
-    157,
-    120
+    84,
+    153,
+    74
    ],
    "deger": 0.89,
    "pay": 0.0006,
@@ -294,13 +294,13 @@
    "grup": "baklagil",
    "cok_yillik": false,
    "renk": [
-    223,
-    218,
-    183
+    208,
+    198,
+    125
    ],
    "deger": 0.63,
-   "pay": 0.0027,
-   "pay_yagmur": 0.0027
+   "pay": 0.0029,
+   "pay_yagmur": 0.003
   },
   {
    "kod": "bezelye",
@@ -308,13 +308,13 @@
    "grup": "baklagil",
    "cok_yillik": false,
    "renk": [
-    175,
-    203,
-    172
+    135,
+    194,
+    129
    ],
    "deger": 0.63,
-   "pay": 0.0158,
-   "pay_yagmur": 0.0161
+   "pay": 0.0145,
+   "pay_yagmur": 0.0147
   },
   {
    "kod": "borulce",
@@ -322,12 +322,12 @@
    "grup": "baklagil",
    "cok_yillik": false,
    "renk": [
-    224,
-    207,
-    204
+    208,
+    171,
+    165
    ],
    "deger": 0.63,
-   "pay": 0.0001,
+   "pay": 0.0002,
    "pay_yagmur": 0.0002
   },
   {
@@ -336,9 +336,9 @@
    "grup": "lif",
    "cok_yillik": false,
    "renk": [
-    238,
-    238,
-    238
+    208,
+    208,
+    208
    ],
    "deger": 0.65,
    "pay": 0.0,
@@ -350,13 +350,13 @@
    "grup": "lif",
    "cok_yillik": false,
    "renk": [
-    155,
-    165,
+    104,
+    124,
     203
    ],
    "deger": 0.65,
-   "pay": 0.0337,
-   "pay_yagmur": 0.0339
+   "pay": 0.0319,
+   "pay_yagmur": 0.0321
   },
   {
    "kod": "zeytin",
@@ -364,13 +364,13 @@
    "grup": "agac",
    "cok_yillik": true,
    "renk": [
-    123,
-    128,
-    97
+    100,
+    111,
+    46
    ],
    "deger": 0.76,
-   "pay": 0.0055,
-   "pay_yagmur": 0.0064
+   "pay": 0.0057,
+   "pay_yagmur": 0.0066
   },
   {
    "kod": "uzum",
@@ -378,9 +378,9 @@
    "grup": "agac",
    "cok_yillik": true,
    "renk": [
-    133,
-    93,
-    114
+    123,
+    40,
+    85
    ],
    "deger": 0.76,
    "pay": 0.0056,
@@ -392,9 +392,9 @@
    "grup": "agac",
    "cok_yillik": true,
    "renk": [
-    165,
-    145,
-    102
+    164,
+    124,
+    33
    ],
    "deger": 0.76,
    "pay": 0.0,
@@ -406,9 +406,9 @@
    "grup": "agac",
    "cok_yillik": true,
    "renk": [
-    222,
-    214,
-    142
+    223,
+    206,
+    57
    ],
    "deger": 0.83,
    "pay": 0.0,
@@ -420,9 +420,9 @@
    "grup": "agac",
    "cok_yillik": true,
    "renk": [
-    148,
-    201,
-    190
+    83,
+    194,
+    170
    ],
    "deger": 0.65,
    "pay": 0.0,
@@ -454,8 +454,8 @@
     70
    ],
    "alt": 0,
-   "pay": 0.2508,
-   "pay_yagmur": 0.2543
+   "pay": 0.2499,
+   "pay_yagmur": 0.2534
   },
   "2": {
    "ad": "Çok düşük",
@@ -467,8 +467,8 @@
     78
    ],
    "alt": 10,
-   "pay": 0.1215,
-   "pay_yagmur": 0.1236
+   "pay": 0.1242,
+   "pay_yagmur": 0.1265
   },
   "3": {
    "ad": "Düşük",
@@ -480,7 +480,7 @@
     92
    ],
    "alt": 20,
-   "pay": 0.1622,
+   "pay": 0.1617,
    "pay_yagmur": 0.1787
   },
   "4": {
@@ -493,8 +493,8 @@
     100
    ],
    "alt": 40,
-   "pay": 0.1559,
-   "pay_yagmur": 0.1533
+   "pay": 0.157,
+   "pay_yagmur": 0.1538
   },
   "5": {
    "ad": "Yüksek",
@@ -506,8 +506,8 @@
     90
    ],
    "alt": 60,
-   "pay": 0.2325,
-   "pay_yagmur": 0.2325
+   "pay": 0.2307,
+   "pay_yagmur": 0.2309
   },
   "6": {
    "ad": "Çok yüksek",
@@ -519,8 +519,8 @@
     82
    ],
    "alt": 80,
-   "pay": 0.0592,
-   "pay_yagmur": 0.0396
+   "pay": 0.0585,
+   "pay_yagmur": 0.0388
   },
   "7": {
    "ad": "Buz",
