@@ -15,9 +15,9 @@
    "hayvanlar": "primatlar, papağan ve tukanlar, ağaç kurbağaları, jaguar ya da leopar",
    "ornek": "Amazon, Kongo Havzası",
    "renk": [
-    21,
-    102,
-    62
+    14,
+    88,
+    60
    ],
    "pay": 0.0317
   },
@@ -28,9 +28,9 @@
    "hayvanlar": "zebra ve antiloplar, fil, zürafa, aslan, sırtlan, akbaba",
    "ornek": "Serengeti, Sahel'in güneyi, Cerrado",
    "renk": [
-    179,
-    152,
-    61
+    150,
+    148,
+    58
    ],
    "pay": 0.1974
   },
@@ -41,9 +41,9 @@
    "hayvanlar": "kızıl geyik, yaban domuzu, boz ayı, kurt, porsuk, ağaçkakan",
    "ornek": "Orta Avrupa, Doğu ABD, Kuzeydoğu Çin",
    "renk": [
-    78,
-    137,
-    76
+    84,
+    140,
+    44
    ],
    "pay": 0.1519
   },
@@ -54,9 +54,9 @@
    "hayvanlar": "yaban keçisi, tavşan, kertenkele ve yılanlar, kartal",
    "ornek": "Akdeniz kıyıları, Kaliforniya",
    "renk": [
-    144,
-    134,
-    73
+    128,
+    120,
+    56
    ],
    "pay": 0.0205
   },
@@ -67,9 +67,9 @@
    "hayvanlar": "yaban atı, saiga antilobu, bizon, dağ sıçanı ve yer sincabı, step kartalı",
    "ornek": "Kazak bozkırı, Moğolistan, Büyük Ovalar",
    "renk": [
-    193,
-    175,
-    98
+    214,
+    186,
+    104
    ],
    "pay": 0.1288
   },
@@ -80,9 +80,9 @@
    "hayvanlar": "sığın, kurt, vaşak, samur, boz ayı, orman tavuğu",
    "ornek": "Sibirya taygası, Kanada",
    "renk": [
-    42,
-    87,
-    83
+    26,
+    66,
+    62
    ],
    "pay": 0.1098
   },
@@ -93,9 +93,9 @@
    "hayvanlar": "ren geyiği, kutup tilkisi, leming, kar baykuşu, göçmen kazlar",
    "ornek": "Kuzey Kanada, Yamal",
    "renk": [
-    130,
     150,
-    150
+    152,
+    142
    ],
    "pay": 0.0624
   },
@@ -106,9 +106,9 @@
    "hayvanlar": "deve, çöl tilkisi, araptavşanı, akrep, kertenkele",
    "ornek": "Sahra, Gobi",
    "renk": [
-    200,
-    168,
-    117
+    238,
+    212,
+    150
    ],
    "pay": 0.1985
   },
@@ -119,9 +119,9 @@
    "hayvanlar": "yaban keçisi, dağ koyunu, kar leoparı, yak, akbaba",
    "ornek": "Himalaya, Alpler, And Dağları",
    "renk": [
-    116,
-    95,
-    106
+    150,
+    112,
+    104
    ],
    "pay": 0.0255
   },
@@ -132,9 +132,9 @@
    "hayvanlar": "balıkçıl ve flamingolar, ördek ve kazlar, su samuru, sıcak bölgelerde timsah ve su aygırı",
    "ornek": "Okavango, Tuna Deltası, Pantanal",
    "renk": [
-    53,
-    124,
-    175
+    60,
+    130,
+    140
    ],
    "pay": 0.0536
   },
@@ -145,9 +145,9 @@
    "hayvanlar": "kıyıda fok ve deniz kuşları",
    "ornek": "Antarktika, Grönland'ın içi",
    "renk": [
-    204,
-    208,
-    212
+    244,
+    247,
+    250
    ],
    "pay": 0.0199
   }
