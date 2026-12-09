@@ -249,3 +249,6 @@ geleneğinde doğal renk portresi (`dogal.py`, sahibinin seçimi "2: yumuşak ka
 çalı ve çıplak zemin paylarının karışımı; ağaç rengi biyomdan, ot rengi kuraklık ve yaz sıcaklığından, zemin rengi yüzey
 çökeli ve ana kayadan; üstüne buz ve sulak alan. Paylar σ 1,5, renk alanları σ 3 ince piksel yumuşatılır. Türler
 değişmedi; kartta ve gorunum.json'da. `gorunum.py` sonunda `dogal.portre` çağrılır.
+
+İkinci tur (9 Aralık): sahibi "Bulanık gibi gözüküyor. Ayrıca ayırt edilebilirlik çok düşük"; görselle seçtiği "2: keskin,
+ayırt edilir": paylar σ 0,6, renk alanları σ 1 ince piksel, `dogal.AYIRT` paleti.

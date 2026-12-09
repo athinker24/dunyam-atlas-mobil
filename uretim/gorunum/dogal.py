@@ -6,7 +6,9 @@ yolu). Paylar örtü yapısından (uretim/bitki/yapi.py), ağaç rengi biyomdan,
 zeminin rengi yüzey çökeli ve ana kayadan; üstüne buz ve sulak alan. Paylar ve renk alanları yumuşatılır: doğada
 keskin olmayan geçiş haritada da yumuşak (Shelton). Türler (gorunum.py) kartta kalır.
 
-Sahibi (9 Aralık), görselle sunulan üç biçimden: "2: yumuşak karışım" (paylar σ 1,5 piksel, renk alanları σ 3 piksel).
+Sahibi (9 Aralık), görselle sunulan üç biçimden önce "2: yumuşak karışım" (paylar σ 1,5, renk alanları σ 3 piksel); sonra
+"Bulanık gibi gözüküyor. Ayrıca ayırt edilebilirlik çok düşük" ve ikinci turda "2: keskin, ayırt edilir": paylar σ 0,6,
+renk alanları σ 1 piksel, AYIRT paleti.
 gorunum.py en sonda çağırır: data/gorunum.png bu portredir (paletli, 255 renge nicelenmiş, indeks 0 boş); türler
 gorunum_veri.png ve gorunum.json'da kalır; gorunum.json "dogal" alanı doğal lejanttır (ana renkler ve payları).
 Deneme: python uretim/gorunum/dogal.py [cikti.png] [sigma]
@@ -133,7 +135,7 @@ def yaz(c, kara, yol):
 
 if __name__ == "__main__":
     yol = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BURASI, "_dogal.png")
-    sig = float(sys.argv[2]) if len(sys.argv) > 2 else 1.5
-    c, kara, lej = portre(sig, 2 * sig)
+    sig = float(sys.argv[2]) if len(sys.argv) > 2 else 0.6
+    c, kara, lej = portre(sig, 1.0, "ayirt")
     yaz(c, kara, yol)
     print(yol)

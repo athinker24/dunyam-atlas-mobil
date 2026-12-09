@@ -38,7 +38,7 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
 
 11. **Sınıflı katmanlar baştan** (sahibi: "Bu katmanları Tamâmen sıfırdan yapalım … Önce araştırma yap. Detaylı
    şekilde."): araştırma ve plan `belge/arastirma/KATMAN_TASARIMI.md`. Sahibinin kararları: "İçerik de", uzakta "İyi
-   tasarlanmış aileler", "Önce ortak çizim". 1. aşama bitti: kabartma "D: güçlü, ton koruyan". 2. aşama bitti: Görünüm doğal renk portresi ("2: yumuşak karışım"). Sıradaki: Bitki ve Hayvan.
+   tasarlanmış aileler", "Önce ortak çizim". 1. aşama bitti: kabartma "D: güçlü, ton koruyan". 2. aşama bitti: Görünüm doğal renk portresi (ikinci turda "2: keskin, ayırt edilir"). Sıradaki: Bitki ve Hayvan.
 
 ## Yayında (main)
 

@@ -395,9 +395,10 @@ def main():
     aw = np.cos(np.radians(lat))[:, None] * kara
     top = aw.sum()
     pay = {i + 1: float((aw * (t == i + 1)).sum() / top) for i in range(len(TURLER))}
-    # harita: doğal renk portresi (9 Aralık, dogal.py; sahibi "2: yumuşak karışım"); türler kartta ve lejantın listesinde
+    # harita: doğal renk portresi (9 Aralık, dogal.py; sahibi önce "2: yumuşak karışım", sonra "Bulanık gibi gözüküyor.
+    # Ayrıca ayırt edilebilirlik çok düşük" ve görselle "2: keskin, ayırt edilir"); türler kartta
     import dogal
-    c_, kara_, dogal_lejant = dogal.portre(1.5, 3.0)
+    c_, kara_, dogal_lejant = dogal.portre(0.6, 1.0, "ayirt")
     dogal.yaz(c_, kara_, os.path.join(KOK, "data", "gorunum.png"))
     # veri: R tür, G yer şekli × 8 + örtü yapısı (kartın "neden" satırı), B yüzey çökel türü (0 örtüsüz)
     G_ = (np.where(kara, d4y, 0) * 8 + np.where(kara, yap, 0)).astype(np.uint8)

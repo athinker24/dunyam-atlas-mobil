@@ -333,3 +333,8 @@ kuşaklar σ 0,8; yumuşak karışım σ 1,5; açık ve yumuşak σ 2,5 ve %12 a
 haritayı (data/gorunum.png) portre olarak yazar; türler gorunum_veri.png ve kartta; gorunum.json "dogal" alanı doğal
 lejant (10 ana örtü ve alan payları: ılıman orman %27, çöl ve çıplak zemin %22, otlak %15, kuzey ormanı %12). Portre
 zaten yumuşak olduğu için uzak ölçeğin genel haritası yok (`sade.py` listesinden çıktı).
+
+**2. aşama, ikinci tur (9 Aralık):** sahibi telefonda: "Bulanık gibi gözüküyor. Ayrıca ayırt edilebilirlik çok düşük.
+Genel olarak birkaç şey var gibi görünüyor." Keskin (paylar σ 0,6, renk alanları σ 1), ayırt edilir palet (orman türleri ayrı
+tonlarda, ot parlak sarı yeşil, bozkır saman, çöl sarı) ve dağda kaya seçenekleri görselle sunuldu; seçilen: "2: keskin,
+ayırt edilir".
