@@ -57,6 +57,11 @@ TURLER = [
     ("yayla_col", "Soğuk yüksek çöl", "1.800 m üstünde kurak, rüzgârlı yayla; seyrek ot, tuz gölleri, çıplak taş.", "Batı Tibet, Altiplano", (190, 175, 150)),
     ("yayla_bozkir", "Yüksek bozkır yaylası", "Yüksekte geniş, ağaçsız otlak düzlüğü; serin yaz, sert kış.", "Moğolistan yaylası, Orta Anadolu", (200, 190, 130)),
     ("yayla_cayir", "Yüksek çayır yaylası", "Yağışlı yüksek yayla; yeşil çayırlar, derin vadiler, dağınık orman.", "Etiyopya yaylası, Lesotho", (150, 180, 110)),
+    # --- geçiş türleri (çevreye göre; 9 Aralık, sahibi: "Mesela yanında çöl olan bozkır başka, orman olan başka profillenebilir") ---
+    ("orman_bozkir", "Orman bozkırı", "Otlak içinde ağaç adaları ve koruluklar; ormanın bozkıra geçtiği kuşak.", "Ukrayna ve Güney Rusya orman bozkırı, Kanada çayır parkı", (160, 175, 95)),
+    ("col_bozkir", "Çöl kenarı bozkırı", "Seyrek tutam otlar ve bodur çalı; bozkırın çöle geçtiği kuru kuşak.", "Kazakistan'ın güneyi, Gobi'nin kuzey kenarı", (222, 196, 140)),
+    ("orman_tundra", "Orman tundrası", "Tundra içinde seyrek, bodur ağaç kümeleri; ağaç sınırının geçiş kuşağı.", "Kuzey Kanada ağaç sınırı, Kola Yarımadası", (125, 150, 130)),
+    ("orman_savan", "Orman ve savan mozaiği", "Savan içinde nehir boyu galeri ormanları ve orman adaları.", "Gine savanı, Kongo Havzası'nın kenarı", (110, 160, 75)),
     # --- dağlar ---
     ("dag_alp", "Kayalık yüksek dağlar", "Ağaç sınırının üstünde çıplak kaya, moloz ve yaz sonuna kalan kar.", "Himalaya, Pamir", (140, 130, 128)),
     ("dag_cayir", "Alpin çayırlı dağlar", "Ağaç sınırının üstünde çayır ve alçak çalı, aşağıda orman kuşağı.", "Kafkaslar, Kayalık Dağlar", (150, 160, 130)),
@@ -100,6 +105,9 @@ TURLER = [
     ("ova_tundra", "Tundra ovası", "Ağaçsız, düz; yazın çözülen bataklıklar ve sayısız göl.", "Yamal, Kuzey Alaska kıyı ovası", (165, 180, 175)),
 ]
 KOD = {t[0]: i + 1 for i, t in enumerate(TURLER)}
+CEVRE = dict(orman_bozkir=0.25, col_bozkir=0.30, orman_tundra=0.25, orman_savan=0.30)   # çevredeki örtü payı eşikleri (seçim)
+EN_KUCUK_PX = 40
+KUCUK_SERBEST = {"buz", "delta", "tuzla", "nehir_col", "nehir_ova", "volkan", "fiyort", "kanyon"}
 YAYLA_M = 1800.0     # yüksek yayla: bu yüksekliğin üstünde ova ya da masa (Dünyam'da ova ve masanın %2,4'ü; 2.500 m'de %1,2)
 
 
@@ -134,7 +142,12 @@ def main():
     sulak = np.array(Image.open(os.path.join(KOK, "data", "hayvan_veri.png")))[..., 0] == 10
     BZ = np.load(os.path.join(_Y.U("buzul"), "_izler.npz"))
     bi = np.clip(np.searchsorted(-BZ["lat"], -lat), 0, len(BZ["lat"]) - 1); bj = np.clip(np.searchsorted(BZ["lon"], lon), 0, len(BZ["lon"]) - 1)
-    lgm = BZ["ortu"][bi][:, bj]; sirk = ndimage.binary_dilation(BZ["sirk"] | BZ["tarn"] | BZ["dil"], iterations=1)[bi][:, bj]
+    # buz izleri kaba ızgarada (~10 km): çift doğrusal ara değerle büyütülür (en yakın piksel köşeli bloklar bırakıyordu)
+    fi = (BZ["lat"][0] - lat) / (BZ["lat"][0] - BZ["lat"][1]); fj = (lon - BZ["lon"][0]) / (BZ["lon"][1] - BZ["lon"][0])
+    FI, FJ = np.meshgrid(fi, fj, indexing="ij")
+    ara = lambda a: ndimage.map_coordinates(a.astype(np.float32), [FI, FJ], order=1, mode="nearest")
+    lgm = ara(BZ["ortu"]) > 0.5
+    sirk = ara(ndimage.binary_dilation(BZ["sirk"] | BZ["tarn"] | BZ["dil"], iterations=1)) > 0.5
     volkan = TP._volkan_maske(lat, lon, (H, W))
     # su: büyük nehir çizgileri ve deltalar
     su = json.load(open(os.path.join(KOK, "data", "su.json"), encoding="utf-8"))
@@ -156,7 +169,11 @@ def main():
     zz = np.where(kara, z, 0.0)
     fark = ndimage.maximum_filter(zz, 13) - ndimage.minimum_filter(np.where(kara, zz, 1e5), 13)
     fark = np.where(kara, np.clip(fark, 0, 1e4), 0)
-    d_kiyi = ndimage.distance_transform_edt(kara, sampling=(km_y, float(np.mean(km_x))))
+    # kıyı = okyanus kıyısı: ızgaranın kenarına değen su (göl kıyısı fiyort sayılıyordu; 9 Aralık telefon görüntüsü)
+    et_, _ = ndimage.label(~I["kara"])
+    kenar = np.unique(np.concatenate([et_[0], et_[-1], et_[:, 0], et_[:, -1]])); kenar = kenar[kenar > 0]
+    okyanus = np.isin(et_, kenar)
+    d_kiyi = ndimage.distance_transform_edt(~okyanus, sampling=(km_y, float(np.mean(km_x))))
     gol = np.zeros((H, W), bool)
 
     if os.environ.get("GORUNUM_TANI"):                             # tanı: ara değerleri kaydet
@@ -178,23 +195,28 @@ def main():
     ata(dag & (sirk | lgm) & (z > 1500), "buzul_dag")
     ata(delta, "delta")
     ata(lgm & (ova | tepe) & np.isin(ana, ["kalkan", "kok", "granit", "eskikiv"]) & acik_ana, "kalkan_gol")
-    ata((ot == 4) & (ova | tepe | masa), "moren")
+    # zemin türleri (moren, lös, karst platosu, bazalt, granit, mesa) kapalı ormanda görünmez: orman örter, görünümü orman
+    # belirler (9 Aralık; ormanın ortasında yuvarlak hatlı moren ve bazalt lekeleri kalıyordu). Ölçü ~10 km çevredeki
+    # kapalı orman payı; biçim türleri (dağ, kanyon, karstik dağ) ormanda da kalır
+    acik = ndimage.gaussian_filter(((yap == 1) & kara).astype(np.float32), 10.0 / km_y) / np.maximum(
+        ndimage.gaussian_filter(kara.astype(np.float32), 10.0 / km_y), 1e-3) < 0.5
+    ata((ot == 4) & (ova | tepe | masa) & acik, "moren")
     ata(sulak & ova & (Tc < -5), "turbalik")
     ata(sulak & ova & (Tc >= 5), "bataklik")
     ata((ot == 2), "erg")
     ata((ot == 6) | ((ana == "tuz") & acik_ana & col), "tuzla")
     ata((ot == 1) & (d_nehir < 15) & col, "nehir_col")
     ata((ot == 1) & (d_nehir < 25) & ova & ~soguk, "nehir_ova")
-    ata((ot == 3) & (tepe | masa | ova), "los")
+    ata((ot == 3) & (tepe | masa | ova) & acik, "los")
     ata(np.isin(ana, ["ofiyolit"]) & acik_ana, "serpantin")
     karb = np.isin(ana, ["karbonat", "mermer"]) & acik_ana & (alfa >= 0.3)
     ata(karb & dag, "karst_dag")
-    ata(karb & (masa | tepe | ova), "karst_plato")
-    ata(np.isin(ana, ["bazalt", "yarik"]) & acik_ana & (masa | ova), "bazalt")
-    ata(np.isin(ana, ["granit", "kalkan"]) & acik_ana & (ova | tepe) & (kurak | np.isin(kb, (3, 16))), "granit")
+    ata(karb & (masa | tepe | ova) & acik, "karst_plato")
+    ata(np.isin(ana, ["bazalt", "yarik"]) & acik_ana & (masa | ova) & acik, "bazalt")
+    ata(np.isin(ana, ["granit", "kalkan"]) & acik_ana & (ova | tepe) & (kurak | np.isin(kb, (3, 16))) & acik, "granit")
     yatay = np.isin(ana, ["ortu", "molas", "tuz"]) & acik_ana
     ata(yatay & (masa | tepe | dag) & (fark > 500) & (d_nehir < 10), "kanyon")
-    ata(yatay & (masa | tepe) & kurak & (fark > 250), "mesa")
+    ata(yatay & (masa | tepe) & kurak & (fark > 250) & acik, "mesa")
     yuksek = (z > YAYLA_M) & (ova | masa)
     ata(yuksek & (col | np.isin(kb, (13, 14))), "yayla_col")
     ata(yuksek & (kb == 11), "yayla_bozkir")
@@ -247,7 +269,33 @@ def main():
     ata(ova, "ova_col")
     ata(kara, "ova_col")                                        # yer şekli tanımsız kalan kıyı pikselleri
     t[~kara] = 0
+    # çevre: ~60 km'deki örtü payları (Gauss σ 25 km); bozkır, savan, tayga ve tundra iki örtünün birlikte geniş yer
+    # tuttuğu kuşakta geçiş türüne döner
+    sg = 25.0 / km_y
+    cev = lambda m: ndimage.gaussian_filter((m & kara).astype(np.float32), sg) / np.maximum(ndimage.gaussian_filter(kara.astype(np.float32), sg), 1e-3)
+    F_orm, F_otl, F_col, F_tun = cev(orman | agac), cev(otlak), cev(seyrek | ciplak), cev(tun)
+    F_trop = cev(orman & tropik)
+    tur_ = lambda *a: np.isin(t, [KOD[x] for x in a])
+    bozk = tur_("ova_bozkir", "ova_cayir", "tepe_bozkir", "plato_bozkir")
+    t[bozk & (F_orm >= CEVRE["orman_bozkir"])] = KOD["orman_bozkir"]
+    t[bozk & (F_col >= CEVRE["col_bozkir"])] = KOD["col_bozkir"]
+    t[tur_("ova_tayga", "tepe_igne", "ova_tundra", "tepe_tundra") & (F_tun >= CEVRE["orman_tundra"]) & (F_orm >= CEVRE["orman_tundra"])] = KOD["orman_tundra"]
+    t[tur_("ova_savan", "ova_agaclik", "tepe_savan", "plato_savan") & (F_trop >= CEVRE["orman_savan"])] = KOD["orman_savan"]
     t = ince.yumusak_argmax(t); t[~kara] = 0
+    # küçük lekeler (~550 km²'den, 40 ince pikselden küçük parça) çevredeki en yakın türe katılır: tek başına kalmış bir
+    # mesa ya da bazalt parçası bölgede görünüm değildir. Doğası gereği küçük olanlar dokunulmaz.
+    kucuk = np.zeros((H, W), bool)
+    for c in np.unique(t):
+        if c == 0 or TURLER[c - 1][0] in KUCUK_SERBEST:
+            continue
+        et_, n_ = ndimage.label(t == c, structure=np.ones((3, 3)))
+        if n_:
+            boy = ndimage.sum(np.ones_like(et_), et_, np.arange(1, n_ + 1))
+            kucuk |= np.isin(et_, np.flatnonzero(boy < EN_KUCUK_PX) + 1)
+    if kucuk.any():
+        _, (ii, jj) = ndimage.distance_transform_edt(kucuk | (t == 0), return_indices=True)
+        t[kucuk] = t[ii[kucuk], jj[kucuk]]
+    t[~kara] = 0
     # paylar (alan ağırlıklı) ve çıktılar
     aw = np.cos(np.radians(lat))[:, None] * kara
     top = aw.sum()

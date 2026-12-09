@@ -118,67 +118,86 @@ Bileşenlerin her biri gerçek Dünya'da ayarlı (yer şekli, kayalık, bitki ya
 bakmıyor. Mevsimsel orman ovası boş kaldı (Dünyam'da biyomun ormanlık ova kesimi çok küçük). Uygulamanın kart ve balonu ince
 ızgaranın kutusu dışında (kıtanın en uç kıyıları) tür vermez; bitki ve toprak için de böyle.
 
+**Çevreye uyum (9 Aralık, sahibi telefon görüntüsüyle: "Çevrelerine uyumlu olacak şekilde tekrar dene… Mesela yanında
+çöl olan bozkır başka, orman olan başka profillenebilir").** İlk sürüm her pikseli yalnız kendi değerleriyle sınıflıyordu.
+Dört değişiklik:
+1. **Geçiş türleri:** ~60 km çevredeki örtü payına göre (Gauss σ 25 km, `CEVRE`): bozkır, çevresinde ağaçlık ≥ %25 ise
+   **orman bozkırı**, çıplak ve seyrek örtü ≥ %30 ise **çöl kenarı bozkırı**; tayga ve tundra, ikisi de ≥ %25 ise
+   **orman tundrası**; savan, çevresinde tropik kapalı orman ≥ %30 ise **orman ve savan mozaiği**.
+2. **Zemin türleri kapalı ormanda yok:** moren, lös, karst platosu, bazalt yaylası, granit tepeleri ve mesa ancak ~10 km
+   çevredeki kapalı orman payı %50'nin altındaysa. Ormanın ortasında yuvarlak hatlı moren ve bazalt lekeleri kalıyordu;
+   kapalı ormanda görünümü orman belirler. Biçim türleri (dağ, kanyon, karstik dağ) ormanda da kalır.
+3. **Küçük lekeler** (40 ince pikselden, ~550 km²'den küçük parça) çevredeki en yakın türe katılır; delta, tuzla, nehir,
+   volkan, fiyort ve kanyon dokunulmaz.
+4. **Hata düzeltmeleri:** kıyıya uzaklık her sudan ölçülüyordu, büyük göllerin kıyısı "fiyortlu kıyı" çıkıyordu (telefon
+   görüntüsündeki); artık yalnız okyanus. Buz izleri kaba ızgaradan en yakın pikselle büyütülüyordu (köşeli gri bloklar);
+   artık çift doğrusal ara değerle.
+
 **Dünyam'da türler (kara payı, alan ağırlıklı):**
 
 | tür | pay | Dünya'da |
 |---|---|---|
-| Uzun otlu çayır | %4,8 | Ukrayna bozkırı, Amerikan prerisi |
-| Moren ve buzul ovası | %4,6 | Kuzey Almanya ve Polonya ovası, Wisconsin |
-| Karışık orman ovası | %4,5 | Baltık ülkeleri, Büyük Göller çevresi |
-| Dikenli çalılık ovası | %4,4 | Sahel, Kalahari'nin kenarı |
-| Kayalık çöl tepeleri | %3,9 | Sina, Sahra'nın Hoggar eteği |
-| Karst platosu | %3,9 | Kras, Yucatán, Nullarbor |
+| Karışık orman ovası | %5,9 | Baltık ülkeleri, Büyük Göller çevresi |
+| Tayga ovası | %5,6 | Batı Sibirya'nın güneyi, Kanada'nın içi |
+| Dikenli çalılık ovası | %4,5 | Sahel, Kalahari'nin kenarı |
+| Uzun otlu çayır | %4,3 | Ukrayna bozkırı, Amerikan prerisi |
+| Kayalık çöl tepeleri | %4,0 | Sina, Sahra'nın Hoggar eteği |
 | Kum denizi | %3,9 | Rub al Hali, Büyük Doğu Ergi |
-| Savan platosu | %3,5 | Brezilya Planaltosu, Adamawa |
-| Savan tepeleri | %3,5 | Doğu Afrika yaylası, Brezilya Cerrado'su |
-| Tayga ovası | %2,9 | Batı Sibirya'nın güneyi, Kanada'nın içi |
-| Buzul oyması yüksek dağlar | %2,8 | Alpler, Patagonya Andları |
+| Savan tepeleri | %3,4 | Doğu Afrika yaylası, Brezilya Cerrado'su |
+| Savan platosu | %3,4 | Brezilya Planaltosu, Adamawa |
+| Buzul oyması yüksek dağlar | %3,2 | Alpler, Patagonya Andları |
 | Taşlı çöl platosu | %2,7 | Tademait, Arabistan platosu |
-| Mesa ve büte | %2,5 | Colorado Platosu, Monument Valley |
+| Ormanlı plato | %2,7 | Ozark Platosu, Guyana masa dağları |
+| Mesa ve büte | %2,6 | Colorado Platosu, Monument Valley |
+| Soğuk plato | %2,6 | Putorana, Labrador |
 | Geniş nehir ovası | %2,5 | Po ovası, Ganj ovası, Mississippi |
+| İğne yapraklı tepeler | %2,5 | Orta Sibirya, Laponya |
 | Çıplak kurak dağlar | %2,5 | Atlas'ın güneyi, Zagros, Sina |
-| Basamaklı bazalt yaylası | %2,5 | Dekkan, Columbia Platosu, Etiyopya yaylası |
-| İğne yapraklı tepeler | %2,4 | Orta Sibirya, Laponya |
-| Ormanlı plato | %2,4 | Ozark Platosu, Guyana masa dağları |
-| Soğuk plato | %2,3 | Putorana, Labrador |
+| Ormanlı tepeler | %2,2 | Kara Orman, Ardenler |
 | Kuru ağaçlık ovası | %2,2 | Miombo ormanları, Cerrado |
-| Ormanlı tepeler | %2,0 | Kara Orman, Ardenler |
-| Bozkır tepeleri | %2,0 | Orta Anadolu, Kazak tepeleri |
-| Turbalık ve bataklık ovası | %2,0 | Batı Sibirya ovası, Hudson Körfezi ovası |
-| Savan ovası | %2,0 | Serengeti, Llanos |
-| Buz örtüsü | %1,8 | Grönland'ın içi, Antarktika |
-| Ağaçlıklı kuru dağlar | %1,8 | Doğu Afrika dağları, Batı Ghatlar'ın kuru yüzü |
-| Kısa otlu bozkır | %1,7 | Kazak bozkırı, Moğolistan |
-| Volkan dağları | %1,5 | Kamçatka, Orta And volkanları, Java |
-| Kaya tepeli granit düzlüğü | %1,5 | Zimbabve, Namibya, Mojave |
-| Ormanlı dağlar | %1,4 | Karpatlar, Appalaşlar |
-| Tundra ovası | %1,3 | Yamal, Kuzey Alaska kıyı ovası |
-| Ilıman orman ovası | %1,3 | Orta Avrupa ovası, Ohio Vadisi |
+| Turbalık ve bataklık ovası | %2,1 | Batı Sibirya ovası, Hudson Körfezi ovası |
+| Moren ve buzul ovası | %2,0 | Kuzey Almanya ve Polonya ovası, Wisconsin |
+| Savan ovası | %1,9 | Serengeti, Llanos |
+| Buz örtüsü | %1,9 | Grönland'ın içi, Antarktika |
+| Ağaçlıklı kuru dağlar | %1,7 | Doğu Afrika dağları, Batı Ghatlar'ın kuru yüzü |
+| Bozkır tepeleri | %1,7 | Orta Anadolu, Kazak tepeleri |
+| Ilıman orman ovası | %1,7 | Orta Avrupa ovası, Ohio Vadisi |
+| Volkan dağları | %1,6 | Kamçatka, Orta And volkanları, Java |
+| Basamaklı bazalt yaylası | %1,6 | Dekkan, Columbia Platosu, Etiyopya yaylası |
+| Kısa otlu bozkır | %1,6 | Kazak bozkırı, Moğolistan |
+| Karst platosu | %1,4 | Kras, Yucatán, Nullarbor |
+| Kaya tepeli granit düzlüğü | %1,4 | Zimbabve, Namibya, Mojave |
+| Ormanlı dağlar | %1,3 | Karpatlar, Appalaşlar |
 | Taşkın bataklığı | %1,3 | Pantanal, Sudd, Okavango |
-| Bozkır platosu | %1,1 | Büyük Ovalar'ın batısı, Ustyurt |
+| Tundra ovası | %1,3 | Yamal, Kuzey Alaska kıyı ovası |
+| Yüksek çayır yaylası | %1,1 | Etiyopya yaylası, Lesotho |
 | İğne yapraklı dağlar | %1,1 | Kanada Kayalıkları, Ural |
-| Yüksek çayır yaylası | %1,0 | Etiyopya yaylası, Lesotho |
 | Lös tepeleri | %1,0 | Çin Lös Platosu, Nebraska Kum ve Lös Tepeleri |
-| Tundra tepeleri | %1,0 | Kuzey Kanada, Kola |
-| Ormanlı tropik tepeler | %0,8 | Kongo Havzası'nın kenarı, Kalimantan |
+| Ormanlı tropik tepeler | %0,9 | Kongo Havzası'nın kenarı, Kalimantan |
+| Tundra tepeleri | %0,9 | Kuzey Kanada, Kola |
+| Orman bozkırı | %0,8 | Ukrayna ve Güney Rusya orman bozkırı, Kanada çayır parkı |
+| Bozkır platosu | %0,8 | Büyük Ovalar'ın batısı, Ustyurt |
+| Tuzla | %0,8 | Tuz Gölü, Bonneville, Uyuni |
 | Tundra dağları | %0,8 | Kuzey Ural, Brooks Sıradağları |
-| Tuzla | %0,7 | Tuz Gölü, Bonneville, Uyuni |
 | Karstik dağlar | %0,7 | Dinar Alpleri, Toroslar |
 | Bulut ormanlı tropik dağlar | %0,7 | And doğu yamaçları, Borneo dağları |
-| Göllü kazınmış kalkan | %0,7 | Kanada Kalkanı, Finlandiya |
+| Göllü kazınmış kalkan | %0,6 | Kanada Kalkanı, Finlandiya |
 | Makili tepeler | %0,6 | Toskana, Ege kıyısı |
 | Makili kıyı ovası | %0,5 | Andalusya ovaları, Kaliforniya Merkez Vadisi'nin kenarı |
-| Kayalık yüksek dağlar | %0,5 | Himalaya, Pamir |
-| Yağmur ormanı ovası | %0,4 | Amazon, Kongo Havzası |
-| Fiyortlu kıyı dağları | %0,4 | Norveç kıyısı, Güney Şili |
+| Orman tundrası | %0,5 | Kuzey Kanada ağaç sınırı, Kola Yarımadası |
+| Yağmur ormanı ovası | %0,5 | Amazon, Kongo Havzası |
+| Kayalık yüksek dağlar | %0,4 | Himalaya, Pamir |
 | Makili dağlar | %0,4 | Toroslar'ın güneyi, Sierra Nevada (Kaliforniya) |
+| Çöl kenarı bozkırı | %0,3 | Kazakistan'ın güneyi, Gobi'nin kuzey kenarı |
 | Ilık orman ovası | %0,2 | Güney Çin, Güneydoğu ABD kıyı ovası |
-| Serpantin tepeleri | %0,2 | Klamath Dağları, Troodos |
 | Delta | %0,2 | Nil, Mekong, Ganj deltaları |
-| Soğuk yüksek çöl | %0,2 | Batı Tibet, Altiplano |
-| Kanyonlu plato | %0,1 | Büyük Kanyon, Fish River Kanyonu |
+| Orman ve savan mozaiği | %0,2 | Gine savanı, Kongo Havzası'nın kenarı |
+| Kanyonlu plato | %0,2 | Büyük Kanyon, Fish River Kanyonu |
+| Serpantin tepeleri | %0,2 | Klamath Dağları, Troodos |
+| Soğuk yüksek çöl | %0,1 | Batı Tibet, Altiplano |
 | Yüksek bozkır yaylası | %0,1 | Moğolistan yaylası, Orta Anadolu |
 | Alpin çayırlı dağlar | %0,1 | Kafkaslar, Kayalık Dağlar |
+| Fiyortlu kıyı dağları | %0,1 | Norveç kıyısı, Güney Şili |
 | Soğuk yarı çöl | %0,1 | Gobi, Büyük Havza |
 | Çakıllı çöl ovası | %0,0 | Sahra'nın reg ovaları, Atacama'nın içi |
 | Çölde nehir vadisi | %0,0 | Nil vadisi, Dicle-Fırat |

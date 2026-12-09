@@ -18,7 +18,7 @@
     242,
     248
    ],
-   "pay": 0.0184
+   "pay": 0.019
   },
   "2": {
    "kod": "volkan",
@@ -30,7 +30,7 @@
     70,
     60
    ],
-   "pay": 0.0151
+   "pay": 0.0157
   },
   "3": {
    "kod": "buzul_dag",
@@ -42,7 +42,7 @@
     136,
     160
    ],
-   "pay": 0.0283
+   "pay": 0.0325
   },
   "4": {
    "kod": "fiyort",
@@ -54,7 +54,7 @@
     110,
     140
    ],
-   "pay": 0.0043
+   "pay": 0.0005
   },
   "5": {
    "kod": "kalkan_gol",
@@ -66,7 +66,7 @@
     140,
     130
    ],
-   "pay": 0.0066
+   "pay": 0.0063
   },
   "6": {
    "kod": "moren",
@@ -78,7 +78,7 @@
     168,
     150
    ],
-   "pay": 0.0458
+   "pay": 0.0198
   },
   "7": {
    "kod": "delta",
@@ -90,7 +90,7 @@
     150,
     170
    ],
-   "pay": 0.0018
+   "pay": 0.0022
   },
   "8": {
    "kod": "turbalik",
@@ -102,7 +102,7 @@
     120,
     100
    ],
-   "pay": 0.0199
+   "pay": 0.0215
   },
   "9": {
    "kod": "bataklik",
@@ -138,7 +138,7 @@
     190,
     110
    ],
-   "pay": 0.0251
+   "pay": 0.0255
   },
   "12": {
    "kod": "erg",
@@ -150,7 +150,7 @@
     210,
     140
    ],
-   "pay": 0.0386
+   "pay": 0.0394
   },
   "13": {
    "kod": "tuzla",
@@ -162,7 +162,7 @@
     248,
     240
    ],
-   "pay": 0.0074
+   "pay": 0.0076
   },
   "14": {
    "kod": "los",
@@ -174,7 +174,7 @@
     186,
     130
    ],
-   "pay": 0.0098
+   "pay": 0.0096
   },
   "15": {
    "kod": "karst_dag",
@@ -186,7 +186,7 @@
     176,
     160
    ],
-   "pay": 0.0068
+   "pay": 0.0065
   },
   "16": {
    "kod": "karst_plato",
@@ -198,7 +198,7 @@
     196,
     172
    ],
-   "pay": 0.039
+   "pay": 0.0141
   },
   "17": {
    "kod": "bazalt",
@@ -210,7 +210,7 @@
     96,
     110
    ],
-   "pay": 0.0246
+   "pay": 0.0156
   },
   "18": {
    "kod": "granit",
@@ -222,7 +222,7 @@
     160,
     130
    ],
-   "pay": 0.0147
+   "pay": 0.014
   },
   "19": {
    "kod": "mesa",
@@ -234,7 +234,7 @@
     120,
     80
    ],
-   "pay": 0.0253
+   "pay": 0.0262
   },
   "20": {
    "kod": "kanyon",
@@ -246,7 +246,7 @@
     90,
     60
    ],
-   "pay": 0.0015
+   "pay": 0.0017
   },
   "21": {
    "kod": "serpantin",
@@ -258,7 +258,7 @@
     140,
     100
    ],
-   "pay": 0.0023
+   "pay": 0.0016
   },
   "22": {
    "kod": "yayla_col",
@@ -270,7 +270,7 @@
     175,
     150
    ],
-   "pay": 0.0016
+   "pay": 0.0014
   },
   "23": {
    "kod": "yayla_bozkir",
@@ -294,9 +294,57 @@
     180,
     110
    ],
-   "pay": 0.01
+   "pay": 0.0114
   },
   "25": {
+   "kod": "orman_bozkir",
+   "ad": "Orman bozkırı",
+   "ne": "Otlak içinde ağaç adaları ve koruluklar; ormanın bozkıra geçtiği kuşak.",
+   "ornek": "Ukrayna ve Güney Rusya orman bozkırı, Kanada çayır parkı",
+   "renk": [
+    160,
+    175,
+    95
+   ],
+   "pay": 0.0083
+  },
+  "26": {
+   "kod": "col_bozkir",
+   "ad": "Çöl kenarı bozkırı",
+   "ne": "Seyrek tutam otlar ve bodur çalı; bozkırın çöle geçtiği kuru kuşak.",
+   "ornek": "Kazakistan'ın güneyi, Gobi'nin kuzey kenarı",
+   "renk": [
+    222,
+    196,
+    140
+   ],
+   "pay": 0.0033
+  },
+  "27": {
+   "kod": "orman_tundra",
+   "ad": "Orman tundrası",
+   "ne": "Tundra içinde seyrek, bodur ağaç kümeleri; ağaç sınırının geçiş kuşağı.",
+   "ornek": "Kuzey Kanada ağaç sınırı, Kola Yarımadası",
+   "renk": [
+    125,
+    150,
+    130
+   ],
+   "pay": 0.0048
+  },
+  "28": {
+   "kod": "orman_savan",
+   "ad": "Orman ve savan mozaiği",
+   "ne": "Savan içinde nehir boyu galeri ormanları ve orman adaları.",
+   "ornek": "Gine savanı, Kongo Havzası'nın kenarı",
+   "renk": [
+    110,
+    160,
+    75
+   ],
+   "pay": 0.0022
+  },
+  "29": {
    "kod": "dag_alp",
    "ad": "Kayalık yüksek dağlar",
    "ne": "Ağaç sınırının üstünde çıplak kaya, moloz ve yaz sonuna kalan kar.",
@@ -306,9 +354,9 @@
     130,
     128
    ],
-   "pay": 0.0047
+   "pay": 0.0044
   },
-  "26": {
+  "30": {
    "kod": "dag_cayir",
    "ad": "Alpin çayırlı dağlar",
    "ne": "Ağaç sınırının üstünde çayır ve alçak çalı, aşağıda orman kuşağı.",
@@ -318,9 +366,9 @@
     160,
     130
    ],
-   "pay": 0.0011
+   "pay": 0.0008
   },
-  "27": {
+  "31": {
    "kod": "dag_tropik",
    "ad": "Bulut ormanlı tropik dağlar",
    "ne": "Sisli, yosunlu, sık ormanla kaplı dik yamaçlar.",
@@ -330,9 +378,9 @@
     100,
     70
    ],
-   "pay": 0.0068
+   "pay": 0.0065
   },
-  "28": {
+  "32": {
    "kod": "dag_orman",
    "ad": "Ormanlı dağlar",
    "ne": "Yaprak döken ve karışık ormanla kaplı dağlar; vadilerde çayırlar.",
@@ -342,9 +390,9 @@
     110,
     60
    ],
-   "pay": 0.0136
+   "pay": 0.0131
   },
-  "29": {
+  "33": {
    "kod": "dag_igne",
    "ad": "İğne yapraklı dağlar",
    "ne": "Çam, ladin, köknar ormanlı yamaçlar; dorukta kaya.",
@@ -354,9 +402,9 @@
     90,
     70
    ],
-   "pay": 0.0107
+   "pay": 0.0112
   },
-  "30": {
+  "34": {
    "kod": "dag_maki",
    "ad": "Makili dağlar",
    "ne": "Kuru yazlı dağlar: maki, seyrek meşe ve çam, taşlı yamaçlar.",
@@ -368,7 +416,7 @@
    ],
    "pay": 0.0038
   },
-  "31": {
+  "35": {
    "kod": "dag_kurak",
    "ad": "Çıplak kurak dağlar",
    "ne": "Bitkisiz ya da seyrek çalılı kaya dağları; renkli katmanlar, moloz yelpazeleri.",
@@ -378,9 +426,9 @@
     150,
     110
    ],
-   "pay": 0.0251
+   "pay": 0.0253
   },
-  "32": {
+  "36": {
    "kod": "dag_savan",
    "ad": "Ağaçlıklı kuru dağlar",
    "ne": "Mevsimlik kuru, seyrek ağaçlı ve çalılı dağ yamaçları.",
@@ -390,9 +438,9 @@
     140,
     80
    ],
-   "pay": 0.0175
+   "pay": 0.0172
   },
-  "33": {
+  "37": {
    "kod": "dag_tundra",
    "ad": "Tundra dağları",
    "ne": "Kuzeyde ağaçsız, yuvarlak dağlar; liken, yosun, kaya.",
@@ -402,9 +450,9 @@
     160,
     160
    ],
-   "pay": 0.0077
+   "pay": 0.0076
   },
-  "34": {
+  "38": {
    "kod": "tepe_tropik",
    "ad": "Ormanlı tropik tepeler",
    "ne": "Sık yağmur ormanıyla örtülü dalgalı tepeler.",
@@ -414,9 +462,9 @@
     120,
     70
    ],
-   "pay": 0.0084
+   "pay": 0.0086
   },
-  "35": {
+  "39": {
    "kod": "tepe_orman",
    "ad": "Ormanlı tepeler",
    "ne": "Yaprak döken ve karışık ormanlı yuvarlak tepeler, vadilerde çayır.",
@@ -426,9 +474,9 @@
     130,
     70
    ],
-   "pay": 0.0201
+   "pay": 0.0224
   },
-  "36": {
+  "40": {
    "kod": "tepe_igne",
    "ad": "İğne yapraklı tepeler",
    "ne": "Tayga ile örtülü alçak tepeler ve aralarında göller.",
@@ -438,9 +486,9 @@
     105,
     80
    ],
-   "pay": 0.0243
+   "pay": 0.0255
   },
-  "37": {
+  "41": {
    "kod": "tepe_maki",
    "ad": "Makili tepeler",
    "ne": "Kuru yazlı yuvarlak tepeler: maki, zeytinlik benzeri seyrek ağaç, taşlık.",
@@ -450,9 +498,9 @@
     150,
     90
    ],
-   "pay": 0.0059
+   "pay": 0.0063
   },
-  "38": {
+  "42": {
    "kod": "tepe_savan",
    "ad": "Savan tepeleri",
    "ne": "Otlu, seyrek ağaçlı dalgalı tepeler.",
@@ -462,9 +510,9 @@
     170,
     90
    ],
-   "pay": 0.0347
+   "pay": 0.0336
   },
-  "39": {
+  "43": {
    "kod": "tepe_bozkir",
    "ad": "Bozkır tepeleri",
    "ne": "Ağaçsız, otlu, yuvarlak tepeler; yazın sarı.",
@@ -474,9 +522,9 @@
     200,
     130
    ],
-   "pay": 0.02
+   "pay": 0.0168
   },
-  "40": {
+  "44": {
    "kod": "tepe_col",
    "ad": "Kayalık çöl tepeleri",
    "ne": "Çıplak, rüzgârla aşınmış taşlı tepeler.",
@@ -486,9 +534,9 @@
     175,
     130
    ],
-   "pay": 0.0394
+   "pay": 0.0396
   },
-  "41": {
+  "45": {
    "kod": "tepe_tundra",
    "ad": "Tundra tepeleri",
    "ne": "Ağaçsız yuvarlak tepeler, liken ve göllerle.",
@@ -498,9 +546,9 @@
     170,
     165
    ],
-   "pay": 0.0097
+   "pay": 0.0086
   },
-  "42": {
+  "46": {
    "kod": "plato_orman",
    "ad": "Ormanlı plato",
    "ne": "Ormanla örtülü yüksek düzlük, kenarları derin vadilerle yarılmış.",
@@ -510,9 +558,9 @@
     125,
     80
    ],
-   "pay": 0.0243
+   "pay": 0.0267
   },
-  "43": {
+  "47": {
    "kod": "plato_savan",
    "ad": "Savan platosu",
    "ne": "Otlu, seyrek ağaçlı yüksek düzlük.",
@@ -522,9 +570,9 @@
     170,
     95
    ],
-   "pay": 0.0349
+   "pay": 0.0336
   },
-  "44": {
+  "48": {
    "kod": "plato_bozkir",
    "ad": "Bozkır platosu",
    "ne": "Ağaçsız, otlu yüksek düzlük ve kenarında basamaklar.",
@@ -534,9 +582,9 @@
     205,
     140
    ],
-   "pay": 0.0109
+   "pay": 0.0078
   },
-  "45": {
+  "49": {
    "kod": "plato_col",
    "ad": "Taşlı çöl platosu",
    "ne": "Çakıl ve taşla kaplı çöl yaylası (hamada); dik kenarlı.",
@@ -546,9 +594,9 @@
     190,
     140
    ],
-   "pay": 0.0273
+   "pay": 0.0269
   },
-  "46": {
+  "50": {
    "kod": "plato_soguk",
    "ad": "Soğuk plato",
    "ne": "Tundra ya da tayga ile örtülü yüksek düzlük, buzul izli.",
@@ -558,9 +606,9 @@
     150,
     140
    ],
-   "pay": 0.0234
+   "pay": 0.0257
   },
-  "47": {
+  "51": {
    "kod": "ova_tropik",
    "ad": "Yağmur ormanı ovası",
    "ne": "Sık, çok katlı yağmur ormanı; kıvrımlı kahverengi nehirler.",
@@ -570,9 +618,9 @@
     110,
     60
    ],
-   "pay": 0.0044
+   "pay": 0.0046
   },
-  "48": {
+  "52": {
    "kod": "ova_mevsim",
    "ad": "Mevsimsel orman ovası",
    "ne": "Kuru mevsimde yaprağını döken tropik orman düzlüğü.",
@@ -584,7 +632,7 @@
    ],
    "pay": 0.0
   },
-  "49": {
+  "53": {
    "kod": "ova_savan",
    "ad": "Savan ovası",
    "ne": "Uzun otlar arasında tek tük ağaç; kurak mevsimde sararır.",
@@ -594,9 +642,9 @@
     180,
     90
    ],
-   "pay": 0.0197
+   "pay": 0.0193
   },
-  "50": {
+  "54": {
    "kod": "ova_agaclik",
    "ad": "Kuru ağaçlık ovası",
    "ne": "Seyrek ağaçlı açık orman; yerde ot.",
@@ -606,9 +654,9 @@
     160,
     80
    ],
-   "pay": 0.0221
+   "pay": 0.0224
   },
-  "51": {
+  "55": {
    "kod": "ova_dikenli",
    "ad": "Dikenli çalılık ovası",
    "ne": "Akasya ve dikenli çalı; kurak, sıcak düzlük.",
@@ -618,9 +666,9 @@
     175,
     110
    ],
-   "pay": 0.0444
+   "pay": 0.0446
   },
-  "52": {
+  "56": {
    "kod": "ova_maki",
    "ad": "Makili kıyı ovası",
    "ne": "Kuru yazlı ova: maki, seyrek ağaç, sarı otlar.",
@@ -632,7 +680,7 @@
    ],
    "pay": 0.0053
   },
-  "53": {
+  "57": {
    "kod": "ova_ilik",
    "ad": "Ilık orman ovası",
    "ne": "Her dem yeşil geniş yapraklı orman; nemli, ılık düzlük.",
@@ -644,7 +692,7 @@
    ],
    "pay": 0.0025
   },
-  "54": {
+  "58": {
    "kod": "ova_orman",
    "ad": "Ilıman orman ovası",
    "ne": "Yaprak döken orman, açıklıklar ve çayırlar; dört mevsim belirgin.",
@@ -654,9 +702,9 @@
     145,
     75
    ],
-   "pay": 0.0131
+   "pay": 0.0166
   },
-  "55": {
+  "59": {
    "kod": "ova_karisik",
    "ad": "Karışık orman ovası",
    "ne": "Meşe, huş ve çamın karıştığı serin orman düzlüğü.",
@@ -666,9 +714,9 @@
     125,
     85
    ],
-   "pay": 0.0446
+   "pay": 0.0591
   },
-  "56": {
+  "60": {
    "kod": "ova_tayga",
    "ad": "Tayga ovası",
    "ne": "Ufka kadar iğne yapraklı orman; bataklıklar ve göller.",
@@ -678,9 +726,9 @@
     100,
     75
    ],
-   "pay": 0.0292
+   "pay": 0.056
   },
-  "57": {
+  "61": {
    "kod": "ova_cayir",
    "ad": "Uzun otlu çayır",
    "ne": "Kara topraklı, nemli bozkır; yazın diz boyu ot.",
@@ -690,9 +738,9 @@
     190,
     100
    ],
-   "pay": 0.0478
+   "pay": 0.0435
   },
-  "58": {
+  "62": {
    "kod": "ova_bozkir",
    "ad": "Kısa otlu bozkır",
    "ne": "Kuru, ağaçsız, ufka kadar düz otlak.",
@@ -702,9 +750,9 @@
     205,
     140
    ],
-   "pay": 0.0167
+   "pay": 0.0156
   },
-  "59": {
+  "63": {
    "kod": "ova_yaricol",
    "ad": "Soğuk yarı çöl",
    "ne": "Çalı ve tutam otların seyrek örttüğü çakıllı düzlük; kışı sert.",
@@ -716,7 +764,7 @@
    ],
    "pay": 0.0005
   },
-  "60": {
+  "64": {
    "kod": "ova_col",
    "ad": "Çakıllı çöl ovası",
    "ne": "Bitkisiz, düz, çakıl ve taşla kaplı sıcak çöl (reg).",
@@ -726,9 +774,9 @@
     205,
     160
    ],
-   "pay": 0.0004
+   "pay": 0.0003
   },
-  "61": {
+  "65": {
    "kod": "ova_tundra",
    "ad": "Tundra ovası",
    "ne": "Ağaçsız, düz; yazın çözülen bataklıklar ve sayısız göl.",
@@ -738,7 +786,7 @@
     180,
     175
    ],
-   "pay": 0.0134
+   "pay": 0.0127
   }
  }
 }
