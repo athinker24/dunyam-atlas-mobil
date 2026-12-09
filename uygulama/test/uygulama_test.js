@@ -376,7 +376,14 @@ const RENK = async () => { const A = window.__atlas, a = [];
       await y.goto(`http://127.0.0.1:${port}/gercek/`, { waitUntil: "load" });
       const ac = await y.waitForFunction(() => window.__gercek && document.querySelector("#yukleniyor").hidden, null, { timeout: 60000 }).then(() => true, () => false);
       if (ac) {
-        const ekr = (lon, lat) => y.evaluate(([lon, lat]) => { const V = window.__gercek.V; return { x: (lon + 180) * V.k + V.ox, y: (90 - lat) * V.k + V.oy }; }, [lon, lat]);
+        // Ekran noktası harita DURDUKTAN sonra hesaplanır: ayrıntı kartı kapanınca harita noktayı geri kaydırıyor; kayarken
+        // hesaplanan nokta GitHub'ın yavaş koşucusunda başka yere düşüyordu (9 Aralık: Amazon'a dokunuş denize ve başka ormana)
+        const ekr = (lon, lat) => y.evaluate(([lon, lat]) => new Promise(bitti => {
+          let son = "", ayni = 0, n = 0;
+          const bak = () => { const V = window.__gercek.V, a = V.k + "," + V.ox + "," + V.oy;
+            ayni = a === son ? ayni + 1 : 0; son = a;
+            if (ayni >= 10 || ++n > 300) bitti({ x: (lon + 180) * V.k + V.ox, y: (90 - lat) * V.k + V.oy }); else requestAnimationFrame(bak); };
+          bak(); }), [lon, lat]);
         const n = await ekr(32.85, 39.93); await y.touchscreen.tap(n.x, n.y);
         await y.waitForFunction(() => /Türkiye/.test(document.querySelector("#cagri .c-alt").textContent), null, { timeout: 10000 }).catch(() => {});   // balon önce kısmi (yükseklik, sınıf), iklim gelince tam, yer adı en sonda
         const cg = await y.evaluate(() => document.querySelector("#cagri").textContent);
@@ -446,7 +453,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
             await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Bitki").click());
             await y.waitForFunction(() => window.__gercek.durum().katman === "bitki", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
             const am = await ekr(-62, -4); await y.touchscreen.tap(am.x, am.y);
-            await y.waitForFunction(() => /orman/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+            await y.waitForFunction(() => /Tropikal yağmur ormanı/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
             const bb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
             await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
             const bk = await y.evaluate(() => ["Bitki örtüsü", "Hayvan topluluğu", "Tür zenginliği"].every(a => [...document.querySelectorAll("#detay .kalem")].some(e => e.textContent.includes(a))));
