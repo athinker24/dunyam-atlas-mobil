@@ -72,3 +72,10 @@ Dünyam: sulak alan topluluğu %6,6 → 5,6; Tuzak Çanağı'nda %12 → %10, bo
 Zenginlik sınıf eşikleri (karar bekliyor): formül gerçek Dünya'da tür sayılarının sırasını iyi veriyor (Spearman 0,86), ama
 sınıflar fazla yüksek (yüksek ve çok yüksek %32, gözlem %6). Eşikler gözlenen sınıf paylarına göre ayarlanırsa (0,30 / 0,77 /
 0,82 / 0,92) sınıf uyumu %51 → %65; Dünyam'da yüksek ve çok yüksek %19 → %1 olur.
+
+## Renkler (9 Aralık)
+
+Sahibi bütün sınıflı katmanlar için: "Hiç biri güzel gözükmüyor. Okunabilir de değil"; araştırma ve plan
+`belge/arastirma/KATMAN_TASARIMI.md`. 3. aşamada görselle seçtiği "Yeni paleti al": biyom, örtü yapısı ve hayvan topluluğu
+Görünüm'ün doğal renk ailelerinde; aynı ailedeki sınıflar yakın tonlarda (`*_RENK` sözlükleri). Tür zenginliğinin renk
+geçişi değişmedi (sahibi: "Şimdiki").

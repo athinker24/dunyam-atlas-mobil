@@ -344,3 +344,9 @@ seçilen "Yumuşatma yok": paylar ve renk alanları yumuşatılmaz, sınırları
 
 **2. aşama, balon ve kart (9 Aralık):** sahibi: "renkler ile tıklandığında çıkan şeyler birbirine uymuyor". Balon ve
 kart artık haritadaki örtüyü ve rengi yazar, tür altında; lejanta savan eklendi; tür ve örtü çelişkisi %17,6 → %5,5.
+
+**3. aşama, Bitki ve Hayvan (9 Aralık):** biyom, örtü yapısı ve hayvan topluluğu için Görünüm'ün doğal renk ailelerinden
+palet (aynı ailedeki sınıflar yakın tonlarda: tropik orman mavimsi koyu yeşil, savan ve kuru orman zeytin, ılıman orman
+taze yeşiller, kuzey ormanı koyu deniz yeşili, maki ve çalılık zeytin kahve, bozkır saman, tundra gri yeşil, çöl kum, buz
+beyaz; topluluk kendi biyomunun rengiyle; en yakın iki biyom arasında ΔE 9). Sahibi: "Yeni paleti al". Tür zenginliği için
+üç renk geçişi sunuldu (şimdiki mordan sarıya, soğuktan sıcağa, açık yeşilden koyuya); sahibi: "Şimdiki".

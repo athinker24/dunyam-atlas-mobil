@@ -86,6 +86,10 @@ BIYOM = {
          "Klamath Dağları (Kaliforniya), Yeni Kaledonya makisi, Balkanların serpantin tepeleri", (122, 132, 96)),
 }
 BIYOM = {k: v[:-1] + (_ton(v[-1]),) for k, v in BIYOM.items()}  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
+# 9 Aralık, KATMAN_TASARIMI 3. aşama (sahibi görselle: "Yeni paleti al"): Görünüm'ün doğal renk aileleri; aynı ailedeki
+# sınıflar yakın tonlarda (ılıman orman taze yeşiller, kuzey ormanı koyu deniz yeşili, çöl kum, bozkır saman)
+BIYOM_RENK = {1: (14, 88, 60), 2: (52, 118, 54), 3: (150, 148, 58), 16: (112, 122, 46), 4: (48, 130, 78), 5: (96, 146, 44), 6: (76, 108, 58), 7: (26, 66, 62), 8: (70, 96, 84), 9: (128, 120, 56), 10: (178, 140, 82), 17: (106, 112, 84), 11: (214, 186, 104), 12: (150, 152, 142), 13: (238, 212, 150), 14: (206, 188, 156), 15: (244, 247, 250)}
+BIYOM = {k: v[:-1] + (BIYOM_RENK[k],) for k, v in BIYOM.items()}
 # Serpantin kuralı (8 Aralık, sahibi: "hepsini yap"): ofiyolit (uretim/kaya/kaya_taslak.py, açıktaki ana kaya) üstünde
 # orman ve ağaçlık biyomları serpantin çalılığına döner (Brady vd. 2005, "Evolutionary ecology of plant adaptation to
 # serpentine soils"; Kruckeberg 2002). Otlak, çöl, tundra değişmez: zaten ağaçsızlar.

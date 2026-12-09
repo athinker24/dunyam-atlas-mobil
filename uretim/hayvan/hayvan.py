@@ -56,6 +56,10 @@ TOPLULUK = {
     11: ("Buz", "Kalıcı buz örtüsü: kara hayvanı yok denecek kadar az.", "kıyıda fok ve deniz kuşları", "Antarktika, Grönland'ın içi", (232, 236, 240)),
 }
 TOPLULUK = {k: v[:-1] + (_ton(v[-1]),) for k, v in TOPLULUK.items()}  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
+# 9 Aralık, KATMAN_TASARIMI 3. aşama (sahibi görselle: "Yeni paleti al"): Görünüm'ün doğal renk aileleri; aynı ailedeki
+# sınıflar yakın tonlarda (ılıman orman taze yeşiller, kuzey ormanı koyu deniz yeşili, çöl kum, bozkır saman)
+TOPLULUK_RENK = {1: (14, 88, 60), 2: (150, 148, 58), 3: (84, 140, 44), 4: (128, 120, 56), 5: (214, 186, 104), 6: (26, 66, 62), 7: (150, 152, 142), 8: (238, 212, 150), 9: (150, 112, 104), 10: (60, 130, 140), 11: (244, 247, 250)}
+TOPLULUK = {k: v[:-1] + (TOPLULUK_RENK[k],) for k, v in TOPLULUK.items()}
 BIYOM_TOPLULUK = {1: (1, 2), 2: (3, 10, 16), 3: (4, 5, 6, 8), 4: (9, 17), 5: (11,), 6: (7,), 7: (12,), 8: (13, 14), 11: (15,)}
 # lejant için kısa ad (dar ekranda üç sütun)
 KISA = {2: "Savan", 5: "Bozkır", 7: "Tundra", 10: "Sulak alan"}

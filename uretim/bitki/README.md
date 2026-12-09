@@ -258,3 +258,10 @@ koşullar sınırı oynatır.
 → %11,9, soğuk çöl %15,7 → %16,0); sınırlar loblu ve dilli. Katsayılar kaynaklardaki büyüklüklerden seçildi, gerçek
 Dünya'da ayarlanmadı: gerçek iklim verisi bu yerel çeşitliliği zaten içerir, Gerçek Dünya atlasındaki bitki modeli
 düzeltmesiz koşar.
+
+## Renkler (9 Aralık)
+
+Sahibi bütün sınıflı katmanlar için: "Hiç biri güzel gözükmüyor. Okunabilir de değil"; araştırma ve plan
+`belge/arastirma/KATMAN_TASARIMI.md`. 3. aşamada görselle seçtiği "Yeni paleti al": biyom, örtü yapısı ve hayvan topluluğu
+Görünüm'ün doğal renk ailelerinde; aynı ailedeki sınıflar yakın tonlarda (`*_RENK` sözlükleri). Tür zenginliğinin renk
+geçişi değişmedi (sahibi: "Şimdiki").
