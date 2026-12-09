@@ -1,0 +1,98 @@
+"""Görünüm: doğal renk portresi (9 Aralık; belge/arastirma/KATMAN_TASARIMI.md §3.3, sahibinin kapsam kararı "İçerik de").
+
+Görünüm katmanı 70 türlü bir sınıf haritası yerine Hal Shelton'un ve Natural Earth II'nin doğal renk geleneğinde bir
+portredir: her pikselin rengi ağaç, ot, çalı ve çıplak zemin paylarının karışımıdır (Patterson ve Kelso 2004'ün MODIS VCF
+yolu). Paylar örtü yapısından (uretim/bitki/yapi.py), ağaç rengi biyomdan, ot rengi kuraklık ve yaz sıcaklığından, çıplak
+zeminin rengi yüzey çökeli ve ana kayadan; üstüne buz ve sulak alan. Paylar ve renk alanları yumuşatılır: doğada
+keskin olmayan geçiş haritada da yumuşak (Shelton). Türler (gorunum.py) kartta kalır.
+
+Çıktı data/gorunum.png yerine geçecek paletli görsel (indeks 0 boş, 255 renge nicelenmiş).
+python uretim/gorunum/dogal.py [cikti.png] [sigma]
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+BURASI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(BURASI, "..", "ortak")); import yollar as _Y  # noqa: E402
+_Y.ekle("ortak", "toprak", "su", "iklim")
+KOK = _Y.KOK
+
+# ağaç rengi, biyoma göre (Shelton ve Tóth geleneği: yağmur ormanı en koyu ve mavimsi, kuru orman zeytin)
+AGAC = {1: (30, 74, 40), 2: (46, 88, 42), 3: (92, 100, 52), 4: (48, 86, 48), 5: (64, 100, 50), 6: (48, 82, 52),
+        7: (40, 68, 52), 8: (60, 82, 54), 9: (88, 98, 58), 10: (112, 106, 68), 11: (100, 104, 60), 12: (80, 88, 66),
+        13: (112, 106, 68), 14: (104, 100, 70), 15: (80, 88, 66), 16: (98, 100, 54), 17: (82, 92, 62)}
+OT_NEMLI, OT_KURU, OT_SOGUK = (146, 156, 80), (192, 174, 112), (142, 146, 120)
+CALI_NEMLI, CALI_KURU = (112, 112, 72), (156, 140, 98)
+ZEMIN = dict(col=(224, 202, 160), kumul=(234, 210, 152), tuzla=(238, 236, 226), los=(212, 190, 148),
+             koyu=(112, 100, 94), kristal=(198, 180, 162), kirmizi=(206, 168, 128), soguk=(156, 152, 148))
+BUZ, SULAK = (244, 247, 250), (86, 118, 98)
+# örtü yapısı (1 kapalı orman … 7 çıplak) → ağaç, ot, çalı, çıplak payı
+PAY = {1: (0.9, 0.1, 0.0, 0.0), 2: (0.45, 0.45, 0.0, 0.1), 3: (0.1, 0.25, 0.45, 0.2), 4: (0.03, 0.9, 0.0, 0.07),
+       5: (0.0, 0.65, 0.0, 0.35), 6: (0.0, 0.2, 0.2, 0.6), 7: (0.0, 0.0, 0.0, 1.0)}
+
+
+def portre(sigma=1.5, renk_sigma=3.0):
+    import ince, toprak as TP
+    I = ince.ince_oku()
+    kb, Tc, Tw, alfa = I["k"], I["Tc"], I["Tw"], I["alfa"]
+    kara = I["kara"] & (kb > 0)
+    H, W = kb.shape
+    kes = [float(v) for v in I["kesit"]]
+    bv = np.array(Image.open(os.path.join(KOK, "data", "bitki_veri.png")))
+    yap = (bv[..., 0] >> 5).astype(int); biy = (bv[..., 0] & 31).astype(int)
+    ana, ortu, ot = TP.kaya_oku(kes, (H, W), tur=True)
+    sulak = np.array(Image.open(os.path.join(KOK, "data", "hayvan_veri.png")))[..., 0] == 10
+    yum = lambda a, s=sigma: ndimage.gaussian_filter(a.astype(np.float32), s)
+    agirlik = np.maximum(yum(kara), 1e-3)
+    # paylar, yumuşatılmış (karada normalize)
+    pay = np.zeros((4, H, W), np.float32)
+    for k, p in PAY.items():
+        m = (yap == k) & kara
+        for i in range(4):
+            pay[i] += m * p[i]
+    pay = np.stack([yum(pay[i] * kara) / agirlik for i in range(4)])
+    pay /= np.maximum(pay.sum(0), 1e-3)
+    # renk alanları (geniş yumuşatma: biyomdan biyoma renk akar)
+    def alan(renk_haritasi):
+        return np.stack([yum(renk_haritasi[..., c] * kara, renk_sigma) / np.maximum(yum(kara, renk_sigma), 1e-3) for c in range(3)], -1)
+    agac = np.zeros((H, W, 3), np.float32)
+    for b, r in AGAC.items():
+        agac[biy == b] = r
+    agac = alan(agac)
+    kuru = np.clip((0.6 - alfa) / 0.45, 0, 1)[..., None]                  # 0 nemli, 1 kurak
+    soguk = np.clip((12 - Tw) / 6, 0, 1)[..., None]                       # yaz serinse ot tundra grisine
+    ot_r = np.array(OT_NEMLI) * (1 - kuru) + np.array(OT_KURU) * kuru
+    ot_r = ot_r * (1 - soguk) + np.array(OT_SOGUK) * soguk
+    cali = np.array(CALI_NEMLI) * (1 - kuru) + np.array(CALI_KURU) * kuru
+    zemin = np.zeros((H, W, 3), np.float32); zemin[:] = ZEMIN["col"]
+    zemin[np.isin(ana, ["kalkan", "kok", "granit", "eskikiv", "mermer"])] = ZEMIN["kristal"]
+    zemin[np.isin(ana, ["bazalt", "yarik", "ofiyolit", "yesiltas", "yay"])] = ZEMIN["koyu"]
+    zemin[np.isin(ana, ["molas", "tuz"])] = ZEMIN["kirmizi"]
+    zemin[ot == 2] = ZEMIN["kumul"]; zemin[ot == 3] = ZEMIN["los"]; zemin[ot == 6] = ZEMIN["tuzla"]
+    sg = (Tw < 10)
+    zemin[sg] = zemin[sg] * 0.4 + np.array(ZEMIN["soguk"]) * 0.6
+    zemin = alan(zemin)
+    c = pay[0][..., None] * agac + pay[1][..., None] * ot_r + pay[2][..., None] * cali + pay[3][..., None] * zemin
+    s = yum(sulak & kara)[..., None] / agirlik[..., None]
+    c = c * (1 - 0.55 * s) + np.array(SULAK) * 0.55 * s
+    b = np.clip(yum(I["buzul"] | (kb == 15)) / agirlik, 0, 1)[..., None]
+    c = c * (1 - b) + np.array(BUZ) * b
+    return np.clip(c, 0, 255), kara
+
+
+def yaz(c, kara, yol):
+    rgb = Image.fromarray(np.where(kara[..., None], c, 0).astype(np.uint8), "RGB")
+    q = rgb.quantize(255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    idx = np.array(q).astype(np.uint16) + 1; idx[~kara] = 0
+    pal = [12, 24, 34] + q.getpalette()[:255 * 3]
+    o = Image.fromarray(idx.astype(np.uint8), "P"); o.putpalette(pal + [0] * (768 - len(pal)))
+    o.save(yol, optimize=True, transparency=0)
+
+
+if __name__ == "__main__":
+    yol = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BURASI, "_dogal.png")
+    sig = float(sys.argv[2]) if len(sys.argv) > 2 else 1.5
+    c, kara = portre(sig, 2 * sig)
+    yaz(c, kara, yol)
+    print(yol)
