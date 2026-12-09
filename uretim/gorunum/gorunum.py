@@ -37,7 +37,7 @@ TURLER = [
     ("volkan", "Volkan dağları", "Koni biçimli volkanlar, lav akıntıları ve kül örtüsü; yamaçlarda verimli kara toprak.", "Kamçatka, Orta And volkanları, Java", (150, 70, 60)),
     ("buzul_dag", "Buzul oyması yüksek dağlar", "Sivri doruklar, sirkler, U biçimli vadiler ve dağ gölleri; buzullar hâlâ yüksekte.", "Alpler, Patagonya Andları", (120, 136, 160)),
     ("fiyort", "Fiyortlu kıyı dağları", "Buzulun oyduğu vadilere deniz dolmuş; dik kaya duvarları denizden yükselir.", "Norveç kıyısı, Güney Şili", (84, 110, 140)),
-    ("kalkan_gol", "Göllü kazınmış kalkan", "Kıta buzunun kazıdığı alçak kaya tümsekleri arasında sayısız göl, ince toprak, iğne yapraklı orman.", "Kanada Kalkanı, Finlandiya", (96, 140, 130)),
+    ("kalkan_gol", "Buzun kazıdığı kalkan", "Kıta buzunun kazıp cilaladığı alçak kaya tümsekleri; ince toprak, çıplak kaya yüzeyleri, aralarda bataklık.", "Kanada Kalkanı, Finlandiya", (96, 140, 130)),
     ("moren", "Moren ve buzul ovası", "Buzun bıraktığı tepecikler, dolambaçlı sırtlar (esker), çakıllı düzlükler ve göller.", "Kuzey Almanya ve Polonya ovası, Wisconsin", (150, 168, 150)),
     ("delta", "Delta", "Nehrin denize döküldüğü yerde kollara ayrılan, bataklıklı, çok düz alüvyon ovası.", "Nil, Mekong, Ganj deltaları", (90, 150, 170)),
     ("turbalik", "Turbalık ve bataklık ovası", "Soğuk ve ıslak düzlükte göller, turba yatakları ve seyrek ağaçlı bataklık.", "Batı Sibirya ovası, Hudson Körfezi ovası", (104, 120, 100)),
@@ -58,55 +58,127 @@ TURLER = [
     ("yayla_bozkir", "Yüksek bozkır yaylası", "Yüksekte geniş, ağaçsız otlak düzlüğü; serin yaz, sert kış.", "Moğolistan yaylası, Orta Anadolu", (200, 190, 130)),
     ("yayla_cayir", "Yüksek çayır yaylası", "Yağışlı yüksek yayla; yeşil çayırlar, derin vadiler, dağınık orman.", "Etiyopya yaylası, Lesotho", (150, 180, 110)),
     # --- geçiş türleri (çevreye göre; 9 Aralık, sahibi: "Mesela yanında çöl olan bozkır başka, orman olan başka profillenebilir") ---
-    ("orman_bozkir", "Orman bozkırı", "Otlak içinde ağaç adaları ve koruluklar; ormanın bozkıra geçtiği kuşak.", "Ukrayna ve Güney Rusya orman bozkırı, Kanada çayır parkı", (160, 175, 95)),
-    ("col_bozkir", "Çöl kenarı bozkırı", "Seyrek tutam otlar ve bodur çalı; bozkırın çöle geçtiği kuru kuşak.", "Kazakistan'ın güneyi, Gobi'nin kuzey kenarı", (222, 196, 140)),
-    ("orman_tundra", "Orman tundrası", "Tundra içinde seyrek, bodur ağaç kümeleri; ağaç sınırının geçiş kuşağı.", "Kuzey Kanada ağaç sınırı, Kola Yarımadası", (125, 150, 130)),
-    ("orman_savan", "Orman ve savan mozaiği", "Savan içinde nehir boyu galeri ormanları ve orman adaları.", "Gine savanı, Kongo Havzası'nın kenarı", (110, 160, 75)),
+    ("orman_bozkir", "Orman bozkırı", "Otlak içinde ağaç adaları ve koruluklar; ormanın bozkıra geçtiği kuşak.", "Ukrayna ve Güney Rusya orman bozkırı, Kanada çayır parkı", None),
+    ("col_bozkir", "Çöl kenarı bozkırı", "Seyrek tutam otlar ve bodur çalı; bozkırın çöle geçtiği kuru kuşak.", "Kazakistan'ın güneyi, Gobi'nin kuzey kenarı", None),
+    ("orman_tundra", "Orman tundrası", "Tundra içinde seyrek, bodur ağaç kümeleri; ağaç sınırının geçiş kuşağı.", "Kuzey Kanada ağaç sınırı, Kola Yarımadası", None),
+    ("orman_savan", "Orman ve savan mozaiği", "Savan içinde nehir boyu galeri ormanları ve orman adaları.", "Gine savanı, Kongo Havzası'nın kenarı", None),
     # --- dağlar ---
-    ("dag_alp", "Kayalık yüksek dağlar", "Ağaç sınırının üstünde çıplak kaya, moloz ve yaz sonuna kalan kar.", "Himalaya, Pamir", (140, 130, 128)),
-    ("dag_cayir", "Alpin çayırlı dağlar", "Ağaç sınırının üstünde çayır ve alçak çalı, aşağıda orman kuşağı.", "Kafkaslar, Kayalık Dağlar", (150, 160, 130)),
-    ("dag_tropik", "Bulut ormanlı tropik dağlar", "Sisli, yosunlu, sık ormanla kaplı dik yamaçlar.", "And doğu yamaçları, Borneo dağları", (30, 100, 70)),
-    ("dag_orman", "Ormanlı dağlar", "Yaprak döken ve karışık ormanla kaplı dağlar; vadilerde çayırlar.", "Karpatlar, Appalaşlar", (60, 110, 60)),
-    ("dag_igne", "İğne yapraklı dağlar", "Çam, ladin, köknar ormanlı yamaçlar; dorukta kaya.", "Kanada Kayalıkları, Ural", (50, 90, 70)),
-    ("dag_maki", "Makili dağlar", "Kuru yazlı dağlar: maki, seyrek meşe ve çam, taşlı yamaçlar.", "Toroslar'ın güneyi, Sierra Nevada (Kaliforniya)", (130, 130, 80)),
-    ("dag_kurak", "Çıplak kurak dağlar", "Bitkisiz ya da seyrek çalılı kaya dağları; renkli katmanlar, moloz yelpazeleri.", "Atlas'ın güneyi, Zagros, Sina", (190, 150, 110)),
-    ("dag_savan", "Ağaçlıklı kuru dağlar", "Mevsimlik kuru, seyrek ağaçlı ve çalılı dağ yamaçları.", "Doğu Afrika dağları, Batı Ghatlar'ın kuru yüzü", (150, 140, 80)),
-    ("dag_tundra", "Tundra dağları", "Kuzeyde ağaçsız, yuvarlak dağlar; liken, yosun, kaya.", "Kuzey Ural, Brooks Sıradağları", (150, 160, 160)),
+    ("dag_alp", "Kayalık yüksek dağlar", "Ağaç sınırının üstünde çıplak kaya, moloz ve yaz sonuna kalan kar.", "Himalaya, Pamir", None),
+    ("dag_cayir", "Alpin çayırlı dağlar", "Ağaç sınırının üstünde çayır ve alçak çalı, aşağıda orman kuşağı.", "Kafkaslar, Kayalık Dağlar", None),
+    ("dag_bulut", "Bulut ormanlı tropik dağlar", "1.200 m üstünde sisli, yosunlu, sık ormanla kaplı dik yamaçlar.", "And doğu yamaçları, Kinabalu", None),
+    ("dag_tropik", "Yağmur ormanlı dağlar", "Sık tropik ormanla kaplı dik, alçak dağlar; derin, nehirli vadiler.", "Guyana dağları, Kongo-Nil sırtının alçak yamaçları", None),
+    ("dag_bozkir", "Bozkır dağları", "Ağaçsız, otlu, yuvarlak sırtlı dağlar; yazın sararır, vadilerde söğüt ve kavak.", "Tiyanşan'ın kuzey etekleri, Doğu Anadolu dağları", None),
+    ("dag_orman", "Ormanlı dağlar", "Yaprak döken ve karışık ormanla kaplı dağlar; vadilerde çayırlar.", "Karpatlar, Appalaşlar", None),
+    ("dag_igne", "İğne yapraklı dağlar", "Çam, ladin, köknar ormanlı yamaçlar; dorukta kaya.", "Kanada Kayalıkları, Ural", None),
+    ("dag_maki", "Makili dağlar", "Kuru yazlı dağlar: maki, seyrek meşe ve çam, taşlı yamaçlar.", "Toroslar'ın güneyi, Sierra Nevada (Kaliforniya)", None),
+    ("dag_kurak", "Çıplak kurak dağlar", "Bitkisiz ya da seyrek çalılı kaya dağları; renkli katmanlar, moloz yelpazeleri.", "Atlas'ın güneyi, Zagros, Sina", None),
+    ("dag_savan", "Ağaçlıklı kuru dağlar", "Mevsimlik kuru, seyrek ağaçlı ve çalılı dağ yamaçları.", "Doğu Afrika dağları, Batı Ghatlar'ın kuru yüzü", None),
+    ("dag_tundra", "Tundra dağları", "Kuzeyde ağaçsız, yuvarlak dağlar; liken, yosun, kaya.", "Kuzey Ural, Brooks Sıradağları", None),
     # --- tepeler ---
-    ("tepe_tropik", "Ormanlı tropik tepeler", "Sık yağmur ormanıyla örtülü dalgalı tepeler.", "Kongo Havzası'nın kenarı, Kalimantan", (40, 120, 70)),
-    ("tepe_orman", "Ormanlı tepeler", "Yaprak döken ve karışık ormanlı yuvarlak tepeler, vadilerde çayır.", "Kara Orman, Ardenler", (80, 130, 70)),
-    ("tepe_igne", "İğne yapraklı tepeler", "Tayga ile örtülü alçak tepeler ve aralarında göller.", "Orta Sibirya, Laponya", (60, 105, 80)),
-    ("tepe_maki", "Makili tepeler", "Kuru yazlı yuvarlak tepeler: maki, zeytinlik benzeri seyrek ağaç, taşlık.", "Toskana, Ege kıyısı", (150, 150, 90)),
-    ("tepe_savan", "Savan tepeleri", "Otlu, seyrek ağaçlı dalgalı tepeler.", "Doğu Afrika yaylası, Brezilya Cerrado'su", (170, 170, 90)),
-    ("tepe_bozkir", "Bozkır tepeleri", "Ağaçsız, otlu, yuvarlak tepeler; yazın sarı.", "Orta Anadolu, Kazak tepeleri", (210, 200, 130)),
-    ("tepe_col", "Kayalık çöl tepeleri", "Çıplak, rüzgârla aşınmış taşlı tepeler.", "Sina, Sahra'nın Hoggar eteği", (210, 175, 130)),
-    ("tepe_tundra", "Tundra tepeleri", "Ağaçsız yuvarlak tepeler, liken ve göllerle.", "Kuzey Kanada, Kola", (160, 170, 165)),
+    ("tepe_tropik", "Ormanlı tropik tepeler", "Sık yağmur ormanıyla örtülü dalgalı tepeler.", "Kongo Havzası'nın kenarı, Kalimantan", None),
+    ("tepe_orman", "Ormanlı tepeler", "Yaprak döken ve karışık ormanlı yuvarlak tepeler, vadilerde çayır.", "Kara Orman, Ardenler", None),
+    ("tepe_igne", "İğne yapraklı tepeler", "Tayga ile örtülü alçak tepeler ve aralarında göller.", "Orta Sibirya, Laponya", None),
+    ("tepe_maki", "Makili tepeler", "Kuru yazlı yuvarlak tepeler: maki, zeytinlik benzeri seyrek ağaç, taşlık.", "Toskana, Ege kıyısı", None),
+    ("tepe_savan", "Savan tepeleri", "Otlu, seyrek ağaçlı dalgalı tepeler.", "Doğu Afrika yaylası, Brezilya Cerrado'su", None),
+    ("tepe_bozkir", "Bozkır tepeleri", "Ağaçsız, otlu, yuvarlak tepeler; yazın sarı.", "Orta Anadolu, Kazak tepeleri", None),
+    ("tepe_col", "Kayalık çöl tepeleri", "Çıplak, rüzgârla aşınmış taşlı tepeler.", "Sina, Sahra'nın Hoggar eteği", None),
+    ("tepe_tundra", "Tundra tepeleri", "Ağaçsız yuvarlak tepeler, liken ve göllerle.", "Kuzey Kanada, Kola", None),
     # --- masa ve plato ---
-    ("plato_orman", "Ormanlı plato", "Ormanla örtülü yüksek düzlük, kenarları derin vadilerle yarılmış.", "Ozark Platosu, Guyana masa dağları", (70, 125, 80)),
-    ("plato_savan", "Savan platosu", "Otlu, seyrek ağaçlı yüksek düzlük.", "Brezilya Planaltosu, Adamawa", (180, 170, 95)),
-    ("plato_bozkir", "Bozkır platosu", "Ağaçsız, otlu yüksek düzlük ve kenarında basamaklar.", "Büyük Ovalar'ın batısı, Ustyurt", (215, 205, 140)),
-    ("plato_col", "Taşlı çöl platosu", "Çakıl ve taşla kaplı çöl yaylası (hamada); dik kenarlı.", "Tademait, Arabistan platosu", (220, 190, 140)),
-    ("plato_soguk", "Soğuk plato", "Tundra ya da tayga ile örtülü yüksek düzlük, buzul izli.", "Putorana, Labrador", (130, 150, 140)),
+    ("plato_orman", "Ormanlı plato", "Ormanla örtülü yüksek düzlük, kenarları derin vadilerle yarılmış.", "Ozark Platosu, Guyana masa dağları", None),
+    ("plato_savan", "Savan platosu", "Otlu, seyrek ağaçlı yüksek düzlük.", "Brezilya Planaltosu, Adamawa", None),
+    ("plato_bozkir", "Bozkır platosu", "Ağaçsız, otlu yüksek düzlük ve kenarında basamaklar.", "Büyük Ovalar'ın batısı, Ustyurt", None),
+    ("plato_col", "Taşlı çöl platosu", "Çakıl ve taşla kaplı çöl yaylası (hamada); dik kenarlı.", "Tademait, Arabistan platosu", None),
+    ("plato_soguk", "Soğuk plato", "Tundra ya da tayga ile örtülü yüksek düzlük, buzul izli.", "Putorana, Labrador", None),
     # --- ovalar ---
-    ("ova_tropik", "Yağmur ormanı ovası", "Sık, çok katlı yağmur ormanı; kıvrımlı kahverengi nehirler.", "Amazon, Kongo Havzası", (20, 110, 60)),
-    ("ova_mevsim", "Mevsimsel orman ovası", "Kuru mevsimde yaprağını döken tropik orman düzlüğü.", "Hindiçin, Gran Chaco'nun nemli kesimi", (70, 140, 60)),
-    ("ova_savan", "Savan ovası", "Uzun otlar arasında tek tük ağaç; kurak mevsimde sararır.", "Serengeti, Llanos", (190, 180, 90)),
-    ("ova_agaclik", "Kuru ağaçlık ovası", "Seyrek ağaçlı açık orman; yerde ot.", "Miombo ormanları, Cerrado", (150, 160, 80)),
-    ("ova_dikenli", "Dikenli çalılık ovası", "Akasya ve dikenli çalı; kurak, sıcak düzlük.", "Sahel, Kalahari'nin kenarı", (200, 175, 110)),
-    ("ova_maki", "Makili kıyı ovası", "Kuru yazlı ova: maki, seyrek ağaç, sarı otlar.", "Andalusya ovaları, Kaliforniya Merkez Vadisi'nin kenarı", (165, 160, 100)),
-    ("ova_ilik", "Ilık orman ovası", "Her dem yeşil geniş yapraklı orman; nemli, ılık düzlük.", "Güney Çin, Güneydoğu ABD kıyı ovası", (50, 130, 80)),
-    ("ova_orman", "Ilıman orman ovası", "Yaprak döken orman, açıklıklar ve çayırlar; dört mevsim belirgin.", "Orta Avrupa ovası, Ohio Vadisi", (90, 145, 75)),
-    ("ova_karisik", "Karışık orman ovası", "Meşe, huş ve çamın karıştığı serin orman düzlüğü.", "Baltık ülkeleri, Büyük Göller çevresi", (80, 125, 85)),
-    ("ova_tayga", "Tayga ovası", "Ufka kadar iğne yapraklı orman; bataklıklar ve göller.", "Batı Sibirya'nın güneyi, Kanada'nın içi", (60, 100, 75)),
-    ("ova_cayir", "Uzun otlu çayır", "Kara topraklı, nemli bozkır; yazın diz boyu ot.", "Ukrayna bozkırı, Amerikan prerisi", (185, 190, 100)),
-    ("ova_bozkir", "Kısa otlu bozkır", "Kuru, ağaçsız, ufka kadar düz otlak.", "Kazak bozkırı, Moğolistan", (220, 205, 140)),
-    ("ova_yaricol", "Soğuk yarı çöl", "Çalı ve tutam otların seyrek örttüğü çakıllı düzlük; kışı sert.", "Gobi, Büyük Havza", (215, 195, 155)),
-    ("ova_col", "Çakıllı çöl ovası", "Bitkisiz, düz, çakıl ve taşla kaplı sıcak çöl (reg).", "Sahra'nın reg ovaları, Atacama'nın içi", (230, 205, 160)),
-    ("ova_tundra", "Tundra ovası", "Ağaçsız, düz; yazın çözülen bataklıklar ve sayısız göl.", "Yamal, Kuzey Alaska kıyı ovası", (165, 180, 175)),
+    ("ova_tropik", "Yağmur ormanı ovası", "Sık, çok katlı yağmur ormanı; kıvrımlı kahverengi nehirler.", "Amazon, Kongo Havzası", None),
+    ("ova_mevsim", "Mevsimsel orman ovası", "Kuru mevsimde yaprağını döken tropik orman düzlüğü.", "Hindiçin, Gran Chaco'nun nemli kesimi", None),
+    ("ova_savan", "Savan ovası", "Uzun otlar arasında tek tük ağaç; kurak mevsimde sararır.", "Serengeti, Llanos", None),
+    ("ova_agaclik", "Kuru ağaçlık ovası", "Seyrek ağaçlı açık orman; yerde ot.", "Miombo ormanları, Cerrado", None),
+    ("ova_dikenli", "Dikenli çalılık ovası", "Akasya ve dikenli çalı; kurak, sıcak düzlük.", "Sahel, Kalahari'nin kenarı", None),
+    ("ova_maki", "Makili kıyı ovası", "Kuru yazlı ova: maki, seyrek ağaç, sarı otlar.", "Andalusya ovaları, Kaliforniya Merkez Vadisi'nin kenarı", None),
+    ("ova_ilik", "Ilık orman ovası", "Her dem yeşil geniş yapraklı orman; nemli, ılık düzlük.", "Güney Çin, Güneydoğu ABD kıyı ovası", None),
+    ("ova_orman", "Ilıman orman ovası", "Yaprak döken orman, açıklıklar ve çayırlar; dört mevsim belirgin.", "Orta Avrupa ovası, Ohio Vadisi", None),
+    ("ova_karisik", "Karışık orman ovası", "Meşe, huş ve çamın karıştığı serin orman düzlüğü.", "Baltık ülkeleri, Büyük Göller çevresi", None),
+    ("ova_tayga", "Tayga ovası", "Ufka kadar iğne yapraklı orman; bataklıklar ve göller.", "Batı Sibirya'nın güneyi, Kanada'nın içi", None),
+    ("ova_cayir", "Uzun otlu çayır", "Kara topraklı, nemli bozkır; yazın diz boyu ot.", "Ukrayna bozkırı, Amerikan prerisi", None),
+    ("ova_bozkir", "Kısa otlu bozkır", "Kuru, ağaçsız, ufka kadar düz otlak.", "Kazak bozkırı, Moğolistan", None),
+    ("ova_yaricol", "Soğuk yarı çöl", "Çalı ve tutam otların seyrek örttüğü çakıllı düzlük; kışı sert.", "Gobi, Büyük Havza", None),
+    ("ova_sicak_yaricol", "Sıcak yarı çöl", "Kaktüs, akasya ve tutam otların seyrek örttüğü sıcak, kurak düzlük.", "Sonora Çölü, Thar", None),
+    ("ova_col", "Çakıllı çöl ovası", "Bitkisiz, düz, çakıl ve taşla kaplı sıcak çöl (reg).", "Sahra'nın reg ovaları, Atacama'nın içi", None),
+    ("ova_tundra", "Tundra ovası", "Ağaçsız, düz; yazın çözülen bataklıklar ve sayısız göl.", "Yamal, Kuzey Alaska kıyı ovası", None),
 ]
 KOD = {t[0]: i + 1 for i, t in enumerate(TURLER)}
-CEVRE = dict(orman_bozkir=0.25, col_bozkir=0.30, orman_tundra=0.25, orman_savan=0.30)   # çevredeki örtü payı eşikleri (seçim)
-EN_KUCUK_PX = 40
+
+# Genel türlerin renkleri sistemli (9 Aralık; elle seçilen renklerde 15 tür çifti ayırt edilemiyordu, CIELAB ΔE < 5):
+# renk tonu bitki ailesinden, açıklık yer şeklinden (ova en açık, dağ en koyu; kabartma gölgesi dağın biçimini ayrıca verir).
+AILE = {  # aile: tepedeki renk (sRGB)
+    "tropik": (40, 125, 70), "ilik": (60, 140, 100), "yaprak": (100, 150, 60), "karisik": (80, 125, 95), "igne": (45, 95, 80),
+    "maki": (140, 140, 70), "savan": (175, 165, 75), "agaclik": (140, 165, 70), "bozkir": (210, 196, 120), "cayir": (180, 195, 95),
+    "yaricol": (205, 175, 125), "col": (225, 195, 145), "tundra": (150, 168, 165), "alp": (150, 140, 135), "kurakdag": (190, 145, 110)}
+BICIM_L = {"ova": 10.0, "tepe": 0.0, "plato": -9.0, "dag": -18.0}
+GENEL = {
+    "ova_tropik": ("tropik", "ova"), "ova_mevsim": ("yaprak", "ova"), "ova_ilik": ("ilik", "ova"), "ova_orman": ("yaprak", "tepe"),
+    "ova_karisik": ("karisik", "ova"), "ova_tayga": ("igne", "ova"), "ova_maki": ("maki", "ova"), "ova_savan": ("savan", "ova"),
+    "ova_agaclik": ("agaclik", "ova"), "ova_dikenli": ("savan", "plato"), "ova_cayir": ("cayir", "ova"), "ova_bozkir": ("bozkir", "ova"),
+    "ova_yaricol": ("yaricol", "ova"), "ova_sicak_yaricol": ("yaricol", "tepe"), "ova_col": ("col", "ova"), "ova_tundra": ("tundra", "ova"),
+    "tepe_tropik": ("tropik", "tepe"), "tepe_orman": ("yaprak", "plato"), "tepe_igne": ("igne", "tepe"), "tepe_maki": ("maki", "tepe"),
+    "tepe_savan": ("agaclik", "tepe"), "tepe_bozkir": ("bozkir", "tepe"), "tepe_col": ("col", "tepe"), "tepe_tundra": ("tundra", "tepe"),
+    "plato_orman": ("karisik", "plato"), "plato_savan": ("agaclik", "plato"), "plato_bozkir": ("bozkir", "plato"), "plato_col": ("col", "plato"),
+    "plato_soguk": ("tundra", "plato"),
+    "dag_bulut": ("tropik", "dag"), "dag_tropik": ("ilik", "dag"), "dag_orman": ("yaprak", "dag"), "dag_igne": ("igne", "dag"),
+    "dag_maki": ("maki", "dag"), "dag_savan": ("agaclik", "dag"), "dag_bozkir": ("bozkir", "dag"), "dag_cayir": ("cayir", "dag"),
+    "dag_tundra": ("tundra", "dag"), "dag_alp": ("alp", "tepe"), "dag_kurak": ("kurakdag", "tepe"),
+    "orman_bozkir": ("cayir", "tepe"), "col_bozkir": ("bozkir", "dag"), "orman_tundra": ("karisik", "dag"), "orman_savan": ("savan", "dag"),
+}
+
+
+def _lab(c):
+    c = np.array(c, float) / 255.0
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    X, Y, Z = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]) @ c
+    f = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+    fx, fy, fz = f(X / 0.9505), f(Y), f(Z / 1.089)
+    return np.array([116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)])
+
+
+def _rgb(L):
+    fy = (L[0] + 16) / 116; fx = fy + L[1] / 500; fz = fy - L[2] / 200
+    g = lambda t: t ** 3 if t ** 3 > 0.008856 else (t - 16 / 116) / 7.787
+    X, Y, Z = 0.9505 * g(fx), g(fy), 1.089 * g(fz)
+    c = np.array([[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.2040, 1.0570]]) @ np.array([X, Y, Z])
+    c = np.where(c > 0.0031308, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - 0.055, 12.92 * c)
+    return tuple(int(v) for v in np.clip(np.round(c * 255), 0, 255))
+
+
+def _palet():
+    """Genel türlere aile ve biçimden renk; sonra bütün türler CIELAB'da birbirinden en az ~10 ΔE uzağa itilir (özgün renge
+    bağlı kalarak; belirlenimci). Telefonda iki türün aynı görünmemesi için."""
+    L0 = []
+    for t in TURLER:
+        if t[4] is None:
+            a, b = GENEL[t[0]]
+            l = _lab(AILE[a]); l[0] += BICIM_L[b]
+        else:
+            l = _lab(t[4])
+        L0.append(l)
+    L0 = np.array(L0); n = len(L0)
+    L = L0 + np.linspace(-0.5, 0.5, n)[:, None] * np.array([0.3, 1.0, -1.0])   # aynı renge düşenleri ayırmak için küçük kayma
+    for k in range(300):
+        D = L[:, None] - L[None]; d = np.linalg.norm(D, axis=-1) + np.eye(n) * 1e3
+        it = np.where((d < 11.0)[..., None], D / np.maximum(d, 1e-6)[..., None] * (11.0 - d)[..., None] * 0.15, 0).sum(1)
+        L = L + it + 0.02 * (L0 - L)
+        L[:, 0] = np.clip(L[:, 0], 30, 97)
+        if k % 10 == 9:                                              # sRGB içine geri izdüş
+            L = np.array([_lab(_rgb(l)) for l in L])
+    for i, t in enumerate(TURLER):
+        TURLER[i] = t[:4] + (_rgb(L[i]),)
+
+
+_palet()
+CEVRE = dict(orman_bozkir=0.25, col_bozkir=0.30, orman_tundra=0.15, orman_savan=0.30)   # çevredeki örtü payı eşikleri (seçim)
+EN_KUCUK_PX = 80          # ~1.100 km²; 40'ta tek düze ormanda benekler kalıyordu
+BICIM_SIGMA_KM = 8.0      # genel türlerde yer şeklinin yumuşatılması
+CEVRE_SIGMA_KM = 40.0     # geçiş türlerinin çevresi (~100 km); 25 km'de orman tundrası ince bir çizgi gibi kalıyordu
 KUCUK_SERBEST = {"buz", "delta", "tuzla", "nehir_col", "nehir_ova", "volkan", "fiyort", "kanyon"}
 YAYLA_M = 1800.0     # yüksek yayla: bu yüksekliğin üstünde ova ya da masa (Dünyam'da ova ve masanın %2,4'ü; 2.500 m'de %1,2)
 
@@ -215,25 +287,36 @@ def main():
     ata(np.isin(ana, ["bazalt", "yarik"]) & acik_ana & (masa | ova) & acik, "bazalt")
     ata(np.isin(ana, ["granit", "kalkan"]) & acik_ana & (ova | tepe) & (kurak | np.isin(kb, (3, 16))) & acik, "granit")
     yatay = np.isin(ana, ["ortu", "molas", "tuz"]) & acik_ana
-    ata(yatay & (masa | tepe | dag) & (fark > 500) & (d_nehir < 10), "kanyon")
+    ata(yatay & (masa | tepe | dag) & (fark > 500) & (d_nehir < 10) & acik, "kanyon")      # kapalı ormanda kanyon görünmez
     ata(yatay & (masa | tepe) & kurak & (fark > 250) & acik, "mesa")
     yuksek = (z > YAYLA_M) & (ova | masa)
     ata(yuksek & (col | np.isin(kb, (13, 14))), "yayla_col")
     ata(yuksek & (kb == 11), "yayla_bozkir")
-    ata(yuksek & (alfa >= 0.5), "yayla_cayir")
+    ata(yuksek & (alfa >= 0.5) & np.isin(yap, (2, 3, 4)), "yayla_cayir")       # tundra ve orman yaylası genel türe
+    # genel türlerde yer şekli ~30 km çevrenin baskın biçimi (Gauss σ 8 km; tek düze ormanda ova, tepe ve plato küçük
+    # ölçekte sık değişip benek bırakıyordu); dağ ince biçimiyle kalır, özel türler yukarıda ince biçimi kullandı
+    en = np.full((H, W), -1.0, np.float32); d4y = np.zeros_like(d4)
+    for c in (1, 2, 3, 4):
+        g = ndimage.gaussian_filter((d4 == c).astype(np.float32), BICIM_SIGMA_KM / km_y)
+        b = g > en; en[b] = g[b]; d4y[b] = c
+    d4y[d4 == 4] = 4
+    dag, tepe, masa, ova = d4y == 4, d4y == 3, d4y == 2, d4y == 1
     # genel türler: yer şekli × örtü yapısı (yapi.py: 1 kapalı orman, 2 açık ağaçlık, 3 çalılık, 4 otlak, 5 tundra,
     # 6 seyrek, 7 çıplak) × biyom ve iklim
     orman = yap == 1; agac = yap == 2; cali = yap == 3; otlak = yap == 4; tun = yap == 5; seyrek = yap == 6; ciplak = yap == 7
     igne = np.isin(kb, (7, 8)); maki = np.isin(kb, (9, 17))
     # dağ
-    ata(dag & (ciplak | ((z > 3500) & ~orman)), "dag_alp")
+    # kayalık yüksek dağ yalnız ağaç sınırının üstünde (soğuk ya da 3.000 m üstü); çölün çıplak alçak dağları "kurak dağlar"
+    ata(dag & (ciplak | ((z > 3500) & ~orman)) & (soguk | (z > 3000)), "dag_alp")
     ata(dag & (tun | otlak) & ~kurak & (z > 1800), "dag_cayir")
     ata(dag & tun, "dag_tundra")
+    ata(dag & orman & tropik & (z >= 1200), "dag_bulut")            # bulut ormanı ~1.200 m üstünde
     ata(dag & orman & tropik, "dag_tropik")
     ata(dag & orman & igne, "dag_igne")
     ata(dag & maki, "dag_maki")
     ata(dag & orman, "dag_orman")
     ata(dag & (agac | cali), "dag_savan")
+    ata(dag & otlak, "dag_bozkir")
     ata(dag, "dag_kurak")
     # tepe
     ata(tepe & orman & tropik, "tepe_tropik")
@@ -260,18 +343,18 @@ def main():
     ata(ova & maki, "ova_maki")
     ata(ova & agac & (kb == 3), "ova_savan")
     ata(ova & agac, "ova_agaclik")
-    ata(ova & cali, "ova_dikenli")
+    ata(ova & cali & ~maki, "ova_dikenli")
     ata(ova & otlak & (alfa >= 0.45), "ova_cayir")
     ata(ova & otlak, "ova_bozkir")
     ata(ova & tun, "ova_tundra")
-    ata(ova & seyrek & (Tc < 0), "ova_yaricol")
-    ata(ova & seyrek, "ova_dikenli")
+    # seyrek örtü: soğuk kışlı (soğuk çöl biyomu ya da en soğuk ay < 3 °C) soğuk yarı çöl, kalanı sıcak yarı çöl
+    ata(ova & seyrek & ((kb == 14) | (Tc < 3)), "ova_yaricol")
+    ata(ova & seyrek, "ova_sicak_yaricol")
     ata(ova, "ova_col")
-    ata(kara, "ova_col")                                        # yer şekli tanımsız kalan kıyı pikselleri
     t[~kara] = 0
-    # çevre: ~60 km'deki örtü payları (Gauss σ 25 km); bozkır, savan, tayga ve tundra iki örtünün birlikte geniş yer
+    # çevre: ~100 km'deki örtü payları (Gauss σ CEVRE_SIGMA_KM); bozkır, savan, tayga ve tundra iki örtünün birlikte geniş yer
     # tuttuğu kuşakta geçiş türüne döner
-    sg = 25.0 / km_y
+    sg = CEVRE_SIGMA_KM / km_y
     cev = lambda m: ndimage.gaussian_filter((m & kara).astype(np.float32), sg) / np.maximum(ndimage.gaussian_filter(kara.astype(np.float32), sg), 1e-3)
     F_orm, F_otl, F_col, F_tun = cev(orman | agac), cev(otlak), cev(seyrek | ciplak), cev(tun)
     F_trop = cev(orman & tropik)
@@ -279,10 +362,10 @@ def main():
     bozk = tur_("ova_bozkir", "ova_cayir", "tepe_bozkir", "plato_bozkir")
     t[bozk & (F_orm >= CEVRE["orman_bozkir"])] = KOD["orman_bozkir"]
     t[bozk & (F_col >= CEVRE["col_bozkir"])] = KOD["col_bozkir"]
-    t[tur_("ova_tayga", "tepe_igne", "ova_tundra", "tepe_tundra") & (F_tun >= CEVRE["orman_tundra"]) & (F_orm >= CEVRE["orman_tundra"])] = KOD["orman_tundra"]
+    t[tur_("ova_tayga", "tepe_igne", "ova_tundra", "tepe_tundra", "plato_soguk") & (F_tun >= CEVRE["orman_tundra"]) & (F_orm >= CEVRE["orman_tundra"])] = KOD["orman_tundra"]
     t[tur_("ova_savan", "ova_agaclik", "tepe_savan", "plato_savan") & (F_trop >= CEVRE["orman_savan"])] = KOD["orman_savan"]
     t = ince.yumusak_argmax(t); t[~kara] = 0
-    # küçük lekeler (~550 km²'den, 40 ince pikselden küçük parça) çevredeki en yakın türe katılır: tek başına kalmış bir
+    # küçük lekeler (~1.100 km²'den, 80 ince pikselden küçük parça) çevredeki en yakın türe katılır: tek başına kalmış bir
     # mesa ya da bazalt parçası bölgede görünüm değildir. Doğası gereği küçük olanlar dokunulmaz.
     kucuk = np.zeros((H, W), bool)
     for c in np.unique(t):

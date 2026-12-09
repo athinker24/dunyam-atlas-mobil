@@ -170,9 +170,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const t = await p.evaluate(() => document.querySelector("#cagri").textContent);
         const tur = Object.values(gj.turler).some(g => t.includes(g.ad));
         await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
-        const lej = await p.evaluate(() => document.querySelectorAll("#aciklama .bk-not span").length);
+        const lej = await p.evaluate(() => document.querySelectorAll("#aciklama .bk-not span").length);  // bütün türler (kaydırılabilir)
         await p.keyboard.press("Escape"); await bekle(300);
-        denetle("Gorunum katmani GL dokusuyla ciziliyor, cagri tur adi, lejantta en az 20 tur", fark > 20 && tur && /gibi/.test(t) && lej >= 20, `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
+        denetle("Gorunum katmani GL dokusuyla ciziliyor, cagri tur adi, lejantta en az 50 tur", fark > 20 && tur && /gibi/.test(t) && lej >= 50, `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
         await kad("Köppen"); await bekle(300);
       }
       // Kaya (8 Aralik): GL dokusuyla cizilir; cagri kaya grubu ve il adi, ayrinti kartinin Yeryuzu bolumunde Kaya satiri

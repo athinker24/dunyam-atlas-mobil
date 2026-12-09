@@ -1907,11 +1907,11 @@ function baslat(J, resimler){
         + (yz ? "Yüzey: ovaları, havza tabanlarını ve çölleri örten gevşek çökel de çizilir, kökenine göre (nehir, rüzgâr, buzul, yamaç, tuzla)." : "Ana kaya: gevşek örtünün altındaki kaya; örtü Yüzey seçeneğinde.") + `</p>`;
       return; }
     if(katman==="arazi" && GR && ayar.araziMod==="gorunum"){
-      // ~60 tür: en geniş 24'ü iki sütunda, kalanların sayısı altta
+      // ~60 tür: hepsi iki sütunda, kaydırılabilir kutuda (en geniş üstte)
       const liste = Object.entries(GRJ.turler).filter(([, t]) => t.pay >= 0.0005).sort((a, b) => b[1].pay - a[1].pay);
-      el.innerHTML = araziSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">`
-        + liste.slice(0, 24).map(([, t]) => `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${virgul((t.pay*100).toFixed(1))}</b></span>`).join("")
-        + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">${liste.length} tür; en geniş 24'ü. Dokununca kartta türün tarifi ve Dünya'dan bir örnek.</p>`;
+      el.innerHTML = araziSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));max-height:38vh;overflow-y:auto">`
+        + liste.map(([, t]) => `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${virgul((t.pay*100).toFixed(1))}</b></span>`).join("")
+        + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">${liste.length} tür, kaydırılır. Dokununca kartta türün tarifi ve Dünya'dan bir örnek.</p>`;
       return; }
     if(katman==="arazi" && TP && ayar.araziMod==="toprak"){
       const liste = Object.entries(TPJ.topraklar).filter(([, t]) => t.pay >= 0.005).sort((a, b) => b[1].pay - a[1].pay);

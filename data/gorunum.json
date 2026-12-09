@@ -14,11 +14,11 @@
    "ne": "Kalıcı buz ve kar; yalnız en yüksek doruklar buzun üstüne çıkar.",
    "ornek": "Grönland'ın içi, Antarktika",
    "renk": [
-    236,
-    242,
-    248
+    233,
+    241,
+    249
    ],
-   "pay": 0.019
+   "pay": 0.0195
   },
   "2": {
    "kod": "volkan",
@@ -26,11 +26,11 @@
    "ne": "Koni biçimli volkanlar, lav akıntıları ve kül örtüsü; yamaçlarda verimli kara toprak.",
    "ornek": "Kamçatka, Orta And volkanları, Java",
    "renk": [
-    150,
+    149,
     70,
-    60
+    59
    ],
-   "pay": 0.0157
+   "pay": 0.0163
   },
   "3": {
    "kod": "buzul_dag",
@@ -38,11 +38,11 @@
    "ne": "Sivri doruklar, sirkler, U biçimli vadiler ve dağ gölleri; buzullar hâlâ yüksekte.",
    "ornek": "Alpler, Patagonya Andları",
    "renk": [
-    120,
+    119,
     136,
-    160
+    159
    ],
-   "pay": 0.0325
+   "pay": 0.0337
   },
   "4": {
    "kod": "fiyort",
@@ -50,23 +50,23 @@
    "ne": "Buzulun oyduğu vadilere deniz dolmuş; dik kaya duvarları denizden yükselir.",
    "ornek": "Norveç kıyısı, Güney Şili",
    "renk": [
-    84,
+    83,
     110,
-    140
+    139
    ],
    "pay": 0.0005
   },
   "5": {
    "kod": "kalkan_gol",
-   "ad": "Göllü kazınmış kalkan",
-   "ne": "Kıta buzunun kazıdığı alçak kaya tümsekleri arasında sayısız göl, ince toprak, iğne yapraklı orman.",
+   "ad": "Buzun kazıdığı kalkan",
+   "ne": "Kıta buzunun kazıp cilaladığı alçak kaya tümsekleri; ince toprak, çıplak kaya yüzeyleri, aralarda bataklık.",
    "ornek": "Kanada Kalkanı, Finlandiya",
    "renk": [
-    96,
-    140,
-    130
+    100,
+    146,
+    137
    ],
-   "pay": 0.0063
+   "pay": 0.0061
   },
   "6": {
    "kod": "moren",
@@ -74,11 +74,11 @@
    "ne": "Buzun bıraktığı tepecikler, dolambaçlı sırtlar (esker), çakıllı düzlükler ve göller.",
    "ornek": "Kuzey Almanya ve Polonya ovası, Wisconsin",
    "renk": [
-    150,
-    168,
-    150
+    146,
+    167,
+    147
    ],
-   "pay": 0.0198
+   "pay": 0.0199
   },
   "7": {
    "kod": "delta",
@@ -86,11 +86,11 @@
    "ne": "Nehrin denize döküldüğü yerde kollara ayrılan, bataklıklı, çok düz alüvyon ovası.",
    "ornek": "Nil, Mekong, Ganj deltaları",
    "renk": [
-    90,
+    89,
     150,
-    170
+    169
    ],
-   "pay": 0.0022
+   "pay": 0.0025
   },
   "8": {
    "kod": "turbalik",
@@ -98,11 +98,11 @@
    "ne": "Soğuk ve ıslak düzlükte göller, turba yatakları ve seyrek ağaçlı bataklık.",
    "ornek": "Batı Sibirya ovası, Hudson Körfezi ovası",
    "renk": [
-    104,
+    105,
     120,
-    100
+    99
    ],
-   "pay": 0.0215
+   "pay": 0.0213
   },
   "9": {
    "kod": "bataklik",
@@ -110,9 +110,9 @@
    "ne": "Mevsimlik taşkınla su altında kalan sazlık ve ağaçlık düzlük.",
    "ornek": "Pantanal, Sudd, Okavango",
    "renk": [
-    70,
-    140,
-    120
+    67,
+    143,
+    122
    ],
    "pay": 0.013
   },
@@ -122,9 +122,9 @@
    "ne": "Çölün ortasından geçen nehrin iki yakasında dar, yemyeşil alüvyon şeridi.",
    "ornek": "Nil vadisi, Dicle-Fırat",
    "renk": [
-    120,
-    170,
-    90
+    117,
+    169,
+    93
    ],
    "pay": 0.0001
   },
@@ -135,10 +135,10 @@
    "ornek": "Po ovası, Ganj ovası, Mississippi",
    "renk": [
     150,
-    190,
-    110
+    197,
+    119
    ],
-   "pay": 0.0255
+   "pay": 0.0257
   },
   "12": {
    "kod": "erg",
@@ -146,11 +146,11 @@
    "ne": "Dalga dalga kumullar; bitki yok denecek kadar az.",
    "ornek": "Rub al Hali, Büyük Doğu Ergi",
    "renk": [
-    240,
-    210,
-    140
+    245,
+    211,
+    138
    ],
-   "pay": 0.0394
+   "pay": 0.0399
   },
   "13": {
    "kod": "tuzla",
@@ -159,10 +159,10 @@
    "ornek": "Tuz Gölü, Bonneville, Uyuni",
    "renk": [
     248,
-    248,
-    240
+    247,
+    235
    ],
-   "pay": 0.0076
+   "pay": 0.0078
   },
   "14": {
    "kod": "los",
@@ -172,9 +172,9 @@
    "renk": [
     214,
     186,
-    130
+    124
    ],
-   "pay": 0.0096
+   "pay": 0.0095
   },
   "15": {
    "kod": "karst_dag",
@@ -182,11 +182,11 @@
    "ne": "Kireçtaşı dağları: çıplak gri kaya, obruklar, mağaralar, yer altına kaçan sular.",
    "ornek": "Dinar Alpleri, Toroslar",
    "renk": [
-    176,
-    176,
-    160
+    177,
+    175,
+    163
    ],
-   "pay": 0.0065
+   "pay": 0.0059
   },
   "16": {
    "kod": "karst_plato",
@@ -194,11 +194,11 @@
    "ne": "Taşlı kireçtaşı düzlüğü; obruklar, kuru vadiler, kaynaklar ve mağaralar.",
    "ornek": "Kras, Yucatán, Nullarbor",
    "renk": [
-    196,
-    196,
-    172
+    199,
+    200,
+    175
    ],
-   "pay": 0.0141
+   "pay": 0.0138
   },
   "17": {
    "kod": "bazalt",
@@ -208,9 +208,9 @@
    "renk": [
     110,
     96,
-    110
+    109
    ],
-   "pay": 0.0156
+   "pay": 0.0159
   },
   "18": {
    "kod": "granit",
@@ -218,11 +218,11 @@
    "ne": "Geniş düzlükten tek tek yükselen yuvarlak granit tepeler ve kaya kümeleri.",
    "ornek": "Zimbabve, Namibya, Mojave",
    "renk": [
-    200,
-    160,
-    130
+    203,
+    162,
+    136
    ],
-   "pay": 0.014
+   "pay": 0.0135
   },
   "19": {
    "kod": "mesa",
@@ -234,7 +234,7 @@
     120,
     80
    ],
-   "pay": 0.0262
+   "pay": 0.0271
   },
   "20": {
    "kod": "kanyon",
@@ -246,7 +246,7 @@
     90,
     60
    ],
-   "pay": 0.0017
+   "pay": 0.0005
   },
   "21": {
    "kod": "serpantin",
@@ -258,7 +258,7 @@
     140,
     100
    ],
-   "pay": 0.0016
+   "pay": 0.0012
   },
   "22": {
    "kod": "yayla_col",
@@ -267,8 +267,8 @@
    "ornek": "Batı Tibet, Altiplano",
    "renk": [
     190,
-    175,
-    150
+    174,
+    146
    ],
    "pay": 0.0014
   },
@@ -278,11 +278,11 @@
    "ne": "Yüksekte geniş, ağaçsız otlak düzlüğü; serin yaz, sert kış.",
    "ornek": "Moğolistan yaylası, Orta Anadolu",
    "renk": [
-    200,
-    190,
-    130
+    193,
+    189,
+    132
    ],
-   "pay": 0.0013
+   "pay": 0.0012
   },
   "24": {
    "kod": "yayla_cayir",
@@ -290,11 +290,11 @@
    "ne": "Yağışlı yüksek yayla; yeşil çayırlar, derin vadiler, dağınık orman.",
    "ornek": "Etiyopya yaylası, Lesotho",
    "renk": [
-    150,
-    180,
+    148,
+    177,
     110
    ],
-   "pay": 0.0114
+   "pay": 0.0014
   },
   "25": {
    "kod": "orman_bozkir",
@@ -302,11 +302,11 @@
    "ne": "Otlak içinde ağaç adaları ve koruluklar; ormanın bozkıra geçtiği kuşak.",
    "ornek": "Ukrayna ve Güney Rusya orman bozkırı, Kanada çayır parkı",
    "renk": [
-    160,
-    175,
-    95
+    186,
+    195,
+    89
    ],
-   "pay": 0.0083
+   "pay": 0.0108
   },
   "26": {
    "kod": "col_bozkir",
@@ -314,11 +314,11 @@
    "ne": "Seyrek tutam otlar ve bodur çalı; bozkırın çöle geçtiği kuru kuşak.",
    "ornek": "Kazakistan'ın güneyi, Gobi'nin kuzey kenarı",
    "renk": [
-    222,
-    196,
-    140
+    156,
+    149,
+    68
    ],
-   "pay": 0.0033
+   "pay": 0.0045
   },
   "27": {
    "kod": "orman_tundra",
@@ -326,11 +326,11 @@
    "ne": "Tundra içinde seyrek, bodur ağaç kümeleri; ağaç sınırının geçiş kuşağı.",
    "ornek": "Kuzey Kanada ağaç sınırı, Kola Yarımadası",
    "renk": [
-    125,
-    150,
-    130
+    36,
+    79,
+    50
    ],
-   "pay": 0.0048
+   "pay": 0.0199
   },
   "28": {
    "kod": "orman_savan",
@@ -338,11 +338,11 @@
    "ne": "Savan içinde nehir boyu galeri ormanları ve orman adaları.",
    "ornek": "Gine savanı, Kongo Havzası'nın kenarı",
    "renk": [
-    110,
-    160,
-    75
+    122,
+    116,
+    25
    ],
-   "pay": 0.0022
+   "pay": 0.0025
   },
   "29": {
    "kod": "dag_alp",
@@ -350,11 +350,11 @@
    "ne": "Ağaç sınırının üstünde çıplak kaya, moloz ve yaz sonuna kalan kar.",
    "ornek": "Himalaya, Pamir",
    "renk": [
+    151,
     140,
-    130,
-    128
+    135
    ],
-   "pay": 0.0044
+   "pay": 0.0
   },
   "30": {
    "kod": "dag_cayir",
@@ -362,431 +362,467 @@
    "ne": "Ağaç sınırının üstünde çayır ve alçak çalı, aşağıda orman kuşağı.",
    "ornek": "Kafkaslar, Kayalık Dağlar",
    "renk": [
-    150,
-    160,
-    130
+    135,
+    146,
+    42
    ],
    "pay": 0.0008
   },
   "31": {
-   "kod": "dag_tropik",
+   "kod": "dag_bulut",
    "ad": "Bulut ormanlı tropik dağlar",
-   "ne": "Sisli, yosunlu, sık ormanla kaplı dik yamaçlar.",
-   "ornek": "And doğu yamaçları, Borneo dağları",
+   "ne": "1.200 m üstünde sisli, yosunlu, sık ormanla kaplı dik yamaçlar.",
+   "ornek": "And doğu yamaçları, Kinabalu",
    "renk": [
-    30,
-    100,
-    70
+    0,
+    83,
+    31
    ],
-   "pay": 0.0065
+   "pay": 0.0
   },
   "32": {
+   "kod": "dag_tropik",
+   "ad": "Yağmur ormanlı dağlar",
+   "ne": "Sık tropik ormanla kaplı dik, alçak dağlar; derin, nehirli vadiler.",
+   "ornek": "Guyana dağları, Kongo-Nil sırtının alçak yamaçları",
+   "renk": [
+    0,
+    94,
+    58
+   ],
+   "pay": 0.0067
+  },
+  "33": {
+   "kod": "dag_bozkir",
+   "ad": "Bozkır dağları",
+   "ne": "Ağaçsız, otlu, yuvarlak sırtlı dağlar; yazın sararır, vadilerde söğüt ve kavak.",
+   "ornek": "Tiyanşan'ın kuzey etekleri, Doğu Anadolu dağları",
+   "renk": [
+    165,
+    144,
+    81
+   ],
+   "pay": 0.0055
+  },
+  "34": {
    "kod": "dag_orman",
    "ad": "Ormanlı dağlar",
    "ne": "Yaprak döken ve karışık ormanla kaplı dağlar; vadilerde çayırlar.",
    "ornek": "Karpatlar, Appalaşlar",
    "renk": [
-    60,
-    110,
-    60
+    47,
+    98,
+    4
    ],
-   "pay": 0.0131
+   "pay": 0.0134
   },
-  "33": {
+  "35": {
    "kod": "dag_igne",
    "ad": "İğne yapraklı dağlar",
    "ne": "Çam, ladin, köknar ormanlı yamaçlar; dorukta kaya.",
    "ornek": "Kanada Kayalıkları, Ural",
    "renk": [
-    50,
-    90,
-    70
+    31,
+    79,
+    66
    ],
-   "pay": 0.0112
+   "pay": 0.0117
   },
-  "34": {
+  "36": {
    "kod": "dag_maki",
    "ad": "Makili dağlar",
    "ne": "Kuru yazlı dağlar: maki, seyrek meşe ve çam, taşlı yamaçlar.",
    "ornek": "Toroslar'ın güneyi, Sierra Nevada (Kaliforniya)",
    "renk": [
-    130,
-    130,
-    80
+    93,
+    95,
+    27
    ],
-   "pay": 0.0038
+   "pay": 0.0041
   },
-  "35": {
+  "37": {
    "kod": "dag_kurak",
    "ad": "Çıplak kurak dağlar",
    "ne": "Bitkisiz ya da seyrek çalılı kaya dağları; renkli katmanlar, moloz yelpazeleri.",
    "ornek": "Atlas'ın güneyi, Zagros, Sina",
    "renk": [
-    190,
-    150,
-    110
+    187,
+    140,
+    104
    ],
-   "pay": 0.0253
+   "pay": 0.0246
   },
-  "36": {
+  "38": {
    "kod": "dag_savan",
    "ad": "Ağaçlıklı kuru dağlar",
    "ne": "Mevsimlik kuru, seyrek ağaçlı ve çalılı dağ yamaçları.",
    "ornek": "Doğu Afrika dağları, Batı Ghatlar'ın kuru yüzü",
    "renk": [
-    150,
-    140,
-    80
+    87,
+    112,
+    15
    ],
-   "pay": 0.0172
+   "pay": 0.0175
   },
-  "37": {
+  "39": {
    "kod": "dag_tundra",
    "ad": "Tundra dağları",
    "ne": "Kuzeyde ağaçsız, yuvarlak dağlar; liken, yosun, kaya.",
    "ornek": "Kuzey Ural, Brooks Sıradağları",
    "renk": [
-    150,
-    160,
-    160
+    99,
+    116,
+    113
    ],
-   "pay": 0.0076
+   "pay": 0.0077
   },
-  "38": {
+  "40": {
    "kod": "tepe_tropik",
    "ad": "Ormanlı tropik tepeler",
    "ne": "Sık yağmur ormanıyla örtülü dalgalı tepeler.",
    "ornek": "Kongo Havzası'nın kenarı, Kalimantan",
    "renk": [
-    40,
-    120,
-    70
+    39,
+    124,
+    69
    ],
    "pay": 0.0086
   },
-  "39": {
+  "41": {
    "kod": "tepe_orman",
    "ad": "Ormanlı tepeler",
    "ne": "Yaprak döken ve karışık ormanlı yuvarlak tepeler, vadilerde çayır.",
    "ornek": "Kara Orman, Ardenler",
    "renk": [
-    80,
-    130,
-    70
+    76,
+    125,
+    37
    ],
-   "pay": 0.0224
+   "pay": 0.022
   },
-  "40": {
+  "42": {
    "kod": "tepe_igne",
    "ad": "İğne yapraklı tepeler",
    "ne": "Tayga ile örtülü alçak tepeler ve aralarında göller.",
    "ornek": "Orta Sibirya, Laponya",
    "renk": [
-    60,
-    105,
-    80
+    41,
+    103,
+    92
    ],
-   "pay": 0.0255
+   "pay": 0.0225
   },
-  "41": {
+  "43": {
    "kod": "tepe_maki",
    "ad": "Makili tepeler",
    "ne": "Kuru yazlı yuvarlak tepeler: maki, zeytinlik benzeri seyrek ağaç, taşlık.",
    "ornek": "Toskana, Ege kıyısı",
    "renk": [
-    150,
-    150,
-    90
+    131,
+    136,
+    69
    ],
-   "pay": 0.0063
+   "pay": 0.0066
   },
-  "42": {
+  "44": {
    "kod": "tepe_savan",
    "ad": "Savan tepeleri",
    "ne": "Otlu, seyrek ağaçlı dalgalı tepeler.",
    "ornek": "Doğu Afrika yaylası, Brezilya Cerrado'su",
    "renk": [
-    170,
-    170,
-    90
+    141,
+    167,
+    73
    ],
-   "pay": 0.0336
+   "pay": 0.0333
   },
-  "43": {
+  "45": {
    "kod": "tepe_bozkir",
    "ad": "Bozkır tepeleri",
    "ne": "Ağaçsız, otlu, yuvarlak tepeler; yazın sarı.",
    "ornek": "Orta Anadolu, Kazak tepeleri",
    "renk": [
-    210,
-    200,
-    130
+    212,
+    201,
+    125
    ],
-   "pay": 0.0168
+   "pay": 0.0157
   },
-  "44": {
+  "46": {
    "kod": "tepe_col",
    "ad": "Kayalık çöl tepeleri",
    "ne": "Çıplak, rüzgârla aşınmış taşlı tepeler.",
    "ornek": "Sina, Sahra'nın Hoggar eteği",
    "renk": [
-    210,
-    175,
-    130
+    217,
+    194,
+    151
    ],
-   "pay": 0.0396
+   "pay": 0.0392
   },
-  "45": {
+  "47": {
    "kod": "tepe_tundra",
    "ad": "Tundra tepeleri",
    "ne": "Ağaçsız yuvarlak tepeler, liken ve göllerle.",
    "ornek": "Kuzey Kanada, Kola",
    "renk": [
-    160,
+    151,
     170,
-    165
+    171
    ],
-   "pay": 0.0086
+   "pay": 0.0073
   },
-  "46": {
+  "48": {
    "kod": "plato_orman",
    "ad": "Ormanlı plato",
    "ne": "Ormanla örtülü yüksek düzlük, kenarları derin vadilerle yarılmış.",
    "ornek": "Ozark Platosu, Guyana masa dağları",
    "renk": [
-    70,
-    125,
-    80
+    62,
+    105,
+    75
    ],
-   "pay": 0.0267
+   "pay": 0.0287
   },
-  "47": {
+  "49": {
    "kod": "plato_savan",
    "ad": "Savan platosu",
    "ne": "Otlu, seyrek ağaçlı yüksek düzlük.",
    "ornek": "Brezilya Planaltosu, Adamawa",
    "renk": [
-    180,
-    170,
-    95
+    111,
+    139,
+    50
    ],
-   "pay": 0.0336
+   "pay": 0.0321
   },
-  "48": {
+  "50": {
    "kod": "plato_bozkir",
    "ad": "Bozkır platosu",
    "ne": "Ağaçsız, otlu yüksek düzlük ve kenarında basamaklar.",
    "ornek": "Büyük Ovalar'ın batısı, Ustyurt",
    "renk": [
-    215,
-    205,
-    140
+    189,
+    172,
+    95
    ],
-   "pay": 0.0078
+   "pay": 0.0067
   },
-  "49": {
+  "51": {
    "kod": "plato_col",
    "ad": "Taşlı çöl platosu",
    "ne": "Çakıl ve taşla kaplı çöl yaylası (hamada); dik kenarlı.",
    "ornek": "Tademait, Arabistan platosu",
    "renk": [
-    220,
-    190,
-    140
+    186,
+    164,
+    115
    ],
-   "pay": 0.0269
+   "pay": 0.0254
   },
-  "50": {
+  "52": {
    "kod": "plato_soguk",
    "ad": "Soğuk plato",
    "ne": "Tundra ya da tayga ile örtülü yüksek düzlük, buzul izli.",
    "ornek": "Putorana, Labrador",
    "renk": [
-    130,
-    150,
+    126,
+    143,
     140
    ],
-   "pay": 0.0257
+   "pay": 0.0229
   },
-  "51": {
+  "53": {
    "kod": "ova_tropik",
    "ad": "Yağmur ormanı ovası",
    "ne": "Sık, çok katlı yağmur ormanı; kıvrımlı kahverengi nehirler.",
    "ornek": "Amazon, Kongo Havzası",
    "renk": [
-    20,
-    110,
-    60
+    71,
+    153,
+    96
    ],
    "pay": 0.0046
   },
-  "52": {
+  "54": {
    "kod": "ova_mevsim",
    "ad": "Mevsimsel orman ovası",
    "ne": "Kuru mevsimde yaprağını döken tropik orman düzlüğü.",
    "ornek": "Hindiçin, Gran Chaco'nun nemli kesimi",
    "renk": [
-    70,
-    140,
-    60
+    130,
+    182,
+    85
    ],
    "pay": 0.0
   },
-  "53": {
+  "55": {
    "kod": "ova_savan",
    "ad": "Savan ovası",
    "ne": "Uzun otlar arasında tek tük ağaç; kurak mevsimde sararır.",
    "ornek": "Serengeti, Llanos",
    "renk": [
-    190,
-    180,
-    90
+    206,
+    191,
+    95
    ],
    "pay": 0.0193
   },
-  "54": {
+  "56": {
    "kod": "ova_agaclik",
    "ad": "Kuru ağaçlık ovası",
    "ne": "Seyrek ağaçlı açık orman; yerde ot.",
    "ornek": "Miombo ormanları, Cerrado",
    "renk": [
-    150,
-    160,
-    80
+    167,
+    197,
+    101
    ],
-   "pay": 0.0224
+   "pay": 0.0226
   },
-  "55": {
+  "57": {
    "kod": "ova_dikenli",
    "ad": "Dikenli çalılık ovası",
    "ne": "Akasya ve dikenli çalı; kurak, sıcak düzlük.",
    "ornek": "Sahel, Kalahari'nin kenarı",
    "renk": [
-    200,
-    175,
-    110
+    151,
+    139,
+    38
    ],
-   "pay": 0.0446
+   "pay": 0.0089
   },
-  "56": {
+  "58": {
    "kod": "ova_maki",
    "ad": "Makili kıyı ovası",
    "ne": "Kuru yazlı ova: maki, seyrek ağaç, sarı otlar.",
    "ornek": "Andalusya ovaları, Kaliforniya Merkez Vadisi'nin kenarı",
    "renk": [
-    165,
-    160,
+    164,
+    168,
     100
    ],
-   "pay": 0.0053
+   "pay": 0.0054
   },
-  "57": {
+  "59": {
    "kod": "ova_ilik",
    "ad": "Ilık orman ovası",
    "ne": "Her dem yeşil geniş yapraklı orman; nemli, ılık düzlük.",
    "ornek": "Güney Çin, Güneydoğu ABD kıyı ovası",
    "renk": [
-    50,
-    130,
-    80
+    88,
+    167,
+    126
    ],
-   "pay": 0.0025
+   "pay": 0.0026
   },
-  "58": {
+  "60": {
    "kod": "ova_orman",
    "ad": "Ilıman orman ovası",
    "ne": "Yaprak döken orman, açıklıklar ve çayırlar; dört mevsim belirgin.",
    "ornek": "Orta Avrupa ovası, Ohio Vadisi",
    "renk": [
-    90,
-    145,
-    75
+    99,
+    153,
+    61
    ],
-   "pay": 0.0166
+   "pay": 0.0168
   },
-  "59": {
+  "61": {
    "kod": "ova_karisik",
    "ad": "Karışık orman ovası",
    "ne": "Meşe, huş ve çamın karıştığı serin orman düzlüğü.",
    "ornek": "Baltık ülkeleri, Büyük Göller çevresi",
    "renk": [
-    80,
-    125,
-    85
+    107,
+    151,
+    121
    ],
-   "pay": 0.0591
+   "pay": 0.0598
   },
-  "60": {
+  "62": {
    "kod": "ova_tayga",
    "ad": "Tayga ovası",
    "ne": "Ufka kadar iğne yapraklı orman; bataklıklar ve göller.",
    "ornek": "Batı Sibirya'nın güneyi, Kanada'nın içi",
    "renk": [
-    60,
-    100,
-    75
+    79,
+    124,
+    105
    ],
-   "pay": 0.056
+   "pay": 0.0545
   },
-  "61": {
+  "63": {
    "kod": "ova_cayir",
    "ad": "Uzun otlu çayır",
    "ne": "Kara topraklı, nemli bozkır; yazın diz boyu ot.",
    "ornek": "Ukrayna bozkırı, Amerikan prerisi",
    "renk": [
-    185,
-    190,
-    100
+    211,
+    225,
+    123
    ],
-   "pay": 0.0435
+   "pay": 0.0422
   },
-  "62": {
+  "64": {
    "kod": "ova_bozkir",
    "ad": "Kısa otlu bozkır",
    "ne": "Kuru, ağaçsız, ufka kadar düz otlak.",
    "ornek": "Kazak bozkırı, Moğolistan",
    "renk": [
-    220,
-    205,
-    140
+    244,
+    231,
+    153
    ],
    "pay": 0.0156
   },
-  "63": {
+  "65": {
    "kod": "ova_yaricol",
    "ad": "Soğuk yarı çöl",
    "ne": "Çalı ve tutam otların seyrek örttüğü çakıllı düzlük; kışı sert.",
    "ornek": "Gobi, Büyük Havza",
    "renk": [
-    215,
-    195,
-    155
+    246,
+    204,
+    152
    ],
-   "pay": 0.0005
+   "pay": 0.0239
   },
-  "64": {
+  "66": {
+   "kod": "ova_sicak_yaricol",
+   "ad": "Sıcak yarı çöl",
+   "ne": "Kaktüs, akasya ve tutam otların seyrek örttüğü sıcak, kurak düzlük.",
+   "ornek": "Sonora Çölü, Thar",
+   "renk": [
+    216,
+    173,
+    128
+   ],
+   "pay": 0.0131
+  },
+  "67": {
    "kod": "ova_col",
    "ad": "Çakıllı çöl ovası",
    "ne": "Bitkisiz, düz, çakıl ve taşla kaplı sıcak çöl (reg).",
    "ornek": "Sahra'nın reg ovaları, Atacama'nın içi",
    "renk": [
+    255,
     230,
-    205,
-    160
+    179
    ],
    "pay": 0.0003
   },
-  "65": {
+  "68": {
    "kod": "ova_tundra",
    "ad": "Tundra ovası",
    "ne": "Ağaçsız, düz; yazın çözülen bataklıklar ve sayısız göl.",
    "ornek": "Yamal, Kuzey Alaska kıyı ovası",
    "renk": [
-    165,
-    180,
-    175
+    181,
+    199,
+    197
    ],
-   "pay": 0.0127
+   "pay": 0.012
   }
  }
 }
