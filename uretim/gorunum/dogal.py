@@ -8,7 +8,8 @@ keskin olmayan geçiş haritada da yumuşak (Shelton). Türler (gorunum.py) kart
 
 Sahibi (9 Aralık), görselle sunulan üç biçimden önce "2: yumuşak karışım" (paylar σ 1,5, renk alanları σ 3 piksel); sonra
 "Bulanık gibi gözüküyor. Ayrıca ayırt edilebilirlik çok düşük" ve ikinci turda "2: keskin, ayırt edilir": paylar σ 0,6,
-renk alanları σ 1 piksel, AYIRT paleti.
+renk alanları σ 1 piksel, AYIRT paleti. Üçüncü tur (yakın ölçek: "Çok bulanık"): görselle "Yumuşatma yok"; paylar ve
+renk alanları yumuşatılmaz, sınırları uygulamanın keskin sınır çizimi (katSec) çizer.
 gorunum.py en sonda çağırır: data/gorunum.png bu portredir (paletli, 255 renge nicelenmiş, indeks 0 boş); türler
 gorunum_veri.png ve gorunum.json'da kalır; gorunum.json "dogal" alanı doğal lejanttır (ana renkler ve payları).
 Deneme: python uretim/gorunum/dogal.py [cikti.png] [sigma]
@@ -66,7 +67,7 @@ def portre(sigma=1.5, renk_sigma=3.0, palet="dogal", kayalik=False):
     yap = (bv[..., 0] >> 5).astype(int); biy = (bv[..., 0] & 31).astype(int)
     ana, ortu, ot = TP.kaya_oku(kes, (H, W), tur=True)
     sulak = np.array(Image.open(os.path.join(KOK, "data", "hayvan_veri.png")))[..., 0] == 10
-    yum = lambda a, s=sigma: ndimage.gaussian_filter(a.astype(np.float32), s)
+    yum = lambda a, s=sigma: ndimage.gaussian_filter(a.astype(np.float32), s) if s > 0 else a.astype(np.float32)
     agirlik = np.maximum(yum(kara), 1e-3)
     # paylar, yumuşatılmış (karada normalize)
     pay = np.zeros((4, H, W), np.float32)
@@ -135,7 +136,7 @@ def yaz(c, kara, yol):
 
 if __name__ == "__main__":
     yol = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BURASI, "_dogal.png")
-    sig = float(sys.argv[2]) if len(sys.argv) > 2 else 0.6
-    c, kara, lej = portre(sig, 1.0, "ayirt")
+    sig = float(sys.argv[2]) if len(sys.argv) > 2 else 0.0
+    c, kara, lej = portre(sig, sig, "ayirt")
     yaz(c, kara, yol)
     print(yol)

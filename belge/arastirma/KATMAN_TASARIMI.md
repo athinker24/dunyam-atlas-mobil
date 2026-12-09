@@ -338,3 +338,6 @@ zaten yumuşak olduğu için uzak ölçeğin genel haritası yok (`sade.py` list
 Genel olarak birkaç şey var gibi görünüyor." Keskin (paylar σ 0,6, renk alanları σ 1), ayırt edilir palet (orman türleri ayrı
 tonlarda, ot parlak sarı yeşil, bozkır saman, çöl sarı) ve dağda kaya seçenekleri görselle sunuldu; seçilen: "2: keskin,
 ayırt edilir".
+
+**2. aşama, üçüncü tur (9 Aralık):** sahibi yakın ölçekte: "Çok bulanık". Yumuşatma 0,6, 0,3 ve yok görselle sunuldu;
+seçilen "Yumuşatma yok": paylar ve renk alanları yumuşatılmaz, sınırları uygulamanın keskin sınır çizimi çizer.

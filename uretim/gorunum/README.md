@@ -252,3 +252,5 @@ değişmedi; kartta ve gorunum.json'da. `gorunum.py` sonunda `dogal.portre` ça�
 
 İkinci tur (9 Aralık): sahibi "Bulanık gibi gözüküyor. Ayrıca ayırt edilebilirlik çok düşük"; görselle seçtiği "2: keskin,
 ayırt edilir": paylar σ 0,6, renk alanları σ 1 ince piksel, `dogal.AYIRT` paleti.
+
+Üçüncü tur (9 Aralık): sahibi yakında "Çok bulanık"; görselle "Yumuşatma yok": `dogal.portre(0, 0, "ayirt")`.
