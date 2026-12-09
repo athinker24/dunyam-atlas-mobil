@@ -516,6 +516,7 @@ def main():
     kbf = np.array(Image.open(os.path.join(KOK, "data", "doku.png")))[r0:r1, c0:c1, 2]
     fi_ = np.clip(np.searchsorted(-BZ["lat"], -latf), 0, len(BZ["lat"]) - 1); fj_ = np.clip(np.searchsorted(BZ["lon"], lonf), 0, len(BZ["lon"]) - 1)
     of = ince_gevsek(alv, zf, karaf, latf, lonf, kbf, BZ["ortu"][fi_][:, fj_])
+    ot = ortu_turu(of, alv, zF, farkF, karaf, latf, lonf, kbf, BZ["ortu"][fi_][:, fj_], su, dyF, dxF)
     gf_yuz = np.where(of, GAD.index("aluvyon"), gf_ana)
     ortu_k = of[::2, ::2][:h, :w] & kara
     grp[ortu_k] = GAD.index("aluvyon")
@@ -581,7 +582,7 @@ def main():
                         il=np.where(sf[::2, ::2][:h, :w] < 0, 255, sf[::2, ::2][:h, :w]).astype(np.uint8), lat=lat, lon=lon, grup_ad=np.array(GAD),
                         ana=np.where(grp_ana < 0, 255, grp_ana).astype(np.uint8), ortu=ortu_k,
                         golge=np.clip(0.82 + 1.6 * (-np.gradient(z, axis=1) / (dx0 * 500) * 0.7 + np.gradient(z, axis=0) / (dy * 500) * 0.7), 0.5, 1.2).astype(np.float32))
-    uygulama_yaz(gf_ana, of, sf, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW, r0, c0)
+    uygulama_yaz(gf_ana, of, ot, sf, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW, r0, c0)
     print("gruplar:", {g: round(100 * v, 1) for g, v in sorted(pay_gr.items(), key=lambda t: -t[1])})
     print("iller:", {k: round(100 * v, 1) for k, v in sorted(pay_il.items(), key=lambda t: -t[1])})
     print("ust %.0f m, ızgara %dx%d" % (ust, w, h))
@@ -634,7 +635,68 @@ def _yumusak_buyut(k, n, maske):
     return out
 
 
-def uygulama_yaz(grp, ortu, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW, r0, c0):
+# Yüzey çökel türleri (9 Aralık, sahibi "1 2 3 ü yap"): gevşek örtü tek renk "çakıl, kum ve kil" idi; GLiM'in gevşek tortul
+# alt sınıfları (ad alüvyon, ds kumul, lo lös, gl buzul, ev evaporit) ve GUM'un (Börker vd. 2018) köken sınıfları (alüvyal,
+# rüzgâr, buzul, yamaç) ayrımına göre yedi tür. Kural gezegen çapında, öncelik sırasıyla: nehir koridoru ve delta alüvyon;
+# kurak iklimde tuz gölü çevresi ve kapalı çukur dibi tuzla; son buzul çağı buzunun altı ve önündeki ~60 km'lik alçak
+# kuşak buzul çökeli; çölün iç kesimi (kenarından ~80 km içeri) kumul kumu; toz kaynağının (kum denizi, buz) ~250 km
+# çevresinde tropik ve çöl dışı lös; yerel rölyefi büyük yer yamaç molozu; nemli iklimde düz ova alüvyon; kalanı karışık. Eşikler gerçek Dünya'da piksel piksel ayarlanmadı (GLiM su alt sınıfları birçok
+# kıtada "mx" karışık olarak kodlu); paylar GUM ile karşılaştırılır (README).
+# Renkler ana kaya paletinden ayrı, soluk bir aile (ana kayanın doygun renkleriyle karışmasın)
+ORTU_TUR = [
+    ("aluvyon", "Alüvyon", "Nehrin taşıyıp yatağına ve taşkın ovasına bıraktığı çakıl, kum ve mil.", (170, 214, 190)),
+    ("kumul", "Kumul kumu", "Rüzgârın taşıyıp yığdığı ince, iyi boylanmış kum; çöllerde kum denizleri.", (250, 238, 196)),
+    ("los", "Lös", "Rüzgârın taşıdığı sarımsı toz (silt); bozkırda ve buzul önünde kalın örtüler, verimli toprak.", (204, 182, 160)),
+    ("buzul", "Buzul çökeli", "Buzulun bıraktığı moren ve tilit, önündeki eriyik suyunun çakıl düzlükleri.", (196, 200, 234)),
+    ("yamac", "Yamaç molozu", "Dik yamaçlardan kayıp yığılan köşeli moloz (kolüvyon), dağ eteklerinde.", (150, 138, 128)),
+    ("tuzla", "Göl ve tuzla çökeli", "Kurak kapalı havzalarda buharlaşan suyun bıraktığı tuz, alçı ve kil.", (255, 255, 242)),
+    ("karisik", "Karışık ova çökeli", "Kökeni karışık, ince taneli ova örtüsü: eski taşkın, rüzgâr ve yamaç çökellerinin karışımı.", (218, 218, 210)),
+]
+ORTU_AYAR = dict(buz_on_km=60.0, buz_on_fark=150.0, tuz_gol_km=25.0, cukur_km=60.0, cukur_dz=40.0, cukur_fark=80.0,
+                 kumul_ic_km=80.0, kumul_fark=150.0, los_kaynak_km=250.0, ova_fark=60.0, yamac_fark=150.0)
+
+
+def ortu_turu(of, alv, zF, farkF, karaf, latf, lonf, kbf, buz_ince, su, dyF, dxF):
+    """Gevşek örtü maskesinin (of) her pikseline tür (1-7, ORTU_TUR sırası). Ince ızgarada."""
+    A = ORTU_AYAR
+    H, W = of.shape
+    sx = float(np.mean(dxF))
+    tur = np.zeros((H, W), np.uint8)
+    bos = of.copy()
+    def ata(maske, t):
+        m_ = bos & maske; tur[m_] = t; bos[m_] = False
+    alvf = ndimage.zoom(alv.astype(np.float32), 2, order=1, grid_mode=True, mode="nearest")[:H, :W] > 0.5
+    kurak = np.isin(kbf, (4, 5, 6, 7)); col = np.isin(kbf, (4, 5)); tropik = np.isin(kbf, (1, 2, 3))
+    # tuz gölleri (su.json, tuz=True) ince ızgaraya
+    tg = Image.new("1", (W, H), 0); dr = ImageDraw.Draw(tg)
+    la0, dla = latf[0], latf[1] - latf[0]; lo0, dlo = lonf[0], lonf[1] - lonf[0]
+    for g in su.get("goller", []):
+        if not g.get("tuz"):
+            continue
+        for c in g["c"]:
+            X = np.cumsum(c[0::2]) / 100.0; Yy = np.cumsum(c[1::2]) / 100.0
+            dr.polygon([((x - lo0) / dlo, (y - la0) / dla) for x, y in zip(X, Yy)], fill=1)
+    tg = np.array(tg)
+    uzak = lambda m_: ndimage.distance_transform_edt(~m_, sampling=(dyF, sx)) if m_.any() else np.full((H, W), 1e9)
+    d_tuz = uzak(tg)
+    # kapalı çukur dibi: ~60 km çevresinin ortalamasından alçak ve düz
+    yum = ndimage.gaussian_filter(zF * karaf, A["cukur_km"] / dyF) / np.maximum(ndimage.gaussian_filter(karaf.astype(np.float32), A["cukur_km"] / dyF), 1e-3)
+    cukur = (zF - yum < -A["cukur_dz"]) & (farkF < A["cukur_fark"])
+    d_buz = uzak(buz_ince)
+    col_ic = col & (uzak(~col & karaf) > A["kumul_ic_km"])          # çölün iç kesimi (kenarından ~80 km içeri)
+    kaynak = col_ic | buz_ince                                       # toz kaynağı: kum denizi ve buzul önü
+    ata(alvf, 1)
+    ata(kurak & ((d_tuz < A["tuz_gol_km"]) | (col & cukur)), 6)
+    ata(buz_ince | ((d_buz < A["buz_on_km"]) & (farkF < A["buz_on_fark"])), 4)
+    ata(col_ic & (farkF < A["kumul_fark"]), 2)
+    ata(~tropik & ~col & (uzak(kaynak) < A["los_kaynak_km"]) & (farkF < A["buz_on_fark"]), 3)
+    ata(farkF >= A["yamac_fark"], 5)
+    ata(~kurak & (farkF < A["ova_fark"]), 1)                          # nemli iklimde düz ova: taşkın ovası alüvyonu
+    ata(np.ones_like(of), 7)
+    return tur
+
+
+def uygulama_yaz(grp, ortu, ot, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW, r0, c0):
     """Uygulamanın Yeryüzü > Kaya katmanı (8 Aralık): harita dokusunun ızgarasında (~0,033°). İki harita (sahibi: gevşek
     örtü "ilk bakışta bölgenin asıl kimliği olan kayaları" gizliyordu; seçtiği yol: varsayılan ana kaya, seçenekle yüzey):
     data/kaya.png ana kaya (örtüsüz), data/kaya_yuzey.png yüzey (gevşek çökel örtüsüyle). Paletli: 1-16 kaya grubu, 17-32
@@ -652,15 +714,29 @@ def uygulama_yaz(grp, ortu, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW,
         r = GRUP[g][2]
         pal[3 * (i + 1):3 * (i + 2)] = list(r)
         pal[3 * (i + 17):3 * (i + 18)] = [int(v * 0.55) for v in r]
-    yf = np.where(of, GAD.index("aluvyon"), gf)
-    for ad, k in (("kaya.png", gf), ("kaya_yuzey.png", yf)):
-        idx = np.where(m, k + 1, 0).astype(np.uint8)
-        idx[sinir & (k >= 0)] += 16
+    for t, (kod, ad_, ne_, renk) in enumerate(ORTU_TUR):                # 33-39 örtü türü, 40-46 il sınırındaki koyu tonu
+        pal[3 * (33 + t):3 * (34 + t)] = list(renk)
+        pal[3 * (40 + t):3 * (41 + t)] = [int(v * 0.55) for v in renk]
+    otm = np.where(of, ot, 0)
+    for ad, k in (("kaya.png", gf), ("kaya_yuzey.png", None)):
+        if k is None:
+            idx = np.where(m, gf + 1, 0).astype(np.uint8)
+            idx[sinir & (gf >= 0)] += 16
+            ix2 = (32 + otm).astype(np.uint8); ix2[sinir] += 7
+            idx = np.where(of & (otm > 0), ix2, idx).astype(np.uint8)
+        else:
+            idx = np.where(m, k + 1, 0).astype(np.uint8)
+            idx[sinir & (k >= 0)] += 16
         im = Image.fromarray(idx, "P"); im.putpalette(pal)
         im.save(os.path.join(KOK, "data", ad), optimize=True, transparency=0)
     veri = np.zeros((h2, w2, 3), np.uint8)
-    veri[..., 0] = np.where(m, gf + 1, 0); veri[..., 1] = np.where(m, sf + 1, 0); veri[..., 2] = np.where(of, 255, 0)
+    veri[..., 0] = np.where(m, gf + 1, 0); veri[..., 1] = np.where(m, sf + 1, 0); veri[..., 2] = np.where(of & (otm > 0), 200 + otm, 0)
     Image.fromarray(veri, "RGB").save(os.path.join(KOK, "data", "kaya_veri.png"), optimize=True)
+    lat_ = B[3] - (r0 + np.arange(h2) + 0.5) * (B[3] - B[1]) / FH
+    aw_ = np.cos(np.radians(lat_))[:, None] * m
+    pay_ot = {t: float((aw_ * (of & (otm == t))).sum() / aw_.sum()) for t in range(1, len(ORTU_TUR) + 1)}
+    print("örtü türleri (kara payı %):", {ORTU_TUR[t - 1][0]: round(100 * v, 1) for t, v in pay_ot.items()},
+          "örtü içinde %:", {ORTU_TUR[t - 1][0]: round(100 * v / max(sum(pay_ot.values()), 1e-9), 1) for t, v in pay_ot.items()})
     dla, dlo = (B[3] - B[1]) / FH, (B[2] - B[0]) / FW
     kesit = [B[0] + c0 * dlo, B[3] - (r0 + h2) * dla, B[0] + (c0 + w2) * dlo, B[3] - r0 * dla]
     J = dict(ne="Dünyam kaya illeri (gorunum/kaya_taslak.py); yöntem gorunum/ARASTIRMA.md \"Kaya illeri taslağı\"",
@@ -670,7 +746,9 @@ def uygulama_yaz(grp, ortu, sec, karaf, GAD, pay_gr, pay_ana, pay_il, B, FH, FW,
                                        pay=round(pay_gr.get(g, 0.0), 4), pay_ana=round(pay_ana.get(g, 0.0), 4)) for i, g in enumerate(GAD)},
              iller={str(k + 1): dict(ad=il[0], grup=GAD.index(il[3]) + 1, ne=il[6],
                                      ikinci=[GAD.index(x[0]) + 1 for x in IKINCI.get(il[0], [])],
-                                     pay=round(pay_il.get(il[0], 0.0), 4)) for k, il in enumerate(ILLER)})
+                                     pay=round(pay_il.get(il[0], 0.0), 4)) for k, il in enumerate(ILLER)},
+             ortu_turleri={str(t + 1): dict(kod=kod, ad=ad_, ne=ne_, renk=list(renk), pay=round(pay_ot[t + 1], 4))
+                           for t, (kod, ad_, ne_, renk) in enumerate(ORTU_TUR)})
     with open(os.path.join(KOK, "data", "kaya.json"), "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, indent=1)
     print("kaya.png (ana) %dx%d %.0f KB, kaya_yuzey.png %.0f KB, kaya_veri.png %.0f KB" % (w2, h2, os.path.getsize(os.path.join(KOK, "data", "kaya.png")) / 1024,

@@ -3,6 +3,19 @@
 Son güncelleme: 9 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda: `profil-hazirlik` (önizlemede, main'e alınmadı)
+
+Sahibi (9 Aralık): görünüm profilinden önce kalan işler için "1 2 3 ü yap 4 için beni bekle".
+1. **Su ağı bugünkü iklimle yeniden üretildi** (`uretim/buzul/_iklim_bugun025.npz`): 1.954 → 1.735 kol, 55 → 56 göl,
+   154 → 134 delta; kaya, bitki, toprak, tarım, hayvan ardından koşuldu. Paylar en çok 1,3 puan oynadı (Fluvisol %17,8 →
+   %16,5); Tuzak Çanağı bozkır biyomu %43,7 (aynı), bozkır sürüleri %38,1 → %39,5.
+2. **Bitki örtü yapısı** (`uretim/bitki/yapi.py`, gerçek Dünya'da ayarlı `yapi_ayar.py`; RF 1999'a uyum %65): yedi sınıf,
+   `data/bitki_yapi.png`, uygulamada Bitki → "Örtü yapısı". Dünyam: kapalı orman %32,8, açık ağaçlık %14,7, otlak %15,8,
+   seyrek %19,9.
+3. **Yüzey çökel türleri** (`uretim/kaya/kaya_taslak.py` `ortu_turu`): alüvyon, kumul, lös, buzul, yamaç, tuzla, karışık;
+   GUM köken paylarıyla karşılaştırıldı (`uretim/kaya/README.md`). Uygulamada Kaya → Yüzey lejantı ve kart türü gösterir.
+4. **Bekliyor:** özel yer şekilleri ve adlı görünüm türleri ("Görünüm" katmanı); sahibi "beni bekle" dedi.
+
 ## Yayında (main)
 
 - **Repo düzeni** (9 Aralık, `repo-duzen` dalı, 9 Aralık main'e birleşti (sahibi: "Maine al"); sahibi: "klasör yapısını düzeltmek için bir plan kur… her şeyi kategorilere
@@ -22,11 +35,6 @@ Son güncelleme: 9 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a k
   su kaplaması. İklim: muson 0,4, kış fırtınası kapalı, çözünürlük 0,25° (8 Aralık; `_col_kusagi`).
 
 ## Sahibinin kararını bekleyen
-
-- **Su ağı bugünkü iklimle yeniden üretilmeli mi?** Main'deki `data/su.json` 7 Aralık'taki "Fırtına kapalı: su ağı (ara adım)"
-  koşusundan; diskteki bugünkü iklim önbelleğiyle (`uretim/buzul/_iklim_bugun025.npz`, 8 Aralık) su zinciri 1.954 yerine
-  1.735 kol, 55 yerine 56 göl, 154 yerine 134 delta veriyor ve kaya, bitki, toprak, tarım, hayvan da buna göre değişir.
-  Hangisinin son iklimle tutarlı olduğu ayrıca bakılmadı; yeniden üretmek görsel karşılaştırmayla sahibine sorulmalı.
 
 - **Kaya hikâyesindeki varsayımlar** (`uretim/kaya/README.md` → "Hikâyede eksik ya da çelişen yerler"): Kaynak dikişi
   hikâyede iki farklı yerde (taslak 30 MYÖ satırını ve etiketli haritayı esas aldı); Derin Göl Yarığı en derin gölün

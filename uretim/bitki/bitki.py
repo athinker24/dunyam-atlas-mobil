@@ -338,11 +338,25 @@ def main():
         pal[3 * c:3 * c + 3] = list(r)
     im.putpalette(pal)
     im.save(os.path.join(KOK, "data", "bitki.png"), optimize=True, transparency=0)
-    veri_rgb = np.stack([kf, np.round(I["alfa"] * 50) * 4, np.clip(np.round(Tcf + 100), 0, 255)], -1).astype(np.uint8)
+    # örtü yapısı (görünüm profili 4. adım, 9 Aralık; yapi.py, eşikler gerçek Dünya'da ayarlı yapi_ayar.json)
+    import yapi as YP
+    yf = YP.yapi_sinifla(kf, I["alfa"], g5)
+    yf[~karaf] = 0
+    pay_y = {int(c): float(wgt[yf == c].sum() / wgt.sum()) for c in YP.YAPI}
+    print("örtü yapısı:", " ".join("%s %%%.1f" % (YP.YAPI_AD[c], 100 * v) for c, v in pay_y.items()))
+    imy = Image.fromarray(yf, "P")
+    paly = [12, 24, 34] * 256
+    for c, (_a, _n, _o, r) in YP.YAPI.items():
+        paly[3 * c:3 * c + 3] = list(r)
+    imy.putpalette(paly)
+    imy.save(os.path.join(KOK, "data", "bitki_yapi.png"), optimize=True, transparency=0)
+    # R = biyom kodu + 32 × yapı kodu (biyom <= 17, yapı <= 7: en çok 241)
+    veri_rgb = np.stack([kf + 32 * yf, np.round(I["alfa"] * 50) * 4, np.clip(np.round(Tcf + 100), 0, 255)], -1).astype(np.uint8)
     Image.fromarray(veri_rgb, "RGB").save(os.path.join(KOK, "data", "bitki_veri.png"), optimize=True)
     veri = dict(ne="Dünyam doğal bitki örtüsü (bitki/bitki.py); yöntem BITKI.md",
-                kesit=G.kesit, kodlar="bitki.png: paletli, indeks = biyom kodu (0 boş), ince ızgara (~0,033°, harita dokusuyla aynı); bitki_veri.png: aynı ızgara, R = biyom kodu, G = alfa*200, B = en soğuk ay + 100 °C",
-                biyomlar={str(c): dict(ad=a, ne=n, ornek=o, renk=list(r), pay=round(pay[c], 4)) for c, (a, n, o, r) in BIYOM.items()})
+                kesit=G.kesit, kodlar="bitki.png: paletli, indeks = biyom kodu (0 boş), ince ızgara (~0,033°, harita dokusuyla aynı); bitki_yapi.png: paletli, indeks = örtü yapısı kodu; bitki_veri.png: aynı ızgara, R = biyom kodu + 32 × yapı kodu, G = alfa*200, B = en soğuk ay + 100 °C",
+                biyomlar={str(c): dict(ad=a, ne=n, ornek=o, renk=list(r), pay=round(pay[c], 4)) for c, (a, n, o, r) in BIYOM.items()},
+                yapilar={str(c): dict(ad=a, ne=n, ornek=o, renk=list(r), pay=round(pay_y[c], 4)) for c, (a, n, o, r) in YP.YAPI.items()})
     with open(os.path.join(KOK, "data", "bitki.json"), "w", encoding="utf-8") as fh:
         json.dump(veri, fh, ensure_ascii=False, indent=1)
     # toprak, tarım ve hayvanlar ince girdileri buradan okur (16k yüksekliği bir kez yüklenir)

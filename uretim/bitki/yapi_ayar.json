@@ -1,0 +1,99 @@
+{
+ "ne": "Bitki yapısı eşikleri, gerçek Dünya'da ayarlı (uretim/bitki/yapi_ayar.py)",
+ "kaynak": "WorldClim 2.1 10'; Ramankutty ve Foley 1999 potansiyel bitki örtüsü (SAGE), 5' -> 10' çoğunluk",
+ "esik": {
+  "orman_acik_alfa": 0.65,
+  "orman_acik_gdd5": 200.0,
+  "savan_otlak_alfa": 0.0,
+  "kurak_cali_alfa": 0.35,
+  "col_seyrek_alfa": 0.1,
+  "soguk_otlak_alfa": 0.25,
+  "soguk_seyrek_alfa": 0.1
+ },
+ "uyum": 0.6521,
+ "uyum_varsayilan": 0.6184,
+ "uyum_yalniz_biyom": 0.6521,
+ "pay_gozlem": {
+  "Kapalı orman": 0.4433,
+  "Açık ağaçlık": 0.1427,
+  "Çalılık": 0.0439,
+  "Otlak": 0.1083,
+  "Tundra örtüsü": 0.0532,
+  "Seyrek bitki": 0.0876,
+  "Çıplak": 0.121
+ },
+ "pay_model": {
+  "Kapalı orman": 0.4253,
+  "Açık ağaçlık": 0.141,
+  "Çalılık": 0.0387,
+  "Otlak": 0.1067,
+  "Tundra örtüsü": 0.0534,
+  "Seyrek bitki": 0.1216,
+  "Çıplak": 0.1133
+ },
+ "karisiklik": {
+  "Kapalı orman": {
+   "Kapalı orman": 0.783,
+   "Açık ağaçlık": 0.148,
+   "Çalılık": 0.014,
+   "Otlak": 0.033,
+   "Tundra örtüsü": 0.019,
+   "Seyrek bitki": 0.003,
+   "Çıplak": 0.0
+  },
+  "Açık ağaçlık": {
+   "Kapalı orman": 0.233,
+   "Açık ağaçlık": 0.428,
+   "Çalılık": 0.13,
+   "Otlak": 0.077,
+   "Tundra örtüsü": 0.0,
+   "Seyrek bitki": 0.131,
+   "Çıplak": 0.001
+  },
+  "Çalılık": {
+   "Kapalı orman": 0.085,
+   "Açık ağaçlık": 0.183,
+   "Çalılık": 0.177,
+   "Otlak": 0.172,
+   "Tundra örtüsü": 0.0,
+   "Seyrek bitki": 0.357,
+   "Çıplak": 0.026
+  },
+  "Otlak": {
+   "Kapalı orman": 0.237,
+   "Açık ağaçlık": 0.04,
+   "Çalılık": 0.027,
+   "Otlak": 0.488,
+   "Tundra örtüsü": 0.016,
+   "Seyrek bitki": 0.18,
+   "Çıplak": 0.011
+  },
+  "Tundra örtüsü": {
+   "Kapalı orman": 0.259,
+   "Açık ağaçlık": 0.001,
+   "Çalılık": 0.0,
+   "Otlak": 0.03,
+   "Tundra örtüsü": 0.688,
+   "Seyrek bitki": 0.018,
+   "Çıplak": 0.004
+  },
+  "Seyrek bitki": {
+   "Kapalı orman": 0.018,
+   "Açık ağaçlık": 0.019,
+   "Çalılık": 0.038,
+   "Otlak": 0.2,
+   "Tundra örtüsü": 0.007,
+   "Seyrek bitki": 0.565,
+   "Çıplak": 0.152
+  },
+  "Çıplak": {
+   "Kapalı orman": 0.002,
+   "Açık ağaçlık": 0.002,
+   "Çalılık": 0.001,
+   "Otlak": 0.011,
+   "Tundra örtüsü": 0.048,
+   "Seyrek bitki": 0.133,
+   "Çıplak": 0.804
+  }
+ }
+}

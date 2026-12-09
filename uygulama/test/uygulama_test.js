@@ -147,6 +147,14 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const fark = Math.abs(pY[0] - pB[0]) + Math.abs(pY[1] - pB[1]) + Math.abs(pY[2] - pB[2]);
         const biy = await p.evaluate(() => { const t = document.querySelector("#cagri b").textContent; return { t, var: Object.values(window.__atlas.D ? {} : {}).length, ad: t }; });
         denetle("Bitki katmani GL dokusuyla ciziliyor, cagri biyom adi", fark > 20 && biy.t.length > 2 && !/°C/.test(biy.t), `piksel ${pY} -> ${pB}, cagri ${biy.t}`);
+        // Biyom (varsayilan) / Ortu yapisi (9 Aralik): lejantta iki dugme; yapi secilince alt satir ve lejant yapi siniflari
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        const varBY = await p.evaluate(() => !!document.querySelector('[data-bitkimod="yapi"]'));
+        if (varBY) { await p.evaluate(() => document.querySelector('[data-bitkimod="yapi"]').click()); await bekle(2000); }
+        const by = await p.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, sin: /Kapalı orman/.test(document.querySelector("#aciklama").textContent) }));
+        if (varBY) { await p.evaluate(() => document.querySelector('[data-bitkimod="biyom"]').click()); await bekle(400); }
+        await p.keyboard.press("Escape"); await bekle(300);
+        denetle("Bitki: Ortu yapisi seceneginde yapi siniflari", varBY && /örtü yapısı/.test(by.alt) && by.sin, JSON.stringify(by));
         await kad("Köppen"); await bekle(300);
       }
       // Kaya (8 Aralik): GL dokusuyla cizilir; cagri kaya grubu ve il adi, ayrinti kartinin Yeryuzu bolumunde Kaya satiri
@@ -169,7 +177,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
         const varY = await p.evaluate(() => !!document.querySelector('[data-kayamod="yuzey"]'));
         if (varY) { await p.evaluate(() => document.querySelector('[data-kayamod="yuzey"]').click()); await bekle(2500); }
-        const ky1 = await p.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, cakil: /Çakıl, kum ve kil/.test(document.querySelector("#aciklama").textContent) }));
+        const ky1 = await p.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, cakil: /Alüvyon|Kumul kumu/.test(document.querySelector("#aciklama").textContent) }));
         if (varY) { await p.evaluate(() => document.querySelector('[data-kayamod="ana"]').click()); await bekle(400); }
         await p.keyboard.press("Escape"); await bekle(300);
         denetle("Kaya: varsayilan ana kaya, Yuzey seceneginde gevsek ortu", /ana kaya/.test(ky0.alt) && varY && /yüzey/.test(ky1.alt) && ky1.cakil, JSON.stringify({ ky0: ky0.alt, ky1 }));

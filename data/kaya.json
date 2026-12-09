@@ -74,7 +74,7 @@
     160,
     215
    ],
-   "pay": 0.037,
+   "pay": 0.0371,
    "pay_ana": 0.0405
   },
   "6": {
@@ -116,7 +116,7 @@
     195,
     130
    ],
-   "pay": 0.1693,
+   "pay": 0.1694,
    "pay_ana": 0.2668
   },
   "9": {
@@ -144,7 +144,7 @@
     120,
     80
    ],
-   "pay": 0.0325,
+   "pay": 0.0328,
    "pay_ana": 0.0664
   },
   "11": {
@@ -158,7 +158,7 @@
     80,
     120
    ],
-   "pay": 0.0372,
+   "pay": 0.0374,
    "pay_ana": 0.0936
   },
   "12": {
@@ -172,7 +172,7 @@
     140,
     50
    ],
-   "pay": 0.0372,
+   "pay": 0.0373,
    "pay_ana": 0.0475
   },
   "13": {
@@ -228,7 +228,7 @@
     214,
     222
    ],
-   "pay": 0.2834,
+   "pay": 0.2827,
    "pay_ana": 0.0
   }
  },
@@ -527,6 +527,85 @@
    "ne": "6 MYÖ 7'nin 5'e bastırmasıyla dar sırt",
    "ikinci": [],
    "pay": 0.0121
+  }
+ },
+ "ortu_turleri": {
+  "1": {
+   "kod": "aluvyon",
+   "ad": "Alüvyon",
+   "ne": "Nehrin taşıyıp yatağına ve taşkın ovasına bıraktığı çakıl, kum ve mil.",
+   "renk": [
+    170,
+    214,
+    190
+   ],
+   "pay": 0.0721
+  },
+  "2": {
+   "kod": "kumul",
+   "ad": "Kumul kumu",
+   "ne": "Rüzgârın taşıyıp yığdığı ince, iyi boylanmış kum; çöllerde kum denizleri.",
+   "renk": [
+    250,
+    238,
+    196
+   ],
+   "pay": 0.0182
+  },
+  "3": {
+   "kod": "los",
+   "ad": "Lös",
+   "ne": "Rüzgârın taşıdığı sarımsı toz (silt); bozkırda ve buzul önünde kalın örtüler, verimli toprak.",
+   "renk": [
+    204,
+    182,
+    160
+   ],
+   "pay": 0.0626
+  },
+  "4": {
+   "kod": "buzul",
+   "ad": "Buzul çökeli",
+   "ne": "Buzulun bıraktığı moren ve tilit, önündeki eriyik suyunun çakıl düzlükleri.",
+   "renk": [
+    196,
+    200,
+    234
+   ],
+   "pay": 0.016
+  },
+  "5": {
+   "kod": "yamac",
+   "ad": "Yamaç molozu",
+   "ne": "Dik yamaçlardan kayıp yığılan köşeli moloz (kolüvyon), dağ eteklerinde.",
+   "renk": [
+    150,
+    138,
+    128
+   ],
+   "pay": 0.0517
+  },
+  "6": {
+   "kod": "tuzla",
+   "ad": "Göl ve tuzla çökeli",
+   "ne": "Kurak kapalı havzalarda buharlaşan suyun bıraktığı tuz, alçı ve kil.",
+   "renk": [
+    255,
+    255,
+    242
+   ],
+   "pay": 0.0036
+  },
+  "7": {
+   "kod": "karisik",
+   "ad": "Karışık ova çökeli",
+   "ne": "Kökeni karışık, ince taneli ova örtüsü: eski taşkın, rüzgâr ve yamaç çökellerinin karışımı.",
+   "renk": [
+    218,
+    218,
+    210
+   ],
+   "pay": 0.0585
   }
  }
 }

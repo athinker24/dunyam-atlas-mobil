@@ -6,7 +6,7 @@
   43.25275150602409,
   64.95964071428571
  ],
- "kodlar": "bitki.png: paletli, indeks = biyom kodu (0 boş), ince ızgara (~0,033°, harita dokusuyla aynı); bitki_veri.png: aynı ızgara, R = biyom kodu, G = alfa*200, B = en soğuk ay + 100 °C",
+ "kodlar": "bitki.png: paletli, indeks = biyom kodu (0 boş), ince ızgara (~0,033°, harita dokusuyla aynı); bitki_yapi.png: paletli, indeks = örtü yapısı kodu; bitki_veri.png: aynı ızgara, R = biyom kodu + 32 × yapı kodu, G = alfa*200, B = en soğuk ay + 100 °C",
  "biyomlar": {
   "1": {
    "ad": "Tropikal yağmur ormanı",
@@ -28,7 +28,7 @@
     128,
     52
    ],
-   "pay": 0.0079
+   "pay": 0.008
   },
   "3": {
    "ad": "Tropikal kuru orman ve savan",
@@ -39,7 +39,7 @@
     170,
     62
    ],
-   "pay": 0.0664
+   "pay": 0.0665
   },
   "4": {
    "ad": "Ilık yaprak dökmeyen orman",
@@ -50,7 +50,7 @@
     138,
     108
    ],
-   "pay": 0.0359
+   "pay": 0.036
   },
   "5": {
    "ad": "Ilıman yaprak döken orman",
@@ -72,7 +72,7 @@
     118,
     90
    ],
-   "pay": 0.0944
+   "pay": 0.0946
   },
   "7": {
    "ad": "Tayga (iğne yapraklı kuzey ormanı)",
@@ -94,7 +94,7 @@
     132,
     112
    ],
-   "pay": 0.0125
+   "pay": 0.0107
   },
   "9": {
    "ad": "Maki ve sert yapraklı çalılık",
@@ -116,7 +116,7 @@
     176,
     96
    ],
-   "pay": 0.0626
+   "pay": 0.0628
   },
   "11": {
    "ad": "Bozkır (serin otlak)",
@@ -127,7 +127,7 @@
     200,
     138
    ],
-   "pay": 0.1432
+   "pay": 0.1434
   },
   "12": {
    "ad": "Tundra",
@@ -138,7 +138,7 @@
     176,
     170
    ],
-   "pay": 0.0816
+   "pay": 0.0817
   },
   "13": {
    "ad": "Sıcak çöl",
@@ -149,7 +149,7 @@
     206,
     146
    ],
-   "pay": 0.041
+   "pay": 0.0411
   },
   "14": {
    "ad": "Soğuk çöl ve yarı çöl",
@@ -160,7 +160,7 @@
     176,
     150
    ],
-   "pay": 0.1563
+   "pay": 0.1567
   },
   "16": {
    "ad": "Kuru ağaçlık ve açık orman",
@@ -171,7 +171,7 @@
     150,
     78
    ],
-   "pay": 0.0799
+   "pay": 0.0801
   },
   "15": {
    "ad": "Buz ve kutup çölü",
@@ -194,6 +194,85 @@
     96
    ],
    "pay": 0.001
+  }
+ },
+ "yapilar": {
+  "1": {
+   "ad": "Kapalı orman",
+   "ne": "Ağaç tacı yeri büyük ölçüde örter; orman tabanı gölgede.",
+   "ornek": "Amazon, Karadeniz ormanları, tayga",
+   "renk": [
+    34,
+    94,
+    52
+   ],
+   "pay": 0.3279
+  },
+  "2": {
+   "ad": "Açık ağaçlık",
+   "ne": "Dağınık ağaçlar arasında ot ya da çalı; savan, seyrek orman, orman ile tundra arası geçiş.",
+   "ornek": "Serengeti, Akdeniz meşeliği, Kanada'nın kuzey orman sınırı",
+   "renk": [
+    122,
+    150,
+    62
+   ],
+   "pay": 0.147
+  },
+  "3": {
+   "ad": "Çalılık",
+   "ne": "Sık çalı; ağaç yok ya da çok az, ot çalı altında kalır.",
+   "ornek": "Akdeniz makisi, Kaliforniya şaparalı",
+   "renk": [
+    150,
+    128,
+    70
+   ],
+   "pay": 0.0477
+  },
+  "4": {
+   "ad": "Otlak",
+   "ne": "Ağaçsız ot örtüsü: bozkır, çayır, prerinin açık ufku.",
+   "ornek": "Kazak bozkırı, Büyük Ovalar, Pampa",
+   "renk": [
+    200,
+    190,
+    110
+   ],
+   "pay": 0.1577
+  },
+  "5": {
+   "ad": "Tundra örtüsü",
+   "ne": "Alçak çalı, ot, yosun ve liken; ağaç yok, yaz kısa.",
+   "ornek": "Yamal, Kuzey Kanada",
+   "renk": [
+    140,
+    160,
+    150
+   ],
+   "pay": 0.0817
+  },
+  "6": {
+   "ad": "Seyrek bitki",
+   "ne": "Aralıklı çalı ve ot öbekleri; aralarda toprak görünür.",
+   "ornek": "Avustralya içi, Büyük Havza, Gobi kenarı",
+   "renk": [
+    205,
+    175,
+    125
+   ],
+   "pay": 0.1989
+  },
+  "7": {
+   "ad": "Çıplak",
+   "ne": "Bitki yok denecek kadar az: kum, taş, kaya ya da buz.",
+   "ornek": "Sahra içi, Antarktika",
+   "renk": [
+    232,
+    222,
+    200
+   ],
+   "pay": 0.0391
   }
  }
 }

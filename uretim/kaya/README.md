@@ -1,7 +1,7 @@
 # Kaya illeri
 
 Tektonik hikâyeden kaya illeri ve 16 kaya grubu; uygulamada Yeryüzü > Kaya ("Ana kaya" ve "Yüzey"). Üretici `kaya_taslak.py`
-(~1,5 dk): `data/kaya.png`, `kaya_yuzey.png`, `kaya_veri.png` (R = ana kaya + 1, G = il + 1, B = 255 gevşek örtülü), `kaya.json`;
+(~1,5 dk): `data/kaya.png`, `kaya_yuzey.png`, `kaya_veri.png` (R = ana kaya + 1, G = il + 1, B = 200 + yüzey çökel türü, 0 örtüsüz), `kaya.json`;
 `kaya_veri.npz` (kaba özet, `uretim/gorunum/toprak_kalinlik_dunyam.py` okur), `gorsel/kaya_taslak.png`. Gevşek örtü kuralı gerçek
 Dünya'da ayarlandı: `gevsek_ayar.py` (Gerçek Dünya atlasının GLiM ve ETOPO döşemelerini ister) → `gevsek_ayar.json`.
 Girdiler: `data/tektonik.json`, `levha.png`, `doku.png` (Köppen), `su.json`, `uretim/buzul/_izler.npz`, sahibin etiketli
@@ -174,3 +174,40 @@ volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.
 
 
 Kaynakça: `belge/arastirma/GORUNUM.md` → "Kaynaklar".
+
+## Yüzey çökel türleri (9 Aralık, sahibi: "1 2 3 ü yap"; görünüm profilinin 3. adımı)
+
+Gevşek örtü tek renkti ("çakıl, kum ve kil"). Artık kökenine göre yedi tür (`ORTU_TUR`, `ortu_turu`), harita dokusunun
+ızgarasında, gezegen çapında kurallarla, öncelik sırasıyla:
+
+1. **Alüvyon:** nehir koridoru ve delta (eski kural), ayrıca nemli iklimde (B dışı Köppen) yerel rölyefi 60 m'den küçük ova.
+2. **Göl ve tuzla çökeli:** kurak iklimde (BW, BS) tuz gölünün (`su.json`, `tuz`) 25 km çevresi ve çölde kapalı çukur dibi
+   (60 km çevresinin ortalamasından 40 m alçak, rölyef < 80 m).
+3. **Buzul çökeli:** son buzul çağı buzunun altı ve önündeki 60 km'lik alçak kuşak (`uretim/buzul/_izler.npz`).
+4. **Kumul kumu:** çölün (BW) iç kesimi, kenarından 80 km içeri, rölyef < 150 m. Kum denizleri çölün tamamını değil iç
+   havzalarını kaplar (Sahra'nın ~%25'i).
+5. **Lös:** toz kaynağının (kum denizi ya da buz) 250 km çevresinde, tropik ve çöl dışında, alçak rölyef.
+6. **Yamaç molozu:** yerel rölyef (~45 km pencerede en yüksek eksi en alçak) 150 m ve üstü.
+7. **Karışık ova çökeli:** kalan.
+
+Kodlama: `kaya_yuzey.png` paletinde 33-39 tür, 40-46 aynı türün il sınırındaki koyu tonu; `kaya_veri.png` B = 200 + tür;
+`kaya.json` `ortu_turleri` (ad, ne, renk, pay). Renkler ana kaya paletinden ayrı, soluk bir aile (ilk denemede lös ile
+kumtaşı, alüvyon ile kireçtaşı karışıyordu). Toprak katmanı yalnız "örtülü mü" bilgisini okur (`toprak.kaya_oku`, B > 127);
+türü henüz kullanmıyor.
+
+**Paylar ve kaynakla karşılaştırma.** Eşikler gerçek Dünya'da piksel piksel ayarlanmadı: GLiM'in gevşek tortul alt
+sınıfları (ad alüvyon, ds kumul, lo lös, gl buzul, ev evaporit) kıtaların çoğunda "mx" (karışık) diye kodlu, gözlem olarak
+zayıf. Ölçüt GUM (Börker vd. 2018, Global Unconsolidated Sediments Map) köken payları:
+
+| köken | GUM (gevşek örtünün) | Dünyam (gevşek örtünün) | Dünyam (kara) |
+|---|---|---|---|
+| alüvyal | ~%23 | %25,5 | %7,2 |
+| rüzgâr (kumul + lös) | ~%21 | %28,6 (6,4 + 22,2) | %8,1 |
+| buzul | ~%20 | %5,7 | %1,6 |
+| yamaç (kolüvyon) | ~%16 | %18,3 | %5,2 |
+| diğer (göl, tuzla, karışık) | ~%20 | %22,0 | %6,2 |
+
+Buzul payı düşük: Dünyam'ın son buzul çağı buzu yalnız dağ buzulları (kıta buzu yok; `uretim/buzul/README.md`), Dünya'nın
+buzul çökelinin çoğu Laurentide ve İskandinav kıta buzunun izi. Rüzgâr payı biraz yüksek: Dünyam'ın kara payında çöl ve
+bozkır Dünya'dan geniş (12-30°K çöl kuşağı, Tuzak Çanağı). İlk deneme her bozkırı lös, her çölü kumul sayıyordu (rüzgâr
+%69); toz kaynağı ve çöl içi koşuluyla indi.

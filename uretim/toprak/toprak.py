@@ -130,7 +130,7 @@ ALUVYON_DAG_HUCRE = 50   # 2000 m üstü araziye en çok ~490 km   # kapalı gö
 
 
 def kaya_oku(kesit, shape):
-    """Kaya haritasını (uretim/kaya/kaya_taslak.py, data/kaya_veri.png: R = ana kaya + 1, B = 255 gevşek örtülü) başka bir
+    """Kaya haritasını (uretim/kaya/kaya_taslak.py, data/kaya_veri.png: R = ana kaya + 1, B > 127 gevşek örtülü, 200 + tür) başka bir
     ince ızgaraya (kesit [batı, güney, doğu, kuzey], shape) en yakın pikselle taşır. Döndürür: ana kaya kodu dizisi
     (kaya.json'un "kod"u, örn. "karbonat"; denizde ""), örtülü (bool). Kaya ızgarası harita dokusunun ızgarasıdır,
     toprak ve bitkininkiyle aynı piksel boyunda; yalnız kutu farklı."""
@@ -149,7 +149,7 @@ def kaya_oku(kesit, shape):
     R = np.zeros(shape, np.int32); B = np.zeros(shape, bool)
     sub = v[np.clip(ii, 0, Hk - 1)][:, np.clip(jj, 0, Wk - 1)]
     m = ic[:, None] & jc[None, :]
-    R[m] = sub[..., 0][m]; B[m] = sub[..., 2][m] == 255
+    R[m] = sub[..., 0][m]; B[m] = sub[..., 2][m] > 127          # 9 Aralık: B = 200 + örtü türü
     return kod[R], B
 
 

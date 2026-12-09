@@ -196,3 +196,32 @@ k 16: 701 (177). Köppen: yayındaki Dwb 40, BSk 33, Dwc 13; k 8 Dwb 30, Dwc 20,
 Biyom (kaba ızgara kuralları): bozkır %43 → %18 → %13, nem oranı 0,75 → 0,91 → 0,97. Çanak serin olduğundan küçük bir su
 artışı bile onu ormana çeviriyor; 0,25°'te de sonuç aynı yönde.
 
+
+## Örtü yapısı (9 Aralık, sahibi: "1 2 3 ü yap"; görünüm profilinin 2. adımı)
+
+Biyom neyin yetiştiğini söyler, görünümü ise örtünün yapısı belirler: kapalı orman, açık ağaçlık, çalılık, otlak, tundra
+örtüsü, seyrek bitki, çıplak. Yedi sınıf Ramankutty ve Foley 1999'un (RF) potansiyel bitki örtüsünün yapısal ayrımından
+(`yapi.py`). Kural biyomdan başlar, biyomun içini nem oranı (alfa) ve 5 °C üstü sıcaklık toplamıyla (GDD5) böler.
+
+**Gerçek Dünya'da ayar** (`yapi_ayar.py gercek/_ham/yapi` → `yapi_ayar.json`): WorldClim 2.1 10' iklimine aynı Dünyam
+biyom kodu uygulandı (`ince.su_dengesi`, Köppen, yangın kuralı), RF'nin 5' haritası 10'a çoğunlukla indirildi, eşikler
+koordinat taramasıyla RF yapısına en iyi uyacak biçimde seçildi. Alan ağırlıklı uyum: varsayılan eşiklerle %61,8,
+ayarlı %65,2. Ormanı açık ağaçlığa bölen iki eşik (alfa, GDD5) ayarda etkisiz kaldı: biyom tek başına aynı uyumu veriyor,
+yani yapı ayrımının neredeyse tamamı biyomdan geliyor. Sınıf payları (gözlem / model) ve sınıfın doğru bulunma oranı:
+
+| sınıf | RF | model | doğru |
+|---|---|---|---|
+| Kapalı orman | %44,3 | %42,5 | %78 |
+| Açık ağaçlık | %14,3 | %14,1 | %43 |
+| Çalılık | %4,4 | %3,9 | %18 |
+| Otlak | %10,8 | %10,7 | %49 |
+| Tundra örtüsü | %5,3 | %5,3 | %69 |
+| Seyrek bitki | %8,8 | %12,2 | %57 |
+| Çıplak | %12,1 | %11,3 | %80 |
+
+Zayıf yan çalılık: RF'nin sık çalılığı (maki, şaparal) iklimle ayrılmıyor, çoğu açık ağaçlık ya da seyrek bitkiye düşüyor.
+Paylar tutuyor, yer yer tutmuyor.
+
+**Çıktı:** `data/bitki_yapi.png` (paletli, 1-7) ve `bitki_veri.png`'nin R kanalı artık biyom + 32 × yapı (uygulama
+`p[0] & 31` biyom, `p[0] >> 5` yapı). `bitki.json` `yapilar` (ad, ne, örnek, renk, pay). Uygulamada Bitki lejantında
+"Biyom" (varsayılan) ve "Örtü yapısı" düğmeleri; kartta örtü yapısı satırı.
