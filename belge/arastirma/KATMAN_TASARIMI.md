@@ -327,3 +327,9 @@ genelleştirilmiş; güçlü ve ton koruyan). Sahibi: "D: güçlü, ton koruyan"
 kendi tonunda en çok %70 koyulaştırır, ışık beyaza doğru en çok %45 açar, ±0,04'lük nötr bant düzlüğü boş bırakır;
 uzakta kabartma altıda bir boy dokudan (`tKabG`), kıtaya sığdırılmış ölçeğin 1,5 ile 4,5 katı arasında tam ayrıntıya
 geçer. Köppen ve sürekli katmanların kabartması değişmedi.
+
+**2. aşama, Görünüm (9 Aralık):** doğal renk portresi (`uretim/gorunum/dogal.py`), üç biçim görselle sunuldu (belirgin
+kuşaklar σ 0,8; yumuşak karışım σ 1,5; açık ve yumuşak σ 2,5 ve %12 açık). Sahibi: "2: yumuşak karışım". `gorunum.py`
+haritayı (data/gorunum.png) portre olarak yazar; türler gorunum_veri.png ve kartta; gorunum.json "dogal" alanı doğal
+lejant (10 ana örtü ve alan payları: ılıman orman %27, çöl ve çıplak zemin %22, otlak %15, kuzey ormanı %12). Portre
+zaten yumuşak olduğu için uzak ölçeğin genel haritası yok (`sade.py` listesinden çıktı).

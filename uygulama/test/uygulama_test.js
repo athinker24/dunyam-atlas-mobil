@@ -187,8 +187,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
         const lej = await p.evaluate(() => document.querySelectorAll("#aciklama .bk-not span").length);  // bütün türler (kaydırılabilir)
         await p.keyboard.press("Escape"); await bekle(300);
-        denetle("Gorunum katmani GL dokusuyla ciziliyor, cagri tur adi, lejantta en az 50 tur", fark > 20 && tur && /gibi/.test(t) && lej >= 50, `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
-        denetle("Uzak olcek: genel harita, lejantta yine butun turler; yakinda ayrintili harita", dU.genel === "gorunum" && lejU.n >= 50 && !dY.uzak && pU[3] > 0,
+        // Görünüm doğal renk portresi (9 Aralık): lejant ana örtüler (doğal lejant), çağrı ve kart yine türü yazar
+        denetle("Gorunum portresi GL dokusuyla ciziliyor, cagri tur adi, lejantta dogal ortuler", fark > 20 && tur && /gibi/.test(t) && lej >= 6 && lej <= 12 && /karışımı/.test(lejU.t), `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
+        denetle("Uzak olcek: Gorunum portresinin genel haritasi yok, uzak ve yakin lejant ayni", dU.genel === null && dU.uzak && !dY.uzak && lejU.n === lej && pU[3] > 0,
           JSON.stringify({ uzak: dU.genel, lejant: lejU.n, yakin: dY.uzak, tur: lej }));
         await kad("Köppen"); await bekle(300);
       }

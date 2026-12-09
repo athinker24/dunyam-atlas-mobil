@@ -1824,7 +1824,7 @@ function baslat(J, resimler){
     else if(katman === "arazi" && m === "levha"){ serit = KSERIT.levha; u0 = `${Object.keys(D.tk.levhalar).length} levha`; }
     else if(katman === "arazi" && m === "bitki" && BJ){ const [s, b] = pay(bitkiSinif()); serit = s; u0 = b.ad.replace(/ \(.*\)/, ""); u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "kaya" && KYJ){ const [s, b] = pay(kayaPaylar()); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
-    else if(katman === "arazi" && m === "gorunum" && GRJ){ const [s, b] = pay(GRJ.turler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
+    else if(katman === "arazi" && m === "gorunum" && GRJ){ const [s, b] = pay(GRJ.dogal || GRJ.turler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "toprak" && TPJ){ const [s, b] = pay(TPJ.topraklar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ && !(ayar.hayvanMod === "zengin" && resimler.hayvanZengin)){ const [s, b] = pay(HYJ.topluluklar); serit = s; u0 = b.kisa || b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ){ serit = kucukSerit(Object.values(HYJ.zenginlik).map(z => `rgb(${z.renk.join(",")})`)); u0 = "az tür"; u1 = "çok tür"; }
@@ -1942,7 +1942,15 @@ function baslat(J, resimler){
         + (yz ? "Yüzey: ovaları, havza tabanlarını ve çölleri örten gevşek çökel de çizilir, kökenine göre (nehir, rüzgâr, buzul, yamaç, tuzla)." : "Ana kaya: gevşek örtünün altındaki kaya; örtü Yüzey seçeneğinde.") + `</p>`;
       return; }
     if(katman==="arazi" && GR && ayar.araziMod==="gorunum"){
-      // ~60 tür: hepsi iki sütunda, kaydırılabilir kutuda (en geniş üstte)
+      // doğal lejant (9 Aralık, uretim/gorunum/dogal.py): harita örtülerin karışımıyla boyanır; ana renkler ve payları.
+      // Türler (~60) kartta ve aşağıdaki açılır listede
+      if(GRJ.dogal){ const d = GRJ.dogal.filter(t => t.pay >= 0.005);
+        const tl = Object.values(GRJ.turler).filter(t => t.pay >= 0.0005).sort((a, b) => b.pay - a.pay);
+        el.innerHTML = araziSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">`
+          + d.map(t => `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${Math.round(t.pay*100)}</b></span>`).join("")
+          + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">Renk, ağaç, ot, çalı ve çıplak zeminin karışımı; geçişler doğadaki gibi yumuşak. Dokununca kartta görünüm türü (${tl.length} tür), tarifi ve Dünya'dan bir örnek.</p>`;
+        return; }
+      // eski veri: ~60 tür, iki sütunda, kaydırılabilir kutuda (en geniş üstte)
       const liste = Object.entries(GRJ.turler).filter(([, t]) => t.pay >= 0.0005).sort((a, b) => b[1].pay - a[1].pay);
       el.innerHTML = araziSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));max-height:38vh;overflow-y:auto">`
         + liste.map(([, t]) => `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${virgul((t.pay*100).toFixed(1))}</b></span>`).join("")

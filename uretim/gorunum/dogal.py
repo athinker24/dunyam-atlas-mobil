@@ -6,8 +6,10 @@ yolu). Paylar örtü yapısından (uretim/bitki/yapi.py), ağaç rengi biyomdan,
 zeminin rengi yüzey çökeli ve ana kayadan; üstüne buz ve sulak alan. Paylar ve renk alanları yumuşatılır: doğada
 keskin olmayan geçiş haritada da yumuşak (Shelton). Türler (gorunum.py) kartta kalır.
 
-Çıktı data/gorunum.png yerine geçecek paletli görsel (indeks 0 boş, 255 renge nicelenmiş).
-python uretim/gorunum/dogal.py [cikti.png] [sigma]
+Sahibi (9 Aralık), görselle sunulan üç biçimden: "2: yumuşak karışım" (paylar σ 1,5 piksel, renk alanları σ 3 piksel).
+gorunum.py en sonda çağırır: data/gorunum.png bu portredir (paletli, 255 renge nicelenmiş, indeks 0 boş); türler
+gorunum_veri.png ve gorunum.json'da kalır; gorunum.json "dogal" alanı doğal lejanttır (ana renkler ve payları).
+Deneme: python uretim/gorunum/dogal.py [cikti.png] [sigma]
 """
 import json, os, sys
 import numpy as np
@@ -27,6 +29,9 @@ CALI_NEMLI, CALI_KURU = (112, 112, 72), (156, 140, 98)
 ZEMIN = dict(col=(224, 202, 160), kumul=(234, 210, 152), tuzla=(238, 236, 226), los=(212, 190, 148),
              koyu=(112, 100, 94), kristal=(198, 180, 162), kirmizi=(206, 168, 128), soguk=(156, 152, 148))
 BUZ, SULAK = (244, 247, 250), (86, 118, 98)
+LEJANT = [("Yağmur ormanı", AGAC[1]), ("Ilıman orman", AGAC[5]), ("Kuzey ormanı", AGAC[7]), ("Otlak", OT_NEMLI),
+          ("Kuru otlak ve bozkır", OT_KURU), ("Çalılık", CALI_KURU), ("Tundra ve dağ çayırı", OT_SOGUK), ("Çöl ve çıplak zemin", ZEMIN["col"]),
+          ("Buz ve kar", BUZ), ("Sulak alan", SULAK)]
 # örtü yapısı (1 kapalı orman … 7 çıplak) → ağaç, ot, çalı, çıplak payı
 PAY = {1: (0.9, 0.1, 0.0, 0.0), 2: (0.45, 0.45, 0.0, 0.1), 3: (0.1, 0.25, 0.45, 0.2), 4: (0.03, 0.9, 0.0, 0.07),
        5: (0.0, 0.65, 0.0, 0.35), 6: (0.0, 0.2, 0.2, 0.6), 7: (0.0, 0.0, 0.0, 1.0)}
@@ -78,7 +83,18 @@ def portre(sigma=1.5, renk_sigma=3.0):
     c = c * (1 - 0.55 * s) + np.array(SULAK) * 0.55 * s
     b = np.clip(yum(I["buzul"] | (kb == 15)) / agirlik, 0, 1)[..., None]
     c = c * (1 - b) + np.array(BUZ) * b
-    return np.clip(c, 0, 255), kara
+    # doğal lejant: her pikselin baskın bileşeni (buz, sulak, orman türü, ot türü, çalı, çıplak), alan ağırlıklı pay
+    ana_ = np.argmax(pay, 0)
+    l = np.full((H, W), 0, np.uint8)
+    l[ana_ == 0] = np.where(np.isin(biy, (1, 2))[ana_ == 0], 1, np.where(np.isin(biy, (7, 8))[ana_ == 0], 3, 2))
+    k0, s0 = kuru[..., 0], soguk[..., 0]
+    l[ana_ == 1] = np.where(s0[ana_ == 1] > 0.5, 7, np.where(k0[ana_ == 1] > 0.5, 5, 4))
+    l[ana_ == 2] = 6; l[ana_ == 3] = np.where(s0[ana_ == 3] > 0.5, 7, 8)
+    l[s[..., 0] > 0.5] = 10; l[b[..., 0] > 0.5] = 9; l[~kara] = 0
+    aw = np.cos(np.radians(I["lat"]))[:, None] * kara; top = aw.sum()
+    lejant = [dict(ad=a, renk=[int(v) for v in r_], pay=round(float((aw * (l == i)).sum() / top), 4))
+              for i, (a, r_) in enumerate(LEJANT, 1)]
+    return np.clip(c, 0, 255), kara, lejant
 
 
 def yaz(c, kara, yol):
@@ -93,6 +109,6 @@ def yaz(c, kara, yol):
 if __name__ == "__main__":
     yol = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BURASI, "_dogal.png")
     sig = float(sys.argv[2]) if len(sys.argv) > 2 else 1.5
-    c, kara = portre(sig, 2 * sig)
+    c, kara, lej = portre(sig, 2 * sig)
     yaz(c, kara, yol)
     print(yol)

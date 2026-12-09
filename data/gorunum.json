@@ -6,7 +6,7 @@
   43.25275150602409,
   64.95964071428571
  ],
- "kodlar": "gorunum.png paletli, indeks = tür; gorunum_veri.png R = tür, G = yer şekli (1 ova, 2 plato, 3 tepe, 4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz)",
+ "kodlar": "gorunum.png doğal renk portresi (dogal.py; paletli, 255 renk, indeks tür değil); gorunum_veri.png R = tür, G = yer şekli (1 ova, 2 plato, 3 tepe, 4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz)",
  "turler": {
   "1": {
    "kod": "buz",
@@ -848,5 +848,97 @@
    ],
    "pay": 0.0121
   }
- }
+ },
+ "dogal": [
+  {
+   "ad": "Yağmur ormanı",
+   "renk": [
+    30,
+    74,
+    40
+   ],
+   "pay": 0.0317
+  },
+  {
+   "ad": "Ilıman orman",
+   "renk": [
+    64,
+    100,
+    50
+   ],
+   "pay": 0.2667
+  },
+  {
+   "ad": "Kuzey ormanı",
+   "renk": [
+    40,
+    68,
+    52
+   ],
+   "pay": 0.1217
+  },
+  {
+   "ad": "Otlak",
+   "renk": [
+    146,
+    156,
+    80
+   ],
+   "pay": 0.1521
+  },
+  {
+   "ad": "Kuru otlak ve bozkır",
+   "renk": [
+    192,
+    174,
+    112
+   ],
+   "pay": 0.039
+  },
+  {
+   "ad": "Çalılık",
+   "renk": [
+    156,
+    140,
+    98
+   ],
+   "pay": 0.0387
+  },
+  {
+   "ad": "Tundra ve dağ çayırı",
+   "renk": [
+    142,
+    146,
+    120
+   ],
+   "pay": 0.0615
+  },
+  {
+   "ad": "Çöl ve çıplak zemin",
+   "renk": [
+    224,
+    202,
+    160
+   ],
+   "pay": 0.2154
+  },
+  {
+   "ad": "Buz ve kar",
+   "renk": [
+    244,
+    247,
+    250
+   ],
+   "pay": 0.0197
+  },
+  {
+   "ad": "Sulak alan",
+   "renk": [
+    86,
+    118,
+    98
+   ],
+   "pay": 0.0535
+  }
+ ]
 }

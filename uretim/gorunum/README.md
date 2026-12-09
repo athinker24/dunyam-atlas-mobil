@@ -240,3 +240,12 @@ biyom, nem oranı, yükseklik ve örtü yapısı dağılımı ölçüldü; tarif
 | Kayalık yüksek dağlar | %0,0 | Himalaya, Pamir |
 | Bulut ormanlı tropik dağlar | %0,0 | And doğu yamaçları, Kinabalu |
 | Mevsimsel orman ovası | %0,0 | Hindiçin, Gran Chaco'nun nemli kesimi |
+
+## Doğal renk portresi (9 Aralık)
+
+Sahibi bütün sınıflı katmanlar için: "Hiç biri güzel gözükmüyor. Okunabilir de değil"; araştırma
+`belge/arastirma/KATMAN_TASARIMI.md`. Görünüm haritası artık 70 türlü sınıf haritası değil, Hal Shelton ve Natural Earth II
+geleneğinde doğal renk portresi (`dogal.py`, sahibinin seçimi "2: yumuşak karışım"): renk örtü yapısından gelen ağaç, ot,
+çalı ve çıplak zemin paylarının karışımı; ağaç rengi biyomdan, ot rengi kuraklık ve yaz sıcaklığından, zemin rengi yüzey
+çökeli ve ana kayadan; üstüne buz ve sulak alan. Paylar σ 1,5, renk alanları σ 3 ince piksel yumuşatılır. Türler
+değişmedi; kartta ve gorunum.json'da. `gorunum.py` sonunda `dogal.portre` çağrılır.

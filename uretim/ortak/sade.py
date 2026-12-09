@@ -59,7 +59,7 @@ def genel(t, sigma=GENEL_SIGMA, en_az=GENEL_EN_AZ):
 # harita → indeksin eşlemesi (None: olduğu gibi). Kaya haritalarında il sınırının koyu tonu (17-32 grup + 16, 40-46 örtü
 # türü + 7) temel sınıfa döner: uzakta il çizgisi çizilmez.
 HARITALAR = {
-    "gorunum": None, "toprak": None, "bitki": None, "bitki_yapi": None, "hayvan": None, "hayvan_zengin": None,
+    "toprak": None, "bitki": None, "bitki_yapi": None, "hayvan": None, "hayvan_zengin": None,
     "tarim_ekin": None, "tarim_yagmur_ekin": None,
     "kaya": {x: x - 16 for x in range(17, 33)},
     "kaya_yuzey": {**{x: x - 16 for x in range(17, 33)}, **{x: x - 7 for x in range(40, 47)}},
