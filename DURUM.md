@@ -23,7 +23,9 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
 6. **Yüzey çökeli gerçek Dünya'da ayarlı** (`uretim/kaya/yuzey_ayar.py`, GUM 0,5°): uyum %41 → %53; lös, yamaç ve karışığın
    yeri bulunamıyor, payları tutuyor.
 7. **Bitki yapısında tablo denendi, bırakıldı:** bölge dışı sınamada kuraldan iyi değil (`uretim/bitki/README.md`).
-8. **Bekliyor:** özel yer şekilleri ve adlı görünüm türleri ("Görünüm" katmanı); sahibi "beni bekle" dedi.
+8. **Görünüm katmanı** (sahibi: "Devam"; `uretim/gorunum/gorunum.py`): 61 tür (59'u Dünyam'da var), özel yer şekilleri
+   önce, sonra yer şekli × örtü yapısı × iklim; her türe tarif ve Dünya'dan örnek. Uygulamada Yeryüzü > Görünüm, kartın
+   Yeryüzü bölümünde ilk satır. Tür listesi ve eşikler sahibinin gözden geçirmesini bekliyor.
 
 ## Yayında (main)
 

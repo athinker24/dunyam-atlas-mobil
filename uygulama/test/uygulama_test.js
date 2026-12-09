@@ -157,6 +157,24 @@ const RENK = async () => { const A = window.__atlas, a = [];
         denetle("Bitki: Ortu yapisi seceneginde yapi siniflari", varBY && /örtü yapısı/.test(by.alt) && by.sin, JSON.stringify(by));
         await kad("Köppen"); await bekle(300);
       }
+      // Gorunum (9 Aralik): GL dokusuyla cizilir; cagri tur adi ve "... gibi", lejantta turler, kartta Gorunum satiri
+      if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Görünüm"))) {
+        await kad("Yükseklik"); await bekle(300);
+        const nk = await ekr(10, 40), pY = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]);
+        await kad("Görünüm"); await p.waitForFunction(() => window.__atlas.durum().araziMod === "gorunum", null, { timeout: 3000 }).catch(() => {}); await bekle(2500);
+        const pG = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]);
+        const fark = Math.abs(pY[0] - pG[0]) + Math.abs(pY[1] - pG[1]) + Math.abs(pY[2] - pG[2]);
+        const gj = await p.evaluate(() => fetch("data/gorunum.json").then(r => r.json()));
+        // ince ızgaranın kutusu içinde bir noktaya dokun (testin başta seçtiği kara hücresi kutunun dışında kalabiliyor)
+        await p.touchscreen.tap(nk.x, nk.y); await bekle(2500);
+        const t = await p.evaluate(() => document.querySelector("#cagri").textContent);
+        const tur = Object.values(gj.turler).some(g => t.includes(g.ad));
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        const lej = await p.evaluate(() => document.querySelectorAll("#aciklama .bk-not span").length);
+        await p.keyboard.press("Escape"); await bekle(300);
+        denetle("Gorunum katmani GL dokusuyla ciziliyor, cagri tur adi, lejantta en az 20 tur", fark > 20 && tur && /gibi/.test(t) && lej >= 20, `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
+        await kad("Köppen"); await bekle(300);
+      }
       // Kaya (8 Aralik): GL dokusuyla cizilir; cagri kaya grubu ve il adi, ayrinti kartinin Yeryuzu bolumunde Kaya satiri
       if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Kaya"))) {
         await kad("Yükseklik"); await bekle(300);

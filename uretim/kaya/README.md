@@ -228,6 +228,6 @@ Not: Börker vd.'nin özetindeki köken payları (alüvyon ~%23, rüzgâr ~%21, 
 GUM'udur, kıta buzunun izleri ve dağ yamaçları dahil; Dünyam'ın gevşek örtüsüyle doğrudan kıyaslanamaz.
 
 Dünyam'da ayarlı eşiklerle (gevşek örtünün): alüvyon %50,8, buzul %16,3, kumul %13,6, karışık %8,8, yamaç %5,6, lös %3,6,
-tuzla %1,3. Buzul gerçek Dünya'nın aynı kapsamından (%1,6) çok yüksek: Dünyam'ın son buzul çağı dağ buzulları geniş
-ovalara iniyor, gerçekte kıta buzunun kazıdığı kalkanlar gevşek örtüsüz sayılıyor (gevşek örtü kuralında buz eksi
-katsayılı). Kumul az: Dünyam'ın çöl kuşağında alçak düzlük Dünya'nınkinden az.
+tuzla %1,3. Buzul gerçek Dünya'nın aynı kapsamından (%1,6) çok yüksek. Dünyam'ın son buzul çağı buzu
+(kıta buzu dahil, karanın %8,8'i; `uretim/buzul/README.md`) altında gevşek örtü kalan yerlerin tamamı buzul çökeli sayılıyor;
+gerçek Dünya'da kıta buzunun izleri gevşek örtü kuralının eksi buz katsayısı yüzünden bu kapsamın çoğunlukla dışında. Kumul az: Dünyam'ın çöl kuşağında alçak düzlük Dünya'nınkinden az.

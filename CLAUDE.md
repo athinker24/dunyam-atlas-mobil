@@ -37,7 +37,7 @@ illeri, bitki örtüsü, toprak, tarım (16-17. yüzyıl ekinleri), hayvanlar. Y
 │  ├─ ortak/          yollar.py (TEK yol tablosu), ince.py (yaşam katmanlarının ince ızgarası), yasam.py
 │  ├─ iklim/          uret.py, doku.py, ayrinti.py, kabartma_kaydet.py, mevsim_olc.py, tara*.py, motor/
 │  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/
-│  └─ gorunum/        yer şekli ve toprak kalınlığı (araştırma ürünü, uygulamada yok)
+│  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
 ├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, uret/, veri/ (372 MB döşeme), kiyas/, README.md
 └─ belge/
    ├─ arastirma/      araştırma belgeleri: GORUNUM, TARIM_ETKENLER, TARIM_GERCEK_EKSIKLER, IKLIM_DENEYLERI
@@ -79,7 +79,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            su (akim, uret_su, rejim, delta, ince_ag → data/su.json) ──────────────┤
            kaya (kaya_taslak: tektonik + Köppen + buzul + su) ────────────────────┤
            bitki (kayayı da okur) → toprak (bitki + kaya + su + tektonik) → tarım, hayvan
-           gorunum (yer şekli; toprak kalınlığı kayayı okur)
+           gorunum (yer şekli; toprak kalınlığı kayayı okur; görünüm türleri hepsinden sonra: gorunum.py)
 ```
 
 | değişen | yeniden koşulacak | süre (4 çekirdek) |
@@ -87,7 +87,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
 | `girdi/dunyam.json`, akıntılar, `uretim/iklim/` | `uretim/iklim/uret.py` (GitHub'da veri.yml kendisi koşar), sonra buzul `iklim_kos.py --res 0.25 --cikti uretim/buzul/_iklim_bugun025.npz`, su zinciri, kaya, bitki, toprak, tarım, hayvan | uret ~12 dk, iklim_kos ~16 dk, tarım ~18 dk; hepsi ~1 saat |
 | arazi | yukarıdakilerin hepsi + `ayrinti.py`, tektonik `derinlik.py`, kabartma (`uretim/iklim/README.md`) | |
 | tektonik hikâye ya da levha modeli | tektonik zinciri, kaya, toprak, tarım, hayvan | |
-| kaya kuralları | kaya, bitki, toprak, tarım, hayvan, `gorunum/toprak_kalinlik_dunyam.py` | ~25 dk |
+| kaya kuralları | kaya, bitki, toprak, tarım, hayvan, `gorunum/toprak_kalinlik_dunyam.py`, `gorunum/gorunum.py` | ~25 dk |
 | uygulama kodu | yalnız test | |
 
 Ayrıntılı komutlar katman README'lerinde (`uretim/su/README.md` su zincirinin sırası, `uretim/buzul/README.md` buzul).
