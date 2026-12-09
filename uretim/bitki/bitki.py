@@ -39,6 +39,7 @@ boştur (uygulamada su katmanı çizer).
 """
 import json, os, sys
 import numpy as np
+from scipy import ndimage
 from PIL import Image
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak")); import yollar as _Y  # noqa: E401,E402 (uretim/ortak/yollar.py)
 BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = _Y.KOK
@@ -248,6 +249,65 @@ def su_acigi(Pay, PEay):
     return en
 
 
+# Yer düzeltmesi (9 Aralık; sahibi: "Bitki katmanındaki düz biyom sınırlarını da düzelt"). Dünyam'ın iklimi düz ovalarda
+# pürüzsüz ve enleme bağlı; biyom eşikleri (örn. en soğuk ay -15 °C) orada cetvelle çizilmiş eş sıcaklık çizgisine
+# oturuyordu. Gerçekte sınır yerel koşullarla girintili çıkıntılıdır. Biyom seçimine girdiği sıcaklığa gezegen çapında,
+# mevcut veriden bir düzeltme eklenir (iklim değerlerinin kendisi ve öbür katmanlara giden _bitki_ince.npz değişmez):
+#   bakı: ekvatora bakan yamaç ılık, kutba bakan serin (orta enlemde güney ve kuzey yamaç farkı ~1-3 °C, Geiger vd.
+#         "The Climate Near the Ground"): YER_BAKI °C / eğim (m/m), en çok ±1,5 °C
+#   yerel çukurluk: kışın soğuk hava vadi tabanına çöker (en soğuk aya, ~15 km çevreye göre): YER_CUKUR °C / 100 m, ±2 °C
+#   zemin: kumlu buzul ve kumul çökelinde iğne yapraklı öne geçer (kuru, besinsiz), nehir alüvyonunda ve löste yaprak
+#          döken (nemli, besinli): eşdeğer sıcaklık kayması YER_ZEMIN °C. Örtüsüz yerde ana kaya: bazca zengin kaya
+#          (kireçtaşı, mermer, bazalt, andezit) yaprak dökene, asitli kristalin ve kumtaşı iğne yapraklıya (YER_KAYA).
+#          Kuzey orman ile yaprak döken orman geçişinde bu zemin farkı bilinir (Avrupa'da kireçtaşında kayın ve meşe,
+#          granit ve kumda çam ve ladin); düz ovada sınırı oynatan asıl etken budur, bakı ve çukurluk orada sıfırdır.
+#   nehir vadisi: büyük nehirlerin (>= 100 m³/s, data/su.json) boyunda yaprak döken orman ve çayır dil dil kutba uzanır
+#          (korunaklı, besinli alüvyon, uzun ısınma; Rus ovasında "vadi ormanları"): YER_NEHIR °C, ~YER_NEHIR_KM km'de söner
+YER_BAKI = 25.0
+YER_CUKUR = 0.8
+YER_ZEMIN = {2: -1.0, 4: -0.8, 1: 0.8, 3: 0.6}  # kaya.json örtü türü: 2 kumul, 4 buzul çökeli, 1 alüvyon, 3 lös
+YER_NEHIR, YER_NEHIR_KM = 1.0, 10.0
+YER_KAYA = {"karbonat": 0.8, "mermer": 0.8, "bazalt": 0.6, "yarik": 0.5, "yay": 0.5, "yesiltas": 0.3,
+            "kalkan": -0.6, "granit": -0.7, "kok": -0.4, "eskikiv": -0.6, "ortu": -0.4, "molas": -0.2}
+
+
+def yer_duzeltmesi(zf, latf, dy_km, dx_km, tur, ana=None, d_nehir=None):
+    """Biyom seçimi için sıcaklık düzeltmesi (°C): (yıl boyu, yalnız en soğuk ay). zf ince yükseklik (m)."""
+    gy = np.gradient(zf, axis=0) / (dy_km * 1000.0)              # satır güneye doğru artar: +gy = güneye inen yüzey
+    gx = np.gradient(zf, axis=1) / (dx_km[:, None] * 1000.0)
+    gy = ndimage.gaussian_filter(gy, 1.0); gx = ndimage.gaussian_filter(gx, 1.0)
+    ekv = np.where(latf[:, None] >= 0, 1.0, -1.0)                 # kuzey yarıkürede ekvator güneyde
+    # ekvatora bakan yamaç: yükseklik ekvatora doğru azalır; satır indeksi güneye arttığından +gy güneye yükselir
+    dT_baki = np.clip(-YER_BAKI * gy * ekv, -1.5, 1.5)
+    cev = ndimage.gaussian_filter(zf, 4.0)                         # ~15 km
+    dTc = np.clip(YER_CUKUR * (zf - cev) / 100.0, -2.0, 2.0)
+    dT_zemin = np.zeros_like(zf)
+    if ana is not None:                                             # örtüsüz yerde ana kaya (tur 0)
+        for a_, v in YER_KAYA.items():
+            dT_zemin[(ana == a_) & (tur == 0)] = v
+    for t_, v in YER_ZEMIN.items():
+        dT_zemin[tur == t_] = v
+    dT_zemin = ndimage.gaussian_filter(dT_zemin, 1.5)
+    dT_nehir = YER_NEHIR * np.exp(-d_nehir / YER_NEHIR_KM) if d_nehir is not None else 0.0
+    return dT_baki + dT_zemin + dT_nehir, dTc
+
+
+def nehir_uzakligi(kes, shape, dy_km, dx_km, q_esik=100.0):
+    """data/su.json nehir kollarının (debisi q_esik m³/s üstü kesimler) ince ızgarada uzaklığı (km)."""
+    from PIL import ImageDraw
+    H, W = shape
+    su = json.load(open(os.path.join(_Y.DATA, "su.json"), encoding="utf-8"))
+    im = Image.new("1", (W, H), 0); dr = ImageDraw.Draw(im)
+    pix = lambda x, y: ((x - kes[0]) / (kes[2] - kes[0]) * W, (kes[3] - y) / (kes[3] - kes[1]) * H)
+    for kol in su["nehirler"]:
+        p = kol["p"]; X = np.cumsum(p[0::2]) / 100.0; Yy = np.cumsum(p[1::2]) / 100.0
+        Q = 10 ** (np.asarray(kol["q"], float) / 10.0)
+        for a in range(len(X) - 1):
+            if max(Q[a], Q[min(a + 1, len(Q) - 1)]) >= q_esik:
+                dr.line([pix(X[a], Yy[a]), pix(X[a + 1], Yy[a + 1])], fill=1, width=1)
+    return ndimage.distance_transform_edt(~np.array(im), sampling=(dy_km, float(np.mean(dx_km))))
+
+
 def yangin_maske(k, alfa, acik, PE, kurak_ay, rolyef):
     """Yanan orman hücreleri (bool). Girdiler aynı ızgarada: acik su_acigi (mm), PE yıllık
     potansiyel buharlaşma (mm), kurak_ay bool (bir büyüme ayında P < PE/2), rolyef m."""
@@ -309,14 +369,30 @@ def main():
     Tcf, Twf = T.min(0), T.max(0)
     g5 = (np.maximum(T - 5, 0) * ay_gun).sum(0); g0 = (np.maximum(T, 0) * ay_gun).sum(0)
     Kf = koppen.classify(T, I["Pay"])
-    kf = siniflandir(Tcf, Twf, g5, g0, I["alfa"], I["buzul"], Kf)
+    # biyom seçimi yer düzeltmeli sıcaklıkla (yukarıda YER_*); kaydedilen iklim değerleri düzeltmesiz
+    sys.path.insert(0, os.path.join(_Y.U("toprak")))
+    import toprak as _tp
+    anak_, _, tur_ = _tp.kaya_oku(G.kesit, G.shape, tur=True)
+    latf_ = G.lat
+    dyk = abs(float(latf_[0] - latf_[1])) * 111.2; dxk = dyk * np.cos(np.radians(latf_))
+    d_nehir_ = nehir_uzakligi(G.kesit, G.shape, dyk, dxk)
+    dT, dTc = yer_duzeltmesi(np.where(karaf, zf, 0.0), latf_, dyk, dxk, tur_, anak_, d_nehir_)
+    Ty = T + dT[None]
+    Ty_c = Ty.min(0) + dTc
+    g5y = (np.maximum(Ty - 5, 0) * ay_gun).sum(0); g0y = (np.maximum(Ty, 0) * ay_gun).sum(0)
+    kf0 = siniflandir(Tcf, Twf, g5, g0, I["alfa"], I["buzul"], Kf)      # düzeltmesiz (yangın karşılaştırması için)
+    kf = siniflandir(Ty_c, Ty.max(0), g5y, g0y, I["alfa"], I["buzul"], Kf)
+    print("yer düzeltmesi: yıl boyu %%5-95 %.2f..%.2f °C, en soğuk ay ek %.2f..%.2f °C" % (
+        *np.percentile(dT[karaf], [5, 95]), *np.percentile(dTc[karaf], [5, 95])))
     # yangın: rölyef (~50 km penceresi) kaba ızgarada, büyütülür; nem oranı, su açığı ve kurak ay ince
     # ızgarada ince yağışla (8 Aralık); açık örtü ince Tc ile seçilir
     kuruf = ((T > 5) & (I["Pay"] < 0.5 * I["PEay"])).any(axis=0)
     yf = yangin_maske(kf, I["alfa"], su_acigi(I["Pay"], I["PEay"]), I["PEay"].sum(0), kuruf, G.ara(yangin_rolyef(d), doldur=False))
+    # yer düzeltmesinin biyomunu değiştirdiği piksel, düzeltmesiz hâli yanmıyorsa yanmaz (nehrin ılıttığı tayga dilleri
+    # yaprak döken ormana dönüp yangın kuralıyla otlak oluyordu); geri kalanda yangın kuralı değişmez
+    yf0 = yangin_maske(kf0, I["alfa"], su_acigi(I["Pay"], I["PEay"]), I["PEay"].sum(0), kuruf, G.ara(yangin_rolyef(d), doldur=False))
+    yf &= ~((kf != kf0) & ~yf0)
     kf[yf] = yangin_hedef(Tcf)[yf]
-    sys.path.insert(0, os.path.join(_Y.U("toprak")))
-    import toprak as _tp
     ana_, ortu_ = _tp.kaya_oku(G.kesit, G.shape)
     kf[(ana_ == "ofiyolit") & ~ortu_ & np.isin(kf, SERPANTIN_ORMAN)] = 17
     kf[~karaf] = 0

@@ -231,3 +231,30 @@ oranı, en soğuk ay, GDD5, kurak mevsim kutuları, RF'nin dağılımı) yapıya
 %34 doğru), ama bölge dışı sınamada (batı yarıküre doğuyu, doğu batıyı tahmin eder) %61 ve %67; kural aynı yarılarda %63
 ve %68. Kazanç ezber; kural daha iyi genelliyor, kaldı. Sık çalılığın yeri iklimden çok yangın, toprak ve kullanım
 geçmişine bağlı (şaparal, maki); bu girdiler Dünyam'da yok.
+
+## Yer düzeltmesi: düz biyom sınırları (9 Aralık, sahibi: "Bitki katmanındaki düz biyom sınırlarını da düzelt")
+
+**Sorun.** Dünyam'ın iklimi düz ovalarda pürüzsüz ve enleme bağlı. Biyom eşikleri (örneğin yaprak döken orman için en
+soğuk ay ≥ -15 °C) orada cetvelle çizilmiş eş sıcaklık çizgisine oturuyordu: kuzeybatı ovasında karışık orman ile tayga
+arasında yüzlerce kilometrelik düz kenarlar. Gerçekte bu sınırlar düz ovada da girintili çıkıntılıdır, çünkü yerel
+koşullar sınırı oynatır.
+
+**Kural** (`yer_duzeltmesi`, gezegen çapında, mevcut veriden): biyom seçimine giren aylık sıcaklığa bir düzeltme eklenir.
+İklim değerlerinin kendisi ve öbür katmanlara giden `_bitki_ince.npz` değişmez.
+- **Bakı:** ekvatora bakan yamaç ılık, kutba bakan serin (`YER_BAKI` 25 °C / eğim, en çok ±1,5 °C; orta enlemde güney ve
+  kuzey yamaç farkı ~1-3 °C, Geiger vd., *The Climate Near the Ground*).
+- **Yerel çukurluk:** kışın soğuk hava vadi tabanına çöker; yalnız en soğuk aya, ~15 km çevreye göre 100 m başına 0,8 °C,
+  en çok ±2 °C.
+- **Zemin:** kumul ve buzul çökelinde iğne yapraklı öne geçer (−1,0 ve −0,8 °C eşdeğeri), alüvyonda ve löste yaprak
+  döken (+0,8, +0,6). Örtüsüz yerde ana kaya: kireçtaşı, mermer, bazalt, andezit bazca zengin (+0,5..+0,8), granit,
+  gnays, kuvarsit, kumtaşı asitli (−0,2..−0,7). Kuzey orman ile yaprak döken orman geçişinde bilinen zemin etkisi.
+- **Nehir vadisi:** debisi ≥ 100 m³/s nehirlerin boyunda +1 °C, ~10 km'de söner (korunaklı, besinli; Rus ovasında vadi
+  ormanları). Düz ve tek kayalı ovada sınırı kıran etken bu: yaprak döken orman nehir boyunca dil dil kuzeye uzanır.
+- **Yangın:** düzeltmenin biyomunu değiştirdiği piksel, düzeltmesiz hâli yanmıyorsa yanmaz (nehrin ılıttığı tayga dilleri
+  yaprak döken ormana dönüp yangın kuralıyla otlağa çevriliyordu). İlk denemede nehir boyunun tamamı yangından muaf
+  tutuldu; bozkır %14,3'ten %13,1'e indiği için bırakıldı.
+
+**Sonuç:** düzeltmenin dağılımı karada %5-95 aralığında −0,9..+1,1 °C. Biyom payları en çok 0,3 puan değişti (tayga %12,2
+→ %11,9, soğuk çöl %15,7 → %16,0); sınırlar loblu ve dilli. Katsayılar kaynaklardaki büyüklüklerden seçildi, gerçek
+Dünya'da ayarlanmadı: gerçek iklim verisi bu yerel çeşitliliği zaten içerir, Gerçek Dünya atlasındaki bitki modeli
+düzeltmesiz koşar.

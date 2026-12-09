@@ -23,6 +23,9 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
 6. **Yüzey çökeli gerçek Dünya'da ayarlı** (`uretim/kaya/yuzey_ayar.py`, GUM 0,5°): uyum %41 → %53; lös, yamaç ve karışığın
    yeri bulunamıyor, payları tutuyor.
 7. **Bitki yapısında tablo denendi, bırakıldı:** bölge dışı sınamada kuraldan iyi değil (`uretim/bitki/README.md`).
+9. **Bitki: düz biyom sınırları** (sahibi: "Bitki katmanındaki düz biyom sınırlarını da düzelt"): biyom seçimine yer
+   düzeltmesi (bakı, çukurluk, zemin ve ana kaya, nehir vadisi; `uretim/bitki/README.md`). Payların değişimi ≤ 0,3 puan;
+   Tuzak Çanağı bozkır biyomu %43,4, bozkır sürüleri %39,3.
 8. **Görünüm katmanı** (sahibi: "Devam"; `uretim/gorunum/gorunum.py`): 68 tür (63'ü Dünyam'da var; denetim turu: tarifiyle çelişen yedek dallar, renkler, benekler düzeltildi), çevreye göre geçiş türleri, özel yer şekilleri
    önce, sonra yer şekli × örtü yapısı × iklim; her türe tarif ve Dünya'dan örnek. Uygulamada Yeryüzü > Görünüm, kartın
    Yeryüzü bölümünde ilk satır. Tür listesi ve eşikler sahibinin gözden geçirmesini bekliyor.
