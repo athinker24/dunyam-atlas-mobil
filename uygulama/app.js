@@ -1280,7 +1280,11 @@ function baslat(J, resimler){
     const K = GRJ.kesit, W2 = V.naturalWidth, H2 = V.naturalHeight;
     const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
     if(x < 0 || y < 0 || x >= W2 || y >= H2) return null;
-    const p = pikselOku(V, x, y), t = GRJ.turler[p[0]]; return t ? {...t, _g: p[1], _b: p[2]} : null; }
+    // B: yüzey çökel türü (alt dört bit) + 16 × haritada görünen doğal örtü (gorunum.json "dogal", 1'den; eski veride 0)
+    const p = pikselOku(V, x, y), t = GRJ.turler[p[0]], d = GRJ.dogal && GRJ.dogal[(p[2] >> 4) - 1];
+    return t ? {...t, _g: p[1], _b: p[2] & 15, _d: d || null} : null; }
+  // haritadaki rengin kendisi (portre; balon ve kartın renk kutusu haritayla aynı olsun, 9 Aralık)
+  function gorunumRenk(lon, lat){ const p = katRenk("gorunum", GR, GRJ.kesit, {lon, lat}); return p && p[3] > 128 ? `rgb(${p[0]},${p[1]},${p[2]})` : null; }
   // "neden": türün bileşenleri (gorunum_veri G = yer şekli × 8 + örtü yapısı, B = yüzey çökel türü; 0 örtüsüzse ana kaya)
   const YS_AD = {1: "ova", 2: "plato", 3: "tepe", 4: "dağ"};
   function gorunumNeden(t, lon, lat){
@@ -1290,9 +1294,11 @@ function baslat(J, resimler){
     return [ys && "yer şekli " + ys, yp && "örtü " + yp.ad.toLocaleLowerCase("tr-TR"), zemin && "zemin " + zemin].filter(Boolean).join(" · "); }
   function gorunumSatiri(lon, lat){
     const t = gorunumOku(lon, lat); if(!t) return "";
-    const nd = gorunumNeden(t, lon, lat);
-    return kalem("Görünüm", t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}.</p>`
-      + (nd ? `<p class="soluk">Bileşenler: ${nd}.</p>` : ""), `rgb(${t.renk.join(",")})`);
+    const nd = gorunumNeden(t, lon, lat), rk = gorunumRenk(lon, lat) || `rgb(${t.renk.join(",")})`;
+    // başlık haritada görünen örtü (renkle aynı), altında görünüm türü ve tarifi (9 Aralık, sahibi: "Görünüm katmanında
+    // renkler ile tıklandığında çıkan şeyler birbirine uymuyor")
+    return kalem("Görünüm", t._d ? `${t._d.ad} · ${t.ad}` : t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}.</p>`
+      + (nd ? `<p class="soluk">Bileşenler: ${nd}.</p>` : ""), rk);
   }
 
 
@@ -2191,7 +2197,8 @@ function baslat(J, resimler){
       if(o) return {renk: `rgb(${o.g.renk.join(",")})`, bas: o.g.ad,
         alt: o.ortu && kayaYuzey() ? `altında ${o.ana.ad.toLocaleLowerCase("tr-TR")}` : o.il ? o.il.ad + (o.ortu ? " · üstü örtülü" : "") : iklim};
       const t = renkSinif(kayaPaylar(), katAyrinti()[2], kayaRes(), KYJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
-    if(m === "gorunum" && GR){ const t = gorunumOku(n.lon, n.lat) || renkSinif(GRJ.turler, "gorunum", GR, GRJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: t.ornek.split(",")[0] + " gibi"}; }
+    if(m === "gorunum" && GR){ const t = gorunumOku(n.lon, n.lat); if(t) return {renk: gorunumRenk(n.lon, n.lat) || `rgb(${t.renk.join(",")})`,
+      bas: t._d ? t._d.ad : t.ad, alt: t._d ? t.ad : t.ornek.split(",")[0] + " gibi"}; }
     if(m === "toprak" && TP){ const t = renkSinif(TPJ.topraklar, "toprak", TP, TPJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
     if(m === "hayvan" && HY){ const zen = ayar.hayvanMod === "zengin" && resimler.hayvanZengin;
       const t = renkSinif(zen ? HYJ.zenginlik : HYJ.topluluklar, "hayvan|" + (zen ? "z" : "t"), hayvanRes(), HYJ.kesit, n);

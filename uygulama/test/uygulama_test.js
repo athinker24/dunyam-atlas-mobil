@@ -168,7 +168,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         // ince ızgaranın kutusu içinde bir noktaya dokun (testin başta seçtiği kara hücresi kutunun dışında kalabiliyor)
         await p.touchscreen.tap(nk.x, nk.y); await bekle(2500);
         const t = await p.evaluate(() => document.querySelector("#cagri").textContent);
-        const tur = Object.values(gj.turler).some(g => t.includes(g.ad));
+        const tur = Object.values(gj.turler).some(g => t.includes(g.ad)) && (!gj.dogal || gj.dogal.some(g => t.includes(g.ad)));
         // ayrıntı kartında Görünüm satırı ve bileşenleri (yer şekli, örtü, zemin)
         await p.tap("#cagri .c-yazi"); await bekle(800);
         const gk = await p.evaluate(() => document.querySelector("#detay-ic").textContent);
@@ -188,7 +188,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const lej = await p.evaluate(() => document.querySelectorAll("#aciklama .bk-not span").length);  // bütün türler (kaydırılabilir)
         await p.keyboard.press("Escape"); await bekle(300);
         // Görünüm doğal renk portresi (9 Aralık): lejant ana örtüler (doğal lejant), çağrı ve kart yine türü yazar
-        denetle("Gorunum portresi GL dokusuyla ciziliyor, cagri tur adi, lejantta dogal ortuler", fark > 20 && tur && /gibi/.test(t) && lej >= 6 && lej <= 12 && /karışımı/.test(lejU.t), `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
+        denetle("Gorunum portresi GL dokusuyla ciziliyor, cagri ortu ve tur adi, lejantta dogal ortuler", fark > 20 && tur && lej >= 6 && lej <= 12 && /karışımı/.test(lejU.t), `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
         denetle("Uzak olcek: Gorunum portresinin genel haritasi yok, uzak ve yakin lejant ayni", dU.genel === null && dU.uzak && !dY.uzak && lejU.n === lej && pU[3] > 0,
           JSON.stringify({ uzak: dU.genel, lejant: lejU.n, yakin: dY.uzak, tur: lej }));
         await kad("Köppen"); await bekle(300);

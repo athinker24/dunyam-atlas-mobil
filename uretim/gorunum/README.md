@@ -254,3 +254,8 @@ değişmedi; kartta ve gorunum.json'da. `gorunum.py` sonunda `dogal.portre` ça�
 ayırt edilir": paylar σ 0,6, renk alanları σ 1 ince piksel, `dogal.AYIRT` paleti.
 
 Üçüncü tur (9 Aralık): sahibi yakında "Çok bulanık"; görselle "Yumuşatma yok": `dogal.portre(0, 0, "ayirt")`.
+
+Balon ve kart (9 Aralık, sahibi: "Görünüm katmanında renkler ile tıklandığında çıkan şeyler birbirine uymuyor"): başlık
+haritada görünen doğal örtü, renk kutusu haritanın o noktadaki rengi, altında görünüm türü. `gorunum_veri.png` B = yüzey
+çökel türü + 16 × doğal örtü. Lejanta "Savan ve kuru ağaçlık" eklendi (savan türlerinin lejantı "Ilıman orman"dı);
+tür adıyla örtünün çeliştiği alan %17,6 → %5,5 (kalan çoğu geçiş türleri: orman bozkırı, orman tundrası).

@@ -403,11 +403,14 @@ def main():
     dogal.yaz(c_, kara_, os.path.join(KOK, "data", "gorunum.png"))
     # veri: R tür, G yer şekli × 8 + örtü yapısı (kartın "neden" satırı), B yüzey çökel türü (0 örtüsüz)
     G_ = (np.where(kara, d4y, 0) * 8 + np.where(kara, yap, 0)).astype(np.uint8)
-    Image.fromarray(np.stack([t, G_, np.where(kara, ot, 0).astype(np.uint8)], -1), "RGB").save(os.path.join(KOK, "data", "gorunum_veri.png"), optimize=True)
+    # B: yüzey çökel türü (alt dört bit) + 16 × haritada görünen doğal örtü (dogal.LEJANT sırası, 1-10): balon ve kart
+    # haritanın rengini yazsın (9 Aralık, sahibi: "renkler ile tıklandığında çıkan şeyler birbirine uymuyor")
+    B_ = (np.where(kara, ot, 0) + 16 * np.where(kara, dogal.portre.sinif, 0)).astype(np.uint8)
+    Image.fromarray(np.stack([t, G_, B_], -1), "RGB").save(os.path.join(KOK, "data", "gorunum_veri.png"), optimize=True)
     J = dict(ne="Dünyam görünüm türleri (uretim/gorunum/gorunum.py): yer şekli, kaya ve yüzey çökeli, kayalık, bitki yapısı, "
                 "iklim ve suyun bileşimi; yöntem belge/arastirma/GORUNUM.md ve uretim/gorunum/README.md",
              kesit=kes, kodlar="gorunum.png doğal renk portresi (dogal.py; paletli, 255 renk, indeks tür değil); gorunum_veri.png R = tür, G = yer şekli (1 ova, 2 plato, 3 tepe, "
-                               "4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz)",
+                               "4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz) + 16 × doğal örtü (dogal listesi sırası, 1'den)",
              turler={str(i + 1): dict(kod=tr[0], ad=tr[1], ne=tr[2], ornek=tr[3], renk=list(tr[4]), pay=round(pay[i + 1], 4))
                      for i, tr in enumerate(TURLER)},
              dogal=dogal_lejant)

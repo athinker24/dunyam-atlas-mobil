@@ -6,7 +6,7 @@
   43.25275150602409,
   64.95964071428571
  ],
- "kodlar": "gorunum.png doğal renk portresi (dogal.py; paletli, 255 renk, indeks tür değil); gorunum_veri.png R = tür, G = yer şekli (1 ova, 2 plato, 3 tepe, 4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz)",
+ "kodlar": "gorunum.png doğal renk portresi (dogal.py; paletli, 255 renk, indeks tür değil); gorunum_veri.png R = tür, G = yer şekli (1 ova, 2 plato, 3 tepe, 4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz) + 16 × doğal örtü (dogal listesi sırası, 1'den)",
  "turler": {
   "1": {
    "kod": "buz",
@@ -857,7 +857,7 @@
     88,
     60
    ],
-   "pay": 0.0317
+   "pay": 0.0316
   },
   {
    "ad": "Ilıman orman",
@@ -866,7 +866,7 @@
     130,
     40
    ],
-   "pay": 0.2837
+   "pay": 0.1443
   },
   {
    "ad": "Kuzey ormanı",
@@ -939,6 +939,15 @@
     120
    ],
    "pay": 0.0536
+  },
+  {
+   "ad": "Savan ve kuru ağaçlık",
+   "renk": [
+    120,
+    128,
+    48
+   ],
+   "pay": 0.1394
   }
  ]
 }

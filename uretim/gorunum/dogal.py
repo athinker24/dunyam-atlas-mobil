@@ -34,7 +34,7 @@ ZEMIN = dict(col=(224, 202, 160), kumul=(234, 210, 152), tuzla=(238, 236, 226), 
 BUZ, SULAK = (244, 247, 250), (86, 118, 98)
 LEJANT = [("Yağmur ormanı", AGAC[1]), ("Ilıman orman", AGAC[5]), ("Kuzey ormanı", AGAC[7]), ("Otlak", OT_NEMLI),
           ("Kuru otlak ve bozkır", OT_KURU), ("Çalılık", CALI_KURU), ("Tundra ve dağ çayırı", OT_SOGUK), ("Çöl ve çıplak zemin", ZEMIN["col"]),
-          ("Buz ve kar", BUZ), ("Sulak alan", SULAK)]
+          ("Buz ve kar", BUZ), ("Sulak alan", SULAK), ("Savan ve kuru ağaçlık", AGAC[3])]
 # ayırt edilir palet (9 Aralık; sahibi ilk portre için: "Bulanık gibi gözüküyor. Ayrıca ayırt edilebilirlik çok düşük"):
 # aynı doğal renk aileleri, ama orman türleri ayrı tonlarda (yağmur ormanı mavimsi, ılıman taze yeşil, kuzey koyu deniz
 # yeşili), ot parlak sarı yeşil, bozkır saman, çöl kumu sarı, kaya kızıl ve gri
@@ -114,14 +114,19 @@ def portre(sigma=1.5, renk_sigma=3.0, palet="dogal", kayalik=False):
     ana_ = np.argmax(pay, 0)
     l = np.full((H, W), 0, np.uint8)
     l[ana_ == 0] = np.where(np.isin(biy, (1, 2))[ana_ == 0], 1, np.where(np.isin(biy, (7, 8))[ana_ == 0], 3, 2))
+    # savan ve kuru ağaçlık (biyom 3, 16; tropikte açık ağaçlık) ayrı örtü: "Ilıman orman" sayılıyordu (9 Aralık, sahibi:
+    # "renkler ile tıklandığında çıkan şeyler birbirine uymuyor"; savan türlerinin %7,6'sı lejantta ılıman ormandı)
+    sav = (np.isin(biy, (3, 16)) | ((yap == 2) & (Tc >= 15))) & np.isin(ana_, (0, 1))
     k0, s0 = kuru[..., 0], soguk[..., 0]
     l[ana_ == 1] = np.where(s0[ana_ == 1] > 0.5, 7, np.where(k0[ana_ == 1] > 0.5, 5, 4))
     l[ana_ == 2] = 6; l[ana_ == 3] = np.where(s0[ana_ == 3] > 0.5, 7, 8)
+    l[sav] = 11
     l[s[..., 0] > 0.5] = 10; l[b[..., 0] > 0.5] = 9; l[~kara] = 0
     aw = np.cos(np.radians(I["lat"]))[:, None] * kara; top = aw.sum()
     lejant = [dict(ad=a, renk=[int(v) for v in r_], pay=round(float((aw * (l == i)).sum() / top), 4))
               for i, (a, r_) in enumerate(zip([x[0] for x in LEJANT], [AGAC[1], AGAC[5], AGAC[7], OT_NEMLI, OT_KURU, CALI_KURU, OT_SOGUK,
-                                                                       ZEMIN["col"], BUZ, SULAK]), 1)]
+                                                                       ZEMIN["col"], BUZ, SULAK, AGAC[3]]), 1)]
+    portre.sinif = l                                  # piksel başına doğal lejant sınıfı (1-10; gorunum_veri B üst dört bit)
     return np.clip(c, 0, 255), kara, lejant
 
 

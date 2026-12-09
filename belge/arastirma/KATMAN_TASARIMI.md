@@ -341,3 +341,6 @@ ayırt edilir".
 
 **2. aşama, üçüncü tur (9 Aralık):** sahibi yakın ölçekte: "Çok bulanık". Yumuşatma 0,6, 0,3 ve yok görselle sunuldu;
 seçilen "Yumuşatma yok": paylar ve renk alanları yumuşatılmaz, sınırları uygulamanın keskin sınır çizimi çizer.
+
+**2. aşama, balon ve kart (9 Aralık):** sahibi: "renkler ile tıklandığında çıkan şeyler birbirine uymuyor". Balon ve
+kart artık haritadaki örtüyü ve rengi yazar, tür altında; lejanta savan eklendi; tür ve örtü çelişkisi %17,6 → %5,5.
