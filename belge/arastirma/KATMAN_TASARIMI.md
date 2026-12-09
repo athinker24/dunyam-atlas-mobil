@@ -319,3 +319,11 @@ Her aşamada: telefon boyutunda görseller, sahibinin seçimi, zincir, test, ön
 - USGS tür zenginliği ısı haritası. [usgs.gov](https://www.usgs.gov/media/images/species-richness-heat-map)
 - Brewer, C. ve Buttenfield, B. (2007). Framing guidelines for multi-scale map design. [Penn State](https://pure.psu.edu/en/publications/framing-guidelines-for-multi-scale-map-design-using-databases-at-/);
   Penn State GEOG 486, [Designing for Multiple Scales](https://courses.ems.psu.edu/geog486/node/639)
+
+## 9. Uygulama günlüğü
+
+**1. aşama, kabartma (9 Aralık):** dört seçenek görselle sunuldu (şimdiki; ton koruyan hafif; hafif ve uzakta
+genelleştirilmiş; güçlü ve ton koruyan). Sahibi: "D: güçlü, ton koruyan". `uygulama/app.js` katman çizimi: gölge rengi
+kendi tonunda en çok %70 koyulaştırır, ışık beyaza doğru en çok %45 açar, ±0,04'lük nötr bant düzlüğü boş bırakır;
+uzakta kabartma altıda bir boy dokudan (`tKabG`), kıtaya sığdırılmış ölçeğin 1,5 ile 4,5 katı arasında tam ayrıntıya
+geçer. Köppen ve sürekli katmanların kabartması değişmedi.
