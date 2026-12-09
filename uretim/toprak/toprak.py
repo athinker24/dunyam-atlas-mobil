@@ -56,7 +56,7 @@ from scipy import ndimage
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak")); import yollar as _Y  # noqa: E401,E402 (uretim/ortak/yollar.py)
 BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = _Y.KOK
 sys.path.insert(0, os.path.join(_Y.U("su"))); _Y.ekle("iklim")
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import sakin as _sakin  # noqa: E401,E402
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import ton as _ton  # noqa: E401,E402
 
 # kod: (ad, açıklama, Dünya'da örnek, renk)
 TOPRAK = {
@@ -105,7 +105,7 @@ TOPRAK = {
     21: ("Gleysol", "Yer altı suyu yüksek ya da yüzeyde su biriken toprak; havasız, gri ve pas lekeli.",
          "Batı Sibirya ovası, Amazon taşkın düzlükleri, Bengal", (110, 130, 140)),
 }
-TOPRAK = {k: v[:-1] + (_sakin(v[-1]),) for k, v in TOPRAK.items()}  # 9 Aralık sadeleştirme: sakin renk (uretim/ortak/sade.py)
+TOPRAK = {k: v[:-1] + (_ton(v[-1]),) for k, v in TOPRAK.items()}  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
 
 EGIM_ESIK = 220.0    # m/hücre (~9.5 km, 2 hücrelik Gauss yumuşatmalı): bu üstü Leptosol (dağlık). Kalibrasyon 27 Eylül:
                       # karanın 85. yüzdelik dilimi (kara medyanı ~950 m, Dünya'dan bilerek

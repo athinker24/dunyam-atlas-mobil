@@ -30,11 +30,11 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
    önce, sonra yer şekli × örtü yapısı × iklim; her türe tarif ve Dünya'dan örnek. Uygulamada Yeryüzü > Görünüm, kartın
    Yeryüzü bölümünde ilk satır. Tür listesi ve eşikler sahibinin gözden geçirmesini bekliyor.
 
-10. **Haritaların sadeleştirilmesi** (sahibi, telefon görüntüleriyle: "Çok karmaşık ve mide bulandırıcı gözüküyorlar";
-   görselle seçtiği: "C uzakta, ayrıntı yakında"): bütün sınıflı katmanlarda sakin renk; kıta ölçeğinde aileler
-   (görünüm 13, kaya 6, toprak 8, biyom 9, hayvan 7, ekin 8) ve yumuşatılmış sınırlar, yakınlaşınca (2,5 kat) ayrıntılı
-   harita; kart her zaman ayrıntılı türü yazar (`uretim/ortak/README.md`). Paylar değişmedi, yalnız renkler. Aile
-   gruplamaları sahibinin gözden geçirmesini bekliyor.
+10. **Harita renkleri ve uzak ölçek** (sahibi: "Çok karmaşık ve mide bulandırıcı gözüküyorlar"; ilk çözüme: "Renkler çok
+   soluk. Genelleştirme olayı aşırı fazla"; görselle seçtiği: renk "2: daha doygun, koyu", uzakta "Bütün türler"): sınıflı
+   katmanlarda renkler özgünden %15 doygun, %12 koyu; kıta ölçeğinde yalnız küçük benekler temizlenmiş genel harita,
+   yakınlaşınca (2,5 kat) ayrıntılı (`uretim/ortak/README.md`). Toprakta kare lekelerin kaynağı rölyefin kare penceresiydi;
+   pencere yuvarlak, gerçek Dünya ayarı yeniden koşuldu (uyum %49,4 aynı, bölge dışı %29,4/%30,2 → %29,8/%31,6).
 
 ## Yayında (main)
 

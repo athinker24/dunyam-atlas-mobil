@@ -45,7 +45,7 @@ import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = _Y.KOK
 sys.path.insert(0, os.path.join(_Y.U("su"))); _Y.ekle("iklim")
 import akim
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import sakin as _sakin  # noqa: E401,E402
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import ton as _ton  # noqa: E401,E402
 
 # kod: (ad, açıklama, Dünya'da örnek, renk)
 BIYOM = {
@@ -85,7 +85,7 @@ BIYOM = {
     17: ("Serpantin çalılığı", "Ofiyolitin serpantinit toprağı (magnezyum çok, kalsiyum az, nikel) kapalı ormana izin vermez; iklim orman kaldırsa da bodur ağaç, çalı ve bu toprağa özgü otlar.",
          "Klamath Dağları (Kaliforniya), Yeni Kaledonya makisi, Balkanların serpantin tepeleri", (122, 132, 96)),
 }
-BIYOM = {k: v[:-1] + (_sakin(v[-1]),) for k, v in BIYOM.items()}  # 9 Aralık sadeleştirme: sakin renk (uretim/ortak/sade.py)
+BIYOM = {k: v[:-1] + (_ton(v[-1]),) for k, v in BIYOM.items()}  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
 # Serpantin kuralı (8 Aralık, sahibi: "hepsini yap"): ofiyolit (uretim/kaya/kaya_taslak.py, açıktaki ana kaya) üstünde
 # orman ve ağaçlık biyomları serpantin çalılığına döner (Brady vd. 2005, "Evolutionary ecology of plant adaptation to
 # serpentine soils"; Kruckeberg 2002). Otlak, çöl, tundra değişmez: zaten ağaçsızlar.

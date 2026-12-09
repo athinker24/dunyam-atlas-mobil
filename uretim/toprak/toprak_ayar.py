@@ -47,9 +47,13 @@ SEVIYE = [(0, 1, 2, 3, 4), (0, 1, 2, 3), (0, 1, 2), (0, 1), (0,)]     # biyom, a
 
 def rolyef_km(z, km_y, kara, km=50.0):
     p = max(3, int(round(km / km_y)) | 1)
-    dol = np.where(kara, np.maximum(z, 0), 0.0)
-    yuk = ndimage.maximum_filter(np.where(kara, dol, -1e4), (p, p), mode=["nearest", "wrap"])
-    alc = ndimage.minimum_filter(np.where(kara, dol, 1e5), (p, p), mode=["nearest", "wrap"])
+    # yuvarlak pencere (9 Aralık): kare pencere haritada kare rölyef basamakları, toprakta kare lekeler çiziyordu
+    # (sahibi: "elle kabaca boyanmış gibi"); ayar ve Dünyam aynı pencereyi kullanır
+    r = np.arange(p) - p // 2; disk = (r[:, None] ** 2 + r[None] ** 2) <= (p // 2 + 0.5) ** 2
+    dol = np.where(kara, np.maximum(z, 0), 0.0); h = p // 2
+    dolgu = lambda a: np.pad(np.pad(a, ((h, h), (0, 0)), mode="edge"), ((0, 0), (h, h)), mode="wrap")  # dikey kenar, yatay sarmal
+    yuk = ndimage.maximum_filter(dolgu(np.where(kara, dol, -1e4)), footprint=disk)[h:-h, h:-h]
+    alc = ndimage.minimum_filter(dolgu(np.where(kara, dol, 1e5)), footprint=disk)[h:-h, h:-h]
     return np.clip(yuk - alc, 0, 1e4)
 
 

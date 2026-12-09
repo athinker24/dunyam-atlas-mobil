@@ -26,7 +26,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak")); import yollar as _Y  # noqa: E402
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import sakin as _sakin  # noqa: E401,E402
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import ton as _ton  # noqa: E401,E402
 BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = _Y.KOK
 _Y.ekle("ortak", "toprak", "su", "iklim")
 
@@ -154,15 +154,15 @@ def _rgb(L):
 
 
 def _palet():
-    """Genel türlere aile ve biçimden renk (9 Aralık: önce sakin renge çekilir, uretim/ortak/sade.py); sonra bütün türler CIELAB'da birbirinden en az ~10 ΔE uzağa itilir (özgün renge
+    """Genel türlere aile ve biçimden renk (9 Aralık: önce renk tonundan geçer, uretim/ortak/sade.py); sonra bütün türler CIELAB'da birbirinden en az ~10 ΔE uzağa itilir (özgün renge
     bağlı kalarak; belirlenimci). Telefonda iki türün aynı görünmemesi için."""
     L0 = []
     for t in TURLER:
         if t[4] is None:
             a, b = GENEL[t[0]]
-            l = _lab(_sakin(AILE[a])); l[0] += BICIM_L[b]
+            l = _lab(_ton(AILE[a])); l[0] += BICIM_L[b]
         else:
-            l = _lab(_sakin(t[4]))
+            l = _lab(_ton(t[4]))
         L0.append(l)
     L0 = np.array(L0); n = len(L0)
     L = L0 + np.linspace(-0.5, 0.5, n)[:, None] * np.array([0.3, 1.0, -1.0])   # aynı renge düşenleri ayırmak için küçük kayma

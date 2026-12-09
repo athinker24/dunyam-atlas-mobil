@@ -4,7 +4,7 @@
 |---|---|
 | `yollar.py` | repo'nun TEK yol tablosu (`KOK`, `DATA`, `GIRDI`, `URETIM`, `GERCEK`, `U(katman, ...)`, `ekle(...)`). Bütün üreticiler klasör yollarını buradan alır |
 | `ince.py` | bitki, toprak, tarım ve hayvanın ortak ince ızgarası (~0,033°, harita dokusuyla piksel piksel aynı): ince yükseklik, araziye indirilmiş sıcaklık, ince yağış ve piksel başına su dengesi, nehir çizgileri, `yumusak_argmax` |
-| `sade.py` | harita sadeleştirme (9 Aralık): üreticilerin sınıf renklerini sakinleştiren `sakin()` ve zincirin son adımı olarak uzak ölçeğin genel (aile) haritaları (`data/*_genel.png`, `data/sade.json`) |
+| `sade.py` | harita renkleri ve uzak ölçek (9 Aralık): üreticilerin sınıf renklerini ayarlayan `ton()` ve zincirin son adımı olarak uzak ölçeğin genel haritaları (`data/*_genel.png`, `data/sade.json`) |
 | `yasam.py` | kaldırılan Yaşanabilirlik katmanının (2 Aralık) tarım ve hayvanın hâlâ kullandığı fonksiyonları: `nehir_sinifi`, `su_agirligi` (nehirle sulama ağırlığı), `ss` |
 
 ## yollar.py nasıl kullanılır
@@ -32,22 +32,21 @@ AET, nem oranı, kalıcı kar) her pikselde (`su_dengesi`, `uretim/su/akim.py` i
 alüvyon, kapalı havza, volkan) kaba ızgarada sahibin onayladığı eşiklerle hesaplanıp büyütülür: eğim çözünürlüğe duyarlı
 (`uretim/iklim/README.md`, "Çözünürlük tuzağı"). Hücre sayısıyla tanımlı uzaklıklar F = kaba/ince adım oranıyla çarpılır.
 
-## Sadeleştirme (9 Aralık)
+## Renk tonu ve uzak ölçek (9 Aralık)
 
 Sahibi telefondaki Kaya, Görünüm, Tarım ve Toprak görüntüleri için: "Çok karmaşık ve mide bulandırıcı gözüküyorlar".
-Görselle sunulan üç seçenekten (A şimdiki, B sakin renk, C aileler + sakin + genelleştirilmiş) seçtiği: "C uzakta, ayrıntı
-yakında". İki parça:
+İlk çözüm (görselle seçilen "C uzakta, ayrıntı yakında": soluk renk, uzakta sınıf aileleri, σ 3,5 piksel yumuşatma, 250
+pikselden küçük parçaların silinmesi) telefonda bakılınca geri çevrildi: "Renkler çok soluk. Genelleştirme olayı aşırı
+fazla … Çok elle kabaca boyanmış gibi çirkin bir görüntü oluyor bazılarında". Görselle sunulan ikinci seçeneklerden
+seçtikleri: renkte "2: daha doygun, koyu", uzakta "Bütün türler". Bugünkü hâl:
 
-1. **Sakin renk.** Bitki (biyom, örtü yapısı), toprak, kaya (grup ve yüzey çökel türü), tarım (ekin), hayvan (topluluk,
-   zenginlik) ve görünüm renkleri `sakin()`'den geçer: doygunluk × 0,55, beyaza doğru %12 açma. Görünümde sakinleştirme
-   CIELAB ayrıştırmasından önce yapılır, türler yine birbirinden ~10 ΔE uzak kalır. Köppen paleti (Beck vd., sahibinin
-   kararı) ve iklim rampaları dokunulmadı; tarımın verimlilik rampası da (sürekli ölçek, karmaşa şikâyetinin konusu değil).
-2. **Genel haritalar.** `python uretim/ortak/sade.py` (zincirin son adımı, ~1,5 dk): her sınıflı harita için sınıflar az
-   sayıda aileye toplanır (görünüm 70 tür → 13, kaya 16 grup → 6, toprak 21 → 8, biyom 17 → 9, hayvan topluluğu 11 → 7,
-   ekin 22 → 6 grup + ekilmez + buz; örtü yapısı ve zenginlik yalnız yumuşatılır), sınırlar Gauss σ = 3,5 ince piksel
-   (~13 km) ile yumuşatılır, 250 pikselden (~3.400 km²) küçük parçalar komşuya katılır. Aile tabloları `sade.py`'nin
-   başında; yeni bir görünüm türü ailesiz kalırsa betik durur.
+1. **Renk tonu.** Bitki (biyom, örtü yapısı), toprak, kaya (grup ve yüzey çökel türü), tarım (ekin), hayvan (topluluk,
+   zenginlik) ve görünüm renkleri `ton()`'dan geçer: özgün renkten doygunluk × 1,15, %12 koyu. Görünümde ton CIELAB
+   ayrıştırmasından önce uygulanır, türler yine birbirinden ~10 ΔE uzak kalır. Köppen paleti (Beck vd., sahibinin
+   kararı) ve iklim rampaları dokunulmadı; tarımın verimlilik rampası da.
+2. **Genel haritalar.** `python uretim/ortak/sade.py` (zincirin son adımı, ~1 dk): sınıflar ve palet ayrıntılı haritayla
+   aynı; σ = 1,2 ince piksel (~4 km) ile sınırlar hafif yumuşar, 40 pikselden (~550 km²) küçük benekler komşuya katılır.
+   Kaya haritalarında il sınırının koyu tonu temel sınıfa döner (uzakta il çizgisi yok).
 
-Uygulama (`uygulama/app.js`, `katKaynak`): ölçek kıtaya sığdırılmış ölçeğin 2,5 katından küçükken genel harita, aile
-lejantı ve şeridi; yakınlaşınca ayrıntılı harita. Balon ve kart her zaman ayrıntılı sınıfı okur (`katAyrinti`, veri
-görselleri). Genel harita ilk gerektiğinde yüklenir.
+Uygulama (`uygulama/app.js`, `katKaynak`): ölçek kıtaya sığdırılmış ölçeğin 2,5 katından küçükken genel harita, yakınlaşınca
+ayrıntılı harita. Lejant, şerit, balon ve kart her ölçekte ayrıntılı sınıftandır. Genel harita ilk gerektiğinde yüklenir.

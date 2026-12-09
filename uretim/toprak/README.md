@@ -173,3 +173,10 @@ ayarlı tabanda kapalı; dağ toprağı tablodaki rölyef kutusundan gelir.
 **Önülke kuralı kapatıldı** (sahibi, görselle A/B seçimi: "B: kuralı kaldır"): 1 Ekim'de "Duvar'ın güneyi verimli olsun"
 isteğiyle yüksek dağ önündeki nehirli ovanın tamamı Fluvisol yapılıyordu. Duvar yeni hikâyede yok; kuralla Fluvisol %9,6,
 kuralsız %4,0 (gerçek Dünya %1,6). `TOPRAK_ONULKE=1` ile geri açılır; `TOPRAK_ESKI_TABAN=1` eski sabit eşlemeyle koşar.
+
+### Rölyef penceresi yuvarlak (9 Aralık)
+
+Sahibi telefonda toprak haritası için: "Çok elle kabaca boyanmış gibi". Kaynağı: 50 km rölyefi kare pencereli en büyük ve
+en küçük süzgeçle ölçülüyordu; kare pencere rölyef sınıflarını kare basamaklara bölüyor, toprakta kare lekeler çiziyordu.
+Pencere yuvarlak yapıldı (`toprak_ayar.rolyef_km`, ayar ve Dünyam aynı fonksiyonu kullanır) ve gerçek Dünya ayarı yeniden
+koşuldu: uyum %49,4 (aynı), bölge dışı batı→doğu %29,4 → %29,8, doğu→batı %30,2 → %31,6.

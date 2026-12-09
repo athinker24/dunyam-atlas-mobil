@@ -17,7 +17,7 @@ yapısına en çok uyacak biçimde seçildi: `yapi_ayar.py` → `yapi_ayar.json`
 """
 import json, os
 import numpy as np
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import sakin as _sakin  # noqa: E401,E402
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import ton as _ton  # noqa: E401,E402
 
 YAPI = {
     1: ("Kapalı orman", "Ağaç tacı yeri büyük ölçüde örter; orman tabanı gölgede.", "Amazon, Karadeniz ormanları, tayga", (34, 94, 52)),
@@ -29,7 +29,7 @@ YAPI = {
     6: ("Seyrek bitki", "Aralıklı çalı ve ot öbekleri; aralarda toprak görünür.", "Avustralya içi, Büyük Havza, Gobi kenarı", (205, 175, 125)),
     7: ("Çıplak", "Bitki yok denecek kadar az: kum, taş, kaya ya da buz.", "Sahra içi, Antarktika", (232, 222, 200)),
 }
-YAPI = {k: v[:-1] + (_sakin(v[-1]),) for k, v in YAPI.items()}  # 9 Aralık sadeleştirme: sakin renk (uretim/ortak/sade.py)
+YAPI = {k: v[:-1] + (_ton(v[-1]),) for k, v in YAPI.items()}  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
 YAPI_AD = {c: v[0] for c, v in YAPI.items()}
 
 # varsayılan eşikler (yapi_ayar.json yoksa); anlamları yapi_sinifla'da

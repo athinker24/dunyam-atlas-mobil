@@ -16,7 +16,7 @@ Her değerin kaynağı alan adında ya da yorumda:
 
 Döngü uzunlukları dekad (10 gün) cinsinden; model 36 dekadlık bir yılla çalışır (yıl uzunluğu gezegenden).
 """
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import sakin as _sakin  # noqa: E401,E402
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak")); from sade import ton as _ton  # noqa: E401,E402
 
 # FAO 29 tuz sınıflarının tipik eşik ve eğimi (varsayım: sınıfın tablodaki temsilci ekinleri):
 # S hassas (kuru fasulye 1.0/19), MS orta hassas (patates, mısır 1.7/12), MT orta dayanıklı (buğday 6.0/7.1),
@@ -269,7 +269,7 @@ RENK = {"bugday": (226, 186, 70), "arpa": (196, 158, 96), "cavdar": (150, 118, 7
         "nohut": (232, 222, 150), "bezelye": (156, 214, 150), "borulce": (232, 196, 190), "pamuk": (236, 236, 236),
         "keten": (124, 144, 222), "zeytin": (112, 122, 58), "uzum": (134, 52, 96), "hurma": (178, 138, 48),
         "muz": (244, 228, 80), "seker": (104, 214, 190)}
-RENK = {k: _sakin(v) for k, v in RENK.items()}  # 9 Aralık sadeleştirme: sakin renk (uretim/ortak/sade.py)
+RENK = {k: _ton(v) for k, v in RENK.items()}  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
 for e_ in E:
     e_["grup"] = GRUP[e_["kod"]]; e_["verim"] = VERIM[e_["kod"]]; e_["deger"] = DEGER[e_["kod"]]; e_["renk"] = RENK[e_["kod"]]
     if e_["kod"] in GDD:
