@@ -36,11 +36,11 @@ Bu sayılardan ve kodun okunmasından çıkan sorunlar:
    şeyin kirli hâli" diye okur (fotoğraflardaki "elle kabaca boyanmış" görüntünün bir nedeni).
 3. **Görsel hiyerarşi ters.** Örnek: tarımda "Ekilmez" (anlamı: burada bir şey yok) haritanın en koyu rengi (78, 70, 64),
    yani en çok göze batan sınıf. Kaynaklar (Dent) boş ya da arka plan anlamındaki sınıfın en sakin tonda olmasını ister.
-4. **Kabartma rengi bozuyor.** Uygulama katman rengini kabartmayla `renk × 2 × (gölge/2 + 0,5)` biçiminde çarpıyor
-   (`uygulama/app.js`, katman çizimi): aydınlık yamaçta renk iki katına çıkıp beyaza ve sarıya kaçıyor, gölgede siyaha
-   iniyor; düzlükte de kabartmanın ince dokusu renge biniyor. Kabartma 16k haritadan, uzak ölçekte de tam ayrıntıyla.
-   Patterson ve Kelso'nun üç uyarısına birden uyuyor (aşağıda §3.4): kabartma uzakta genelleştirilmeli, düzlükte ton
-   bırakmamalı, gölge rengin tonunu korumalı.
+4. **Kabartma dağlarda rengi bozuyor.** Uygulama katman rengini kabartmayla `renk × 2 × (gölge/2 + 0,5)` biçiminde çarpıyor
+   (`uygulama/app.js`, katman çizimi): aydınlık yamaçta renk iki katına kadar çıkıp beyaza ve sarıya kaçıyor, gölgede
+   siyaha iniyor. Düzlükte kabartma değeri nötr (128; karanın yarısında 113-144 arası), yani etki dağlarda yoğun.
+   Kabartma 16k haritadan, uzak ölçekte de tam ayrıntıyla. Patterson ve Kelso'nun iki uyarısına ters düşüyor (aşağıda
+   §3.4): kabartma uzakta genelleştirilmeli, gölge ve ışık rengin tonunu korumalı.
 5. **Katmanlar arası ortak dil yok.** Her üreticinin renkleri ayrı ayrı, farklı zamanlarda seçildi (biyom, toprak,
    kaya, ekin, topluluk). Aynı orman bitki katmanında bir yeşil, görünümde başka, hayvanda üçüncü bir yeşil.
 6. **Haritanın sorusu belirsiz.** Görünüm 70 türle "her şeyi" söylemeye çalışıyor; tarım 22 ekinden "en uygunu"
@@ -151,7 +151,7 @@ düzenlerinde "arazinin sürekliliği kaybolur ve başka harita öğeleriyle bir
 "yüksek olan daha açık". İsviçre Atlası'nın 2026 taban harita biçimi: orman, buzul ve su doğal renkte, genel ton açık
 tutulur ki tema katmanı daha karşıtlıklı renk kullanabilsin.
 
-**Sonuç:** Bugünkü `renk × 2 × kabartma` formülü bu dört öğüdün dördüne de uymuyor (§1.4). Yeni çizimde kabartma
+**Sonuç:** Bugünkü `renk × 2 × kabartma` formülü düzlükte nötr ama dağda rengi beyaza ve siyaha çekiyor, uzakta da tam ayrıntılı (§1.4). Yeni çizimde kabartma
 açıklık ekseninde, rengin tonunu koruyarak; düzlükte sıfır; uzakta genelleştirilmiş.
 
 ### 3.5 Katmanların gelenekleri
@@ -263,6 +263,9 @@ yumuşak sınır, ölçek geçişi) ve lejant.
 2. **Uzakta kaç sınıf:** araştırma 7-12 diyor; 9 Aralık'ta "Bütün türler" seçildi. Aileler iyi tasarlanırsa (anlamlı,
    doğru renkli, yakında aynı renklerin tonlarına açılan) uzakta ailelere dönülsün mü?
 3. **Sıra:** önce ortak çizim (kabartma ve yumuşak sınır), sonra katmanlar tek tek; her biri görselle seçenekli.
+
+**Sahibinin kararları (9 Aralık):** kapsam "İçerik de" (Görünüm doğal renk portresi, Tarım tarım sistemleri); uzakta
+"İyi tasarlanmış aileler"; sıra "Önce ortak çizim".
 
 ## 7. Plan önerisi (aşamalar)
 

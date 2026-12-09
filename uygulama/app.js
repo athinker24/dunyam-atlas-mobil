@@ -547,7 +547,7 @@ const FS = `
 #endif
 precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds;
-uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKat, tDerin, tAyr; uniform float uDerin, uAyrT, uYukUst, uAyrVar; uniform vec3 uAyrEski; uniform vec2 uAyrBoy, uAyrDokuBoy, uDokuBoy, uDerinBoy; uniform float uYumusak;
+uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKabG, tKat, tDerin, tAyr; uniform float uKatGolge, uYakin; uniform float uDerin, uAyrT, uYukUst, uAyrVar; uniform vec3 uAyrEski; uniform vec2 uAyrBoy, uAyrDokuBoy, uDokuBoy, uDerinBoy; uniform float uYumusak;
 #ifndef AYR_GECIS
 uniform sampler2D tAyrS;
 #endif
@@ -764,7 +764,13 @@ void main(){
         vec4 kt; if(uYumusak > 0.5) kt = katSec(bk, fk, dk1);
         else kt = mix(mix(katPal(bk), katPal(bk + vec2(dk1.x, 0.0)), fk.x), mix(katPal(bk + vec2(0.0, dk1.y)), katPal(bk + dk1), fk.x), fk.y);
         if(kt.a > 0.01){ vec3 kc = clamp(kt.rgb / kt.a, 0.0, 1.0);
-          if(uKabartma > 0.0) kc = min(kc * 2.0 * (s * 0.5 + 0.5), vec3(1.0));
+          if(uKabartma > 0.0){
+            // katman kabartması (9 Aralık, KATMAN_TASARIMI §3.4): 0 eski (renk × 2 × kabartma); 1 rengin tonunu koruyan gölge
+            // ve ölçülü ışık (Patterson ve Kelso 2004); 2 aynısı, uzakta genelleştirilmiş kabartmayla
+            float sk = uKatGolge > 1.5 ? mix((texture2D(tKabG, uv).r - 0.5) * 2.0, s, uYakin) : s;
+            if(uKatGolge < 0.5) kc = min(kc * 2.0 * (s * 0.5 + 0.5), vec3(1.0));
+            else { float g = uKatGolge > 2.5 ? 2.4 : 1.25, d = sign(sk) * max(abs(sk) - 0.04, 0.0) / 0.96 * uKabartma * g;
+              kc = d < 0.0 ? kc * (1.0 + (uKatGolge > 2.5 ? 0.7 : 0.55) * max(d, -1.0)) : kc + (1.0 - kc) * (uKatGolge > 2.5 ? 0.45 : 0.3) * min(d, 1.0); } }
           c = mix(c, kc, smoothstep(0.2, 0.7, kt.a)); } } }
     // kiyi seridi: yalniz kara oraninin 1'den kucuk oldugu kenar teksellerinde.
     // Ust sinir 1'i gecerse (uzak yakinlastirmada w buyur) ic kara da
@@ -813,9 +819,9 @@ function glKur(canvas){
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const U = {}; for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAlan","tLut","tKop","tPal","tDoku","tDokuN","tYuk","tKab",
-    "uMod","uPiksel","uKabartma","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin",
+    "uMod","uPiksel","uKabartma","tKabG","uKatGolge","uYakin","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin",
     "tAyr","uAyrT","uYukUst","uAyrVar","uAyrEski","uAyrBoy","uAyrDokuBoy","tAyrS","uDokuBoy","uDerinBoy","uYumusak"]) U[ad] = gl.getUniformLocation(pr, ad);
-  const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10, tAyr:11, tAyrS:12};
+  const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10, tAyr:11, tAyrS:12, tKabG:14};   // 13 boş birim (KURMA)
   const U2 = {};
   if(pr2){ for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAyr","tYuk","uYukUst","uAyrDokuBoy"]) U2[ad] = gl.getUniformLocation(pr2, ad);
     gl.useProgram(pr2); gl.uniform1i(U2.tAyr, birimler.tAyr); gl.uniform1i(U2.tYuk, birimler.tYuk); gl.useProgram(pr); }
@@ -1032,6 +1038,8 @@ function baslat(J, resimler){
         gl.uniform1f(U.uPiksel, ayar.piksel ? 1 : 0);
         gl.uniform1f(U.uKabartma, ayar.kabartma ? (katman==="arazi" || katman==="dolasim" ? 0.8 : 0.5) : 0);
         gl.uniform1f(U.uIzgara, ayar.izgara ? 1 : 0);
+        gl.uniform1f(U.uKatGolge, window.__katGolge ?? 0);   // seçenek denemesi; sahibinin seçimiyle sabitlenecek
+        gl.uniform1f(U.uYakin, Math.min(1, Math.max(0, (olcek/sigOlcek - 1.5)/3)));
         gl.uniform1f(U.uIzole, izole ? kodNo[izole] : 0);
         gl.uniform1f(U.uOlcek, D.doku.olcek);
         gl.uniform1f(U.uZemin, ayar.dolZemin==="hiz" ? 1 : 0);
@@ -2030,7 +2038,11 @@ function baslat(J, resimler){
   // Gri doku eski veride yoksa secenek kapali kalir.
   // uc kabartma kaynagi: birlesik (varsayilan), editor gorseli, gri yukseklik
   // haritasi. Veride olmayanin dugmesi gizlenir, secim olana duser.
-  function kabartmaKur(){ if(!G) return; G.kur("tKab", KAB[ayar.kabartmaKaynak] || resimler.kabartma, 0, 0, "L", true); }
+  function kabartmaKur(){ if(!G) return; const k = KAB[ayar.kabartmaKaynak] || resimler.kabartma; G.kur("tKab", k, 0, 0, "L", true);
+    // uzak ölçeğin genelleştirilmiş kabartması (Patterson ve Kelso: küçük ölçekte ayrıntı rengi kirletir): altıda bir boy
+    const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(k.naturalWidth/6)); cv.height = Math.max(1, Math.round(k.naturalHeight/6));
+    const c = cv.getContext("2d"); c.imageSmoothingQuality = "high"; c.drawImage(k, 0, 0, cv.width, cv.height);
+    G.kur("tKabG", cv, 0, 0, "L", true); }
   const kaynakDugme = [...document.querySelectorAll("#kabartma-kaynak button")];
   // golge kapaliyken kaynak secimi etkisiz: soluk ve dokunulmaz (gece denetimi)
   function kaynakYaz(){ for(const b of kaynakDugme){ b.setAttribute("aria-checked", String(b.dataset.kaynak===ayar.kabartmaKaynak)); b.disabled = !ayar.kabartma; }
