@@ -32,12 +32,28 @@ BUZ, SULAK = (244, 247, 250), (86, 118, 98)
 LEJANT = [("Yağmur ormanı", AGAC[1]), ("Ilıman orman", AGAC[5]), ("Kuzey ormanı", AGAC[7]), ("Otlak", OT_NEMLI),
           ("Kuru otlak ve bozkır", OT_KURU), ("Çalılık", CALI_KURU), ("Tundra ve dağ çayırı", OT_SOGUK), ("Çöl ve çıplak zemin", ZEMIN["col"]),
           ("Buz ve kar", BUZ), ("Sulak alan", SULAK)]
+# ayırt edilir palet (9 Aralık; sahibi ilk portre için: "Bulanık gibi gözüküyor. Ayrıca ayırt edilebilirlik çok düşük"):
+# aynı doğal renk aileleri, ama orman türleri ayrı tonlarda (yağmur ormanı mavimsi, ılıman taze yeşil, kuzey koyu deniz
+# yeşili), ot parlak sarı yeşil, bozkır saman, çöl kumu sarı, kaya kızıl ve gri
+AYIRT = dict(
+    AGAC={1: (14, 88, 60), 2: (40, 110, 48), 3: (120, 128, 48), 4: (30, 100, 70), 5: (70, 130, 40), 6: (50, 105, 70),
+          7: (28, 72, 64), 8: (80, 100, 60), 9: (110, 120, 50), 10: (150, 130, 60), 11: (120, 128, 60), 12: (100, 108, 90),
+          13: (150, 130, 60), 14: (140, 125, 80), 15: (100, 108, 90), 16: (125, 125, 45), 17: (95, 110, 70)},
+    OT=((160, 190, 70), (215, 185, 100), (150, 150, 140)), CALI=((120, 130, 60), (176, 140, 90)),
+    ZEMIN=dict(col=(236, 210, 150), kumul=(245, 215, 130), tuzla=(245, 245, 240), los=(220, 190, 135), koyu=(95, 80, 78),
+               kristal=(200, 180, 165), kirmizi=(205, 140, 95), soguk=(165, 160, 158)),
+    BUZ=(244, 247, 250), SULAK=(60, 130, 120), KAYA=(150, 140, 135))
+DOGAL = dict(AGAC=AGAC, OT=(OT_NEMLI, OT_KURU, OT_SOGUK), CALI=(CALI_NEMLI, CALI_KURU), ZEMIN=ZEMIN, BUZ=BUZ, SULAK=SULAK,
+             KAYA=(150, 145, 140))
 # örtü yapısı (1 kapalı orman … 7 çıplak) → ağaç, ot, çalı, çıplak payı
 PAY = {1: (0.9, 0.1, 0.0, 0.0), 2: (0.45, 0.45, 0.0, 0.1), 3: (0.1, 0.25, 0.45, 0.2), 4: (0.03, 0.9, 0.0, 0.07),
        5: (0.0, 0.65, 0.0, 0.35), 6: (0.0, 0.2, 0.2, 0.6), 7: (0.0, 0.0, 0.0, 1.0)}
 
 
-def portre(sigma=1.5, renk_sigma=3.0):
+def portre(sigma=1.5, renk_sigma=3.0, palet="dogal", kayalik=False):
+    Pl = AYIRT if palet == "ayirt" else DOGAL
+    AGAC, (OT_NEMLI, OT_KURU, OT_SOGUK), (CALI_NEMLI, CALI_KURU) = Pl["AGAC"], Pl["OT"], Pl["CALI"]
+    ZEMIN, BUZ, SULAK = Pl["ZEMIN"], Pl["BUZ"], Pl["SULAK"]
     import ince, toprak as TP
     I = ince.ince_oku()
     kb, Tc, Tw, alfa = I["k"], I["Tc"], I["Tw"], I["alfa"]
@@ -56,6 +72,11 @@ def portre(sigma=1.5, renk_sigma=3.0):
         m = (yap == k) & kara
         for i in range(4):
             pay[i] += m * p[i]
+    kay = None
+    if kayalik:                                     # dağda kayalık payı çıplak kaya olarak görünür (toprak kalınlığından)
+        kv = np.array(Image.open(os.path.join(BURASI, "toprak_kalinlik_veri.png")))[..., 0] / 255.0
+        kay = np.clip(kv, 0, 1) * kara
+        pay = pay * (1 - 0.7 * kay)[None]; pay[3] += 0.7 * kay
     pay = np.stack([yum(pay[i] * kara) / agirlik for i in range(4)])
     pay /= np.maximum(pay.sum(0), 1e-3)
     # renk alanları (geniş yumuşatma: biyomdan biyoma renk akar)
@@ -77,6 +98,9 @@ def portre(sigma=1.5, renk_sigma=3.0):
     zemin[ot == 2] = ZEMIN["kumul"]; zemin[ot == 3] = ZEMIN["los"]; zemin[ot == 6] = ZEMIN["tuzla"]
     sg = (Tw < 10)
     zemin[sg] = zemin[sg] * 0.4 + np.array(ZEMIN["soguk"]) * 0.6
+    if kay is not None:
+        kayk = (kay > 0.4) & ~np.isin(ot, (2, 3, 6))
+        zemin[kayk] = zemin[kayk] * 0.5 + np.array(Pl["KAYA"]) * 0.5
     zemin = alan(zemin)
     c = pay[0][..., None] * agac + pay[1][..., None] * ot_r + pay[2][..., None] * cali + pay[3][..., None] * zemin
     s = yum(sulak & kara)[..., None] / agirlik[..., None]
@@ -93,7 +117,8 @@ def portre(sigma=1.5, renk_sigma=3.0):
     l[s[..., 0] > 0.5] = 10; l[b[..., 0] > 0.5] = 9; l[~kara] = 0
     aw = np.cos(np.radians(I["lat"]))[:, None] * kara; top = aw.sum()
     lejant = [dict(ad=a, renk=[int(v) for v in r_], pay=round(float((aw * (l == i)).sum() / top), 4))
-              for i, (a, r_) in enumerate(LEJANT, 1)]
+              for i, (a, r_) in enumerate(zip([x[0] for x in LEJANT], [AGAC[1], AGAC[5], AGAC[7], OT_NEMLI, OT_KURU, CALI_KURU, OT_SOGUK,
+                                                                       ZEMIN["col"], BUZ, SULAK]), 1)]
     return np.clip(c, 0, 255), kara, lejant
 
 
