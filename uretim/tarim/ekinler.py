@@ -317,6 +317,11 @@ TOPRAK_OZ = {
     16: dict(ph=7.5, dren=2, der=120, ec=0.5, awc=150, sq1=0.75, isle=0.6, nad=68, kirec=0.3),  # Vertisol
     17: dict(ph=7.2, dren=0, der=150, ec=0.5, awc=60, sq1=0.25, isle=1.0, nad=80, kum=1.0),     # Arenosol
     18: dict(ph=7.8, dren=0, der=30, ec=0.3, awc=150, sq1=0.60, isle=0.6, nad=68, kirec=1.0),   # Leptosol (rendzik)
+    # 9 Aralık, gerçek Dünya'da ayarlı toprak tabanından (toprak_ayar.py): Regosol genç, sığca, kaba; Histosol turba, asitli,
+    # su altında, drenajsız işlenmez; Gleysol yer altı suyu yüksek, kötü drenaj (çeltiğe uygun)
+    19: dict(ph=6.8, dren=0, der=60, ec=0.4, awc=120, sq1=0.45, isle=0.8, nad=75),    # Regosol
+    20: dict(ph=4.5, dren=2, der=150, ec=0.3, awc=250, sq1=0.40, isle=0.5, nad=80, asit=0.8),  # Histosol
+    21: dict(ph=6.0, dren=2, der=120, ec=0.5, awc=200, sq1=0.60, isle=0.7, nad=70),   # Gleysol
 }
 # 16-17. yüzyıl: gübre olarak hayvan gübresi ve ekim nöbeti (üç tarla); GAEZ orta girdide nadası düşük girdinin üçte
 # biri sayar (Ek 6-10); sahibinin seçtiği dönem için bu kullanıldı (yaklaşık üç tarlada bir nadas, %20-27)

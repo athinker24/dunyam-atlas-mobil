@@ -1,0 +1,53 @@
+{
+ "ne": "Yüzey çökel türü eşikleri, gerçek Dünya'da ayarlı (uretim/kaya/yuzey_ayar.py)",
+ "kaynak": "GUM v1.0 0,5° (Börker vd. 2018); Gerçek Dünya atlasının z3 Köppen ve yüksekliği",
+ "esik": {
+  "buz_on_km": 200.0,
+  "buz_on_fark": 150.0,
+  "kumul_ic_km": 40.0,
+  "kumul_fark": 250.0,
+  "los_kaynak_km": 100.0,
+  "ova_fark": 150.0,
+  "yamac_fark": 250.0,
+  "ova_kurakta": 1.0
+ },
+ "uyum": 0.5271,
+ "uyum_onceki": 0.4112,
+ "uyum_en_yaygin": 0.4316,
+ "pay_gozlem": {
+  "aluvyon": 0.4316,
+  "kumul": 0.3704,
+  "los": 0.027,
+  "buzul": 0.0156,
+  "yamac": 0.0672,
+  "tuzla": 0.0389,
+  "karisik": 0.0491
+ },
+ "pay_onceki": {
+  "aluvyon": 0.2283,
+  "kumul": 0.3356,
+  "los": 0.0816,
+  "buzul": 0.0055,
+  "yamac": 0.1159,
+  "tuzla": 0.0347,
+  "karisik": 0.1985
+ },
+ "pay_model": {
+  "aluvyon": 0.44,
+  "kumul": 0.4117,
+  "los": 0.0271,
+  "buzul": 0.0155,
+  "yamac": 0.0392,
+  "tuzla": 0.0347,
+  "karisik": 0.0318
+ },
+ "dogru": {
+  "aluvyon": 0.596,
+  "kumul": 0.678,
+  "los": 0.009,
+  "buzul": 0.363,
+  "yamac": 0.073,
+  "tuzla": 0.15,
+  "karisik": 0.04
+ }
+}

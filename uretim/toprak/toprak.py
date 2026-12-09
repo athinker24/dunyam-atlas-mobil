@@ -96,6 +96,13 @@ TOPRAK = {
          "Sahra ergleri, Kalahari kumları, Arap Yarımadası", (236, 222, 168)),
     18: ("Leptosol (rendzik)", "Kireçtaşı ya da mermer üstünde sığ, taşlı, kireçli toprak; ince kara humus doğrudan kayanın üstünde durur.",
          "Toroslar, Dinar Alpleri, Jura Dağları", (176, 172, 150)),
+    # 9 Aralık: gerçek Dünya'da ayarlı taban (toprak_ayar.py) SoilGrids'in üç yaygın türünü de getirdi
+    19: ("Regosol", "Gelişmemiş, gevşek malzemeli genç toprak; kurak ya da eğimli yerde ufuk oluşamamıştır.",
+         "İran ve Anadolu yaylaları, Sahra kenarı, Sibirya'nın dağ eteği", (190, 170, 130)),
+    20: ("Histosol", "Turba toprağı; soğuk ve sulak düzlükte bitki artığı çürümeden birikir, organik madde çok.",
+         "Batı Sibirya bataklıkları, Hudson Körfezi ovası, İrlanda turbalıkları", (74, 84, 52)),
+    21: ("Gleysol", "Yer altı suyu yüksek ya da yüzeyde su biriken toprak; havasız, gri ve pas lekeli.",
+         "Batı Sibirya ovası, Amazon taşkın düzlükleri, Bengal", (110, 130, 140)),
 }
 
 EGIM_ESIK = 220.0    # m/hücre (~9.5 km, 2 hücrelik Gauss yumuşatmalı): bu üstü Leptosol (dağlık). Kalibrasyon 27 Eylül:
@@ -129,7 +136,7 @@ ALUVYON_YOGUNLUK = 0.06  # 4 hücrelik Gauss içinde nehir hücresi payı
 ALUVYON_DAG_HUCRE = 50   # 2000 m üstü araziye en çok ~490 km   # kapalı gölden bu kadar hücre içi (~55 km) tuzlu toprak etkisi
 
 
-def kaya_oku(kesit, shape):
+def kaya_oku(kesit, shape, tur=False):
     """Kaya haritasını (uretim/kaya/kaya_taslak.py, data/kaya_veri.png: R = ana kaya + 1, B > 127 gevşek örtülü, 200 + tür) başka bir
     ince ızgaraya (kesit [batı, güney, doğu, kuzey], shape) en yakın pikselle taşır. Döndürür: ana kaya kodu dizisi
     (kaya.json'un "kod"u, örn. "karbonat"; denizde ""), örtülü (bool). Kaya ızgarası harita dokusunun ızgarasıdır,
@@ -146,10 +153,13 @@ def kaya_oku(kesit, shape):
     lon = kesit[0] + (np.arange(W) + 0.5) * (kesit[2] - kesit[0]) / W
     ii = np.floor((la1 - lat) / (la1 - la0) * Hk).astype(int); jj = np.floor((lon - lo0) / (lo1 - lo0) * Wk).astype(int)
     ic = (ii >= 0) & (ii < Hk); jc = (jj >= 0) & (jj < Wk)
-    R = np.zeros(shape, np.int32); B = np.zeros(shape, bool)
+    R = np.zeros(shape, np.int32); B = np.zeros(shape, bool); TR = np.zeros(shape, np.int32)
     sub = v[np.clip(ii, 0, Hk - 1)][:, np.clip(jj, 0, Wk - 1)]
     m = ic[:, None] & jc[None, :]
     R[m] = sub[..., 0][m]; B[m] = sub[..., 2][m] > 127          # 9 Aralık: B = 200 + örtü türü
+    if tur:                                                       # örtü türü (kaya.json ortu_turleri, 1-7; 0 örtüsüz)
+        TR[m] = np.where(sub[..., 2][m] > 200, sub[..., 2][m].astype(np.int32) - 200, 0)
+        return kod[R], B, TR
     return kod[R], B
 
 
@@ -257,34 +267,66 @@ def siniflandir(kb, alfa, P, z, q, kapali, lat, lon):
     return k
 
 
+# Bölgesel taban (9 Aralık; sahibi: "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzerine çalışalım"): eski sabit
+# biyom eşlemesi gerçek Dünya'da SoilGrids'le %21 uyuşuyordu; toprak_ayar.py'nin tablosu (biyom, nem oranı, en soğuk ay,
+# rölyef, gevşek örtü) %49, bölge dışı sınamada %30. Azonal türler (Fluvisol, Andosol, Vertisol, Solonchak, rendzik
+# Leptosol) yine aşağıdaki kurallarla üste konur.
+AYARLI_TABAN = os.environ.get("TOPRAK_ESKI_TABAN") is None
+# Önülke alüvyon ovası (1 Ekim, sahibinin "Duvar'ın güneyi verimli olsun" isteği). 9 Aralık'ta kapatıldı (sahibi, görselle
+# A/B seçiminde "B: kuralı kaldır"): Duvar yeni hikâyede yok; kuralla Fluvisol %9,6, kuralsız %4,0 (gerçek Dünya %1,6).
+ONULKE_FLUVISOL = os.environ.get("TOPRAK_ONULKE", "0") == "1"
+
+
+def ayarli_taban(I, ortu):
+    import toprak_ayar as TA
+    A, T = TA.tablo_yukle()
+    kara = I["kara"] & (I["k"] > 0)
+    km_y = abs(float(I["lat"][0] - I["lat"][1])) * 111.2
+    rol = TA.rolyef_km(I["z"], km_y, kara)
+    K = TA.kodla(I["k"][kara], I["alfa"][kara], I["Tc"][kara], rol[kara], ortu[kara])
+    P = TA.olasilik_hizli(K, T, len(A["siniflar"]))
+    s = TA.sec(P, np.array(A["agirlik"]))
+    k = np.full(I["k"].shape, 10, np.uint8)
+    k[kara] = np.array(A["siniflar"], np.uint8)[s]
+    return k
+
+
 def ince_siniflandir(G, I, nehir, z, q, kapali, alfa, lat, lon, kaya=None):
     """Aynı kurallar ince ızgarada (uretim/ortak/ince.py): bölgesel taban ince biyom ve ince yağıştan;
     eğim, alüvyon yoğunluğu, kapalı havza ve volkan maskeleri kaba ızgarada sahibin onayladığı
     eşiklerle hesaplanıp yumuşak ara değerle büyütülür (eşikler çözünürlüğe duyarlı, §7.2);
     taşkın ovası su.json'un ince nehir çizgilerinden (uzaklık F ile çarpılır)."""
     kb, P, zf = I["k"], I["P"], I["z"]
-    BOLGESEL = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 6, 9: 4, 10: 8, 12: 9, 13: 10, 14: 10, 15: 9, 16: 2, 17: 11}
-    k = np.full(kb.shape, 10, np.uint8)
-    for bkod, tkod in BOLGESEL.items():
-        k[kb == bkod] = tkod
-    step = kb == 11
-    k[step & (P >= 400)] = 7
-    k[step & (P < 400)] = 8
-    sicak_kurak = kb == 10                      # kaba siniflandir ile aynı (K-5, 2 Aralık)
-    k[sicak_kurak & (P < 500)] = 10
-    k[sicak_kurak & (P >= 500)] = 2
+    if kaya is not None and AYARLI_TABAN:
+        k = ayarli_taban(I, kaya[1])
+    else:
+        BOLGESEL = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 6, 9: 4, 10: 8, 12: 9, 13: 10, 14: 10, 15: 9, 16: 2, 17: 11}
+        k = np.full(kb.shape, 10, np.uint8)
+        for bkod, tkod in BOLGESEL.items():
+            k[kb == bkod] = tkod
+        step = kb == 11
+        k[step & (P >= 400)] = 7
+        k[step & (P < 400)] = 8
+        sicak_kurak = kb == 10                      # kaba siniflandir ile aynı (K-5, 2 Aralık)
+        k[sicak_kurak & (P < 500)] = 10
+        k[sicak_kurak & (P >= 500)] = 2
     egim = _egim(z)
     egimf = G.ara(egim, doldur=False)
     zonal = k.copy()
     if kaya is not None:
-        ana, ortu = kaya
+        ana, ortu, ot = kaya
         acik = ana != ""
         acik &= ~ortu
         bazik = acik & np.isin(ana, ["bazalt", "yarik"])
-        k[bazik & (egimf < VERT_EGIM) & (I["alfa"] >= VERT_ALFA[0]) & (I["alfa"] <= VERT_ALFA[1]) & np.isin(zonal, (2, 4, 5, 7, 8))] = 16
+        k[bazik & (egimf < VERT_EGIM) & (I["alfa"] >= VERT_ALFA[0]) & (I["alfa"] <= VERT_ALFA[1]) & np.isin(zonal, (2, 4, 5, 7, 8, 19))] = 16
         k[acik & (ana == "tuz") & (I["alfa"] < 0.5)] = 13
-        k[ortu & np.isin(kb, (13, 14)) & (zonal == 10)] = 17
-    k[egimf >= EGIM_ESIK] = 11
+        if AYARLI_TABAN:                            # yüzey çökel türüyle bağ (kaya.json ortu_turleri)
+            k[ot == 2] = 17                         # kumul kumu -> Arenosol
+            k[(ot == 6) & (I["alfa"] < 0.5)] = 13   # kurakta göl ve tuzla çökeli -> Solonchak
+        else:
+            k[ortu & np.isin(kb, (13, 14)) & (zonal == 10)] = 17
+    if not AYARLI_TABAN:                            # ayarlı tabanda dağ toprağı rölyeften gelir (Leptosol, Regosol)
+        k[egimf >= EGIM_ESIK] = 11
     if kaya is not None:
         karb = acik & np.isin(ana, ["karbonat", "mermer"]) & (zonal != 10)
         k[karb & ((egimf >= RENDZ_EGIM) | (k == 11))] = 18
@@ -292,12 +334,17 @@ def ince_siniflandir(G, I, nehir, z, q, kapali, alfa, lat, lon, kaya=None):
     yog = ndimage.gaussian_filter(((q >= ALUVYON_NEHIR_Q) & (z >= 0)).astype(np.float32), 4)
     dag = ndimage.distance_transform_edt(~(z >= 2000))
     aluvyon = G.maske((yog >= ALUVYON_YOGUNLUK) & (dag <= ALUVYON_DAG_HUCRE)) & (zf >= 0) & (zf < ALUVYON_Z) & (egimf < ALUVYON_EGIM)
-    k[aluvyon] = 14
+    if ONULKE_FLUVISOL:
+        k[aluvyon] = 14
     k[G.maske(_volkan_maske(lat, lon, z.shape))] = 12
     havza = G.maske(ndimage.distance_transform_edt(~kapali) <= HAVZA_UZAK_HUCRE)
     k[havza & (I["alfa"] < 0.5)] = 13
     nf = (nehir > 0) & ~G.maske(kapali)
     taskin = (ndimage.distance_transform_edt(~nf) <= TASKIN_UZAK_HUCRE * G.F) & (egimf < TASKIN_EGIM)
+    if AYARLI_TABAN and kaya is not None:
+        # 9 Aralık: taşkın ovası kaya haritasının alüvyonuyla aynı yer (yüzey çökel türü 1, nehir koridoru ve delta;
+        # koridor eni debiden). Eski kural büyük nehrin ~20 km çevresinin tamamını Fluvisol yapıyordu (%13; Dünya %1,6).
+        taskin = (ot == 1) & (ndimage.distance_transform_edt(~nf) <= TASKIN_UZAK_HUCRE * G.F)
     k[taskin] = 14
     return k
 
@@ -322,7 +369,7 @@ def main():
     I = ince.ince_oku()
     assert I["k"].shape == G.shape, "bitki/_bitki_ince.npz eski: önce bitki/bitki.py"
     karaf = I["kara"] & ~G.maske(disa["gm"])
-    kf = ince_siniflandir(G, I, ince.nehirler(G, (NEHIR_Q,)), z, q, kapali, alfa, lat, lon, kaya_oku(G.kesit, G.shape))
+    kf = ince_siniflandir(G, I, ince.nehirler(G, (NEHIR_Q,)), z, q, kapali, alfa, lat, lon, kaya_oku(G.kesit, G.shape, tur=True))
     kf[I["buzul"]] = 15
     kf[~karaf] = 0
     kf = ince.yumusak_argmax(kf)

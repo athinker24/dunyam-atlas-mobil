@@ -26,8 +26,8 @@ def tif(yol):
     return np.asarray(Image.open(yol), np.float32)
 
 
-def main(ham):
-    t0 = time.time()
+def gercek_girdi(ham, rf_oku=True):
+    """WorldClim 2.1 10' iklimi üstünde Dünyam'ın biyom kuralları (bitki.py siniflandir ve yangın). toprak_ayar.py de kullanır."""
     T = np.stack([tif(os.path.join(ham, "wc", "wc2.1_10m_tavg_%02d.tif" % m)) for m in range(1, 13)])
     P = np.stack([tif(os.path.join(ham, "wc", "wc2.1_10m_prec_%02d.tif" % m)) for m in range(1, 13)])
     z = tif(os.path.join(ham, "wc", "wc2.1_10m_elev.tif"))
@@ -35,14 +35,16 @@ def main(ham):
     T = np.where(kara, T, 0); P = np.where(kara, P, 0); z = np.where(kara, z, 0)
     H, W = z.shape
     lat = 90 - (np.arange(H) + 0.5) * 180 / H
-    import netCDF4
-    with netCDF4.Dataset(os.path.join(ham, "vegtype_5min.nc")) as d:
-        rf = np.asarray(d["vegtype"][0, 0]).astype(np.float32)
-    rf = np.where(rf > 100, 0, rf).astype(np.int16)
-    # 5' -> 10' çoğunluk (2 x 2)
-    r4 = rf.reshape(H, 2, W, 2).transpose(0, 2, 1, 3).reshape(H, W, 4)
-    sayi = np.stack([(r4 == c).sum(-1) for c in range(16)], -1); sayi[..., 0] = 0
-    rf = np.where(sayi.max(-1) > 0, sayi.argmax(-1), 0)
+    rf = None
+    if rf_oku:
+        import netCDF4
+        with netCDF4.Dataset(os.path.join(ham, "vegtype_5min.nc")) as d:
+            rf = np.asarray(d["vegtype"][0, 0]).astype(np.float32)
+        rf = np.where(rf > 100, 0, rf).astype(np.int16)
+        # 5' -> 10' çoğunluk (2 x 2)
+        r4 = rf.reshape(H, 2, W, 2).transpose(0, 2, 1, 3).reshape(H, W, 4)
+        sayi = np.stack([(r4 == c).sum(-1) for c in range(16)], -1); sayi[..., 0] = 0
+        rf = np.where(sayi.max(-1) > 0, sayi.argmax(-1), 0)
     w = uret.dunya_yukle()
     PE, AET, buz = ince.su_dengesi(T, P, lat, w)
     PEy = PE.sum(0)
@@ -59,6 +61,14 @@ def main(ham):
     yo = BK.yangin_maske(kb, alfa, BK.su_acigi(P, PE), PEy, kuru, rolyef)
     kb[yo] = BK.yangin_hedef(Tc)[yo]
     kb[~kara] = 0
+    return dict(T=T, P=P, z=z, kara=kara, lat=lat, rf=rf, alfa=alfa, Tc=Tc, Tw=Tw, g5=g5, kb=kb, PE=PE)
+
+
+def main(ham):
+    t0 = time.time()
+    G = gercek_girdi(ham)
+    T, P, z, kara, lat, rf, alfa, g5, kb = (G[k] for k in ("T", "P", "z", "kara", "lat", "rf", "alfa", "g5", "kb"))
+    H, W = z.shape
     gozlem = np.zeros_like(kb)
     for a, b in RF_YAPI.items():
         gozlem[rf == a] = b

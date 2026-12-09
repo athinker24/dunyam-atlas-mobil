@@ -180,34 +180,54 @@ Kaynakça: `belge/arastirma/GORUNUM.md` → "Kaynaklar".
 Gevşek örtü tek renkti ("çakıl, kum ve kil"). Artık kökenine göre yedi tür (`ORTU_TUR`, `ortu_turu`), harita dokusunun
 ızgarasında, gezegen çapında kurallarla, öncelik sırasıyla:
 
-1. **Alüvyon:** nehir koridoru ve delta (eski kural), ayrıca nemli iklimde (B dışı Köppen) yerel rölyefi 60 m'den küçük ova.
+1. **Alüvyon:** nehir koridoru ve delta (eski kural), ayrıca yerel rölyefi `ova_fark`'tan küçük ova (kurakta da: yelpaze
+   ve havza dolgusu).
 2. **Göl ve tuzla çökeli:** kurak iklimde (BW, BS) tuz gölünün (`su.json`, `tuz`) 25 km çevresi ve çölde kapalı çukur dibi
    (60 km çevresinin ortalamasından 40 m alçak, rölyef < 80 m).
-3. **Buzul çökeli:** son buzul çağı buzunun altı ve önündeki 60 km'lik alçak kuşak (`uretim/buzul/_izler.npz`).
-4. **Kumul kumu:** çölün (BW) iç kesimi, kenarından 80 km içeri, rölyef < 150 m. Kum denizleri çölün tamamını değil iç
-   havzalarını kaplar (Sahra'nın ~%25'i).
-5. **Lös:** toz kaynağının (kum denizi ya da buz) 250 km çevresinde, tropik ve çöl dışında, alçak rölyef.
-6. **Yamaç molozu:** yerel rölyef (~45 km pencerede en yüksek eksi en alçak) 150 m ve üstü.
+3. **Buzul çökeli:** son buzul çağı buzunun altı ve önündeki `buz_on_km` kuşak, rölyef `buz_on_fark`'tan küçükse
+   (`uretim/buzul/_izler.npz`).
+4. **Kumul kumu:** çölün (BW) kenarından `kumul_ic_km` içerisi, rölyef `kumul_fark`'tan küçük.
+5. **Lös:** toz kaynağının (kum denizi ya da buz) `los_kaynak_km` çevresinde, tropik ve çöl dışında, alçak rölyef.
+6. **Yamaç molozu:** yerel rölyef (~45 km pencerede en yüksek eksi en alçak) `yamac_fark` ve üstü.
 7. **Karışık ova çökeli:** kalan.
+
+Eşikler gerçek Dünya'da ayarlı (`yuzey_ayar.py` → `yuzey_ayar.json`; elle seçilen başlangıç değerleri `ORTU_AYAR_EL`).
 
 Kodlama: `kaya_yuzey.png` paletinde 33-39 tür, 40-46 aynı türün il sınırındaki koyu tonu; `kaya_veri.png` B = 200 + tür;
 `kaya.json` `ortu_turleri` (ad, ne, renk, pay). Renkler ana kaya paletinden ayrı, soluk bir aile (ilk denemede lös ile
-kumtaşı, alüvyon ile kireçtaşı karışıyordu). Toprak katmanı yalnız "örtülü mü" bilgisini okur (`toprak.kaya_oku`, B > 127);
-türü henüz kullanmıyor.
+kumtaşı, alüvyon ile kireçtaşı karışıyordu). Toprak türü okur (`toprak.kaya_oku(..., tur=True)`): kumul → Arenosol,
+kurakta göl ve tuzla → Solonchak, taşkın ovası alüvyon türüyle sınırlı (`uretim/toprak/README.md`).
 
-**Paylar ve kaynakla karşılaştırma.** Eşikler gerçek Dünya'da piksel piksel ayarlanmadı: GLiM'in gevşek tortul alt
-sınıfları (ad alüvyon, ds kumul, lo lös, gl buzul, ev evaporit) kıtaların çoğunda "mx" (karışık) diye kodlu, gözlem olarak
-zayıf. Ölçüt GUM (Börker vd. 2018, Global Unconsolidated Sediments Map) köken payları:
+**Gerçek Dünya'da ayar (9 Aralık, sahibi: "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzerine çalışalım").**
+Gözlem GUM v1.0'ın 0,5° ızgarası (Börker vd. 2018; PANGAEA'daki 1,4 GB'lık arşivden yalnız ızgara ve sınıf adları uzaktan
+okundu, `gercek/_ham/gum/`). Sınıf kodlarının anlamı yayıncı sayfası erişilemediği için öznitelik tablosunun
+açıklamalarından çıkarıldı: A alüvyon, C yamaç, E rüzgâr (Ed, Eu kum; El, Ea lös), G buzul, L göl, P evaporit, O turba,
+U ayrılmamış, Du buz (`yuzey_ayar.py` başındaki eşleme). Kapsam Dünyam'la aynı tutuldu: yalnız gevşek örtü kuralının
+(`gevsek_ayar.py`) örttüğü hücreler. Bu kapsam önemli: ilk ayar GUM'un bütün hücreleriyle yapıldı, GUM dağlardaki yamaç
+çökelini de saydığı için Dünyam'da alüvyonu örtünün %57'sine çıkarıp yamacı %3'e indirdi. Ölçüt doğruluk eksi pay
+sapması (yalnız doğrulukla lös siliniyordu, tür başına isabetle %19'a şişiyordu). Nehir koridoru ve tuz gölü bu ızgarada
+yok, o iki kol sınanmadı.
 
-| köken | GUM (gevşek örtünün) | Dünyam (gevşek örtünün) | Dünyam (kara) |
-|---|---|---|---|
-| alüvyal | ~%23 | %25,5 | %7,2 |
-| rüzgâr (kumul + lös) | ~%21 | %28,6 (6,4 + 22,2) | %8,1 |
-| buzul | ~%20 | %5,7 | %1,6 |
-| yamaç (kolüvyon) | ~%16 | %18,3 | %5,2 |
-| diğer (göl, tuzla, karışık) | ~%20 | %22,0 | %6,2 |
+Gerçek Dünya'da (gevşek örtünün, alan ağırlıklı), gözlem / önceki elle eşikler / ayarlı ve türün doğru bulunma oranı:
 
-Buzul payı düşük: Dünyam'ın son buzul çağı buzu yalnız dağ buzulları (kıta buzu yok; `uretim/buzul/README.md`), Dünya'nın
-buzul çökelinin çoğu Laurentide ve İskandinav kıta buzunun izi. Rüzgâr payı biraz yüksek: Dünyam'ın kara payında çöl ve
-bozkır Dünya'dan geniş (12-30°K çöl kuşağı, Tuzak Çanağı). İlk deneme her bozkırı lös, her çölü kumul sayıyordu (rüzgâr
-%69); toz kaynağı ve çöl içi koşuluyla indi.
+| tür | GUM | önceki | ayarlı | doğru |
+|---|---|---|---|---|
+| alüvyon | %43,2 | %22,8 | %44,0 | %60 |
+| kumul kumu | %37,0 | %33,6 | %41,2 | %68 |
+| yamaç molozu | %6,7 | %11,6 | %3,9 | %7 |
+| karışık | %4,9 | %19,9 | %3,2 | %4 |
+| göl ve tuzla | %3,9 | %3,5 | %3,5 | %15 |
+| lös | %2,7 | %8,2 | %2,7 | %1 |
+| buzul | %1,6 | %0,5 | %1,6 | %36 |
+
+Uyum %41 → %53 (her yere alüvyon demek %43). Paylar tutuyor; yerini kural yalnız alüvyon, kumul ve buzulda buluyor.
+Lösün, yamacın ve karışık örtünün yeri bu girdilerle (Köppen, rölyef, buz) bulunamıyor: lös gerçekte rüzgâr yönüne ve
+eski buzul akarsularına bağlı (Mississippi, Tuna, Huang He), bu ızgarada yok.
+
+Not: Börker vd.'nin özetindeki köken payları (alüvyon ~%23, rüzgâr ~%21, buzul ~%20, yamaç ~%16) bütün buzsuz karanın
+GUM'udur, kıta buzunun izleri ve dağ yamaçları dahil; Dünyam'ın gevşek örtüsüyle doğrudan kıyaslanamaz.
+
+Dünyam'da ayarlı eşiklerle (gevşek örtünün): alüvyon %50,8, buzul %16,3, kumul %13,6, karışık %8,8, yamaç %5,6, lös %3,6,
+tuzla %1,3. Buzul gerçek Dünya'nın aynı kapsamından (%1,6) çok yüksek: Dünyam'ın son buzul çağı dağ buzulları geniş
+ovalara iniyor, gerçekte kıta buzunun kazıdığı kalkanlar gevşek örtüsüz sayılıyor (gevşek örtü kuralında buz eksi
+katsayılı). Kumul az: Dünyam'ın çöl kuşağında alçak düzlük Dünya'nınkinden az.

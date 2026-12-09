@@ -140,3 +140,36 @@ Solonchak 0 → 1,0 (~2), Vertisol 0 → 0,4 (~2,5), Leptosol 3,6 → 3,5 + rend
 köprüleriyle; ~1). Vertisol az: bazaltın yarısından çoğu gevşek örtü altında ya da Tuzak Çanağı gibi çok kurak; Dünya'da
 Vertisol bazalt dışında killi ovalarda da oluşur, burada yalnız bazalt sayıldı. Leptosol'ün Dünya'nın çok altında kalması
 eski (dağlık eşiği §7.2 kalibrasyonu).
+
+## Gerçek Dünya'da ayarlı taban (9 Aralık, sahibi: "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzerine çalışalım")
+
+**Sorun.** Bölgesel taban biyomdan sabit bir eşlemeydi (tayga Podzol, çöl Calcisol, savan Lixisol, tundra Cryosol).
+Aynı eşleme gerçek Dünya'nın iklimine (WorldClim 2.1 10' üstünde Dünyam'ın biyom kuralları, `uretim/bitki/yapi_ayar.py`
+`gercek_girdi`) uygulanıp SoilGrids 2.0'ın en olası WRB sınıfıyla (Poggio vd. 2021; z4'ten 10'a çoğunluk) karşılaştırılınca
+alan ağırlıklı uyum %21 çıktı. Biyom başına gerçek toprak: sıcak çölde Arenosol %42, Leptosol %32 (eşleme Calcisol);
+taygada Cambisol %35, Podzol %16, Cryosol %15 (eşleme Podzol); tundrada Cambisol %41, Cryosol %33; savanda Ferralsol %31,
+Acrisol %18, Lixisol %6 (eşleme Lixisol). Dünyam'da Lixisol %12,9 ve Fluvisol %16,5 çıkıyordu; gerçek Dünya'da %1,2 ve %1,6.
+
+**Yöntem** (`toprak_ayar.py` → `toprak_ayar.json`): koşullu tablo. Her (biyom, nem oranı, en soğuk ay, 50 km rölyefi,
+gevşek örtü) kutusunda SoilGrids'in toprak dağılımı; seyrek kutuda sırayla gevşek örtü, rölyef, en soğuk ay, nem oranı
+bırakılır. Seçim olasılık × sınıf ağırlığı en büyük, ağırlıklar gerçek Dünya paylarını tutturacak biçimde yinelemeyle
+ayarlanır. Gerçek Dünya'da rölyef Gerçek Dünya atlasının yüksekliğinden, gevşek örtü kayadaki lojistik kuraldan
+(`uretim/kaya/gevsek_ayar.py`); Dünyam'da ince yükseklik ve kaya haritasının örtüsü. SoilGrids'in 30 türü Dünyam'ın
+türlerine birleştirildi (Phaeozem → Chernozem, Albeluvisol → Luvisol, Alisol → Acrisol, Nitisol ve Plinthosol →
+Ferralsol, Gypsisol ve Durisol → Calcisol, Solonetz → Kastanozem, Umbrisol → Cambisol, Stagnosol ve Planosol → Gleysol);
+üç yaygın tür yeni kod aldı: **Regosol (19), Histosol (20), Gleysol (21)** (tarımdaki özellikleri `uretim/tarim/ekinler.py`
+`TOPRAK_OZ`). Fluvisol ve Andosol tabloya girmez (nehir ve volkan kuralıyla).
+
+**Sınama:** uyum %21 → %49. Bölge dışı (batı yarıküre doğuyu, doğu batıyı tahmin eder) %29 ve %30: kazancın bir kısmı
+bölgesel. Kutu alt sınırı 25, 100, 400, 1.500 denendi; bölge dışı uyum büyük kutuyla artmadı. SoilGrids'in kendisi de
+makine öğrenmesiyle kestirilmiş bir haritadır; yerel doğruluğu sınırlıdır.
+
+**Azonal kurallar** üstte kalır: Vertisol (bazalt), Solonchak (kaya tuzu, kapalı havza, kurakta göl ve tuzla çökeli),
+rendzik Leptosol (kireçtaşı), Leptosol (ofiyolit), Andosol (volkan kuşağı). Yeni bağlar kaya haritasının yüzey çökel
+türünden: **kumul kumu → Arenosol**, **kurakta göl ve tuzla çökeli → Solonchak**, **taşkın ovası = alüvyon türü ∩ büyük
+nehrin yakını** (eski kural nehrin ~20 km çevresinin tamamını Fluvisol yapıyordu). Eski eğim eşiği kuralı (Leptosol)
+ayarlı tabanda kapalı; dağ toprağı tablodaki rölyef kutusundan gelir.
+
+**Önülke kuralı kapatıldı** (sahibi, görselle A/B seçimi: "B: kuralı kaldır"): 1 Ekim'de "Duvar'ın güneyi verimli olsun"
+isteğiyle yüksek dağ önündeki nehirli ovanın tamamı Fluvisol yapılıyordu. Duvar yeni hikâyede yok; kuralla Fluvisol %9,6,
+kuralsız %4,0 (gerçek Dünya %1,6). `TOPRAK_ONULKE=1` ile geri açılır; `TOPRAK_ESKI_TABAN=1` eski sabit eşlemeyle koşar.

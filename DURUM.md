@@ -14,7 +14,16 @@ Sahibi (9 Aralık): görünüm profilinden önce kalan işler için "1 2 3 ü ya
    seyrek %19,9.
 3. **Yüzey çökel türleri** (`uretim/kaya/kaya_taslak.py` `ortu_turu`): alüvyon, kumul, lös, buzul, yamaç, tuzla, karışık;
    GUM köken paylarıyla karşılaştırıldı (`uretim/kaya/README.md`). Uygulamada Kaya → Yüzey lejantı ve kart türü gösterir.
-4. **Bekliyor:** özel yer şekilleri ve adlı görünüm türleri ("Görünüm" katmanı); sahibi "beni bekle" dedi.
+Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzerine çalışalım diğer aşamaya geçmeden önce".
+5. **Toprak gerçek Dünya'da ayarlı** (`uretim/toprak/toprak_ayar.py`, SoilGrids 2.0): eski sabit biyom eşlemesi gerçek
+   Dünya'da %21 uyuşuyordu, yeni koşullu tablo %49 (bölge dışı %30). Yeni türler Regosol, Histosol, Gleysol. Toprak artık
+   yüzey çökel türünü okur (kumul → Arenosol, tuzla → Solonchak, taşkın ovası = alüvyon). Önülke Fluvisol kuralı kapandı
+   (sahibi, görselle: "B: kuralı kaldır"); Fluvisol %17,8 → %5,3 (gerçek Dünya %1,6).
+   Tarımda "çok yüksek" verim %9,7 → %5,9, "yüksek" %18,1 → %23,2; hayvan ve bozkır payları değişmedi.
+6. **Yüzey çökeli gerçek Dünya'da ayarlı** (`uretim/kaya/yuzey_ayar.py`, GUM 0,5°): uyum %41 → %53; lös, yamaç ve karışığın
+   yeri bulunamıyor, payları tutuyor.
+7. **Bitki yapısında tablo denendi, bırakıldı:** bölge dışı sınamada kuraldan iyi değil (`uretim/bitki/README.md`).
+8. **Bekliyor:** özel yer şekilleri ve adlı görünüm türleri ("Görünüm" katmanı); sahibi "beni bekle" dedi.
 
 ## Yayında (main)
 

@@ -225,3 +225,9 @@ Paylar tutuyor, yer yer tutmuyor.
 **Çıktı:** `data/bitki_yapi.png` (paletli, 1-7) ve `bitki_veri.png`'nin R kanalı artık biyom + 32 × yapı (uygulama
 `p[0] & 31` biyom, `p[0] >> 5` yapı). `bitki.json` `yapilar` (ad, ne, örnek, renk, pay). Uygulamada Bitki lejantında
 "Biyom" (varsayılan) ve "Örtü yapısı" düğmeleri; kartta örtü yapısı satırı.
+
+**Denenip bırakılan (9 Aralık):** toprakta işe yarayan koşullu tablo yöntemi (`uretim/toprak/toprak_ayar.py`; biyom, nem
+oranı, en soğuk ay, GDD5, kurak mevsim kutuları, RF'nin dağılımı) yapıya da denendi. Kendi verisinde uyum %71 (çalılık
+%34 doğru), ama bölge dışı sınamada (batı yarıküre doğuyu, doğu batıyı tahmin eder) %61 ve %67; kural aynı yarılarda %63
+ve %68. Kazanç ezber; kural daha iyi genelliyor, kaldı. Sık çalılığın yeri iklimden çok yangın, toprak ve kullanım
+geçmişine bağlı (şaparal, maki); bu girdiler Dünyam'da yok.

@@ -654,6 +654,10 @@ ORTU_TUR = [
 ]
 ORTU_AYAR = dict(buz_on_km=60.0, buz_on_fark=150.0, tuz_gol_km=25.0, cukur_km=60.0, cukur_dz=40.0, cukur_fark=80.0,
                  kumul_ic_km=80.0, kumul_fark=150.0, los_kaynak_km=250.0, ova_fark=60.0, yamac_fark=150.0)
+# 9 Aralık: eşikler gerçek Dünya'da GUM'a göre ayarlı (yuzey_ayar.py -> yuzey_ayar.json); dosya yoksa yukarıdaki elle seçilmişler
+ORTU_AYAR_EL = dict(ORTU_AYAR)
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuzey_ayar.json")):
+    ORTU_AYAR.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuzey_ayar.json"), encoding="utf-8"))["esik"])
 
 
 def ortu_turu(of, alv, zF, farkF, karaf, latf, lonf, kbf, buz_ince, su, dyF, dxF):
@@ -691,7 +695,7 @@ def ortu_turu(of, alv, zF, farkF, karaf, latf, lonf, kbf, buz_ince, su, dyF, dxF
     ata(col_ic & (farkF < A["kumul_fark"]), 2)
     ata(~tropik & ~col & (uzak(kaynak) < A["los_kaynak_km"]) & (farkF < A["buz_on_fark"]), 3)
     ata(farkF >= A["yamac_fark"], 5)
-    ata(~kurak & (farkF < A["ova_fark"]), 1)                          # nemli iklimde düz ova: taşkın ovası alüvyonu
+    ata((~kurak | (A.get("ova_kurakta", 0) > 0)) & (farkF < A["ova_fark"]), 1)   # düz ova: taşkın ovası, kurakta yelpaze ve havza dolgusu
     ata(np.ones_like(of), 7)
     return tur
 

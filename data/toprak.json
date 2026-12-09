@@ -16,7 +16,7 @@
     92,
     58
    ],
-   "pay": 0.0253
+   "pay": 0.0882
   },
   "2": {
    "ad": "Lixisol",
@@ -27,7 +27,7 @@
     138,
     78
    ],
-   "pay": 0.1294
+   "pay": 0.0069
   },
   "3": {
    "ad": "Acrisol",
@@ -38,7 +38,7 @@
     100,
     66
    ],
-   "pay": 0.023
+   "pay": 0.0261
   },
   "4": {
    "ad": "Luvisol",
@@ -49,7 +49,7 @@
     122,
     74
    ],
-   "pay": 0.0298
+   "pay": 0.1953
   },
   "5": {
    "ad": "Cambisol",
@@ -60,7 +60,7 @@
     130,
     92
    ],
-   "pay": 0.0604
+   "pay": 0.1395
   },
   "6": {
    "ad": "Podzol",
@@ -71,7 +71,7 @@
     168,
     150
    ],
-   "pay": 0.0923
+   "pay": 0.0499
   },
   "7": {
    "ad": "Chernozem",
@@ -82,7 +82,7 @@
     46,
     38
    ],
-   "pay": 0.0565
+   "pay": 0.0552
   },
   "8": {
    "ad": "Kastanozem",
@@ -93,7 +93,7 @@
     84,
     54
    ],
-   "pay": 0.0423
+   "pay": 0.033
   },
   "9": {
    "ad": "Cryosol",
@@ -104,7 +104,7 @@
     156,
     158
    ],
-   "pay": 0.0531
+   "pay": 0.0163
   },
   "10": {
    "ad": "Calcisol",
@@ -115,7 +115,7 @@
     186,
     140
    ],
-   "pay": 0.1401
+   "pay": 0.033
   },
   "11": {
    "ad": "Leptosol",
@@ -126,7 +126,7 @@
     132,
     118
    ],
-   "pay": 0.035
+   "pay": 0.0343
   },
   "12": {
    "ad": "Andosol",
@@ -137,7 +137,7 @@
     90,
     70
    ],
-   "pay": 0.0237
+   "pay": 0.0254
   },
   "13": {
    "ad": "Solonchak",
@@ -148,7 +148,7 @@
     192,
     176
    ],
-   "pay": 0.01
+   "pay": 0.0145
   },
   "14": {
    "ad": "Fluvisol",
@@ -159,7 +159,7 @@
     88,
     62
    ],
-   "pay": 0.1647
+   "pay": 0.0535
   },
   "15": {
    "ad": "Buz ve çıplak kaya",
@@ -181,7 +181,7 @@
     78,
     96
    ],
-   "pay": 0.0042
+   "pay": 0.0166
   },
   "17": {
    "ad": "Arenosol",
@@ -192,7 +192,7 @@
     222,
     168
    ],
-   "pay": 0.078
+   "pay": 0.0594
   },
   "18": {
    "ad": "Leptosol (rendzik)",
@@ -203,7 +203,40 @@
     172,
     150
    ],
-   "pay": 0.0143
+   "pay": 0.0164
+  },
+  "19": {
+   "ad": "Regosol",
+   "ne": "Gelişmemiş, gevşek malzemeli genç toprak; kurak ya da eğimli yerde ufuk oluşamamıştır.",
+   "ornek": "İran ve Anadolu yaylaları, Sahra kenarı, Sibirya'nın dağ eteği",
+   "renk": [
+    190,
+    170,
+    130
+   ],
+   "pay": 0.0813
+  },
+  "20": {
+   "ad": "Histosol",
+   "ne": "Turba toprağı; soğuk ve sulak düzlükte bitki artığı çürümeden birikir, organik madde çok.",
+   "ornek": "Batı Sibirya bataklıkları, Hudson Körfezi ovası, İrlanda turbalıkları",
+   "renk": [
+    74,
+    84,
+    52
+   ],
+   "pay": 0.033
+  },
+  "21": {
+   "ad": "Gleysol",
+   "ne": "Yer altı suyu yüksek ya da yüzeyde su biriken toprak; havasız, gri ve pas lekeli.",
+   "ornek": "Batı Sibirya ovası, Amazon taşkın düzlükleri, Bengal",
+   "renk": [
+    110,
+    130,
+    140
+   ],
+   "pay": 0.0042
   }
  }
 }
