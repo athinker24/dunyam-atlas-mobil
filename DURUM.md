@@ -1,9 +1,9 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 9 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 10 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda: `profil-hazirlik` (önizlemede, main'e alınmadı)
+## Yayında: `profil-hazirlik` işleri (10 Aralık main'e alındı; sahibi: "main'e al")
 
 Sahibi (9 Aralık): görünüm profilinden önce kalan işler için "1 2 3 ü yap 4 için beni bekle".
 1. **Su ağı bugünkü iklimle yeniden üretildi** (`uretim/buzul/_iklim_bugun025.npz`): 1.954 → 1.735 kol, 55 → 56 göl,
