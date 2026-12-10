@@ -369,3 +369,10 @@ ekininden, verimlilikten ve sulamadan, ekilmeyen yerler bitki örtüsünden. Tas
 "Kabul, bahçe sınıfı çıksın". 9 sistem: tahıl ve hayvan %40, çeltik %14, avcılık ve ren geyiği %13, mısır ve darı %12, göçebe
 hayvancılık %11, Akdeniz %5, tarım yok %3, kök ve yumru %0,7, gezici %0,7. Tarım katmanının varsayılan haritası; en uygun ekin ve
 verimlilik yan seçenek; kartın Tarım satırı sistemle başlar.
+
+**7. aşama, Lejant (10 Aralık):** sınıflı katmanların lejantı paya göre sıralı kutucuk ızgarası yerine ailelere ayrıldı
+(`uygulama/app.js` `LEJ_AILE`, `lejantAile`): aile başlığı, ailenin renk şeridi ve toplam payı; altında üyeler girintili,
+kendi payıyla. Aileler: Bitki 9 (tropik orman, savan ve kuru orman, ılıman orman, kuzey ormanı, maki ve çalılık, bozkır,
+tundra, çöl, buz), Toprak 8 (WRB ana gruplarının oluşum ortamına göre), Kaya 5 (kristalin, kireçtaşı, tortul, volkanik ve
+bazik, gevşek çökel), Hayvan topluluğu 4, Tarım sistemi 3. Tek üyeli aile başlıksız tek satır. Şimdiki, iki sütun ve tek
+sütun görselle sunuldu; sahibi: "2: aileli tek sütun". Hayvan zenginliği sıralı ölçek olduğu için eski düzende kaldı.

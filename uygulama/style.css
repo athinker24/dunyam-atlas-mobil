@@ -416,3 +416,13 @@ body.olcum #alt,body.olcum .perde.alt{display:none}
 .olc-dugmeler button:disabled{opacity:.35}
 .sayfa-d .olc-buradan{position:absolute;top:8px;right:48px;z-index:2;width:34px;height:34px;border-radius:10px;color:var(--yazi-2);background:rgba(255,255,255,.07)}
 .sayfa-d .olc-buradan svg{width:16px;height:16px}
+
+/* aileli lejant (10 Aralık, KATMAN_TASARIMI 7. aşama): aile başlığı ailenin renk şeridiyle, altında üyeler; iki sütun */
+.lj{font-size:12.5px;color:var(--yazi-2)}
+.lj-a{break-inside:avoid;margin:0 0 8px}
+.lj-b{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--yazi);margin-bottom:3px}
+.lj-b i{display:block;flex:none;width:16px;height:12px;border-radius:2px}
+.lj-s{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.5}
+.lj-s.ic{padding-left:6px}
+.lj-s i{display:block;flex:none;width:14px;height:12px;border-radius:2px}
+.lj b{font-weight:500;color:var(--soluk);margin-left:auto;padding-left:6px}

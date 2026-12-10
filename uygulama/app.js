@@ -1884,6 +1884,33 @@ function baslat(J, resimler){
       t+=w; if(k) c[k]=(c[k]||0)+w; }
     for(const k in c) c[k]/=t; return c; })();
   const grupPay = {}; for(const k in paylar) grupPay[k[0]] = (grupPay[k[0]]||0) + paylar[k];
+  /* Lejant (10 Aralık, KATMAN_TASARIMI 7. aşama; Patterson ve Kelso 2004: kutular çerçevesiz ve haritadaki renge yakın,
+     sınıflar aileleriyle): aynı ailedeki sınıflar bir başlık altında, ailenin toplam payıyla; tek üyeli aile başlıksız.
+     Aileler yalnız sunuş (sınıf kodlarının grubu); renkler üreticilerden. */
+  const LEJ_AILE = {
+    bitki: [["Tropik orman", [1, 2]], ["Savan ve kuru orman", [3, 16]], ["Ilıman orman", [4, 5, 6]], ["Kuzey ormanı", [7, 8]],
+      ["Maki ve çalılık", [9, 10, 17]], ["Bozkır", [11]], ["Tundra", [12]], ["Çöl", [13, 14]], ["Buz", [15]]],
+    toprak: [["Yıkanmış tropik topraklar", [1, 2, 3]], ["Ilıman orman toprakları", [4, 5, 19]], ["Kara topraklar", [7, 8, 16]],
+      ["Kurak topraklar", [10, 13, 17]], ["Kuzey ve donmuş topraklar", [6, 9, 15]], ["Sığ ve taşlı topraklar", [11, 18]],
+      ["Islak ve organik topraklar", [14, 20, 21]], ["Volkanik toprak", [12]]],
+    kaya: [["Kristalin kayalar", [1, 2, 3, 4]], ["Kireçtaşı ve mermer", [6, 7]], ["Tortul kayalar", [5, 8, 9, 10]],
+      ["Volkanik ve bazik kayalar", [11, 12, 13, 14, 15]], ["Gevşek çökel", [16, "t1", "t2", "t3", "t4", "t5", "t6", "t7"]]],
+    hayvan: [["Orman toplulukları", [1, 3, 6]], ["Açık alan toplulukları", [2, 4, 5]], ["Kurak, soğuk ve dağ", [7, 8, 9]], ["Su ve buz", [10, 11]]],
+    tarim: [["Tarla tarımı", [1, 2, 3, 4, 5, 6]], ["Sürü ve av", [7, 8]], ["Tarım yok", [9]]]};
+  const yuzde = p => p >= 0.0095 ? "%" + Math.round(p*100) : "%" + virgul((p*100).toFixed(1));
+  function lejantAile(o, aileler, esik = 0.003){
+    const sat = (t, ic) => `<span class="lj-s${ic ? " ic" : ""}"><i style="background:rgb(${t.renk.join(",")})"></i>${t.kisa || t.ad} <b>${yuzde(t.pay)}</b></span>`;
+    const kul = new Set(); let h = "";
+    for(const [ad, uy] of aileler){
+      const l = uy.map(k => [String(k), o[k]]).filter(([, t]) => t && t.pay >= esik).sort((a, b) => b[1].pay - a[1].pay);
+      l.forEach(([k]) => kul.add(k)); if(!l.length) continue;
+      if(l.length === 1) { h += `<div class="lj-a">${sat(l[0][1])}</div>`; continue; }
+      const top = l.reduce((x, [, t]) => x + t.pay, 0);
+      h += `<div class="lj-a"><div class="lj-b"><i style="background:linear-gradient(90deg,${l.map(([, t]) => `rgb(${t.renk.join(",")})`).join(",")})"></i>${ad} <b>${yuzde(top)}</b></div>`
+        + l.map(([, t]) => sat(t, true)).join("") + `</div>`; }
+    const kalan = Object.entries(o).filter(([k, t]) => !kul.has(k) && t && t.renk && t.pay >= esik);
+    h += kalan.map(([, t]) => `<div class="lj-a">${sat(t)}</div>`).join("");
+    return `<div class="lj">${h}</div>`; }
   function aciklamaYaz(){
     const el = $("#aciklama");
     if(katman==="iklim"){
@@ -1910,6 +1937,7 @@ function baslat(J, resimler){
       const yp = bitkiYapi();
       const sec = resimler.bitkiYapi && BJ.yapilar ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Bitki haritası">`
         + [["biyom","Biyom"],["yapi","Örtü yapısı"]].map(([k, t]) => `<button role="radio" data-bitkimod="${k}" aria-checked="${yp ? k==="yapi" : k==="biyom"}">${t}</button>`).join("") + `</div></div>` : "";
+      if(!yp){ el.innerHTML = araziSec + sec + lejantAile(BJ.biyomlar, LEJ_AILE.bitki); return; }
       const liste = Object.entries(bitkiSinif()).filter(([, b]) => b.pay >= 0.005).sort((a, b) => b[1].pay - a[1].pay);
       el.innerHTML = araziSec + sec + `<div class="bk-not">` + liste.map(([, b]) =>
         `<span><i style="background:rgb(${b.renk.join(",")})"></i>${b.ad.replace(/ \(.*\)/, "")} <b>%${Math.round(b.pay*100)}</b></span>`).join("") + `</div>`
@@ -1925,10 +1953,7 @@ function baslat(J, resimler){
         + [["sulamali","Nehirle sulamalı"],["yagmur","Yalnız yağmur"]].map(([k, t]) =>
           `<button role="radio" data-tarimsu="${k}" aria-checked="${yag ? k==="yagmur" : k==="sulamali"}">${t}</button>`).join("") + `</div></div>` : "");
       if(trSis()){
-        const liste = Object.values(TRJ.sistemler).filter(t => t.pay >= 0.003);
-        el.innerHTML = araziSec + suSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">`
-          + liste.map(t => `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${Math.round(t.pay*100)}</b></span>`).join("")
-          + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">Ekin modelinin ilk üç ekininden, verimlilikten ve sulamadan; ekilmeyen yerler bitki örtüsünden. Dokununca kartta en uygun ekinler.</p>`;
+        el.innerHTML = araziSec + suSec + lejantAile(TRJ.sistemler, LEJ_AILE.tarim) + `<p class="soluk" style="margin:6px 0 0;font-size:12px">Ekin modelinin ilk üç ekininden, verimlilikten ve sulamadan; ekilmeyen yerler bitki örtüsünden. Dokununca kartta en uygun ekinler.</p>`;
         return; }
       if(trEkin()){
         const liste = TRJ.ekinler.filter(e => e[pk] >= 0.003).sort((a, b) => b[pk] - a[pk]);
@@ -1951,6 +1976,7 @@ function baslat(J, resimler){
       const sec = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Hayvan okuması">`
         + [["topluluk","Topluluklar"],["zengin","Tür zenginliği"]].map(([k, t]) =>
           `<button role="radio" data-hayvanmod="${k}" aria-checked="${zen ? k==="zengin" : k==="topluluk"}">${t}</button>`).join("") + `</div></div>`;
+      if(!zen){ el.innerHTML = araziSec + sec + lejantAile(HYJ.topluluklar, LEJ_AILE.hayvan); return; }
       const liste = Object.entries(zen ? HYJ.zenginlik : HYJ.topluluklar).filter(([, c]) => c.pay >= 0.005);
       if(!zen) liste.sort((a, b) => b[1].pay - a[1].pay);
       // 11 topluluk iki satırda yatay kayıyordu ve sondakiler görünmüyordu: üç sütunlu ızgara
@@ -1961,10 +1987,8 @@ function baslat(J, resimler){
       const yz = kayaYuzey();
       const sec = resimler.kayaYuzey ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Kaya haritası">`
         + [["ana","Ana kaya"],["yuzey","Yüzey"]].map(([k, t]) => `<button role="radio" data-kayamod="${k}" aria-checked="${yz ? k==="yuzey" : k==="ana"}">${t}</button>`).join("") + `</div></div>` : "";
-      const liste = Object.entries(kayaPaylar()).filter(([, t]) => t.pay >= 0.003).sort((a, b) => b[1].pay - a[1].pay);
-      el.innerHTML = araziSec + sec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">` + liste.map(([, t]) =>
-        `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${Math.round(t.pay*100)}</b></span>`).join("")
-        + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">Koyu çizgi: kaya ili sınırı. ${Object.keys(KYJ.iller).length} il, tektonik hikâyeden. `
+      el.innerHTML = araziSec + sec + lejantAile(kayaPaylar(), LEJ_AILE.kaya)
+        + `<p class="soluk" style="margin:6px 0 0;font-size:12px">Koyu çizgi: kaya ili sınırı. ${Object.keys(KYJ.iller).length} il, tektonik hikâyeden. `
         + (yz ? "Yüzey: ovaları, havza tabanlarını ve çölleri örten gevşek çökel de çizilir, kökenine göre (nehir, rüzgâr, buzul, yamaç, tuzla)." : "Ana kaya: gevşek örtünün altındaki kaya; örtü Yüzey seçeneğinde.") + `</p>`;
       return; }
     if(katman==="arazi" && GR && ayar.araziMod==="gorunum"){
@@ -1983,9 +2007,7 @@ function baslat(J, resimler){
         + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">${liste.length} tür, kaydırılır. Dokununca kartta türün tarifi ve Dünya'dan bir örnek.</p>`;
       return; }
     if(katman==="arazi" && TP && ayar.araziMod==="toprak"){
-      const liste = Object.entries(TPJ.topraklar).filter(([, t]) => t.pay >= 0.005).sort((a, b) => b[1].pay - a[1].pay);
-      el.innerHTML = araziSec + `<div class="bk-not">` + liste.map(([, t]) =>
-        `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${Math.round(t.pay*100)}</b></span>`).join("") + `</div>`;
+      el.innerHTML = araziSec + lejantAile(TPJ.topraklar, LEJ_AILE.toprak);
       return; }
     if(katman==="arazi" && TK && ayar.araziMod==="levha"){
       el.innerHTML = araziSec + `<div class="tk-not"><span><i class="yak"></i>yakınsak</span><span><i class="ira"></i>ıraksak</span>`
