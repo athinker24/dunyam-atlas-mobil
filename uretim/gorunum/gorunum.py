@@ -406,7 +406,7 @@ def main():
     pal = [12, 24, 34] * 256
     for i, tr in enumerate(TURLER):
         pal[3 * (i + 1):3 * (i + 2)] = list(tr[4])
-    im = Image.fromarray(t, "P"); im.putpalette(pal)
+    im = Image.fromarray(ince.gol_kenari(t), "P"); im.putpalette(pal)
     im.save(os.path.join(KOK, "data", "gorunum_tur.png"), optimize=True, transparency=0)
     # veri: R tür, G yer şekli × 8 + örtü yapısı (kartın "neden" satırı), B yüzey çökel türü (0 örtüsüz)
     G_ = (np.where(kara, d4y, 0) * 8 + np.where(kara, yap, 0)).astype(np.uint8)

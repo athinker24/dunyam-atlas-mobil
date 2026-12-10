@@ -80,10 +80,11 @@ def siniflandir():
 
 
 def yaz(s, yol):
+    import ince
     pal = [12, 24, 34] * 256
     for i, x in enumerate(SISTEM, 1):
         pal[3 * i:3 * i + 3] = list(x[3])
-    im = Image.fromarray(s, "P"); im.putpalette(pal); im.save(yol, optimize=True, transparency=0)
+    im = Image.fromarray(ince.gol_kenari(s), "P"); im.putpalette(pal); im.save(yol, optimize=True, transparency=0)
 
 
 if __name__ == "__main__":

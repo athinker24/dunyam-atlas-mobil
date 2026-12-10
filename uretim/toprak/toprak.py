@@ -388,7 +388,7 @@ def main():
     print("toprak          ince   (kaba)")
     for c, (ad, *_r) in TOPRAK.items():
         print("%2d %-14s %%%5.1f  (%%%4.1f)" % (c, ad, 100 * pay[c], 100 * float(wk[k == c].sum() / wk.sum())))
-    im = Image.fromarray(kf, "P")
+    im = Image.fromarray(ince.gol_kenari(kf), "P")
     pal = [12, 24, 34] * 256
     for c, (_a, _n, _o, r) in TOPRAK.items():
         pal[3 * c:3 * c + 3] = list(r)

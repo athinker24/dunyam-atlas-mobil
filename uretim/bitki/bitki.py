@@ -414,7 +414,7 @@ def main():
     # Görüntü paletli PNG (indeks = biyom kodu, palet = biyom rengi): tarayıcı
     # renkleri doğrudan çözer. Kartın okuduğu değerler aynı ızgarada bitki_veri.png'de
     # (R = kod, G = alfa*200, B = Tc+100).
-    im = Image.fromarray(kf, "P")
+    im = Image.fromarray(ince.gol_kenari(kf, golf), "P")
     pal = [12, 24, 34] * 256
     for c, (_a, _n, _o, r) in BIYOM.items():
         pal[3 * c:3 * c + 3] = list(r)
@@ -426,7 +426,7 @@ def main():
     yf[~karaf] = 0
     pay_y = {int(c): float(wgt[yf == c].sum() / wgt.sum()) for c in YP.YAPI}
     print("örtü yapısı:", " ".join("%s %%%.1f" % (YP.YAPI_AD[c], 100 * v) for c, v in pay_y.items()))
-    imy = Image.fromarray(yf, "P")
+    imy = Image.fromarray(ince.gol_kenari(yf, golf), "P")
     paly = [12, 24, 34] * 256
     for c, (_a, _n, _o, r) in YP.YAPI.items():
         paly[3 * c:3 * c + 3] = list(r)

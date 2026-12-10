@@ -23,6 +23,8 @@ import json, os, sys
 import numpy as np
 from scipy import ndimage
 
+DOLGU_SIGMA = 1.5      # kaba hücre; deniz ve göl hücrelerinin kıyı dolgusu (ara, doldur)
+
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak")); import yollar as _Y  # noqa: E401,E402 (uretim/ortak/yollar.py)
 BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = _Y.KOK
 for p in (_Y.U("iklim"), _Y.U("buzul"), _Y.U("su")):
@@ -62,7 +64,13 @@ class Izgara:
         if doldur:
             if self._dolu is None:
                 _, self._dolu = ndimage.distance_transform_edt(~self._kara_kaba, return_indices=True)
-            a = a[tuple(self._dolu)]
+                self._K = ndimage.gaussian_filter(self._kara_kaba.astype(np.float32), DOLGU_SIGMA)
+            # deniz ve göl hücreleri çevredeki karanın yumuşak ortalamasıyla (normalleştirilmiş evrişim); kıyıdan uzakta en
+            # yakın kara. 10 Aralık: yalnız en yakın kara değeri, büyütülünce eski göl hücrelerinin yerinde blok hâlinde başka
+            # bir değer bırakıyordu (göl kıyısında dikdörtgen biyom ve görünüm lekeleri; sahibi: "Hala bariz sapmalar var")
+            en = a[tuple(self._dolu)]
+            ort = ndimage.gaussian_filter(np.where(self._kara_kaba, a, 0).astype(np.float32), DOLGU_SIGMA) / np.maximum(self._K, 1e-6)
+            a = np.where(self._kara_kaba, a, np.where(self._K > 0.05, ort, en))
         return ndimage.map_coordinates(a, [self.CI, self.CJ], order=order, mode="nearest")
 
     def maske(self, m):
@@ -215,6 +223,28 @@ def nehirler(G, esikler=(50.0,)):
             ok = (r >= 0) & (r < G.shape[0]) & (k >= 0) & (k < G.shape[1])
             sinif[r[ok], k[ok]] = np.maximum(sinif[r[ok], k[ok]], c)
     return sinif
+
+
+GOL_KENAR_PX = 3   # ince piksel; çizim görsellerinde göl içine taşan kara şeridi
+_GOL = {}
+
+
+def gol_kenari(a, gol=None, n=GOL_KENAR_PX):
+    """Yalnız çizim görselleri (data/<katman>.png) için: göl piksellerinin kıyıdan n piksellik şeridi en yakın kara
+    sınıfını alır. 10 Aralık (sahibi: "Hala bariz sapmalar var"): uygulama kıyıda kara oranını bir doku pikseli (~3,7 km)
+    boyunca yumuşak saydamlaştırıyor; göl çokgeninin dışında kalan bu geçişte alttaki yükseklik rengi kahverengi bir kenar
+    gibi görünüyordu. Şerit göl çokgeninin altında kalır; veri görselleri (kart) değişmez, göl orada yine boştur."""
+    if gol is None:
+        if "g" not in _GOL:
+            _GOL["g"] = ince_oku()["gol"]
+        gol = _GOL["g"]
+    a = np.array(a)
+    assert gol.shape == a.shape, "göl maskesi ile görsel aynı ızgarada değil"
+    bos = a == 0
+    d, idx = ndimage.distance_transform_edt(bos, return_indices=True)
+    m = gol & bos & (d <= n)
+    a[m] = a[tuple(idx)][m]
+    return a
 
 
 def ince_oku():

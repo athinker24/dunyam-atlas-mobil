@@ -146,6 +146,7 @@ def hesapla(G, g, parca=150000):
 
 
 def yaz(ad, G, ii, jj, o):
+    import ince
     h, wd = G["kara"].shape
     K = len(EK.EKINLER)
     pu = o["puan"].astype(np.float32)
@@ -175,12 +176,12 @@ def yaz(ad, G, ii, jj, o):
                                            if ekin_pay[e["kod"]] >= 0.002))
     ind = np.clip(np.round(S), 0, 100).astype(np.uint8) + 1
     ind[G["buzul"]] = 102; ind[~G["kara"]] = 0
-    im = Image.fromarray(ind, "P"); im.putpalette(rampa_paleti())
+    im = Image.fromarray(ince.gol_kenari(ind), "P"); im.putpalette(rampa_paleti())
     im.save(os.path.join(KOK, "data", "tarim%s.png" % ad), optimize=True, transparency=0)
     # en uygun ekin haritası: indeks = ekin + 1; puanı 10'un altındaki yer "ekilmez"
     ek = alan(np.where(p1 >= 0.10, k1 + 1, EKILMEZ), np.uint8)
     ek[G["buzul"]] = BUZ_E; ek[~G["kara"]] = 0
-    im = Image.fromarray(ek, "P"); im.putpalette(ekin_paleti())
+    im = Image.fromarray(ince.gol_kenari(ek), "P"); im.putpalette(ekin_paleti())
     im.save(os.path.join(KOK, "data", "tarim%s_ekin.png" % ad), optimize=True, transparency=0)
     # kart verisi: yarım çözünürlük (~0,066°; telefonda açılınca ~27 MB yerine tam çözünürlükte ~110 MB), dikey 5 bölüm
     #  0: R = sınıf | sulanan << 3 | en zayıf etken << 4, G = puan x 2,5, B = 1. ekin + 1

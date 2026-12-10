@@ -157,7 +157,7 @@ def main():
     print("zenginlik:", " ".join("%s %%%.1f" % (ZENGIN[c][0], 100 * p) for c, p in pay_z.items()))
 
     def yaz(k, renkler, ad):
-        im = Image.fromarray(k, "P")
+        im = Image.fromarray(ince.gol_kenari(k), "P")
         pal = [12, 24, 34] * 256
         for c, r in renkler.items():
             pal[3 * c:3 * c + 3] = list(r)

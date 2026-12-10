@@ -131,9 +131,11 @@ def portre(sigma=1.5, renk_sigma=3.0, palet="dogal", kayalik=False):
 
 
 def yaz(c, kara, yol):
+    import ince
     rgb = Image.fromarray(np.where(kara[..., None], c, 0).astype(np.uint8), "RGB")
     q = rgb.quantize(255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     idx = np.array(q).astype(np.uint16) + 1; idx[~kara] = 0
+    idx = ince.gol_kenari(idx)
     pal = [12, 24, 34] + q.getpalette()[:255 * 3]
     o = Image.fromarray(idx.astype(np.uint8), "P"); o.putpalette(pal + [0] * (768 - len(pal)))
     o.save(yol, optimize=True, transparency=0)
