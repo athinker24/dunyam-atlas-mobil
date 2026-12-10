@@ -265,3 +265,7 @@ Sahibi bütün sınıflı katmanlar için: "Hiç biri güzel gözükmüyor. Okun
 `belge/arastirma/KATMAN_TASARIMI.md`. 3. aşamada görselle seçtiği "Yeni paleti al": biyom, örtü yapısı ve hayvan topluluğu
 Görünüm'ün doğal renk ailelerinde; aynı ailedeki sınıflar yakın tonlarda (`*_RENK` sözlükleri). Tür zenginliğinin renk
 geçişi değişmedi (sahibi: "Şimdiki").
+
+**Göl maskesi (10 Aralık):** ince ızgarada göl, uygulamanın çizdiği `data/su.json` çokgenleridir (`ince.Izgara.goller`).
+Önceden kaba su ızgarasının göl maskesi büyütülüyordu; basamaklı kenarı çokgenden taşınca haritada göl kıyısında boş şerit
+kalıyordu (sahibi: "Göllerin asıl şekli ile uygulamadaki şekli bazen eşleşmiyor"). Paylar en çok 0,03 puan değişti.

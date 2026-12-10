@@ -44,6 +44,11 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
 
 - **Görünüm ayrıntılı seçenek** (10 Aralık, sahibi: "Görünüm katmanına bir de detaylı görüntü seçeneği ekleyelim"):
   Görünüm → "Türler": 63 tür kendi renginde (`data/gorunum_tur.png`); varsayılan doğal renk portresi.
+- **Göl kıyısı** (10 Aralık, sahibi: "Göllerin asıl şekli ile uygulamadaki şekli bazen eşleşmiyor"): yaşam katmanları gölü
+  kaba su ızgarasından büyütülmüş basamaklı maskeyle çıkarıyordu, uygulama çokgenle çiziyor; aradaki şerit (göl alanının
+  %7'si) boş kalıp zemin rengiyle görünüyordu. Göl maskesi artık `data/su.json` çokgenlerinden (`ince.Izgara.goller`);
+  bitki ve aşağısı yeniden koşuldu. Paylar en çok 0,03 puan değişti; Tuzak Çanağı bozkır biyomu %43,4 (aynı), bozkır
+  sürüleri %39,3 → %39,2.
 
 ## Yayında (main)
 
