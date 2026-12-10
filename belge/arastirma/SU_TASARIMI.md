@@ -127,3 +127,11 @@ denize taşmaz, kıyıdan önce kalmaz. Gölden çıkan kolun başına gölün o
 `gol_cikis`; 49 kol): çizgi göl kıyısından başlar. Deltalar yeni çizgilerle yeniden kuruldu (`deltalar_cizgiden`, küçük
 yelpaze, sahibinin seçimi); delta listesi ve göller değişmedi. Aşağı katmanlar yeniden koşulmadı: değişen yalnız 49
 kolun göl içindeki ilk parçası, yaşam katmanları göl hücresini dışarıda bırakıyor.
+
+Düzeltme (10 Aralık, sahibi ekran görüntüsüyle: "Sorun var. Buna benzer başka yerlerde var mı ona da bak"): iki delta
+yanlış nehre bağlanmıştı (büyük nehrin ağzı kaba ağza 40 km'den uzak kalınca 487 ve 222 m³/s'lik derelere 27.804 ve
+9.054 m³/s'lik delta kolları; kalınlık delta debisinden geldiği için kısa, kalın, kopuk bir parça görünüyordu). Ana kol
+artık delta debisinin en az %30'unu taşıyan, 80 km içindeki en büyük nehir; kolun debisi çataldaki debinin kol sayısına
+bölümü (`su.json` `qk`). Bütün deltalarda tarandı: uyumsuz delta kalmadı; 30 km'den kısa, 1.000 m³/s'den büyük tek başına
+nehir parçası yok. Ana kolu bulunamayan delta listede kolsuz kalır (kart); 165 deltanın 29'u kollu. Görünüm'ün Delta
+türü %0,20.

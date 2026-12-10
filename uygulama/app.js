@@ -993,8 +993,9 @@ function baslat(J, resimler){
     const px = lo => (lo - B[0]) / (B[2] - B[0]) * W, py = la => (B[3] - la) / (B[3] - B[1]) * H;
     const ana = [], oteki = [], delta = [];
     for(const n of S.nehirler) (n.k === 1 && n.L >= 800 ? ana : oteki).push([n.p, n.q]);
-    for(const d of S.deltalar || []) for(const c of d.c){ const m = c.length / 2, qq = d.q / Math.pow(d.c.length, 0.8);
-      delta.push([c, new Float32Array(m).fill(qq)]); }
+    // kolun kalınlığı kendi debisinden (su.json qk: ana kolun çataldaki debisi / kol sayısı; eski veride delta debisinden)
+    for(const d of S.deltalar || []) d.c.forEach((c, i) => { const m = c.length / 2, qq = d.qk ? d.qk[i] : d.q / Math.pow(d.c.length, 0.8);
+      delta.push([c, new Float32Array(m).fill(qq)]); });
     const v = []; const say = [];
     let son = null;
     const ekle = (x, y, nx, ny, w, s_) => v.push(x, y, nx, ny, w, s_);

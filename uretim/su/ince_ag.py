@@ -341,8 +341,8 @@ def deltalar_cizgiden(n, deniz, gm, lat, lon):
     akış ağının hücresinden, hedefi herhangi bir kıyı hücresinden (başka koy ya da göl dahil) seçip karanın üstünden
     100 km'yi aşan eğriler çekiyordu: kollar karada bitiyor, ana nehrin ağzından uzakta başlıyor, biri hiçbir nehre
     değmiyordu. Burada:
-    - ana kol: deltanın kaba ağızına 40 km içinde, deltanın döküldüğü suya (deniz ya da göl) dökülen, çizilen en büyük
-      debili nehir; ağız onun son noktası;
+    - ana kol: deltanın kaba ağızına 80 km içinde, deltanın döküldüğü suya (deniz ya da göl) dökülen, delta debisinin
+      en az %30'unu taşıyan çizilen en büyük nehir; ağız onun son noktası; kolun debisi çataldaki debinin kol sayısına bölümü;
     - r = 8·Qs^0,45 km (delta.py), en çok DELTA_R_UST ve nehir boyunun %60'ı;
     - yan kollar ana kolun son r km'sinde sırayla 0,5 r, 0,75 r, 1,0 r ... yukarıdan, iki yana dönüşümlü çatallanır;
       her biri ağzın o yanındaki, aynı su kütlesinin kıyısına iner (ağızdan çatal uzaklığının 0,25-1,0 katı ötede);
@@ -375,11 +375,16 @@ def deltalar_cizgiden(n, deniz, gm, lat, lon):
     for t in tut:
         la0, lo0 = t["enlem_boylam"]; kx0 = np.cos(np.radians(la0))
         denize = t["hedef"] == "deniz"
-        aday = [u for u in uclar if u[4] == denize
-                and np.hypot((u[2][-1] - la0) * 111.2, (u[1][-1] - lo0) * 111.2 * kx0) < 40]
+        # ana kol: deltanın debisinin en az %30'unu taşıyan, 80 km içinde aynı suya dökülen en büyük nehir (10 Aralık;
+        # önce 40 km içindeki en büyük nehirdi: büyük nehrin ağzı uzak kalınca 487 m³/s'lik dereye 27.804 m³/s'lik delta
+        # kolu bağlanıyordu, sahibi: "Sorun var"). Yoksa delta kolsuz kalır.
+        aday = [u for u in uclar if u[4] == denize and u[0]["Q"] >= 0.3 * t["debi_m3s"]
+                and np.hypot((u[2][-1] - la0) * 111.2, (u[1][-1] - lo0) * 111.2 * kx0) < 80]
         if not aday:
+            out.append(dict(c=[], tur=t["tur"], Qs=t["cokel_mt_yil"], hedef=t["hedef"], q=t["debi_m3s"], r=0, agiz=[la0, lo0]))
             continue
         x, lo, la, hedef_lab, _ = max(aday, key=lambda u: u[0]["Q"])
+        Qx = 10 ** (np.asarray(x["q"], float) / 10.0)
         seg = np.hypot(np.diff(la) * 111.2, np.diff(lo) * 111.2 * np.cos(np.radians(la[1:])))
         geri = np.concatenate([[0], np.cumsum(seg[::-1])])[::-1]          # ağızdan geriye km
         r_km = min(8 * t["cokel_mt_yil"] ** 0.45, DELTA_R_UST, 0.6 * geri[0])
@@ -389,7 +394,7 @@ def deltalar_cizgiden(n, deniz, gm, lat, lon):
         nk = {"nehir": 4, "yay": 3, "küçük,": 2}[t["tur"].split()[0]] + (1 if t["cokel_mt_yil"] > 200 else 0)
         hedef = kiyi_lab == hedef_lab
         d_agiz = np.hypot((ki - mi) * km_y, (kj - mj) * km_y * kx)
-        yollar_ = []; bitis = [(mi, mj)]; yan_uzak = {1: 0.0, -1: 0.0}
+        yollar_ = []; qk = []; bitis = [(mi, mj)]; yan_uzak = {1: 0.0, -1: 0.0}
         # ana kolun hücreleri (kol onu kesmesin): son 1,3 r km, ince ızgarada
         ana = np.zeros(su_.shape, bool)
         tq_ = np.linspace(0, min(1.3 * r_km, geri[0]), 400)
@@ -432,10 +437,12 @@ def deltalar_cizgiden(n, deniz, gm, lat, lon):
                 son = w[0] + 1
                 sec = np.unique(np.r_[np.arange(0, son, 5), son - 1])   # ~0,6 hücre aralık: 0,01° yuvarlama basamak yapmasın
                 yollar_.append(_kodla(lon[0] + px[sec] * dn, lat[0] + py[sec] * dl))
+                # kolun debisi: ana kolun çataldaki debisinin kol sayısına (ana kol dahil) bölünmüşü
+                qk.append(int(np.interp(f, geri[::-1], Qx[::-1]) / nk))
                 bitis.append((py[son - 1], px[son - 1])); yan_uzak[yan] = d_agiz[h]
                 break
         # kol çizilemeyen delta da listede kalır (c boş): kartın Delta satırı ağızdan bulur
-        out.append(dict(c=yollar_, tur=t["tur"], Qs=t["cokel_mt_yil"], hedef=t["hedef"], q=t["debi_m3s"],
+        out.append(dict(c=yollar_, qk=qk, tur=t["tur"], Qs=t["cokel_mt_yil"], hedef=t["hedef"], q=t["debi_m3s"],
                         r=int(r_km), agiz=[round(float(la[-1]), 2), round(float(lo[-1]), 2)]))
     return out
 
