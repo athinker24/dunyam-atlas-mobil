@@ -535,5 +535,106 @@
    "pay": 0.018,
    "pay_yagmur": 0.018
   }
+ },
+ "sistemler": {
+  "1": {
+   "ad": "Çeltik tarımı",
+   "ne": "Sulanan ya da su basan tarlalarda pirinç; yoğun emek, setler ve kanallar. Çoğu yerde yılda iki ürün.",
+   "ornek": "Yangtze ve Ganj ovaları, Cava",
+   "renk": [
+    84,
+    156,
+    170
+   ],
+   "pay": 0.1411
+  },
+  "2": {
+   "ad": "Tahıl ve hayvan tarımı",
+   "ne": "Buğday, arpa, çavdar ya da yulaf; nadas ve ekim nöbeti, sabanı ve gübresi için büyükbaş hayvan.",
+   "ornek": "Kuzey Avrupa ovaları, Anadolu yaylası",
+   "renk": [
+    214,
+    188,
+    104
+   ],
+   "pay": 0.4049
+  },
+  "3": {
+   "ad": "Akdeniz tarımı",
+   "ne": "Kışın yağmurla buğday ve arpa, yazın kuraklığa dayanan zeytin ve bağ; küçükbaş hayvan.",
+   "ornek": "İtalya, Ege kıyıları, Endülüs",
+   "renk": [
+    176,
+    160,
+    76
+   ],
+   "pay": 0.0464
+  },
+  "4": {
+   "ad": "Mısır ve darı tarımı",
+   "ne": "Sıcak yazlı ya da muson iklimli yerlerde mısır, sorgum ve darı; baklagille birlikte.",
+   "ornek": "Sahel'in güneyi, Meksika yaylası, Dekkan",
+   "renk": [
+    226,
+    152,
+    76
+   ],
+   "pay": 0.1238
+  },
+  "5": {
+   "ad": "Kök ve yumru tarımı",
+   "ne": "Patates, tatlı patates, manyok ya da yam; serin yaylalarda ve tropik ormanların kıyısında.",
+   "ornek": "And yaylaları, Batı Afrika orman kuşağı",
+   "renk": [
+    166,
+    120,
+    150
+   ],
+   "pay": 0.0068
+  },
+  "6": {
+   "ad": "Gezici tarım",
+   "ne": "Ormanda açılan, birkaç yıl ekilip bırakılan tarlalar; kesme ve yakma, uzun dinlenme.",
+   "ornek": "Amazon, Kongo Havzası, Borneo",
+   "renk": [
+    60,
+    110,
+    84
+   ],
+   "pay": 0.0069
+  },
+  "7": {
+   "ad": "Göçebe hayvancılık",
+   "ne": "Ekime elvermeyen otlak ve kurak yerlerde sürüyle mevsimlik göç: koyun, keçi, at, deve, sığır.",
+   "ornek": "Orta Asya bozkırı, Arabistan, Sahel",
+   "renk": [
+    200,
+    176,
+    140
+   ],
+   "pay": 0.1106
+  },
+  "8": {
+   "ad": "Avcılık ve ren geyiği",
+   "ne": "Ekim yapılamayacak kadar soğuk ormanda ve tundrada av, balık ve ren geyiği sürüleri.",
+   "ornek": "Sibirya, İskandinavya'nın kuzeyi, Kanada",
+   "renk": [
+    140,
+    150,
+    150
+   ],
+   "pay": 0.1332
+  },
+  "9": {
+   "ad": "Tarım yok",
+   "ne": "Buz, çıplak çöl ya da çok yüksek dağ: yerleşik tarım ve sürü yok.",
+   "ornek": "Antarktika, Sahra'nın içi",
+   "renk": [
+    226,
+    222,
+    212
+   ],
+   "pay": 0.0264
+  }
  }
 }

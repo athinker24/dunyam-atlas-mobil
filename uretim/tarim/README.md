@@ -93,3 +93,13 @@ bugün arpanın yerini çoğu kurak bölgede buğday almış.
 
 Koşu ~26 dk (3,0 milyon ince kara hücresi, iki varyant; çeltiğin set içi kovası döngüyü uzattı).
 
+
+## Tarım sistemleri (10 Aralık)
+
+Sahibi bütün sınıflı katmanlar için: "Hiç biri güzel gözükmüyor. Okunabilir de değil" (`belge/arastirma/KATMAN_TASARIMI.md`);
+kapsam kararı "İçerik de". `sistem.py` 16-17. yüzyılın tarım sistemlerini ekin modelinin çıktısından türetir (yeni hesap yok):
+ilk ekin ya da sulanan ikinci ekin çeltikse çeltik tarımı; tropik ormanda gezici tarım; ilk üç ekinde zeytin ya da bağ, ya da
+maki biyomunda Akdeniz tarımı; ilk ekin kök ve yumruysa kök ve yumru; mısır, sorgum ya da darıysa mısır ve darı; kalan ekili yer
+tahıl ve hayvan tarımı. Ekilmeyen (puan < 10): tayga ve tundrada avcılık ve ren geyiği; otlak, savan, çalılık ve çöl kenarında
+göçebe hayvancılık; gerisi tarım yok. Sahibi taslağa: "Kabul, bahçe sınıfı çıksın". Çıktı `data/tarim_sistem.png` ve
+`tarim.json` "sistemler"; **`tarim.py`'den sonra koşulur** (tarim.py json'u baştan yazar).

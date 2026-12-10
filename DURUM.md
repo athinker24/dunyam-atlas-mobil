@@ -38,7 +38,7 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
 
 11. **Sınıflı katmanlar baştan** (sahibi: "Bu katmanları Tamâmen sıfırdan yapalım … Önce araştırma yap. Detaylı
    şekilde."): araştırma ve plan `belge/arastirma/KATMAN_TASARIMI.md`. Sahibinin kararları: "İçerik de", uzakta "İyi
-   tasarlanmış aileler", "Önce ortak çizim". 1. aşama bitti: kabartma "D: güçlü, ton koruyan". 2. aşama bitti: Görünüm doğal renk portresi (ikinci turda "2: keskin, ayırt edilir"). 3. aşama bitti: Bitki ve Hayvan doğal renk aileleri ("Yeni paleti al"; zenginlik "Şimdiki"). 5. aşama bitti: Kaya "Jeoloji geleneği". 4. aşama bitti: Toprak WRB renkleri, %45 sakin. Sıradaki: Tarım (tarım sistemleri), lejant.
+   tasarlanmış aileler", "Önce ortak çizim". 1. aşama bitti: kabartma "D: güçlü, ton koruyan". 2. aşama bitti: Görünüm doğal renk portresi (ikinci turda "2: keskin, ayırt edilir"). 3. aşama bitti: Bitki ve Hayvan doğal renk aileleri ("Yeni paleti al"; zenginlik "Şimdiki"). 5. aşama bitti: Kaya "Jeoloji geleneği". 4. aşama bitti: Toprak WRB renkleri, %45 sakin. 6. aşama bitti: Tarım sistemleri (9 sistem, varsayılan harita). Sıradaki: lejant.
 
 ## Yayında (main)
 

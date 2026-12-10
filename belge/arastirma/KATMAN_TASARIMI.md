@@ -363,3 +363,9 @@ kızıl gri), tam ve %20 az doygun iki sürüm görselle sunuldu; sahibi: "Jeolo
 sakin". `toprak.py` `TOPRAK_RENK`. Buz ve çıplak kaya beyaz; rendzik Leptosol, Leptosol grisinin mavimsi tonu (VARSAYIM).
 Paylar değişmedi.
 Sonra sahibi: "Rengi biraz daha soluk olsa daha iyi olur": doygunluk %45 az.
+
+**6. aşama, Tarım (10 Aralık):** tarım sistemleri (`uretim/tarim/sistem.py`; Whittlesey 1936 geleneği): ekin modelinin ilk üç
+ekininden, verimlilikten ve sulamadan, ekilmeyen yerler bitki örtüsünden. Taslak (10 sistem) görselle sunuldu; sahibi:
+"Kabul, bahçe sınıfı çıksın". 9 sistem: tahıl ve hayvan %40, çeltik %14, avcılık ve ren geyiği %13, mısır ve darı %12, göçebe
+hayvancılık %11, Akdeniz %5, tarım yok %3, kök ve yumru %0,7, gezici %0,7. Tarım katmanının varsayılan haritası; en uygun ekin ve
+verimlilik yan seçenek; kartın Tarım satırı sistemle başlar.

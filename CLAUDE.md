@@ -78,7 +78,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            buzul (iklim_kos: bugün ve buzul çağı iklimi; kita_buzu; izler) ───────┤
            su (akim, uret_su, rejim, delta, ince_ag → data/su.json) ──────────────┤
            kaya (kaya_taslak: tektonik + Köppen + buzul + su) ────────────────────┤
-           bitki (kayayı da okur) → toprak (bitki + kaya + su + tektonik) → tarım, hayvan
+           bitki (kayayı da okur) → toprak (bitki + kaya + su + tektonik) → tarım (tarim.py, sonra sistem.py), hayvan
            gorunum (yer şekli; toprak kalınlığı kayayı okur; görünüm türleri hepsinden sonra: gorunum.py)
            ortak/sade.py (uzak ölçeğin genel haritaları; sınıflı haritalardan biri değişince en son)
 ```

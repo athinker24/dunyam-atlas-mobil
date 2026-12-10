@@ -300,8 +300,15 @@ const RENK = async () => { const A = window.__atlas, a = [];
     }
     // Tarim: iki secenek cizimi degistirir
     if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Tarım"))) {
-      await kad2("Tarım"); await bekle(2500); const r1 = await p.evaluate(RENK);
+      await kad2("Tarım"); await bekle(2500); const r0 = await p.evaluate(RENK);
       await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(400);
+      // tarım sistemleri (10 Aralık): varsayılan harita; lejantta sistemler; sonraki denetimler En uygun ekin seçeneğinde
+      const sis = await p.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, var: !!document.querySelector("[data-tarimmod=sistem]"),
+        lej: /Tahıl ve hayvan tarımı/.test(document.querySelector("#aciklama").textContent) }));
+      if (sis.var) { await p.evaluate(() => document.querySelector("[data-tarimmod=ekin]").click()); await bekle(2500);
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(400); }
+      denetle("tarim: varsayilan harita tarim sistemleri, lejantta sistemler", sis.var && /tarım sistemleri/.test(sis.alt) && sis.lej && r0 > 5, JSON.stringify(sis));
+      const r1 = await p.evaluate(RENK);
       const var2 = await p.evaluate(() => !!document.querySelector("[data-tarimsu=yagmur]"));
       if (var2) { await p.evaluate(() => document.querySelector("[data-tarimsu=yagmur]").click()); await bekle(3000); }
       const alt = await p.evaluate(() => document.querySelector("#hud-alt").textContent), r2 = await p.evaluate(RENK);
@@ -315,7 +322,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const altE = await p.evaluate(() => document.querySelector("#hud-alt").textContent);
       await p.evaluate(() => document.querySelector("#katman-levha [data-kapat]").click()); await bekle(300);
       denetle("tarim: harita ciziliyor, yalniz yagmur secenegi", r1 > 5 && (!var2 || /yağmur/.test(alt)) && r2 > 5, `${r1} / ${r2} renk, ${alt}`);
-      if (mod2) denetle("tarim: en uygun ekin varsayilan, verimlilik secenegi puan haritasi", /en uygun ekin/.test(altE) && /verimlilik/.test(altP) && r3 > 5, `${altE} | ${altP} | ${r3}`);
+      if (mod2) denetle("tarim: en uygun ekin secenegi, verimlilik secenegi puan haritasi", /en uygun ekin/.test(altE) && /verimlilik/.test(altP) && r3 > 5, `${altE} | ${altP} | ${r3}`);
       // kartta en uygun uc ekin
       if (mod2) {
         const hd = await p.evaluate(() => { const A = window.__atlas, D = A.D, s = A.durum();

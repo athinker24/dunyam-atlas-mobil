@@ -142,7 +142,7 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  ayrinti:true, dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"ekin", hayvanMod:"topluluk", kayaMod:"ana", bitkiMod:"biyom"},
+  ayrinti:true, dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", bitkiMod:"biyom"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Eylul 2026: birlesik kabartma varsayilan oldu. Eski surumde "editor"
 // kaydedilmis telefonlar bir kez birlesige gecer; sonra secim kullanicinin.
@@ -1308,10 +1308,17 @@ function baslat(J, resimler){
      en uygunun beş etkeni, ekim zamanı, yılda ürün, nadas. İki su seçeneği: nehirle sulamalı (varsayılan), yalnız yağmur. */
   const TRJ = resimler.tarimJ, TR = TRJ && resimler.tarim ? resimler.tarim : null;
   const TR_EK = !!(TR && TRJ.ekinler && resimler.tarimEkin);
-  const trEkin = () => TR_EK && ayar.tarimMod !== "puan";
-  const tarimRes = () => { const yag = ayar.tarimSu === "yagmur" && resimler.tarimYagmur;
+  // tarım sistemleri (10 Aralık, uretim/tarim/sistem.py; sahibi taslağa "Kabul, bahçe sınıfı çıksın"): varsayılan harita;
+  // en uygun ekin ve verimlilik yan seçenek. Sistemler nehirle sulamalı ekin sıralamasından (su seçeneği yok)
+  const TR_SI = !!(TR && TRJ.sistemler && resimler.tarimSistem);
+  const trSis = () => TR_SI && ayar.tarimMod === "sistem";
+  const trEkin = () => TR_EK && (ayar.tarimMod === "ekin" || (ayar.tarimMod === "sistem" && !TR_SI));
+  const tarimRes = () => { if(trSis()) return [resimler.tarimSistem, "tarim_veri", "|s"];
+    const yag = ayar.tarimSu === "yagmur" && resimler.tarimYagmur;
     const im = trEkin() ? (yag && resimler.tarimYagmurEkin || resimler.tarimEkin) : (yag ? resimler.tarimYagmur : TR);
     return [im, yag ? "tarim_yagmur_veri" : "tarim_veri", trEkin() ? "|e" : ""]; };
+  // noktanın tarım sistemi (harita hangisi olursa olsun; kart için)
+  const tarimSistemi = (lon, lat) => TR_SI ? renkSinif(TRJ.sistemler, "tarim|tarim_veri|s", resimler.tarimSistem, TRJ.kesit, {lon, lat}) : null;
   // ekin haritasının renkleri (balon renkten ekini bulur): ekinler + ekilmez + buz
   const TR_EKO = TR_EK ? Object.fromEntries([...TRJ.ekinler.map((e, i) => [i, e]), ["x", TRJ.ekilmez],
     ["b", {ad: TRJ.siniflar["7"] ? TRJ.siniflar["7"].ad : "Buz", renk: [232, 236, 240]}]]) : null;
@@ -1328,12 +1335,16 @@ function baslat(J, resimler){
       ekin: [b[0][2]-1, b[3][0]-1, b[3][1]-1], puanlar: [b[0][1], b[4][0], b[4][1]].map(v => Math.round(v/2.5)),
       etken: [b[1][0], b[1][1], b[1][2], b[2][0], b[2][1]].map(v => v/255), urun: b[2][2]/50, ekim: b[3][2], nadas: b[4][2]}; }
   function tarimSatiri(lon, lat){
+    // kartın Tarım satırı tarım sistemiyle başlar (10 Aralık), sonra ekinler ve etkenler
+    const s = tarimSistemi(lon, lat), sis = s ? `<p><b>${s.ad}.</b> ${s.ne} <span class="soluk">(${s.ornek})</span></p>` : "";
+    return tarimSatiri0(lon, lat, (b, t, g, r) => kalem(b, s ? `${s.ad} · ${t}` : t, sis + g, r)); }
+  function tarimSatiri0(lon, lat, K){
     const o = trOku(lon, lat); if(!o) return "";
     const c = TRJ.siniflar[o.sinif]; if(!c) return "";
     const rgb = r => `rgb(${r.join(",")})`;
-    if(o.sinif === 7) return kalem("Tarım", c.ad, `<p>${c.ne}</p>`, c.renk && rgb(c.renk));
+    if(o.sinif === 7) return K("Tarım", c.ad, `<p>${c.ne}</p>`, c.renk && rgb(c.renk));
     const ek = o.ekin.map(k => TRJ.ekinler[k]);
-    if(!ek[0] || o.puan < 10) return kalem("Tarım", TRJ.ekilmez.ad, `<p>${TRJ.ekilmez.ne}</p>`, rgb(TRJ.ekilmez.renk));
+    if(!ek[0] || o.puan < 10) return K("Tarım", TRJ.ekilmez.ad, `<p>${TRJ.ekilmez.ne}</p>`, rgb(TRJ.ekilmez.renk));
     const E = TRJ.etkenler, z = Math.min(o.zayif, E.length - 1);
     const liste = ek.map((e, i) => e && o.puanlar[i] >= 10 ? `<div class="etken ekin"><span><i class="ek-renk" style="background:${rgb(e.renk)}"></i>${e.ad}</span>`
       + `<i><b style="width:${o.puanlar[i]}%"></b></i><em>${o.puanlar[i]}</em></div>` : "").join("");
@@ -1341,7 +1352,7 @@ function baslat(J, resimler){
       + `<i><b style="width:${Math.round(o.etken[i]*100)}%"></b></i><em>%${Math.round(o.etken[i]*100)}</em></div>`).join("");
     const ekim = o.ekim === 255 ? "çok yıllık bitki" : `${TRJ.aylar[Math.floor(o.ekim/3)].toLocaleLowerCase("tr-TR")} ayının ${DEK[o.ekim%3]} ekilir`;
     const ad1 = ek[0].ad.toLocaleLowerCase("tr-TR");
-    return kalem("Tarım", `${ek[0].ad} · ${o.puan}/100`,
+    return K("Tarım", `${ek[0].ad} · ${o.puan}/100`,
       `<p>En uygun ekinler (16-17. yüzyıl tarımıyla; sayı uygunluk, 100 en iyisi):</p>${liste}` + `<p class="soluk">Sıralama uygunluk, ekinin yaygınlığı ve yılda alınan ürünle yapılır.</p>`
       + `<p class="soluk">${c.ad} verimlilik; ${URUN[o.urun] || "yılda bir ürün"}; ${ad1}: ${ekim}.</p>`
       + `<p>${ek[0].ad} için etkenler:</p>${cubuk}`
@@ -1381,6 +1392,7 @@ function baslat(J, resimler){
   function genelAd(){ if(katman !== "arazi" || !SD) return null; const m = ayar.araziMod;
     const ad = m === "bitki" && BI ? (bitkiYapi() ? "bitki_yapi" : "bitki") : m === "toprak" && TP ? "toprak" : m === "gorunum" && GR ? "gorunum"
       : m === "kaya" && KY ? (kayaYuzey() ? "kaya_yuzey" : "kaya")
+      : m === "tarim" && TR && trSis() ? "tarim_sistem"
       : m === "tarim" && TR && trEkin() ? (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "tarim_yagmur_ekin" : "tarim_ekin")
       : m === "hayvan" && HY ? (hayvanRes() === HY ? "hayvan" : "hayvan_zengin") : null;
     return ad && SD.haritalar.includes && SD.haritalar.includes(ad) ? ad : null; }
@@ -1817,7 +1829,7 @@ function baslat(J, resimler){
       kar: ay ? `${ay} ortasında yerdeki kar` : "kar örtülü ay sayısı",
       dolasim: (ayar.dolZemin === "hiz" ? "rüzgâr hızı" : "deniz sıcaklığı") + " · " + (ay || "yıllık"),
       arazi: m === "levha" ? "sınırlar ve volkanlar" : m === "bitki" ? (bitkiYapi() ? "örtü yapısı · ağaç, çalı, ot" : "iklime göre doğal örtü") : m === "toprak" ? "WRB toprak türleri" : m === "gorunum" ? "yer şekli, kaya, bitki ve iklimin bileşimi" : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
-        : m === "tarim" ? (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
+        : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
     // küçük lejant: sürekli ölçekte şerit ve iki uç, sınıflıda en geniş sınıfların payı kadar dilimler
     const sr = $("#hud-olcek i"), sol = $("#hud-olcek .sol"), sag = $("#hud-olcek .sag");
@@ -1834,6 +1846,7 @@ function baslat(J, resimler){
     else if(katman === "arazi" && m === "toprak" && TPJ){ const [s, b] = pay(TPJ.topraklar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ && !(ayar.hayvanMod === "zengin" && resimler.hayvanZengin)){ const [s, b] = pay(HYJ.topluluklar); serit = s; u0 = b.kisa || b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ){ serit = kucukSerit(Object.values(HYJ.zenginlik).map(z => `rgb(${z.renk.join(",")})`)); u0 = "az tür"; u1 = "çok tür"; }
+    else if(katman === "arazi" && m === "tarim" && TRJ && trSis()){ const [s, b] = pay(TRJ.sistemler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "tarim" && TRJ && trEkin()){ const yag = ayar.tarimSu === "yagmur" && resimler.tarimYagmur, pk = yag ? "pay_yagmur" : "pay";
       const l = TRJ.ekinler.filter(e => e[pk] > 0).sort((a, b) => b[pk] - a[pk]), t = l.reduce((s, e) => s + e[pk], 0);
       serit = dilim(l.map(e => [`rgb(${e.renk.join(",")})`, e[pk]/t])); u0 = l[0] ? l[0].ad : ""; u1 = l[0] ? "%" + Math.round(l[0][pk]*100) : ""; }
@@ -1904,12 +1917,19 @@ function baslat(J, resimler){
       return; }
     if(katman==="arazi" && TR && ayar.araziMod==="tarim"){
       const yag = ayar.tarimSu === "yagmur" && resimler.tarimYagmur, pk = yag ? "pay_yagmur" : "pay";
+      const sec_ = trSis() ? "sistem" : trEkin() ? "ekin" : "puan";
       const suSec = (TR_EK ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Harita">`
-        + [["ekin","En uygun ekin"],["puan","Verimlilik"]].map(([k, t]) =>
-          `<button role="radio" data-tarimmod="${k}" aria-checked="${trEkin() ? k==="ekin" : k==="puan"}">${t}</button>`).join("") + `</div></div>` : "")
-        + (resimler.tarimYagmur ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Su">`
+        + [...(TR_SI ? [["sistem","Tarım sistemi"]] : []), ["ekin","En uygun ekin"],["puan","Verimlilik"]].map(([k, t]) =>
+          `<button role="radio" data-tarimmod="${k}" aria-checked="${k===sec_}">${t}</button>`).join("") + `</div></div>` : "")
+        + (resimler.tarimYagmur && !trSis() ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Su">`
         + [["sulamali","Nehirle sulamalı"],["yagmur","Yalnız yağmur"]].map(([k, t]) =>
           `<button role="radio" data-tarimsu="${k}" aria-checked="${yag ? k==="yagmur" : k==="sulamali"}">${t}</button>`).join("") + `</div></div>` : "");
+      if(trSis()){
+        const liste = Object.values(TRJ.sistemler).filter(t => t.pay >= 0.003);
+        el.innerHTML = araziSec + suSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">`
+          + liste.map(t => `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${Math.round(t.pay*100)}</b></span>`).join("")
+          + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">Ekin modelinin ilk üç ekininden, verimlilikten ve sulamadan; ekilmeyen yerler bitki örtüsünden. Dokununca kartta en uygun ekinler.</p>`;
+        return; }
       if(trEkin()){
         const liste = TRJ.ekinler.filter(e => e[pk] >= 0.003).sort((a, b) => b[pk] - a[pk]);
         el.innerHTML = araziSec + suSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden">`
@@ -2203,6 +2223,9 @@ function baslat(J, resimler){
     if(m === "hayvan" && HY){ const zen = ayar.hayvanMod === "zengin" && resimler.hayvanZengin;
       const t = renkSinif(zen ? HYJ.zenginlik : HYJ.topluluklar, "hayvan|" + (zen ? "z" : "t"), hayvanRes(), HYJ.kesit, n);
       if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: zen ? `Tür zenginliği ${t.ad.toLocaleLowerCase("tr-TR")}` : t.ad, alt: iklim}; }
+    if(m === "tarim" && TR && trSis()){ const t = renkSinif(TRJ.sistemler, katAyrinti()[2], tarimRes()[0], TRJ.kesit, n);
+      if(t){ const o = trOku(n.lon, n.lat), ek = o && o.puan >= 10 && TRJ.ekinler[o.ekin[0]];
+        return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: ek ? `en uygun ekin ${ek.ad.toLocaleLowerCase("tr-TR")}` : t.ornek.split(",")[0] + " gibi"}; } }
     if(m === "tarim" && TR && trEkin()){ const e = renkSinif(TR_EKO, katAyrinti()[2], tarimRes()[0], TRJ.kesit, n);
       if(e){ const o = TRJ.ekinler.includes(e) && trOku(n.lon, n.lat);
         return {renk: `rgb(${e.renk.join(",")})`, bas: o && o.puan >= 10 ? `${e.ad} · ${o.puan}/100` : e.ad, alt: TRJ.ekinler.includes(e) ? "en uygun ekin" : iklim}; } }
@@ -2796,7 +2819,7 @@ function baslat(J, resimler){
       () => gorAl("kar", -1), () => D.dol && gorAl("dolasim", -1), () => karHazirla(-1, false),
       isle("bitki", BI), isle("bitki|y", resimler.bitkiYapi), isle("toprak", TP), isle("gorunum", GR), isle("kaya|a", KY), isle("kaya|y", resimler.kayaYuzey), isle("tarim|tarim_veri", TR), isle("hayvan|t", HY),
       isle("tarim|tarim_yagmur_veri", resimler.tarimYagmur), isle("hayvan|z", resimler.hayvanZengin),
-      isle("tarim|tarim_veri|e", resimler.tarimEkin), isle("tarim|tarim_yagmur_veri|e", resimler.tarimYagmurEkin),
+      isle("tarim|tarim_veri|s", resimler.tarimSistem), isle("tarim|tarim_veri|e", resimler.tarimEkin), isle("tarim|tarim_yagmur_veri|e", resimler.tarimYagmurEkin),
 
       ...[0,1,2,3,4,5,6,7,8,9,10,11].flatMap(m => [() => gorAl("sicaklik", m), () => gorAl("yagis", m)]),
       () => veriGorsel("bitki_veri"), () => veriGorsel("toprak_veri"), () => GR && veriGorsel("gorunum_veri"), () => KY && veriGorsel("kaya_veri"), () => TR && veriGorsel(tarimRes()[1]), () => veriGorsel("hayvan_veri")];
@@ -2879,7 +2902,7 @@ async function acilis(){
   let J, resimler;
   try {
     J = await veriCek();
-    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ] = await Promise.all([
+    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem] = await Promise.all([
       ...["data/doku.png","data/yukseklik.png","data/kabartma.jpg"].map(resimYukle),
       resimYukle("data/kabartma_gri.jpg").catch(() => null),     // eski veride yok
       resimYukle("data/kabartma_bir.jpg").catch(() => null),
@@ -2921,8 +2944,9 @@ async function acilis(){
       fetch("data/gorunum.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/gorunum.png").catch(() => null),
       // uzak ölçeğin genel haritaları (uretim/ortak/sade.py); görseller ilk gerektiğinde (genelRes)
-      fetch("data/sade.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)]);
-    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ};
+      fetch("data/sade.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
+      resimYukle("data/tarim_sistem.png").catch(() => null)]);
+    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekir; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi: "+tarih(J.uretim)), 600);

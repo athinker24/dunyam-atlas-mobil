@@ -5,8 +5,9 @@ bölgeleri geleneği; Patterson ve Kelso 2004 ekin türlerini tek "ekim alanı"n
 çıktısından türetilir (data/tarim_veri.png: ilk üç ekin, puan, sulama), ekilmeyen yerler bitki örtüsünden (göçebe
 hayvancılık, avcılık ve ren geyiği, tarım yok). Yeni hesap yok, yeni sınıflama.
 
-Çıktı: data/tarim_sistem.png (paletli, ince ızgara; indeks = sistem) ve tarim.json "sistemler".
-python uretim/tarim/sistem.py [cikti.png]
+Çıktı: data/tarim_sistem.png (paletli, ince ızgara; indeks = sistem) ve tarim.json "sistemler". Zincirde tarim.py'den
+sonra: python uretim/tarim/sistem.py (deneme: [cikti.png] verilirse json'a yazmaz). Sistemler nehirle sulamalı ekin
+sıralamasından.
 """
 import json, os, sys
 import numpy as np
@@ -15,7 +16,8 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BURASI, "..", "ortak")); import yollar as _Y  # noqa: E402
 KOK = _Y.KOK
 
-# (ad, tarif, Dünya'da örnek, renk). Renkler Görünüm ve bitkiyle aynı doğal aileye yakın; "tarım yok" en sakin.
+# (ad, tarif, Dünya'da örnek, renk). Sahibi taslağı görünce (10 Aralık): "Kabul, bahçe sınıfı çıksın" (hurma, muz ve şeker
+# Dünyam'da hiçbir yerde ilk ekin değildi; bahçe ve ağaç tarımı %0). Bu ekinler ilk ekinse tahıl ve hayvan tarımına düşer. Renkler Görünüm ve bitkiyle aynı doğal aileye yakın; "tarım yok" en sakin.
 SISTEM = [
     ("Çeltik tarımı", "Sulanan ya da su basan tarlalarda pirinç; yoğun emek, setler ve kanallar. Çoğu yerde yılda iki ürün.",
      "Yangtze ve Ganj ovaları, Cava", (84, 156, 170)),
@@ -27,8 +29,6 @@ SISTEM = [
      "Sahel'in güneyi, Meksika yaylası, Dekkan", (226, 152, 76)),
     ("Kök ve yumru tarımı", "Patates, tatlı patates, manyok ya da yam; serin yaylalarda ve tropik ormanların kıyısında.",
      "And yaylaları, Batı Afrika orman kuşağı", (166, 120, 150)),
-    ("Bahçe ve ağaç tarımı", "Hurma vahaları, muz ve şeker kamışı bahçeleri; suyun ya da sıcağın bol olduğu dar alanlar.",
-     "Nil vadisi vahaları, Karayipler kıyısı", (96, 140, 70)),
     ("Gezici tarım", "Ormanda açılan, birkaç yıl ekilip bırakılan tarlalar; kesme ve yakma, uzun dinlenme.",
      "Amazon, Kongo Havzası, Borneo", (60, 110, 84)),
     ("Göçebe hayvancılık", "Ekime elvermeyen otlak ve kurak yerlerde sürüyle mevsimlik göç: koyun, keçi, at, deve, sığır.",
@@ -68,7 +68,6 @@ def siniflandir():
     ata(ekili & ((e1 == "celtik") | ((e2 == "celtik") & sulanan)), "Çeltik tarımı")
     ata(ekili & np.isin(biy, (1, 2)), "Gezici tarım")
     ata(ekili & (ilk3(AKDENIZ) | (biy == 9)), "Akdeniz tarımı")
-    ata(ekili & np.isin(e1, list(AGAC)), "Bahçe ve ağaç tarımı")
     ata(ekili & np.isin(e1, list(KOK_)), "Kök ve yumru tarımı")
     ata(ekili & np.isin(e1, list(SICAK)), "Mısır ve darı tarımı")
     ata(ekili, "Tahıl ve hayvan tarımı")
@@ -91,5 +90,9 @@ if __name__ == "__main__":
     s, kara, pay, kes = siniflandir()
     yol = sys.argv[1] if len(sys.argv) > 1 else os.path.join(KOK, "data", "tarim_sistem.png")
     yaz(s, yol)
+    if len(sys.argv) < 2:                                  # zincirde: tarim.json'a "sistemler"
+        yj = os.path.join(KOK, "data", "tarim.json"); R = json.load(open(yj, encoding="utf-8"))
+        R["sistemler"] = {str(i): dict(ad=a, ne=n, ornek=o, renk=list(r), pay=p) for i, ((a, n, o, r), p) in enumerate(zip(SISTEM, pay), 1)}
+        json.dump(R, open(yj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for (ad, *_), p in zip(SISTEM, pay):
         print("  %-26s %%%5.1f" % (ad, 100 * p))
