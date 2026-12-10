@@ -93,4 +93,5 @@ Kaynaklar: [Esri, stream tapering](https://www.esri.com/arcgis-blog/products/pro
 
 ## 6. Sahibinin kararları
 
-(sorulacak)
+10 Aralık: kapsam "Çizgi verisi ve çizim"; kalınlık "Debiyle, sürekli"; genelleme "Düğme kalsın" (Ana kollar / Bütün
+kollar seçimi kalır); yatak "Evet, hafifçe" (kabartma görseline oyulur, girdi değişmez).

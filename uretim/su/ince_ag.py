@@ -164,6 +164,19 @@ def boy_hesapla(alici, sira, shape, lat, dl, dn):
     return np.array(b).reshape(ny, nx)
 
 
+YATAK_SIGMA = 1.2     # hücre; D8 basamaklarını yumuşatır
+YATAK_SAPMA = 0.5     # hücre; düzlenen çizgi D8 yolundan en çok bu kadar ayrılır (vadi tabanında kalır)
+YATAK_RDP = 0.06      # hücre; yalnız neredeyse doğrusal noktalar atılır
+
+
+def yatakta(p):
+    """D8 yolu (n, 2) Gauss ile düzlenir, her nokta kendi hücresinden en çok YATAK_SAPMA uzaklaşır; uçlar sabit."""
+    g = duzle(p, YATAK_SIGMA)
+    d = g - p; r = np.hypot(d[:, 0], d[:, 1])
+    k = np.minimum(1.0, YATAK_SAPMA / np.maximum(r, 1e-9))[:, None]
+    return p + d * k
+
+
 def duzle(p, sigma=SIGMA):
     """Yol (n, 2) Gauss ile düzlenir, uçlar sabit (ağırlık uçta 0, iki σ içinde 1'e çıkar)."""
     n = len(p)
@@ -254,9 +267,10 @@ def nehirler(alici, q, boy, gm, deniz, lat, lon, rejim):
         kes = [0] + [i for i in range(1, len(h) - 1) if int(h[i]) in sabit] + [len(h) - 1]
         pts, qs = [p[0]], [qq[0]]
         for a, b in zip(kes[:-1], kes[1:]):
-            # büyük nehir haritada daha geniş kıvrımla akar: σ debiyle 1,2'den ~2,6 hücreye
-            sg = SIGMA + 1.4 * min(1.0, np.sqrt(float(qq[a:b + 1].max()) / 20000))
-            parca = disa.rdp(duzle(p[a:b + 1], sg), 0.18)
+            # çizgi vadide (10 Aralık, SU_TASARIMI.md 1. aşama): düzleme yoldan en çok YATAK_SAPMA hücre ayırır,
+            # sadeleştirme yalnız doğrusal noktaları atar. Önce σ debiyle 1,2-2,6 hücre ve RDP 0,18 hücreydi: noktaların
+            # %43'ü vadi tabanının dışında, noktalar arası medyan 6,9 km (en çok 73 km) idi.
+            parca = disa.rdp(yatakta(p[a:b + 1]), YATAK_RDP)
             for v in parca[1:]:
                 j = a + int(np.argmin(np.hypot(*(p[a:b + 1] - v).T)))
                 pts.append(v); qs.append(qq[j])

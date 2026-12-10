@@ -387,7 +387,8 @@ def main():
             poly = [piks(a, b)[::-1] for a, b in zip(Yy, X)]
             im_ = Image.new("1", (w, h), 0); ImageDraw.Draw(im_).polygon(poly, fill=1)
             alv |= np.array(im_)
-    alv &= kara & ~dag & (egim < 4.0) & (fark < 250)
+    alv_uygun = kara & ~dag & (egim < 4.0) & (fark < 250)     # alüvyon olabilecek alçak, düz kara (kaba eşikler)
+    alv &= alv_uygun
     alv = ndimage.binary_opening(alv, iterations=1)
 
     # Gevşek çökel örtüsü (8 Aralık, sahibi: "tutmayan oranlar varsa düzeltelim"): yalnız nehir koridoru %2,5 veriyordu,
@@ -422,6 +423,7 @@ def main():
     dyF = dy / 2; dxF = np.radians(dlon / 2) * R_KM * np.cos(np.radians(latf))
     farkF = ndimage.maximum_filter(zF, 13) - ndimage.minimum_filter(np.where(karaf, zF, 0), 13)
     egimF = np.hypot(np.gradient(zF, dyF, axis=0), np.gradient(zF, axis=1) / dxF[:, None])
+    alvF = alv_ince(su, alv_uygun, latf, lonf, karaf, dyF)
     grpF = np.full((HF, WF), -1, int)
     for k, il in enumerate(ILLER):
         grpF[sf == k] = GAD.index(il[3])
@@ -522,8 +524,8 @@ def main():
     # ince ızgara (harita dokusu, ~0,033°): kaya ve il sınırları araziye oturur, örtü ince araziden
     kbf = np.array(Image.open(os.path.join(KOK, "data", "doku.png")))[r0:r1, c0:c1, 2]
     fi_ = np.clip(np.searchsorted(-BZ["lat"], -latf), 0, len(BZ["lat"]) - 1); fj_ = np.clip(np.searchsorted(BZ["lon"], lonf), 0, len(BZ["lon"]) - 1)
-    of = ince_gevsek(alv, zf, karaf, latf, lonf, kbf, BZ["ortu"][fi_][:, fj_])
-    ot = ortu_turu(of, alv, zF, farkF, karaf, latf, lonf, kbf, BZ["ortu"][fi_][:, fj_], su, dyF, dxF)
+    of = ince_gevsek(alvF, zf, karaf, latf, lonf, kbf, BZ["ortu"][fi_][:, fj_])
+    ot = ortu_turu(of, alvF, zF, farkF, karaf, latf, lonf, kbf, BZ["ortu"][fi_][:, fj_], su, dyF, dxF)
     gf_yuz = np.where(of, GAD.index("aluvyon"), gf_ana)
     ortu_k = of[::2, ::2][:h, :w] & kara
     grp[ortu_k] = GAD.index("aluvyon")
@@ -612,8 +614,45 @@ def ince_il(sec, kara, karaf):
     return np.where(karaf, out, -1)
 
 
+def alv_ince(su, uygun_kaba, latf, lonf, karaf, dyF):
+    """Nehir alüvyonu ince ızgarada, çizilen nehirden (10 Aralık, SU_TASARIMI.md 2. aşama). Önce kaba ızgarada çizilip
+    2 kat büyütülüyordu: yakında koridor nehir çizgisinden kayıyor, kenarı basamaklıydı. Kural aynı: kolun o kesimdeki
+    debisinden yarı genişlik 4 km + 6 km × log10(Q / 300 m³/s), en çok 25 km; 300 m³/s altı alüvyon bırakmaz; delta
+    kolları; yalnız alçak, düz karada (kaba eşiklerin yumuşak büyütmesi; eğim eşiği çözünürlüğe duyarlı, CLAUDE.md §6)."""
+    H, W = karaf.shape
+    la0, dla = latf[0], latf[1] - latf[0]; lo0, dlo = lonf[0], lonf[1] - lonf[0]
+    piks = lambda la, lo: ((la - la0) / dla, (lo - lo0) / dlo)
+    dxF0 = float(np.radians(abs(dlo)) * R_KM * np.cos(np.radians(35)))
+    yaricap = np.zeros((H, W), np.float32)
+    for kol in su["nehirler"]:
+        p = kol["p"]; X = np.cumsum(p[0::2]) / 100.0; Yy = np.cumsum(p[1::2]) / 100.0
+        Q = 10 ** (np.asarray(kol["q"], float) / 10.0)
+        for a in range(len(X) - 1):
+            qa = max(Q[a], Q[min(a + 1, len(Q) - 1)])
+            if qa < 300:
+                continue
+            rk = min(25.0, 4.0 + 6.0 * np.log10(qa / 300.0))
+            (i1, j1), (i2, j2) = piks(Yy[a], X[a]), piks(Yy[a + 1], X[a + 1])
+            n = int(max(abs(i2 - i1), abs(j2 - j1)) * 2) + 2
+            ii = np.clip(np.round(np.linspace(i1, i2, n)).astype(int), 0, H - 1)
+            jj = np.clip(np.round(np.linspace(j1, j2, n)).astype(int), 0, W - 1)
+            yaricap[ii, jj] = np.maximum(yaricap[ii, jj], rk)
+    uz, (ii, jj) = ndimage.distance_transform_edt(yaricap <= 0, sampling=(dyF, dxF0), return_indices=True)
+    alv = uz < yaricap[ii, jj]
+    for dl in su.get("deltalar", []):
+        for c in dl["c"]:
+            X = np.cumsum(c[0::2]) / 100.0; Yy = np.cumsum(c[1::2]) / 100.0
+            poly = [piks(a, b)[::-1] for a, b in zip(Yy, X)]
+            im_ = Image.new("1", (W, H), 0); ImageDraw.Draw(im_).polygon(poly, fill=1)
+            alv |= np.array(im_)
+    uygun = ndimage.zoom(uygun_kaba.astype(np.float32), 2, order=1, grid_mode=True, mode="nearest")
+    uygun = np.pad(uygun, ((0, max(0, H - uygun.shape[0])), (0, max(0, W - uygun.shape[1]))), mode="edge")[:H, :W] > 0.5
+    alv &= karaf & uygun
+    return ndimage.binary_opening(alv, iterations=1)
+
+
 def ince_gevsek(alv, zf, karaf, latf, lonf, kbf, buz_ince):
-    """Gevşek çökel örtüsü ince arazide (gevsek_ayar.py, gerçek Dünya katsayıları); nehir alüvyonu kabadan büyütülür."""
+    """Gevşek çökel örtüsü ince arazide (gevsek_ayar.py, gerçek Dünya katsayıları); nehir alüvyonu ince (alv_ince)."""
     H, W = zf.shape
     dyf = abs(latf[0] - latf[1]) * np.pi / 180 * R_KM
     dxf = np.radians(abs(lonf[1] - lonf[0])) * R_KM * np.cos(np.radians(latf))
@@ -623,7 +662,7 @@ def ince_gevsek(alv, zf, karaf, latf, lonf, kbf, buz_ince):
     X = GV.ozellik(np.where(karaf, zf, 0), dyf, dxf, karaf, np.isin(kbf, (4, 5)), np.isin(kbf, (6, 7)), buz_ince)
     P = 1 / (1 + np.exp(-np.clip(X @ np.array(GA["katsayi"], np.float32), -30, 30)))
     gev = ndimage.binary_opening(karaf & (P >= GA["esik"]))
-    gev |= ndimage.zoom(alv.astype(np.float32), 2, order=1, grid_mode=True, mode="nearest")[:H, :W] > 0.5
+    gev |= alv
     return gev & karaf
 
 
@@ -679,7 +718,7 @@ def ortu_turu(of, alv, zF, farkF, karaf, latf, lonf, kbf, buz_ince, su, dyF, dxF
     bos = of.copy()
     def ata(maske, t):
         m_ = bos & maske; tur[m_] = t; bos[m_] = False
-    alvf = ndimage.zoom(alv.astype(np.float32), 2, order=1, grid_mode=True, mode="nearest")[:H, :W] > 0.5
+    alvf = alv
     kurak = np.isin(kbf, (4, 5, 6, 7)); col = np.isin(kbf, (4, 5)); tropik = np.isin(kbf, (1, 2, 3))
     # tuz gölleri (su.json, tuz=True) ince ızgaraya
     tg = Image.new("1", (W, H), 0); dr = ImageDraw.Draw(tg)
