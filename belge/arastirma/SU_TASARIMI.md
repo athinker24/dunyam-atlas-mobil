@@ -106,9 +106,17 @@ kollar seçimi kalır); yatak "Evet, hafifçe" (kabartma görseline oyulur, gird
 - Alüvyon (`kaya_taslak.alv_ince`): çizilen nehirden doğrudan ince ızgarada (önce kaba ızgarada çizilip büyütülüyordu);
   koridor çizginin üstünde ortalanır. Alüvyon %14,3 → %15,1, Fluvisol %5,3 → %6,3, Geniş nehir ovası %2,7 → %3,1; öteki
   paylar 0,3 puandan az; Tuzak Çanağı bozkır %43,4 ve %39,2 (aynı).
-- Yatak oyması (`uretim/su/yatak.py` → `data/yatak.png`): uygulama kabartma gölgesine derinliğin eğiminden vadi ekler.
+- Yatak oyması (`uretim/su/su_doku.py` → `data/su_doku.png` R kanalı; ilk adı yatak.py): uygulama kabartma gölgesine derinliğin eğiminden vadi ekler.
   İlk ayar sahibine göre "çok derin ve kalın"; derinlik 0,2 + 0,15 log10(Q/50), yarı genişlik 0,8 + 0,5 log10(Q/50)
   piksel, gölge katsayısı 0,3.
 - Çizim: nehirler WebGL'de üçgen şeridi, kalınlık her noktada √Q'dan (yarı kalınlık 0,2-1,25 css px × yakınlık
   katsayısı), ince kollar saydamlaşarak incelir; göller Canvas'ta, nehirlerin üstünde. Ana kollar / Bütün kollar
   düğmesi kaldı (sahibi: "Düğme kalsın").
+
+**4. aşama, göller (10 Aralık).** Göller haritanın içinde (WebGL) çizilir: `uretim/su/su_doku.py` göl çokgenlerini harita
+ızgarasında işaretli uzaklık alanına çevirir (4 kat ince ızgarada ölçülür), `data/su_doku.png` G kanalı; B kanalı gölün
+derinliği ya da tuz gölü. Kenar her yakınlıkta keskin; renk denizle aynı derinlik ölçeğinden, kıyıdan ~3 doku pikseli
+içeri derinleşir; kıyı köpüğü denizdeki gibi. Tuz gölü su renginde, hafif yeşil turkuaz (ilk denemede tuz düzlüğü
+rengi 168 m derin bir tuz gölünde sis gibi duruyordu). Yatak oyması aynı görselin R kanalına taşındı (`yatak.py` →
+`su_doku.py`): telefonlarda doku birimi kalmadı (16 birimin hepsi dolu). Canvas'taki göl dolgusu yalnız WebGL
+yoksa çizilir.

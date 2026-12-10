@@ -547,7 +547,7 @@ const FS = `
 #endif
 precision highp float;
 uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds;
-uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKabG, tKat, tDerin, tAyr, tYatak; uniform float uYakin, uYatak; uniform float uDerin, uAyrT, uYukUst, uAyrVar; uniform vec3 uAyrEski; uniform vec2 uAyrBoy, uAyrDokuBoy, uDokuBoy, uDerinBoy; uniform float uYumusak;
+uniform sampler2D tAlan, tLut, tKop, tPal, tDoku, tDokuN, tYuk, tKab, tKabG, tKat, tDerin, tAyr, tYatak; uniform float uYakin, uYatak, uGol; uniform float uDerin, uAyrT, uYukUst, uAyrVar; uniform vec3 uAyrEski; uniform vec2 uAyrBoy, uAyrDokuBoy, uDokuBoy, uDerinBoy; uniform float uYumusak;
 #ifndef AYR_GECIS
 uniform sampler2D tAyrS;
 #endif
@@ -753,7 +753,7 @@ void main(){
       c = texture2D(tLut, vec2((v * 255.0 + 0.5) / 256.0, 0.5)).rgb;
     }
     float s = mix((texture2D(tKab, uv).r - 0.5) * 2.0, ayrS, uAyrT);
-    // nehir yatağı (10 Aralık, uretim/su/yatak.py; sahibi: "Evet, hafifçe"): oyma derinliğinin eğiminden kuzeybatı
+    // nehir yatağı (10 Aralık, uretim/su/su_doku.py R kanalı; sahibi: "Evet, hafifçe"): oyma derinliğinin eğiminden kuzeybatı
     // ışığıyla gölge; vadi çizgiyle aynı yerde görünür. Görüntüdür, yükseklik verisi değişmez.
     if(uYatak > 0.0){ vec2 e = 1.0 / uDokuBoy;
       float yl = texture2D(tYatak, uv - vec2(e.x, 0.0)).r, yr = texture2D(tYatak, uv + vec2(e.x, 0.0)).r,
@@ -783,6 +783,17 @@ void main(){
     // koyulasiyordu: yumusak gorunum piksel gorunumden ~%28 karanlikti.
     if(uPiksel < 0.5){ float e = 1.0 - smoothstep(0.5, min(0.5 + 7.0 * w, 1.0), dk.r); c *= 1.0 - 0.3 * e; }
     renk = mix(renk, c, a);
+    // göller (10 Aralık, SU_TASARIMI.md 4. aşama; uretim/su/su_doku.py): haritanın içinde, işaretli uzaklıktan her
+    // yakınlıkta keskin kenar; denizle aynı derinlik renkleri (kıyıdan ~3 doku pikseli içeri derinleşir), kıyı köpüğü
+    if(uGol > 0.0 && icinde){ vec3 gs = texture2D(tYatak, uv).rgb;
+      if(gs.b > 0.002){ float sd = (gs.g * 255.0 - 128.0) / 16.0, kp = uView.z / uOlcek;     // doku pikseli, ekranda css px
+        float ga = clamp(sd * kp * uDpr + 0.5, 0.0, 1.0);
+        if(ga > 0.0){ float dm = (gs.b * 255.0 - 1.0) / 199.0; float derin = dm * dm * 700.0 * smoothstep(0.0, 3.0, sd);
+          float t = clamp(log(1.0 + derin / 40.0) / log(1.0 + 150.0), 0.0, 1.0);
+          vec3 gc = mix(mix(D_SIG, D_ORTA, smoothstep(0.0, 0.45, t)), D_DERIN, smoothstep(0.2, 1.0, t));
+          if(gs.b > 0.99) gc = gc * vec3(0.95, 1.12, 1.04) + vec3(0.02, 0.045, 0.03);   // tuz gölü: su, hafif yeşil turkuaz (Hazar, Büyük Tuz Gölü)
+          gc += vec3(0.07, 0.12, 0.13) * clamp(1.0 - sd * kp / 1.5, 0.0, 1.0);
+          renk = mix(renk, gc, ga * uGol); } } }
   }
   if(uIzgara > 0.5){
     float lon = uBounds.x + hucre.x / uGrid.x * (uBounds.z - uBounds.x);
@@ -826,7 +837,7 @@ function glKur(canvas){
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   const U = {}; for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAlan","tLut","tKop","tPal","tDoku","tDokuN","tYuk","tKab",
     "uMod","uPiksel","uKabartma","tKabG","uYakin","uIzgara","uIzole","uOlcek","uZemin","tKat","uKat","uKesit","tKatPal","uKatBoy","tDerin","uDerin",
-    "tAyr","uAyrT","uYukUst","uAyrVar","uAyrEski","uAyrBoy","uAyrDokuBoy","tAyrS","uDokuBoy","uDerinBoy","uYumusak","tYatak","uYatak"]) U[ad] = gl.getUniformLocation(pr, ad);
+    "tAyr","uAyrT","uYukUst","uAyrVar","uAyrEski","uAyrBoy","uAyrDokuBoy","tAyrS","uDokuBoy","uDerinBoy","uYumusak","tYatak","uYatak","uGol"]) U[ad] = gl.getUniformLocation(pr, ad);
   const birimler = {tAlan:0, tLut:1, tKop:2, tPal:3, tDoku:4, tDokuN:5, tYuk:6, tKab:7, tKat:8, tKatPal:9, tDerin:10, tAyr:11, tAyrS:12, tKabG:14, tYatak:15};   // 13 boş birim (KURMA)
   const U2 = {};
   if(pr2){ for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","tAyr","tYuk","uYukUst","uAyrDokuBoy"]) U2[ad] = gl.getUniformLocation(pr2, ad);
@@ -962,9 +973,9 @@ function baslat(J, resimler){
     // arazi ayrıntısı dokusu açılıştan sonra boşta yüklenir (ayrintiYukle); o zamana kadar boş
     G.kur("tAyr", new Uint8Array([128, 128, 0]), 1, 1, "RGB", false);
     if(D.su) nehirVeriKur(D.su);
-    // nehir yatağı oyması (uretim/su/yatak.py); gelene kadar boş
-    G.kur("tYatak", new Uint8Array(1), 1, 1, "L", false);
-    resimYukle("data/yatak.png").then(im => { G.kur("tYatak", dokuSigdir(im, G.enBuyuk), 0, 0, "L", true); yatakYuklu = true; ciz(); }).catch(() => {});
+    // suyun dokusu (uretim/su/su_doku.py): R nehir yatağı oyması, G göl kıyısına işaretli uzaklık, B göl derinliği; gelene kadar boş
+    G.kur("tYatak", new Uint8Array(3), 1, 1, "RGB", false);
+    resimYukle("data/su_doku.png").then(im => { G.kur("tYatak", dokuSigdir(im, G.enBuyuk), 0, 0, "RGB", true); yatakYuklu = true; ciz(); }).catch(() => {});
   }
   // nehir üçgen şeridi (glKur.nehirCiz): kollar Catmull-Rom ile üçe bölünür (noktalar ~4 km aralıklı), normal harita
   // pikseli uzayında (ölçek tek düze olduğu için her yakınlıkta geçerli), birleşmede açıortay (en çok 2 kat).
@@ -1003,6 +1014,8 @@ function baslat(J, resimler){
       say.push(v.length / 6); }
     G.nehirKur(new Float32Array(v), say); }
   let ayrIstendi = false, ayrYuklu = false, ayrDokuBoy = [1, 1], yatakYuklu = false;
+  // göller haritanın içinde (GL) çizilirken Canvas'taki göl dolgusu çizilmez
+  const golGL = () => !!G && yatakYuklu && ayar.su && katman !== "dolasim";
   function ayrintiYukle(){ if(!G || !G.ayr || ayrIstendi) return; ayrIstendi = true;
     resimYukle("data/ayrinti.png").then(im => { const d = dokuSigdir(im, G.enBuyuk); G.kur("tAyr", d, 0, 0, "RGB", true);
       ayrDokuBoy = boyAl(d); ayrYuklu = true; ciz(); })
@@ -1124,6 +1137,7 @@ function baslat(J, resimler){
         gl.uniform1f(U.uIzgara, ayar.izgara ? 1 : 0);
         gl.uniform1f(U.uYakin, Math.min(1, Math.max(0, (olcek/sigOlcek - 1.5)/3)));
         gl.uniform1f(U.uYatak, yatakYuklu && ayar.kabartma && katman !== "dolasim" ? 1 : 0);
+        gl.uniform1f(U.uGol, golGL() ? 1 : 0);
         gl.uniform1f(U.uIzole, izole ? kodNo[izole] : 0);
         gl.uniform1f(U.uOlcek, D.doku.olcek);
         gl.uniform1f(U.uZemin, ayar.dolZemin==="hiz" ? 1 : 0);
@@ -1265,7 +1279,7 @@ function baslat(J, resimler){
     // göller: uzakta küçükler çizilmez (ana kipte 1.000 km² altı; yakınlaşınca eşik iner)
     const golEsik = ayar.suKol === "tum" ? 0 : 1000/Math.max(1, olcek/sigOlcek);
     suC.fillStyle = "#1b3640"; suC.strokeStyle = "rgba(120,170,185,.55)"; suC.lineWidth = 0.8*birim;
-    for(const L of SU.goller){ if(L.alan < golEsik || !icinde(L.kutu)) continue;
+    if(!golGL()) for(const L of SU.goller){ if(L.alan < golEsik || !icinde(L.kutu)) continue;
       suC.fill(L.yol, "evenodd"); suC.stroke(L.yol); }
     suC.lineCap = "round"; suC.lineJoin = "round";
     const cizilecek = [];
