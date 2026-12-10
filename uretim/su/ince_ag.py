@@ -298,6 +298,139 @@ def deltalar(alici, q, deniz, gm, lat, lon):
     return delta.catallar(yeni, alici, q, deniz, gm, lat, lon)
 
 
+def _coz(p):
+    xy = np.cumsum(np.asarray(p, float).reshape(-1, 2), axis=0) / 100.0
+    return xy[:, 0], xy[:, 1]
+
+
+def _kodla(lo, la):
+    X = np.round(np.asarray(lo) * 100).astype(int); Y = np.round(np.asarray(la) * 100).astype(int)
+    kod = [int(X[0]), int(Y[0])]
+    for m in range(1, len(X)):
+        if X[m] != X[m - 1] or Y[m] != Y[m - 1]:
+            kod += [int(X[m] - X[m - 1]), int(Y[m] - Y[m - 1])]
+    return kod
+
+
+DELTA_R_UST = 25.0    # km; delta yarıçapının üst sınırı: kıyı çizgisi delta çıkıntısı çizmediği için yelpaze ağza yakın
+                      # kalır (45 km'de ve sınırsızken kollar karada uzun yol alıp kıyıya paralel dolaşıyordu)
+
+
+def deltalar_cizgiden(n, deniz, gm, lat, lon):
+    """Delta çatalları ÇİZİLEN nehirden (10 Aralık, sahibi: "Delta ağızlarına bak"). Önceki yol (delta.catallar) tepeyi
+    akış ağının hücresinden, hedefi herhangi bir kıyı hücresinden (başka koy ya da göl dahil) seçip karanın üstünden
+    100 km'yi aşan eğriler çekiyordu: kollar karada bitiyor, ana nehrin ağzından uzakta başlıyor, biri hiçbir nehre
+    değmiyordu. Burada:
+    - ana kol: deltanın kaba ağızına 40 km içinde, deltanın döküldüğü suya (deniz ya da göl) dökülen, çizilen en büyük
+      debili nehir; ağız onun son noktası;
+    - r = 8·Qs^0,45 km (delta.py), en çok DELTA_R_UST ve nehir boyunun %60'ı;
+    - yan kollar ana kolun son r km'sinde sırayla 0,5 r, 0,75 r, 1,0 r ... yukarıdan, iki yana dönüşümlü çatallanır;
+      her biri ağzın o yanındaki, aynı su kütlesinin kıyısına iner (ağızdan çatal uzaklığının 0,25-1,0 katı ötede);
+      önce nehrin yönünde çıkar, kıyıya kıvrılır;
+    - aynı yandaki sonraki kol öncekinden uzağa iner (kesişmezler), kol ana kolu kesmez; kol yolunun %75'inden önce
+      suya girerse ya da başka kolun ağzına 4 km'den yakın biterse atılır; ilk su hücresinde
+      kesilir (kıyıya değer).
+    Kol çizilemeyen delta (kıyı ya da yol koşulu tutmaz) listede kolsuz kalır. Delta türü, çökel ve büyüklük kaba
+    ağdan (deltalar.json)."""
+    tut = json.load(open(os.path.join(BURASI, "deltalar.json"), encoding="utf-8"))["deltalar"]
+    su_ = deniz | gm
+    lab, _ = ndimage.label(su_, structure=np.ones((3, 3)))
+    kiyi = ~su_ & ndimage.binary_dilation(su_, structure=np.ones((3, 3)))
+    ki, kj = np.where(kiyi)
+    _, (wi, wj) = ndimage.distance_transform_edt(~su_, return_indices=True)
+    kiyi_lab = lab[wi[ki, kj], wj[ki, kj]]
+    dl, dn = lat[1] - lat[0], lon[1] - lon[0]
+    ij = lambda lo, la: ((la - lat[0]) / dl, (lo - lon[0]) / dn)
+    km_y = 111.2 * abs(dl)
+    uclar = []
+    for x in n:
+        lo, la = _coz(x["p"])
+        i, j = ij(lo[-1], la[-1]); i = int(np.clip(round(i), 0, len(lat) - 1)); j = int(np.clip(round(j), 0, len(lon) - 1))
+        w = np.argwhere(su_[max(i - 1, 0):i + 2, max(j - 1, 0):j + 2])
+        if len(w):
+            a, b = max(i - 1, 0) + w[0][0], max(j - 1, 0) + w[0][1]
+            uclar.append((x, lo, la, lab[a, b], bool(deniz[a, b])))
+    rng = np.random.default_rng(1492)
+    out = []
+    for t in tut:
+        la0, lo0 = t["enlem_boylam"]; kx0 = np.cos(np.radians(la0))
+        denize = t["hedef"] == "deniz"
+        aday = [u for u in uclar if u[4] == denize
+                and np.hypot((u[2][-1] - la0) * 111.2, (u[1][-1] - lo0) * 111.2 * kx0) < 40]
+        if not aday:
+            continue
+        x, lo, la, hedef_lab, _ = max(aday, key=lambda u: u[0]["Q"])
+        seg = np.hypot(np.diff(la) * 111.2, np.diff(lo) * 111.2 * np.cos(np.radians(la[1:])))
+        geri = np.concatenate([[0], np.cumsum(seg[::-1])])[::-1]          # ağızdan geriye km
+        r_km = min(8 * t["cokel_mt_yil"] ** 0.45, DELTA_R_UST, 0.6 * geri[0])
+        if r_km < 8:
+            continue
+        mi, mj = ij(lo[-1], la[-1]); kx = np.cos(np.radians(la[-1]))
+        nk = {"nehir": 4, "yay": 3, "küçük,": 2}[t["tur"].split()[0]] + (1 if t["cokel_mt_yil"] > 200 else 0)
+        hedef = kiyi_lab == hedef_lab
+        d_agiz = np.hypot((ki - mi) * km_y, (kj - mj) * km_y * kx)
+        yollar_ = []; bitis = [(mi, mj)]; yan_uzak = {1: 0.0, -1: 0.0}
+        # ana kolun hücreleri (kol onu kesmesin): son 1,3 r km, ince ızgarada
+        ana = np.zeros(su_.shape, bool)
+        tq_ = np.linspace(0, min(1.3 * r_km, geri[0]), 400)
+        ai_, aj_ = ij(np.interp(tq_, geri[::-1], lo[::-1]), np.interp(tq_, geri[::-1], la[::-1]))
+        ana[np.clip(np.round(ai_).astype(int), 0, len(lat) - 1), np.clip(np.round(aj_).astype(int), 0, len(lon) - 1)] = True
+        for b in range(nk - 1):
+            f = r_km * (0.5 + 0.25 * b)
+            if f > geri[0] * 0.9:
+                break
+            flo = np.interp(f, geri[::-1], lo[::-1]); fla = np.interp(f, geri[::-1], la[::-1])
+            fi, fj = ij(flo, fla)
+            # nehrin çatal noktasındaki yönü (biraz aşağısına bakarak)
+            g2 = max(f - 0.3 * r_km, 0)
+            yi, yj = ij(np.interp(g2, geri[::-1], lo[::-1]), np.interp(g2, geri[::-1], la[::-1]))
+            yon = np.array([yi - fi, (yj - fj) * kx]); yon /= max(np.hypot(*yon), 1e-9)
+            yan = 1 if b % 2 == 0 else -1
+            # ağızdan bakınca bu yan: nehir yönüne dik bileşenin işareti
+            dik = ((ki - mi) * km_y) * (-yon[1]) + ((kj - mj) * km_y * kx) * yon[0]
+            uy = np.where(hedef & (np.sign(dik) == yan) & (d_agiz > max(0.25 * f, yan_uzak[yan] + 3)) & (d_agiz < 1.0 * f))[0]
+            if not len(uy):
+                continue
+            for h in uy[np.argsort(np.abs(d_agiz[uy] - 0.6 * f))][:15]:
+                if min(np.hypot((ki[h] - a) * km_y, (kj[h] - c) * km_y * kx) for a, c in bitis) < 4:
+                    continue
+                p0 = np.array([fj, fi]); p1 = np.array([kj[h], ki[h]], float)
+                L = np.hypot(*(p1 - p0))
+                kontrol = p0 + np.array([yon[1] / kx, yon[0]]) / np.hypot(yon[1] / kx, yon[0]) * 0.45 * L
+                tt = np.linspace(0, 1, 16)[:, None]
+                p = (1 - tt) ** 2 * p0 + 2 * (1 - tt) * tt * kontrol + tt ** 2 * p1
+                p = disa.yumusak_kivrim(p, rng, egim=0.0)
+                s_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+                tq = np.linspace(0, s_[-1], max(int(s_[-1] * 3), 4))
+                px = np.interp(tq, s_, p[:, 0]); py = np.interp(tq, s_, p[:, 1])
+                ii = np.clip(np.round(py).astype(int), 0, len(lat) - 1); jj = np.clip(np.round(px).astype(int), 0, len(lon) - 1)
+                w = np.flatnonzero(su_[ii, jj])
+                if not len(w) or tq[w[0]] < 0.75 * s_[-1] or lab[ii[w[0]], jj[w[0]]] != hedef_lab:
+                    continue
+                if ana[ii[int(0.5 * w[0]):int(0.9 * w[0])], jj[int(0.5 * w[0]):int(0.9 * w[0])]].sum() > 2:   # ana kolu kesmez
+                    continue
+                son = w[0] + 1
+                sec = np.unique(np.r_[np.arange(0, son, 5), son - 1])   # ~0,6 hücre aralık: 0,01° yuvarlama basamak yapmasın
+                yollar_.append(_kodla(lon[0] + px[sec] * dn, lat[0] + py[sec] * dl))
+                bitis.append((py[son - 1], px[son - 1])); yan_uzak[yan] = d_agiz[h]
+                break
+        # kol çizilemeyen delta da listede kalır (c boş): kartın Delta satırı ağızdan bulur
+        out.append(dict(c=yollar_, tur=t["tur"], Qs=t["cokel_mt_yil"], hedef=t["hedef"], q=t["debi_m3s"],
+                        r=int(r_km), agiz=[round(float(la[-1]), 2), round(float(lo[-1]), 2)]))
+    return out
+
+
+def sadece_deltalar():
+    """su.json'un yalnız deltalarını yeniden kurar (_ince_ag.npz ve su.json'daki nehirlerden)."""
+    d = np.load(os.path.join(BURASI, "_ince_ag.npz"))
+    yol = os.path.join(KOK, "data", "su.json")
+    S = json.load(open(yol, encoding="utf-8"))
+    S["deltalar"] = deltalar_cizgiden(S["nehirler"], d["deniz"], d["gm"], d["lat"], d["lon"])
+    with open(yol, "w", encoding="utf-8") as fh:
+        json.dump(S, fh, ensure_ascii=False, separators=(",", ":"))
+    print("su.json: %d delta, %d tanesi kollu, %d kol" % (len(S["deltalar"]), sum(bool(x["c"]) for x in S["deltalar"]), sum(len(x["c"]) for x in S["deltalar"])))
+
+
 def main():
     t0 = time.time()
     k, G, zf, deniz, gm, sev, kap, goller, maskeler = yuzey()
@@ -315,7 +448,7 @@ def main():
     rejim = rejim_kur(k, G, alici, sira, gm, deniz, boy)
     n = nehirler(alici, q, boy, gm, deniz, G.lat, G.lon, rejim)
     l = gol_kiyi_ince(goller, maskeler, G.lat, G.lon)
-    cat = deltalar(alici, q, deniz, gm, G.lat, G.lon)
+    cat = deltalar_cizgiden(n, deniz, gm, G.lat, G.lon)
     veri = dict(ne="Dünyam gölleri ve nehirleri (nehirler su/ince_ag.py, ~0,033° ince arazide; göller su/uret_su.py)",
                 kademe_esikleri=dict(k1="Q>=2000 m3/s ya da boy>=1500 km", k2="Q>=600 ya da >=600 km",
                                      k3="Q>=200 ya da >=250 km", k4="Q>=50"),
@@ -329,4 +462,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--deltalar" in sys.argv:
+        sadece_deltalar()
+    else:
+        main()
