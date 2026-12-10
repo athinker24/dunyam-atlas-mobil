@@ -53,6 +53,13 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
   göl içine 3 piksel kara sınıfı (`ince.gol_kenari`), kaba deniz ve göl hücreleri çevredeki karanın yumuşak ortalamasıyla
   dolar (`ince.Izgara.ara`). Paylar en çok 0,01 puan değişti; bozkır %43,4 ve %39,2 (aynı). Göl dışında kalan iş: biyom ve
   orman lekelerinin basamaklı kenarları (kaba ızgaradan gelen girdiler), ayrı bir sorun.
+- **Deltalar** (10 Aralık, sahibi: "Delta ağızlarına bak"; görselle seçtiği "Yeni, küçük yelpaze"): kollar akış ağının
+  hücresinden ve herhangi bir kıyıdan seçiliyordu (karada biten, kesişen, nehirden kopuk kollar). Artık çizilen ana
+  nehrin son r km'sinden (en çok 25 km) çatallanır, ağzın yakınında aynı su kütlesine iner (`ince_ag.deltalar_cizgiden`;
+  `python uretim/su/ince_ag.py --deltalar`). 132 deltanın 31'inde kol var, ötekiler kolsuz (kartta). Görünüm'ün Delta
+  türü ağız çevresinden (delta.py yarıçapı, alçak düz kara): %0,24 → %0,19. Kaya ve aşağısı yeniden koşuldu; paylar en çok
+  0,03 puan değişti, bozkır %43,4 ve %39,2 (aynı). Açık: nehir çizgisi ile çevresindeki ova ve sulak alan şeritleri
+  yakında birbirinden kayıyor (kaynağı doğrulanmadı).
 
 ## Yayında (main)
 

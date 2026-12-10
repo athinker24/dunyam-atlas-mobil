@@ -234,3 +234,16 @@ python uretim/buzul/iklim_kos.py --res 0.5 --dT -6 --deniz -120 --egiklik 22 --c
 python uretim/su/akim.py uretim/buzul/_iklim_bugun025.npz
 python uretim/su/uret_su.py
 ```
+
+## Delta çatalları çizilen nehirden (10 Aralık)
+
+Sahibi: "Delta ağızlarına bak"; görselle seçtiği "Yeni, küçük yelpaze". Önceki çatallar (delta.catallar, ince ağda da)
+tepeyi akış ağının hücresinden, hedefi herhangi bir kıyı hücresinden (başka koy ya da göl dahil) seçip karanın üstünden
+100 km'yi aşan eğriler çekiyordu: kollar karada bitiyor, birbirini kesiyor, ana nehirden kopuk başlıyordu. Harita
+kıyısında delta çıkıntısı olmadığı için kol düz kıyıya karanın üstünden ulaşmak zorunda; bu yüzden yelpaze küçük
+tutuldu. `ince_ag.deltalar_cizgiden`: ana kol, deltanın kaba ağzına 40 km içinde aynı suya dökülen çizilen en büyük
+nehir; yan kollar onun son r km'sinden (r = 8·Qs^0,45, en çok 25 km) iki yana çatallanır, ağzın yakınında aynı su
+kütlesinin kıyısına iner; ana kolu ve birbirini kesmez, yolun %75'inden önce suya giren atılır. 132 deltanın 31'inde kol
+çizilir; ötekiler kolsuz kalır (kartın Delta satırı). Yalnız deltaları yeniden kurmak:
+
+    python uretim/su/ince_ag.py --deltalar     # sonra kaya ve aşağısı (kaya deltayı alüvyon sayar), görünüm

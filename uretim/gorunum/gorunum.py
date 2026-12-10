@@ -235,10 +235,12 @@ def main():
         for a in range(len(X) - 1):
             if max(Q[a], Q[min(a + 1, len(Q) - 1)]) >= 300:
                 dr.line([pix(X[a], Yy[a]), pix(X[a + 1], Yy[a + 1])], fill=1, width=1)
+    # delta: ağızda, deltanın yarıçapı kadar bir daire (10 Aralık: kollar artık kısa yelpaze ve deltaların
+    # çoğu kolsuz, kol çizgisinden alan çıkarmak deltayı %0,24'ten %0,01'e indiriyordu); türü aşağıda alçak düz kara
     for d_ in su.get("deltalar", []):
-        for c in d_["c"]:
-            X = np.cumsum(c[0::2]) / 100.0; Yy = np.cumsum(c[1::2]) / 100.0
-            dd.polygon([pix(a, b) for a, b in zip(X, Yy)], fill=1)
+        la_, lo_ = d_["agiz"]; rk = 8 * d_["Qs"] ** 0.45      # delta.py yarıçapı (çizimdeki 25 km sınırı yok)
+        cx, cy = pix(lo_, la_); ry = rk / km_y; rx = rk / (km_y * np.cos(np.radians(la_)))
+        dd.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=1)
     nehir = np.array(nh); delta = np.array(dl)
     d_nehir = ndimage.distance_transform_edt(~nehir, sampling=(km_y, float(np.mean(km_x))))
     # yerel rölyef (~45 km) ve kıyıya uzaklık
@@ -269,7 +271,7 @@ def main():
     ata(volkan & (dag | tepe | (fark > 400)), "volkan")
     ata(dag & (d_kiyi < 40) & lgm & (fark > 800), "fiyort")
     ata(dag & (sirk | lgm) & (z > 1500), "buzul_dag")
-    ata(delta, "delta")
+    ata(delta & (z < 100) & (fark < 250), "delta")
     # kıyı türleri (son iyileştirme turu, 9 Aralık): tropik düz kıyıda ıslak alüvyon ya da sulak alan mangrov; buzul izi
     # olmayan dik kıyı yalıyar (buzullusu yukarıda fiyort)
     ata((Tc >= 18) & (d_kiyi < 12) & (ova | (fark < 150)) & (sulak | (ot == 1) | ndimage.binary_dilation(delta, iterations=3)), "mangrov")
