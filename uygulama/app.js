@@ -885,21 +885,29 @@ function glKur(canvas){
   // yumuşatılır. Önce Canvas2D'de kademe başına sabit kalınlıktı; kaydırırken CSS ile taşınıp sonra yeniden çiziliyordu.
   const NVS = `attribute vec2 aP; attribute vec2 aN; attribute float aW; attribute float aS;
 uniform vec2 uRes; uniform mediump float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds; uniform float uKal;
-varying mediump float vD; varying mediump float vW; varying mediump float vA;
+varying mediump float vD; varying mediump float vW; varying mediump float vA; varying vec2 vUV;
 void main(){
   vec2 c = vec2(uView.x + (aP.x - uBounds.x) / (uBounds.z - uBounds.x) * uGrid.x * uView.z,
                 uView.y + (uBounds.w - aP.y) / (uBounds.w - uBounds.y) * uGrid.y * uView.z);
   float w = aW * uKal, wd = max(w, 0.5), pay = 1.0 / uDpr;
   vD = aS * (wd + pay); vW = wd; vA = min(1.0, w / 0.5);
   vec2 q = c + aN * vD;
+  vUV = vec2((aP.x - uBounds.x) / (uBounds.z - uBounds.x), (uBounds.w - aP.y) / (uBounds.w - uBounds.y));
   gl_Position = vec4(q.x * uDpr / uRes.x * 2.0 - 1.0, 1.0 - q.y * uDpr / uRes.y * 2.0, 0.0, 1.0);
 }`;
-  const NFS = `precision mediump float; uniform vec3 uRenk; uniform float uDpr; varying float vD; varying float vW; varying float vA;
-void main(){ float a = clamp((vW - abs(vD)) * uDpr + 0.5, 0.0, 1.0) * vA; if(a <= 0.0) discard; gl_FragColor = vec4(uRenk, a); }`;
+  // ağız (10 Aralık, SU_TASARIMI.md 5. aşama): çizgi haritanın kara maskesi (doku.png R) ve göl kıyısıyla (su_doku G)
+  // kırpılır; nehir tam çizilen kıyıda biter (veride son nokta ilk su hücresinde, gölden çıkan kol göl hücresinde başlar)
+  const NFS = `precision mediump float; uniform vec3 uRenk; uniform float uDpr; uniform float uGolK; uniform sampler2D tDoku, tYatak;
+varying float vD; varying float vW; varying float vA; varying vec2 vUV;
+void main(){ float a = clamp((vW - abs(vD)) * uDpr + 0.5, 0.0, 1.0) * vA;
+  a *= smoothstep(0.42, 0.58, texture2D(tDoku, vUV).r);
+  if(uGolK > 0.5){ vec3 g = texture2D(tYatak, vUV).rgb; if(g.b > 0.002) a *= 1.0 - smoothstep(-0.25, 0.25, (g.g * 255.0 - 128.0) / 16.0); }
+  if(a <= 0.0) discard; gl_FragColor = vec4(uRenk, a); }`;
   let prN = null, nBuf = null, NU = {}, NA = {}, nSay = [0, 0, 0];
   try { prN = gl.createProgram(); gl.attachShader(prN, sh(gl.VERTEX_SHADER, NVS)); gl.attachShader(prN, sh(gl.FRAGMENT_SHADER, NFS)); gl.linkProgram(prN);
     if(!gl.getProgramParameter(prN, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prN));
-    for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","uKal","uRenk"]) NU[ad] = gl.getUniformLocation(prN, ad);
+    for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","uKal","uRenk","uGolK","tDoku","tYatak"]) NU[ad] = gl.getUniformLocation(prN, ad);
+    gl.useProgram(prN); gl.uniform1i(NU.tDoku, birimler.tDoku); gl.uniform1i(NU.tYatak, birimler.tYatak); gl.useProgram(pr);
     for(const ad of ["aP","aN","aW","aS"]) NA[ad] = gl.getAttribLocation(prN, ad); }
   catch(e){ console.error(e); prN = null; }
   // v: Float32Array, nokta başına 6 sayı (boylam, enlem, normal x, y, yarı kalınlık, yan ±1); say: [ana, ana+öteki, hepsi]
@@ -1147,6 +1155,7 @@ function baslat(J, resimler){
           G.nehirCiz(ayar.suKol === "tum" ? 2 : 0, NU => { gl.uniform2f(NU.uRes, canvas.width, canvas.height); gl.uniform1f(NU.uDpr, dpr);
             gl.uniform3f(NU.uView, ox, oy, olcek); gl.uniform2f(NU.uGrid, W, H); gl.uniform4f(NU.uBounds, B[0], B[1], B[2], B[3]);
             gl.uniform1f(NU.uKal, Math.max(0.75, Math.min(1.5, 0.6 + 0.4 * Math.sqrt(olcek / sigOlcek))));
+            gl.uniform1f(NU.uGolK, golGL() ? 1 : 0);
             if(katman === "iklim") gl.uniform3f(NU.uRenk, 0.11, 0.27, 0.35); else gl.uniform3f(NU.uRenk, 0.50, 0.71, 0.78); });
       } else {
         const c = yedek; c.setTransform(1,0,0,1,0,0); c.fillStyle = OKYANUS_DERIN; c.fillRect(0,0,canvas.width,canvas.height);

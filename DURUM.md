@@ -63,8 +63,8 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
 - **Nehir ve göl sistemi baştan** (sahibi: "Nehir ve göl sistemini sıfırdan yapalım. Özellikle görsel kısım hâlâ çok
   sıkıntılı"): araştırma ve plan `belge/arastirma/SU_TASARIMI.md`. Kararlar: "Çizgi verisi ve çizim", kalınlık "Debiyle,
   sürekli", "Düğme kalsın", yatak "Evet, hafifçe". 1-3. aşama yapıldı (çizgi D8'e yakın ve sık, alüvyon çizgiden ince
-  ızgarada, hafif yatak oyması, WebGL nehirleri); 4. aşama: göller haritanın içinde, denizle aynı derinlik renkleriyle. Kalan:
-  ağız ve delta yeni çizgiyle (5), Gerçek Dünya (6).
+  ızgarada, hafif yatak oyması, WebGL nehirleri); 4. aşama: göller haritanın içinde, denizle aynı derinlik renkleriyle; 5. aşama: nehir kıyıda kırpılır, gölden
+  çıkan kol göl kıyısından başlar. Kalan: Gerçek Dünya (6).
 
 ## Yayında (main)
 

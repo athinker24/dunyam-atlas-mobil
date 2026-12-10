@@ -231,6 +231,10 @@ def nehirler(alici, q, boy, gm, deniz, lat, lon, rejim):
     cocuk = lambda c: cc[bas[c]:son[c]]
     agizlar = [int(c) for c in np.where(nm)[0] if alici[c] < 0 or not nm[alici[c]]]
     agizlar.sort(key=lambda c: -qf[c])
+    # gölden çıkan kolun başı: gölün ona akan hücresi başa eklenir (10 Aralık, 5. aşama: çizgi göl kıyısından başlar;
+    # önce ilk kara hücresinden başlıyordu, kıyıyla arasında bir hücrelik boşluk kalıyordu)
+    gmf = gm.ravel(); gy = np.where(gmf & (alici >= 0))[0]
+    gol_cikis = {int(alici[y]): int(y) for y in gy if not gmf[alici[y]]}
     kollar = []; yig = [(c, 1, None) for c in agizlar]
     while yig:
         c, ust_k, katilim = yig.pop()
@@ -248,6 +252,8 @@ def nehirler(alici, q, boy, gm, deniz, lat, lon, rejim):
         else:
             kk = max(ust_k if katilim is not None else 1, disa.kademe(qf[c], L))
         stem = stem[::-1]
+        if stem[0] in gol_cikis:
+            stem.insert(0, gol_cikis[stem[0]])
         uc = katilim if katilim is not None else (int(alici[c]) if alici[c] >= 0 else None)
         if uc is not None:
             stem.append(int(uc))

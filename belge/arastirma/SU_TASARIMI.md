@@ -120,3 +120,10 @@ içeri derinleşir; kıyı köpüğü denizdeki gibi. Tuz gölü su renginde, ha
 rengi 168 m derin bir tuz gölünde sis gibi duruyordu). Yatak oyması aynı görselin R kanalına taşındı (`yatak.py` →
 `su_doku.py`): telefonlarda doku birimi kalmadı (16 birimin hepsi dolu). Canvas'taki göl dolgusu yalnız WebGL
 yoksa çizilir.
+
+**5. aşama, ağız ve delta (10 Aralık).** Nehir çizimi haritanın kara maskesi (`doku.png` R) ve göl kıyısıyla (`su_doku.png`
+G) parça gölgelendiricisinde kırpılır: veride son nokta ilk su hücresinde olduğu için çizgi tam çizilen kıyıda biter,
+denize taşmaz, kıyıdan önce kalmaz. Gölden çıkan kolun başına gölün ona akan hücresi eklenir (`ince_ag.nehirler`,
+`gol_cikis`; 49 kol): çizgi göl kıyısından başlar. Deltalar yeni çizgilerle yeniden kuruldu (`deltalar_cizgiden`, küçük
+yelpaze, sahibinin seçimi); delta listesi ve göller değişmedi. Aşağı katmanlar yeniden koşulmadı: değişen yalnız 49
+kolun göl içindeki ilk parçası, yaşam katmanları göl hücresini dışarıda bırakıyor.
