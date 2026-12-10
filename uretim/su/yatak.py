@@ -8,7 +8,8 @@ toleransla). Burada çizilen nehirlerin yatağı, harita dokusunun ızgarasında
 alanı olarak yazılır; uygulama bunun eğiminden kabartma gölgesine yatak ekler (görüntüdür, veri değildir: ölçüm,
 kart ve iklim gerçek yükseklikten okur). Girdi ve yükseklik dokuları değişmez.
 
-Derinlik (0-1): d = 0,25 + 0,25 log10(Q / 50), en çok 1. Vadi yarı genişliği: 1,2 + 1,3 log10(Q / 50) piksel. Kesit
+Derinlik (0-1): d = 0,2 + 0,15 log10(Q / 50), en çok 1. Vadi yarı genişliği: 0,8 + 0,5 log10(Q / 50) piksel (~3-9 km).
+İlk ayar (d 0,25 + 0,25 lq, yarı genişlik 1,2 + 1,3 lq, gölge katsayısı 0,9) sahibine göre "çok derin ve kalın". Kesit
 yumuşak V: d (1 − (r / yarı genişlik)²), r kola uzaklık.
 
 Yazar: data/yatak.png (L, 0 = oyulmamış, 255 = en derin).
@@ -33,7 +34,7 @@ def main():
         for a in range(len(xy) - 1):
             q = max(Q[a], Q[min(a + 1, len(Q) - 1)])
             lq = np.log10(max(q, 50.0) / 50.0)
-            d = min(1.0, 0.25 + 0.25 * lq); w = 1.2 + 1.3 * lq
+            d = min(1.0, 0.2 + 0.15 * lq); w = 0.8 + 0.5 * lq
             (i1, j1), (i2, j2) = piks(*xy[a]), piks(*xy[a + 1])
             m = int(max(abs(i2 - i1), abs(j2 - j1)) * 3) + 2
             ii = np.clip(np.round(np.linspace(i1, i2, m)).astype(int), 0, H - 1)
@@ -43,7 +44,7 @@ def main():
     d = derin[ri, rj]; w = np.maximum(yari[ri, rj], 1e-3)
     v = np.where(r < w, d * (1 - (r / w) ** 2), 0.0)
     kara = np.array(Image.open(os.path.join(_Y.DATA, "doku.png")))[..., 0] >= 128
-    v = ndimage.gaussian_filter(v * kara, 0.6)
+    v = ndimage.gaussian_filter(v * kara, 0.5)
     Image.fromarray(np.clip(np.round(v * 255), 0, 255).astype(np.uint8), "L").save(os.path.join(_Y.DATA, "yatak.png"), optimize=True)
     print("yatak.png %dx%d, oyulan kara %%%.1f, %.0f KB" % (W, H, 100 * (v > 0.02)[kara].mean(),
                                                          os.path.getsize(os.path.join(_Y.DATA, "yatak.png")) / 1024))

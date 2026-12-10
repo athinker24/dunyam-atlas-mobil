@@ -95,3 +95,20 @@ Kaynaklar: [Esri, stream tapering](https://www.esri.com/arcgis-blog/products/pro
 
 10 Aralık: kapsam "Çizgi verisi ve çizim"; kalınlık "Debiyle, sürekli"; genelleme "Düğme kalsın" (Ana kollar / Bütün
 kollar seçimi kalır); yatak "Evet, hafifçe" (kabartma görseline oyulur, girdi değişmez).
+
+## 7. Uygulama günlüğü
+
+**1-3. aşama (10 Aralık).**
+- Çizgi (`ince_ag.yatakta`): D8 yolu σ 1,2 hücreyle düzlenir, her nokta kendi hücresinden en çok yarım hücre ayrılır;
+  RDP yalnız neredeyse doğrusal noktaları atar (0,06 hücre). Noktalar arası medyan 6,9 → 3,8 km, %90'ı 15,7 → 9,0 km.
+  Vadi tabanı payı (1 km örnekle, 10 m toleransla) %68 → %69: D8 hücrelerinin kendisi %85'te; ızgaranın (~3,7 km) verdiği
+  sınır bu. Yakında görülen ince oluklar büyük ölçüde "arazi ayrıntısı" süzgecinin ürettiği görüntü, veri değil.
+- Alüvyon (`kaya_taslak.alv_ince`): çizilen nehirden doğrudan ince ızgarada (önce kaba ızgarada çizilip büyütülüyordu);
+  koridor çizginin üstünde ortalanır. Alüvyon %14,3 → %15,1, Fluvisol %5,3 → %6,3, Geniş nehir ovası %2,7 → %3,1; öteki
+  paylar 0,3 puandan az; Tuzak Çanağı bozkır %43,4 ve %39,2 (aynı).
+- Yatak oyması (`uretim/su/yatak.py` → `data/yatak.png`): uygulama kabartma gölgesine derinliğin eğiminden vadi ekler.
+  İlk ayar sahibine göre "çok derin ve kalın"; derinlik 0,2 + 0,15 log10(Q/50), yarı genişlik 0,8 + 0,5 log10(Q/50)
+  piksel, gölge katsayısı 0,3.
+- Çizim: nehirler WebGL'de üçgen şeridi, kalınlık her noktada √Q'dan (yarı kalınlık 0,2-1,25 css px × yakınlık
+  katsayısı), ince kollar saydamlaşarak incelir; göller Canvas'ta, nehirlerin üstünde. Ana kollar / Bütün kollar
+  düğmesi kaldı (sahibi: "Düğme kalsın").

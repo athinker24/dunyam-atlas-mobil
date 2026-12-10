@@ -59,7 +59,11 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
   `python uretim/su/ince_ag.py --deltalar`). 132 deltanın 31'inde kol var, ötekiler kolsuz (kartta). Görünüm'ün Delta
   türü ağız çevresinden (delta.py yarıçapı, alçak düz kara): %0,24 → %0,19. Kaya ve aşağısı yeniden koşuldu; paylar en çok
   0,03 puan değişti, bozkır %43,4 ve %39,2 (aynı). Açık: nehir çizgisi ile çevresindeki ova ve sulak alan şeritleri
-  yakında birbirinden kayıyor (kaynağı doğrulanmadı).
+  yakında birbirinden kayıyor (10 Aralık'ta kaynağı bulundu: kaba ızgaradaki alüvyon; aşağıda düzeltildi).
+- **Nehir ve göl sistemi baştan** (sahibi: "Nehir ve göl sistemini sıfırdan yapalım. Özellikle görsel kısım hâlâ çok
+  sıkıntılı"): araştırma ve plan `belge/arastirma/SU_TASARIMI.md`. Kararlar: "Çizgi verisi ve çizim", kalınlık "Debiyle,
+  sürekli", "Düğme kalsın", yatak "Evet, hafifçe". 1-3. aşama yapıldı (çizgi D8'e yakın ve sık, alüvyon çizgiden ince
+  ızgarada, hafif yatak oyması, WebGL nehirleri). Kalan: göl çizimi (4), ağız ve delta yeni çizgiyle (5), Gerçek Dünya (6).
 
 ## Yayında (main)
 

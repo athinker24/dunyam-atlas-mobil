@@ -288,7 +288,7 @@ function suHazirla(S){
         yol.bezierCurveTo(x(i) + (x(i+1)-x(i0))/6, y(i) + (y(i+1)-y(i0))/6, x(i+1) - (x(i3)-x(i))/6, y(i+1) - (y(i3)-y(i))/6, x(i+1), y(i+1)); }
       return yol; });
     const k = /^nehir/.test(d.tur) ? 1 : /^yay/.test(d.tur) ? 2 : 3;
-    return {...d, k, yollar, g: tabanK(d.q / Math.pow(c.length, 0.8)), kutu: kutu(Float32Array.from(c.flatMap(a => [...a])))}; });
+    return {...d, c, k, yollar, g: tabanK(d.q / Math.pow(c.length, 0.8)), kutu: kutu(Float32Array.from(c.flatMap(a => [...a])))}; });   // c çözülmüş (nehirVeriKur okur)
   return {nehirler, goller, deltalar};
 }
 
@@ -873,8 +873,8 @@ function glKur(canvas){
   // üçgen şeridi olarak. Kalınlık her noktada yerel debiden (√Q, hidrolik geometri), kenar bir cihaz pikselinde
   // yumuşatılır. Önce Canvas2D'de kademe başına sabit kalınlıktı; kaydırırken CSS ile taşınıp sonra yeniden çiziliyordu.
   const NVS = `attribute vec2 aP; attribute vec2 aN; attribute float aW; attribute float aS;
-uniform vec2 uRes; uniform float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds; uniform float uKal;
-varying float vD; varying float vW; varying float vA;
+uniform vec2 uRes; uniform mediump float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds; uniform float uKal;
+varying mediump float vD; varying mediump float vW; varying mediump float vA;
 void main(){
   vec2 c = vec2(uView.x + (aP.x - uBounds.x) / (uBounds.z - uBounds.x) * uGrid.x * uView.z,
                 uView.y + (uBounds.w - aP.y) / (uBounds.w - uBounds.y) * uGrid.y * uView.z);
