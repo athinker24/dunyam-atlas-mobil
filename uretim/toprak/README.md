@@ -180,3 +180,10 @@ Sahibi telefonda toprak haritası için: "Çok elle kabaca boyanmış gibi". Kay
 en küçük süzgeçle ölçülüyordu; kare pencere rölyef sınıflarını kare basamaklara bölüyor, toprakta kare lekeler çiziyordu.
 Pencere yuvarlak yapıldı (`toprak_ayar.rolyef_km`, ayar ve Dünyam aynı fonksiyonu kullanır) ve gerçek Dünya ayarı yeniden
 koşuldu: uyum %49,4 (aynı), bölge dışı batı→doğu %29,4 → %29,8, doğu→batı %30,2 → %31,6.
+
+## Renkler (10 Aralık)
+
+Sahibi bütün sınıflı katmanlar için: "Hiç biri güzel gözükmüyor. Okunabilir de değil" (`belge/arastirma/KATMAN_TASARIMI.md`);
+bugünkü renklerde topraklar neredeyse hep kahve tonundaydı. Görselle seçtiği "2: WRB, %30 sakin": WRB 2022 Ek 6'nın toprak grubu
+renkleri (JRC atlaslarını izler), doygunluk %30 az (`TOPRAK_RENK`). Buz ve çıplak kaya beyaz; rendzik Leptosol mavimsi gri
+(VARSAYIM: WRB'de ayrı renk yok).
