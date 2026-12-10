@@ -1,0 +1,96 @@
+# Nehir ve göl sistemi baştan: araştırma, teşhis, plan
+
+10 Aralık 2026. Sahibi: "Nehir ve göl sistemini sıfırdan yapalım. Özellikle görsel kısım hâlâ çok sıkıntılı."
+Bu belge `KATMAN_TASARIMI.md`'deki gibi önce teşhis ve araştırma, sonra ilkeler ve aşamalı plan. Kararlar sahibinin;
+görselle sorulur.
+
+## 1. Şimdiki sistem
+
+| parça | nereden | ızgara |
+|---|---|---|
+| su dengesi, göllerin yeri ve alanı | `akim.py`, `gol.py` (`uret_su.py`) | kaba, ~0,088° (~10 km) |
+| nehir çizgileri, debi, kademe | `ince_ag.py`: ince yükseklikte D8, çizgi Gauss σ 1,2 hücre ile düzlenir, sonra RDP sadeleştirmesi | ince, ~0,033° (~3,7 km) |
+| göl kıyısı | `ince_ag.gol_ince`: kaba gölden ince arazide su basmayla | ince |
+| deniz kıyısı | tuvalin kara maskesi (`doku.png`) | ince |
+| delta | türü kaba ağdan, kolları `ince_ag.deltalar_cizgiden` (10 Aralık) | ikisi |
+| taşkın ovası, alüvyon (kaya yüzeyi, görünüm) | `kaya_taslak.py` `alv`: kaba ağdan, 2 kat büyütülür | kaba |
+| sulak alan (hayvan, görünüm portresi) | çizilen nehirlerden + kaba eğim | ikisi |
+| çizim | Canvas2D, haritanın üstünde ayrı katman; kademe başına sabit kalınlık; göl düz dolgu; kaydırırken CSS ile taşınır | ekran |
+| genelleme | "Ana kollar" (yalnız 1. kademe) ya da "Bütün kollar" (dört kademe) düğmesi; göl eşiği ölçekle | |
+
+## 2. Teşhis (ölçülen)
+
+1. **Çizgi vadiyi izlemiyor.** Çizgi noktalarının yalnız %57'si iki yanındaki 2-3 hücreden (7-11 km) alçak; geri kalanı
+   yamaçta. Neden: D8 yolu Gauss ile düzlenip RDP ile sadeleşiyor, Catmull-Rom ile çiziliyor; üç adım da çizgiyi
+   vadiden kaydırıyor. Yakında kabartmadaki vadi ile çizgi ayrı yerde görünüyor.
+2. **Seyrek noktalar.** Noktalar arası medyan 6,9 km, %90'ı 15,7 km'ye kadar, en uzunu 73 km. Yakında nehir uzun düz
+   parçalardan oluşuyor.
+3. **Dört ayrı geometri.** Nehir ince ağdan, kıyı tuvalden, taşkın ovası ve alüvyon kaba ağdan, göl ikisinin
+   karışımından geliyor. Yakında nehir ile çevresindeki ova ve sulak alan şeritleri birbirinden kayıyor, nehir şeridin
+   dışına çıkıyor (10 Aralık ekran görüntüleri). Göl kıyısındaki boşluk ve kahverengi kenar aynı kökten (10 Aralık'ta
+   yamandı).
+4. **Kalınlık debiyi göstermiyor.** Kademe başına sabit çizgi: 50 m³/s ile 2.000 m³/s aynı kademede aynı kalınlıkta;
+   kademe sınırında kalınlık sıçrıyor. Kaynakta incelip ağızda kalınlaşma yok.
+5. **Çizim haritadan ayrı.** Nehir Canvas2D'de, kara ve kıyı WebGL'de: kıyı bir doku pikseli boyunca yumuşarken nehir
+   keskin; kaydırırken nehir CSS ile taşınıp bitince yeniden çiziliyor; "Bütün kollar"da çizim yavaş (bulut
+   tarayıcısında ekran görüntüsü zaman aşımına düştü).
+6. **Genelleme ikili.** Ya yalnız en büyük 46 kol ya da 1.735 kolun hepsi; ölçeğe göre ara yok.
+7. **Delta kıyıda çıkıntı yapmıyor.** Kıyı çizgisi sahibin arazisi; deltanın kolları düz kıyıya karadan ulaşmak
+   zorunda (10 Aralık, küçük yelpaze seçildi).
+
+## 3. Araştırma
+
+- **Kalınlık debiden.** Esri'nin "stream tapering" yazısı akış yönünü ve gerçekçiliği aşağı doğru kalınlaşan çizgiyle
+  verir; kalınlık ortalama yıllık akış özniteliğinden (NHDPlus) gelir. Aynı kaynak, çizgi boyunca düzgün incelmenin
+  (orta noktanın tam yarı kalınlıkta olması) nehirde yanlış olduğunu, kalınlığın yerel debiden gelmesi gerektiğini
+  söyler. Kol sırası (Strahler) debinin kaba bir vekilidir, ölçeğe duyarlıdır (USGS). Natural Earth'ün nehir verisi
+  (Kelso ve Patterson 2012) ölçek sırası ve incelen çizim için kalınlık özniteliği taşır.
+- **Yatak eni ve debi.** Hidrolik geometri (Leopold ve Maddock 1953): akış aşağı yatak eni w = a·Q^b, b ≈ 0,5.
+  Çizimde kalınlık √Q ile orantılı alınırsa doğadaki oranı izler; ekranda alt ve üst sınırla.
+- **Göller.** HydroLAKES (Messager vd. 2016): göl sayısı her küçük logaritmik alan sınıfında ~10 kat artar; en büyük 10
+  göl göl suyunun ~%85'i. Haritada az sayıda büyük göl baskın, küçükler ölçekle açılmalı.
+- **Vadi ve yatak tutarlılığı.** Hidrolojide "stream burning" (yatağı yükseklik modelinde oymak; MERIT Hydro, Yamazaki
+  vd. 2019) çizgi ile arazinin aynı yerde olmasını sağlar. Prosedürel arazi çalışmaları (Génevaux vd. 2013) ağı ve
+  araziyi birlikte kurar.
+- **Delta biçimi.** Galloway (1975): nehir baskın deltalar çok kollu ve çıkıntılı (Mississippi), dalga baskınlar düz kıyılı
+  ve ~1 kollu (São Francisco), gelgit baskınlar huni biçimli.
+- **Çizim tekniği.** WebGL'de yerleşik çizgi kalınlığı pratikte 1 piksel; kalın ve değişken kalınlıklı çizgi üçgen
+  şeridi olarak kurulur, kenar yumuşatma kabuk içinde yapılır (Cesium, Kitware GeoJS, MeshLine).
+
+Kaynaklar: [Esri, stream tapering](https://www.esri.com/arcgis-blog/products/product/mapping/stream-tapering-adds-realism-to-your-map),
+[Esri, proportional symbols](https://www.esri.com/arcgis-blog/products/product/mapping/symbolizing-rivers-and-streams-with-proportional-symbols),
+[USGS, cartographic representation](https://www.usgs.gov/centers/cegis/science/cartographic-representation),
+[Natural Earth rivers](https://www.naturalearthdata.com/?p=1578),
+[Leopold ve Maddock 1953](https://pubs.usgs.gov/publication/pp252),
+[HydroLAKES](https://www.hydrosheds.org/hydrolakes),
+[DEM conditioning (MERIT Hydro yöntemi)](https://hydro-topo-features.readthedocs.io/en/latest/usage/dem_conditioning.html),
+[Génevaux vd. 2013](https://www.cs.purdue.edu/homes/bbenes/papers/Genevaux13ToG.pdf),
+[Delta sınıflaması](https://geo.libretexts.org/Bookshelves/Oceanography/Coastal_Dynamics_(Bosboom_and_Stive)/02%3A_Large-scale_geographical_variation_of_coasts/2.07%3A_Process-based_classification/2.7.3%3A_Classification_of_deltas),
+[Cesium, WebGL polyline](https://cesium.com/blog/2013/04/22/robust-polyline-rendering-with-webgl/).
+
+## 4. İlkeler
+
+1. **Tek geometri.** Nehir çizgisi, göl kıyısı ve deniz kıyısı tek ince kaynaktan; taşkın ovası, alüvyon, sulak alan ve
+   delta alanı bu çizgilerden türetilir, kaba ağdan değil.
+2. **Çizgi vadide.** Düzleme ve sadeleştirme çizgiyi D8 yolundan en çok yarım hücre uzaklaştırabilir; noktalar en çok bir
+   hücre (~3,7 km) aralıklı.
+3. **Kalınlık yerel debiden** (√Q), çizgi boyunca sürekli; ekranda en ince ve en kalın sınırla.
+4. **Ölçeğe göre kendiliğinden genelleme**: ölçek arttıkça debi eşiği iner (Natural Earth ölçek sırası gibi).
+5. **Su haritanın içinde çizilir**: aynı dönüşüm, aynı kıyı yumuşaması, kaydırırken kopma yok.
+6. **Bölgeye özel kural yok**; kurallar mümkünse gerçek Dünya'da (`gercek/`) sınanır.
+
+## 5. Aşamalı plan
+
+1. **Yatak ve çizgi** (`ince_ag.py`): vadiyi izleyen, sık noktalı çizgi; ağız kıyıda; gerekirse yatak kabartmaya hafifçe
+   oyulur (kabartma görseli, girdi değil). Ölçüt: vadi tabanı payı %57 → %90 üstü, nokta aralığı ≤ 3,7 km.
+2. **Tutarlılık**: kaya alüvyonu, taşkın ovası, sulak alan, görünüm nehir ovası ve delta alanı aynı çizgilerden; kaya,
+   bitki, toprak, tarım, hayvan, görünüm yeniden.
+3. **Çizim** (`uygulama/app.js`): WebGL'de üçgen şeridi, debiyle kalınlık, ölçekle genelleme; göller ve kıyı aynı
+   yumuşamayla. Telefonda hız ölçülür.
+4. **Göller**: kıyı ince arazinin eş yükselti çizgisi (bugünkü gibi), çizimde deniz rengiyle uyumlu; küçük göller ölçekle.
+5. **Ağız ve delta**: ağız kıyıya oturur; delta küçük yelpaze (seçildi) yeni çizgiyle yeniden.
+6. **Gerçek Dünya atlası**: aynı çizim gerçek veriyle (Natural Earth ya da HydroRIVERS), karşılaştırma için.
+
+## 6. Sahibinin kararları
+
+(sorulacak)
