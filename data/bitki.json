@@ -13,9 +13,9 @@
    "ne": "Yıl boyu sıcak ve nemli; yaprağını dökmeyen, çok katlı sık orman.",
    "ornek": "Amazon, Kongo, Borneo",
    "renk": [
-    14,
-    88,
-    60
+    22,
+    81,
+    59
    ],
    "pay": 0.0244
   },
@@ -24,9 +24,9 @@
    "ne": "Sıcak ve kurak bir mevsimi var; ağaçlar kurak aylarda yapraklarının bir kısmını döker.",
    "ornek": "Hindistan'ın batı kıyısı, Güneydoğu Asya muson ormanları",
    "renk": [
-    52,
-    118,
-    54
+    57,
+    109,
+    58
    ],
    "pay": 0.0082
   },
@@ -35,9 +35,9 @@
    "ne": "Kurak mevsim uzun; seyrek ağaçlı otlak ya da kurak mevsimde yaprak döken orman.",
    "ornek": "Serengeti, Brezilya Cerrado'su",
    "renk": [
-    150,
-    148,
-    58
+    144,
+    142,
+    70
    ],
    "pay": 0.0678
   },
@@ -46,9 +46,9 @@
    "ne": "Kışı ılık, yağışı bol; defne, meşe, kâfur gibi geniş yapraklı yeşil orman.",
    "ornek": "Güney Çin, Güney Japonya, Karadeniz'in doğusu",
    "renk": [
-    48,
-    130,
-    78
+    55,
+    121,
+    79
    ],
    "pay": 0.0375
   },
@@ -58,8 +58,8 @@
    "ornek": "Batı ve Orta Avrupa, ABD'nin doğusu",
    "renk": [
     96,
-    146,
-    44
+    136,
+    54
    ],
    "pay": 0.0323
   },
@@ -68,9 +68,9 @@
    "ne": "Yaprak döken ağaçlarla iğne yapraklıların karışımı; kışları sert.",
    "ornek": "Güney İskandinavya, Büyük Göller çevresi",
    "renk": [
-    76,
-    108,
-    58
+    77,
+    103,
+    63
    ],
    "pay": 0.0941
   },
@@ -79,9 +79,9 @@
    "ne": "Uzun, çok soğuk kış, kısa yaz; ladin, köknar, çam.",
    "ornek": "Sibirya, Kanada",
    "renk": [
-    26,
-    66,
-    62
+    31,
+    63,
+    60
    ],
    "pay": 0.1193
   },
@@ -90,8 +90,8 @@
    "ne": "Kışı çok soğuk ve kuru; iğne yapraklarını kışın döken karaçam ormanı.",
    "ornek": "Doğu Sibirya karaçam ormanları",
    "renk": [
-    70,
-    96,
+    73,
+    93,
     84
    ],
    "pay": 0.01
@@ -101,9 +101,9 @@
    "ne": "Ilık, kurak yaz; kuraklığa dayanıklı sert yapraklı çalı ve seyrek ağaç.",
    "ornek": "Akdeniz kıyıları, Kaliforniya chaparral'ı",
    "renk": [
-    128,
-    120,
-    56
+    123,
+    116,
+    65
    ],
    "pay": 0.0201
   },
@@ -112,9 +112,9 @@
    "ne": "Sıcak ve yarı kurak, yağışı yazın; kuraklığa dayanıklı dikenli çalı, seyrek ağaç ve ot.",
    "ornek": "Sahel, Hindistan'ın dikenli çalılıkları, Brezilya Caatinga'sı",
    "renk": [
-    178,
-    140,
-    82
+    169,
+    139,
+    92
    ],
    "pay": 0.0604
   },
@@ -123,9 +123,9 @@
    "ne": "Soğuk kışlı, yarı kurak; uzun ya da kısa otlu ağaçsız ova.",
    "ornek": "Kazak ve Moğol bozkırı, Kuzey Amerika çayırları",
    "renk": [
-    214,
-    186,
-    104
+    205,
+    182,
+    117
    ],
    "pay": 0.1432
   },
@@ -135,8 +135,8 @@
    "ornek": "Kuzey Kanada, Sibirya kıyısı; dağlarda ağaç sınırının üstü",
    "renk": [
     150,
-    152,
-    142
+    151,
+    143
    ],
    "pay": 0.0836
   },
@@ -145,9 +145,9 @@
    "ne": "Sıcak ve çok az yağışlı; seyrek çalı ya da çıplak toprak.",
    "ornek": "Sahra, Arabistan",
    "renk": [
-    238,
-    212,
-    150
+    230,
+    210,
+    160
    ],
    "pay": 0.0386
   },
@@ -156,9 +156,9 @@
    "ne": "Az yağışlı, kışı soğuk; seyrek çalı (pelin, geven).",
    "ornek": "Gobi, Tibet'in kuzeyi, Patagonya",
    "renk": [
-    206,
-    188,
-    156
+    201,
+    187,
+    161
    ],
    "pay": 0.1603
   },
@@ -167,9 +167,9 @@
    "ne": "Kışı uzun ve kurak, yağışı yazın; kışın yaprağını döken seyrek ağaçların altında ot ve çalı. İklim kurak sayılmaz ama ağaçlar kapalı orman oluşturamaz.",
    "ornek": "Hindistan'ın kuru yaprak döken ormanları, Güney Afrika bushveld'i",
    "renk": [
-    112,
-    122,
-    46
+    108,
+    116,
+    55
    ],
    "pay": 0.0793
   },
@@ -178,9 +178,9 @@
    "ne": "Kalıcı kar ve buz ya da bitkilerin yaşayamayacağı kadar soğuk.",
    "ornek": "Antarktika, Grönland; en yüksek zirveler",
    "renk": [
-    244,
+    245,
     247,
-    250
+    249
    ],
    "pay": 0.0199
   },
@@ -189,9 +189,9 @@
    "ne": "Ofiyolitin serpantinit toprağı (magnezyum çok, kalsiyum az, nikel) kapalı ormana izin vermez; iklim orman kaldırsa da bodur ağaç, çalı ve bu toprağa özgü otlar.",
    "ornek": "Klamath Dağları (Kaliforniya), Yeni Kaledonya makisi, Balkanların serpantin tepeleri",
    "renk": [
-    106,
-    112,
-    84
+    105,
+    110,
+    87
    ],
    "pay": 0.0011
   }
@@ -202,9 +202,9 @@
    "ne": "Ağaç tacı yeri büyük ölçüde örter; orman tabanı gölgede.",
    "ornek": "Amazon, Karadeniz ormanları, tayga",
    "renk": [
-    34,
-    92,
-    56
+    39,
+    86,
+    57
    ],
    "pay": 0.3252
   },
@@ -213,9 +213,9 @@
    "ne": "Dağınık ağaçlar arasında ot ya da çalı; savan, seyrek orman, orman ile tundra arası geçiş.",
    "ornek": "Serengeti, Akdeniz meşeliği, Kanada'nın kuzey orman sınırı",
    "renk": [
-    104,
-    132,
-    56
+    103,
+    125,
+    64
    ],
    "pay": 0.1475
   },
@@ -224,9 +224,9 @@
    "ne": "Sık çalı; ağaç yok ya da çok az, ot çalı altında kalır.",
    "ornek": "Akdeniz makisi, Kaliforniya şaparalı",
    "renk": [
-    150,
-    136,
-    78
+    144,
+    133,
+    87
    ],
    "pay": 0.0475
   },
@@ -235,9 +235,9 @@
    "ne": "Ağaçsız ot örtüsü: bozkır, çayır, prerinin açık ufku.",
    "ornek": "Kazak bozkırı, Büyük Ovalar, Pampa",
    "renk": [
-    180,
-    192,
-    92
+    175,
+    185,
+    105
    ],
    "pay": 0.1575
   },
@@ -247,8 +247,8 @@
    "ornek": "Yamal, Kuzey Kanada",
    "renk": [
     150,
-    154,
-    142
+    153,
+    143
    ],
    "pay": 0.0836
   },
@@ -257,9 +257,9 @@
    "ne": "Aralıklı çalı ve ot öbekleri; aralarda toprak görünür.",
    "ornek": "Avustralya içi, Büyük Havza, Gobi kenarı",
    "renk": [
-    206,
-    186,
-    136
+    200,
+    184,
+    144
    ],
    "pay": 0.198
   },
@@ -268,9 +268,9 @@
    "ne": "Bitki yok denecek kadar az: kum, taş, kaya ya da buz.",
    "ornek": "Sahra içi, Antarktika",
    "renk": [
-    236,
-    220,
-    182
+    231,
+    219,
+    188
    ],
    "pay": 0.0407
   }

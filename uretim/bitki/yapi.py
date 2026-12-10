@@ -33,7 +33,7 @@ YAPI = {k: v[:-1] + (_ton(v[-1]),) for k, v in YAPI.items()}  # 9 Aralık: renk 
 # 9 Aralık, KATMAN_TASARIMI 3. aşama (sahibi görselle: "Yeni paleti al"): Görünüm'ün doğal renk aileleri; aynı ailedeki
 # sınıflar yakın tonlarda (ılıman orman taze yeşiller, kuzey ormanı koyu deniz yeşili, çöl kum, bozkır saman)
 YAPI_RENK = {1: (34, 92, 56), 2: (104, 132, 56), 3: (150, 136, 78), 4: (180, 192, 92), 5: (150, 154, 142), 6: (206, 186, 136), 7: (236, 220, 182)}
-YAPI = {k: v[:-1] + (YAPI_RENK[k],) for k, v in YAPI.items()}
+YAPI = {k: v[:-1] + (_ton(YAPI_RENK[k], 0.8, 0.0),) for k, v in YAPI.items()}   # 10 Aralık, sahibi: "Doygunluğu biraz azaltabiliriz"
 YAPI_AD = {c: v[0] for c, v in YAPI.items()}
 
 # varsayılan eşikler (yapi_ayar.json yoksa); anlamları yapi_sinifla'da

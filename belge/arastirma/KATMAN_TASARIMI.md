@@ -350,3 +350,6 @@ palet (aynı ailedeki sınıflar yakın tonlarda: tropik orman mavimsi koyu yeş
 taze yeşiller, kuzey ormanı koyu deniz yeşili, maki ve çalılık zeytin kahve, bozkır saman, tundra gri yeşil, çöl kum, buz
 beyaz; topluluk kendi biyomunun rengiyle; en yakın iki biyom arasında ΔE 9). Sahibi: "Yeni paleti al". Tür zenginliği için
 üç renk geçişi sunuldu (şimdiki mordan sarıya, soğuktan sıcağa, açık yeşilden koyuya); sahibi: "Şimdiki".
+
+**3. aşama, doygunluk (10 Aralık):** sahibi: "Doygunluğu biraz azaltabiliriz". Biyom, örtü yapısı ve topluluk renklerinin
+doygunluğu %20 azaltıldı (`_ton(renk, 0.8, 0)`); Görünüm ve zenginlik değişmedi.
