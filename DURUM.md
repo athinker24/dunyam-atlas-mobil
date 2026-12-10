@@ -64,7 +64,8 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
   sıkıntılı"): araştırma ve plan `belge/arastirma/SU_TASARIMI.md`. Kararlar: "Çizgi verisi ve çizim", kalınlık "Debiyle,
   sürekli", "Düğme kalsın", yatak "Evet, hafifçe". 1-3. aşama yapıldı (çizgi D8'e yakın ve sık, alüvyon çizgiden ince
   ızgarada, hafif yatak oyması, WebGL nehirleri); 4. aşama: göller haritanın içinde, denizle aynı derinlik renkleriyle; 5. aşama: nehir kıyıda kırpılır, gölden
-  çıkan kol göl kıyısından başlar. Kalan: Gerçek Dünya (6).
+  çıkan kol göl kıyısından başlar. Kalan: Gerçek Dünya (6). Son düzeltmelerden sonra zincir (su dokusu, kaya, bitki,
+  toprak, tarım, hayvan, görünüm, genel haritalar) yeniden koşuldu: paylar en çok 0,01 puan değişti, bozkır %43,4 ve %39,2.
 
 ## Yayında (main)
 
