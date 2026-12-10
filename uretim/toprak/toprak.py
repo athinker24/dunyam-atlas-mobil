@@ -110,7 +110,7 @@ TOPRAK = {k: v[:-1] + (_ton(v[-1]),) for k, v in TOPRAK.items()}  # 9 Aralık: r
 # (JRC toprak atlaslarını izler), doygunluk %30 az. 15 buz ve çıplak kaya WRB'de yok (beyaz); 18 rendzik Leptosol, Leptosol
 # grisinin mavimsi tonu (VARSAYIM)
 TOPRAK_RENK = {1: (255, 135, 33), 2: (255, 190, 190), 3: (247, 152, 4), 4: (250, 132, 132), 5: (254, 190, 0), 6: (12, 217, 0), 7: (145, 77, 53), 8: (202, 147, 127), 9: (75, 61, 172), 10: (254, 244, 0), 11: (209, 209, 209), 12: (254, 0, 0), 13: (254, 0, 250), 14: (0, 254, 253), 15: (236, 240, 244), 16: (197, 0, 255), 17: (245, 212, 161), 18: (186, 196, 214), 19: (254, 227, 164), 20: (112, 107, 102), 21: (128, 131, 217)}
-TOPRAK = {k: v[:-1] + (_ton(TOPRAK_RENK[k], 0.7, 0.0),) for k, v in TOPRAK.items()}
+TOPRAK = {k: v[:-1] + (_ton(TOPRAK_RENK[k], 0.55, 0.0),) for k, v in TOPRAK.items()}   # 10 Aralık, sahibi: "Rengi biraz daha soluk olsa daha iyi olur" (%30 → %45 az doygun)
 
 EGIM_ESIK = 220.0    # m/hücre (~9.5 km, 2 hücrelik Gauss yumuşatmalı): bu üstü Leptosol (dağlık). Kalibrasyon 27 Eylül:
                       # karanın 85. yüzdelik dilimi (kara medyanı ~950 m, Dünya'dan bilerek

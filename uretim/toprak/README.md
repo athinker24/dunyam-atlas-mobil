@@ -187,3 +187,4 @@ Sahibi bütün sınıflı katmanlar için: "Hiç biri güzel gözükmüyor. Okun
 bugünkü renklerde topraklar neredeyse hep kahve tonundaydı. Görselle seçtiği "2: WRB, %30 sakin": WRB 2022 Ek 6'nın toprak grubu
 renkleri (JRC atlaslarını izler), doygunluk %30 az (`TOPRAK_RENK`). Buz ve çıplak kaya beyaz; rendzik Leptosol mavimsi gri
 (VARSAYIM: WRB'de ayrı renk yok).
+Sonra sahibi: "Rengi biraz daha soluk olsa daha iyi olur": doygunluk %45 az.

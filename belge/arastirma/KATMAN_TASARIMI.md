@@ -362,3 +362,4 @@ kızıl gri), tam ve %20 az doygun iki sürüm görselle sunuldu; sahibi: "Jeolo
 **4. aşama, Toprak (10 Aralık):** WRB 2022 Ek 6 renkleri (aynen, %30 sakin, %55 sakin) görselle sunuldu; sahibi: "2: WRB, %30
 sakin". `toprak.py` `TOPRAK_RENK`. Buz ve çıplak kaya beyaz; rendzik Leptosol, Leptosol grisinin mavimsi tonu (VARSAYIM).
 Paylar değişmedi.
+Sonra sahibi: "Rengi biraz daha soluk olsa daha iyi olur": doygunluk %45 az.
