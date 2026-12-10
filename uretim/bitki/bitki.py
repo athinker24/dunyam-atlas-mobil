@@ -368,7 +368,7 @@ def main():
     G = ince.Izgara(lat, lon, kara)
     zf, kara_hi = G.arazi()
     I = ince.iklim(d, G, zf)
-    golf = G.maske(gol)
+    golf = G.goller()   # uygulamanın çizdiği göl çokgenleri (10 Aralık; ince.Izgara.goller)
     karaf = (kara_hi >= 0.5) & ~golf
     _, ay_gun = akim.ay_gunleri(w)
     T = I["Tay"]

@@ -375,7 +375,7 @@ def main():
     G = ince.Izgara(lat, lon, kara)
     I = ince.ince_oku()
     assert I["k"].shape == G.shape, "bitki/_bitki_ince.npz eski: önce bitki/bitki.py"
-    karaf = I["kara"] & ~G.maske(disa["gm"])
+    karaf = I["kara"]   # göller bitki_ince'de çıkarıldı (uygulamanın göl çokgenleri, ince.Izgara.goller; 10 Aralık)
     kf = ince_siniflandir(G, I, ince.nehirler(G, (NEHIR_Q,)), z, q, kapali, alfa, lat, lon, kaya_oku(G.kesit, G.shape, tur=True))
     kf[I["buzul"]] = 15
     kf[~karaf] = 0

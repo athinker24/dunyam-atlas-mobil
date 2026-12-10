@@ -69,6 +69,23 @@ class Izgara:
         """Kaba maske ince ızgaraya, yumuşak sınırla (ara değer >= 0,5)."""
         return self.ara(np.asarray(m, np.float32), doldur=False) >= 0.5
 
+    def goller(self):
+        """Göl maskesi uygulamanın çizdiği göl çokgenlerinden (data/su.json, 0,01° hassas). 10 Aralık: önceden kaba
+        göl maskesi büyütülüyordu (maske); basamaklı kenarı çokgenden taşınca yaşam katmanlarında boş kalan şerit
+        haritada göl kıyısında zemin rengiyle görünüyordu (sahibi: "Göllerin asıl şekli ile uygulamadaki şekli bazen
+        eşleşmiyor"). Su zinciri bu dosyayı yazmamışsa hata verir (sessiz yedek yok)."""
+        from PIL import Image, ImageDraw
+        su = json.load(open(os.path.join(_Y.DATA, "su.json"), encoding="utf-8"))
+        H, W = len(self.lat), len(self.lon)
+        la0, dla = self.lat[0], self.lat[1] - self.lat[0]; lo0, dlo = self.lon[0], self.lon[1] - self.lon[0]
+        im = Image.new("1", (W, H), 0); dr = ImageDraw.Draw(im)
+        for g in su["goller"]:
+            for c in g["c"]:
+                X = np.cumsum(c[0::2]) / 100.0; Y = np.cumsum(c[1::2]) / 100.0
+                # piksel merkezi PIL'de i + 0,5
+                dr.polygon([((x - lo0) / dlo + 0.5, (y - la0) / dla + 0.5) for x, y in zip(X, Y)], fill=1)
+        return np.array(im)
+
     def arazi(self):
         """İnce yükseklik (m, deniz seviyesine göre) ve haritanın kara oranı (0-1)."""
         import uret, doku
