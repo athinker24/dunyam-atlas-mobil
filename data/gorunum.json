@@ -6,7 +6,7 @@
   43.25275150602409,
   64.95964071428571
  ],
- "kodlar": "gorunum.png doğal renk portresi (dogal.py; paletli, 255 renk, indeks tür değil); gorunum_veri.png R = tür, G = yer şekli (1 ova, 2 plato, 3 tepe, 4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz) + 16 × doğal örtü (dogal listesi sırası, 1'den)",
+ "kodlar": "gorunum.png doğal renk portresi (dogal.py; paletli, 255 renk, indeks tür değil); gorunum_tur.png paletli, indeks = tür; gorunum_veri.png R = tür, G = yer şekli (1 ova, 2 plato, 3 tepe, 4 dağ) × 8 + örtü yapısı (bitki.json yapilar), B = yüzey çökel türü (kaya.json ortu_turleri; 0 örtüsüz) + 16 × doğal örtü (dogal listesi sırası, 1'den)",
  "turler": {
   "1": {
    "kod": "buz",

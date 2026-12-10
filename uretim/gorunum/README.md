@@ -5,7 +5,7 @@ girdi. Çerçeve: `belge/arastirma/GORUNUM.md`.
 
 | dosya | ne |
 |---|---|
-| `gorunum.py` | görünüm türleri → `data/gorunum.png`, `gorunum_veri.png`, `gorunum.json` (aşağıda) |
+| `gorunum.py` | görünüm türleri → `data/gorunum.png` (doğal renk portresi), `gorunum_tur.png` (türler, kendi renkleriyle), `gorunum_veri.png`, `gorunum.json` (aşağıda) |
 | `yersekli.py`, `yersekli_ayar.py` (gerçek Dünya'da ayar → `yersekli_ayar.json`), `yersekli_dunyam.py` | Hammond yer şekli sınıfları → `yersekli.png`, `yersekli_veri.png`, `yersekli_pay.json` |
 | `toprak_kalinlik.py`, `toprak_kalinlik_ayar.py` (→ `toprak_kalinlik_ayar.json`), `toprak_kalinlik_dunyam.py` | kayalık ve toprak kalınlığı → `toprak_kalinlik.png`, `toprak_kalinlik_veri.png`, `toprak_kalinlik_pay.json`; kaya haritasını okur |
 
@@ -252,6 +252,11 @@ değişmedi; kartta ve gorunum.json'da. `gorunum.py` sonunda `dogal.portre` ça�
 
 İkinci tur (9 Aralık): sahibi "Bulanık gibi gözüküyor. Ayrıca ayırt edilebilirlik çok düşük"; görselle seçtiği "2: keskin,
 ayırt edilir": paylar σ 0,6, renk alanları σ 1 ince piksel, `dogal.AYIRT` paleti.
+
+Ayrıntılı seçenek (10 Aralık, sahibi: "Görünüm katmanına bir de detaylı görüntü seçeneği ekleyelim"): `gorunum.py` türleri
+ayrıca kendi renkleriyle (`_palet`) paletli `data/gorunum_tur.png`'ye yazar (indeks = tür). Uygulamada Görünüm lejantında
+"Doğal renk" (varsayılan) ve "Türler" düğmeleri; Türler'de lejant paya göre bütün türler (%0,05'ten büyük, 64), çağrı türün
+adını yazar. Portre ve veri görseli bayt bayt aynı kaldı. Uzak ölçekte genel harita yok (portrede olduğu gibi).
 
 Üçüncü tur (9 Aralık): sahibi yakında "Çok bulanık"; görselle "Yumuşatma yok": `dogal.portre(0, 0, "ayirt")`.
 

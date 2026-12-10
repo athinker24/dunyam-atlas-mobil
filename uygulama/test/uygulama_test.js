@@ -191,6 +191,22 @@ const RENK = async () => { const A = window.__atlas, a = [];
         denetle("Gorunum portresi GL dokusuyla ciziliyor, cagri ortu ve tur adi, lejantta dogal ortuler", fark > 20 && tur && lej >= 6 && lej <= 12 && /karışımı/.test(lejU.t), `piksel ${pY} -> ${pG}, cagri ${t.trim().slice(0, 70)}, lejant ${lej}`);
         denetle("Uzak olcek: Gorunum portresinin genel haritasi yok, uzak ve yakin lejant ayni", dU.genel === null && dU.uzak && !dY.uzak && lejU.n === lej && pU[3] > 0,
           JSON.stringify({ uzak: dU.genel, lejant: lejU.n, yakin: dY.uzak, tur: lej }));
+        // ayrıntılı seçenek (10 Aralık): Türler seçilince harita değişir, lejantta türler, çağrı tür adı
+        const pD = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]);
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        const tvar = await p.evaluate(() => { const b = document.querySelector("[data-gorunummod=tur]"); if (b) b.click(); return !!b; }); await bekle(3000);
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        const tl = await p.evaluate(() => ({ n: document.querySelectorAll("#aciklama .lj-s").length, alt: document.querySelector("#hud-alt").textContent }));
+        await p.keyboard.press("Escape"); await bekle(300);
+        const pT = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nk.x, nk.y]);
+        await p.touchscreen.tap(nk.x, nk.y); await bekle(1500);
+        const tc = await p.evaluate(() => document.querySelector("#cagri").textContent);
+        const ft = Math.abs(pD[0] - pT[0]) + Math.abs(pD[1] - pT[1]) + Math.abs(pD[2] - pT[2]);
+        denetle("Gorunum Turler secenegi: harita degisir, lejantta turler, cagri tur adi", tvar && ft > 0 && tl.n >= 30 && /türleri/.test(tl.alt) && Object.values(gj.turler).some(g => tc.includes(g.ad)),
+          JSON.stringify({ tvar, ft, lej: tl.n, alt: tl.alt, cagri: tc.trim().slice(0, 50) }));
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        await p.evaluate(() => { const b = document.querySelector("[data-gorunummod=dogal]"); if (b) b.click(); }); await bekle(500);
+        await p.keyboard.press("Escape"); await bekle(300);
         await kad("Köppen"); await bekle(300);
       }
       // Kaya (8 Aralik): GL dokusuyla cizilir; cagri kaya grubu ve il adi, ayrinti kartinin Yeryuzu bolumunde Kaya satiri

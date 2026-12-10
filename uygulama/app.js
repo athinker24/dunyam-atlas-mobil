@@ -142,7 +142,7 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  ayrinti:true, dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", bitkiMod:"biyom"},
+  ayrinti:true, dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", bitkiMod:"biyom", gorunumMod:"dogal"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Eylul 2026: birlesik kabartma varsayilan oldu. Eski surumde "editor"
 // kaydedilmis telefonlar bir kez birlesige gecer; sonra secim kullanicinin.
@@ -1275,6 +1275,11 @@ function baslat(J, resimler){
      kayalık, bitki yapısı, iklim ve suyun bileşimi). Toprakla aynı çizim yolu: data/gorunum.png paletli, kart
      data/gorunum_veri.png'den (R = tür). */
   const GRJ = resimler.gorunumJ, GR = GRJ && resimler.gorunum ? resimler.gorunum : null;
+  // ayrıntılı seçenek (10 Aralık, sahibi: "Görünüm katmanına bir de detaylı görüntü seçeneği ekleyelim"): her tür kendi
+  // rengiyle (data/gorunum_tur.png, indeks = tür)
+  const gorunumTur = () => ayar.gorunumMod === "tur" && !!GR && !!resimler.gorunumTur;
+  const gorunumRes = () => gorunumTur() ? resimler.gorunumTur : GR;
+  const gorunumKat = () => gorunumTur() ? "gorunum|t" : "gorunum";
   function gorunumOku(lon, lat){
     const V = GR && veriGorsel("gorunum_veri"); if(!V) return null;
     const K = GRJ.kesit, W2 = V.naturalWidth, H2 = V.naturalHeight;
@@ -1284,7 +1289,7 @@ function baslat(J, resimler){
     const p = pikselOku(V, x, y), t = GRJ.turler[p[0]], d = GRJ.dogal && GRJ.dogal[(p[2] >> 4) - 1];
     return t ? {...t, _g: p[1], _b: p[2] & 15, _d: d || null} : null; }
   // haritadaki rengin kendisi (portre; balon ve kartın renk kutusu haritayla aynı olsun, 9 Aralık)
-  function gorunumRenk(lon, lat){ const p = katRenk("gorunum", GR, GRJ.kesit, {lon, lat}); return p && p[3] > 128 ? `rgb(${p[0]},${p[1]},${p[2]})` : null; }
+  function gorunumRenk(lon, lat){ const p = katRenk(gorunumKat(), gorunumRes(), GRJ.kesit, {lon, lat}); return p && p[3] > 128 ? `rgb(${p[0]},${p[1]},${p[2]})` : null; }
   // "neden": türün bileşenleri (gorunum_veri G = yer şekli × 8 + örtü yapısı, B = yüzey çökel türü; 0 örtüsüzse ana kaya)
   const YS_AD = {1: "ova", 2: "plato", 3: "tepe", 4: "dağ"};
   function gorunumNeden(t, lon, lat){
@@ -1297,7 +1302,7 @@ function baslat(J, resimler){
     const nd = gorunumNeden(t, lon, lat), rk = gorunumRenk(lon, lat) || `rgb(${t.renk.join(",")})`;
     // başlık haritada görünen örtü (renkle aynı), altında görünüm türü ve tarifi (9 Aralık, sahibi: "Görünüm katmanında
     // renkler ile tıklandığında çıkan şeyler birbirine uymuyor")
-    return kalem("Görünüm", t._d ? `${t._d.ad} · ${t.ad}` : t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}.</p>`
+    return kalem("Görünüm", t._d && !gorunumTur() ? `${t._d.ad} · ${t.ad}` : t.ad, `<p>${t.ne}</p><p class="soluk">Dünya'da: ${t.ornek}.</p>`
       + (nd ? `<p class="soluk">Bileşenler: ${nd}.</p>` : ""), rk);
   }
 
@@ -1377,7 +1382,7 @@ function baslat(J, resimler){
     const m = ayar.araziMod;
     if(m === "bitki" && BI) return [bitkiRes(), BJ.kesit, bitkiYapi() ? "bitki|y" : "bitki"];
     if(m === "toprak" && TP) return [TP, TPJ.kesit, "toprak"];
-    if(m === "gorunum" && GR) return [GR, GRJ.kesit, "gorunum"];
+    if(m === "gorunum" && GR) return [gorunumRes(), GRJ.kesit, gorunumKat()];
     if(m === "kaya" && KY) return [kayaRes(), KYJ.kesit, "kaya|" + (kayaYuzey() ? "y" : "a")];
     if(m === "tarim" && TR){ const r = tarimRes(); return [r[0], TRJ.kesit, "tarim|" + r[1] + r[2]]; }
     if(m === "hayvan" && HY) return [hayvanRes(), HYJ.kesit, "hayvan|" + (hayvanRes() === HY ? "t" : "z")];
@@ -1828,7 +1833,7 @@ function baslat(J, resimler){
       yagis: ay || "yıllık toplam",
       kar: ay ? `${ay} ortasında yerdeki kar` : "kar örtülü ay sayısı",
       dolasim: (ayar.dolZemin === "hiz" ? "rüzgâr hızı" : "deniz sıcaklığı") + " · " + (ay || "yıllık"),
-      arazi: m === "levha" ? "sınırlar ve volkanlar" : m === "bitki" ? (bitkiYapi() ? "örtü yapısı · ağaç, çalı, ot" : "iklime göre doğal örtü") : m === "toprak" ? "WRB toprak türleri" : m === "gorunum" ? "yer şekli, kaya, bitki ve iklimin bileşimi" : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
+      arazi: m === "levha" ? "sınırlar ve volkanlar" : m === "bitki" ? (bitkiYapi() ? "örtü yapısı · ağaç, çalı, ot" : "iklime göre doğal örtü") : m === "toprak" ? "WRB toprak türleri" : m === "gorunum" ? (gorunumTur() ? "görünüm türleri · her tür kendi renginde" : "yer şekli, kaya, bitki ve iklimin bileşimi") : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
     // küçük lejant: sürekli ölçekte şerit ve iki uç, sınıflıda en geniş sınıfların payı kadar dilimler
@@ -1842,7 +1847,7 @@ function baslat(J, resimler){
     else if(katman === "arazi" && m === "levha"){ serit = KSERIT.levha; u0 = `${Object.keys(D.tk.levhalar).length} levha`; }
     else if(katman === "arazi" && m === "bitki" && BJ){ const [s, b] = pay(bitkiSinif()); serit = s; u0 = b.ad.replace(/ \(.*\)/, ""); u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "kaya" && KYJ){ const [s, b] = pay(kayaPaylar()); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
-    else if(katman === "arazi" && m === "gorunum" && GRJ){ const [s, b] = pay(GRJ.dogal || GRJ.turler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
+    else if(katman === "arazi" && m === "gorunum" && GRJ){ const [s, b] = pay(gorunumTur() ? GRJ.turler : GRJ.dogal || GRJ.turler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "toprak" && TPJ){ const [s, b] = pay(TPJ.topraklar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ && !(ayar.hayvanMod === "zengin" && resimler.hayvanZengin)){ const [s, b] = pay(HYJ.topluluklar); serit = s; u0 = b.kisa || b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ){ serit = kucukSerit(Object.values(HYJ.zenginlik).map(z => `rgb(${z.renk.join(",")})`)); u0 = "az tür"; u1 = "çok tür"; }
@@ -1908,7 +1913,7 @@ function baslat(J, resimler){
       const top = l.reduce((x, [, t]) => x + t.pay, 0);
       h += `<div class="lj-a"><div class="lj-b"><i style="background:linear-gradient(90deg,${l.map(([, t]) => `rgb(${t.renk.join(",")})`).join(",")})"></i>${ad} <b>${yuzde(top)}</b></div>`
         + l.map(([, t]) => sat(t, true)).join("") + `</div>`; }
-    const kalan = Object.entries(o).filter(([k, t]) => !kul.has(k) && t && t.renk && t.pay >= esik);
+    const kalan = Object.entries(o).filter(([k, t]) => !kul.has(k) && t && t.renk && t.pay >= esik).sort((a, b) => b[1].pay - a[1].pay);
     h += kalan.map(([, t]) => `<div class="lj-a">${sat(t)}</div>`).join("");
     return `<div class="lj">${h}</div>`; }
   function aciklamaYaz(){
@@ -1994,9 +1999,15 @@ function baslat(J, resimler){
     if(katman==="arazi" && GR && ayar.araziMod==="gorunum"){
       // doğal lejant (9 Aralık, uretim/gorunum/dogal.py): harita örtülerin karışımıyla boyanır; ana renkler ve payları.
       // Türler (~60) kartta ve aşağıdaki açılır listede
+      const tl = Object.values(GRJ.turler).filter(t => t.pay >= 0.0005).sort((a, b) => b.pay - a.pay);
+      const sec = resimler.gorunumTur ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Görünüm haritası">`
+        + [["dogal","Doğal renk"],["tur","Türler"]].map(([k, t]) => `<button role="radio" data-gorunummod="${k}" aria-checked="${gorunumTur() ? k==="tur" : k==="dogal"}">${t}</button>`).join("") + `</div></div>` : "";
+      if(gorunumTur()){
+        el.innerHTML = araziSec + sec + lejantAile(GRJ.turler, [], 0.0005)
+          + `<p class="soluk" style="margin:6px 0 0;font-size:12px">${tl.length} görünüm türü, her biri kendi renginde. Dokununca kartta tarifi ve Dünya'dan bir örnek.</p>`;
+        return; }
       if(GRJ.dogal){ const d = GRJ.dogal.filter(t => t.pay >= 0.005);
-        const tl = Object.values(GRJ.turler).filter(t => t.pay >= 0.0005).sort((a, b) => b.pay - a.pay);
-        el.innerHTML = araziSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">`
+        el.innerHTML = araziSec + sec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden">`
           + d.map(t => `<span><i style="background:rgb(${t.renk.join(",")})"></i>${t.ad} <b>%${Math.round(t.pay*100)}</b></span>`).join("")
           + `</div><p class="soluk" style="margin:6px 0 0;font-size:12px">Renk, ağaç, ot, çalı ve çıplak zeminin karışımı; geçişler doğadaki gibi yumuşak. Dokununca kartta görünüm türü (${tl.length} tür), tarifi ve Dünya'dan bir örnek.</p>`;
         return; }
@@ -2037,6 +2048,8 @@ function baslat(J, resimler){
     if(hm){ ayar.hayvanMod = hm.dataset.hayvanmod; ayarYaz(); katmanSec("arazi"); }
     const bm = e.target.closest("[data-bitkimod]");
     if(bm){ ayar.bitkiMod = bm.dataset.bitkimod; ayarYaz(); katmanSec("arazi"); }
+    const gm = e.target.closest("[data-gorunummod]");
+    if(gm){ ayar.gorunumMod = gm.dataset.gorunummod; ayarYaz(); katmanSec("arazi"); }
     const km = e.target.closest("[data-kayamod]");
     if(km){ ayar.kayaMod = km.dataset.kayamod; ayarYaz(); katmanSec("arazi"); }
     if(ts){ ayar.tarimSu = ts.dataset.tarimsu; ayarYaz(); katmanSec("arazi"); }
@@ -2240,7 +2253,7 @@ function baslat(J, resimler){
         alt: o.ortu && kayaYuzey() ? `altında ${o.ana.ad.toLocaleLowerCase("tr-TR")}` : o.il ? o.il.ad + (o.ortu ? " · üstü örtülü" : "") : iklim};
       const t = renkSinif(kayaPaylar(), katAyrinti()[2], kayaRes(), KYJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
     if(m === "gorunum" && GR){ const t = gorunumOku(n.lon, n.lat); if(t) return {renk: gorunumRenk(n.lon, n.lat) || `rgb(${t.renk.join(",")})`,
-      bas: t._d ? t._d.ad : t.ad, alt: t._d ? t.ad : t.ornek.split(",")[0] + " gibi"}; }
+      bas: t._d && !gorunumTur() ? t._d.ad : t.ad, alt: t._d && !gorunumTur() ? t.ad : t.ornek.split(",")[0] + " gibi"}; }
     if(m === "toprak" && TP){ const t = renkSinif(TPJ.topraklar, "toprak", TP, TPJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
     if(m === "hayvan" && HY){ const zen = ayar.hayvanMod === "zengin" && resimler.hayvanZengin;
       const t = renkSinif(zen ? HYJ.zenginlik : HYJ.topluluklar, "hayvan|" + (zen ? "z" : "t"), hayvanRes(), HYJ.kesit, n);
@@ -2839,7 +2852,7 @@ function baslat(J, resimler){
     if(resimler.yukseklik) isEkle(indeksle(resimler.yukseklik, "yuk", v => { yukDizi = v; }));
     const isler = [() => karAl(D), () => gunlukAl(D), () => gorAl("sicaklik", -1), () => gorAl("yagis", -1), () => gorAl("arazi", -1),
       () => gorAl("kar", -1), () => D.dol && gorAl("dolasim", -1), () => karHazirla(-1, false),
-      isle("bitki", BI), isle("bitki|y", resimler.bitkiYapi), isle("toprak", TP), isle("gorunum", GR), isle("kaya|a", KY), isle("kaya|y", resimler.kayaYuzey), isle("tarim|tarim_veri", TR), isle("hayvan|t", HY),
+      isle("bitki", BI), isle("bitki|y", resimler.bitkiYapi), isle("toprak", TP), isle("gorunum", GR), isle("gorunum|t", resimler.gorunumTur), isle("kaya|a", KY), isle("kaya|y", resimler.kayaYuzey), isle("tarim|tarim_veri", TR), isle("hayvan|t", HY),
       isle("tarim|tarim_yagmur_veri", resimler.tarimYagmur), isle("hayvan|z", resimler.hayvanZengin),
       isle("tarim|tarim_veri|s", resimler.tarimSistem), isle("tarim|tarim_veri|e", resimler.tarimEkin), isle("tarim|tarim_yagmur_veri|e", resimler.tarimYagmurEkin),
 
@@ -2924,7 +2937,7 @@ async function acilis(){
   let J, resimler;
   try {
     J = await veriCek();
-    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem] = await Promise.all([
+    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur] = await Promise.all([
       ...["data/doku.png","data/yukseklik.png","data/kabartma.jpg"].map(resimYukle),
       resimYukle("data/kabartma_gri.jpg").catch(() => null),     // eski veride yok
       resimYukle("data/kabartma_bir.jpg").catch(() => null),
@@ -2967,8 +2980,10 @@ async function acilis(){
       resimYukle("data/gorunum.png").catch(() => null),
       // uzak ölçeğin genel haritaları (uretim/ortak/sade.py); görseller ilk gerektiğinde (genelRes)
       fetch("data/sade.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
-      resimYukle("data/tarim_sistem.png").catch(() => null)]);
-    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem};
+      resimYukle("data/tarim_sistem.png").catch(() => null),
+      // görünüm türleri ayrıntılı harita (10 Aralık)
+      resimYukle("data/gorunum_tur.png").catch(() => null)]);
+    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekir; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi: "+tarih(J.uretim)), 600);

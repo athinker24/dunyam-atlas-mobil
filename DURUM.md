@@ -40,6 +40,11 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
    şekilde."): araştırma ve plan `belge/arastirma/KATMAN_TASARIMI.md`. Sahibinin kararları: "İçerik de", uzakta "İyi
    tasarlanmış aileler", "Önce ortak çizim". 1. aşama bitti: kabartma "D: güçlü, ton koruyan". 2. aşama bitti: Görünüm doğal renk portresi (ikinci turda "2: keskin, ayırt edilir"). 3. aşama bitti: Bitki ve Hayvan doğal renk aileleri ("Yeni paleti al"; zenginlik "Şimdiki"). 5. aşama bitti: Kaya "Jeoloji geleneği". 4. aşama bitti: Toprak WRB renkleri, %45 sakin. 6. aşama bitti: Tarım sistemleri (9 sistem, varsayılan harita). 7. aşama bitti: lejant ailelere ayrıldı, tek sütun. Yedi aşama tamam.
 
+## Dalda: `profil-hazirlik` (önizlemede, main'e alınmadı)
+
+- **Görünüm ayrıntılı seçenek** (10 Aralık, sahibi: "Görünüm katmanına bir de detaylı görüntü seçeneği ekleyelim"):
+  Görünüm → "Türler": 63 tür kendi renginde (`data/gorunum_tur.png`); varsayılan doğal renk portresi.
+
 ## Yayında (main)
 
 - **Repo düzeni** (9 Aralık, `repo-duzen` dalı, 9 Aralık main'e birleşti (sahibi: "Maine al"); sahibi: "klasör yapısını düzeltmek için bir plan kur… her şeyi kategorilere
