@@ -353,3 +353,8 @@ beyaz; topluluk kendi biyomunun rengiyle; en yakın iki biyom arasında ΔE 9). 
 
 **3. aşama, doygunluk (10 Aralık):** sahibi: "Doygunluğu biraz azaltabiliriz". Biyom, örtü yapısı ve topluluk renklerinin
 doygunluğu %20 azaltıldı (`_ton(renk, 0.8, 0)`); Görünüm ve zenginlik değişmedi.
+
+**5. aşama, Kaya (10 Aralık):** jeoloji haritalarının renk geleneği (granit ve gnays pembe-kırmızı, şist leylak, kireçtaşı mavi,
+kumtaşı sarı ve bej, volkanik turuncu ve kızıl kahve, ofiyolit yeşil, gevşek çökel açık sarı; geniş bazalt platosu için açık
+kızıl gri), tam ve %20 az doygun iki sürüm görselle sunuldu; sahibi: "Jeoloji geleneği". `kaya_taslak.py` `GRUP_RENK`,
+`ORTU_RENK`. Paylar değişmedi.

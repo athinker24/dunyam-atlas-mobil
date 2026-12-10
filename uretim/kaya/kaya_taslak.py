@@ -59,6 +59,11 @@ GRUP = {
     "aluvyon":  ("Çakıl, kum ve kil",            "gevşek çökel: ova, havza tabanı, delta, çöl kumu", (200, 214, 222)),  # su
 }
 GRUP = {k: v[:-1] + (_ton(v[-1]),) for k, v in GRUP.items()}  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
+# 10 Aralık, KATMAN_TASARIMI 5. aşama (sahibi görselle: "Jeoloji geleneği"): jeoloji haritalarının renk geleneği; granit ve
+# gnays pembe-kırmızı, şist leylak, kireçtaşı mavi, kumtaşı sarı ve bej, volkanik turuncu ve kızıl kahve, ofiyolit yeşil,
+# gevşek çökel açık sarı; geniş bazalt platosu çamurlaşmasın diye açık kızıl gri
+GRUP_RENK = {'kalkan': (214, 150, 160), 'kok': (176, 128, 180), 'granit': (222, 96, 96), 'eskikiv': (150, 130, 196), 'kivrim': (168, 172, 120), 'karbonat': (96, 160, 214), 'mermer': (190, 206, 230), 'ortu': (222, 200, 128), 'molas': (236, 212, 96), 'tuz': (206, 128, 92), 'bazalt': (166, 128, 132), 'yay': (232, 140, 64), 'yarik': (160, 84, 70), 'yesiltas': (110, 170, 120), 'ofiyolit': (50, 120, 96), 'aluvyon': (238, 232, 186)}
+GRUP = {k: v[:-1] + (GRUP_RENK[k],) for k, v in GRUP.items()}
 
 # Uygulamadaki kart için: grubun kısa açıklaması ve Dünya'dan örneği
 GRUP_BILGI = {
@@ -655,6 +660,8 @@ ORTU_TUR = [
     ("karisik", "Karışık ova çökeli", "Kökeni karışık, ince taneli ova örtüsü: eski taşkın, rüzgâr ve yamaç çökellerinin karışımı.", (218, 218, 210)),
 ]
 ORTU_TUR = [v[:-1] + (_ton(v[-1]),) for v in ORTU_TUR]  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
+ORTU_RENK = {'aluvyon': (236, 230, 184), 'kumul': (248, 226, 150), 'los': (228, 206, 152), 'buzul': (196, 200, 206), 'yamac': (200, 186, 164), 'tuzla': (242, 242, 236), 'karisik': (222, 214, 186)}
+ORTU_TUR = [v[:-1] + (ORTU_RENK[v[0]],) for v in ORTU_TUR]
 ORTU_AYAR = dict(buz_on_km=60.0, buz_on_fark=150.0, tuz_gol_km=25.0, cukur_km=60.0, cukur_dz=40.0, cukur_fark=80.0,
                  kumul_ic_km=80.0, kumul_fark=150.0, los_kaynak_km=250.0, ova_fark=60.0, yamac_fark=150.0)
 # 9 Aralık: eşikler gerçek Dünya'da GUM'a göre ayarlı (yuzey_ayar.py -> yuzey_ayar.json); dosya yoksa yukarıdaki elle seçilmişler

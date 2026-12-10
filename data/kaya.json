@@ -14,9 +14,9 @@
    "ne": "Bantlı metamorfik kaya (gnays) ve granit. Kıtanın en yaşlı çekirdeğinde, derin aşınmış düz yüzeyde açığa çıkar.",
    "ornek": "Kanada Kalkanı, Baltık Kalkanı",
    "renk": [
-    211,
-    137,
-    155
+    214,
+    150,
+    160
    ],
    "pay": 0.0572,
    "pay_ana": 0.0585
@@ -28,9 +28,9 @@
    "ne": "Yapraklanmış metamorfik kaya (şist, gnays), yer yer granit. Eski bir dağ kuşağının aşınmış kökünde.",
    "ornek": "İskoç Dağlıkları, Apalaşlar'ın Piedmont'u",
    "renk": [
-    173,
-    82,
-    123
+    176,
+    128,
+    180
    ],
    "pay": 0.1078,
    "pay_ana": 0.1243
@@ -42,9 +42,9 @@
    "ne": "İri kristalli, açık renkli derinlik kayası. Derinde soğuyan magma aşınmayla yüzeye çıkmış.",
    "ornek": "Sierra Nevada, Bohemya Masifi",
    "renk": [
-    210,
-    64,
-    64
+    222,
+    96,
+    96
    ],
    "pay": 0.0542,
    "pay_ana": 0.0597
@@ -56,9 +56,9 @@
    "ne": "Kuvarsit, şist, yer yer mermer. Yüz milyonlarca yıl önce kıvrılıp hafif metamorfizmaya uğramış tortullar.",
    "ornek": "Ural Dağları, Apalaşlar",
    "renk": [
-    132,
-    101,
-    172
+    150,
+    130,
+    196
    ],
    "pay": 0.0556,
    "pay_ana": 0.0644
@@ -70,9 +70,9 @@
    "ne": "Kumtaşı ve şeylin ardalandığı tortul (fliş). Genç dağ kuşağında kıvrılmış ve bindirmiş.",
    "ornek": "Alpler, Kafkaslar",
    "renk": [
-    100,
-    140,
-    196
+    168,
+    172,
+    120
    ],
    "pay": 0.0371,
    "pay_ana": 0.0405
@@ -84,9 +84,9 @@
    "ne": "Kalsiyum karbonattan tortul kaya. Sığ denizde birikir; platformda yatay, dağda kıvrımlı; mağara ve karst verir.",
    "ornek": "Toroslar, Dinar Alpleri",
    "renk": [
-    69,
-    180,
-    200
+    96,
+    160,
+    214
    ],
    "pay": 0.0533,
    "pay_ana": 0.0678
@@ -98,9 +98,9 @@
    "ne": "Kireçtaşının ısı ve basınçla yeniden kristalleşmesiyle oluşan iri taneli karbonat kayası. Kireçtaşı birikip sonra bir dağ oluşumunda gömüldüğü yerde, dağın aşınmış çekirdeğinde açığa çıkar.",
    "ornek": "Menderes Masifi, Carrara (Apuan Alpleri), Marmara Adası",
    "renk": [
-    211,
-    207,
-    221
+    190,
+    206,
+    230
    ],
    "pay": 0.0024,
    "pay_ana": 0.0024
@@ -112,9 +112,9 @@
    "ne": "Kumtaşı ve şeyl, yer yer kireçtaşı. Eski temelin üstünde yatay katmanlar hâlinde.",
    "ornek": "Rus Platformu, Büyük Ovalar",
    "renk": [
-    194,
-    174,
-    108
+    222,
+    200,
+    128
    ],
    "pay": 0.1694,
    "pay_ana": 0.2668
@@ -126,9 +126,9 @@
    "ne": "Çakıltaşı ve kumtaşı. Dağdan aşınan malzeme önündeki çöküntü havzasında birikir.",
    "ornek": "Po Havzası, Ganj Ovası'nın tabanı",
    "renk": [
-    218,
-    198,
-    77
+    236,
+    212,
+    96
    ],
    "pay": 0.0597,
    "pay_ana": 0.0919
@@ -140,9 +140,9 @@
    "ne": "Demir oksitle kızarmış kumtaşı ve kalın kaya tuzu katmanları. Kurak, kapalı havzalarda birikir.",
    "ornek": "Permiyen Havzası (ABD), Zechstein tuzları",
    "renk": [
-    199,
-    103,
-    63
+    206,
+    128,
+    92
    ],
    "pay": 0.0328,
    "pay_ana": 0.0664
@@ -154,9 +154,9 @@
    "ne": "Koyu, ince taneli volkanik kaya. Kısa sürede dökülen dev akıntılar basamaklı yayla kurar.",
    "ornek": "Dekkan Yaylası, Sibirya Tuzakları",
    "renk": [
-    98,
-    67,
-    108
+    166,
+    128,
+    132
    ],
    "pay": 0.0374,
    "pay_ana": 0.0936
@@ -168,9 +168,9 @@
    "ne": "Andezit (orta bileşimli volkanik kaya) ve volkan külünden tüf. Dalma-batma kuşağının volkanlarında.",
    "ornek": "And Dağları, Japonya",
    "renk": [
-    219,
-    123,
-    32
+    232,
+    140,
+    64
    ],
    "pay": 0.0373,
    "pay_ana": 0.0475
@@ -182,9 +182,9 @@
    "ne": "Bazalt akıntıları ve aralarında karasal çakıltaşı. Kıtanın yarıldığı çukurlarda.",
    "ornek": "Doğu Afrika Yarığı, Kızıldeniz kıyısı",
    "renk": [
-    139,
-    59,
-    48
+    160,
+    84,
+    70
    ],
    "pay": 0.0046,
    "pay_ana": 0.0064
@@ -196,9 +196,9 @@
    "ne": "Klorit ve epidotla yeşillenmiş metamorfik kaya (eski bazalt ve tortul). Kalkanların içindeki çok eski kuşaklarda; altın ve maden yatakları.",
    "ornek": "Abitibi (Kanada), Barberton (Güney Afrika)",
    "renk": [
-    80,
-    146,
-    90
+    110,
+    170,
+    120
    ],
    "pay": 0.0057,
    "pay_ana": 0.0064
@@ -210,9 +210,9 @@
    "ne": "Serpantinit ve peridotit (manto kayası). Karaya bindirmiş eski okyanus tabanında; toprağı cılız.",
    "ornek": "Troodos (Kıbrıs), Umman",
    "renk": [
-    31,
-    96,
-    71
+    50,
+    120,
+    96
    ],
    "pay": 0.0028,
    "pay_ana": 0.0034
@@ -224,9 +224,9 @@
    "ne": "Pekişmemiş çakıl, kum ve kil: genç örtü, altında ilin ana kayası durur. Düz ovalarda, havza tabanlarında, deltalarda ve çöllerde birikir.",
    "ornek": "Nil Deltası, Kalahari kumları, Batı Sibirya Ovası",
    "renk": [
-    174,
-    189,
-    197
+    238,
+    232,
+    186
    ],
    "pay": 0.2827,
    "pay_ana": 0.0
@@ -535,9 +535,9 @@
    "ad": "Alüvyon",
    "ne": "Nehrin taşıyıp yatağına ve taşkın ovasına bıraktığı çakıl, kum ve mil.",
    "renk": [
-    147,
-    191,
-    167
+    236,
+    230,
+    184
    ],
    "pay": 0.1436
   },
@@ -546,9 +546,9 @@
    "ad": "Kumul kumu",
    "ne": "Rüzgârın taşıyıp yığdığı ince, iyi boylanmış kum; çöllerde kum denizleri.",
    "renk": [
-    223,
-    211,
-    168
+    248,
+    226,
+    150
    ],
    "pay": 0.0385
   },
@@ -557,9 +557,9 @@
    "ad": "Lös",
    "ne": "Rüzgârın taşıdığı sarımsı toz (silt); bozkırda ve buzul önünde kalın örtüler, verimli toprak.",
    "renk": [
-    182,
-    160,
-    138
+    228,
+    206,
+    152
    ],
    "pay": 0.0101
   },
@@ -568,9 +568,9 @@
    "ad": "Buzul çökeli",
    "ne": "Buzulun bıraktığı moren ve tilit, önündeki eriyik suyunun çakıl düzlükleri.",
    "renk": [
-    171,
-    175,
-    209
+    196,
+    200,
+    206
    ],
    "pay": 0.0462
   },
@@ -579,9 +579,9 @@
    "ad": "Yamaç molozu",
    "ne": "Dik yamaçlardan kayıp yığılan köşeli moloz (kolüvyon), dağ eteklerinde.",
    "renk": [
-    133,
-    121,
-    111
+    200,
+    186,
+    164
    ],
    "pay": 0.016
   },
@@ -590,9 +590,9 @@
    "ad": "Göl ve tuzla çökeli",
    "ne": "Kurak kapalı havzalarda buharlaşan suyun bıraktığı tuz, alçı ve kil.",
    "renk": [
-    225,
-    225,
-    212
+    242,
+    242,
+    236
    ],
    "pay": 0.0036
   },
@@ -601,9 +601,9 @@
    "ad": "Karışık ova çökeli",
    "ne": "Kökeni karışık, ince taneli ova örtüsü: eski taşkın, rüzgâr ve yamaç çökellerinin karışımı.",
    "renk": [
-    192,
-    192,
-    184
+    222,
+    214,
+    186
    ],
    "pay": 0.0249
   }

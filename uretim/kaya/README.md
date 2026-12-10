@@ -231,3 +231,9 @@ Dünyam'da ayarlı eşiklerle (gevşek örtünün): alüvyon %50,8, buzul %16,3,
 tuzla %1,3. Buzul gerçek Dünya'nın aynı kapsamından (%1,6) çok yüksek. Dünyam'ın son buzul çağı buzu
 (kıta buzu dahil, karanın %8,8'i; `uretim/buzul/README.md`) altında gevşek örtü kalan yerlerin tamamı buzul çökeli sayılıyor;
 gerçek Dünya'da kıta buzunun izleri gevşek örtü kuralının eksi buz katsayısı yüzünden bu kapsamın çoğunlukla dışında. Kumul az: Dünyam'ın çöl kuşağında alçak düzlük Dünya'nınkinden az.
+
+## Renkler (10 Aralık)
+
+Sahibi bütün sınıflı katmanlar için: "Hiç biri güzel gözükmüyor. Okunabilir de değil" (`belge/arastirma/KATMAN_TASARIMI.md`).
+Görselle seçtiği "Jeoloji geleneği": kaya grupları ve yüzey çökel türleri jeoloji haritalarının renk geleneğinde
+(`GRUP_RENK`, `ORTU_RENK`); il sınırı tonu grubun koyusu olarak kaldı.
