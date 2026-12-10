@@ -48,7 +48,11 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
   kaba su ızgarasından büyütülmüş basamaklı maskeyle çıkarıyordu, uygulama çokgenle çiziyor; aradaki şerit (göl alanının
   %7'si) boş kalıp zemin rengiyle görünüyordu. Göl maskesi artık `data/su.json` çokgenlerinden (`ince.Izgara.goller`);
   bitki ve aşağısı yeniden koşuldu. Paylar en çok 0,03 puan değişti; Tuzak Çanağı bozkır biyomu %43,4 (aynı), bozkır
-  sürüleri %39,3 → %39,2.
+  sürüleri %39,3 → %39,2. İkinci tur (sahibi: "Hala bariz sapmalar var"): kıyıda kahverengi kenar, uygulamanın kara
+  oranını bir doku pikseli boyunca saydamlaştırmasından (çokgen dışında yükseklik rengi görünüyordu); çizim görsellerinde
+  göl içine 3 piksel kara sınıfı (`ince.gol_kenari`), kaba deniz ve göl hücreleri çevredeki karanın yumuşak ortalamasıyla
+  dolar (`ince.Izgara.ara`). Paylar en çok 0,01 puan değişti; bozkır %43,4 ve %39,2 (aynı). Göl dışında kalan iş: biyom ve
+  orman lekelerinin basamaklı kenarları (kaba ızgaradan gelen girdiler), ayrı bir sorun.
 
 ## Yayında (main)
 
