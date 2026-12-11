@@ -13,7 +13,7 @@
    ],
    "sira": 10,
    "tohum_16k_px": [
-    7272,
+    7270,
     2438
    ],
    "renk": [
@@ -21,7 +21,7 @@
     170,
     110
    ],
-   "kara_payi_cercevede": 0.512
+   "kara_payi_cercevede": 0.513
   },
   "Doğu Dil Levhası": {
    "kimlik": 2,
@@ -84,7 +84,7 @@
     230,
     120
    ],
-   "kara_payi_cercevede": 0.214
+   "kara_payi_cercevede": 0.217
   },
   "Ada Bloğu": {
    "kimlik": 5,
@@ -105,7 +105,7 @@
     150,
     70
    ],
-   "kara_payi_cercevede": 0.367
+   "kara_payi_cercevede": 0.425
   },
   "Doğu Havza Levhası": {
    "kimlik": 6,
