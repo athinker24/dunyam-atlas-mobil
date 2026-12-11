@@ -219,9 +219,13 @@ async function nehirYukle(){ if(NEH) return NEH;
   const j = await (await fetch("veri/nehir.json", {priority: "low"})).json(), kova = new Map();
   for(const n of j.nehirler){ let x = 0, y = 0; const m = n.p.length/2, X = new Float32Array(m), Y = new Float32Array(m);
     for(let i=0;i<m;i++){ x += n.p[2*i]; y += n.p[2*i+1]; X[i] = x/100; Y[i] = -y/100; }
-    let yol = null, gen = -1;
+    // kova: kademe, kalınlık ve 15°'lik hücre (parçanın başladığı yer); çizimde ekran dışındaki kovalar atlanır
+    let yol = null, gen = "";
     for(let i=0;i<m-1;i++){ const g = Math.round(nehTaban(Math.pow(10, n.q[Math.min(i+1, m-1)]/10))*6)/6;
-      if(g !== gen){ const a = n.k + "|" + g; if(!kova.has(a)) kova.set(a, {k: n.k, g, yol: new Path2D()}); yol = kova.get(a).yol; yol.moveTo(X[i], Y[i]); gen = g; }
+      const h = Math.floor(X[i]/15) + "," + Math.floor(Y[i]/15), a = n.k + "|" + g + "|" + h;
+      if(a !== gen){ if(!kova.has(a)) kova.set(a, {k: n.k, g, yol: new Path2D(), kutu: [1e9, 1e9, -1e9, -1e9]}); const c = kova.get(a); yol = c.yol; yol.moveTo(X[i], Y[i]); gen = a;
+        c.kutu[0] = Math.min(c.kutu[0], X[i]); c.kutu[1] = Math.min(c.kutu[1], Y[i]); c.kutu[2] = Math.max(c.kutu[2], X[i]); c.kutu[3] = Math.max(c.kutu[3], Y[i]); }
+      const c = kova.get(gen); c.kutu[0] = Math.min(c.kutu[0], X[i+1]); c.kutu[1] = Math.min(c.kutu[1], Y[i+1]); c.kutu[2] = Math.max(c.kutu[2], X[i+1]); c.kutu[3] = Math.max(c.kutu[3], Y[i+1]);
       yol.lineTo(X[i+1], Y[i+1]); } }
   NEH = [...kova.values()].sort((a, b) => b.k - a.k || a.g - b.g); cizIste(); return NEH; }
 function yolCiz(g, p, kapat){ g.moveTo((p[0]+180)*V.k*dpr + V.ox*dpr, (90-p[1])*V.k*dpr + V.oy*dpr);
@@ -486,7 +490,7 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
     if(NEH){ const enK = kmpx > 25 ? 1 : kmpx > 12 ? 2 : kmpx > 5 ? 3 : 4, b = Math.min(1, 0.45 + V.k/40);
       g.save(); g.setTransform(V.k*dpr, 0, 0, V.k*dpr, (180*V.k + V.ox)*dpr, (90*V.k + V.oy)*dpr);
       g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.8)" : "rgba(120,170,190,.78)";
-      for(const c of NEH){ if(c.k > enK) continue; g.lineWidth = c.g*b*1.25/V.k; g.stroke(c.yol); }
+      for(const c of NEH){ const u = c.kutu; if(c.k > enK || u[2] < l0 || u[0] > l1 || -u[3] > a1 || -u[1] < a0) continue; g.lineWidth = c.g*b*1.25/V.k; g.stroke(c.yol); }
       g.restore(); }
     else for(let kd=0; kd<=enKademe; kd++){ g.beginPath(); let var2 = false;
       for(const o of VEK.su.nehirler) if(o.k === kd && gor(o.kutu)){ yolCiz(g, o.p, false); var2 = true; }
@@ -1556,7 +1560,10 @@ kadran.addEventListener("click", e => { const b = e.target.closest("button[data-
   const ortadaki = () => { const m = kadran.scrollLeft + kadran.clientWidth/2;
     return kDugme.reduce((a, b) => Math.abs(b.offsetLeft + b.offsetWidth/2 - m) < Math.abs(a.offsetLeft + a.offsetWidth/2 - m) ? b : a); };
   const dur = () => { const b = ortadaki();
-    if(otoHedef){ if(b !== otoHedef && performance.now() < otoSon){ zz = setTimeout(dur, 120); return; } otoHedef = null; }
+    // tıklamayla başlayan kaydırma seçimi değiştirmez: süre dolduğunda hedefe varmadıysa (yavaş cihaz, ağır iş) hedefte
+    // kalınır ve yeniden ortalanır (11 Aralık: açılışta Tarım'a tıklayınca komşusu Toprak seçiliyordu)
+    if(otoHedef){ if(b !== otoHedef && performance.now() < otoSon){ zz = setTimeout(dur, 120); return; }
+      const h = otoHedef; otoHedef = null; if(b !== h){ kadranOrtala(false); return; } }
     katmanSec(KAT[+b.dataset.i].k, 260); };
   kadran.addEventListener("scroll", () => { if(!kr) kr = requestAnimationFrame(() => { kr = 0; const b = ortadaki(); for(const x of kDugme) x.classList.toggle("orta", x === b); });
     clearTimeout(zz); zz = setTimeout(dur, 110); }, {passive: true});
