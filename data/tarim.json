@@ -1,13 +1,13 @@
 {
  "ne": "Dünyam tarımsal verimlilik ve en uygun ekinler (tarim/tarim.py, tarim/ekin.py); yöntem TARIM.md",
  "kesit": [
-  -44.5714515060241,
+  -44.47255037650603,
   -2.0124759523809646,
   43.25275150602409,
   64.95964071428571
  ],
  "ortalama": 36.5,
- "ortalama_yagmur": 35.1,
+ "ortalama_yagmur": 35.4,
  "yukseklik": 1015,
  "rampa": [
   [
@@ -131,8 +131,8 @@
     50
    ],
    "deger": 1.0,
-   "pay": 0.3415,
-   "pay_yagmur": 0.3526
+   "pay": 0.327,
+   "pay_yagmur": 0.3356
   },
   {
    "kod": "arpa",
@@ -145,8 +145,8 @@
     77
    ],
    "deger": 0.66,
-   "pay": 0.0083,
-   "pay_yagmur": 0.0086
+   "pay": 0.0107,
+   "pay_yagmur": 0.0109
   },
   {
    "kod": "cavdar",
@@ -159,8 +159,8 @@
     64
    ],
    "deger": 0.62,
-   "pay": 0.0199,
-   "pay_yagmur": 0.0198
+   "pay": 0.0285,
+   "pay_yagmur": 0.0284
   },
   {
    "kod": "yulaf",
@@ -173,8 +173,8 @@
     99
    ],
    "deger": 0.62,
-   "pay": 0.0213,
-   "pay_yagmur": 0.0229
+   "pay": 0.0228,
+   "pay_yagmur": 0.0241
   },
   {
    "kod": "misir",
@@ -187,8 +187,8 @@
     30
    ],
    "deger": 1.22,
-   "pay": 0.1132,
-   "pay_yagmur": 0.1378
+   "pay": 0.1081,
+   "pay_yagmur": 0.1299
   },
   {
    "kod": "celtik",
@@ -201,8 +201,8 @@
     199
    ],
    "deger": 1.72,
-   "pay": 0.1281,
-   "pay_yagmur": 0.0843
+   "pay": 0.1242,
+   "pay_yagmur": 0.0853
   },
   {
    "kod": "sorgum",
@@ -215,8 +215,8 @@
     50
    ],
    "deger": 0.79,
-   "pay": 0.0058,
-   "pay_yagmur": 0.0066
+   "pay": 0.0074,
+   "pay_yagmur": 0.0081
   },
   {
    "kod": "dari",
@@ -229,8 +229,8 @@
     100
    ],
    "deger": 0.77,
-   "pay": 0.0234,
-   "pay_yagmur": 0.0241
+   "pay": 0.0235,
+   "pay_yagmur": 0.0238
   },
   {
    "kod": "patates",
@@ -243,8 +243,8 @@
     154
    ],
    "deger": 0.54,
-   "pay": 0.0005,
-   "pay_yagmur": 0.0008
+   "pay": 0.0009,
+   "pay_yagmur": 0.0014
   },
   {
    "kod": "tpatates",
@@ -257,7 +257,7 @@
     141
    ],
    "deger": 0.54,
-   "pay": 0.0005,
+   "pay": 0.0004,
    "pay_yagmur": 0.0006
   },
   {
@@ -271,8 +271,8 @@
     62
    ],
    "deger": 0.71,
-   "pay": 0.0081,
-   "pay_yagmur": 0.008
+   "pay": 0.0087,
+   "pay_yagmur": 0.0091
   },
   {
    "kod": "yam",
@@ -285,8 +285,8 @@
     74
    ],
    "deger": 0.89,
-   "pay": 0.0006,
-   "pay_yagmur": 0.0007
+   "pay": 0.0009,
+   "pay_yagmur": 0.001
   },
   {
    "kod": "nohut",
@@ -299,8 +299,8 @@
     125
    ],
    "deger": 0.63,
-   "pay": 0.0029,
-   "pay_yagmur": 0.003
+   "pay": 0.0028,
+   "pay_yagmur": 0.0029
   },
   {
    "kod": "bezelye",
@@ -313,8 +313,8 @@
     129
    ],
    "deger": 0.63,
-   "pay": 0.0147,
-   "pay_yagmur": 0.0149
+   "pay": 0.015,
+   "pay_yagmur": 0.0157
   },
   {
    "kod": "borulce",
@@ -355,8 +355,8 @@
     203
    ],
    "deger": 0.65,
-   "pay": 0.0319,
-   "pay_yagmur": 0.0322
+   "pay": 0.0299,
+   "pay_yagmur": 0.03
   },
   {
    "kod": "zeytin",
@@ -369,8 +369,8 @@
     46
    ],
    "deger": 0.76,
-   "pay": 0.0057,
-   "pay_yagmur": 0.0066
+   "pay": 0.008,
+   "pay_yagmur": 0.0092
   },
   {
    "kod": "uzum",
@@ -383,8 +383,8 @@
     85
    ],
    "deger": 0.76,
-   "pay": 0.0056,
-   "pay_yagmur": 0.0055
+   "pay": 0.006,
+   "pay_yagmur": 0.0059
   },
   {
    "kod": "hurma",
@@ -454,8 +454,8 @@
     70
    ],
    "alt": 0,
-   "pay": 0.2498,
-   "pay_yagmur": 0.2531
+   "pay": 0.2702,
+   "pay_yagmur": 0.2731
   },
   "2": {
    "ad": "Çok düşük",
@@ -467,8 +467,8 @@
     78
    ],
    "alt": 10,
-   "pay": 0.1234,
-   "pay_yagmur": 0.1258
+   "pay": 0.1214,
+   "pay_yagmur": 0.1224
   },
   "3": {
    "ad": "Düşük",
@@ -480,8 +480,8 @@
     92
    ],
    "alt": 20,
-   "pay": 0.1608,
-   "pay_yagmur": 0.1776
+   "pay": 0.1548,
+   "pay_yagmur": 0.1672
   },
   "4": {
    "ad": "Orta",
@@ -493,8 +493,8 @@
     100
    ],
    "alt": 40,
-   "pay": 0.1557,
-   "pay_yagmur": 0.1533
+   "pay": 0.1536,
+   "pay_yagmur": 0.1535
   },
   "5": {
    "ad": "Yüksek",
@@ -506,8 +506,8 @@
     90
    ],
    "alt": 60,
-   "pay": 0.23,
-   "pay_yagmur": 0.2322
+   "pay": 0.2399,
+   "pay_yagmur": 0.2393
   },
   "6": {
    "ad": "Çok yüksek",
@@ -519,8 +519,8 @@
     82
    ],
    "alt": 80,
-   "pay": 0.0622,
-   "pay_yagmur": 0.04
+   "pay": 0.0553,
+   "pay_yagmur": 0.0397
   },
   "7": {
    "ad": "Buz",
@@ -532,8 +532,8 @@
     240
    ],
    "alt": null,
-   "pay": 0.018,
-   "pay_yagmur": 0.018
+   "pay": 0.0048,
+   "pay_yagmur": 0.0048
   }
  },
  "sistemler": {
@@ -546,7 +546,7 @@
     156,
     170
    ],
-   "pay": 0.1421
+   "pay": 0.1355
   },
   "2": {
    "ad": "Tahıl ve hayvan tarımı",
@@ -557,7 +557,7 @@
     188,
     104
    ],
-   "pay": 0.4048
+   "pay": 0.4011
   },
   "3": {
    "ad": "Akdeniz tarımı",
@@ -568,7 +568,7 @@
     160,
     76
    ],
-   "pay": 0.0461
+   "pay": 0.0506
   },
   "4": {
    "ad": "Mısır ve darı tarımı",
@@ -579,7 +579,7 @@
     152,
     76
    ],
-   "pay": 0.1232
+   "pay": 0.1217
   },
   "5": {
    "ad": "Kök ve yumru tarımı",
@@ -590,7 +590,7 @@
     120,
     150
    ],
-   "pay": 0.0068
+   "pay": 0.0074
   },
   "6": {
    "ad": "Gezici tarım",
@@ -601,7 +601,7 @@
     110,
     84
    ],
-   "pay": 0.0069
+   "pay": 0.0066
   },
   "7": {
    "ad": "Göçebe hayvancılık",
@@ -612,7 +612,7 @@
     176,
     140
    ],
-   "pay": 0.1106
+   "pay": 0.124
   },
   "8": {
    "ad": "Avcılık ve ren geyiği",
@@ -623,7 +623,7 @@
     150,
     150
    ],
-   "pay": 0.1331
+   "pay": 0.1396
   },
   "9": {
    "ad": "Tarım yok",
@@ -634,7 +634,7 @@
     222,
     212
    ],
-   "pay": 0.0264
+   "pay": 0.0135
   }
  }
 }
