@@ -364,6 +364,23 @@ karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`uret
 çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
 satırı da tam karşılaştırılamaz: Dünyam'ın grubu kızıl kumtaşıyla birlikte, GLiM yalnız saf evaporiti ayırır.
 
+## Nehirler debiyle (11 Aralık)
+
+Su tasarımının 6. aşaması (`belge/arastirma/SU_TASARIMI.md`): Dünyam'ın nehir çizimi gerçek veriyle, `uret/nehir_debi.py`.
+Kaynak HydroRIVERS v1.0 (Lehner ve Grill 2013; 8,5 milyon parça, her birinde WaterGAP'tan uzun dönem ortalama debi ve aşağı
+parça). Dünyam'ın kuralları: debisi >= 50 m³/s olan parçalar (394.746), kol bir kaynaktan büyük kola katıldığı yere kadar
+(birleşmede debisi büyük olan sürer), kademe Dünyam'ın eşikleriyle ağızdaki debi ve boydan; çizgi 0,01°'ye sadeleşir.
+7.558 kol (k1 170, k2 497, k3 1.349, k4 5.542), 223 bin nokta, `veri/nehir.json` 2 MB. En büyük: Amazon 205.604 m³/s,
+5.917 km. Kalınlık Dünyam'daki `tabanK` (debinin 0,75 kuvveti); uzakta yalnız büyük kademeler. Göller Natural Earth'ten
+kalır; Natural Earth nehirleri `nehir.json` yüklenemezse yedek. İndirme 544 MB (`HydroRIVERS_v10_shp.zip`); yalnız shp, shx,
+dbf gerekir, üretici dbf'yi doğrudan okur.
+
+```bash
+mkdir -p gercek/_ham/hydrorivers && curl -o gercek/_ham/hydrorivers/h.zip https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_shp.zip
+(cd gercek/_ham/hydrorivers && unzip h.zip 'HydroRIVERS_v10_shp/*.shp' 'HydroRIVERS_v10_shp/*.shx' 'HydroRIVERS_v10_shp/*.dbf' && rm h.zip)
+python gercek/uret/nehir_debi.py
+```
+
 ## Bitki örtü yapısı ve yüzey çökeli (11 Aralık)
 
 Dünyam'daki iki seçeneğin karşılığı. **Bitki → Örtü yapısı** (`uret/yapi_gozlem.py`, `og`/`om`): gözlem Ramankutty ve Foley

@@ -210,6 +210,20 @@ async function vektorYukle(ad){ if(VEK[ad]) return VEK[ad];
   const kut = a => { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(let i=0;i<a.length;i+=2){ x0=Math.min(x0,a[i]); x1=Math.max(x1,a[i]); y0=Math.min(y0,a[i+1]); y1=Math.max(y1,a[i+1]); } return [x0,y0,x1,y1]; };
   for(const k in j) j[k] = j[k].map(o => { const p = coz(o.p); return {...o, p, kutu: kut(p)}; });
   cizIste(); return VEK[ad] = j; }
+// Nehirler debiyle (11 Aralık; gercek/uret/nehir_debi.py, HydroRIVERS): Dünyam'ın su.json biçimi. Kalınlık Dünyam'daki gibi
+// debinin kökünden (tabanK); kol kalınlığı değişen parçalara bölünür, her kademe ve kalınlık için bir Path2D derece uzayında
+// (y = -enlem) bir kez kurulur, çizimde yalnız dönüşüm değişir.
+let NEH = null;
+const nehTaban = q => Math.max(0.35, 0.25 + 1.7*Math.pow(Math.max(q, 0)/20000, 0.75));
+async function nehirYukle(){ if(NEH) return NEH;
+  const j = await (await fetch("veri/nehir.json", {priority: "low"})).json(), kova = new Map();
+  for(const n of j.nehirler){ let x = 0, y = 0; const m = n.p.length/2, X = new Float32Array(m), Y = new Float32Array(m);
+    for(let i=0;i<m;i++){ x += n.p[2*i]; y += n.p[2*i+1]; X[i] = x/100; Y[i] = -y/100; }
+    let yol = null, gen = -1;
+    for(let i=0;i<m-1;i++){ const g = Math.round(nehTaban(Math.pow(10, n.q[Math.min(i+1, m-1)]/10))*6)/6;
+      if(g !== gen){ const a = n.k + "|" + g; if(!kova.has(a)) kova.set(a, {k: n.k, g, yol: new Path2D()}); yol = kova.get(a).yol; yol.moveTo(X[i], Y[i]); gen = g; }
+      yol.lineTo(X[i+1], Y[i+1]); } }
+  NEH = [...kova.values()].sort((a, b) => b.k - a.k || a.g - b.g); cizIste(); return NEH; }
 function yolCiz(g, p, kapat){ g.moveTo((p[0]+180)*V.k*dpr + V.ox*dpr, (90-p[1])*V.k*dpr + V.oy*dpr);
   for(let i=2;i<p.length;i+=2) g.lineTo((p[i]+180)*V.k*dpr + V.ox*dpr, (90-p[i+1])*V.k*dpr + V.oy*dpr); if(kapat) g.closePath(); }
 
@@ -469,7 +483,12 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
     g.fillStyle = "#1b3640"; g.strokeStyle = "rgba(120,170,185,.55)"; g.lineWidth = dpr*0.8;
     g.beginPath(); for(const o of VEK.su.goller) if(o.k <= enKademe + 1 && gor(o.kutu)) yolCiz(g, o.p, true); g.fill("evenodd"); g.stroke();
     g.lineJoin = g.lineCap = "round";
-    for(let kd=0; kd<=enKademe; kd++){ g.beginPath(); let var2 = false;
+    if(NEH){ const enK = kmpx > 25 ? 1 : kmpx > 12 ? 2 : kmpx > 5 ? 3 : 4, b = Math.min(1, 0.45 + V.k/40);
+      g.save(); g.setTransform(V.k*dpr, 0, 0, V.k*dpr, (180*V.k + V.ox)*dpr, (90*V.k + V.oy)*dpr);
+      g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.8)" : "rgba(120,170,190,.78)";
+      for(const c of NEH){ if(c.k > enK) continue; g.lineWidth = c.g*b*1.25/V.k; g.stroke(c.yol); }
+      g.restore(); }
+    else for(let kd=0; kd<=enKademe; kd++){ g.beginPath(); let var2 = false;
       for(const o of VEK.su.nehirler) if(o.k === kd && gor(o.kutu)){ yolCiz(g, o.p, false); var2 = true; }
       if(!var2) continue;
       g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.75)" : "rgba(112,158,176,.62)";
@@ -1701,7 +1720,8 @@ function kaynaklarYaz(){ const k = [
   ["Rüzgâr", "NCEP/NCAR Reanalysis 1, 10 m rüzgârı, 1991-2020 aylık uzun dönem ortalaması (NOAA PSL)", "https://psl.noaa.gov/data/gridded/data.ncep.reanalysis.derived.html"],
   ["Okyanus akıntıları", "NOAA Küresel Sürüklenen Şamandıra Programı, aylık iklimsel ortalama (Laurindo, Mariano ve Lumpkin 2017)", "https://www.aoml.noaa.gov/phod/gdp/"],
   ["Deniz yüzeyi sıcaklığı ve buz", "NOAA OISST v2.1, 1991-2020 aylık uzun dönem ortalaması", "https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html"],
-  ["Kara, göller, nehirler, buzullar, sınırlar", "Natural Earth 1:10 milyon (kamu malı)", "https://www.naturalearthdata.com/"],
+  ["Nehirler", "HydroRIVERS v1.0 (Lehner ve Grill 2013, HydroSHEDS): ortalama debisi 50 m³/s'yi geçen kollar, kalınlık debiyle (Dünyam'daki kural)", "https://www.hydrosheds.org/products/hydrorivers"],
+  ["Kara, göller, buzullar, sınırlar", "Natural Earth 1:10 milyon (kamu malı)", "https://www.naturalearthdata.com/"],
   ["Yer adları ve çevrimdışı arama", "Natural Earth yerleşim ve coğrafi adları (Türkçe adlarıyla); GeoNames, nüfusu 15 binden büyük yerleşimler (CC BY 4.0)", "https://www.geonames.org/"],
   ["İl ve ilçe sınırları", "İller: Natural Earth 10m admin-1 (kamu malı); ilçeler: geoBoundaries CGAZ ADM2 (Runfola vd. 2020, CC BY 4.0)", "https://www.geoboundaries.org/"],
   ["Çevrimiçi arama", "OpenStreetMap Nominatim; veri © OpenStreetMap katkıcıları (ODbL)", "https://www.openstreetmap.org/copyright"]];
@@ -1731,10 +1751,10 @@ async function baslat(){
   addEventListener("resize", () => { boyutla(); yerOlc(); if(dDurak) detayDurak(dDurak, false); sigdir(); kadranOrtala(false); });
   boyutla(); yerOlc(); sigdir(); arayuz(); kadranOrtala(false);
   $("#yukleniyor").classList.add("bitti"); setTimeout(() => { $("#yukleniyor").hidden = true; }, 400);
-  vektorYukle("su"); vektorYukle("buz"); if(S.sinir) vektorYukle("sinir");
+  vektorYukle("su"); vektorYukle("buz"); nehirYukle().catch(e => console.error(e)); if(S.sinir) vektorYukle("sinir");
   fetch("veri/idari.json").then(r => r.json()).then(d => { for(const k of ["1","2"]) d[k].set = new Set(d[k].var); IDARI = d; cizIste(); });
   fetch("veri/etiket.json", {priority: "low"}).then(r => r.json()).then(e => { ETIKET = e.sort((a, b) => (a[3] - 1.5*a[4]) - (b[3] - 1.5*b[4])); cizIste(); });   // başkentler önce
-  window.__gercek = {V, S, ciz, durum: () => ({katman: S.katman, ay: S.ay, isaret, detay: dDurak, k: V.k,
+  window.__gercek = {V, S, ciz, durum: () => ({katman: S.katman, ay: S.ay, isaret, detay: dDurak, k: V.k, nehir: NEH ? NEH.length : 0,
     arazi: {gerek: araziGerek(), z: araziZ(), hazir: araziHazir(), dos: [...araziDos.values()].reduce((o, d) => (o[d.durum] = (o[d.durum] || 0) + 1, o), {}), yol: araziYol.size}})};
 }
 baslat().catch(e => { $("#yukleniyor").innerHTML = `<span>Yüklenemedi: ${e.message}</span>`; });

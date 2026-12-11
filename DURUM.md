@@ -1,7 +1,15 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 10 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 11 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
+
+## Dal: `gercek-esitleme` (11 Aralık; sahibi: "gerçek dünya kısmına eklemediğimiz şeyleri ekle"; main'e ALINMADI)
+
+`profil-hazirlik` üstünde. Dünyam'da olup Gerçek Dünya atlasında olmayanlar eklendi (`gercek/README.md`): **Levhalar**
+(Bird 2003 PB2002, 52 levha, sınır türü, dalma dişleri, 1.209 Holosen volkanı), **Toprak** (SoilGrids gözlemi Dünyam'ın 21
+türünde ve Dünyam'ın toprak modeli; uyum %48), **Bitki → Örtü yapısı** (gözlem ve model; uyum %64), **Kaya → Yüzey** (GLiM +
+GUM çökel türleri), **nehirler debiyle** (HydroRIVERS, Dünyam'ın kol ve kademe kuralları; su tasarımının 6. aşaması).
+Eklenmeyen: Görünüm (yer şekli, toprak kalınlığı, kayalık ve yapının gerçek Dünya bileşimi; ayrı iş).
 
 ## Yayında: `profil-hazirlik` işleri (10 Aralık main'e alındı; sahibi: "main'e al")
 

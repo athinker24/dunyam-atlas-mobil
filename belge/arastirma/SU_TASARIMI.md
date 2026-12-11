@@ -89,7 +89,7 @@ Kaynaklar: [Esri, stream tapering](https://www.esri.com/arcgis-blog/products/pro
    yumuşamayla. Telefonda hız ölçülür.
 4. **Göller**: kıyı ince arazinin eş yükselti çizgisi (bugünkü gibi), çizimde deniz rengiyle uyumlu; küçük göller ölçekle.
 5. **Ağız ve delta**: ağız kıyıya oturur; delta küçük yelpaze (seçildi) yeni çizgiyle yeniden.
-6. **Gerçek Dünya atlası**: aynı çizim gerçek veriyle (Natural Earth ya da HydroRIVERS), karşılaştırma için.
+6. **Gerçek Dünya atlası**: aynı çizim gerçek veriyle (Natural Earth ya da HydroRIVERS), karşılaştırma için. YAPILDI (11 Aralık): HydroRIVERS, Dünyam'ın kol ve kademe kuralları, debiyle kalınlık (`gercek/README.md` "Nehirler debiyle"); Gerçek Dünya atlası Canvas 2D ile çizer, WebGL değil.
 
 ## 6. Sahibinin kararları
 

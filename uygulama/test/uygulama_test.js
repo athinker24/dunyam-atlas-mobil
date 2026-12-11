@@ -451,6 +451,13 @@ const RENK = async () => { const A = window.__atlas, a = [];
             ayni = a === son ? ayni + 1 : 0; son = a;
             if (ayni >= 10 || ++n > 300) bitti({ x: (lon + 180) * V.k + V.ox, y: (90 - lat) * V.k + V.oy }); else requestAnimationFrame(bak); };
           bak(); }), [lon, lat]);
+        // kadrandan katman secimi: kaydirma bitince ortadaki dugme secilir, komsuya donerse yeniden tiklanir (yavas kosucu;
+        // 11 Aralik: Toprak, Tarim'in komsusu olunca Tarim tiklamasi Toprak'ta kaliyordu)
+        const gSec = async ad => { for (let d = 0; d < 4; d++) {
+          await y.evaluate(a => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === a).click(), ad);
+          await y.waitForTimeout(1200);
+          if (await y.evaluate(a => { const b = document.querySelector('#kadran button[aria-selected="true"]'); return !!b && b.textContent === a; }, ad)) { await y.waitForTimeout(400);
+            if (await y.evaluate(a => document.querySelector('#kadran button[aria-selected="true"]').textContent === a, ad)) return; } } };
         const n = await ekr(32.85, 39.93); await y.touchscreen.tap(n.x, n.y);
         await y.waitForFunction(() => /Türkiye/.test(document.querySelector("#cagri .c-alt").textContent), null, { timeout: 10000 }).catch(() => {});   // balon önce kısmi (yükseklik, sınıf), iklim gelince tam, yer adı en sonda
         const cg = await y.evaluate(() => document.querySelector("#cagri").textContent);
@@ -468,7 +475,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Tarım"))) {
           await y.evaluate(() => document.querySelector("#detay-kapat") && document.querySelector("#detay-kapat").click());
           await y.keyboard.press("Escape"); await y.waitForTimeout(400);
-          await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Tarım").click());
+          await gSec("Tarım");
           await y.waitForFunction(() => window.__gercek.durum().katman === "tarim", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2500);
           await y.evaluate(() => document.querySelector("#ortala").click()); await y.waitForTimeout(1800);      // arama yakinlastirmisti
           const tn = await ekr(2.5, 48.5); await y.touchscreen.tap(tn.x, tn.y);
@@ -494,7 +501,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
           denetle("gercek: Tarim, Verimlilik secenegi", vm && /verimlilik/.test(hv), hv);
           // Gozlenen tarim alani (Potapov vd.): Iowa'da yuksek pay, kartta modelle karsilastirma satiri
           await y.keyboard.press("Escape"); await y.waitForTimeout(300);
-          await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Tarım alanı").click());
+          await gSec("Tarım alanı");
           await y.waitForFunction(() => window.__gercek.durum().katman === "tarimg", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
           const io = await ekr(-93.5, 42.0); await y.touchscreen.tap(io.x, io.y);
           await y.waitForFunction(() => /tarım alanı/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
@@ -505,7 +512,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
           denetle("gercek: Tarim alani (gozlem), Iowa'da yuksek pay ve modelle karsilastirma", gp >= 50 && /Model/.test(gb) && gk, gb);
           // GAEZ (FAO ve IIASA): Iowa'da yuksek uygunluk ve en uygun ekin, kartta GAEZ satiri; yagmurla secenegi
           await y.keyboard.press("Escape"); await y.waitForTimeout(300);
-          await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "GAEZ").click());
+          await gSec("GAEZ");
           await y.waitForFunction(() => window.__gercek.durum().katman === "gaez", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
           const iz = await ekr(-93.5, 42.0); await y.touchscreen.tap(iz.x, iz.y);
           await y.waitForFunction(() => /\/100 · /.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
@@ -517,7 +524,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
           // Bitki ve hayvanlar (8 Aralik): Amazon'da gozlem yagmur ormani, kartta uc satir; Model secenegi; tur zenginligi sayilari
           if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Bitki"))) {
             await y.keyboard.press("Escape"); await y.waitForTimeout(300);
-            await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Bitki").click());
+            await gSec("Bitki");
             await y.waitForFunction(() => window.__gercek.durum().katman === "bitki", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
             const am = await ekr(-62, -4); await y.touchscreen.tap(am.x, am.y);
             await y.waitForFunction(() => /Tropikal yağmur ormanı/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
@@ -531,7 +538,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
             const bm = await y.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, pay: document.querySelectorAll(".yasam-pay span").length, not: document.querySelector("#aciklama").textContent }));
             await y.evaluate(() => document.querySelector('[data-yasamkay="gozlem"]').click()); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
             denetle("gercek: Bitki, Model secenegi ve lejantta gozlem-model paylari, uyum notu", /model/.test(bm.alt) && bm.pay >= 10 && /kappa/.test(bm.not), JSON.stringify({ alt: bm.alt, pay: bm.pay }));
-            await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Hayvanlar").click());
+            await gSec("Hayvanlar");
             await y.waitForFunction(() => window.__gercek.durum().katman === "hayvan", null, { timeout: 5000 }).catch(() => {});
             await y.evaluate(() => { window.__gercek.S.hayvanMod = "zengin"; }); await y.waitForTimeout(1500);
             const am2 = await ekr(-62, -4); await y.touchscreen.tap(am2.x, am2.y);
@@ -544,7 +551,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
           // Kaya (8 Aralik): GLiM; Dekkan Yaylasi bazalt, kartin Yeryuzu bolumunde Kaya satiri, lejantta Dunyam paylari
           if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Kaya"))) {
             await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
-            await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Kaya").click());
+            await gSec("Kaya");
             await y.waitForFunction(() => window.__gercek.durum().katman === "kaya", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
             const dk = await ekr(75.5, 19.5); await y.touchscreen.tap(dk.x, dk.y);
             await y.waitForFunction(() => /Bazalt/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
@@ -598,6 +605,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
             await y.evaluate(() => document.querySelector('[data-yasamkay="gozlem"]').click()); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
             denetle("gercek: Toprak katmani, Ukrayna'da Chernozem, kartta Toprak satiri, Model secenegi ve uyum notu", /Chernozem/.test(tb) && ts && /model/.test(tm.alt) && tm.n >= 12 && /uyum|aynı türde/.test(tm.not), tb + " " + JSON.stringify({ alt: tm.alt, n: tm.n }));
           }
+          // Nehirler (11 Aralik): HydroRIVERS kollari debiyle; kademe ve kalinlik kovalari kurulur
+          const nh = await y.waitForFunction(() => window.__gercek.durum().nehir > 0, null, { timeout: 20000 }).then(() => y.evaluate(() => window.__gercek.durum().nehir), () => 0);
+          denetle("gercek: HydroRIVERS nehirleri debiyle yuklenir", nh >= 10, String(nh));
           // Bitki > Ortu yapisi ve Kaya > Yuzey (11 Aralik): Amazon'da kapali orman, Rub al-Hali'de kumul kumu
           for (const [ad, k, sec, lon, lat, bek] of [["Bitki", "bitki", '[data-bitkimod="yapi"]', -62, -4, /Kapalı orman/], ["Kaya", "kaya", '[data-kayamod="yuzey"]', 50, 20, /Kumul/]]) {
             if (!(await y.evaluate(a => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === a), ad))) continue;
