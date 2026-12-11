@@ -36,10 +36,10 @@ const YONE = ["kuzeye","kuzeydoğuya","doğuya","güneydoğuya","güneye","güne
 const BFT = [0.5, 1.6, 3.4, 5.5, 8.0, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
 const KATMANLAR = {
   iklim: [["kop","Köppen"],["sicaklik","Sıcaklık"],["yagis","Yağış"],["kar","Kar"],["dolasim","Rüzgâr, akıntı"]],
-  yeryuzu: [["yukseklik","Yükseklik"],["kaya","Kaya"],["toprak","Toprak"],["tarim","Tarım"],["tarimg","Tarım alanı"],["gaez","GAEZ"],["bitki","Bitki"],["hayvan","Hayvanlar"]],
+  yeryuzu: [["yukseklik","Yükseklik"],["levha","Levhalar"],["kaya","Kaya"],["toprak","Toprak"],["tarim","Tarım"],["tarimg","Tarım alanı"],["gaez","GAEZ"],["bitki","Bitki"],["hayvan","Hayvanlar"]],
 };
 const ALTBASLIK = {kop:"İklim sınıfları, Köppen-Geiger", sicaklik:"Sıcaklık", yagis:"Yağış", kar:"Kar örtüsü",
-  dolasim:"Rüzgâr, akıntı ve deniz sıcaklığı", yukseklik:"Yükseklik ve deniz tabanı", kaya:"Kaya türleri", toprak:"Toprak türleri", tarim:"Tarım", tarimg:"Tarım alanı (gözlem)", gaez:"GAEZ uygunluk", bitki:"Bitki örtüsü", hayvan:"Hayvanlar"};
+  dolasim:"Rüzgâr, akıntı ve deniz sıcaklığı", yukseklik:"Yükseklik ve deniz tabanı", levha:"Levhalar ve volkanlar", kaya:"Kaya türleri", toprak:"Toprak türleri", tarim:"Tarım", tarimg:"Tarım alanı (gözlem)", gaez:"GAEZ uygunluk", bitki:"Bitki örtüsü", hayvan:"Hayvanlar"};
 const DEG = Math.PI/180, R_KM = 6371.0;
 
 const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
@@ -424,6 +424,8 @@ function ciz(){
   else if(k === "gaez") zKat = dosemeleriCiz(S.tarimSu === "yagmur" ? "gz" : "gzi", D.dizin.gz.ust, hamAl(S.tarimSu === "yagmur" ? "gz" : "gzi"));
   else if(k === "tarimg") zKat = dosemeleriCiz("tg", D.dizin.tg.ust, hamAl("tg"));
   else if(k === "kaya" && KY()) zKat = dosemeleriCiz("ky", D.dizin.ky.ust, hamAl("ky"));
+  else if(k === "levha" && LV.j){ const c = levhaTuval(); if(c){ zx.save(); zx.globalAlpha = 0.42; zx.imageSmoothingEnabled = false;
+      const [a, b] = ekranA(-180, 90); zx.drawImage(c, a*dpr, b*dpr, 360*V.k*dpr, 180*V.k*dpr); zx.restore(); } }
   else if(k === "toprak" && TP()){ const a = toprakKat(); zKat = dosemeleriCiz(a, D.dizin[a].ust, hamAl(a)); }
   else if((k === "bitki" || k === "hayvan") && YS()){ const a = yasamKat(); zKat = dosemeleriCiz(a, D.dizin[a].ust, hamAl(a)); }
   else if(k === "dolasim"){ zx.fillStyle = "rgba(11,17,22,.45)"; zx.fillRect(0, 0, W, H);
@@ -472,6 +474,7 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
       if(!var2) continue;
       g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.75)" : "rgba(112,158,176,.62)";
       g.lineWidth = dpr*Math.max(0.4, 1.1 - kd*0.1)*Math.min(1, 0.35 + V.k/40); g.stroke(); } }
+  if(S.katman === "levha" && LV.j) levhaCiz(g, gor);
   const idari = S.sinir ? idariCiz(g, gor) : [];
   if(S.sinir && VEK.sinir){
     // koyu tema haritalarındaki gibi renksiz (CARTO Dark Matter, Esri koyu gri, OpenFreeMap dark): ülke düz ve en
@@ -767,8 +770,9 @@ async function noktaVeri(lon, lat, ilk){
   if(YS() && (S.katman === "bitki" || S.katman === "hayvan")) sozler.yasam = yasamOku(lon, lat);
   if(KY()) sozler.ky = oku("ky");
   if(TP()){ sozler.sg = oku("sg"); sozler.sm = oku("sm"); }
+  if(S.katman === "levha") await levhaYukle();
   let yk = await oku("yuk"); if(!yk || !(yk[2] & 128)) yk = await pikselOku("yuk", lon, lat, 2);   // ince seviye yalnız karada
-  const o = {lon, lat, yuk: yk ? (yk[0]*256 + yk[1] - D.zemin.yuk_ofset) : null, kara: yk ? !!(yk[2] & 128) && !(yk[2] & 64) : false, gol: yk ? !!(yk[2] & 64) : false};
+  const o = {lv: levhaBilgi(lon, lat), lon, lat, yuk: yk ? (yk[0]*256 + yk[1] - D.zemin.yuk_ofset) : null, kara: yk ? !!(yk[2] & 128) && !(yk[2] & 64) : false, gol: yk ? !!(yk[2] & 64) : false};
   if(o.kara){
     const kp = await kopSoz; for(const k of ["kar","t0","t1","t2","t3","p0","p1","p2","p3"]) sozler[k] = oku(k);
     if(kp && kp[3]) for(const [k, c] of Object.entries(KPAL)){ const h = hex(c); if(h[0] === kp[0] && h[1] === kp[1] && h[2] === kp[2]){ o.kod = k; break; } }
@@ -843,6 +847,87 @@ function kayaSinif(p){ if(!p || !p[3] || !KY()) return null;
 function kayaSatiri(o){ const k = o.ky; if(!k) return "";
   return kalem("Kaya", k.ad, `<p>${k.ne}</p><p class="soluk">Oluştuğu ortam: ${k.ortam}. Örnek: ${k.ornek}.</p>`
     + (k.dunyam ? `<p class="soluk">Dünyam'daki karşılığı: ${k.dunyam}.</p>` : "") + `<p class="soluk">GLiM, ortalama ölçek 1:3,75 milyon.</p>`, rgbA(k.renk)); }
+/* ---- Levhalar (11 Aralık; gercek/uret/levha.py): Bird 2003 PB2002 (52 levha, sınır türü ve göreli hız) ve Smithsonian
+   Holosen volkanları. Renkler ve çizim Dünyam'ın Levhalar katmanıyla aynı: yakınsak kırmızı, ıraksak yeşil, dönüşüm turuncu,
+   kıta yarığı kesik; dalma-batmada dişler üst levha tarafında. ---- */
+const LV = {j: null, kim: null, tuval: null, yukleniyor: false};
+const LV_RENK = {yak: "#e0563f", ira: "#3fbf8a", don: "#f0a23c"};
+const lvTur = s => /^(SUB|OCB|CCB)$/.test(s) ? "yak" : /^(OSR|CRB)$/.test(s) ? "ira" : "don";
+const LV_PAL = [[201,166,107],[217,140,95],[181,138,216],[224,192,96],[111,179,160],[224,122,138],[143,191,90],[91,143,214],[79,176,198],[122,127,208],[76,120,168],[154,184,200],[138,160,184]];
+async function levhaYukle(){ if(LV.j || LV.yukleniyor) return; LV.yukleniyor = true;
+  try { const [j, im] = await Promise.all([fetch("veri/levha.json").then(r => r.json()), new Promise((ok, ret) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ret; i.src = "veri/levha.png"; })]);
+    const coz = p => { const a = new Float32Array(p.length); let x = 0, y = 0; for(let i=0;i<p.length;i+=2){ x += p[i]; y += p[i+1]; a[i] = x/100; a[i+1] = y/100; } return a; };
+    const kut = a => { let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(let i=0;i<a.length;i+=2){ x0=Math.min(x0,a[i]); x1=Math.max(x1,a[i]); y0=Math.min(y0,a[i+1]); y1=Math.max(y1,a[i+1]); } return [x0,y0,x1,y1]; };
+    j.sinirlar = j.sinirlar.map(s => { const p = coz(s.p); return {...s, p, kutu: kut(p)}; });
+    const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d", {willReadFrequently: true});
+    g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), kim = new Uint8Array(c.width*c.height);
+    // komşu levhalar ayrı renk alsın: sıra numarasına göre 13 renkli palet (Dünyam'ın levha renkleri)
+    for(let i=0;i<kim.length;i++){ const k = d.data[4*i]; kim[i] = k; const r = LV_PAL[(k*7) % LV_PAL.length]; d.data.set([r[0], r[1], r[2], 255], 4*i); }
+    g.putImageData(d, 0, 0);
+    Object.assign(LV, {j, kim, tuval: c, w: c.width, h: c.height}); cizIste();
+    if(secO){ cagriYaz(noktaOzet(secO)); if(dDurak) detayYaz(); } }
+  catch(e){ console.error(e); } finally { LV.yukleniyor = false; } }
+function levhaTuval(){ return LV.tuval; }
+function levhaAt(lon, lat){ if(!LV.kim) return null; const x = Math.floor((lon + 180)/360*LV.w) % LV.w, y = Math.min(LV.h - 1, Math.max(0, Math.floor((90 - lat)/180*LV.h)));
+  const k = LV.kim[y*LV.w + x]; return k ? LV.j.levhalar[k - 1] : null; }
+function boyuncaLv(p, aralik, f){ let kalan = aralik/2;
+  for(let i=0;i<p.length/2-1;i++){ const x0 = p[2*i], y0 = p[2*i+1], dx = p[2*i+2]-x0, dy = p[2*i+3]-y0, L = Math.hypot(dx, dy);
+    if(L === 0 || L > 20) continue; let t = kalan;
+    while(t <= L){ f(x0 + dx*t/L, y0 + dy*t/L, dx/L, dy/L); t += aralik; } kalan = t - L; } }
+function levhaCiz(g, gor){ const J = LV.j, d = dpr, b = 1/V.k;      // b: bir CSS pikselin derecesi
+  g.save(); g.lineJoin = g.lineCap = "round";
+  for(const [tur, renk] of Object.entries(LV_RENK)) for(const kes of [false, true]){
+    g.beginPath(); let var2 = false;
+    for(const s of J.sinirlar) if(lvTur(s.s) === tur && (s.s === "CRB") === kes && gor(s.kutu)){ yolCiz(g, s.p, false); var2 = true; }
+    if(!var2) continue;
+    g.setLineDash([]); g.strokeStyle = "rgba(11,17,22,.55)"; g.lineWidth = 3.4*d; g.stroke();
+    g.setLineDash(kes ? [5*d, 3.5*d] : []); g.strokeStyle = renk; g.lineWidth = 1.8*d; g.stroke(); }
+  g.setLineDash([]);
+  // dişler: dalma-batmada üst levha tarafında (ekran y'si aşağı, enlem yukarı: normal ekranda çevrilir)
+  g.fillStyle = LV_RENK.yak; g.beginPath();
+  for(const s of J.sinirlar){ if(!s.u || !gor(s.kutu)) continue;
+    boyuncaLv(s.p, 16*b, (x, y, tx, ty) => { const nx = -ty*s.u, ny = tx*s.u, k = 4.2*b, [X, Y] = ekranA(x, y), e = V.k*d;
+      const p = (ax, ay) => [X*d + ax*e, Y*d - ay*e];
+      const a1 = p(-tx*k*0.7, -ty*k*0.7), a2 = p(nx*k*1.2, ny*k*1.2), a3 = p(tx*k*0.7, ty*k*0.7);
+      g.moveTo(a1[0], a1[1]); g.lineTo(a2[0], a2[1]); g.lineTo(a3[0], a3[1]); g.closePath(); }); }
+  g.fill();
+  // volkanlar: son patlaması 1900 ve sonrası parlak, daha eski Holosen soluk; uzakta küçük
+  const vb = Math.max(1.6, Math.min(4.2, 1.2 + V.k/6))*d, [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
+  for(const yeni of [false, true]){ g.beginPath();
+    for(const v of J.volkanlar){ if((v[4] !== null && v[4] >= 1900) !== yeni || v[0] < l0 || v[0] > l1 || v[1] < a0 || v[1] > a1) continue;
+      const [X, Y] = ekranA(v[0], v[1]); g.moveTo(X*d - vb, Y*d + vb*0.75); g.lineTo(X*d + vb, Y*d + vb*0.75); g.lineTo(X*d, Y*d - vb); g.closePath(); }
+    g.fillStyle = yeni ? "#ff6a3d" : "#a79c8e"; g.strokeStyle = "rgba(11,17,22,.75)"; g.lineWidth = 0.8*d; g.fill(); g.stroke(); }
+  // levha adları: en iç noktada, alanı ekranda okunacak kadar büyükse
+  for(const L of J.levhalar){ const [la, lo] = L.yer, [X, Y] = ekranA(lo, la), gg = gorunen();
+    if(X < 30 || X > gg.w - 30 || Y < gg.ust + 14 || Y > gg.h - 14) continue;
+    if(Math.sqrt(L.alan)*V.k < 4) continue;
+    g.textAlign = "center"; yaziCiz(g, L.ad, X*d, Y*d, 12, "#f1ece2", 600); }
+  g.textAlign = "start"; g.restore(); }
+// nokta: levha, en yakın sınır (~300 km), en yakın volkan (~60 km)
+function levhaBilgi(lon, lat){ if(!LV.j) return null; const L = levhaAt(lon, lat); if(!L) return null;
+  const cz = Math.cos(lat*Math.PI/180), km = (x, y) => Math.hypot((x - lon)*cz, y - lat)*111.2;
+  let s0 = null, d0 = 300;
+  for(const s of LV.j.sinirlar){ const k = s.kutu; if(lon < k[0] - 4 || lon > k[2] + 4 || lat < k[1] - 3 || lat > k[3] + 3) continue;
+    for(let i=0;i<s.p.length;i+=2){ const d = km(s.p[i], s.p[i+1]); if(d < d0){ d0 = d; s0 = s; } } }
+  let v0 = null, dv = 60; for(const v of LV.j.volkanlar){ if(Math.abs(v[1] - lat) > 1 || Math.abs(v[0] - lon) > 1.5/Math.max(cz, 0.2)) continue; const d = km(v[0], v[1]); if(d < dv){ dv = d; v0 = v; } }
+  return {L, s: s0, sd: d0, v: v0, vd: dv}; }
+const yilYaz = y => y === null ? "bilinmiyor" : y < 0 ? `MÖ ${Math.round(-y).toLocaleString("tr-TR")}` : String(y);
+function levhaSatiri(o){ const b = o.lv; if(!b) return "";
+  let h = kalem("Levha", `${b.L.ad} Levhası`, `<p>Alanı ${virgul(String(b.L.alan))} milyon km² (PB2002, Bird 2003).</p>`);
+  if(b.s){ const s = b.s, sn = LV.j.siniflar[s.s], ob = s.l.filter(a => a !== b.L.ad)[0] || s.l[1];
+    h += kalem("En yakın sınır", `${sn}, ${bin(b.sd)} km`, `<p>${s.l.join(" / ")}; göreli hız yılda ${virgul(String(Math.round(s.v)/10))} cm.`
+      + (s.ust ? ` Üstteki levha ${s.ust}; ${s.l.find(a => a !== s.ust)} onun altına dalıyor.` : "") + `</p>`, LV_RENK[lvTur(s.s)]); }
+  if(b.v) h += kalem("Volkan", `${b.v[2]}, ${bin(b.vd)} km`, `<p>${b.v[3] || "volkan"}${b.v[5] ? `, ${b.v[5]}` : ""}. Son patlama: ${yilYaz(b.v[4])}.</p><p class="soluk">Smithsonian GVP, Holosen volkanları.</p>`, b.v[4] !== null && b.v[4] >= 1900 ? "#ff6a3d" : "#a79c8e");
+  return h; }
+function levhaOzet(o){ const b = o.lv; if(!b) return null;
+  const alt = b.v && b.vd < 25 ? `volkan: ${b.v[2]}` : b.s ? `${LV.j.siniflar[b.s.s]}, ${bin(b.sd)} km` : "levha içi";
+  return {renk: rgbA(LV_PAL[((LV.j.levhalar.indexOf(b.L) + 1)*7) % LV_PAL.length]), bas: `${b.L.ad} Levhası`, alt}; }
+function levhaLejant(){ const J = LV.j; if(!J) return `<p class="not">Yükleniyor…</p>`;
+  const top = Object.values(J.tur_km).reduce((a, v) => a + v, 0), sira = ["SUB","OCB","CCB","OSR","CRB","OTF","CTF"];
+  return `<div class="bk-not yasam-pay">` + sira.map(c => `<span><i style="background:${LV_RENK[lvTur(c)]}"></i>${J.siniflar[c]} <b>%${Math.round(J.tur_km[c]/top*100)}</b><em>${bin(J.tur_km[c])} km</em></span>`).join("")
+    + `<span><i style="background:#ff6a3d"></i>volkan, son patlama 1900 ve sonrası</span><span><i style="background:#a79c8e"></i>volkan, daha eski (Holosen)</span></div>`
+    + `<p class="not">Paylar sınır uzunluğuna göre. Kırmızı yakınsak (dişler üstteki levha tarafında), yeşil ıraksak (kıta yarığı kesik), turuncu dönüşüm fayı. ${J.levhalar.length} levha, ${J.volkanlar.length} Holosen volkanı. Dünyam'ın Levhalar katmanı aynı Bird türlerini kullanır.</p>`
+    + `<p class="not">Kaynak: ${J.kaynak}.</p>`; }
 // Toprak türleri (11 Aralık; gercek/uret/toprak_gozlem.py): gözlem sg (SoilGrids 2.0, Dünyam'ın 21 türüne çevrilmiş) ya da
 // model sm (Dünyam'ın toprak tablosu, WorldClim 10'), z0-z3 paletli; tür döşemenin renginden. Gözlem/model seçimi Bitki ve
 // Hayvanlar'la ortak (yasamKay).
@@ -919,6 +1004,7 @@ function noktaOzet(o){
     return {renk: "#888", bas: "Kapsam dışı", alt: "Veri 70°K ile 60°G arasında"}; }
   if((k === "bitki" || k === "hayvan") && o.kara && o.ya && YS()){ const v = yasamOzet(o); if(v) return v; }
   if(k === "kaya" && o.kara && o.ky) return {renk: rgbA(o.ky.renk), bas: o.ky.ad, alt: o.ky.ortam.split(":")[0]};
+  if(k === "levha" && o.lv && !o.kismi){ const v = levhaOzet(o); if(v) return v; }
   if(k === "toprak" && o.kara && TP()){ const v = toprakOzet(o); if(v) return v; }
   if(k === "tarim" && o.kara){ const h = tarimHesap(o);
     // sayı sınıfı zaten söyler: yanında sınıf adı değil ekin (sahibi, Dünyam'da 5 Aralık)
@@ -1113,7 +1199,7 @@ function karaDetay(o){
     + `<p class="d-cumle">${iklimCumlesi(T, P)}</p>` + (o.yer && o.yer.length ? `<p class="d-ref">${o.yer.map(esc).join(", ")}</p>` : "")
     + kutular([[`${r0(ort)}°`, "yıllık ortalama"], [bin(top), "mm yıllık yağış"], [`${r0(T[s])}°`, `en sıcak ay · ${ay3(s)}`], [`${r0(T[c])}°`, `en soğuk ay · ${ay3(c)}`]])
     + bol("İklim", klimKutu(klimV = {T, P, gun: null, kar: null, ortuAy: o.ortu}, klimAy = S.ay) + kar)
-    + bol("Yeryüzü", (o.yuk !== null ? kalem("Yükseklik", `${bin(o.yuk)} m`) : "") + kayaSatiri(o))
+    + bol("Yeryüzü", (o.yuk !== null ? kalem("Yükseklik", `${bin(o.yuk)} m`) : "") + levhaSatiri(o) + kayaSatiri(o))
     + bol("Yaşam", bitkiSatiri(o) + hayvanSatiri(o) + zenginSatiri(o) + toprakSatiri(o) + tarimSatiri(o) + gaezSatiri(o) + tarimGozlemSatiri(o))
     + `<p class="d-not">Sınıf: Beck vd., 1991-2020 (1 km). İklim: WorldClim, 1970-2000 (~4,6 km). Dönemler farklı olduğundan sınıf ile grafik her zaman örtüşmeyebilir.</p>`; }
 // gözlem ve model yan yana; satırın değeri gözlem (gerçek Dünya), model karşılaştırma için
@@ -1385,6 +1471,7 @@ const KAT = [
   {k:"kar", t:"Kar", ad:"Kar örtüsü", not:"Ölçüm değil; aylık sıcaklık ve yağıştan Dünyam'ın kar modeliyle hesaplandı."},
   {k:"dolasim", t:"Rüzgâr", ad:"Rüzgâr ve akıntılar", not:"Rüzgâr: NCEP. Akıntı: GDP şamandıraları. Deniz sıcaklığı ve buz: OISST."},
   {k:"yukseklik", t:"Yükseklik", ad:"Yükseklik", not:"ETOPO 2022: karada yükseklik, denizde derinlik (karada ~1,2 km çözünürlük)."},
+  {k:"levha", t:"Levhalar", ad:"Levhalar", not:"Tektonik levhalar, sınır türleri ve Holosen volkanları: Bird 2003 (PB2002, 52 levha) ve Smithsonian GVP. Dünyam'daki Levhalar katmanıyla karşılaştırmak için."},
   {k:"kaya", t:"Kaya", ad:"Kaya", not:"Yüzeydeki ana kaya: GLiM küresel kaya haritası (Hartmann ve Moosdorf 2012), birinci düzey 14 sınıf. Dünyam'daki Kaya katmanıyla karşılaştırmak için."},
   {k:"toprak", t:"Toprak", ad:"Toprak", not:"Toprak türleri: gözlem (SoilGrids 2.0, Dünyam'ın 21 türüne çevrildi) ya da Dünyam'ın toprak modeli WorldClim iklimiyle. Dünyam'daki Toprak katmanıyla karşılaştırmak için."},
   {k:"tarim", t:"Tarım", ad:"Tarım", not:"22 ekinin 16-17. yüzyıl tarımıyla uygunluğu (Dünyam'daki ekin modeli): en uygun ekin ya da verimlilik puanı. Doğal elverişlilik; bugünkü arazi kullanımı değil."},
@@ -1400,6 +1487,7 @@ const KSERIT = {kop: `linear-gradient(90deg,${Object.values(GRUP_RENK).join(",")
   tarim: "linear-gradient(90deg,rgb(68,1,84),rgb(59,82,139),rgb(33,145,140),rgb(94,201,98),rgb(253,231,37))",
   gaez: "linear-gradient(90deg,rgb(68,1,84),rgb(59,82,139),rgb(33,145,140),rgb(94,201,98),rgb(253,231,37))",
   tarimg: "linear-gradient(90deg,rgb(52,58,62) 0%,rgb(240,232,190) 6%,rgb(226,196,120) 20%,rgb(204,150,64) 45%,rgb(160,96,32) 75%,rgb(96,48,14))",
+  levha: `linear-gradient(90deg,${LV_PAL.slice(0, 6).map(c => `rgb(${c.join(",")})`).join(",")})`,
   toprak: "linear-gradient(90deg,rgb(206,171,67),rgb(215,150,150),rgb(204,138,82),rgb(227,209,181),rgb(196,144,63),rgb(209,209,209))",
   kaya: "linear-gradient(90deg,rgb(215,195,130),rgb(180,170,120),rgb(190,100,140),rgb(200,214,222),rgb(90,200,220),rgb(224,80,80),rgb(110,80,120))",
   bitki: "linear-gradient(90deg,rgb(22,92,48),rgb(176,170,62),rgb(120,170,70),rgb(40,84,78),rgb(208,200,138),rgb(232,206,146))",
@@ -1411,7 +1499,7 @@ let otoHedef = null, otoSon = 0;
 function kadranOrtala(anim){ const b = kDugme.find(x => x.getAttribute("aria-selected") === "true"); if(!b) return;
   if(anim){ otoHedef = b; otoSon = performance.now() + 900; }
   kadran.scrollTo({left: b.offsetLeft + b.offsetWidth/2 - kadran.clientWidth/2, behavior: anim ? "smooth" : "instant"}); }
-function katmanSec(k, gecis = 0){ if(k === S.katman) return; if(gecis) fotoAl(gecis); S.katman = k; S.g = ["yukseklik", "kaya", "toprak", "tarim", "tarimg", "gaez", "bitki", "hayvan"].includes(k) ? "yeryuzu" : "iklim"; arayuz(); }
+function katmanSec(k, gecis = 0){ if(k === S.katman) return; if(gecis) fotoAl(gecis); S.katman = k; S.g = ["yukseklik", "levha", "kaya", "toprak", "tarim", "tarimg", "gaez", "bitki", "hayvan"].includes(k) ? "yeryuzu" : "iklim"; arayuz(); }
 kadran.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if(!b) return; katmanSec(KAT[+b.dataset.i].k, 260); kadranOrtala(true); });
 { let zz = 0, kr = 0;
   const ortadaki = () => { const m = kadran.scrollLeft + kadran.clientWidth/2;
@@ -1489,6 +1577,7 @@ function aciklamaYaz(){ const el = $("#aciklama"), k = S.katman, yil = S.ay < 0;
   if((k === "bitki" || k === "hayvan") && YS()) el.innerHTML = yasamLejant();
   if(k === "kaya" && KY()) el.innerHTML = kayaLejant();
   if(k === "toprak" && TP()) el.innerHTML = toprakLejant();
+  if(k === "levha") el.innerHTML = levhaLejant();
   el.querySelectorAll("[data-yasamkay], [data-hayvanmod]").forEach(b => b.onclick = () => { if(b.dataset.yasamkay) S.yasamKay = b.dataset.yasamkay; else S.hayvanMod = b.dataset.hayvanmod;
     kaydet(); aciklamaYaz(); hudYaz(); cizIste(); if(secO){ cagriYaz(noktaOzet(secO)); if(dDurak) detayYaz(); } });
   el.querySelectorAll("[data-akim]").forEach(b => b.onclick = () => { S.akim = b.dataset.akim; aciklamaYaz(); parcacikBaslat(); if(secO) cagriYaz(noktaOzet(secO)); });
@@ -1522,12 +1611,12 @@ function ekinSerit(){ const T = D.te, L = T.ekinler.filter(e => e.pay >= 0.003).
 function hudYaz(){ const c = KAT.find(x => x.k === S.katman), ay = S.ay < 0 ? null : AYLAR[S.ay], ha = $("#hud-ad");
   if(ha.textContent !== c.ad){ ha.textContent = c.ad; const hk = $("#hud-katman"); hk.classList.remove("yeni"); void hk.offsetWidth; hk.classList.add("yeni"); }
   $("#hud-alt").textContent = {kop: S.izole ? `yalnız ${S.izole} · ${KNAME[S.izole]}` : "Köppen-Geiger, gerçek Dünya", sicaklik: ay || "yıllık ortalama", yagis: ay || "yıllık toplam",
-    kar: ay ? `${ay} ortasında` : "kar örtülü ay sayısı", dolasim: (S.akim === "akinti" ? "akıntı" : "rüzgâr") + " · " + (ay || "yıllık"), yukseklik: "metre · deniz derinliği", kaya: "GLiM · Hartmann ve Moosdorf 2012", toprak: S.yasamKay === "model" ? "model · Dünyam'ın toprak tablosu" : "gözlem · SoilGrids 2.0", tarim: (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (S.tarimSu === "yagmur" ? "yalnız yağmur" : "nehirle sulamalı"), tarimg: "gözlem · 2019", gaez: "FAO ve IIASA · " + (S.tarimSu === "yagmur" ? "yağmurla" : "sulamalı"),
+    kar: ay ? `${ay} ortasında` : "kar örtülü ay sayısı", dolasim: (S.akim === "akinti" ? "akıntı" : "rüzgâr") + " · " + (ay || "yıllık"), yukseklik: "metre · deniz derinliği", levha: "Bird 2003 · Smithsonian GVP", kaya: "GLiM · Hartmann ve Moosdorf 2012", toprak: S.yasamKay === "model" ? "model · Dünyam'ın toprak tablosu" : "gözlem · SoilGrids 2.0", tarim: (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (S.tarimSu === "yagmur" ? "yalnız yağmur" : "nehirle sulamalı"), tarimg: "gözlem · 2019", gaez: "FAO ve IIASA · " + (S.tarimSu === "yagmur" ? "yağmurla" : "sulamalı"),
     bitki: S.yasamKay === "model" ? "model · Dünyam'ın kuralları" : "gözlem · Ramankutty ve Foley", hayvan: (S.hayvanMod === "zengin" ? "tür zenginliği · " : "topluluklar · ") + (S.yasamKay === "model" ? "model" : "gözlem")}[S.katman];
   const serit = $("#hud-olcek i"), sol = $("#hud-olcek .sol"), sag = $("#hud-olcek .sag");
   const d = {kop: [KSERIT.kop, `${Object.keys(D.kop.pay).length} sınıf`, "kara alanı"],
     sicaklik: [KSERIT.sicaklik, ay ? "−30°" : "−20°", "30 °C"], yagis: [KSERIT.yagis, "0", ay ? "300 mm" : "3000 mm"],
-    kar: [`linear-gradient(90deg,#343a3e,${RAMPA.kar.join(",")})`, "karsız", "12 ay"], dolasim: [KSERIT.dolasim, "−2°", "32 °C"], yukseklik: [KSERIT.yukseklik, "0", "6000 m"], kaya: KY() ? [kayaSerit(), kayaPay()[0].ad, `%${Math.round(kayaPay()[0].pay*100)}`] : [KSERIT.kaya, "", ""], toprak: TP() ? [toprakSerit(), `${toprakPay().length} tür`, "kara alanı"] : [KSERIT.toprak, "", ""], tarim: trEkin() ? [ekinSerit(), `${D.te.ekinler.filter(e => e.pay >= 0.003).length} ekin`, "kara alanı"] : [KSERIT.tarim, "0", "100 puan"], tarimg: [KSERIT.tarimg, "%0", "%100 tarım alanı"], gaez: [KSERIT.gaez, "0", "100 uygunluk"],
+    kar: [`linear-gradient(90deg,#343a3e,${RAMPA.kar.join(",")})`, "karsız", "12 ay"], dolasim: [KSERIT.dolasim, "−2°", "32 °C"], yukseklik: [KSERIT.yukseklik, "0", "6000 m"], levha: [KSERIT.levha, LV.j ? `${LV.j.levhalar.length} levha` : "", LV.j ? `${LV.j.volkanlar.length} volkan` : ""], kaya: KY() ? [kayaSerit(), kayaPay()[0].ad, `%${Math.round(kayaPay()[0].pay*100)}`] : [KSERIT.kaya, "", ""], toprak: TP() ? [toprakSerit(), `${toprakPay().length} tür`, "kara alanı"] : [KSERIT.toprak, "", ""], tarim: trEkin() ? [ekinSerit(), `${D.te.ekinler.filter(e => e.pay >= 0.003).length} ekin`, "kara alanı"] : [KSERIT.tarim, "0", "100 puan"], tarimg: [KSERIT.tarimg, "%0", "%100 tarım alanı"], gaez: [KSERIT.gaez, "0", "100 uygunluk"],
     bitki: YS() ? [yasamSerit(), `${yasamPay().length} biyom`, "kara alanı"] : [KSERIT.bitki, "", ""],
     hayvan: YS() ? (S.hayvanMod === "zengin" ? [yasamSerit(), "çok düşük", "çok yüksek"] : [yasamSerit(), `${yasamPay().length} topluluk`, "kara alanı"]) : [KSERIT.hayvan, "", ""]}[S.katman];
   serit.style.background = d[0]; sol.textContent = d[1]; sag.textContent = d[2]; }
@@ -1537,6 +1626,7 @@ function arayuz(){
   for(const b of cDugme) b.setAttribute("aria-checked", String(+b.dataset.d === S.ay));
   if(a){ const b = cDugme.find(x => +x.dataset.d === S.ay); if(b) imlec.style.transform = `translateX(${b.offsetLeft}px) scaleX(${b.offsetWidth/100})`; }
   hudYaz(); if(!$("#katman-levha").hidden) katmanLevhaYaz();
+  if(S.katman === "levha" && !LV.j) levhaYukle().then(() => { hudYaz(); if(!$("#katman-levha").hidden) katmanLevhaYaz(); });
   try { localStorage.setItem("gercek-son", S.katman); } catch(_){}
   if(S.katman === "dolasim") Promise.all(["deniz","akinti","ruzgar"].map(izgaraYukle)).then(() => { sstTuval.clear(); cizIste(); parcacikBaslat(); });
   else parcacikBaslat();
@@ -1564,6 +1654,8 @@ function kaynaklarYaz(){ const k = [
   ["Hayvan toplulukları (gözlem)", "Dinerstein vd. 2017, BioScience 67: RESOLVE Ekobölgeleri 2017, 846 ekobölge, 14 biyom (CC BY 4.0)", "https://ecoregions.appspot.com/"],
   ["Tür zenginliği (gözlem)", "Jenkins, Pimm ve Joppa 2013, PNAS 110; BiodiversityMapping.org: memeli (2018), üreyen kuş (v7, deniz kuşu yok), kurbağa (2017), 10 km", "https://biodiversitymapping.org/"],
   ["Bitki ve hayvan modeli", "Dünyam'ın kuralları (BIOME1, Prentice vd. 1992 eşikleri; su-enerji dengesi, Hawkins vd. 2003) WorldClim 2.1 ve ETOPO 2022 ile; nehir ve göl Natural Earth", null],
+  ["Levhalar", "Bird 2003, Geochemistry, Geophysics, Geosystems 4, 1027: PB2002 levha sınırları modeli, 52 levha, sınır türü ve göreli hız (GeoJSON: fraxen/tectonicplates)", "https://doi.org/10.1029/2001GC000252"],
+  ["Volkanlar", "Smithsonian Institution Global Volcanism Program, Volcanoes of the World 5: Holosen volkanları", "https://volcano.si.edu/"],
   ["Kaya türleri", "Hartmann ve Moosdorf 2012, Geochemistry, Geophysics, Geosystems 13: GLiM küresel kaya haritası (Global Lithological Map), 1.235.400 çokgen, ortalama ölçek 1:3,75 milyon; birinci düzey sınıflar", "https://doi.org/10.1594/PANGAEA.788537"],
   ["Toprak türleri", "SoilGrids 2.0, WRB en olası sınıf, 250 m (Poggio vd. 2021, CC BY 4.0); Toprak katmanında Dünyam'ın 21 türüne çevrildi; Tarım'daki tarımsal sıra seçimdir. Model: Dünyam'ın toprak tablosu WorldClim 2.1 10′ ile", "https://soilgrids.org/"],
   ["Kar örtüsü", "WorldClim aylık sıcaklık ve yağıştan, Dünyam'ın kar modeliyle (kar payı −2 ile +4 °C arasında doğrusal; erime ayda °C başına 75 mm)", null],

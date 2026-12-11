@@ -557,11 +557,35 @@ const RENK = async () => { const A = window.__atlas, a = [];
             await y.keyboard.press("Escape"); await y.waitForTimeout(300);
             denetle("gercek: Kaya katmani, Dekkan'da bazalt, kartta Kaya satiri, lejantta Dunyam paylari", /Bazalt/.test(kb) && ks && kl.n >= 10 && kl.d >= 8, kb + " " + JSON.stringify(kl));
           }
+          // Levhalar (11 Aralik): PB2002 ve GVP; Japonya'da levha adi ve yakin sinir, kartta Levha satiri, lejantta Bird turleri
+          if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Levhalar"))) {
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            // kadran kaydirmasi bitince ortadaki dugme secilir; komsu katmana donerse yeniden tiklanir (yavas kosucu)
+            for (let d = 0; d < 3; d++) {
+              await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Levhalar").click());
+              await y.waitForFunction(() => window.__gercek.durum().katman === "levha", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(1500);
+              if (await y.evaluate(() => window.__gercek.durum().katman === "levha")) break; }
+            await y.waitForTimeout(1000);
+            const jp = await ekr(140.5, 38.5); await y.touchscreen.tap(jp.x, jp.y);
+            await y.waitForFunction(() => /Levhası/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+            const lb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+            await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
+            const lk = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /^\s*Levha/.test(e.textContent)) && [...document.querySelectorAll("#detay .kalem")].some(e => /En yakın sınır/.test(e.textContent)));
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await y.evaluate(() => document.querySelector("#hud-katman").click()); await y.waitForTimeout(500);
+            const ll = await y.evaluate(() => ({ n: document.querySelectorAll(".yasam-pay span").length, not: document.querySelector("#aciklama").textContent }));
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            denetle("gercek: Levhalar katmani, Japonya'da Ohotsk levhasi ve yakin sinir, kartta Levha satiri, lejantta Bird turleri ve volkan", /Ohotsk Levhası/.test(lb) && lk && ll.n >= 9 && /Holosen/.test(ll.not), lb + " " + JSON.stringify({ n: ll.n }));
+          }
           // Toprak (11 Aralik): SoilGrids gozlemi Dunyam turlerinde; Ukrayna'da Chernozem, kartta Toprak satiri ve model; Model secenegi
           if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Toprak"))) {
             await y.keyboard.press("Escape"); await y.waitForTimeout(300);
-            await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Toprak").click());
-            await y.waitForFunction(() => window.__gercek.durum().katman === "toprak", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
+            // kadran kaydirmasi bitince ortadaki dugme secilir; komsu katmana donerse yeniden tiklanir (yavas kosucu)
+            for (let d = 0; d < 3; d++) {
+              await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Toprak").click());
+              await y.waitForFunction(() => window.__gercek.durum().katman === "toprak", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(1500);
+              if (await y.evaluate(() => window.__gercek.durum().katman === "toprak")) break; }
+            await y.waitForTimeout(1000);
             const uk = await ekr(33.5, 48.5); await y.touchscreen.tap(uk.x, uk.y);
             await y.waitForFunction(() => /Chernozem/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
             const tb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);

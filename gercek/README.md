@@ -364,6 +364,25 @@ karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`uret
 çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
 satırı da tam karşılaştırılamaz: Dünyam'ın grubu kızıl kumtaşıyla birlikte, GLiM yalnız saf evaporiti ayırır.
 
+## Levhalar (11 Aralık)
+
+Dünyam'daki Levhalar katmanının karşılığı, `uret/levha.py`. Kaynak Bird 2003 PB2002 modeli (52 levha, 5.824 sınır adımı; her
+adımda Bird türü ve göreli hız; GeoJSON `github.com/fraxen/tectonicplates`, `_ham/pb2002/`) ve Smithsonian GVP Holosen volkanları
+(1.209; WFS, `_ham/gvp/holosen.json`). Aynı levha çifti ve türdeki ardışık adımlar tek çizgi (1.687). Dalma yönü PLATEBOUND'daki
+eğik çizgiden ("NA/PA" Aleut: üstteki soldaki; "NZ\SA" And: sağdaki), dişin tarafı sınırın iki yanındaki levha kimliğinden;
+73 dalma çizgisinin 71'inde bulundu. Renkler ve çizim Dünyam'ınkiyle aynı (yakınsak kırmızı, ıraksak yeşil, kıta yarığı kesik,
+dönüşüm turuncu); volkanlar son patlaması 1900 ve sonrası (439) parlak, daha eskiler soluk. Levha kimliği 0,25° (`levha.png`),
+balon dokunulan levhayı ve en yakın sınırı (300 km) ya da volkanı (25 km) verir; kartın Yeryüzü bölümünde Levha, En yakın
+sınır, Volkan satırları. Sınır uzunluğu: okyanus sırtı 67 bin km, dalma-batma 51 bin, okyanus dönüşüm fayı 48 bin, kıta yarığı 27
+bin, kıta dönüşüm fayı 26 bin, kıta çarpışması 23 bin, okyanusal yakınsama 17 bin km.
+
+```bash
+mkdir -p gercek/_ham/pb2002 gercek/_ham/gvp
+for f in PB2002_steps PB2002_plates; do curl -o gercek/_ham/pb2002/$f.json https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/$f.json; done
+curl -o gercek/_ham/gvp/holosen.json "https://webservices.volcano.si.edu/geoserver/GVP-VOTW/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=GVP-VOTW:Smithsonian_VOTW_Holocene_Volcanoes&outputFormat=application%2Fjson"
+python gercek/uret/levha.py
+```
+
 ## Toprak türleri (11 Aralık)
 
 Sahibi: "gerçek dünya kısmına eklemediğimiz şeyleri ekle". Dünyam'daki Toprak katmanının karşılığı, `uret/toprak_gozlem.py`.
