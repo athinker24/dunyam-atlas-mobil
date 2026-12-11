@@ -598,6 +598,25 @@ const RENK = async () => { const A = window.__atlas, a = [];
             await y.evaluate(() => document.querySelector('[data-yasamkay="gozlem"]').click()); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
             denetle("gercek: Toprak katmani, Ukrayna'da Chernozem, kartta Toprak satiri, Model secenegi ve uyum notu", /Chernozem/.test(tb) && ts && /model/.test(tm.alt) && tm.n >= 12 && /uyum|aynı türde/.test(tm.not), tb + " " + JSON.stringify({ alt: tm.alt, n: tm.n }));
           }
+          // Bitki > Ortu yapisi ve Kaya > Yuzey (11 Aralik): Amazon'da kapali orman, Rub al-Hali'de kumul kumu
+          for (const [ad, k, sec, lon, lat, bek] of [["Bitki", "bitki", '[data-bitkimod="yapi"]', -62, -4, /Kapalı orman/], ["Kaya", "kaya", '[data-kayamod="yuzey"]', 50, 20, /Kumul/]]) {
+            if (!(await y.evaluate(a => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === a), ad))) continue;
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            for (let d = 0; d < 3; d++) {
+              await y.evaluate(a => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === a).click(), ad);
+              await y.waitForFunction(k => window.__gercek.durum().katman === k, k, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(1500);
+              if (await y.evaluate(k => window.__gercek.durum().katman === k, k)) break; }
+            await y.evaluate(() => document.querySelector("#hud-katman").click()); await y.waitForTimeout(500);
+            const var2 = await y.evaluate(s => { const b = document.querySelector(s); if (b) b.click(); return !!b; }, sec); await y.waitForTimeout(300);
+            const alt = await y.evaluate(() => document.querySelector("#hud-alt").textContent);
+            await y.keyboard.press("Escape"); await y.waitForTimeout(1500);
+            const q = await ekr(lon, lat); await y.touchscreen.tap(q.x, q.y);
+            await y.waitForFunction(b => new RegExp(b).test(document.querySelector("#cagri b").textContent), bek.source, { timeout: 15000 }).catch(() => {});
+            const cb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+            await y.evaluate(() => { const S = window.__gercek.S; S.bitkiMod = "biyom"; S.kayaMod = "ana"; });
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            denetle(`gercek: ${ad} katmaninda ${k === "bitki" ? "Ortu yapisi" : "Yuzey"} secenegi`, var2 && bek.test(cb) && /örtü yapısı|yüzey çökeli/.test(alt), cb + " | " + alt);
+          }
           // olcum: Istanbul-Ankara kus ucusu ~349 km (kure), uc nokta ve alan
           await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
           await y.evaluate(() => { const V = window.__gercek.V; V.k = 40; V.ox = innerWidth/2 - (30.5 + 180)*40; V.oy = 400 - (90 - 40)*40; });

@@ -364,6 +364,22 @@ karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`uret
 çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
 satırı da tam karşılaştırılamaz: Dünyam'ın grubu kızıl kumtaşıyla birlikte, GLiM yalnız saf evaporiti ayırır.
 
+## Bitki örtü yapısı ve yüzey çökeli (11 Aralık)
+
+Dünyam'daki iki seçeneğin karşılığı. **Bitki → Örtü yapısı** (`uret/yapi_gozlem.py`, `og`/`om`): gözlem Ramankutty ve Foley
+1999'un 15 sınıfı `uretim/bitki/yapi_ayar.py`'nin `RF_YAPI` eşlemesiyle yedi yapıya; model Dünyam'ın yapı kuralları gerçek Dünya'da
+ayarlı eşiklerle, WorldClim 10' (`yapi_ayar.py`'nin `_yapi_ayar.npz`'si; yer düzeltmeleri yok). Uyum (buz dışı, z3) %64. Gözlem
+payları (bütün kara): kapalı orman %38, çıplak %22 (buz dahil), açık ağaçlık %13, otlak %10, seyrek %8, tundra %5, çalılık %4.
+**Kaya → Yüzey** (`uret/yuzey_gozlem.py`, `kyu`): gevşek örtünün yeri GLiM'in pekişmemiş çökel sınıfından (buz dışı karanın %28'i),
+türü GUM v1.0'dan (0,5°, `yuzey_ayar.py`'nin `gum_tur` eşlemesi); tür sınırları bu yüzden ~55 km'lik basamaklı. Paylar (buz dışı
+kara): alüvyon %10,4, kumul %7,2, karışık %4,6, yamaç %2,4, buzul %1,1, göl ve tuzla %1,0, lös %0,9. Yüzey modelinin gerçek Dünya
+haritası eklenmedi (ayarı `yuzey_ayar.py`'de, uyum %53). Seçimler ayarlarda saklanır (`bitkiMod`, `kayaMod`).
+
+```bash
+python uretim/bitki/yapi_ayar.py gercek/_ham/yapi && python gercek/uret/yapi_gozlem.py
+python gercek/uret/yuzey_gozlem.py gercek/_ham/gum/GUM_v1.0 && python gercek/uret/dizin.py
+```
+
 ## Levhalar (11 Aralık)
 
 Dünyam'daki Levhalar katmanının karşılığı, `uret/levha.py`. Kaynak Bird 2003 PB2002 modeli (52 levha, 5.824 sınır adımı; her
