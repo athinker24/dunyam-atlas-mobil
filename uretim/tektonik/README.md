@@ -6,6 +6,21 @@ Dünyanın sahibiyle adım adım kuruluyor. 23 Kasım'dan beri hikâye sahibinin
 geliyor (aşağıda "YENİ HİKÂYE"); eskiden arazi elle çizilip hikâye araziden geriye doğru okunuyordu. Motor levha bilmez, iklimi etkilemez. Numaralar
 26 Eylül dağ ölçümündeki sıradağlar (tepe yüksekliğine göre sıralı).
 
+## PAKET 8 (11 Aralık, `atlas_tektonik_paket_8`, `arazi-ana-10` dalı; sahibi: "bunlarla bir koşu denemesi yapalım")
+
+Levha kimlik görüntüsü, `levhalar_hikaye.json`, `sinirlar_hikaye.json` ve `HIKAYE.md` paketten; değişen yalnız sınır uzunlukları
+ve Kuzey Levhası tohumunun 2 piksel kayması. Arazi `atlas_ana_paket_10` (en yüksek 4.870 m). Bird sınıflandırması yeniden
+koşuldu; ayrılma (ayrışan) sınırlarda amaçlanan türe uyum (önceki → şimdi): Kuzey / Ada Bloğu OSR %47 → %45, Doğu Dil /
+Uzun Yarımada OSR %67 → %68, Orta Blok / Doğu Havza CRB %61 → %61, Doğu Dil / Orta Blok OSR %100 → %100 (169 km).
+Çarpışmalar %98 ve %100, dalmalar %83, %76, %64 (önceki %83, %74, %64). Yanal amaçlı iki sınır yine dalma çıkıyor
+(Kuzey / Doğu Havza %35, Doğu Dil / Doğu Havza %37); sebep 29 Kasım'daki gibi C biçimli levha. Mor Sıradağları'nın ölçülen
+doruğu 4.870 m (paketin tavanı; tavana değen hücre birden çok olduğu için yeri 37,2°K 25,3°D'den 40,6°K 14,3°D'ye atladı).
+
+**Kaynak eşiği** (aynı yöntem: tohum çanak tabanı 41,7°K 4,8°D paket çerçevesinde, uygulama çerçevesinde 46,7°K; tam tuval,
+8 komşulu en-alçak-tepeli yol): paket 9'da eşik yoktu (tohum 667 m, yol denize hiç yükselmiyordu). Paket 10'da tohum 576 m,
+**eşik 888 m**, geçit 41,8°K 26,6°D (paket çerçevesi): çanak artık Kaynak ucundan değil doğu ucundan taşıyor. Kaynak ucu ile
+plato arasındaki doldurulmuş boğazın en düşük noktası **1.221 m** (37,4°K 0,6°B); paket "yaklaşık 1.500 m" diyor.
+
 ## ÖN YAY KURALI (8 Aralık, sahibi: "Dağlar karada kalsın, tektonik modeli düzelt", `tektonik-dogu-yay` dalı)
 
 Sahibin levha görüntüsünde (`kaynak/levha_kimlik_8k.png`) Doğu Hendeği Doğu Dil'in kıyısından 300-720 km açıkta çiziliydi.

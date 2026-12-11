@@ -1,7 +1,18 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 10 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 11 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
+
+## Deneme: `arazi-ana-10` dalı (11 Aralık; sahibi: "Ayrı bir dalda bunlarla bir koşu denemesi yapalım"; main'e ALINMADI)
+
+`profil-hazirlik` üstüne `atlas_ana_paket_10` (arazi, en yüksek 4.870 m), Merak 16k v10 ve `atlas_tektonik_paket_8`.
+Paketin tuvali k5 kuralıyla 57 satır kuzeye kaydırıldı (kara maskesi eskisinden 3.957 piksel farklı, deniz aynı); 16k kaydı
+eskisi (IoU 0,9905, paketinki 0,9859); akıntı noktalarından hiçbiri karaya düşmüyor. Bütün zincir koşuldu; 12/12, 59/59.
+Önce (paket 9) → sonra: kara %6,30 → %6,32; kara yağışı 735 → 716 mm; A 9,5 → 9,2, B 33,9 → 33,9, C 18,9 → 18,9,
+D 28,7 → 30,1, E 9,1 → 7,9. Bozkır poligonunda BS %15,2 → %8,1 (yağış 569 → 566 mm), **bozkır biyomu %43 → %33, bozkır
+sürüleri %39 → %31**. Kuzey kıyısı bandı (38,4-42,9°K, 7,1°B-11,9°D) 669 → 845 mm; bandın poligon içi 312 → 338 mm,
+poligonun geri kalanı 587 → 582 mm. Su: 1.735 → 1.461 kol, 56 → 47 göl, 165 → 142 delta. Kaynak eşiği ve tektonik:
+`uretim/tektonik/README.md` "PAKET 8".
 
 ## Yayında: `profil-hazirlik` işleri (10 Aralık main'e alındı; sahibi: "main'e al")
 
