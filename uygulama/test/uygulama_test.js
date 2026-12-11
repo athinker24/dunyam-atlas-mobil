@@ -557,6 +557,23 @@ const RENK = async () => { const A = window.__atlas, a = [];
             await y.keyboard.press("Escape"); await y.waitForTimeout(300);
             denetle("gercek: Kaya katmani, Dekkan'da bazalt, kartta Kaya satiri, lejantta Dunyam paylari", /Bazalt/.test(kb) && ks && kl.n >= 10 && kl.d >= 8, kb + " " + JSON.stringify(kl));
           }
+          // Toprak (11 Aralik): SoilGrids gozlemi Dunyam turlerinde; Ukrayna'da Chernozem, kartta Toprak satiri ve model; Model secenegi
+          if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Toprak"))) {
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Toprak").click());
+            await y.waitForFunction(() => window.__gercek.durum().katman === "toprak", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(2000);
+            const uk = await ekr(33.5, 48.5); await y.touchscreen.tap(uk.x, uk.y);
+            await y.waitForFunction(() => /Chernozem/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+            const tb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+            await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
+            const ts = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /^\s*Toprak/.test(e.textContent) && /Gözlem: SoilGrids/.test(e.textContent)));
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await y.evaluate(() => document.querySelector("#hud-katman").click()); await y.waitForTimeout(500);
+            await y.evaluate(() => document.querySelector('[data-yasamkay="model"]').click()); await y.waitForTimeout(300);
+            const tm = await y.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, n: document.querySelectorAll(".yasam-pay span").length, not: document.querySelector("#aciklama").textContent }));
+            await y.evaluate(() => document.querySelector('[data-yasamkay="gozlem"]').click()); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            denetle("gercek: Toprak katmani, Ukrayna'da Chernozem, kartta Toprak satiri, Model secenegi ve uyum notu", /Chernozem/.test(tb) && ts && /model/.test(tm.alt) && tm.n >= 12 && /uyum|aynı türde/.test(tm.not), tb + " " + JSON.stringify({ alt: tm.alt, n: tm.n }));
+          }
           // olcum: Istanbul-Ankara kus ucusu ~349 km (kure), uc nokta ve alan
           await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
           await y.evaluate(() => { const V = window.__gercek.V; V.k = 40; V.ox = innerWidth/2 - (30.5 + 180)*40; V.oy = 400 - (90 - 40)*40; });

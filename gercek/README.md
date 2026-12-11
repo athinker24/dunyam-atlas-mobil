@@ -364,6 +364,23 @@ karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`uret
 çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
 satırı da tam karşılaştırılamaz: Dünyam'ın grubu kızıl kumtaşıyla birlikte, GLiM yalnız saf evaporiti ayırır.
 
+## Toprak türleri (11 Aralık)
+
+Sahibi: "gerçek dünya kısmına eklemediğimiz şeyleri ekle". Dünyam'daki Toprak katmanının karşılığı, `uret/toprak_gozlem.py`.
+**Gözlem** (`sg`, z0-z3): SoilGrids 2.0 WRB en olası sınıfı (z4, `uret/toprak_ham.py`) z3'e 2 × 2 çoğunlukla; 30 WRB grubu
+Dünyam'ın 21 türüne `uretim/toprak/toprak_ayar.py`'nin `SG_DUNYAM` eşlemesiyle (Nitisol ve Plinthosol Ferralsol, Phaeozem
+Chernozem, Stagnosol ve Planosol Gleysol...). SoilGrids'in boş bıraktığı kara 6 piksele kadar en yakın türle, Köppen EF ve
+kalan boşluk "Buz ve çıplak kaya". **Model** (`sm`): Dünyam'ın toprak tablosu gerçek Dünya'da (`TOPRAK_HARITA=... toprak_ayar.py`,
+WorldClim 10'), azonal kurallar (nehir Fluvisol'ü, volkan Andosol'ü, rendzina) yok. Gözlem/model seçimi Bitki ve Hayvanlar'la
+ortak. Uyum (buz dışı kara, z3) %48; tablo yarıkürede kurulup ötekinde sınanınca %30 ve %32. Gözlem payları (bütün kara):
+Cambisol %16,3, Luvisol %10,6, buz ve çıplak kaya %9,8, Ferralsol %9,4, Arenosol %7,7, Acrisol %7,5, Leptosol %7,3.
+Kartta Toprak satırı artık her katmanda (önce yalnız Tarım açıkken): Dünyam türü, SoilGrids sınıfı ve model.
+
+```bash
+TOPRAK_HARITA=gercek/_ham/toprak_model_10m.npy python uretim/toprak/toprak_ayar.py gercek/_ham/yapi gercek/_ham/soilgrids_wrb_z4.npy
+python gercek/uret/toprak_gozlem.py && python gercek/uret/dizin.py
+```
+
 ## Yeniden üretmek
 
 Ham veri git'te değil (~4 GB). `gercek/uret/indir.sh` indirir (Beck haritası

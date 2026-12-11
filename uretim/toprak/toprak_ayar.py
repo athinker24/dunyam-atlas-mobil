@@ -209,6 +209,11 @@ def main(ham_yapi, sg_yol):
                    tablo={str(k): [round(float(x), 3) for x in v] for k, v in T.items()}),
               open(AYAR, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("toprak_ayar.json %.0f KB, %d kutu" % (os.path.getsize(AYAR) / 1024, len(T)))
+    if os.environ.get("TOPRAK_HARITA"):
+        # Gerçek Dünya atlasının Toprak katmanındaki "model" seçeneği (gercek/uret/toprak_gozlem.py okur):
+        # tablonun gerçek Dünya'daki tahmini, 10' ızgarada; 0 = tahmin yok (deniz, buz, 60°G güneyi)
+        M = np.zeros((H, W), np.uint8); M[gec] = tah
+        np.save(os.environ["TOPRAK_HARITA"], M)
 
 
 if __name__ == "__main__":
