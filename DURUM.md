@@ -1,7 +1,25 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 11 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
+
+## Dalda, main'e ALINMADI: `arazi-ana-11` (12 Aralık; sahibi: "Bunlarla yap tekrar", v21 paketleri)
+
+Girdi: `atlas_ana_paket` (v21; paket 11 / v13 üstüne v14 Kaynak Sırası güneyi kıyı şeridi, v17 Kaynak Sırası'nın güneybatı ucu,
+v18 bütün kıyılar sahibin ilk maskesine, v19 İç Deniz kuzey kıyısı, v20 Uzun Yarımada Apenin dokusuyla ve ucundaki ada 17 km
+uzağa), Merak 16k v21, tektonik paket (HIKAYE.md, levha kimliği, tablolar). Tuval `main` çerçevesinde geldi (kaydırma yok);
+10.601 piksel denizden karaya, 806 karadan denize (paketin MESAJ.md'si 10.526 ve 829 yazıyor; `ozet.json` ve tuvalden sayılan
+10.601 ve 806). En yüksek 5.440 → 5.540 m. Kayıt paketinki (`girdi/tektonik/kayit.json`); IoU paket 0,9755, bizim ölçüm 0,9854.
+Bütün zincir koşuldu (iç tutarlılık 12/12, uygulama testi 65/65). Ölçümler (alan ağırlıklı, `main` → bu dal):
+kara payı %6,30 → %6,45; A/B/C/D/E 9,5/33,9/18,9/28,7/9,1 → 10,2/34,2/18,3/28,6/8,7; kara yağışı 735 → 743 mm.
+**Bozkır (istek) düştü:** Tuzak Çanağı'nda bozkır biyomu %43,4 → %36,0, bozkır sürüleri %39,2 → %32,8; poligon yağışı 569 → 632 mm,
+BS %15,2 → %13,8, Dfb %37,5 → %40,5. Kaynak eşiği: çanak tabanından (46,7°K 4,8°D uygulama çerçevesi) denize en düşük yol tohumu
+aşmıyor, tohum 680 m (`main` 667 m). Orta ada: 934 → 1.146 hücre (0,62 → 0,76 Mkm²), yağış 917 → 685 mm, Csa %47 → %40, Csb
+%30 → %27, BSh %14 → %18, yeni BWh %6 ve BSk %3. Ana kıta kıyı kuşağında (2 hücre) yağış 1.052 → 1.067 mm, iç kısımda 677 → 690.
+Ölçülmedi: Kaynak Sırası güneyi şeridinin ayrı yağış ve biyom değişimi, orta adanın en yüksek dağlarının ayrı etkisi (ada
+ortalaması yağış %25 düştü). Tektonik Bird uyumu (ayrılma sınırları): Kuzey/Ada Bloğu %47, Doğu Dil/Uzun Yarımada %71,
+Orta Blok/Doğu Havza %61, Doğu Dil/Orta Blok %100 (`uretim/tektonik/README.md`).
+Birleştirmek sahibinin kararıdır; bozkır payı düştüğü için iklim ayarına dokunulmadı.
 
 ## Yayında: `plato-kolu-kaldir` (12 Aralık; main'e alındı, sahibi: "Al")
 
@@ -18,7 +36,7 @@ GUM çökel türleri), **nehirler debiyle** (HydroRIVERS, Dünyam'ın kol ve kad
 **Donma düzeltmeleri** (12 Aralık, sahibi: "piksellik kapalı olduğu zaman aşırı donuyor"): asıl sebep debili nehirlerin
 derece uzayındaki büyük yollarla çizilmesiydi (GPU'lu tuvalde tek kare ~30 s); ayrıca hareket sırasında yumuşatma yok, yıllık
 sıcaklık ve yağış rengi tablodan, kadran yalnız elle kaydırmada seçer, pencere boyu değişince görünüm korunur (`gercek/README.md`).
-`arazi-ana-10` (paket 10 denemesi) main'e ALINMADI; nehirlerin dik ve paralel akması için sahibinin göndereceği bekleniyor.
+`arazi-ana-10` (paket 10 denemesi) main'e ALINMADI; nehirlerin dik ve paralel akması için sahibinin göndereceği bekleniyor (yerini `arazi-ana-11` aldı).
 
 **Görünüm** (12 Aralık, sahibi: "Görünüm'ü de gerçek dünyaya ekle"): Dünyam'ın kuralları `gorunum.py` `turle()`'ye ayrıldı,
 gerçek girdilerle çağrılır (Dünyam çıktısı bayt bayt aynı); buzul izi ve delta vekil, 70 türün 64'ü var. Test 65/65.
