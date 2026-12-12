@@ -1598,16 +1598,17 @@ kadran.addEventListener("click", e => { const b = e.target.closest("button[data-
 { let zz = 0, kr = 0;
   const ortadaki = () => { const m = kadran.scrollLeft + kadran.clientWidth/2;
     return kDugme.reduce((a, b) => Math.abs(b.offsetLeft + b.offsetWidth/2 - m) < Math.abs(a.offsetLeft + a.offsetWidth/2 - m) ? b : a); };
-  const dur = () => { const b = ortadaki();
-    // tıklamayla başlayan kaydırma seçimi değiştirmez: süre dolduğunda hedefe varmadıysa (yavaş cihaz, ağır iş) hedefte
-    // kalınır ve yeniden ortalanır (11 Aralık: açılışta Tarım'a tıklayınca komşusu Toprak seçiliyordu)
-    if(otoHedef){ if(b !== otoHedef && performance.now() < otoSon){ zz = setTimeout(dur, 120); return; }
-      const h = otoHedef; otoHedef = null; if(b !== h){ kadranOrtala(false); return; } }
-    katmanSec(KAT[+b.dataset.i].k, 260); };
+  // Kaydırmadan katman seçimi YALNIZ kullanıcının kendi kaydırmasında (dokunma, tekerlek): tıklama ve uygulamanın ortalaması
+  // seçimi değiştirmez (12 Aralık; önce süre dolunca ortadaki seçiliyordu, yavaş cihazda ve yüklü testte tıklanan katmanın
+  // komşusu kalıyordu: Tarım yerine Toprak, Levhalar yerine Kaya)
+  let elle = false;
+  const dur = () => { if(!elle) return; otoHedef = null; katmanSec(KAT[+ortadaki().dataset.i].k, 260); };
   kadran.addEventListener("scroll", () => { if(!kr) kr = requestAnimationFrame(() => { kr = 0; const b = ortadaki(); for(const x of kDugme) x.classList.toggle("orta", x === b); });
-    clearTimeout(zz); zz = setTimeout(dur, 110); }, {passive: true});
-  if("onscrollend" in window) kadran.addEventListener("scrollend", () => { clearTimeout(zz); dur(); });
-  for(const t of ["pointerdown", "touchstart", "wheel"]) kadran.addEventListener(t, () => { otoHedef = null; }, {passive: true}); }
+    if(elle){ clearTimeout(zz); zz = setTimeout(dur, 110); } }, {passive: true});
+  if("onscrollend" in window) kadran.addEventListener("scrollend", () => { if(elle){ clearTimeout(zz); dur(); } });
+  for(const t of ["pointerdown", "touchstart", "wheel"]) kadran.addEventListener(t, () => { otoHedef = null; elle = true; }, {passive: true});
+  // dokunup bırakmak (tıklama) kaydırma değildir: tıklama kendi katmanını seçer
+  kadran.addEventListener("click", () => { elle = false; clearTimeout(zz); }, true); }
 // ay cetveli ve oynat
 const cetvel = $("#cetvel"), oynat = $("#oynat");
 cetvel.innerHTML = `<i class="imlec"></i><button data-d="-1">Yıl</button>` + AY_HARF.map((h, m) => `<button data-d="${m}" aria-label="${AYLAR[m]}">${h}</button>`).join("");

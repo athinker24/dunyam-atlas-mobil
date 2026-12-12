@@ -472,6 +472,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await y.evaluate(() => document.querySelector("#ara-sonuc .yer").click());
         await y.waitForFunction(() => window.__gercek.durum().isaret, null, { timeout: 10000 }).catch(() => {}); await y.waitForTimeout(500);
         const is = await y.evaluate(() => window.__gercek.durum().isaret);
+        if (!is) console.log("ARA_DOKUM", JSON.stringify(await y.evaluate(() => ({ V: window.__gercek.V, levha: !document.querySelector("#ara-levha").hidden, kutu: document.querySelector("#ara-kutu").value, sonuc: (document.querySelector("#ara-sonuc").textContent || "").slice(0, 80), cagri: !document.querySelector("#cagri").hidden, gh: gh.slice ? null : null }))), JSON.stringify(gh.slice(0, 5)));
         denetle("gercek: kadrandan Sicaklik, arama yere gider", sc.k === "sicaklik" && sc.z && is && Math.abs(is[0] - 39.7) < 0.5, JSON.stringify({ ...sc, is }));
         // Tarim katmani: harita cizilir (viridis renkleri), dokununca sinif ve puan, kartta etken cubuklari, yalniz yagmur secenegi
         if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Tarım"))) {
