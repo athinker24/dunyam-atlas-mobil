@@ -121,15 +121,21 @@ for(let v=1; v<256; v++){ const T = v/2 - 60, c = rampa(RAMPA.sicaklik, (T + 30)
   const P = ((v - 1)/5.68)**2, d = rampa(RAMPA.yagis, Math.sqrt(P/300)); PLUT.set(d, v*3); }
 const tuval512 = (() => { const c = document.createElement("canvas"); c.width = c.height = 512; return c.getContext("2d", {willReadFrequently:true}); })();
 function pikseller(img){ tuval512.clearRect(0, 0, 512, 512); tuval512.drawImage(img, 0, 0); return tuval512.getImageData(0, 0, 512, 512).data; }
+let renkliButce = 1; const RENK_BUTCE = 1;
+const YLUT = (() => { const tab = d => { const a = new Uint8ClampedArray(3*1025); for(let i=0;i<=1024;i++) a.set(rampa(d, i/1024), 3*i); return a; };
+  return {t: tab(RAMPA.sicaklik), p: tab(RAMPA.yagis)}; })();
 function renkliDoseme(katman, z, x, y){
   const ay = S.ay, anahtar = `${katman}|${ay}|${z}/${x}_${y}`;
   if(renkli.has(anahtar)) return renkli.get(anahtar);
+  // kare başına en çok RENK_BUTCE döşeme renklendirilir; kalanı sonraki karelere (o sırada kaba seviye görünür)
+  if(renkliButce <= 0){ cizIste(); return null; }
   let gerek;
   if(katman === "kar") gerek = ["kar"];
   else { const on = katman === "sicaklik" ? "t" : "p"; gerek = ay < 0 ? [0,1,2,3].map(q => on + q) : [on + ((ay/3)|0)]; }
   const imgs = gerek.map(k => doseme(k, z, x, y));
   if(imgs.some(o => o.durum === 0)) return null;
   if(imgs.some(o => o.durum === -1)){ renkli.set(anahtar, false); return false; }
+  renkliButce--;
   const src = imgs.map(o => pikseller(o.img));
   const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
   const out = g.createImageData(512, 512), o = out.data;
@@ -145,10 +151,12 @@ function renkliDoseme(katman, z, x, y){
       const L = katman === "sicaklik" ? TLUT : PLUT; o[j] = L[v*3]; o[j+1] = L[v*3+1]; o[j+2] = L[v*3+2]; o[j+3] = 255; continue; }
     if(!src[0][j]) continue;
     let s = 0;
+    // yıllık renk 1/1024 adımlı hazır tablodan (12 Aralık: her pikselde rampa() renk dizgelerini yeniden çözüyordu; Sıcaklık'ta
+    // yeni bölgeye kayınca ana iş parçacığı CPU x4'te 603 ms kilitleniyordu)
     if(katman === "sicaklik"){ for(let q=0;q<4;q++) for(let k=0;k<3;k++) s += src[q][j+k]/2 - 60; s /= 12;
-      const col = rampa(RAMPA.sicaklik, (s + 20)/50); o[j] = col[0]; o[j+1] = col[1]; o[j+2] = col[2]; }
+      const u = 3*Math.max(0, Math.min(1024, Math.round((s + 20)/50*1024))); o[j] = YLUT.t[u]; o[j+1] = YLUT.t[u+1]; o[j+2] = YLUT.t[u+2]; }
     else { for(let q=0;q<4;q++) for(let k=0;k<3;k++){ const v = src[q][j+k]; s += ((v-1)/5.68)**2; }
-      const col = rampa(RAMPA.yagis, Math.sqrt(s/3000)); o[j] = col[0]; o[j+1] = col[1]; o[j+2] = col[2]; }
+      const u = 3*Math.max(0, Math.min(1024, Math.round(Math.sqrt(s/3000)*1024))); o[j] = YLUT.p[u]; o[j+1] = YLUT.p[u+1]; o[j+2] = YLUT.p[u+2]; }
     o[j+3] = 255; }
   g.putImageData(out, 0, 0); renkli.set(anahtar, c); return c;
 }
@@ -427,7 +435,7 @@ function araziCiz(hx, ne = "c"){ const {z, x0, x1, y0, y1} = araziGorunen();
   araziGor = gor; araziBekle = Math.max(120, 2.5*araziAralik);
   clearTimeout(araziZaman); araziZaman = setTimeout(araziPompa, araziBekle); }
 const hamAl = kat => (z, x, y, eski) => { const o = doseme(kat, z, x, y); return o.durum === 1 ? o.img : o.durum === -1 ? false : null; };
-function ciz(){
+function ciz(){ renkliButce = RENK_BUTCE;
   const W = zc.width, H = zc.height;
   zx.setTransform(1, 0, 0, 1, 0, 0); zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1;
   zx.fillStyle = "#0b141a"; zx.fillRect(0, 0, W, H);

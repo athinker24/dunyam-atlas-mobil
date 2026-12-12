@@ -371,7 +371,10 @@ Sahibi: "piksellik kapalı olduğu zaman aşırı donuyor, pikselliği açınca 
 ölçeğinde 94 ms'den 162-181 ms'ye çıkarıyordu (kalite "high" yerine "low" yalnız ~5 ms kazandırdı). Çözüm: görünüm son 180 ms içinde
 değiştiyse (sürükleme, iki parmak, kayma, geçiş) kare en yakın pikselle çizilir, durunca 200 ms sonra bir kez yumuşak çizilir.
 Ölçüm (CPU x4, hareket halinde, ortanca): dünya 66 → 44 ms, kıta 181 → 104 ms, bölge 126 → 87 ms; piksellik açıkken 35, 91, 53 ms.
-Bulutta GPU yazılımla taklit edildiği için gerçek telefon farkı ölçülmedi; telefonda gözle doğrulanmalı.
+Bulutta GPU yazılımla taklit edildiği için gerçek telefon farkı ölçülmedi; telefonda gözle doğrulanmalı. İkinci donma kaynağı (piksellikten bağımsız): Sıcaklık ve Yağış'ın yıllık rengi her pikselde `rampa()` ile renk dizgelerini
+yeniden çözüyordu; yeni bölgeye kayınca ana iş parçacığı bir kerede 603 ms kilitleniyordu (CPU x4). Renk artık 1/1024 adımlı hazır
+tablodan (`YLUT`) ve kare başına en çok bir döşeme renklendiriliyor (`RENK_BUTCE`); en uzun kilit 233 ms, kalanlar sonraki karelere
+dağılır. Kalan süre döşeme piksellerinin okunması (`getImageData`); bunu ana iş parçacığından çıkarmak bir Worker ister.
 
 ## Görünüm (12 Aralık)
 
