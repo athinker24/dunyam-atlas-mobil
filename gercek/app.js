@@ -232,7 +232,8 @@ function yolCiz(g, p, kapat){ g.moveTo((p[0]+180)*V.k*dpr + V.ox*dpr, (90-p[1])*
   for(let i=2;i<p.length;i+=2) g.lineTo((p[i]+180)*V.k*dpr + V.ox*dpr, (90-p[i+1])*V.k*dpr + V.oy*dpr); if(kapat) g.closePath(); }
 
 /* ---- çizim ---- */
-let istek = 0;
+let istek = 0, sonGorunum = "", sonHareket = 0, yumusakZ = 0;
+const HAREKET_MS = 180;
 function cizIste(){ if(!istek) istek = requestAnimationFrame(() => { istek = 0; ciz(); }); }
 function seviye(ust){ return Math.max(0, Math.min(ust, Math.ceil(Math.log2(V.k*dpr/(1024/360)) - 0.15))); }
 // seyrek: en ince seviyede döşeme yalnız karada; olmayan yerde kaba seviye büyütülür
@@ -430,7 +431,16 @@ function ciz(){
   const W = zc.width, H = zc.height;
   zx.setTransform(1, 0, 0, 1, 0, 0); zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1;
   zx.fillStyle = "#0b141a"; zx.fillRect(0, 0, W, H);
-  zx.imageSmoothingEnabled = !S.piksel; zx.imageSmoothingQuality = "high";
+  // Hareket sırasında yumuşatma yok (12 Aralık, sahibi: "piksellik kapalı olduğu zaman aşırı donuyor, pikselliği açınca kullanılabilir
+  // oluyor"): döşemeler her karede ~0,55-1,1 kat ölçeklenir; yumuşatarak ölçeklemek kareyi CPU x4'te 94 ms'den 162-181 ms'ye
+  // çıkarıyordu (zemin, katman ve gölge döşemeleri). Görünüm son HAREKET_MS içinde değiştiyse kare en yakın pikselle çizilir;
+  // durunca bir kez yumuşak çizilir. Piksellik ayarı açıksa her zaman en yakın piksel.
+  const imza = V.k + "," + V.ox + "," + V.oy, simdi = performance.now();
+  if(imza !== sonGorunum){ sonGorunum = imza; sonHareket = simdi; }
+  const hareket = simdi - sonHareket < HAREKET_MS;
+  if(hareket){ clearTimeout(yumusakZ); yumusakZ = setTimeout(cizIste, HAREKET_MS + 20); }
+  const yumusak = !S.piksel && !hareket;
+  zx.imageSmoothingEnabled = yumusak; zx.imageSmoothingQuality = "high";
   const zz = dosemeleriCiz("zemin", D.dizin.zemin.ust, hamAl("zemin"), true);
   let zKat = zz;
   const k = S.katman;
@@ -448,7 +458,7 @@ function ciz(){
   else if(k === "toprak" && TP()){ const a = toprakKat(); zKat = dosemeleriCiz(a, D.dizin[a].ust, hamAl(a)); }
   else if((k === "bitki" || k === "hayvan") && YS()){ const a = yasamKat(); zKat = dosemeleriCiz(a, D.dizin[a].ust, hamAl(a)); }
   else if(k === "dolasim"){ zx.fillStyle = "rgba(11,17,22,.45)"; zx.fillRect(0, 0, W, H);
-    const s = sstAy(S.ay); if(s){ zx.imageSmoothingEnabled = !S.piksel;
+    const s = sstAy(S.ay); if(s){ zx.imageSmoothingEnabled = yumusak;
       const [a, b] = ekranA(-180, 90); zx.drawImage(s, a*dpr, b*dpr, 360*V.k*dpr, 180*V.k*dpr); }
     zx.globalCompositeOperation = "destination-over"; zx.fillStyle = "#0b141a"; zx.fillRect(0, 0, W, H); zx.globalCompositeOperation = "source-over";
     // kara üstte koyu zemin: deniz sıcaklığı yalnız denizde
@@ -458,7 +468,7 @@ function ciz(){
       // yakında: önce kendi gölgemiz (alt kat), üstüne gerçek yükseklik döşemelerinin gölgesi; birlikte tek seferde karışır
       if(golgeTuval.width !== W || golgeTuval.height !== H){ golgeTuval.width = W; golgeTuval.height = H; }
       golgeX.setTransform(1, 0, 0, 1, 0, 0); golgeX.globalCompositeOperation = "source-over"; golgeX.globalAlpha = 1;
-      golgeX.fillStyle = "#808080"; golgeX.fillRect(0, 0, W, H); golgeX.imageSmoothingEnabled = true; golgeX.imageSmoothingQuality = "high";
+      golgeX.fillStyle = "#808080"; golgeX.fillRect(0, 0, W, H); golgeX.imageSmoothingEnabled = !hareket; golgeX.imageSmoothingQuality = "high";
       dosemeleriCiz("golge", D.dizin.golge.ust, hamAl("golge"), true, golgeX); araziCiz(golgeX);
       // soft-light kanalı 0 ya da 255 olan renge dokunmaz (Köppen'in saf sarısı, moru): renkli katmanlarda hard-light,
       // 128 yine nötr, gölge yarısı çarpar, ışık yarısı açar; yükseklik rampası yumuşak renkli, orada soft-light yeter

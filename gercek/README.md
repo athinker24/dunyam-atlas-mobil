@@ -364,6 +364,15 @@ karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`uret
 çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
 satırı da tam karşılaştırılamaz: Dünyam'ın grubu kızıl kumtaşıyla birlikte, GLiM yalnız saf evaporiti ayırır.
 
+## Hareket sırasında yumuşatma yok (12 Aralık)
+
+Sahibi: "piksellik kapalı olduğu zaman aşırı donuyor, pikselliği açınca kullanılabilir oluyor". Sebep: her karede döşemeler
+(zemin, katman, gölge) ekrana ~0,55-1,1 kat ölçeklenerek çiziliyor; yumuşatma açıkken bu ölçekleme kareyi CPU 4 kat yavaşken kıta
+ölçeğinde 94 ms'den 162-181 ms'ye çıkarıyordu (kalite "high" yerine "low" yalnız ~5 ms kazandırdı). Çözüm: görünüm son 180 ms içinde
+değiştiyse (sürükleme, iki parmak, kayma, geçiş) kare en yakın pikselle çizilir, durunca 200 ms sonra bir kez yumuşak çizilir.
+Ölçüm (CPU x4, hareket halinde, ortanca): dünya 66 → 44 ms, kıta 181 → 104 ms, bölge 126 → 87 ms; piksellik açıkken 35, 91, 53 ms.
+Bulutta GPU yazılımla taklit edildiği için gerçek telefon farkı ölçülmedi; telefonda gözle doğrulanmalı.
+
 ## Görünüm (12 Aralık)
 
 Sahibi: "Görünüm'ü de gerçek dünyaya ekle". Dünyam'ın Görünüm türleri ve kuralları gerçek girdilerle, `uret/gorunum_gercek.py`.
