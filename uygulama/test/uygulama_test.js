@@ -467,12 +467,13 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await y.evaluate(() => document.querySelector("#detay-kapat").click());
         await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(x => x.textContent === "Sıcaklık").click()); await y.waitForTimeout(400);
         const sc = await y.evaluate(() => ({ k: window.__gercek.durum().katman, z: !document.querySelector("#zaman").hidden }));
+        await y.evaluate(() => { window.__olay = []; for (const t of ["resize", "popstate"]) addEventListener(t, () => window.__olay.push(t + "@" + Math.round(performance.now()))); window.__olay.push("ara@" + Math.round(performance.now())); });
         await y.evaluate(() => document.querySelector("#ara-ac").click()); await y.waitForTimeout(400); await y.fill("#ara-kutu", "Trabzon"); await y.waitForTimeout(800);
         // yakınlaşma animasyonu 700 ms; yüklü koşucuda kareler seyrekleşince işaret 2,5 s'den geç konabiliyordu (12 Aralık)
         await y.evaluate(() => document.querySelector("#ara-sonuc .yer").click());
         await y.waitForFunction(() => window.__gercek.durum().isaret, null, { timeout: 10000 }).catch(() => {}); await y.waitForTimeout(500);
         const is = await y.evaluate(() => window.__gercek.durum().isaret);
-        if (!is) console.log("ARA_DOKUM", JSON.stringify(await y.evaluate(() => ({ V: window.__gercek.V, levha: !document.querySelector("#ara-levha").hidden, kutu: document.querySelector("#ara-kutu").value, sonuc: (document.querySelector("#ara-sonuc").textContent || "").slice(0, 80), cagri: !document.querySelector("#cagri").hidden, durum: window.__gercek.durum() }))), JSON.stringify(gh.slice(0, 5)));
+        if (!is) console.log("ARA_DOKUM", JSON.stringify(await y.evaluate(() => ({ V: window.__gercek.V, levha: !document.querySelector("#ara-levha").hidden, kutu: document.querySelector("#ara-kutu").value, sonuc: (document.querySelector("#ara-sonuc").textContent || "").slice(0, 80), cagri: !document.querySelector("#cagri").hidden, durum: window.__gercek.durum(), olay: window.__olay, simdi: Math.round(performance.now()) }))), JSON.stringify(gh.slice(0, 5)));
         denetle("gercek: kadrandan Sicaklik, arama yere gider", sc.k === "sicaklik" && sc.z && is && Math.abs(is[0] - 39.7) < 0.5, JSON.stringify({ ...sc, is }));
         // Tarim katmani: harita cizilir (viridis renkleri), dokununca sinif ve puan, kartta etken cubuklari, yalniz yagmur secenegi
         if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Tarım"))) {

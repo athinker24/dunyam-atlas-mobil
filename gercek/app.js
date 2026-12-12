@@ -1796,7 +1796,15 @@ async function baslat(){
   kop.adlar.forEach((a, i) => { if(i) KPAL[a] = "#" + kop.renkler[i].map(v => v.toString(16).padStart(2, "0")).join(""); });
   try { const s = localStorage.getItem("gercek-son"); if(KAT.some(c => c.k === s)) S.katman = s; } catch(_){}
   kaynaklarYaz(); sinifListesi();
-  addEventListener("resize", () => { boyutla(); yerOlc(); if(dDurak) detayDurak(dDurak, false); sigdir(); kadranOrtala(false); });
+  // Boy değişince görünüm korunur (12 Aralık): ekranın ortasındaki nokta ve yakınlık aynı kalır. Önce dünya yeniden sığdırılıyordu;
+  // telefonda arama kutusunun klavyesi açılıp kapanınca (Android pencereyi küçültür) aranan yere giden harita dünyaya geri zıplıyordu.
+  // Dünya zaten sığdırılmışsa (yakınlaşılmamışsa) yine sığdırılır (döndürme).
+  let sonBoy = [innerWidth, innerHeight];
+  addEventListener("resize", () => { const [w0, h0] = sonBoy, sigmis = Math.abs(V.k - sigdirDegerleri().k) < 0.05*V.k;
+    const [lon, lat] = ekranDen(w0/2, h0/2); sonBoy = [innerWidth, innerHeight];
+    boyutla(); yerOlc(); if(dDurak) detayDurak(dDurak, false);
+    if(sigmis && !isaret) sigdir(); else { V.ox = innerWidth/2 - (lon + 180)*V.k; V.oy = innerHeight/2 - (90 - lat)*V.k; sinirla(); cizIste(); }
+    kadranOrtala(false); });
   boyutla(); yerOlc(); sigdir(); arayuz(); kadranOrtala(false);
   $("#yukleniyor").classList.add("bitti"); setTimeout(() => { $("#yukleniyor").hidden = true; }, 400);
   vektorYukle("su"); vektorYukle("buz"); nehirYukle().catch(e => console.error(e)); if(S.sinir) vektorYukle("sinir");
