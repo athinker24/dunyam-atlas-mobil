@@ -29,7 +29,7 @@ geliyordu. Mor'un güney eteği gibi düzgün eğimli ovada 50-80 km arayla deni
 tarağı" kalıyordu ve çizgiler kabartmadaki vadileri izlemiyordu.
 
 - **Yüzey:** ince yükseklik (tuvalin ara değeri + sahibin 16k Merak haritasının ayrıntısı; Bitki,
-  Toprak, Tarım ile aynı), yumuşatma ve gürültü yok. Tasarım oyukları (plato kolu boğazı, buzul
+  Toprak, Tarım ile aynı), yumuşatma ve gürültü yok. Tasarım oyukları (buzul
   olukları, tatlı ve tuz gölü havzaları, `duzelt.py`) aynen eklenir.
 - **Yönlendirme:** öncelikli su basma (Barnes vd. 2014), çukurda dip ve tek çıkış (`nehir.yonlendir`).
   Paralel birleştirme ve yana katma yok: ince arazinin kendi eğimi ağı dallandırıyor. Mor'un önünde
@@ -98,34 +98,13 @@ Duvar'ın güneyindeki ova kuru bir ova olarak kaldı: Duvar'dan inen sayısız
 dere eteğe paralel akan ova nehrinde birleşip iç denize dökülüyor (Ganj
 ovası gibi).
 
-## Plato kolu, tatlı göl ve tuz gölü (sahibin isteği, kurgu)
+## Plato kolu, tatlı göl ve tuz gölü: KALDIRILDI (12 Aralık)
 
-Sahibi haritaya çizdi: "bozkırda platoya büyük bir kol, o kadar dağ var
-oralarda"; sonra "platoya göl", "ikisi birlikte, tatlı göl 10.000 km²",
-"küçük tuz gölü". Tasarımlar `uretim/su/duzelt.py`'de (`KURGU_NEHIRLER`,
-`TATLI_GOL`, `TUZ_GOLU`); göl seviyeleri ve debiler yine su dengesinden.
-
-- **Plato kolu:** plato doğusundan (49.4°K 17.5°D) batıya plato boyunca
-  akar, 1'in güney ucu ile Duvar'ın batı ucu arasındaki ~2.250 m'lik sırtı
-  bir boğazla keser, iç denize (36.4°K 8.0°B) dökülür. Yol çizilen hattın
-  ~100 km'lik koridorunda en alçak geçitten geçer. Hikâye: öncül nehir;
-  sırt yükselirken yatağını kazdı (İndus, Arun, Kolorado gibi), buzul
-  erimesinde taşan plato suyu boğazı derinleştirdi.
-- **Tatlı göl (10.066 km², 248 m derin, 792 m'de):** boğaz ağzının önünde,
-  sert kaya eşiğinin tuttuğu bir çöküntü havzası. Nehir onu besler (yılda
-  14.5 km³), yüzeyinden ~6.8 km³ buharlaşır, kalanı eşikten boğaza taşar:
-  **~260 m³/s**. Platonun tek büyük tatlı suyu. Balkaş'ın üçte ikisi.
-- **Tuz gölü (4.050 km², 102 m derin, 667 m'de, kapalı):** kuzeydeki
-  dağlardan (2) inen kolun aşağı ucunda (48.5°K 14.5°D). Kol yılda ~2.6 km³
-  getirir, göl bunu buharlaştıracak büyüklükte dengelenir ve taşmaz; kol
-  artık plato koluna katılmaz. Büyük Tuz Gölü (Utah) boyutunda.
-- **Su bütçesi sınırı:** plato kurak (yağış ~230-290 mm, açık su yılda
-  ~970 mm buharlaştırır); nehrin suyu çevre dağlardan. Eski büyük tuz gölü
-  (18.500 km²) yılda 12.5 km³ harcardı, tatlı göle yetecek su kalmazdı; bu
-  yüzden tuz gölü küçük seçildi. Daha çok su istenirse 9 yarığının kapalı
-  tuz gölleri (~46 km³/yıl) plato koluna bağlanabilir; o zaman o göller
-  tatlanır ya da kurur.
-- Ağızda, boğazdan sonra kıyı ovasının kollarıyla: 8.160 m³/s.
+Sahibi: "Kaldır. Hatırlamıyorum demekki o kadar da önemli birşey değil. Şuan zaten doğal olarak çıkıyor orada bir kol". 27 Eylül'de
+çizilen hat bugünkü arazide dağ eteğinin yamacından geçiyordu: oyulan yatak 278. km'de 119 m'den 1.400 km boyunca 590 m'ye çıkıp
+890 m'lik sırtı boğazla aşıyordu (yokuş yukarı), çizilen noktalar arasında dümdüz parçalarla. `duzelt.py`'den `KURGU_NEHIRLER`,
+`TATLI_GOL`, `TUZ_GOLU` çıktı; nehirler yalnız araziden. Kol 1.735 → 1.746, göl 56, delta 165; katman payları 0,5 puandan az
+değişti, Tuzak Çanağı bozkır biyomu %43,5 → %43,4, bozkır sürüleri %39,2. Eski bölüm `belge/gecmis/GUNLUK.md`'de.
 
 ## Göller
 
@@ -165,8 +144,7 @@ tanımlı değil): Ganj türü gelgit deltası değerlendirilemez.
 - İç deniz korunaklı (dalga ~0.5-1 m): büyük deltaların çoğu orada.
   1'den gelen en büyük debili nehir (37.1°K 11.7°B) açık, dalgalı kıyıya
   (~3 m) döküldüğü için yalnız küçük, dalga baskın delta yapar.
-- Göl deltaları: plato kolunun tatlı göle girdiği yerde (~30 Mt/yıl,
-  Selenga-Baykal türü) en büyüğü; kapalı tuz göllerinde iç deltalar.
+- Göl deltaları: kapalı tuz göllerinde iç deltalar (plato kolunun tatlı göl deltası 12 Aralık'ta kolla birlikte kalktı).
 - Uygulamada: ağızda yelpaze gibi açılan 2-5 kol (96 delta; tepe ağızdan
   12·Qs^0.45 km yukarıda). **Kolların yeri ve biçimi tasarımdır**: ~10 km'lik
   arazi dağıtıcı kolları çözmez; deltanın varlığı ve büyüklüğü hesaptan.

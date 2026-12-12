@@ -1430,3 +1430,31 @@ kurak plato "orta / zor", dağlar ve kuzey yaşanmaz.
 Yaşanabilirlik (sahibinin sırası: bitki → toprak → yaşanabilirlik → sonra
 kurgu etiketli toplumlar).
 
+### Su: plato kolu, tatlı göl, tuz gölü (27 Eylül - 12 Aralık; GEÇERSİZ, 12 Aralık kaldırıldı)
+
+Sahibi haritaya çizdi: "bozkırda platoya büyük bir kol, o kadar dağ var
+oralarda"; sonra "platoya göl", "ikisi birlikte, tatlı göl 10.000 km²",
+"küçük tuz gölü". Tasarımlar `uretim/su/duzelt.py`'de (`KURGU_NEHIRLER`,
+`TATLI_GOL`, `TUZ_GOLU`); göl seviyeleri ve debiler yine su dengesinden.
+
+- **Plato kolu:** plato doğusundan (49.4°K 17.5°D) batıya plato boyunca
+  akar, 1'in güney ucu ile Duvar'ın batı ucu arasındaki ~2.250 m'lik sırtı
+  bir boğazla keser, iç denize (36.4°K 8.0°B) dökülür. Yol çizilen hattın
+  ~100 km'lik koridorunda en alçak geçitten geçer. Hikâye: öncül nehir;
+  sırt yükselirken yatağını kazdı (İndus, Arun, Kolorado gibi), buzul
+  erimesinde taşan plato suyu boğazı derinleştirdi.
+- **Tatlı göl (10.066 km², 248 m derin, 792 m'de):** boğaz ağzının önünde,
+  sert kaya eşiğinin tuttuğu bir çöküntü havzası. Nehir onu besler (yılda
+  14.5 km³), yüzeyinden ~6.8 km³ buharlaşır, kalanı eşikten boğaza taşar:
+  **~260 m³/s**. Platonun tek büyük tatlı suyu. Balkaş'ın üçte ikisi.
+- **Tuz gölü (4.050 km², 102 m derin, 667 m'de, kapalı):** kuzeydeki
+  dağlardan (2) inen kolun aşağı ucunda (48.5°K 14.5°D). Kol yılda ~2.6 km³
+  getirir, göl bunu buharlaştıracak büyüklükte dengelenir ve taşmaz; kol
+  artık plato koluna katılmaz. Büyük Tuz Gölü (Utah) boyutunda.
+- **Su bütçesi sınırı:** plato kurak (yağış ~230-290 mm, açık su yılda
+  ~970 mm buharlaştırır); nehrin suyu çevre dağlardan. Eski büyük tuz gölü
+  (18.500 km²) yılda 12.5 km³ harcardı, tatlı göle yetecek su kalmazdı; bu
+  yüzden tuz gölü küçük seçildi. Daha çok su istenirse 9 yarığının kapalı
+  tuz gölleri (~46 km³/yıl) plato koluna bağlanabilir; o zaman o göller
+  tatlanır ya da kurur.
+- Ağızda, boğazdan sonra kıyı ovasının kollarıyla: 8.160 m³/s.
