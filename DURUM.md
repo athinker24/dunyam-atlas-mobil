@@ -3,7 +3,7 @@
 Son güncelleme: 11 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dal: `plato-kolu-kaldir` (12 Aralık; main'e ALINMADI)
+## Yayında: `plato-kolu-kaldir` (12 Aralık; main'e alındı, sahibi: "Al")
 
 Sahibi, ekran görüntüsüyle: "Şu nehir çok düz. Ayrıca … sadece aşağı akmıyor", sonra "Kaldır". Sebep 27 Eylül'deki kurgu plato kolu
 (`uretim/su/README.md`); kural ve onun tatlı ve tuz gölü kaldırıldı, su ve aşağısı yeniden koşuldu (iklim önbellekleri paket 9'unki;
