@@ -576,6 +576,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
               await y.waitForFunction(() => window.__gercek.durum().katman === "levha", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(1500);
               if (await y.evaluate(() => window.__gercek.durum().katman === "levha")) break; }
             await y.waitForTimeout(1000);
+            await y.evaluate(() => document.querySelector("#ortala").click()); await y.waitForTimeout(1500);   // önceki denetimin yakınlaşması hedefi ekran dışına atmasın
             const jp = await ekr(140.5, 38.5); await y.touchscreen.tap(jp.x, jp.y);
             await y.waitForFunction(() => /Levhası/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
             const lb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
@@ -591,6 +592,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
           if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Görünüm"))) {
             await y.keyboard.press("Escape"); await y.waitForTimeout(300);
             await gSec("Görünüm"); await y.waitForTimeout(1500);
+            await y.evaluate(() => document.querySelector("#ortala").click()); await y.waitForTimeout(1500);   // önceki denetimin yakınlaşması hedefi ekran dışına atmasın
             const rk = await ekr(50, 20); await y.touchscreen.tap(rk.x, rk.y);
             await y.waitForFunction(() => /Kum denizi/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
             const gb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
@@ -611,6 +613,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
               await y.waitForFunction(() => window.__gercek.durum().katman === "toprak", null, { timeout: 5000 }).catch(() => {}); await y.waitForTimeout(1500);
               if (await y.evaluate(() => window.__gercek.durum().katman === "toprak")) break; }
             await y.waitForTimeout(1000);
+            await y.evaluate(() => document.querySelector("#ortala").click()); await y.waitForTimeout(1500);   // önceki denetimin yakınlaşması hedefi ekran dışına atmasın
             const uk = await ekr(33.5, 48.5); await y.touchscreen.tap(uk.x, uk.y);
             await y.waitForFunction(() => /Chernozem/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
             const tb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
@@ -638,6 +641,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
             const var2 = await y.evaluate(s => { const b = document.querySelector(s); if (b) b.click(); return !!b; }, sec); await y.waitForTimeout(300);
             const alt = await y.evaluate(() => document.querySelector("#hud-alt").textContent);
             await y.keyboard.press("Escape"); await y.waitForTimeout(1500);
+            await y.evaluate(() => document.querySelector("#ortala").click()); await y.waitForTimeout(1500);   // önceki denetimin yakınlaşması hedefi ekran dışına atmasın
             const q = await ekr(lon, lat); await y.touchscreen.tap(q.x, q.y);
             await y.waitForFunction(b => new RegExp(b).test(document.querySelector("#cagri b").textContent), bek.source, { timeout: 15000 }).catch(() => {});
             const cb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
