@@ -224,18 +224,18 @@ async function vektorYukle(ad){ if(VEK[ad]) return VEK[ad];
 let NEH = null;
 const nehTaban = q => Math.max(0.35, 0.25 + 1.7*Math.pow(Math.max(q, 0)/20000, 0.75));
 async function nehirYukle(){ if(NEH) return NEH;
-  const j = await (await fetch("veri/nehir.json", {priority: "low"})).json(), kova = new Map();
-  for(const n of j.nehirler){ let x = 0, y = 0; const m = n.p.length/2, X = new Float32Array(m), Y = new Float32Array(m);
-    for(let i=0;i<m;i++){ x += n.p[2*i]; y += n.p[2*i+1]; X[i] = x/100; Y[i] = -y/100; }
-    // kova: kademe, kalınlık ve 15°'lik hücre (parçanın başladığı yer); çizimde ekran dışındaki kovalar atlanır
-    let yol = null, gen = "";
-    for(let i=0;i<m-1;i++){ const g = Math.round(nehTaban(Math.pow(10, n.q[Math.min(i+1, m-1)]/10))*6)/6;
-      const h = Math.floor(X[i]/15) + "," + Math.floor(Y[i]/15), a = n.k + "|" + g + "|" + h;
-      if(a !== gen){ if(!kova.has(a)) kova.set(a, {k: n.k, g, yol: new Path2D(), kutu: [1e9, 1e9, -1e9, -1e9]}); const c = kova.get(a); yol = c.yol; yol.moveTo(X[i], Y[i]); gen = a;
-        c.kutu[0] = Math.min(c.kutu[0], X[i]); c.kutu[1] = Math.min(c.kutu[1], Y[i]); c.kutu[2] = Math.max(c.kutu[2], X[i]); c.kutu[3] = Math.max(c.kutu[3], Y[i]); }
-      const c = kova.get(gen); c.kutu[0] = Math.min(c.kutu[0], X[i+1]); c.kutu[1] = Math.min(c.kutu[1], Y[i+1]); c.kutu[2] = Math.max(c.kutu[2], X[i+1]); c.kutu[3] = Math.max(c.kutu[3], Y[i+1]);
-      yol.lineTo(X[i+1], Y[i+1]); } }
-  NEH = [...kova.values()].sort((a, b) => b.k - a.k || a.g - b.g); cizIste(); return NEH; }
+  // 12 Aralık: kol başına noktalar (derece) ve her parçanın kalınlık sınıfı; yol her karede ekran koordinatında, yalnız
+  // görünen kollardan ve ekranda 1,5 pikselden yakın ardışık noktalar atlanarak kurulur. Önce derece uzayında bir kez kurulan
+  // büyük Path2D'ler her karede ölçekli dönüşümle çiziliyordu: GPU'lu tuvalde (telefonda olduğu gibi; testte SwiftShader)
+  // tek bir kare ~30 s kilitleniyordu, yol her karede baştan parçalanıyordu.
+  const j = await (await fetch("veri/nehir.json", {priority: "low"})).json(), out = [];
+  for(const n of j.nehirler){ let x = 0, y = 0; const m = n.p.length/2, X = new Float32Array(m), Y = new Float32Array(m), G = new Uint8Array(m);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for(let i=0;i<m;i++){ x += n.p[2*i]; y += n.p[2*i+1]; X[i] = x/100; Y[i] = y/100;
+      G[i] = Math.round(nehTaban(Math.pow(10, n.q[Math.min(i+1, m-1)]/10))*6);
+      x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
+    out.push({k: n.k, X, Y, G, kutu: [x0, y0, x1, y1]}); }
+  NEH = out; cizIste(); return NEH; }
 function yolCiz(g, p, kapat){ g.moveTo((p[0]+180)*V.k*dpr + V.ox*dpr, (90-p[1])*V.k*dpr + V.oy*dpr);
   for(let i=2;i<p.length;i+=2) g.lineTo((p[i]+180)*V.k*dpr + V.ox*dpr, (90-p[i+1])*V.k*dpr + V.oy*dpr); if(kapat) g.closePath(); }
 
@@ -506,11 +506,17 @@ function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0
     g.fillStyle = "#1b3640"; g.strokeStyle = "rgba(120,170,185,.55)"; g.lineWidth = dpr*0.8;
     g.beginPath(); for(const o of VEK.su.goller) if(o.k <= enKademe + 1 && gor(o.kutu)) yolCiz(g, o.p, true); g.fill("evenodd"); g.stroke();
     g.lineJoin = g.lineCap = "round";
-    if(NEH){ const enK = kmpx > 25 ? 1 : kmpx > 12 ? 2 : kmpx > 5 ? 3 : 4, b = Math.min(1, 0.45 + V.k/40);
-      g.save(); g.setTransform(V.k*dpr, 0, 0, V.k*dpr, (180*V.k + V.ox)*dpr, (90*V.k + V.oy)*dpr);
+    if(NEH){ const enK = kmpx > 25 ? 1 : kmpx > 12 ? 2 : kmpx > 5 ? 3 : 4, b = Math.min(1, 0.45 + V.k/40), kd = V.k*dpr, od = V.ox*dpr, pd = V.oy*dpr;
+      const yollar = new Map(), esik = 1.5*dpr;
+      for(const n of NEH){ const u = n.kutu; if(n.k > enK || u[2] < l0 || u[0] > l1 || u[3] < a0 || u[1] > a1) continue;
+        const X = n.X, Y = n.Y, G = n.G, m = X.length; let yol = null, gen = -1, sx = 0, sy = 0;
+        for(let i=0;i<m;i++){ const px_ = (X[i] + 180)*kd + od, py_ = (90 - Y[i])*kd + pd, gi = G[Math.max(0, i-1)];
+          if(gi !== gen){ if(!yollar.has(gi)) yollar.set(gi, new Path2D()); yol = yollar.get(gi); yol.moveTo(i ? sx : px_, i ? sy : py_); gen = gi;
+            if(!i){ sx = px_; sy = py_; continue; } }
+          if(i < m - 1 && Math.abs(px_ - sx) + Math.abs(py_ - sy) < esik) continue;
+          yol.lineTo(px_, py_); sx = px_; sy = py_; } }
       g.strokeStyle = S.katman === "kop" ? "rgba(20,60,80,.8)" : "rgba(120,170,190,.78)";
-      for(const c of NEH){ const u = c.kutu; if(c.k > enK || u[2] < l0 || u[0] > l1 || -u[3] > a1 || -u[1] < a0) continue; g.lineWidth = c.g*b*1.25/V.k; g.stroke(c.yol); }
-      g.restore(); }
+      for(const [gi, yol] of yollar){ g.lineWidth = gi/6*b*1.25*dpr; g.stroke(yol); } }
     else for(let kd=0; kd<=enKademe; kd++){ g.beginPath(); let var2 = false;
       for(const o of VEK.su.nehirler) if(o.k === kd && gor(o.kutu)){ yolCiz(g, o.p, false); var2 = true; }
       if(!var2) continue;

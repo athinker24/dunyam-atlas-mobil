@@ -376,6 +376,14 @@ yeniden çözüyordu; yeni bölgeye kayınca ana iş parçacığı bir kerede 60
 tablodan (`YLUT`) ve kare başına en çok bir döşeme renklendiriliyor (`RENK_BUTCE`); en uzun kilit 233 ms, kalanlar sonraki karelere
 dağılır. Kalan süre döşeme piksellerinin okunması (`getImageData`); bunu ana iş parçacığından çıkarmak bir Worker ister.
 
+**Asıl donma: debili nehirler** (12 Aralık). Test Chromium'u GPU taklidiyle (SwiftShader) koşar; telefonda da tuval GPU'da
+çizilir. Bu ortamda 11 Aralık'ta eklenen HydroRIVERS nehirleri tek bir kareyi ~30 s kilitliyordu (nehirler kapalıyken aynı
+yakınlaşma 1,5 s, 42 kare). Sebep: nehirler derece uzayında bir kez kurulmuş büyük Path2D'lerdi, her karede ölçekli dönüşümle
+çiziliyordu; GPU yolu her karede baştan parçalıyordu (GPU'suz ölçümde görünmüyordu). Artık yol her karede ekran koordinatında,
+yalnız görünen kollardan ve ekranda 1,5 pikselden yakın ardışık noktalar atlanarak kurulur: aynı yakınlaşma 1,5 s, 37 kare,
+en uzun kare 133 ms. Testteki ara sıra düşen denetimler (arama yere gider, kart açılır, Levhalar) bu kilitten kaynaklanıyordu:
+o sırada sayfa 3 s'de tek kare üretmiyordu.
+
 ## Görünüm (12 Aralık)
 
 Sahibi: "Görünüm'ü de gerçek dünyaya ekle". Dünyam'ın Görünüm türleri ve kuralları gerçek girdilerle, `uret/gorunum_gercek.py`.
