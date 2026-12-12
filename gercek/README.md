@@ -364,6 +364,25 @@ karşılaştırma"): gevşek çökel kuralı gerçek Dünya'da ayarlandı (`uret
 çoğu yerde karışık tortul (sm) sayılırdı; iki sınıfın toplamı (%34,5 ve %20) küme düzeyinde karşılaştırılır. Kaya tuzu ve jips
 satırı da tam karşılaştırılamaz: Dünyam'ın grubu kızıl kumtaşıyla birlikte, GLiM yalnız saf evaporiti ayırır.
 
+## Görünüm (12 Aralık)
+
+Sahibi: "Görünüm'ü de gerçek dünyaya ekle". Dünyam'ın Görünüm türleri ve kuralları gerçek girdilerle, `uret/gorunum_gercek.py`.
+Kurallar tek yerde: `uretim/gorunum/gorunum.py`'nin sınıflama zinciri `turle()` fonksiyonuna ayrıldı, iki dünya da onu çağırır
+(ayrılmadan sonra Dünyam'ın `data/gorunum*` çıktısı bayt bayt aynı). Girdiler: biyom ve örtü yapısı Ramankutty ve Foley gözlemi
+(`yg`, `og`), en soğuk ve sıcak ay WorldClim (`t0-t3`), nem oranı WorldClim 10' su kovası, yükseklik ETOPO (`yuk` z4 → z3), yer
+şekli Hammond gerçek Dünya ayarıyla (`yersekli_ayar.json`; z3'te pencere 5, çoğunluk 7), ana kaya GLiM → Dünyam grupları
+(`ANA`; GLiM yaş vermediği için kalkan ile dağ kökü ayrılmaz), yüzey çökeli `kyu`, sulak alan RESOLVE (`hg`), nehir HydroRIVERS
+(>= 300 m³/s), volkan GVP'nin 40 km çevresi, son buzul çağı buzu `gevsek_ayar.py`'nin kaba kutuları. **İki vekil** (gerçek Dünya
+haritası yok): buzul izi = dağda bugünkü en sıcak ay − 6 °C < 2 °C; delta = denize dökülen 1. ve 2. kademe nehrin ağzında
+min(120, 1,2 · Q^0,45) km yarıçap (185 delta). 70 türün 64'ü var; en büyük paylar (bütün kara): buz %11,0, kum denizi %6,8, ormanlı
+dağlar %5,8, ormanlı tropik tepeler %3,8, çıplak kurak dağlar %3,7. Yoklamalar: Amazon geniş nehir ovası, Rub al-Hali kum denizi,
+Alpler buzul oyması yüksek dağlar, Ukrayna uzun otlu çayır. Dünyam'daki "Doğal" renk portresi (`dogal.py`) burada yok; harita
+Dünyam'ın "Türler" renkleriyle. ~5 dk, ~10 GB bellek.
+
+```bash
+python gercek/uret/gorunum_gercek.py && python gercek/uret/dizin.py
+```
+
 ## Nehirler debiyle (11 Aralık)
 
 Su tasarımının 6. aşaması (`belge/arastirma/SU_TASARIMI.md`): Dünyam'ın nehir çizimi gerçek veriyle, `uret/nehir_debi.py`.

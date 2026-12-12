@@ -264,3 +264,9 @@ Balon ve kart (9 Aralık, sahibi: "Görünüm katmanında renkler ile tıklandı
 haritada görünen doğal örtü, renk kutusu haritanın o noktadaki rengi, altında görünüm türü. `gorunum_veri.png` B = yüzey
 çökel türü + 16 × doğal örtü. Lejanta "Savan ve kuru ağaçlık" eklendi (savan türlerinin lejantı "Ilıman orman"dı);
 tür adıyla örtünün çeliştiği alan %17,6 → %5,5 (kalan çoğu geçiş türleri: orman bozkırı, orman tundrası).
+
+## Gerçek Dünya'da (12 Aralık)
+
+`gorunum.py`'nin sınıflama zinciri `turle()` fonksiyonuna ayrıldı (girdiler argüman, kurallar aynı; ayrılmadan sonra `data/gorunum*`
+bayt bayt aynı). Gerçek Dünya atlası aynı fonksiyonu gerçek girdilerle çağırır (`gercek/uret/gorunum_gercek.py`, `gercek/README.md`
+"Görünüm"). Kural değişirse ikisi birlikte değişir; gerçek Dünya haritası elle yeniden üretilir.

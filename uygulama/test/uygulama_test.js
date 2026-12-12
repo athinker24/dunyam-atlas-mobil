@@ -584,6 +584,21 @@ const RENK = async () => { const A = window.__atlas, a = [];
             await y.keyboard.press("Escape"); await y.waitForTimeout(300);
             denetle("gercek: Levhalar katmani, Japonya'da Ohotsk levhasi ve yakin sinir, kartta Levha satiri, lejantta Bird turleri ve volkan", /Ohotsk Levhası/.test(lb) && lk && ll.n >= 9 && /Holosen/.test(ll.not), lb + " " + JSON.stringify({ n: ll.n }));
           }
+          // Gorunum (12 Aralik): Dunyam'in gorunum kurallari gercek girdilerle; Rub al-Hali'de kum denizi, kartta Gorunum satiri, lejantta turler
+          if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Görünüm"))) {
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await gSec("Görünüm"); await y.waitForTimeout(1500);
+            const rk = await ekr(50, 20); await y.touchscreen.tap(rk.x, rk.y);
+            await y.waitForFunction(() => /Kum denizi/.test(document.querySelector("#cagri b").textContent), null, { timeout: 15000 }).catch(() => {});
+            const gb = await y.evaluate(() => document.querySelector("#cagri b").textContent + " | " + document.querySelector("#cagri .c-alt").textContent);
+            await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(800);
+            const gk = await y.evaluate(() => [...document.querySelectorAll("#detay .kalem")].some(e => /^\s*Görünüm/.test(e.textContent)));
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300); await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            await y.evaluate(() => document.querySelector("#hud-katman").click()); await y.waitForTimeout(500);
+            const gl = await y.evaluate(() => document.querySelectorAll(".yasam-pay span").length);
+            await y.keyboard.press("Escape"); await y.waitForTimeout(300);
+            denetle("gercek: Gorunum katmani, Rub al-Hali'de kum denizi, kartta Gorunum satiri, lejantta turler", /Kum denizi/.test(gb) && gk && gl >= 30, gb + " " + gl);
+          }
           // Toprak (11 Aralik): SoilGrids gozlemi Dunyam turlerinde; Ukrayna'da Chernozem, kartta Toprak satiri ve model; Model secenegi
           if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === "Toprak"))) {
             await y.keyboard.press("Escape"); await y.waitForTimeout(300);

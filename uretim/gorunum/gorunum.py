@@ -195,68 +195,16 @@ def yeniden(src, kesit_src, lat, lon):
     return src[ii][:, jj]
 
 
-def main():
-    import ince, toprak as TP
-    I = ince.ince_oku()
-    kb, Tc, Tw, alfa, P, z, lat, lon = (I[k] for k in ("k", "Tc", "Tw", "alfa", "P", "z", "lat", "lon"))
-    kara = I["kara"] & (kb > 0)
+def turle(kara, kb, Tc, Tw, alfa, z, buzul, yap, ana, ortu, ot, d4, sulak, lgm, sirk, volkan, delta, d_nehir, fark, d_kiyi, km_y,
+          en_kucuk_px=EN_KUCUK_PX):
+    """Görünüm türü sınıflaması (Dünyam'da main, Gerçek Dünya atlasında gercek/uret/gorunum_gercek.py çağırır; kurallar tek
+    yerde). Girdiler aynı ızgarada: kara (bool), kb biyom kodu, Tc/Tw en soğuk/sıcak ay °C, alfa nem oranı, z yükseklik m,
+    buzul (kalıcı buz), yap örtü yapısı (1-7), ana ana kaya kodu (str), ortu gevşek örtülü (bool), ot çökel türü (1-7, 0 yok),
+    d4 yer şekli dörtlüsü (1 ova, 2 masa, 3 tepe, 4 dağ), sulak, lgm (son buzul çağı buzu), sirk (buzul izi), volkan, delta
+    (bool), d_nehir ve d_kiyi km, fark yerel rölyef m, km_y satır aralığı km. Döner: (tür, genel yer şekli d4y)."""
+    import ince
     H, W = kb.shape
-    kes = [float(v) for v in I["kesit"]]
-    km_y = abs(float(lat[0] - lat[1])) * 111.2
-    km_x = km_y * np.cos(np.radians(lat))
-    # bileşenler
-    bv = np.array(Image.open(os.path.join(KOK, "data", "bitki_veri.png")))
-    yap = (bv[..., 0] >> 5).astype(np.uint8)
-    ana, ortu, ot = TP.kaya_oku(kes, (H, W), tur=True)
-    B = json.load(open(os.path.join(KOK, "data", "atlas.json"), encoding="utf-8"))["data"]["regions"]["global"]["bounds"]
-    ys = yeniden(np.array(Image.open(os.path.join(BURASI, "yersekli_veri.png"))), B, lat, lon)
-    sys.path.insert(0, BURASI)
-    import yersekli as YS
-    d4 = YS.dortlu(ys)                                             # 1 ova, 2 masa, 3 tepe, 4 dağ
-    kv = np.array(Image.open(os.path.join(BURASI, "toprak_kalinlik_veri.png")))
-    kayalik = kv[..., 0] / 255.0
-    sulak = np.array(Image.open(os.path.join(KOK, "data", "hayvan_veri.png")))[..., 0] == 10
-    BZ = np.load(os.path.join(_Y.U("buzul"), "_izler.npz"))
-    bi = np.clip(np.searchsorted(-BZ["lat"], -lat), 0, len(BZ["lat"]) - 1); bj = np.clip(np.searchsorted(BZ["lon"], lon), 0, len(BZ["lon"]) - 1)
-    # buz izleri kaba ızgarada (~10 km): çift doğrusal ara değerle büyütülür (en yakın piksel köşeli bloklar bırakıyordu)
-    fi = (BZ["lat"][0] - lat) / (BZ["lat"][0] - BZ["lat"][1]); fj = (lon - BZ["lon"][0]) / (BZ["lon"][1] - BZ["lon"][0])
-    FI, FJ = np.meshgrid(fi, fj, indexing="ij")
-    ara = lambda a: ndimage.map_coordinates(a.astype(np.float32), [FI, FJ], order=1, mode="nearest")
-    lgm = ara(BZ["ortu"]) > 0.5
-    sirk = ara(ndimage.binary_dilation(BZ["sirk"] | BZ["tarn"] | BZ["dil"], iterations=1)) > 0.5
-    volkan = TP._volkan_maske(lat, lon, (H, W))
-    # su: büyük nehir çizgileri ve deltalar
-    su = json.load(open(os.path.join(KOK, "data", "su.json"), encoding="utf-8"))
-    nh = Image.new("1", (W, H), 0); dr = ImageDraw.Draw(nh); dl = Image.new("1", (W, H), 0); dd = ImageDraw.Draw(dl)
-    pix = lambda x, y: ((x - kes[0]) / (kes[2] - kes[0]) * W, (kes[3] - y) / (kes[3] - kes[1]) * H)
-    for kol in su["nehirler"]:
-        p = kol["p"]; X = np.cumsum(p[0::2]) / 100.0; Yy = np.cumsum(p[1::2]) / 100.0
-        Q = 10 ** (np.asarray(kol["q"], float) / 10.0)
-        for a in range(len(X) - 1):
-            if max(Q[a], Q[min(a + 1, len(Q) - 1)]) >= 300:
-                dr.line([pix(X[a], Yy[a]), pix(X[a + 1], Yy[a + 1])], fill=1, width=1)
-    # delta: ağızda, deltanın yarıçapı kadar bir daire (10 Aralık: kollar artık kısa yelpaze ve deltaların
-    # çoğu kolsuz, kol çizgisinden alan çıkarmak deltayı %0,24'ten %0,01'e indiriyordu); türü aşağıda alçak düz kara
-    for d_ in su.get("deltalar", []):
-        la_, lo_ = d_["agiz"]; rk = 8 * d_["Qs"] ** 0.45      # delta.py yarıçapı (çizimdeki 25 km sınırı yok)
-        cx, cy = pix(lo_, la_); ry = rk / km_y; rx = rk / (km_y * np.cos(np.radians(la_)))
-        dd.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=1)
-    nehir = np.array(nh); delta = np.array(dl)
-    d_nehir = ndimage.distance_transform_edt(~nehir, sampling=(km_y, float(np.mean(km_x))))
-    # yerel rölyef (~45 km) ve kıyıya uzaklık
-    zz = np.where(kara, z, 0.0)
-    fark = ndimage.maximum_filter(zz, 13) - ndimage.minimum_filter(np.where(kara, zz, 1e5), 13)
-    fark = np.where(kara, np.clip(fark, 0, 1e4), 0)
-    # kıyı = okyanus kıyısı: ızgaranın kenarına değen su (göl kıyısı fiyort sayılıyordu; 9 Aralık telefon görüntüsü)
-    et_, _ = ndimage.label(~I["kara"])
-    kenar = np.unique(np.concatenate([et_[0], et_[-1], et_[:, 0], et_[:, -1]])); kenar = kenar[kenar > 0]
-    okyanus = np.isin(et_, kenar)
-    d_kiyi = ndimage.distance_transform_edt(~okyanus, sampling=(km_y, float(np.mean(km_x))))
-    gol = np.zeros((H, W), bool)
-
-    if os.environ.get("GORUNUM_TANI"):                             # tanı: ara değerleri kaydet
-        np.savez_compressed(os.environ["GORUNUM_TANI"], lat=lat, kara=kara, lgm=lgm, ana=ana.astype(str), ortu=ortu, d4=d4, kb=kb,
-                            alfa=alfa, kayalik=kayalik, z=z, fark=fark, d_nehir=d_nehir, gol=gol, d_kiyi=d_kiyi)
+    acik_ana = ~ortu
     kurak = np.isin(kb, (10, 13, 14)) | (alfa < 0.25)
     col = np.isin(kb, (13, 14)) & (alfa < 0.15)
     soguk = np.isin(kb, (12, 15)) | (Tw < 10)
@@ -267,7 +215,7 @@ def main():
         m_ = bos & m; t[m_] = KOD[ad]; bos[m_] = False
     dag, tepe, masa, ova = d4 == 4, d4 == 3, d4 == 2, d4 == 1
     # özel görünümler, öncelik sırasıyla
-    ata(I["buzul"] | (kb == 15), "buz")
+    ata(buzul | (kb == 15), "buz")
     ata(volkan & (dag | tepe | (fark > 400)), "volkan")
     ata(dag & (d_kiyi < 40) & lgm & (fark > 800), "fiyort")
     ata(dag & (sirk | lgm) & (z > 1500), "buzul_dag")
@@ -388,10 +336,78 @@ def main():
         et_, n_ = ndimage.label(t == c, structure=np.ones((3, 3)))
         if n_:
             boy = ndimage.sum(np.ones_like(et_), et_, np.arange(1, n_ + 1))
-            kucuk |= np.isin(et_, np.flatnonzero(boy < EN_KUCUK_PX) + 1)
+            kucuk |= np.isin(et_, np.flatnonzero(boy < en_kucuk_px) + 1)
     if kucuk.any():
         _, (ii, jj) = ndimage.distance_transform_edt(kucuk | (t == 0), return_indices=True)
         t[kucuk] = t[ii[kucuk], jj[kucuk]]
+    t[~kara] = 0
+    return t, d4y
+
+
+def main():
+    import ince, toprak as TP
+    I = ince.ince_oku()
+    kb, Tc, Tw, alfa, P, z, lat, lon = (I[k] for k in ("k", "Tc", "Tw", "alfa", "P", "z", "lat", "lon"))
+    kara = I["kara"] & (kb > 0)
+    H, W = kb.shape
+    kes = [float(v) for v in I["kesit"]]
+    km_y = abs(float(lat[0] - lat[1])) * 111.2
+    km_x = km_y * np.cos(np.radians(lat))
+    # bileşenler
+    bv = np.array(Image.open(os.path.join(KOK, "data", "bitki_veri.png")))
+    yap = (bv[..., 0] >> 5).astype(np.uint8)
+    ana, ortu, ot = TP.kaya_oku(kes, (H, W), tur=True)
+    B = json.load(open(os.path.join(KOK, "data", "atlas.json"), encoding="utf-8"))["data"]["regions"]["global"]["bounds"]
+    ys = yeniden(np.array(Image.open(os.path.join(BURASI, "yersekli_veri.png"))), B, lat, lon)
+    sys.path.insert(0, BURASI)
+    import yersekli as YS
+    d4 = YS.dortlu(ys)                                             # 1 ova, 2 masa, 3 tepe, 4 dağ
+    kv = np.array(Image.open(os.path.join(BURASI, "toprak_kalinlik_veri.png")))
+    kayalik = kv[..., 0] / 255.0
+    sulak = np.array(Image.open(os.path.join(KOK, "data", "hayvan_veri.png")))[..., 0] == 10
+    BZ = np.load(os.path.join(_Y.U("buzul"), "_izler.npz"))
+    bi = np.clip(np.searchsorted(-BZ["lat"], -lat), 0, len(BZ["lat"]) - 1); bj = np.clip(np.searchsorted(BZ["lon"], lon), 0, len(BZ["lon"]) - 1)
+    # buz izleri kaba ızgarada (~10 km): çift doğrusal ara değerle büyütülür (en yakın piksel köşeli bloklar bırakıyordu)
+    fi = (BZ["lat"][0] - lat) / (BZ["lat"][0] - BZ["lat"][1]); fj = (lon - BZ["lon"][0]) / (BZ["lon"][1] - BZ["lon"][0])
+    FI, FJ = np.meshgrid(fi, fj, indexing="ij")
+    ara = lambda a: ndimage.map_coordinates(a.astype(np.float32), [FI, FJ], order=1, mode="nearest")
+    lgm = ara(BZ["ortu"]) > 0.5
+    sirk = ara(ndimage.binary_dilation(BZ["sirk"] | BZ["tarn"] | BZ["dil"], iterations=1)) > 0.5
+    volkan = TP._volkan_maske(lat, lon, (H, W))
+    # su: büyük nehir çizgileri ve deltalar
+    su = json.load(open(os.path.join(KOK, "data", "su.json"), encoding="utf-8"))
+    nh = Image.new("1", (W, H), 0); dr = ImageDraw.Draw(nh); dl = Image.new("1", (W, H), 0); dd = ImageDraw.Draw(dl)
+    pix = lambda x, y: ((x - kes[0]) / (kes[2] - kes[0]) * W, (kes[3] - y) / (kes[3] - kes[1]) * H)
+    for kol in su["nehirler"]:
+        p = kol["p"]; X = np.cumsum(p[0::2]) / 100.0; Yy = np.cumsum(p[1::2]) / 100.0
+        Q = 10 ** (np.asarray(kol["q"], float) / 10.0)
+        for a in range(len(X) - 1):
+            if max(Q[a], Q[min(a + 1, len(Q) - 1)]) >= 300:
+                dr.line([pix(X[a], Yy[a]), pix(X[a + 1], Yy[a + 1])], fill=1, width=1)
+    # delta: ağızda, deltanın yarıçapı kadar bir daire (10 Aralık: kollar artık kısa yelpaze ve deltaların
+    # çoğu kolsuz, kol çizgisinden alan çıkarmak deltayı %0,24'ten %0,01'e indiriyordu); türü aşağıda alçak düz kara
+    for d_ in su.get("deltalar", []):
+        la_, lo_ = d_["agiz"]; rk = 8 * d_["Qs"] ** 0.45      # delta.py yarıçapı (çizimdeki 25 km sınırı yok)
+        cx, cy = pix(lo_, la_); ry = rk / km_y; rx = rk / (km_y * np.cos(np.radians(la_)))
+        dd.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=1)
+    nehir = np.array(nh); delta = np.array(dl)
+    d_nehir = ndimage.distance_transform_edt(~nehir, sampling=(km_y, float(np.mean(km_x))))
+    # yerel rölyef (~45 km) ve kıyıya uzaklık
+    zz = np.where(kara, z, 0.0)
+    fark = ndimage.maximum_filter(zz, 13) - ndimage.minimum_filter(np.where(kara, zz, 1e5), 13)
+    fark = np.where(kara, np.clip(fark, 0, 1e4), 0)
+    # kıyı = okyanus kıyısı: ızgaranın kenarına değen su (göl kıyısı fiyort sayılıyordu; 9 Aralık telefon görüntüsü)
+    et_, _ = ndimage.label(~I["kara"])
+    kenar = np.unique(np.concatenate([et_[0], et_[-1], et_[:, 0], et_[:, -1]])); kenar = kenar[kenar > 0]
+    okyanus = np.isin(et_, kenar)
+    d_kiyi = ndimage.distance_transform_edt(~okyanus, sampling=(km_y, float(np.mean(km_x))))
+    gol = np.zeros((H, W), bool)
+
+    if os.environ.get("GORUNUM_TANI"):                             # tanı: ara değerleri kaydet
+        np.savez_compressed(os.environ["GORUNUM_TANI"], lat=lat, kara=kara, lgm=lgm, ana=ana.astype(str), ortu=ortu, d4=d4, kb=kb,
+                            alfa=alfa, kayalik=kayalik, z=z, fark=fark, d_nehir=d_nehir, gol=gol, d_kiyi=d_kiyi)
+    t, d4y = turle(kara, kb, Tc, Tw, alfa, z, I["buzul"], yap, ana, ortu, ot, d4, sulak, lgm, sirk, volkan, delta, d_nehir, fark,
+                   d_kiyi, km_y)
     t[~kara] = 0
     # paylar (alan ağırlıklı) ve çıktılar
     aw = np.cos(np.radians(lat))[:, None] * kara
