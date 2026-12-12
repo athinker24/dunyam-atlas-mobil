@@ -3,12 +3,17 @@
 Son güncelleme: 11 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dal: `gercek-esitleme` (11 Aralık; sahibi: "gerçek dünya kısmına eklemediğimiz şeyleri ekle"; main'e ALINMADI)
+## Yayında: `gercek-esitleme` (11-12 Aralık; sahibi: "gerçek dünya kısmına eklemediğimiz şeyleri ekle"; 12 Aralık main'e alındı, sahibi: "main'e al hepsini", görselle: "Yalnız gercek-esitleme")
 
 `profil-hazirlik` üstünde. Dünyam'da olup Gerçek Dünya atlasında olmayanlar eklendi (`gercek/README.md`): **Levhalar**
 (Bird 2003 PB2002, 52 levha, sınır türü, dalma dişleri, 1.209 Holosen volkanı), **Toprak** (SoilGrids gözlemi Dünyam'ın 21
 türünde ve Dünyam'ın toprak modeli; uyum %48), **Bitki → Örtü yapısı** (gözlem ve model; uyum %64), **Kaya → Yüzey** (GLiM +
 GUM çökel türleri), **nehirler debiyle** (HydroRIVERS, Dünyam'ın kol ve kademe kuralları; su tasarımının 6. aşaması).
+**Donma düzeltmeleri** (12 Aralık, sahibi: "piksellik kapalı olduğu zaman aşırı donuyor"): asıl sebep debili nehirlerin
+derece uzayındaki büyük yollarla çizilmesiydi (GPU'lu tuvalde tek kare ~30 s); ayrıca hareket sırasında yumuşatma yok, yıllık
+sıcaklık ve yağış rengi tablodan, kadran yalnız elle kaydırmada seçer, pencere boyu değişince görünüm korunur (`gercek/README.md`).
+`arazi-ana-10` (paket 10 denemesi) main'e ALINMADI; nehirlerin dik ve paralel akması için sahibinin göndereceği bekleniyor.
+
 **Görünüm** (12 Aralık, sahibi: "Görünüm'ü de gerçek dünyaya ekle"): Dünyam'ın kuralları `gorunum.py` `turle()`'ye ayrıldı,
 gerçek girdilerle çağrılır (Dünyam çıktısı bayt bayt aynı); buzul izi ve delta vekil, 70 türün 64'ü var. Test 65/65.
 
