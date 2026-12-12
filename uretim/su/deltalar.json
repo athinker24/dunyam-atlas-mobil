@@ -72,17 +72,17 @@
    "hucre": 496226,
    "hedef": "deniz",
    "gol": null,
-   "debi_m3s": 18129,
-   "havza_km2": 3941557,
+   "debi_m3s": 18150,
+   "havza_km2": 3978556,
    "en_yuksek_m": 5360,
-   "sicaklik_c": 1.6,
-   "buzul_yuzde": 3.3,
-   "gol_tutar": 0.04,
-   "cokel_mt_yil": 114.5,
+   "sicaklik_c": 1.5,
+   "buzul_yuzde": 3.4,
+   "gol_tutar": 0.03,
+   "cokel_mt_yil": 115.6,
    "ruzgar_ms": 4.9,
    "acik_su_km": 221,
    "dalga_m": 0.64,
-   "gosterge": 339.0,
+   "gosterge": 342.3,
    "tur": "nehir baskın (kuş ayağı / loblu)"
   },
   {
@@ -171,23 +171,23 @@
   },
   {
    "enlem_boylam": [
-    41.7,
-    -8.04
+    55.42,
+    -9.71
    ],
-   "hucre": 482117,
+   "hucre": 283354,
    "hedef": "deniz",
    "gol": null,
-   "debi_m3s": 17741,
-   "havza_km2": 738393,
-   "en_yuksek_m": 4450,
-   "sicaklik_c": -3.4,
-   "buzul_yuzde": 6.6,
-   "gol_tutar": 0.03,
-   "cokel_mt_yil": 50.4,
-   "ruzgar_ms": 4.9,
-   "acik_su_km": 476,
-   "dalga_m": 0.68,
-   "gosterge": 128.1,
+   "debi_m3s": 23615,
+   "havza_km2": 826446,
+   "en_yuksek_m": 4294,
+   "sicaklik_c": 0.1,
+   "buzul_yuzde": 3.7,
+   "gol_tutar": 0.02,
+   "cokel_mt_yil": 47.5,
+   "ruzgar_ms": 2.8,
+   "acik_su_km": 47,
+   "dalga_m": 0.19,
+   "gosterge": 2437.7,
    "tur": "nehir baskın (kuş ayağı / loblu)"
   },
   {
@@ -423,6 +423,27 @@
   },
   {
    "enlem_boylam": [
+    42.85,
+    -11.21
+   ],
+   "hucre": 465519,
+   "hedef": "deniz",
+   "gol": null,
+   "debi_m3s": 6346,
+   "havza_km2": 139846,
+   "en_yuksek_m": 2466,
+   "sicaklik_c": 6.6,
+   "buzul_yuzde": 0.0,
+   "gol_tutar": 0.0,
+   "cokel_mt_yil": 19.0,
+   "ruzgar_ms": 5.0,
+   "acik_su_km": 272,
+   "dalga_m": 0.66,
+   "gosterge": 51.3,
+   "tur": "yay biçimli (dalga törpüler)"
+  },
+  {
+   "enlem_boylam": [
     40.3,
     39.07
    ],
@@ -504,6 +525,27 @@
    "dalga_m": 0.26,
    "gosterge": 445.8,
    "tur": "nehir baskın (kuş ayağı / loblu)"
+  },
+  {
+   "enlem_boylam": [
+    52.95,
+    -0.31
+   ],
+   "hucre": 319133,
+   "hedef": "göl",
+   "gol": "tatlı, 346 km²",
+   "debi_m3s": 2922,
+   "havza_km2": 245877,
+   "en_yuksek_m": 4450,
+   "sicaklik_c": -8.7,
+   "buzul_yuzde": 7.4,
+   "gol_tutar": 0.07,
+   "cokel_mt_yil": 16.7,
+   "ruzgar_ms": null,
+   "acik_su_km": 0,
+   "dalga_m": 0.5,
+   "gosterge": 88.0,
+   "tur": "yay biçimli (dalga törpüler)"
   },
   {
    "enlem_boylam": [
@@ -990,27 +1032,6 @@
   },
   {
    "enlem_boylam": [
-    42.85,
-    -11.21
-   ],
-   "hucre": 465519,
-   "hedef": "deniz",
-   "gol": null,
-   "debi_m3s": 5444,
-   "havza_km2": 121242,
-   "en_yuksek_m": 1280,
-   "sicaklik_c": 6.9,
-   "buzul_yuzde": 0.0,
-   "gol_tutar": 0.0,
-   "cokel_mt_yil": 9.1,
-   "ruzgar_ms": 5.0,
-   "acik_su_km": 272,
-   "dalga_m": 0.66,
-   "gosterge": 24.6,
-   "tur": "yay biçimli (dalga törpüler)"
-  },
-  {
-   "enlem_boylam": [
     5.84,
     -12.44
    ],
@@ -1407,27 +1428,6 @@
    "dalga_m": 0.32,
    "gosterge": 83.7,
    "tur": "yay biçimli (dalga törpüler)"
-  },
-  {
-   "enlem_boylam": [
-    55.42,
-    -9.71
-   ],
-   "hucre": 283354,
-   "hedef": "deniz",
-   "gol": null,
-   "debi_m3s": 7128,
-   "havza_km2": 365705,
-   "en_yuksek_m": 1315,
-   "sicaklik_c": 1.7,
-   "buzul_yuzde": 0.0,
-   "gol_tutar": 0.0,
-   "cokel_mt_yil": 5.1,
-   "ruzgar_ms": 2.8,
-   "acik_su_km": 47,
-   "dalga_m": 0.19,
-   "gosterge": 262.9,
-   "tur": "nehir baskın (kuş ayağı / loblu)"
   },
   {
    "enlem_boylam": [
@@ -2670,6 +2670,27 @@
   },
   {
    "enlem_boylam": [
+    41.79,
+    -8.13
+   ],
+   "hucre": 480842,
+   "hedef": "deniz",
+   "gol": null,
+   "debi_m3s": 349,
+   "havza_km2": 12834,
+   "en_yuksek_m": 2256,
+   "sicaklik_c": 5.9,
+   "buzul_yuzde": 0.0,
+   "gol_tutar": 0.0,
+   "cokel_mt_yil": 1.9,
+   "ruzgar_ms": 4.9,
+   "acik_su_km": 132,
+   "dalga_m": 0.59,
+   "gosterge": 6.9,
+   "tur": "küçük, dalga baskın"
+  },
+  {
+   "enlem_boylam": [
     39.95,
     -19.12
    ],
@@ -3405,48 +3426,6 @@
   },
   {
    "enlem_boylam": [
-    53.57,
-    15.16
-   ],
-   "hucre": 310391,
-   "hedef": "göl",
-   "gol": "tatlı, 8443 km²",
-   "debi_m3s": 77,
-   "havza_km2": 10469,
-   "en_yuksek_m": 3579,
-   "sicaklik_c": -13.9,
-   "buzul_yuzde": 5.7,
-   "gol_tutar": 0.0,
-   "cokel_mt_yil": 0.9,
-   "ruzgar_ms": null,
-   "acik_su_km": 0,
-   "dalga_m": 0.5,
-   "gosterge": 4.6,
-   "tur": "küçük, dalga baskın"
-  },
-  {
-   "enlem_boylam": [
-    52.51,
-    15.86
-   ],
-   "hucre": 325687,
-   "hedef": "göl",
-   "gol": "tatlı, 409 km²",
-   "debi_m3s": 99,
-   "havza_km2": 13317,
-   "en_yuksek_m": 3599,
-   "sicaklik_c": -11.0,
-   "buzul_yuzde": 2.9,
-   "gol_tutar": 0.0,
-   "cokel_mt_yil": 0.9,
-   "ruzgar_ms": null,
-   "acik_su_km": 0,
-   "dalga_m": 0.5,
-   "gosterge": 4.7,
-   "tur": "küçük, dalga baskın"
-  },
-  {
-   "enlem_boylam": [
     -0.04,
     -29.14
    ],
@@ -3485,27 +3464,6 @@
    "acik_su_km": 316,
    "dalga_m": 0.56,
    "gosterge": 3.4,
-   "tur": "küçük, dalga baskın"
-  },
-  {
-   "enlem_boylam": [
-    53.48,
-    13.58
-   ],
-   "hucre": 311647,
-   "hedef": "göl",
-   "gol": "tatlı, 8443 km²",
-   "debi_m3s": 87,
-   "havza_km2": 12804,
-   "en_yuksek_m": 3606,
-   "sicaklik_c": -10.6,
-   "buzul_yuzde": 2.1,
-   "gol_tutar": 0.0,
-   "cokel_mt_yil": 0.8,
-   "ruzgar_ms": null,
-   "acik_su_km": 0,
-   "dalga_m": 0.5,
-   "gosterge": 4.2,
    "tur": "küçük, dalga baskın"
   },
   {
