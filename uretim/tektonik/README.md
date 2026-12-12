@@ -6,6 +6,16 @@ Dünyanın sahibiyle adım adım kuruluyor. 23 Kasım'dan beri hikâye sahibinin
 geliyor (aşağıda "YENİ HİKÂYE"); eskiden arazi elle çizilip hikâye araziden geriye doğru okunuyordu. Motor levha bilmez, iklimi etkilemez. Numaralar
 26 Eylül dağ ölçümündeki sıradağlar (tepe yüksekliğine göre sıralı).
 
+## PAKET 9 / v21 (12 Aralık, `atlas_tektonik_paket`, `arazi-ana-11` dalı; sahibi: "Bunlarla yap tekrar")
+
+Levha kimliği, `levhalar_hikaye.json`, `sinirlar_hikaye.json` ve `HIKAYE.md` paketten; arazi `atlas_ana_paket` v21 (en yüksek
+5.540 m), kayıt paketinki (`kayit.json`). Bird sınıflandırması yeniden koşuldu; ayrılma (ayrışan) sınırlarda amaçlanan türe
+uyum: Kuzey / Ada Bloğu OSR %47, Doğu Dil / Uzun Yarımada OSR %71, Orta Blok / Doğu Havza CRB %61, Doğu Dil / Orta Blok OSR
+%100 (191 km). Çarpışmalar %100 ve %100, dalmalar %83, %75, %63. Yanal amaçlı iki sınır yine dalma çıkıyor (Kuzey / Doğu Havza
+%37, Doğu Dil / Doğu Havza %39); Orta Blok / Uzun Yarımada yanal %64. Okyanus yer tutucu sınırların hiçbiri ölçülemedi (Bird
+sınıfı yok, hepsi çerçevenin dışında), bu yüzden paketin "üç okyanus sınırı tutarlı" iddiasını doğrulayamadım. Tabloda paketin 10
+levhasına ek Büyük Okyanus Levhası (11. levha) görünüyor; bu önceki sürümlerden kalma yer tutucu.
+
 ## ÖN YAY KURALI (8 Aralık, sahibi: "Dağlar karada kalsın, tektonik modeli düzelt", `tektonik-dogu-yay` dalı)
 
 Sahibin levha görüntüsünde (`kaynak/levha_kimlik_8k.png`) Doğu Hendeği Doğu Dil'in kıyısından 300-720 km açıkta çiziliydi.
