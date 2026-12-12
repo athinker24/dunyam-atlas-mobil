@@ -13,7 +13,7 @@ Burada su, uygulamanın harita dokusuyla aynı ~0,033° (~3,7 km) ızgarada, inc
 katmanlarıyla aynı yükseklik) yönlendirilir:
 
 - Yüzey: ince yükseklik, YUMUŞATMA VE GÜRÜLTÜ YOK. Kaba ızgarada tasarım gereği oyulan yataklar
-  (sahibin plato kolu boğazı, buzul olukları, tatlı ve tuz gölü havzaları; duzelt.py) aynen eklenir:
+  (buzul olukları; duzelt.py; sahibin plato kolu ve gölleri 12 Aralık'ta kaldırıldı) aynen eklenir:
   oyuk = zr − yumusat(z), yalnız eksi kısmı.
 - Göller ve su dengesi değişmez: gol.py'nin çözdüğü göller (_su.npz) ince ızgaraya taşınır (kıyı
   çizgisinin çizildiği 0,42 eşiğiyle), kaynak yine akim.py'nin akışı (yağış − buharlaşma).
