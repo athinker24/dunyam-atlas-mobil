@@ -1,8 +1,8 @@
 {
- "ne": "dunyam_ana_16k.png pikseli (X saga, Y asagi) -> tuval pikseli (dunya/dunyam_heightmap.png, 4096x2048). tuval sutunu = ox + sx*X, satiri = oy + sy*Y. Sahibin kaydi (12 Aralik, atlas_ana_paket_11: tuval = (ana/4) x (1.28978, 1.29122) + (-540.96, -269.33), IoU 0.9898; once 3 Aralik, atlas_ana_paket_5): tuval = (ana/4) x (1.29076, 1.29210) + (-542.28, -212.50), IoU 0.9543; oy k5 kaydirmasiyla (57 satir kuzey) -269.50.",
- "sx": 0.322445,
- "sy": 0.322805,
- "ox": -540.96,
- "oy": -269.33,
+ "ne": "dunyam_ana_16k.png pikseli (X saga, Y asagi) -> tuval pikseli (dunya/dunyam_heightmap.png, 4096x2048). tuval sutunu = ox + sx*X, satiri = oy + sy*Y. Sahibin kaydi (12 Aralik, atlas_ana_paket v21: tuval = (ana/4) x (1.29053, 1.29305) + (-541.30, -269.90), IoU 0.9755; paket 11: (1.28978, 1.29122) + (-540.96, -269.33), IoU 0.9898; once 3 Aralik, atlas_ana_paket_5): tuval = (ana/4) x (1.29076, 1.29210) + (-542.28, -212.50), IoU 0.9543; oy k5 kaydirmasiyla (57 satir kuzey) -269.50.",
+ "sx": 0.3226325,
+ "sy": 0.3232625,
+ "ox": -541.3,
+ "oy": -269.9,
  "kara_esigi_16k": 15000
 }
