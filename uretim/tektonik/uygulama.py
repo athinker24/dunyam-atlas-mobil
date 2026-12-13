@@ -34,7 +34,7 @@ import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 BURASI = os.path.dirname(os.path.abspath(__file__)); KOK = _Y.KOK
 R_KM = 6371.0
 CEPHE_KM, KUSAK_KM = 150.0, 280.0
-YAY_ESIK = 1.0            # cm/yıl
+YAY_ESIK = 0.5            # cm/yıl (13 Aralık, sahibi: "İç denize bir volkan kuşağı istiyorum"; hikâyede 10 MYÖ Ada yayı volkanları: Ada Hendeği yalnız 0,6-0,7 cm/yıl yaklaşıyor, eski eşik 1,0 bu yayı kaçırıyordu; 0,5 ile yalnız Ada Hendeği eklenir)
 KOPRU_KM = 350.0          # dalma sınırında yayı bölen kısa dönüşüm (OTF) kesiminin en uzun boyu; aşağıda "köprü"
 PAY = 6.0                 # harita kutusunun dışına taşan pay (derece)
 
