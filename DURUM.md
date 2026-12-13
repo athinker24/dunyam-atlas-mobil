@@ -3,6 +3,18 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Deneme dalı, main'e ALINMAYACAK: `relief-16k` (13 Aralık; sahibi: "Sönümleme olayını çözmenin bir yolunu bulalım", sonra "2'yi relief_lift_frac yarıya inmiş hâliyle ayrı dalda dene"; `volkan-ic-deniz` üstüne)
+
+Sönümleme üç aşamada: paketin 16k'da söylediği tepe 4.300 m, tuvalde 2.750 m, 0,25° motor hücresinde 2.163 m, ince katmanlarda 2.947 m. Hücre içi relief
+de tuvalden geliyor: karada 0,25° benzeri 37 bin hücrede 16k tabanlı relief ortancada 2,1 kat, %90'lık dilimde 3,9 kat büyük (ortalama yükseklik
+aynı). Deneme: `uret.relief_16k` (kara hücrelerinde relief 16k'dan; gri → metre eğimi doku._ince_metre'deki gibi) ve `relief_lift_frac` 1,0 → 0,5.
+Sonuç (0,25° motor, v33 tabanına göre; yalnız iklim motoru, aşağı katmanlar koşulmadı): bütün kara relief ortalaması 156 → 384 m; yarım kaldırmada kara
+yağışı 724 → 722 mm, sınıfı değişen %1,0, volkan adası yağışı 771 → 771 mm (değişmedi, Aw %55 / BWh %32 / BWk %6), Mor Sıradağları çevresi -%1,
+Sarı Sıradağları -%0,4, orta ada ±0; tam kaldırmada (1,0) kara yağışı +%1 (734 mm), sınıfı değişen %3,0, orta ada +%9, volkan adası +%2. Yani
+relief'ten gelen kaldırma küçük bir bileşen: volkan adasındaki yağış ve sınıf bundan değişmiyor; sönümlemenin asıl etkisi hücre ortalama yüksekliğinde (sıcaklık)
+ve ince katmanlarda. Öneri: bu dal birleştirilmesin; sorun kaynakta (tuvalin 16k'dan tepeleri koruyarak üretilmesi) ve ince katmanda (ince yükseklik doğrudan 16k'dan).
+Açık: 16k gri değerinin metreye dönüşümü kesin değil (regresyon 1,0702 x gri − 11397 ile tepe 3.341 m, paket 4.300 m diyor); terrain sohbetinden dönüşüm istenir.
+
 ## Dalda, main'e ALINMADI: `volkan-ic-deniz` (13 Aralık; sahibi: "İç denize bir Volkan kuşağı istiyorum", sonra v33 paketleri "Birkaç volkan ekledim"; `main` (v28) üstüne)
 
 Kural: tektonik yay eşiği `YAY_ESIK` 1,0 → 0,5 cm/yıl (`uretim/tektonik/uygulama.py`). Hikâyede 10 MYÖ Ada yayı volkanları var ama Ada
