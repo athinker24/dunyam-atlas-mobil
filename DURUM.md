@@ -3,6 +3,21 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda, main'e ALINMADI: `arazi-ana-26` (13 Aralık; sahibi: v26 paketleri, sonra "Zinciri tamamen koş"; `main` (v25) üstüne)
+
+Girdi: `atlas_ana_paket_3` (v26; Merak v25 üstüne) ve tektonik paket 3 (paket 2 ile birebir aynı). Tuvalde yalnız 13.768 piksel
+değişti (satır 790-971, sütun 1896-2060): Sarı Sıradağları'nın doğusundaki ova Uzun Yarımada'ya kadar toplamsal +600 m (iç kesimde),
+kıyıdan 100 km'lik rampayla 0'dan açılır; bölge ortalaması 462 → 875 m. Kıyı, deniz ve en yüksek nokta (5.540 m) aynı. Paket Merak 16k
+v26 getirmedi; v25 16k kalıyor (kıyı aynı). Tektonik adımlar koşulmadı (girdi aynı). Zincir: ayrıntı, buzul, su, kaya, bitki, toprak,
+tarım, hayvan, görünüm, sade; iç tutarlılık 12/12, uygulama testi 65/65.
+Amaç ovanın savan olmaktan çıkması (sahibi: "Şu bölgeyi savandan çıkarmak için yüksekliği artırsak"). Sonuç, çekirdek kutuda
+(7,5-14,5°K, 11°B-1,5°B): Köppen Aw %67 (biraz geniş kutuda, v25) → %40,9; Cwa %33,2, Cwb %21,0, BSh %4,9; kalan Aw kıyı kuşağında
+(kıyıya ortanca uzaklık 170 km, en soğuk ay 20,0°C). Bitki: "Tropikal kuru orman ve savan" %84 → %41, "Kuru ağaçlık ve açık orman"
+%10 → %52. Hayvan: Savan sürüleri %91 → %93 (değişmedi; topluluk sınıfı sıcaklığa değil neme bağlı). Dünya geneli: A %10,2 → %9,2,
+C %18,2 → %19,2; Tuzak Çanağı bozkır biyomu %41,7 ve sürüler %38,4 (değişmedi); Kaynak eşiği tohum 680 m (değişmedi); Savan sürüleri
+(dünya) %20,0 → %19,8. Kıyı kuşağı yeterince yükselmediği için savan orada kaldı; paket "YUKSELTI_M" ve rampa uzunluğunu ayarlamayı öneriyor.
+Birleştirmek sahibinin kararıdır.
+
 ## Yayında: `arazi-ana-25` (13 Aralık; sahibi: "Bunlarla dene", sonra "main'e al bu son yaptığımızı"; v25 paketleri, `arazi-ana-11` üstüne, ikisi birlikte main'de)
 
 Girdi: `atlas_ana_paket_2` (Merak v25), `merak_16k_v25`, `atlas_tektonik_paket_2`. Tuvalde yalnız 3.215 piksel değişti (satır
