@@ -104,6 +104,10 @@ def _esleme_16k(s, metre, kay, esik):
         if k.sum() > 30:
             xm.append(float(np.median(x[k]))); ym.append(float(np.median(y[k])))
     xm = np.array(xm); ym = np.maximum.accumulate(np.array(ym))
+    # alt uç kara eşiğine (kıyı, ~0 m) doğrusal bağlanır: ilk kutunun altında sabit kalırsa (v33'te 15.000-17.300 gri hep
+    # 26 m) karanın %4,7'si tam düz bir tabana iner ve D8 nehirleri orada 45 derecelik düz çizgiler çizer
+    if xm[0] > esik:
+        xm = np.r_[esik, xm]; ym = np.r_[min(0.5, ym[0]), ym]
     egim = float(np.polyfit(xm[-6:], ym[-6:], 1)[0])
     def f(g):
         return np.where(g <= xm[-1], np.interp(g, xm, ym), ym[-1] + egim * (g - xm[-1]))
