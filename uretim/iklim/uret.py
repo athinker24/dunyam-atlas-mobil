@@ -142,13 +142,51 @@ def ondalik(s):
         raise argparse.ArgumentTypeError("sayi bekleniyor: %r" % s)
 
 
-HM_ANAHTAR = {"file", "sea_level_value", "max_elev_m", "max_depth_m", "bounds", "band",
+HM_ANAHTAR = {"file", "sea_level_value", "max_elev_m", "max_depth_m", "bounds", "band", "relief_16k",
               "elev_gamma", "elev_curve", "kabartma"}
+
+
+def relief_16k(g, w):
+    """Hücre içi relief'i (en yüksek eksi en düşük, m) 16k haritadan hesaplar (13 Aralık, deneme dalı `relief-16k`; sahibi: "Sönümleme
+    olayını çözmenin bir yolunu bulalım ... genel olarak bütün harita için"). Tuval 4096x2048 (~10 km/piksel) tepeleri ve vadileri
+    yumuşatıyor: 0,25° hücrede 16k tabanlı relief ortancada 2,1 kat, %90'lık dilimde 3,9 kat büyük çıkıyor (ortalama yükseklik aynı).
+    Kara hücrelerinde yalnız 16k'nın kara pikselleri sayılır; kara pikseli olmayan hücre tuval relief'ini korur. Gri → metre eğimi
+    doku._ince_metre'deki gibi (1,0702 x max/(65535 - deniz)). Ortalama yükseklik (elev) tuvalden kalır."""
+    import json
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    kay = json.load(open(os.path.join(_Y.GIRDI, "tektonik", "kayit.json"), encoding="utf-8"))
+    s = np.asarray(Image.open(os.path.join(_Y.GIRDI, "dunyam_ana_16k.png"))).astype(np.float32)
+    hm = w.heightmap
+    ch, cw = 2048, 4096                       # tuval boyu (dunyam_heightmap.png)
+    lat = np.asarray(g.lat, float); lon = np.asarray(g.lon, float)
+    dla = abs(lat[1] - lat[0]); dlo = abs(lon[1] - lon[0])
+    # hücre kenarları: enlem kuzeyden güneye, boylam batıdan doğuya
+    ke = lat[0] + dla / 2 - np.arange(len(lat) + 1) * dla
+    be = lon[0] - dlo / 2 + np.arange(len(lon) + 1) * dlo
+    row = (90.0 - ke) / 180.0 * ch; col = (be + 180.0) / 360.0 * cw
+    Yb = np.rint((row - kay["oy"]) / kay["sy"]).astype(int); Xb = np.rint((col - kay["ox"]) / kay["sx"]).astype(int)
+    Yb = np.clip(Yb, 0, s.shape[0]); Xb = np.clip(Xb, 0, s.shape[1])
+    if np.any(np.diff(Yb) < 1) or np.any(np.diff(Xb) < 1):
+        raise SystemExit("relief_16k: hücre 16k'da bir pikselden küçük kaldı")
+    kara = s >= 15000.0
+    hi = np.where(kara, s, -1.0)[Yb[0]:Yb[-1], Xb[0]:Xb[-1]]
+    hi = np.maximum.reduceat(np.maximum.reduceat(hi, Yb[:-1] - Yb[0], axis=0), Xb[:-1] - Xb[0], axis=1)
+    lo = np.where(kara, s, 1e9)[Yb[0]:Yb[-1], Xb[0]:Xb[-1]]
+    lo = np.minimum.reduceat(np.minimum.reduceat(lo, Yb[:-1] - Yb[0], axis=0), Xb[:-1] - Xb[0], axis=1)
+    del s, kara
+    egim = 1.0702 * float(hm["max_elev_m"]) / (65535.0 - float(hm["sea_level_value"]))
+    yeni = (hi - lo) * egim
+    ok = (hi >= 0) & np.asarray(g.land)
+    rel = np.where(ok, np.maximum(yeni, 0.0), np.asarray(g.relief))
+    print("relief_16k: kara hücre %d, tuval relief ort %.0f -> 16k relief ort %.0f m" % (
+        int(ok.sum()), float(np.asarray(g.relief)[ok].mean()), float(rel[ok].mean())), flush=True)
+    return rel
 
 
 def grid_kur(w, res):
     hm = w.heightmap
-    return G.from_heightmap(
+    g = G.from_heightmap(
         hm["file"], w,
         sea_level_value=hm["sea_level_value"],
         max_elev_m=hm["max_elev_m"],
@@ -159,6 +197,10 @@ def grid_kur(w, res):
         elev_gamma=hm.get("elev_gamma", 1.0),
         elev_curve=hm.get("elev_curve"),
     )
+    if hm.get("relief_16k"):
+        import dataclasses
+        g = dataclasses.replace(g, relief=relief_16k(g, w))
+    return g
 
 
 def kodla(a, lo, hi, olcek="lin"):
