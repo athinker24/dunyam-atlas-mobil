@@ -55,17 +55,17 @@
    "ad": "Doğu Dil Levhası",
    "tur": "kıta + okyanus",
    "kapsam": "3 ve doğu kıyısının önü, Doğu Hendeği'ne kadar",
-   "alan_milyon_km2": 10.18,
-   "kara_payi": 0.658,
+   "alan_milyon_km2": 10.25,
+   "kara_payi": 0.653,
    "tohum_enlem_boylam": [
-    19.07,
-    15.03
+    19.01,
+    14.92
    ],
    "hiz_cm_yil": 1.8,
    "yon": "kuzeye (dönerek)",
    "euler_kutbu": [
-    16.71,
-    -14.69
+    16.66,
+    -14.79
    ],
    "euler_hizi_derece_My": 0.3409,
    "komsular": [
@@ -110,17 +110,17 @@
    "ad": "Uzun Yarımada Bloğu",
    "tur": "kıta + okyanus",
    "kapsam": "7 (Uzun Yarımada)",
-   "alan_milyon_km2": 1.95,
-   "kara_payi": 0.241,
+   "alan_milyon_km2": 1.88,
+   "kara_payi": 0.249,
    "tohum_enlem_boylam": [
-    6.96,
-    2.95
+    7.36,
+    2.78
    ],
    "hiz_cm_yil": 4.6,
    "yon": "kuzeybatıya",
    "euler_kutbu": [
-    -44.58,
-    -80.14
+    -44.53,
+    -79.92
    ],
    "euler_hizi_derece_My": 0.4133,
    "komsular": [
@@ -791,7 +791,7 @@
     "OTF": 0.34,
     "OSR": 0.02
    },
-   "ort_yaklasma_cm_yil": 3.82,
+   "ort_yaklasma_cm_yil": 3.81,
    "ust_levha": "Doğu Dil Levhası",
    "amaclanan_tur": "dalma (Subduction)",
    "anlam": "Doğu Okyanusu Levhası, Doğu Dil Levhası altına dalıyor (3.8 cm/yıl). Hikâyede: dalma (Subduction), Doğu Hendeği: Doğu Okyanusu 3'ün altına dalıyor; Doğu Yay Dağları.",
@@ -1178,76 +1178,81 @@
     "Doğu Dil Levhası",
     "Uzun Yarımada Bloğu"
    ],
-   "uzunluk_km": 3537,
-   "hikayede_cizili_km": 3427,
+   "uzunluk_km": 3561,
+   "hikayede_cizili_km": 3506,
    "baskin_sinif": "OSR",
    "sinif_paylari": {
-    "OSR": 0.67,
+    "OSR": 0.65,
     "OTF": 0.2,
+    "SUB": 0.08,
     "CRB": 0.05,
-    "SUB": 0.05,
-    "CTF": 0.03
+    "CCB": 0.02,
+    "CTF": 0.01
    },
-   "ort_yaklasma_cm_yil": -2.79,
+   "ort_yaklasma_cm_yil": -2.61,
    "ust_levha": null,
    "amaclanan_tur": "ayrılma (Divergent)",
-   "anlam": "Doğu Dil Levhası ile Uzun Yarımada Bloğu birbirinden ayrılıyor (2.8 cm/yıl). Hikâyede: ayrılma (Divergent), Güneydoğu Kanalı: 22 MYÖ'den beri açılan yarık, kuzeyinde okyanus kabuğu (Kızıldeniz benzeri).",
+   "anlam": "Doğu Dil Levhası ile Uzun Yarımada Bloğu birbirinden ayrılıyor (2.6 cm/yıl). Hikâyede: ayrılma (Divergent), Güneydoğu Kanalı: 22 MYÖ'den beri açılan yarık, kuzeyinde okyanus kabuğu (Kızıldeniz benzeri).",
    "kaba_iz_enlem_boylam": [
     [
-     16.3,
-     -1.8
+     -8.3,
+     3.3
     ],
     [
-     15.7,
-     0.3
+     -6.1,
+     4.3
     ],
     [
-     14.0,
-     1.9
+     -3.8,
+     5.3
     ],
     [
-     12.1,
-     3.4
+     -1.5,
+     6.3
+    ],
+    [
+     0.8,
+     7.1
+    ],
+    [
+     3.2,
+     7.8
+    ],
+    [
+     5.6,
+     8.3
+    ],
+    [
+     8.1,
+     8.5
+    ],
+    [
+     9.6,
+     7.5
     ],
     [
      11.2,
      5.7
     ],
     [
-     9.6,
-     7.7
+     12.1,
+     3.4
     ],
     [
-     7.4,
-     8.5
+     14.1,
+     1.9
     ],
     [
-     4.9,
-     8.7
+     15.7,
+     0.3
     ],
     [
-     2.4,
-     8.3
+     16.3,
+     -1.8
     ],
     [
-     -0.0,
-     7.8
-    ],
-    [
-     -2.2,
-     6.6
-    ],
-    [
-     -4.3,
-     5.3
-    ],
-    [
-     -6.5,
-     4.1
-    ],
-    [
-     -8.3,
-     3.3
+     16.3,
+     -1.8
     ]
    ]
   },
@@ -1345,7 +1350,7 @@
     "CRB": 0.09,
     "OSR": 0.02
    },
-   "ort_yaklasma_cm_yil": 0.3,
+   "ort_yaklasma_cm_yil": 0.31,
    "ust_levha": "Doğu Dil Levhası",
    "amaclanan_tur": "yanal (Transform)",
    "anlam": "Doğu Havza Levhası, Doğu Dil Levhası altına dalıyor (0.3 cm/yıl). Hikâyede: yanal (Transform), Doğu Havza'nın doğu kenarı: yanal ve ayrılma karışık (yaklaşık %37 ve %37), zayıf hareket.",
@@ -2751,7 +2756,7 @@
    "sinif_paylari": {
     "OSR": 1.0
    },
-   "ort_yaklasma_cm_yil": -4.35,
+   "ort_yaklasma_cm_yil": -4.34,
    "ust_levha": null,
    "amaclanan_tur": "ayrılma (Divergent)",
    "anlam": "[tasarım] Doğu Dil Levhası ile Orta Blok birbirinden ayrılıyor (4.3 cm/yıl).",
@@ -2893,7 +2898,7 @@
    "sinif_paylari": {
     "OSR": 1.0
    },
-   "ort_yaklasma_cm_yil": -2.41,
+   "ort_yaklasma_cm_yil": -2.4,
    "ust_levha": null,
    "amaclanan_tur": "ayrılma (Divergent)",
    "anlam": "Doğu Dil Levhası ile Orta Blok birbirinden ayrılıyor (2.4 cm/yıl). Hikâyede: ayrılma (Divergent), Güneydoğu Kanalı'nın kuzey ucu.",
@@ -3060,43 +3065,6 @@
      -1.2
     ]
    ]
-  },
-  {
-   "sinir": "dogudil_uzunyar_2",
-   "ad": "Güneydoğu Kanalı",
-   "levhalar": [
-    "Doğu Dil Levhası",
-    "Uzun Yarımada Bloğu"
-   ],
-   "uzunluk_km": 91,
-   "hikayede_cizili_km": 0,
-   "baskin_sinif": "CRB",
-   "sinif_paylari": {
-    "CRB": 0.5,
-    "CCB": 0.5
-   },
-   "ort_yaklasma_cm_yil": -0.6,
-   "ust_levha": null,
-   "amaclanan_tur": "ayrılma (Divergent)",
-   "anlam": "[tasarım] Doğu Dil Levhası ile Uzun Yarımada Bloğu birbirinden ayrılıyor (0.6 cm/yıl).",
-   "kaba_iz_enlem_boylam": [
-    [
-     9.1,
-     7.7
-    ],
-    [
-     9.0,
-     7.3
-    ],
-    [
-     9.3,
-     7.6
-    ],
-    [
-     9.3,
-     7.6
-    ]
-   ]
   }
  ],
  "amaclanan_tur_karsilastirma": [
@@ -3240,14 +3208,15 @@
    "amac": "ayrılma",
    "bird": "OSR",
    "uyum": 0.71,
-   "km": 3427,
-   "disarida_km": 201,
+   "km": 3506,
+   "disarida_km": 55,
    "paylar": {
-    "OSR": 0.68,
-    "OTF": 0.21,
-    "SUB": 0.05,
-    "CTF": 0.03,
-    "CRB": 0.03
+    "OSR": 0.66,
+    "OTF": 0.2,
+    "SUB": 0.06,
+    "CRB": 0.05,
+    "CCB": 0.02,
+    "CTF": 0.01
    },
    "aciklama": "Güneydoğu Kanalı: 22 MYÖ'den beri açılan yarık, kuzeyinde okyanus kabuğu (Kızıldeniz benzeri)"
   },
@@ -3481,10 +3450,10 @@
    "no": "5",
    "ad": "İç denizdeki ada (6)",
    "enlem_boylam": [
-    34.2,
-    -11.8
+    24.7,
+    -10.2
    ],
-   "yukseklik_m": 2564,
+   "yukseklik_m": 2750,
    "gercek_benzeri": "Ege / Tiren benzeri",
    "koken": "Yay ardı gerilmesi: parmak biçimli horst ve grabenler; Ada Hendeği güneyinde."
   },

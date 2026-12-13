@@ -22,8 +22,8 @@
   "Doğu Dil Levhası": {
    "kimlik": 2,
    "tohum": [
-    19.07,
-    15.03
+    19.01,
+    14.92
    ],
    "hiz_tohumda_dogu_kuzey": [
     0.0,
@@ -31,12 +31,12 @@
    ],
    "sira": 6,
    "euler_kutbu": [
-    16.71,
-    -14.69
+    16.66,
+    -14.79
    ],
    "euler_hizi_derece_My": 0.3409,
-   "alan_milyon_km2": 10.18,
-   "kara_payi": 0.658
+   "alan_milyon_km2": 10.25,
+   "kara_payi": 0.653
   },
   "Orta Blok": {
    "kimlik": 3,
@@ -60,8 +60,8 @@
   "Uzun Yarımada Bloğu": {
    "kimlik": 4,
    "tohum": [
-    6.96,
-    2.95
+    7.36,
+    2.78
    ],
    "hiz_tohumda_dogu_kuzey": [
     -3.25,
@@ -69,12 +69,12 @@
    ],
    "sira": 4,
    "euler_kutbu": [
-    -44.58,
-    -80.14
+    -44.53,
+    -79.92
    ],
    "euler_hizi_derece_My": 0.4133,
-   "alan_milyon_km2": 1.95,
-   "kara_payi": 0.241
+   "alan_milyon_km2": 1.88,
+   "kara_payi": 0.249
   },
   "Ada Bloğu": {
    "kimlik": 5,
@@ -211,15 +211,15 @@
   }
  },
  "sinif_uzunluk_km": {
-  "SUB": 21574.0,
-  "CCB": 4959.0,
+  "SUB": 21684.0,
+  "CCB": 4968.0,
   "OTF": 23923.0,
-  "OSR": 59432.0,
-  "CRB": 2581.0,
-  "CTF": 1910.0,
+  "OSR": 59372.0,
+  "CRB": 2533.0,
+  "CTF": 1836.0,
   "OCB": 24171.0
  },
- "adim_sayisi": 2501,
+ "adim_sayisi": 2500,
  "amaclanan_tur_karsilastirma": [
   {
    "levhalar": [
@@ -361,14 +361,15 @@
    "amac": "ayrılma",
    "bird": "OSR",
    "uyum": 0.71,
-   "km": 3427,
-   "disarida_km": 201,
+   "km": 3506,
+   "disarida_km": 55,
    "paylar": {
-    "OSR": 0.68,
-    "OTF": 0.21,
-    "SUB": 0.05,
-    "CTF": 0.03,
-    "CRB": 0.03
+    "OSR": 0.66,
+    "OTF": 0.2,
+    "SUB": 0.06,
+    "CRB": 0.05,
+    "CCB": 0.02,
+    "CTF": 0.01
    },
    "aciklama": "Güneydoğu Kanalı: 22 MYÖ'den beri açılan yarık, kuzeyinde okyanus kabuğu (Kızıldeniz benzeri)"
   },
