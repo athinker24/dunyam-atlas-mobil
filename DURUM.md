@@ -3,6 +3,21 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda, main'e ALINMADI: `arazi-ana-28` (13 Aralık; sahibi: v28 paketleri; `arazi-ana-26` (v26) üstüne)
+
+Girdi: `atlas_ana_paket_4`, `merak_16k_v28` (iki kez gelmişti, birebir aynı), tektonik paket yok (paket 3 kalıyor). v27: Sarı Ön
+Havzası'nın doğusunda yarımada ile ova arasında aşınmış çarpışma sırası (Güney Ural dokusu; platoda en çok +260 m); v26 yükseltisi
+korunuyor. Paketin MESAJ.md'si "kara farkı 0" diyor ama tuvalde v26'ya göre 381 piksel kıyı değişti (287 denizden karaya, 94 karadan
+denize; `ozet.json` 10.797 ve 809 yazıyor). En yüksek nokta 5.540 → 5.550 m, eğri 5.550: bütün kara yeniden kodlandı (ortalama +45
+gri, yaklaşık +4 m); bu yüzden 425 bin piksel "değişmiş" görünüyor. Kayıt paketinki (`kayit.json`; IoU paket 0,9750). Bütün zincir koşuldu
+(iç tutarlılık 12/12, uygulama testi 65/65). Ölçüm (0,5° motor koşusu, v26 → v28): sıra bandı ve çevresi (6,6-16°K, 8,1-3,6°B) yağış 1.205 →
+1.205 mm (değişmedi), yıllık sıcaklık 21,32 → 20,99°C, en soğuk ay 17,91 → 17,58°C, Aw %47 → %44, Cwb %17 → %23, Cwa %25 → %22, sınıfı
+değişen %9,4. Savan çekirdeği (7,5-14,5°K, 11°B-1,5°B): Aw %39 → %38, yağış 1.182 → 1.180 mm. Bütün kara: yağış 777 → 772 mm,
+sınıfı değişen %1,9; kara hücresi 12.405 → 12.412 (11 hücrelik maske farkı); A/B/C/D/E 8,9/32,5/19,6/30,1/8,8 → 8,8/32,4/19,9/30,0/8,8.
+Tuzak Çanağı: bozkır biyomu %42 (değişmedi), bozkır sürüleri %38 → %39. Kaynak eşiği tohumu 680 m (değişmedi). Yani sıra yağış
+gölgesi yapmıyor, yalnızca bandı yaklaşık 0,3°C soğutuyor. Savan ovanın kıyı kuşağında kalmaya devam ediyor.
+Birleştirmek sahibinin kararıdır.
+
 ## Dalda, main'e ALINMADI: `arazi-ana-26` (13 Aralık; sahibi: v26 paketleri, sonra "Zinciri tamamen koş"; `main` (v25) üstüne)
 
 Girdi: `atlas_ana_paket_3` (v26; Merak v25 üstüne) ve tektonik paket 3 (paket 2 ile birebir aynı). Tuvalde yalnız 13.768 piksel
