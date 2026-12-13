@@ -6,8 +6,8 @@
   43.417556412825654,
   65.0256230952381
  ],
- "ortalama": 36.0,
- "ortalama_yagmur": 34.9,
+ "ortalama": 35.7,
+ "ortalama_yagmur": 34.4,
  "yukseklik": 1018,
  "rampa": [
   [
@@ -131,8 +131,8 @@
     50
    ],
    "deger": 1.0,
-   "pay": 0.3391,
-   "pay_yagmur": 0.3491
+   "pay": 0.3351,
+   "pay_yagmur": 0.343
   },
   {
    "kod": "arpa",
@@ -145,8 +145,8 @@
     77
    ],
    "deger": 0.66,
-   "pay": 0.0088,
-   "pay_yagmur": 0.009
+   "pay": 0.0091,
+   "pay_yagmur": 0.0093
   },
   {
    "kod": "cavdar",
@@ -159,8 +159,8 @@
     64
    ],
    "deger": 0.62,
-   "pay": 0.0191,
-   "pay_yagmur": 0.0189
+   "pay": 0.0203,
+   "pay_yagmur": 0.0201
   },
   {
    "kod": "yulaf",
@@ -173,8 +173,8 @@
     99
    ],
    "deger": 0.62,
-   "pay": 0.0218,
-   "pay_yagmur": 0.0233
+   "pay": 0.0214,
+   "pay_yagmur": 0.0229
   },
   {
    "kod": "misir",
@@ -187,8 +187,8 @@
     30
    ],
    "deger": 1.22,
-   "pay": 0.1124,
-   "pay_yagmur": 0.1359
+   "pay": 0.1122,
+   "pay_yagmur": 0.135
   },
   {
    "kod": "celtik",
@@ -201,8 +201,8 @@
     199
    ],
    "deger": 1.72,
-   "pay": 0.1259,
-   "pay_yagmur": 0.0856
+   "pay": 0.1247,
+   "pay_yagmur": 0.0859
   },
   {
    "kod": "sorgum",
@@ -215,8 +215,8 @@
     50
    ],
    "deger": 0.79,
-   "pay": 0.0071,
-   "pay_yagmur": 0.0076
+   "pay": 0.0068,
+   "pay_yagmur": 0.0075
   },
   {
    "kod": "dari",
@@ -230,7 +230,7 @@
    ],
    "deger": 0.77,
    "pay": 0.0225,
-   "pay_yagmur": 0.0228
+   "pay_yagmur": 0.0226
   },
   {
    "kod": "patates",
@@ -243,8 +243,8 @@
     154
    ],
    "deger": 0.54,
-   "pay": 0.0006,
-   "pay_yagmur": 0.0009
+   "pay": 0.0007,
+   "pay_yagmur": 0.001
   },
   {
    "kod": "tpatates",
@@ -258,7 +258,7 @@
    ],
    "deger": 0.54,
    "pay": 0.0004,
-   "pay_yagmur": 0.0007
+   "pay_yagmur": 0.0008
   },
   {
    "kod": "manyok",
@@ -271,8 +271,8 @@
     62
    ],
    "deger": 0.71,
-   "pay": 0.0084,
-   "pay_yagmur": 0.0088
+   "pay": 0.0073,
+   "pay_yagmur": 0.0074
   },
   {
    "kod": "yam",
@@ -299,7 +299,7 @@
     125
    ],
    "deger": 0.63,
-   "pay": 0.0031,
+   "pay": 0.0032,
    "pay_yagmur": 0.0032
   },
   {
@@ -314,7 +314,7 @@
    ],
    "deger": 0.63,
    "pay": 0.0133,
-   "pay_yagmur": 0.0135
+   "pay_yagmur": 0.0136
   },
   {
    "kod": "borulce",
@@ -327,8 +327,8 @@
     165
    ],
    "deger": 0.63,
-   "pay": 0.0003,
-   "pay_yagmur": 0.0003
+   "pay": 0.0002,
+   "pay_yagmur": 0.0002
   },
   {
    "kod": "pamuk",
@@ -355,8 +355,8 @@
     203
    ],
    "deger": 0.65,
-   "pay": 0.0327,
-   "pay_yagmur": 0.0326
+   "pay": 0.0326,
+   "pay_yagmur": 0.0323
   },
   {
    "kod": "zeytin",
@@ -369,8 +369,8 @@
     46
    ],
    "deger": 0.76,
-   "pay": 0.0068,
-   "pay_yagmur": 0.0076
+   "pay": 0.0075,
+   "pay_yagmur": 0.0085
   },
   {
    "kod": "uzum",
@@ -384,7 +384,7 @@
    ],
    "deger": 0.76,
    "pay": 0.0065,
-   "pay_yagmur": 0.0063
+   "pay_yagmur": 0.0062
   },
   {
    "kod": "hurma",
@@ -454,8 +454,8 @@
     70
    ],
    "alt": 0,
-   "pay": 0.2541,
-   "pay_yagmur": 0.2567
+   "pay": 0.259,
+   "pay_yagmur": 0.2635
   },
   "2": {
    "ad": "Çok düşük",
@@ -467,8 +467,8 @@
     78
    ],
    "alt": 10,
-   "pay": 0.1235,
-   "pay_yagmur": 0.1251
+   "pay": 0.1255,
+   "pay_yagmur": 0.1267
   },
   "3": {
    "ad": "Düşük",
@@ -480,8 +480,8 @@
     92
    ],
    "alt": 20,
-   "pay": 0.1623,
-   "pay_yagmur": 0.1779
+   "pay": 0.1624,
+   "pay_yagmur": 0.1777
   },
   "4": {
    "ad": "Orta",
@@ -493,8 +493,8 @@
     100
    ],
    "alt": 40,
-   "pay": 0.1588,
-   "pay_yagmur": 0.1579
+   "pay": 0.1558,
+   "pay_yagmur": 0.1546
   },
   "5": {
    "ad": "Yüksek",
@@ -506,8 +506,8 @@
     90
    ],
    "alt": 60,
-   "pay": 0.2252,
-   "pay_yagmur": 0.2254
+   "pay": 0.2188,
+   "pay_yagmur": 0.2191
   },
   "6": {
    "ad": "Çok yüksek",
@@ -519,8 +519,8 @@
     82
    ],
    "alt": 80,
-   "pay": 0.0597,
-   "pay_yagmur": 0.0407
+   "pay": 0.062,
+   "pay_yagmur": 0.042
   },
   "7": {
    "ad": "Buz",
@@ -546,7 +546,7 @@
     156,
     170
    ],
-   "pay": 0.139
+   "pay": 0.1378
   },
   "2": {
    "ad": "Tahıl ve hayvan tarımı",
@@ -557,7 +557,7 @@
     188,
     104
    ],
-   "pay": 0.3987
+   "pay": 0.3972
   },
   "3": {
    "ad": "Akdeniz tarımı",
@@ -568,7 +568,7 @@
     160,
     76
    ],
-   "pay": 0.0526
+   "pay": 0.0516
   },
   "4": {
    "ad": "Mısır ve darı tarımı",
@@ -579,7 +579,7 @@
     152,
     76
    ],
-   "pay": 0.1239
+   "pay": 0.1234
   },
   "5": {
    "ad": "Kök ve yumru tarımı",
@@ -590,7 +590,7 @@
     120,
     150
    ],
-   "pay": 0.0064
+   "pay": 0.0058
   },
   "6": {
    "ad": "Gezici tarım",
@@ -601,7 +601,7 @@
     110,
     84
    ],
-   "pay": 0.0065
+   "pay": 0.0066
   },
   "7": {
    "ad": "Göçebe hayvancılık",
@@ -612,7 +612,7 @@
     176,
     140
    ],
-   "pay": 0.1161
+   "pay": 0.1208
   },
   "8": {
    "ad": "Avcılık ve ren geyiği",
