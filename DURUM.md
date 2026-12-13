@@ -3,6 +3,21 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda, main'e ALINMADI: `arazi-ana-25` (13 Aralık; sahibi: "Bunlarla dene", v25 paketleri; `arazi-ana-11` üstüne)
+
+Girdi: `atlas_ana_paket_2` (Merak v25), `merak_16k_v25`, `atlas_tektonik_paket_2`. Tuvalde yalnız 3.215 piksel değişti (satır
+532-610, sütun 1973-2120): Kaynak Sırası'nın güneyindeki kıyı sırası yerine hikâyeye bağlı Dinar tipi çok sıralı kuşak (v23-v25;
+16k x 7830-8100, kıyıdan 110-190 km içeriye, 1.500-3.600 m). Kara maskesi, en yüksek nokta (5.540 m), kayıt ve tektonik paket
+(HIKAYE.md, levha kimliği, tablolar) `arazi-ana-11` ile birebir aynı. Zincirin tamamı koşuldu (iç tutarlılık 12/12, test 65/65).
+Ölçümler (alan ağırlıklı; `main` → `arazi-ana-11` → bu dal): kara payı %6,30 → %6,45 → %6,45; kara yağışı 735 → 743 → 734 mm;
+A/B/C/D/E 9,5/33,9/18,9/28,7/9,1 → 10,2/34,2/18,3/28,6/8,7 → 10,2/34,5/18,2/28,4/8,8. **Bozkır geri geldi:** Tuzak Çanağı'nda
+bozkır biyomu %43,4 → %36,0 → %41,7, bozkır sürüleri %39,2 → %32,8 → %38,4; poligon yağışı 569 → 632 → 584 mm, BS %15,2 → %13,8
+→ %15,4. Kuşağın bulunduğu bant (38,4-42,9°K, 7,1°B-11,9°D, kara) yağışı 669 → 931 → 755 mm, bandın poligonla kesişimi 312 → 531 →
+315 mm. Yani v14-v20 kıyı sırasının bozkıra getirdiği nem, çok sıralı kuşakla büyük ölçüde geri alındı (yağış gölgesi). Kaynak
+eşiği: tohum 680 m, çanağı kapatan eşik yok (değişmedi). Ölçülmedi: kuşağın hangi sütunda yağışı sızdırdığı (paket soruyor), kuşak
+içindeki hücre bazlı yağış ve biyom profili.
+Birleştirmek sahibinin kararıdır.
+
 ## Dalda, main'e ALINMADI: `arazi-ana-11` (12 Aralık; sahibi: "Bunlarla yap tekrar", v21 paketleri)
 
 Girdi: `atlas_ana_paket` (v21; paket 11 / v13 üstüne v14 Kaynak Sırası güneyi kıyı şeridi, v17 Kaynak Sırası'nın güneybatı ucu,
