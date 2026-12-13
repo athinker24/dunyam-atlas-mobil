@@ -3,6 +3,25 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda, main'e ALINMADI: `volkan-ic-deniz` (13 Aralık; sahibi: "İç denize bir Volkan kuşağı istiyorum", sonra v33 paketleri "Birkaç volkan ekledim"; `main` (v28) üstüne)
+
+Kural: tektonik yay eşiği `YAY_ESIK` 1,0 → 0,5 cm/yıl (`uretim/tektonik/uygulama.py`). Hikâyede 10 MYÖ Ada yayı volkanları var ama Ada
+Hendeği yalnız 0,6-0,7 cm/yıl yaklaştığı için eski eşik yayı kaçırıyordu; 0,5 ile yalnız Ada Hendeği eklenir (5 → 7 kuşak; 14 ve 6 noktalık
+iki kuşak, 0,7 cm/yıl), başka yer değişmez. Yeni kuşak orta adanın güney açığında, ön çizgisi (atlas çerçevesi) 15,7-12,9°B / 26,2-26,3°K
+ve 10,9-5,4°B / 24,9-27,5°K; ön çizginin %57'si ve %17'si karaya denk geliyor.
+Girdi: `atlas_ana_paket_5` (v33), `merak_16k_v33`, tektonik paket 5. v31-v33: Ada yayının en büyük volkanı (16k x 7665, y 3133, yaklaşık 10,2°B
+24,7°K) 1.587 → 4.300 m (Tambora 1815 öncesi), çevresine kül ve lav ovası (ortanca 174 → 145 m); diğer iki volkan 1.519 ve 917 m. Tuvalde
+403 piksel değişti, kıyı, deniz, kayıt ve en yüksek nokta (5.550 m) aynı. Tektonik paket 5: 40 MYÖ Uzun Yarımada çarpışması ve 30 MYÖ eski
+sıra aşınır eklendi, 6 MYÖ Uzun Yarımada sırtı çıkarıldı. Bütün zincir koşuldu (iç tutarlılık 12/12, uygulama testi 65/65).
+Ölçüm (0,25° motor koşusu, v28 → v33; volkan adası = 23-26,5°K, 13-8°B kara, 31 hücre): atlas hücresinde en yüksek nokta 237 → 2.163 m (4.300 m'lik
+tepe 0,25° hücrede (~28 km) 2,2 km'ye sönümleniyor), ortalama yükseklik 70 → 447 m; yağış 1.120 → 771 mm, yıllık sıcaklık 24,5 → 22,6°C, en soğuk ay 20,3 →
+18,3°C; Köppen Aw %100 → Aw %55, BWh %32, BWk %6 (yağış azaldı: model yüksekliği artırınca yağışı artırmadı; nedenini ayrı incelemedim). Çevre karada
+(20-32°K, 18-4°B) yağış 645 → 626 mm, sınıfı değişen %6,0. Bütün kara yağışı 725 → 724 mm, sınıfı değişen %0,34. Kaya: karanın %0,23'ü
+değişti (7.337 piksel), en büyük küme adada ve yayın çevresinde (1.876 piksel). Dünya geneli pay değişimi ≤ 0,1 puan; Tuzak Çanağı bozkır
+%42,4 ve sürüler %38,8 (değişmedi). Tektonik Bird uyumu (ayrılma sınırları): Kuzey / Ada Bloğu %46, Doğu Dil / Uzun Yarımada %71, Orta Blok / Doğu Havza
+%61 (değişmedi), Doğu Dil / Orta Blok %100. Ölçülmedi: yeni kuşağın kaya ve toprakta (yay kayası, Andosol) tam hangi hücreleri değiştirdiği.
+Birleştirmek sahibinin kararıdır.
+
 ## Yayında: `arazi-ana-28` (13 Aralık; sahibi: v28 paketleri, sonra "main'e al bunu"; `arazi-ana-26` (v26) üstüne, ikisi birlikte main'de)
 
 Girdi: `atlas_ana_paket_4`, `merak_16k_v28` (iki kez gelmişti, birebir aynı), tektonik paket yok (paket 3 kalıyor). v27: Sarı Ön
