@@ -77,12 +77,47 @@ def _tuval(w):
     return can, kara, metre
 
 
+def _esleme_16k(s, metre, kay, esik):
+    """16k gri değerinden metreye eşleme (13 Aralık, `ince-16k`; sahibi: "İnce yüksekliği 16k'dan alma düzeltmesini ayrı dalda
+    uygula"). 16k'nın gri ölçeği metreye DOĞRUSAL değil (dışbükey; yüksekte metre/gri oranı alçağın birkaç katı): 2 Aralık'taki
+    tek doğrusal eğim (1,0702 x max/(65535 - deniz)) ova ayrıntısını büyütüyor, dağ ayrıntısını ~%37 küçültüyordu. Eşleme her
+    koşuda tuvalden öğrenilir: iki görüntü ~50 km'ye (5 tuval pikseli) yumuşatılır, iç karada (kıyıdan 5 piksel içeride) 16k
+    grisinin 60 kantil kutusunda tuval metresinin ortancası alınır, artan yapılır, üst uç son 6 kutunun doğrusuyla uzatılır.
+    Ölçüldü (v33): bu eşlemeyle tuval 16k'nın 10 km alan ortalamasından karada ortalama 14 m, std 50 m farklı.
+    Döner: f (16k gri -> m, dizi alır)."""
+    H, W = metre.shape
+    rr, cc = np.mgrid[0:H, 0:W]
+    Y = (rr + 0.5 - kay["oy"]) / kay["sy"] - 0.5; X = (cc + 0.5 - kay["ox"]) / kay["sx"] - 0.5
+    ic = (Y >= 0) & (X >= 0) & (Y <= s.shape[0] - 1) & (X <= s.shape[1] - 1)
+    sk = ndimage.map_coordinates(ndimage.uniform_filter(s, 3), [Y, X], order=1, cval=0.0)
+    kara = ic & (metre > 0) & (sk >= esik)
+    kf = kara.astype(np.float64)
+    w = ndimage.gaussian_filter(kf, 5)
+    ts = ndimage.gaussian_filter(np.where(kara, metre, 0.0), 5) / np.maximum(w, 1e-6)
+    cs = ndimage.gaussian_filter(np.where(kara, sk, 0.0), 5) / np.maximum(w, 1e-6)
+    ici = ndimage.binary_erosion(kara, iterations=5)
+    x, y = cs[ici], ts[ici]
+    b = np.percentile(x, np.linspace(0, 100, 61))
+    xm, ym = [], []
+    for i in range(60):
+        k = (x >= b[i]) & (x <= b[i + 1])
+        if k.sum() > 30:
+            xm.append(float(np.median(x[k]))); ym.append(float(np.median(y[k])))
+    xm = np.array(xm); ym = np.maximum.accumulate(np.array(ym))
+    egim = float(np.polyfit(xm[-6:], ym[-6:], 1)[0])
+    def f(g):
+        return np.where(g <= xm[-1], np.interp(g, xm, ym), ym[-1] + egim * (g - xm[-1]))
+    print("16k eşlemesi: %d kutu, 16k %.0f gri -> %.0f m, üst eğim %.4f m/gri" % (len(xm), xm[-1], ym[-1], egim), flush=True)
+    return f
+
+
 def _ince_metre(w, metre, cy, cx):
-    """Doku pikselinde yukseklik (m): tuvalin ara degerlenmis yuksekligi + 16k
-    haritanin tuval olcegini asan ayrintisi. 16k gri -> metre egimi iki
-    goruntunun kara ustundeki dogrusal iliskisinden (tuval = 1.07 * 16k - 11397,
-    r 0.955; 2 Aralik), ayrinti = 16k - 16k'nin tuval pikseline (~3.1 16k
-    pikseli) yumusatilmisi. 16k yoksa ya da kayit yoksa yalniz tuval."""
+    """Doku pikselinde yukseklik (m). Karada (tuval ve 16k birlikte kara) 16k haritanin kendisinden: gri, tuvalden ogrenilen
+    esleme (_esleme_16k) ile metreye cevrilir, sonra doku pikselinin 16k ayak izinde kara piksellerinin ortalamasi alinir
+    (13 Aralik, `ince-16k`). Once tuvalin ara degeri + 16k'nin tuval olcegini asan ayrintisi (tek dogrusal egimle) idi; tuval ile
+    16k'nin yerel uyusmazliklari (v33 volkani: tuval pikselinde 2.297 m, 16k'nin ayni ayak izi ortalamasi 2.938 m) ince katmana
+    tasiniyordu. Denizde ve kiyida (16k kara payi < 0,5) eski yol: tuval + ayrinti (batimetri ve kiyi tuvalden). 16k ya da kayit
+    yoksa yalniz tuval."""
     import json
     kok = _Y.KOK
     m_hi = ndimage.map_coordinates(metre, [cy, cx], order=1, mode="nearest")
@@ -90,18 +125,36 @@ def _ince_metre(w, metre, cy, cx):
     if not (os.path.exists(yol) and os.path.exists(ky)):
         return m_hi, False
     k = json.load(open(ky, encoding="utf-8"))
+    esik = float(k.get("kara_esigi_16k", 15000))
     Image.MAX_IMAGE_PIXELS = None
     with Image.open(yol) as im:
         s = np.asarray(im).astype(np.float32)
     hm = w.heightmap
     egim = 1.0702 * (float(hm["max_elev_m"]) / (65535.0 - float(hm["sea_level_value"])))
     piks = 1.0 / ((abs(k["sx"]) + abs(k["sy"])) / 2)            # bir tuval pikseli kac 16k pikseli
-    ayr = (s - ndimage.gaussian_filter(s, 0.5 * piks)) * egim
-    del s
     Y = (cy - k["oy"]) / k["sy"]; X = (cx - k["ox"]) / k["sx"]
-    ic = (Y >= 0) & (X >= 0) & (Y <= ayr.shape[0] - 1) & (X <= ayr.shape[1] - 1)
+    ic = (Y >= 0) & (X >= 0) & (Y <= s.shape[0] - 1) & (X <= s.shape[1] - 1)
+    # deniz ve kiyi icin eski ayrinti
+    ayr = (s - ndimage.gaussian_filter(s, 0.5 * piks)) * egim
     d = ndimage.map_coordinates(ayr, [Y, X], order=1, cval=0.0)
-    return np.where(ic, m_hi + d, m_hi), True
+    del ayr
+    eski = np.where(ic, m_hi + d, m_hi)
+    # karada 16k'nin kendisi
+    f = _esleme_16k(s, metre, k, esik)
+    kara16 = (s >= esik)
+    fm = np.where(kara16, f(s), 0.0).astype(np.float32)
+    adim = np.asarray(cx, float)
+    n = 1
+    if adim.ndim >= 1 and adim.shape[-1] > 1:
+        n = max(1, int(round(float(np.median(np.abs(np.diff(adim, axis=-1)))) / abs(k["sx"]))))
+    kf = kara16.astype(np.float32)
+    del s
+    if n > 1:
+        fm = ndimage.uniform_filter(fm, n); kf = ndimage.uniform_filter(kf, n)
+    pay = ndimage.map_coordinates(kf, [Y, X], order=1, cval=0.0)
+    z16 = ndimage.map_coordinates(fm, [Y, X], order=1, cval=0.0) / np.maximum(pay, 1e-3)
+    kullan = ic & (pay >= 0.5) & (m_hi > 0)
+    return np.where(kullan, np.maximum(z16, 0.5), eski), True
 
 
 # Ince yagis (7 Aralik, sahibi: "yagmur haritasi cok detaysiz"): motorun yagisi ~0,26 derecelik hucrede; hucre
