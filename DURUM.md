@@ -3,7 +3,7 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda, main'e ALINMADI: `arazi-ana-25` (13 Aralık; sahibi: "Bunlarla dene", v25 paketleri; `arazi-ana-11` üstüne)
+## Yayında: `arazi-ana-25` (13 Aralık; sahibi: "Bunlarla dene", sonra "main'e al bu son yaptığımızı"; v25 paketleri, `arazi-ana-11` üstüne, ikisi birlikte main'de)
 
 Girdi: `atlas_ana_paket_2` (Merak v25), `merak_16k_v25`, `atlas_tektonik_paket_2`. Tuvalde yalnız 3.215 piksel değişti (satır
 532-610, sütun 1973-2120): Kaynak Sırası'nın güneyindeki kıyı sırası yerine hikâyeye bağlı Dinar tipi çok sıralı kuşak (v23-v25;
@@ -16,9 +16,9 @@ bozkır biyomu %43,4 → %36,0 → %41,7, bozkır sürüleri %39,2 → %32,8 →
 315 mm. Yani v14-v20 kıyı sırasının bozkıra getirdiği nem, çok sıralı kuşakla büyük ölçüde geri alındı (yağış gölgesi). Kaynak
 eşiği: tohum 680 m, çanağı kapatan eşik yok (değişmedi). Ölçülmedi: kuşağın hangi sütunda yağışı sızdırdığı (paket soruyor), kuşak
 içindeki hücre bazlı yağış ve biyom profili.
-Birleştirmek sahibinin kararıdır.
+Telefonda görülen bozkırı kesen çapraz orman şeridi v21 verisindeydi (`arazi-ana-11`); v25'te hiçbir katmanda ve ölçekte yok.
 
-## Dalda, main'e ALINMADI: `arazi-ana-11` (12 Aralık; sahibi: "Bunlarla yap tekrar", v21 paketleri)
+## Yayında (ara adım, v25 ile aşıldı): `arazi-ana-11` (12 Aralık; sahibi: "Bunlarla yap tekrar", v21 paketleri)
 
 Girdi: `atlas_ana_paket` (v21; paket 11 / v13 üstüne v14 Kaynak Sırası güneyi kıyı şeridi, v17 Kaynak Sırası'nın güneybatı ucu,
 v18 bütün kıyılar sahibin ilk maskesine, v19 İç Deniz kuzey kıyısı, v20 Uzun Yarımada Apenin dokusuyla ve ucundaki ada 17 km
@@ -34,7 +34,7 @@ aşmıyor, tohum 680 m (`main` 667 m). Orta ada: 934 → 1.146 hücre (0,62 → 
 Ölçülmedi: Kaynak Sırası güneyi şeridinin ayrı yağış ve biyom değişimi, orta adanın en yüksek dağlarının ayrı etkisi (ada
 ortalaması yağış %25 düştü). Tektonik Bird uyumu (ayrılma sınırları): Kuzey/Ada Bloğu %47, Doğu Dil/Uzun Yarımada %71,
 Orta Blok/Doğu Havza %61, Doğu Dil/Orta Blok %100 (`uretim/tektonik/README.md`).
-Birleştirmek sahibinin kararıdır; bozkır payı düştüğü için iklim ayarına dokunulmadı.
+Bozkır payı düştüğü için v25 ile değiştirildi; iklim ayarına dokunulmadı.
 
 ## Yayında: `plato-kolu-kaldir` (12 Aralık; main'e alındı, sahibi: "Al")
 
