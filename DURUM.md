@@ -3,7 +3,7 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda, main'e ALINMADI: `arazi-ana-28` (13 Aralık; sahibi: v28 paketleri; `arazi-ana-26` (v26) üstüne)
+## Yayında: `arazi-ana-28` (13 Aralık; sahibi: v28 paketleri, sonra "main'e al bunu"; `arazi-ana-26` (v26) üstüne, ikisi birlikte main'de)
 
 Girdi: `atlas_ana_paket_4`, `merak_16k_v28` (iki kez gelmişti, birebir aynı), tektonik paket yok (paket 3 kalıyor). v27: Sarı Ön
 Havzası'nın doğusunda yarımada ile ova arasında aşınmış çarpışma sırası (Güney Ural dokusu; platoda en çok +260 m); v26 yükseltisi
@@ -16,9 +16,8 @@ değişen %9,4. Savan çekirdeği (7,5-14,5°K, 11°B-1,5°B): Aw %39 → %38, y
 sınıfı değişen %1,9; kara hücresi 12.405 → 12.412 (11 hücrelik maske farkı); A/B/C/D/E 8,9/32,5/19,6/30,1/8,8 → 8,8/32,4/19,9/30,0/8,8.
 Tuzak Çanağı: bozkır biyomu %42 (değişmedi), bozkır sürüleri %38 → %39. Kaynak eşiği tohumu 680 m (değişmedi). Yani sıra yağış
 gölgesi yapmıyor, yalnızca bandı yaklaşık 0,3°C soğutuyor. Savan ovanın kıyı kuşağında kalmaya devam ediyor.
-Birleştirmek sahibinin kararıdır.
 
-## Dalda, main'e ALINMADI: `arazi-ana-26` (13 Aralık; sahibi: v26 paketleri, sonra "Zinciri tamamen koş"; `main` (v25) üstüne)
+## Yayında (ara adım, v28 ile aşıldı): `arazi-ana-26` (13 Aralık; sahibi: v26 paketleri, sonra "Zinciri tamamen koş"; `main` (v25) üstüne)
 
 Girdi: `atlas_ana_paket_3` (v26; Merak v25 üstüne) ve tektonik paket 3 (paket 2 ile birebir aynı). Tuvalde yalnız 13.768 piksel
 değişti (satır 790-971, sütun 1896-2060): Sarı Sıradağları'nın doğusundaki ova Uzun Yarımada'ya kadar toplamsal +600 m (iç kesimde),
