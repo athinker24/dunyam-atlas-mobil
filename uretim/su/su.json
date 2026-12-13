@@ -9,7 +9,7 @@
  },
  "kara_su_butcesi_mm": {
   "yagis": 735,
-  "buharlasma": 473,
+  "buharlasma": 471,
   "akis": 263
  },
  "gol_payi_kara_yuzde": 0.7,
@@ -69,7 +69,7 @@
    "hacim_km3": 1195.5,
    "seviye_m": 688,
    "cikis": "yok (kapalı, tuzlu)",
-   "giren_km3_yil": 21.05
+   "giren_km3_yil": 21.03
   },
   {
    "enlem_boylam": [
@@ -80,10 +80,10 @@
    "koken": "havza",
    "alan_km2": 13086,
    "derin_m": 328,
-   "hacim_km3": 2208.0,
+   "hacim_km3": 2209.5,
    "seviye_m": 944,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 18.61
+   "giren_km3_yil": 18.58
   },
   {
    "enlem_boylam": [
@@ -209,7 +209,7 @@
    "hacim_km3": 62.2,
    "seviye_m": 502,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 24.89
+   "giren_km3_yil": 24.9
   },
   {
    "enlem_boylam": [
@@ -489,7 +489,7 @@
    "hacim_km3": 37.4,
    "seviye_m": 743,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 14.83
+   "giren_km3_yil": 14.84
   },
   {
    "enlem_boylam": [
@@ -517,7 +517,7 @@
    "hacim_km3": 43.2,
    "seviye_m": 1424,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 11.02
+   "giren_km3_yil": 11.03
   },
   {
    "enlem_boylam": [
@@ -965,7 +965,7 @@
    "hacim_km3": 3.2,
    "seviye_m": 756,
    "cikis": "var (tatlı)",
-   "giren_km3_yil": 235.29
+   "giren_km3_yil": 235.31
   }
  ],
  "en_buyuk_30_nehir": [
@@ -985,7 +985,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 27402,
+   "debi_m3s": 27405,
    "boy_km": 2963,
    "havza_km2": 1863999,
    "agiz": [
@@ -1000,7 +1000,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 19249,
+   "debi_m3s": 19250,
    "boy_km": 4854,
    "havza_km2": 4049929,
    "agiz": [
@@ -1030,7 +1030,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 12271,
+   "debi_m3s": 12272,
    "boy_km": 1424,
    "havza_km2": 696970,
    "agiz": [
@@ -1060,6 +1060,21 @@
    "doker": "deniz"
   },
   {
+   "debi_m3s": 7277,
+   "boy_km": 1990,
+   "havza_km2": 711640,
+   "agiz": [
+    9.45,
+    -3.56
+   ],
+   "kaynak": [
+    7.95,
+    -12.88
+   ],
+   "kaynak_yakini": "2 (Sarı Sıradağları)",
+   "doker": "deniz"
+  },
+  {
    "debi_m3s": 4641,
    "boy_km": 1365,
    "havza_km2": 531074,
@@ -1075,24 +1090,9 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 3276,
-   "boy_km": 1784,
-   "havza_km2": 695037,
-   "agiz": [
-    15.25,
-    -5.05
-   ],
-   "kaynak": [
-    12.44,
-    -13.4
-   ],
-   "kaynak_yakini": "2 (Sarı Sıradağları)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 3275,
+   "debi_m3s": 3244,
    "boy_km": 928,
-   "havza_km2": 142636,
+   "havza_km2": 141498,
    "agiz": [
     3.56,
     -16.3
@@ -1135,9 +1135,9 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 3153,
+   "debi_m3s": 3163,
    "boy_km": 1149,
-   "havza_km2": 180568,
+   "havza_km2": 181706,
    "agiz": [
     3.38,
     -19.12
@@ -1210,22 +1210,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 2480,
-   "boy_km": 880,
-   "havza_km2": 176555,
-   "agiz": [
-    9.45,
-    -3.56
-   ],
-   "kaynak": [
-    13.4,
-    -4.17
-   ],
-   "kaynak_yakini": "4 (Uzun Yarımada sırtı)",
-   "doker": "deniz"
-  },
-  {
-   "debi_m3s": 2461,
+   "debi_m3s": 2462,
    "boy_km": 494,
    "havza_km2": 72819,
    "agiz": [
@@ -1240,8 +1225,8 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 2430,
-   "boy_km": 2384,
+   "debi_m3s": 2409,
+   "boy_km": 2367,
    "havza_km2": 1015291,
    "agiz": [
     23.16,
@@ -1315,21 +1300,6 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 1576,
-   "boy_km": 707,
-   "havza_km2": 112122,
-   "agiz": [
-    6.64,
-    -8.66
-   ],
-   "kaynak": [
-    7.6,
-    -12.61
-   ],
-   "kaynak_yakini": "2 (Sarı Sıradağları)",
-   "doker": "deniz"
-  },
-  {
    "debi_m3s": 1525,
    "boy_km": 441,
    "havza_km2": 41956,
@@ -1390,7 +1360,7 @@
    "doker": "deniz"
   },
   {
-   "debi_m3s": 1414,
+   "debi_m3s": 1411,
    "boy_km": 411,
    "havza_km2": 58095,
    "agiz": [
@@ -1417,6 +1387,36 @@
     32.12
    ],
    "kaynak_yakini": "1 (Mor Sıradağları)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 1387,
+   "boy_km": 657,
+   "havza_km2": 125311,
+   "agiz": [
+    7.69,
+    11.65
+   ],
+   "kaynak": [
+    12.0,
+    13.14
+   ],
+   "kaynak_yakini": "4 (Uzun Yarımada sırtı)",
+   "doker": "deniz"
+  },
+  {
+   "debi_m3s": 1344,
+   "boy_km": 982,
+   "havza_km2": 228567,
+   "agiz": [
+    34.85,
+    -9.54
+   ],
+   "kaynak": [
+    28.61,
+    -9.71
+   ],
+   "kaynak_yakini": "5 (İç denizdeki ada (6))",
    "doker": "deniz"
   }
  ]
