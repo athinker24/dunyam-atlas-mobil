@@ -3,6 +3,23 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda, main'e ALINMADI: `ince-16k` (13 Aralık; sahibi: "Sönümleme olayını çözmenin bir yolunu bulalım", sonra "İnce yüksekliği 16k'dan alma düzeltmesini ayrı dalda uygula"; `volkan-ic-deniz` üstüne)
+
+- **Sorun:** 16k'nın gri ölçeği metreye doğrusal değil (dışbükey); 2 Aralık'tan beri ince yükseklik "tuval + 16k ayrıntısı x tek
+  doğrusal eğim" idi. Bu ova ayrıntısını büyütüyor, dağ ayrıntısını küçültüyor, tuval ile 16k'nın yerel uyuşmazlıklarını
+  (v33 volkanı: tuval pikselinde 2.297 m, 16k ayak izi ortalaması 2.938 m) ince katmana taşıyordu.
+- **Değişiklik (`uretim/iklim/doku.py`):** `_esleme_16k` gri->metre eşlemesini her koşuda tuvalden öğrenir (50 km'ye yumuşatılmış
+  iç kara, 60 kantil kutusu, artan; alt uç kara eşiğine 0,5 m ile bağlı, üst uç son 6 kutunun doğrusu). `_ince_metre` karada
+  (16k kara payı >= 0,5) ince pikselin 16k ayak izindeki kara piksellerinin eşlenmiş ortalamasını verir; deniz ve kıyı eski yol.
+  Tuval ve 0,25° motor değişmedi; değişen yalnız ince katmanlar (doku, ayrıntı, su ağı, yaşam katmanları, görünüm).
+- **İlk koşuda hata:** eşleme ilk kutunun altında sabit 26 m kalıyordu (15.000-17.300 gri, karanın %4,7'si); düz tabanda D8
+  nehirleri 45 derecelik düz çizgiler çizdi (en uzun düz koşu 66 -> 181 km). Alt uç kara eşiğine bağlanınca düzeldi.
+- **Ölçümler (`volkan-ic-deniz`'e göre):** volkan ince zirvesi 2.947 -> ~4.040 m (zirve BWk kalır: Köppen'de B, E'den önce);
+  Mor ince en yüksek 6.510 m. Nehir: 1728 -> 1660 kol, göl 66 -> 66, delta 168 -> 166; en uzun düz koşu 66 -> 99 km (bir k4 kıyı
+  ovası kolu, 7,3°B 6,5-7,5°K), >=40 km düz 10 -> 13, >=25 km 149 -> 154. Bitki, hayvan, tarım payları <0,5 puan; toprak:
+  Fluvisol +1,1, Luvisol -1,0, Ferralsol -0,9, Podzol -0,9, Regosol +0,5. Tuzak Çanağı bozkır biyomu 42,4 -> 42,3, bozkır
+  sürüleri 38,8 -> 38,9. İç tutarlılık 12/12, uygulama testi 65/65.
+
 ## Dalda, main'e ALINMADI: `volkan-ic-deniz` (13 Aralık; sahibi: "İç denize bir Volkan kuşağı istiyorum", sonra v33 paketleri "Birkaç volkan ekledim"; `main` (v28) üstüne)
 
 Kural: tektonik yay eşiği `YAY_ESIK` 1,0 → 0,5 cm/yıl (`uretim/tektonik/uygulama.py`). Hikâyede 10 MYÖ Ada yayı volkanları var ama Ada

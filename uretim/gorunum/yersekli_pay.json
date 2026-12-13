@@ -1,20 +1,20 @@
 {
  "siniflar": {
-  "Düz ova": 0.4771,
+  "Düz ova": 0.4746,
   "Dalgalı ova": 0.0,
-  "Dağınık tepeler": 0.1973,
-  "Dağınık dağlar": 0.0582,
-  "Masa ve plato": 0.1405,
+  "Dağınık tepeler": 0.1983,
+  "Dağınık dağlar": 0.0585,
+  "Masa ve plato": 0.1414,
   "Açık tepeler": 0.0,
-  "Açık dağlar": 0.0812,
+  "Açık dağlar": 0.0813,
   "Tepeler": 0.0,
   "Alçak dağlar": 0.0021,
   "Yüksek dağlar": 0.0438
  },
  "dortlu": {
-  "ova": 0.4771,
-  "masa": 0.1405,
-  "tepe": 0.1973,
-  "dağ": 0.1852
+  "ova": 0.4746,
+  "masa": 0.1414,
+  "tepe": 0.1983,
+  "dağ": 0.1857
  }
 }
