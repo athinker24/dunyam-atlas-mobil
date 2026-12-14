@@ -17,8 +17,11 @@ Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
   0,1 puan oynamadı; volkan adası (132 hücre) Aw 78 -> 77, BWh 17 -> 16. Kaynak tohum/eşik 667 -> 557 m. Bitki ve hayvan payları
   en çok 0,6 puan (ılıman orman +0,6, savan sürüleri -0,5, sulak alan -0,5); toprak <0,3; tarım: buğday 33,8 -> 33,2. Tuzak Çanağı
   bozkır biyomu 42,3 -> 43,2, bozkır sürüleri 38,9 -> 39,7. Nehir 1660 -> 1668 kol, en uzun düz koşu 99 km (aynı). İç tutarlılık
-  12/12, uygulama testi 65/65. İnce yüksekliğin en yükseği 6.510 -> 7.936 m: Mor'daki 8000 m beyaz pikseller ince katmanda görünür
-  (hikâyede en yüksek doruk 6,4 km); sahibin kararı.
+  12/12, uygulama testi 65/65. İnce yüksekliğin en yükseği 6.510 -> 7.936 m idi (Mor'daki 8000 m ak pikseller).
+- **Ortanca temizliği** (sahibi: "Ortanca temizliği dediğin şeyi yap"): 16k'daki 7 ak piksel ak olmayan 3x3 komşularının ortancasıyla
+  değişti (4.413-5.775 m); tuvalin 5 kara pikseli yeniden hesaplandı (Mor zirve pikseli 6783 -> 5749 m), max_elev_m 6066,4. Zincir
+  yeniden koşuldu: ince en yüksek 7.079 m (16k'da ak olmayan sivri pikseller kaldı, en yükseği 7.759 m), kara yağışı 727 mm,
+  Tuzak Çanağı 43,2 / 39,7, nehirler aynı; iç tutarlılık 12/12, test 65/65.
 
 ## Yayında: `ince-16k` (14 Aralık main'e alındı, sahibi: "Maine al"; 13 Aralık; sahibi: "Sönümleme olayını çözmenin bir yolunu bulalım", sonra "İnce yüksekliği 16k'dan alma düzeltmesini ayrı dalda uygula"; `volkan-ic-deniz` üstüne)
 

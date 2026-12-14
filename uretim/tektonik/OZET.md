@@ -118,7 +118,7 @@ En yüksek noktalar araziden ölçüldü (sınırın 300-450 km'si içinde ya da
 
 | ad | yer (enlem, boylam) | yükseklik (m) | gerçek benzeri | kökeni |
 |---|---|---|---|---|
-| Mor Sıradağları | 40.8, 14.6 | 6783 | Kafkas ölçeğinde Himalaya benzeri | 3, 2'nin altına giriyor (50 MYÖ'den beri); arkasında ~1 km'lik Şerit Yaylası. Hikâyede en yüksek doruk 6,4 km, sırt çoğunlukla 4-5 km; arazide ölçülen yükseklik yanda (en yüksek nokta max_elev_m ile sınırlı). |
+| Mor Sıradağları | 39.4, 15.2 | 6066 | Kafkas ölçeğinde Himalaya benzeri | 3, 2'nin altına giriyor (50 MYÖ'den beri); arkasında ~1 km'lik Şerit Yaylası. Hikâyede en yüksek doruk 6,4 km, sırt çoğunlukla 4-5 km; arazide ölçülen yükseklik yanda (en yüksek nokta max_elev_m ile sınırlı). |
 | Sarı Sıradağları | 24.7, -10.2 | 3493 | Zagros / Tayvan benzeri | 5, 4'ün altına giriyor (8 MYÖ'den beri); genç, dik, en yüksek güney orta kesim. |
 | Doğu Yay Dağları | 26.9, 23.3 | 5279 | And benzeri yay | Doğu Okyanusu, Doğu Hendeği'nde 3'ün altına dalıyor. |
 | Uzun Yarımada sırtı | 13.3, -3.8 | 1513 | Ölü Deniz fayı kıyısı | 7, 5'e bastırarak kuzeybatıya kayıyor; dar, dik sırt. |

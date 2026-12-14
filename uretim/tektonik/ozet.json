@@ -3409,10 +3409,10 @@
    "no": "1",
    "ad": "Mor Sıradağları",
    "enlem_boylam": [
-    40.8,
-    14.6
+    39.4,
+    15.2
    ],
-   "yukseklik_m": 6783,
+   "yukseklik_m": 6066,
    "gercek_benzeri": "Kafkas ölçeğinde Himalaya benzeri",
    "koken": "3, 2'nin altına giriyor (50 MYÖ'den beri); arkasında ~1 km'lik Şerit Yaylası. Hikâyede en yüksek doruk 6,4 km, sırt çoğunlukla 4-5 km; arazide ölçülen yükseklik yanda (en yüksek nokta max_elev_m ile sınırlı)."
   },
