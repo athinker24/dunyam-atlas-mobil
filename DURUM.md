@@ -3,7 +3,7 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda, main'e ALINMADI: `tuval-16k` (14 Aralık; sahibi: atlas_ana_paket_6 ve EGRI.md; `main` üstüne)
+## Yayında: `tuval-16k` (14 Aralık main'e alındı, sahibi: "Maine al"; 14 Aralık; sahibi: atlas_ana_paket_6 ve EGRI.md; `main` üstüne)
 
 - **Girdi:** tuval 16k'dan yeniden üretildi (her tuval pikseli 16k ayak izinin metre alan ortalaması, yalnız kara pikselleri);
   `max_elev_m` 5550 -> 6783 (Mor zirvesi; 16k'da sahibin 8000 m beyaz pikselleri var, ortancayla temizlenirse 6186,5). Sahibin
