@@ -115,6 +115,17 @@ def _esleme_16k(s, metre, kay, esik):
     return f
 
 
+def _egri_16k(e):
+    """Sahibin 16k gri -> metre eğrisi (14 Aralık, atlas_ana_paket_6 EGRI.md; girdi/tektonik/kayit.json egri_16k). Kara
+    (g >= deniz): m = ust_m x ((g - deniz) / (ust_gri - deniz))^us. Varsa tuvalden öğrenilen eşlemenin (_esleme_16k) yerini alır:
+    tuval artık 16k'nın bu eğriyle metreye çevrilmiş alan ortalaması, ikisi aynı ölçekte."""
+    deniz, ust, um, us = float(e["deniz"]), float(e["ust_gri"]), float(e["ust_m"]), float(e["us"])
+    def f(g):
+        return um * np.clip((np.asarray(g, np.float64) - deniz) / (ust - deniz), 0.0, None) ** us
+    print("16k eğrisi (sahibin): deniz %.0f gri, %.0f gri = %.0f m, üs %.2f" % (deniz, ust, um, us), flush=True)
+    return f
+
+
 def _ince_metre(w, metre, cy, cx):
     """Doku pikselinde yukseklik (m). Karada (tuval ve 16k birlikte kara) 16k haritanin kendisinden: gri, tuvalden ogrenilen
     esleme (_esleme_16k) ile metreye cevrilir, sonra doku pikselinin 16k ayak izinde kara piksellerinin ortalamasi alinir
@@ -144,7 +155,7 @@ def _ince_metre(w, metre, cy, cx):
     del ayr
     eski = np.where(ic, m_hi + d, m_hi)
     # karada 16k'nin kendisi
-    f = _esleme_16k(s, metre, k, esik)
+    f = _egri_16k(k["egri_16k"]) if "egri_16k" in k else _esleme_16k(s, metre, k, esik)
     kara16 = (s >= esik)
     fm = np.where(kara16, f(s), 0.0).astype(np.float32)
     adim = np.asarray(cx, float)

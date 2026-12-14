@@ -91,6 +91,10 @@ def haritadan(LAT, LON):
     satir = (90.0 - LAT) / 180.0 * 2048 - 0.5; sutun = (LON + 180.0) / 360.0 * 4096 - 0.5
     Y = (satir - k["oy"]) / k["sy"]; X = (sutun - k["ox"]) / k["sx"]
     g = ndimage.map_coordinates(s, [Y, X], order=1, mode="nearest")
+    e = k.get("egri_16k")
+    if e:   # sahibin eğrisi (14 Aralık, atlas_ana_paket_6 EGRI.md): m = -derin_m x (1 - g / deniz)^(1 / derin_us)
+        d = float(e["derin_m"]) * np.clip(1.0 - g / float(e["deniz"]), 0.0, 1.0) ** (1.0 / float(e["derin_us"]))
+        return np.clip(d, 0, EN_DERIN).astype(np.float32)
     return np.clip((DENIZ_16K - g) * M_GRI, 0, EN_DERIN).astype(np.float32)
 
 

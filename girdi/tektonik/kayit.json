@@ -1,8 +1,17 @@
 {
- "ne": "dunyam_ana_16k.png pikseli (X saga, Y asagi) -> tuval pikseli (dunya/dunyam_heightmap.png, 4096x2048). tuval sutunu = ox + sx*X, satiri = oy + sy*Y. Sahibin kaydi (13 Aralik, atlas_ana_paket_4 / v28: tuval = (ana/4) x (1.29054, 1.29309) + (-541.31, -269.93), IoU 0.9750; 12 Aralik, atlas_ana_paket v21: tuval = (ana/4) x (1.29053, 1.29305) + (-541.30, -269.90), IoU 0.9755; paket 11: (1.28978, 1.29122) + (-540.96, -269.33), IoU 0.9898; once 3 Aralik, atlas_ana_paket_5): tuval = (ana/4) x (1.29076, 1.29210) + (-542.28, -212.50), IoU 0.9543; oy k5 kaydirmasiyla (57 satir kuzey) -269.50.",
- "sx": 0.322635,
- "sy": 0.3232725,
- "ox": -541.31,
- "oy": -269.93,
- "kara_esigi_16k": 15000
+  "ne": "dunyam_ana_16k.png pikseli (X saga, Y asagi) -> tuval pikseli (dunya/dunyam_heightmap.png, 4096x2048). tuval sutunu = ox + sx*X, satiri = oy + sy*Y. Sahibin kaydi (13 Aralik, atlas_ana_paket_4 / v28: tuval = (ana/4) x (1.29054, 1.29309) + (-541.31, -269.93), IoU 0.9750; 12 Aralik, atlas_ana_paket v21: tuval = (ana/4) x (1.29053, 1.29305) + (-541.30, -269.90), IoU 0.9755; paket 11: (1.28978, 1.29122) + (-540.96, -269.33), IoU 0.9898; once 3 Aralik, atlas_ana_paket_5): tuval = (ana/4) x (1.29076, 1.29210) + (-542.28, -212.50), IoU 0.9543; oy k5 kaydirmasiyla (57 satir kuzey) -269.50.",
+  "sx": 0.322635,
+  "sy": 0.3232725,
+  "ox": -541.31,
+  "oy": -269.93,
+  "kara_esigi_16k": 14642,
+  "egri_16k": {
+    "deniz": 14642,
+    "ust_gri": 65535,
+    "ust_m": 8000.0,
+    "us": 2.0,
+    "derin_m": 6840.0,
+    "derin_us": 0.607,
+    "_not": "Sahibin Merak eğrisi (14 Aralık, atlas_ana_paket_6 EGRI.md, ölçülmüş). Kara g >= deniz: m = ust_m * ((g - deniz) / (ust_gri - deniz))^us. Deniz g < deniz: m = -derin_m * (1 - g / deniz)^(1 / derin_us)."
+  }
 }
