@@ -3,7 +3,7 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda, main'e ALINMADI: `ince-16k` (13 Aralık; sahibi: "Sönümleme olayını çözmenin bir yolunu bulalım", sonra "İnce yüksekliği 16k'dan alma düzeltmesini ayrı dalda uygula"; `volkan-ic-deniz` üstüne)
+## Yayında: `ince-16k` (14 Aralık main'e alındı, sahibi: "Maine al"; 13 Aralık; sahibi: "Sönümleme olayını çözmenin bir yolunu bulalım", sonra "İnce yüksekliği 16k'dan alma düzeltmesini ayrı dalda uygula"; `volkan-ic-deniz` üstüne)
 
 - **Sorun:** 16k'nın gri ölçeği metreye doğrusal değil (dışbükey); 2 Aralık'tan beri ince yükseklik "tuval + 16k ayrıntısı x tek
   doğrusal eğim" idi. Bu ova ayrıntısını büyütüyor, dağ ayrıntısını küçültüyor, tuval ile 16k'nın yerel uyuşmazlıklarını
@@ -20,7 +20,7 @@ Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
   Fluvisol +1,1, Luvisol -1,0, Ferralsol -0,9, Podzol -0,9, Regosol +0,5. Tuzak Çanağı bozkır biyomu 42,4 -> 42,3, bozkır
   sürüleri 38,8 -> 38,9. İç tutarlılık 12/12, uygulama testi 65/65.
 
-## Dalda, main'e ALINMADI: `volkan-ic-deniz` (13 Aralık; sahibi: "İç denize bir Volkan kuşağı istiyorum", sonra v33 paketleri "Birkaç volkan ekledim"; `main` (v28) üstüne)
+## Yayında: `volkan-ic-deniz` (14 Aralık `ince-16k` ile birlikte main'e alındı; 13 Aralık; sahibi: "İç denize bir Volkan kuşağı istiyorum", sonra v33 paketleri "Birkaç volkan ekledim"; `main` (v28) üstüne)
 
 Kural: tektonik yay eşiği `YAY_ESIK` 1,0 → 0,5 cm/yıl (`uretim/tektonik/uygulama.py`). Hikâyede 10 MYÖ Ada yayı volkanları var ama Ada
 Hendeği yalnız 0,6-0,7 cm/yıl yaklaştığı için eski eşik yayı kaçırıyordu; 0,5 ile yalnız Ada Hendeği eklenir (5 → 7 kuşak; 14 ve 6 noktalık
