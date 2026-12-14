@@ -6,20 +6,20 @@
   "not_": "Buzul çağı doruğu. Dünya'nın son buzul maksimumu küresel −6.1 °C (Tierney vd. 2020); eğiklik 28°→22° salınımı yazları serinletir (Milankoviç)."
  },
  "buz_payi_kara": {
-  "buzul_cagi": 8.7,
-  "bugun": 1.61
+  "buzul_cagi": 8.68,
+  "bugun": 1.68
  },
  "kar_cizgisi_m": {
   "buzul_cagi": {
-   "0": 3590.0,
-   "5": 3850.0,
-   "10": 4140.0,
-   "15": 4690.0,
-   "20": 4840.0,
+   "0": 3570.0,
+   "5": 3840.0,
+   "10": 4150.0,
+   "15": 4680.0,
+   "20": 4830.0,
    "25": 4650.0,
-   "30": 4130.0,
+   "30": 4110.0,
    "35": 3280.0,
-   "40": 2830.0,
+   "40": 2820.0,
    "45": 2800.0,
    "50": 2560.0,
    "55": 2070.0,
@@ -27,35 +27,35 @@
   },
   "bugun": {
    "0": 4550.0,
-   "5": 4800.0,
-   "10": 5130.0,
-   "15": 5590.0,
-   "20": 5730.0,
+   "5": 4790.0,
+   "10": 5120.0,
+   "15": 5580.0,
+   "20": 5720.0,
    "25": 5550.0,
-   "30": 5030.0,
+   "30": 5010.0,
    "35": 4150.0,
-   "40": 3710.0,
+   "40": 3700.0,
    "45": 3780.0,
-   "50": 3420.0,
+   "50": 3410.0,
    "55": 2900.0,
-   "60": 2130.0
+   "60": 2140.0
   }
  },
- "buzul_sayisi_300km2_ustu": 555,
+ "buzul_sayisi_300km2_ustu": 536,
  "buzullar_en_buyuk_40": [
   {
    "enlem_boylam": [
-    63.68,
+    63.59,
     22.98
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2577,
-   "alan_km2": 539544,
-   "uzunluk_km": 1245,
-   "en_kalin_m": 3809,
-   "aki_km3_yil": 151.899,
-   "dil_yukseklik_m": 1,
+   "dagdan_km": 2568,
+   "alan_km2": 499692,
+   "uzunluk_km": 1237,
+   "en_kalin_m": 3720,
+   "aki_km3_yil": 135.071,
+   "dil_yukseklik_m": 0,
    "bitis": "deniz",
    "fiyort": true,
    "kazi": 1.0
@@ -68,31 +68,14 @@
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
    "dagdan_km": 2254,
-   "alan_km2": 163633,
-   "uzunluk_km": 952,
-   "en_kalin_m": 2826,
-   "aki_km3_yil": 31.474,
+   "alan_km2": 259803,
+   "uzunluk_km": 1034,
+   "en_kalin_m": 3110,
+   "aki_km3_yil": 52.538,
    "dil_yukseklik_m": -100,
    "bitis": "deniz",
    "fiyort": true,
-   "kazi": 0.007
-  },
-  {
-   "enlem_boylam": [
-    50.14,
-    12.88
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1046,
-   "alan_km2": 81184,
-   "uzunluk_km": 684,
-   "en_kalin_m": 2336,
-   "aki_km3_yil": 0.436,
-   "dil_yukseklik_m": 966,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.001
+   "kazi": 0.055
   },
   {
    "enlem_boylam": [
@@ -102,167 +85,167 @@
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
    "dagdan_km": 2603,
-   "alan_km2": 68606,
-   "uzunluk_km": 755,
-   "en_kalin_m": 2680,
-   "aki_km3_yil": 19.237,
-   "dil_yukseklik_m": 1,
+   "alan_km2": 73058,
+   "uzunluk_km": 764,
+   "en_kalin_m": 2699,
+   "aki_km3_yil": 20.701,
+   "dil_yukseklik_m": -50,
    "bitis": "deniz",
    "fiyort": true,
-   "kazi": 0.015
+   "kazi": 0.057
   },
   {
    "enlem_boylam": [
-    47.5,
-    15.42
+    48.21,
+    16.3
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 748,
-   "alan_km2": 63472,
-   "uzunluk_km": 917,
-   "en_kalin_m": 2583,
-   "aki_km3_yil": 0.357,
-   "dil_yukseklik_m": 952,
+   "dagdan_km": 833,
+   "alan_km2": 55533,
+   "uzunluk_km": 816,
+   "en_kalin_m": 2536,
+   "aki_km3_yil": 0.017,
+   "dil_yukseklik_m": 960,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.003
+   "kazi": 0.027
   },
   {
    "enlem_boylam": [
     61.74,
-    4.53
+    4.44
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2388,
-   "alan_km2": 58295,
-   "uzunluk_km": 602,
+   "dagdan_km": 2390,
+   "alan_km2": 53693,
+   "uzunluk_km": 573,
    "en_kalin_m": 2679,
-   "aki_km3_yil": 18.711,
-   "dil_yukseklik_m": -67,
+   "aki_km3_yil": 17.338,
+   "dil_yukseklik_m": 13,
    "bitis": "deniz",
    "fiyort": true,
-   "kazi": 0.003
+   "kazi": 0.008
   },
   {
    "enlem_boylam": [
-    63.68,
-    29.84
+    63.94,
+    30.37
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2653,
-   "alan_km2": 54494,
-   "uzunluk_km": 812,
+   "dagdan_km": 2686,
+   "alan_km2": 48264,
+   "uzunluk_km": 851,
    "en_kalin_m": 2813,
-   "aki_km3_yil": 7.12,
-   "dil_yukseklik_m": -50,
+   "aki_km3_yil": 7.012,
+   "dil_yukseklik_m": 2,
    "bitis": "deniz",
    "fiyort": true,
-   "kazi": 0.004
+   "kazi": 0.01
   },
   {
    "enlem_boylam": [
-    62.89,
+    62.97,
     1.45
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2545,
-   "alan_km2": 50634,
-   "uzunluk_km": 753,
-   "en_kalin_m": 2303,
-   "aki_km3_yil": 7.147,
-   "dil_yukseklik_m": 10,
+   "dagdan_km": 2554,
+   "alan_km2": 43069,
+   "uzunluk_km": 762,
+   "en_kalin_m": 2268,
+   "aki_km3_yil": 7.355,
+   "dil_yukseklik_m": 4,
    "bitis": "deniz",
    "fiyort": true,
-   "kazi": 0.004
+   "kazi": 0.041
   },
   {
    "enlem_boylam": [
-    52.08,
-    33.44
+    51.02,
+    8.04
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1797,
-   "alan_km2": 48650,
-   "uzunluk_km": 479,
-   "en_kalin_m": 2381,
-   "aki_km3_yil": 0.028,
-   "dil_yukseklik_m": 1251,
+   "dagdan_km": 1226,
+   "alan_km2": 40145,
+   "uzunluk_km": 601,
+   "en_kalin_m": 2294,
+   "aki_km3_yil": 0.175,
+   "dil_yukseklik_m": 768,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.004
+   "kazi": 0.005
   },
   {
    "enlem_boylam": [
-    49.97,
-    5.49
+    49.79,
+    17.36
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1210,
-   "alan_km2": 47939,
-   "uzunluk_km": 782,
-   "en_kalin_m": 2448,
-   "aki_km3_yil": 0.543,
-   "dil_yukseklik_m": 690,
+   "dagdan_km": 1019,
+   "alan_km2": 35900,
+   "uzunluk_km": 641,
+   "en_kalin_m": 2096,
+   "aki_km3_yil": 0.391,
+   "dil_yukseklik_m": 948,
    "bitis": "kara",
    "fiyort": false,
    "kazi": 0.002
   },
   {
    "enlem_boylam": [
-    51.2,
-    7.08
+    50.84,
+    6.28
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1269,
-   "alan_km2": 41209,
-   "uzunluk_km": 615,
-   "en_kalin_m": 2298,
-   "aki_km3_yil": 0.132,
-   "dil_yukseklik_m": 753,
+   "dagdan_km": 1260,
+   "alan_km2": 32099,
+   "uzunluk_km": 664,
+   "en_kalin_m": 2417,
+   "aki_km3_yil": 0.088,
+   "dil_yukseklik_m": 745,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.001
+   "kazi": 0.004
   },
   {
    "enlem_boylam": [
     61.57,
-    5.58
+    5.49
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2358,
-   "alan_km2": 28974,
-   "uzunluk_km": 335,
+   "dagdan_km": 2359,
+   "alan_km2": 29715,
+   "uzunluk_km": 345,
    "en_kalin_m": 2663,
-   "aki_km3_yil": 9.515,
-   "dil_yukseklik_m": 20,
+   "aki_km3_yil": 9.775,
+   "dil_yukseklik_m": -50,
    "bitis": "deniz",
    "fiyort": true,
-   "kazi": 0.002
+   "kazi": 0.008
   },
   {
    "enlem_boylam": [
-    62.53,
-    11.47
+    62.45,
+    11.29
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2422,
-   "alan_km2": 28880,
-   "uzunluk_km": 377,
+   "dagdan_km": 2413,
+   "alan_km2": 27557,
+   "uzunluk_km": 375,
    "en_kalin_m": 2704,
-   "aki_km3_yil": 8.834,
-   "dil_yukseklik_m": 27,
+   "aki_km3_yil": 8.495,
+   "dil_yukseklik_m": 32,
    "bitis": "deniz",
    "fiyort": true,
-   "kazi": 0.001
+   "kazi": 0.006
   },
   {
    "enlem_boylam": [
@@ -271,15 +254,15 @@
    ],
    "dag": "3",
    "dag_ad": "Doğu Yay Dağları",
-   "dagdan_km": 1233,
-   "alan_km2": 26658,
-   "uzunluk_km": 394,
-   "en_kalin_m": 2669,
-   "aki_km3_yil": 0.7,
-   "dil_yukseklik_m": 44,
+   "dagdan_km": 1227,
+   "alan_km2": 26974,
+   "uzunluk_km": 392,
+   "en_kalin_m": 2702,
+   "aki_km3_yil": 0.029,
+   "dil_yukseklik_m": 45,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.013
+   "kazi": 0.052
   },
   {
    "enlem_boylam": [
@@ -288,134 +271,185 @@
    ],
    "dag": "3",
    "dag_ad": "Doğu Yay Dağları",
-   "dagdan_km": 1489,
-   "alan_km2": 25719,
-   "uzunluk_km": 346,
-   "en_kalin_m": 2211,
-   "aki_km3_yil": 0.348,
-   "dil_yukseklik_m": 786,
+   "dagdan_km": 1484,
+   "alan_km2": 24403,
+   "uzunluk_km": 344,
+   "en_kalin_m": 2300,
+   "aki_km3_yil": 0.389,
+   "dil_yukseklik_m": 788,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.005
+  },
+  {
+   "enlem_boylam": [
+    40.91,
+    28.34
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 1155,
+   "alan_km2": 23917,
+   "uzunluk_km": 462,
+   "en_kalin_m": 2576,
+   "aki_km3_yil": 0.731,
+   "dil_yukseklik_m": 972,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.028
+  },
+  {
+   "enlem_boylam": [
+    49.53,
+    20.7
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 1066,
+   "alan_km2": 23909,
+   "uzunluk_km": 450,
+   "en_kalin_m": 2192,
+   "aki_km3_yil": 0.208,
+   "dil_yukseklik_m": 980,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.005
+  },
+  {
+   "enlem_boylam": [
+    57.26,
+    0.75
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 2011,
+   "alan_km2": 20561,
+   "uzunluk_km": 248,
+   "en_kalin_m": 1990,
+   "aki_km3_yil": 0.127,
+   "dil_yukseklik_m": 647,
    "bitis": "kara",
    "fiyort": false,
    "kazi": 0.002
   },
   {
    "enlem_boylam": [
-    50.49,
-    17.27
+    37.22,
+    18.06
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1094,
-   "alan_km2": 23876,
-   "uzunluk_km": 565,
-   "en_kalin_m": 2100,
-   "aki_km3_yil": 0.353,
-   "dil_yukseklik_m": 947,
+   "dagdan_km": 502,
+   "alan_km2": 17126,
+   "uzunluk_km": 298,
+   "en_kalin_m": 2332,
+   "aki_km3_yil": 1.541,
+   "dil_yukseklik_m": 510,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.001
+   "kazi": 0.016
   },
   {
    "enlem_boylam": [
-    40.74,
-    28.43
+    41.97,
+    17.97
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1166,
-   "alan_km2": 22790,
-   "uzunluk_km": 435,
-   "en_kalin_m": 2472,
-   "aki_km3_yil": 0.846,
-   "dil_yukseklik_m": 975,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.003
-  },
-  {
-   "enlem_boylam": [
-    57.08,
-    0.75
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1995,
-   "alan_km2": 22382,
-   "uzunluk_km": 255,
-   "en_kalin_m": 1956,
-   "aki_km3_yil": 0.069,
-   "dil_yukseklik_m": 683,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.0
-  },
-  {
-   "enlem_boylam": [
-    49.61,
-    20.61
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1072,
-   "alan_km2": 20429,
-   "uzunluk_km": 442,
-   "en_kalin_m": 2107,
-   "aki_km3_yil": 0.129,
-   "dil_yukseklik_m": 980,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.001
-  },
-  {
-   "enlem_boylam": [
-    37.66,
-    17.62
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 439,
-   "alan_km2": 16367,
-   "uzunluk_km": 287,
-   "en_kalin_m": 2011,
-   "aki_km3_yil": 1.217,
-   "dil_yukseklik_m": 606,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.003
-  },
-  {
-   "enlem_boylam": [
-    41.88,
-    17.8
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 291,
-   "alan_km2": 16090,
-   "uzunluk_km": 302,
-   "en_kalin_m": 2069,
-   "aki_km3_yil": 0.424,
-   "dil_yukseklik_m": 982,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.001
-  },
-  {
-   "enlem_boylam": [
-    42.41,
-    13.49
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 201,
-   "alan_km2": 12958,
+   "dagdan_km": 308,
+   "alan_km2": 16771,
    "uzunluk_km": 325,
-   "en_kalin_m": 2222,
-   "aki_km3_yil": 0.274,
-   "dil_yukseklik_m": 894,
+   "en_kalin_m": 2203,
+   "aki_km3_yil": 0.418,
+   "dil_yukseklik_m": 978,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.009
+  },
+  {
+   "enlem_boylam": [
+    39.59,
+    25.09
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 909,
+   "alan_km2": 15431,
+   "uzunluk_km": 305,
+   "en_kalin_m": 2108,
+   "aki_km3_yil": 0.524,
+   "dil_yukseklik_m": 1352,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.004
+  },
+  {
+   "enlem_boylam": [
+    51.2,
+    16.66
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 1165,
+   "alan_km2": 13631,
+   "uzunluk_km": 459,
+   "en_kalin_m": 1812,
+   "aki_km3_yil": 0.208,
+   "dil_yukseklik_m": 976,
    "bitis": "kara",
    "fiyort": false,
    "kazi": 0.001
+  },
+  {
+   "enlem_boylam": [
+    64.47,
+    16.74
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 2634,
+   "alan_km2": 13374,
+   "uzunluk_km": 411,
+   "en_kalin_m": 1707,
+   "aki_km3_yil": 0.127,
+   "dil_yukseklik_m": 3,
+   "bitis": "deniz",
+   "fiyort": true,
+   "kazi": 0.001
+  },
+  {
+   "enlem_boylam": [
+    40.3,
+    38.19
+   ],
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "dagdan_km": 1953,
+   "alan_km2": 13172,
+   "uzunluk_km": 289,
+   "en_kalin_m": 2339,
+   "aki_km3_yil": 0.903,
+   "dil_yukseklik_m": 477,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.017
+  },
+  {
+   "enlem_boylam": [
+    42.32,
+    13.4
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 196,
+   "alan_km2": 11580,
+   "uzunluk_km": 320,
+   "en_kalin_m": 2234,
+   "aki_km3_yil": 0.029,
+   "dil_yukseklik_m": 893,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.008
   },
   {
    "enlem_boylam": [
@@ -425,48 +459,65 @@
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
    "dagdan_km": 1527,
-   "alan_km2": 12055,
-   "uzunluk_km": 290,
-   "en_kalin_m": 2262,
-   "aki_km3_yil": 0.614,
-   "dil_yukseklik_m": 1139,
+   "alan_km2": 10833,
+   "uzunluk_km": 286,
+   "en_kalin_m": 2226,
+   "aki_km3_yil": 0.342,
+   "dil_yukseklik_m": 1128,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.003
+   "kazi": 0.012
   },
   {
    "enlem_boylam": [
-    64.47,
-    17.09
+    39.42,
+    27.47
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2635,
-   "alan_km2": 10781,
-   "uzunluk_km": 404,
-   "en_kalin_m": 1658,
-   "aki_km3_yil": 0.061,
-   "dil_yukseklik_m": 3,
+   "dagdan_km": 1116,
+   "alan_km2": 10492,
+   "uzunluk_km": 265,
+   "en_kalin_m": 2132,
+   "aki_km3_yil": 0.86,
+   "dil_yukseklik_m": 975,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.0
+   "kazi": 0.009
   },
   {
    "enlem_boylam": [
-    37.31,
-    19.91
+    62.01,
+    8.31
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 609,
-   "alan_km2": 10659,
-   "uzunluk_km": 175,
-   "en_kalin_m": 1915,
-   "aki_km3_yil": 0.952,
-   "dil_yukseklik_m": 1003,
-   "bitis": "kara",
-   "fiyort": false,
+   "dagdan_km": 2381,
+   "alan_km2": 10426,
+   "uzunluk_km": 177,
+   "en_kalin_m": 1918,
+   "aki_km3_yil": 2.897,
+   "dil_yukseklik_m": 6,
+   "bitis": "deniz",
+   "fiyort": true,
    "kazi": 0.001
+  },
+  {
+   "enlem_boylam": [
+    37.22,
+    20.0
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 622,
+   "alan_km2": 10214,
+   "uzunluk_km": 176,
+   "en_kalin_m": 1888,
+   "aki_km3_yil": 0.562,
+   "dil_yukseklik_m": 901,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.002
   },
   {
    "enlem_boylam": [
@@ -476,214 +527,112 @@
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
    "dagdan_km": 2381,
-   "alan_km2": 10249,
-   "uzunluk_km": 264,
-   "en_kalin_m": 2587,
-   "aki_km3_yil": 3.196,
-   "dil_yukseklik_m": 30,
+   "alan_km2": 9354,
+   "uzunluk_km": 255,
+   "en_kalin_m": 2576,
+   "aki_km3_yil": 2.907,
+   "dil_yukseklik_m": 1,
    "bitis": "deniz",
    "fiyort": true,
-   "kazi": 0.0
+   "kazi": 0.001
   },
   {
    "enlem_boylam": [
-    51.64,
-    16.48
+    53.75,
+    0.83
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1212,
-   "alan_km2": 10150,
-   "uzunluk_km": 403,
-   "en_kalin_m": 1753,
-   "aki_km3_yil": 0.325,
-   "dil_yukseklik_m": 1011,
+   "dagdan_km": 1700,
+   "alan_km2": 9177,
+   "uzunluk_km": 233,
+   "en_kalin_m": 1688,
+   "aki_km3_yil": 0.211,
+   "dil_yukseklik_m": 630,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.001
+  },
+  {
+   "enlem_boylam": [
+    39.16,
+    24.48
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 871,
+   "alan_km2": 9144,
+   "uzunluk_km": 225,
+   "en_kalin_m": 1938,
+   "aki_km3_yil": 0.589,
+   "dil_yukseklik_m": 1555,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.003
+  },
+  {
+   "enlem_boylam": [
+    51.2,
+    19.12
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 1198,
+   "alan_km2": 8367,
+   "uzunluk_km": 220,
+   "en_kalin_m": 1942,
+   "aki_km3_yil": 0.238,
+   "dil_yukseklik_m": 1020,
    "bitis": "kara",
    "fiyort": false,
    "kazi": 0.0
   },
   {
    "enlem_boylam": [
-    39.42,
-    27.11
+    35.99,
+    23.16
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1086,
-   "alan_km2": 10102,
-   "uzunluk_km": 246,
-   "en_kalin_m": 2064,
-   "aki_km3_yil": 0.728,
-   "dil_yukseklik_m": 976,
+   "dagdan_km": 938,
+   "alan_km2": 8298,
+   "uzunluk_km": 189,
+   "en_kalin_m": 2084,
+   "aki_km3_yil": 0.619,
+   "dil_yukseklik_m": 655,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.005
+  },
+  {
+   "enlem_boylam": [
+    41.26,
+    12.08
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 216,
+   "alan_km2": 7537,
+   "uzunluk_km": 248,
+   "en_kalin_m": 2027,
+   "aki_km3_yil": 0.563,
+   "dil_yukseklik_m": 1294,
    "bitis": "kara",
    "fiyort": false,
    "kazi": 0.002
   },
   {
    "enlem_boylam": [
-    38.28,
-    15.25
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 286,
-   "alan_km2": 9953,
-   "uzunluk_km": 195,
-   "en_kalin_m": 1971,
-   "aki_km3_yil": 0.695,
-   "dil_yukseklik_m": 569,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.001
-  },
-  {
-   "enlem_boylam": [
-    39.33,
-    25.0
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 910,
-   "alan_km2": 9606,
-   "uzunluk_km": 275,
-   "en_kalin_m": 1995,
-   "aki_km3_yil": 0.347,
-   "dil_yukseklik_m": 1435,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.001
-  },
-  {
-   "enlem_boylam": [
-    36.08,
-    23.07
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 925,
-   "alan_km2": 8136,
-   "uzunluk_km": 188,
-   "en_kalin_m": 1656,
-   "aki_km3_yil": 1.227,
-   "dil_yukseklik_m": 684,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.001
-  },
-  {
-   "enlem_boylam": [
-    51.02,
-    19.38
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1185,
-   "alan_km2": 7337,
-   "uzunluk_km": 196,
-   "en_kalin_m": 1937,
-   "aki_km3_yil": 0.004,
-   "dil_yukseklik_m": 1000,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.0
-  },
-  {
-   "enlem_boylam": [
-    43.2,
-    34.58
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1642,
-   "alan_km2": 7255,
-   "uzunluk_km": 232,
-   "en_kalin_m": 1859,
-   "aki_km3_yil": 0.682,
-   "dil_yukseklik_m": 1249,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.0
-  },
-  {
-   "enlem_boylam": [
-    38.98,
-    24.3
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 863,
-   "alan_km2": 7181,
-   "uzunluk_km": 208,
-   "en_kalin_m": 1824,
-   "aki_km3_yil": 0.527,
-   "dil_yukseklik_m": 1661,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.001
-  },
-  {
-   "enlem_boylam": [
-    37.13,
-    20.79
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 683,
-   "alan_km2": 6870,
-   "uzunluk_km": 152,
-   "en_kalin_m": 1395,
-   "aki_km3_yil": 0.493,
-   "dil_yukseklik_m": 873,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.0
-  },
-  {
-   "enlem_boylam": [
-    47.24,
-    -2.42
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 1471,
-   "alan_km2": 6545,
-   "uzunluk_km": 118,
-   "en_kalin_m": 1431,
-   "aki_km3_yil": 0.214,
-   "dil_yukseklik_m": 1130,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.0
-  },
-  {
-   "enlem_boylam": [
-    40.39,
-    20.7
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 519,
-   "alan_km2": 6465,
-   "uzunluk_km": 157,
-   "en_kalin_m": 1856,
-   "aki_km3_yil": 0.458,
-   "dil_yukseklik_m": 916,
-   "bitis": "kara",
-   "fiyort": false,
-   "kazi": 0.001
-  },
-  {
-   "enlem_boylam": [
     61.57,
-    4.88
+    4.97
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2366,
-   "alan_km2": 6451,
-   "uzunluk_km": 236,
-   "en_kalin_m": 2397,
-   "aki_km3_yil": 1.377,
+   "dagdan_km": 2365,
+   "alan_km2": 7419,
+   "uzunluk_km": 270,
+   "en_kalin_m": 2461,
+   "aki_km3_yil": 1.926,
    "dil_yukseklik_m": -50,
    "bitis": "deniz",
    "fiyort": true,
@@ -691,37 +640,88 @@
   },
   {
    "enlem_boylam": [
-    41.18,
-    12.0
+    43.2,
+    34.67
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 222,
-   "alan_km2": 6438,
-   "uzunluk_km": 239,
-   "en_kalin_m": 1953,
-   "aki_km3_yil": 0.542,
-   "dil_yukseklik_m": 1298,
+   "dagdan_km": 1649,
+   "alan_km2": 7326,
+   "uzunluk_km": 232,
+   "en_kalin_m": 1999,
+   "aki_km3_yil": 0.176,
+   "dil_yukseklik_m": 1246,
    "bitis": "kara",
    "fiyort": false,
-   "kazi": 0.001
+   "kazi": 0.002
   },
   {
    "enlem_boylam": [
-    62.09,
-    9.01
+    62.62,
+    34.67
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "dagdan_km": 2386,
-   "alan_km2": 6407,
-   "uzunluk_km": 176,
-   "en_kalin_m": 1873,
-   "aki_km3_yil": 1.933,
-   "dil_yukseklik_m": 54,
+   "dagdan_km": 2635,
+   "alan_km2": 7284,
+   "uzunluk_km": 218,
+   "en_kalin_m": 1371,
+   "aki_km3_yil": 0.034,
+   "dil_yukseklik_m": -85,
    "bitis": "deniz",
    "fiyort": true,
    "kazi": 0.0
+  },
+  {
+   "enlem_boylam": [
+    35.64,
+    25.71
+   ],
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "dagdan_km": 996,
+   "alan_km2": 7278,
+   "uzunluk_km": 195,
+   "en_kalin_m": 1873,
+   "aki_km3_yil": 0.81,
+   "dil_yukseklik_m": 518,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.005
+  },
+  {
+   "enlem_boylam": [
+    35.9,
+    24.3
+   ],
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "dagdan_km": 1005,
+   "alan_km2": 6877,
+   "uzunluk_km": 170,
+   "en_kalin_m": 1698,
+   "aki_km3_yil": 0.567,
+   "dil_yukseklik_m": 523,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.004
+  },
+  {
+   "enlem_boylam": [
+    37.05,
+    20.79
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "dagdan_km": 690,
+   "alan_km2": 6873,
+   "uzunluk_km": 159,
+   "en_kalin_m": 1639,
+   "aki_km3_yil": 0.393,
+   "dil_yukseklik_m": 730,
+   "bitis": "kara",
+   "fiyort": false,
+   "kazi": 0.001
   }
  ],
  "goller": [
@@ -730,14 +730,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    50.14,
-    12.88
+    48.21,
+    16.3
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 81184,
-   "kazi": 0.001,
-   "yukseklik_m": 966,
+   "besleyen_buzul_km2": 55533,
+   "kazi": 0.027,
+   "yukseklik_m": 960,
    "bugun": "açık su"
   },
   {
@@ -745,14 +745,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    47.5,
-    15.42
+    51.02,
+    8.04
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 63472,
-   "kazi": 0.003,
-   "yukseklik_m": 952,
+   "besleyen_buzul_km2": 40145,
+   "kazi": 0.005,
+   "yukseklik_m": 768,
    "bugun": "açık su"
   },
   {
@@ -760,14 +760,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    52.08,
-    33.44
+    49.79,
+    17.36
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 48650,
-   "kazi": 0.004,
-   "yukseklik_m": 1251,
+   "besleyen_buzul_km2": 35900,
+   "kazi": 0.002,
+   "yukseklik_m": 948,
    "bugun": "açık su"
   },
   {
@@ -775,33 +775,18 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    49.97,
-    5.49
+    50.84,
+    6.28
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 47939,
-   "kazi": 0.002,
-   "yukseklik_m": 690,
+   "besleyen_buzul_km2": 32099,
+   "kazi": 0.004,
+   "yukseklik_m": 745,
    "bugun": "açık su"
   },
   {
    "no": 5,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "büyük",
-   "enlem_boylam": [
-    51.2,
-    7.08
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 41209,
-   "kazi": 0.001,
-   "yukseklik_m": 753,
-   "bugun": "açık su"
-  },
-  {
-   "no": 6,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
@@ -810,13 +795,13 @@
    ],
    "dag": "3",
    "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 26658,
-   "kazi": 0.013,
-   "yukseklik_m": 44,
+   "besleyen_buzul_km2": 26974,
+   "kazi": 0.052,
+   "yukseklik_m": 45,
    "bugun": "açık su"
   },
   {
-   "no": 7,
+   "no": 6,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
@@ -825,9 +810,24 @@
    ],
    "dag": "3",
    "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 25719,
-   "kazi": 0.002,
-   "yukseklik_m": 786,
+   "besleyen_buzul_km2": 24403,
+   "kazi": 0.005,
+   "yukseklik_m": 788,
+   "bugun": "açık su"
+  },
+  {
+   "no": 7,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "büyük",
+   "enlem_boylam": [
+    40.91,
+    28.34
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 23917,
+   "kazi": 0.028,
+   "yukseklik_m": 972,
    "bugun": "açık su"
   },
   {
@@ -835,14 +835,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    50.49,
-    17.27
+    49.53,
+    20.7
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 23876,
-   "kazi": 0.001,
-   "yukseklik_m": 947,
+   "besleyen_buzul_km2": 23909,
+   "kazi": 0.005,
+   "yukseklik_m": 980,
    "bugun": "açık su"
   },
   {
@@ -850,14 +850,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    40.74,
-    28.43
+    57.26,
+    0.75
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 22790,
-   "kazi": 0.003,
-   "yukseklik_m": 975,
+   "besleyen_buzul_km2": 20561,
+   "kazi": 0.002,
+   "yukseklik_m": 647,
    "bugun": "açık su"
   },
   {
@@ -865,14 +865,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    57.08,
-    0.75
+    37.22,
+    18.06
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 22382,
-   "kazi": 0.0,
-   "yukseklik_m": 683,
+   "besleyen_buzul_km2": 17126,
+   "kazi": 0.016,
+   "yukseklik_m": 510,
    "bugun": "açık su"
   },
   {
@@ -880,14 +880,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    49.61,
-    20.61
+    41.97,
+    17.97
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 20429,
-   "kazi": 0.001,
-   "yukseklik_m": 980,
+   "besleyen_buzul_km2": 16771,
+   "kazi": 0.009,
+   "yukseklik_m": 978,
    "bugun": "açık su"
   },
   {
@@ -895,14 +895,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    37.66,
-    17.62
+    39.59,
+    25.09
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 16367,
-   "kazi": 0.003,
-   "yukseklik_m": 606,
+   "besleyen_buzul_km2": 15431,
+   "kazi": 0.004,
+   "yukseklik_m": 1352,
    "bugun": "açık su"
   },
   {
@@ -910,14 +910,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    41.88,
-    17.8
+    51.2,
+    16.66
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 16090,
+   "besleyen_buzul_km2": 13631,
    "kazi": 0.001,
-   "yukseklik_m": 982,
+   "yukseklik_m": 976,
    "bugun": "açık su"
   },
   {
@@ -925,18 +925,33 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    42.41,
-    13.49
+    40.3,
+    38.19
    ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 12958,
-   "kazi": 0.001,
-   "yukseklik_m": 894,
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 13172,
+   "kazi": 0.017,
+   "yukseklik_m": 477,
    "bugun": "açık su"
   },
   {
    "no": 15,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "büyük",
+   "enlem_boylam": [
+    42.32,
+    13.4
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 11580,
+   "kazi": 0.008,
+   "yukseklik_m": 893,
+   "bugun": "açık su"
+  },
+  {
+   "no": 16,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
@@ -945,24 +960,9 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 12055,
-   "kazi": 0.003,
-   "yukseklik_m": 1139,
-   "bugun": "açık su"
-  },
-  {
-   "no": 16,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "büyük",
-   "enlem_boylam": [
-    64.47,
-    17.09
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 10781,
-   "kazi": 0.0,
-   "yukseklik_m": 3,
+   "besleyen_buzul_km2": 10833,
+   "kazi": 0.012,
+   "yukseklik_m": 1128,
    "bugun": "açık su"
   },
   {
@@ -970,14 +970,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    37.31,
-    19.91
+    39.42,
+    27.47
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 10659,
-   "kazi": 0.001,
-   "yukseklik_m": 1003,
+   "besleyen_buzul_km2": 10492,
+   "kazi": 0.009,
+   "yukseklik_m": 975,
    "bugun": "açık su"
   },
   {
@@ -985,29 +985,29 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "büyük",
    "enlem_boylam": [
-    51.64,
-    16.48
+    37.22,
+    20.0
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 10150,
-   "kazi": 0.0,
-   "yukseklik_m": 1011,
+   "besleyen_buzul_km2": 10214,
+   "kazi": 0.002,
+   "yukseklik_m": 901,
    "bugun": "açık su"
   },
   {
    "no": 19,
    "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "büyük",
+   "boy": "orta",
    "enlem_boylam": [
-    39.42,
-    27.11
+    53.75,
+    0.83
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 10102,
-   "kazi": 0.002,
-   "yukseklik_m": 976,
+   "besleyen_buzul_km2": 9177,
+   "kazi": 0.001,
+   "yukseklik_m": 630,
    "bugun": "açık su"
   },
   {
@@ -1015,14 +1015,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    38.28,
-    15.25
+    51.2,
+    19.12
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 9953,
-   "kazi": 0.001,
-   "yukseklik_m": 569,
+   "besleyen_buzul_km2": 8367,
+   "kazi": 0.0,
+   "yukseklik_m": 1020,
    "bugun": "açık su"
   },
   {
@@ -1030,14 +1030,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    39.33,
-    25.0
+    35.99,
+    23.16
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 9606,
-   "kazi": 0.001,
-   "yukseklik_m": 1435,
+   "besleyen_buzul_km2": 8298,
+   "kazi": 0.005,
+   "yukseklik_m": 655,
    "bugun": "açık su"
   },
   {
@@ -1045,14 +1045,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    36.08,
-    23.07
+    41.26,
+    12.08
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 8136,
-   "kazi": 0.001,
-   "yukseklik_m": 684,
+   "besleyen_buzul_km2": 7537,
+   "kazi": 0.002,
+   "yukseklik_m": 1294,
    "bugun": "açık su"
   },
   {
@@ -1060,14 +1060,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    51.02,
-    19.38
+    43.2,
+    34.67
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 7337,
-   "kazi": 0.0,
-   "yukseklik_m": 1000,
+   "besleyen_buzul_km2": 7326,
+   "kazi": 0.002,
+   "yukseklik_m": 1246,
    "bugun": "açık su"
   },
   {
@@ -1075,14 +1075,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    43.2,
-    34.58
+    35.64,
+    25.71
    ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 7255,
-   "kazi": 0.0,
-   "yukseklik_m": 1249,
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 7278,
+   "kazi": 0.005,
+   "yukseklik_m": 518,
    "bugun": "açık su"
   },
   {
@@ -1090,14 +1090,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    37.13,
-    20.79
+    35.9,
+    24.3
    ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6870,
-   "kazi": 0.0,
-   "yukseklik_m": 873,
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 6877,
+   "kazi": 0.004,
+   "yukseklik_m": 523,
    "bugun": "açık su"
   },
   {
@@ -1105,48 +1105,18 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    47.24,
-    -2.42
+    38.98,
+    23.16
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6545,
-   "kazi": 0.0,
-   "yukseklik_m": 1130,
+   "besleyen_buzul_km2": 6849,
+   "kazi": 0.001,
+   "yukseklik_m": 1344,
    "bugun": "açık su"
   },
   {
    "no": 27,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    40.39,
-    20.7
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6465,
-   "kazi": 0.001,
-   "yukseklik_m": 916,
-   "bugun": "açık su"
-  },
-  {
-   "no": 28,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    41.18,
-    12.0
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6438,
-   "kazi": 0.001,
-   "yukseklik_m": 1298,
-   "bugun": "açık su"
-  },
-  {
-   "no": 29,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
@@ -1155,58 +1125,28 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6368,
+   "besleyen_buzul_km2": 6809,
    "kazi": 0.0,
-   "yukseklik_m": 1117,
+   "yukseklik_m": 1109,
    "bugun": "açık su"
   },
   {
-   "no": 30,
+   "no": 28,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    52.43,
-    5.14
+    38.1,
+    17.36
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6290,
-   "kazi": 0.0,
-   "yukseklik_m": 830,
+   "besleyen_buzul_km2": 6761,
+   "kazi": 0.003,
+   "yukseklik_m": 749,
    "bugun": "açık su"
   },
   {
-   "no": 31,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    48.03,
-    28.61
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6286,
-   "kazi": 0.0,
-   "yukseklik_m": 1238,
-   "bugun": "açık su"
-  },
-  {
-   "no": 32,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    41.53,
-    16.22
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6267,
-   "kazi": 0.0,
-   "yukseklik_m": 1133,
-   "bugun": "açık su"
-  },
-  {
-   "no": 33,
+   "no": 29,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
@@ -1215,9 +1155,69 @@
    ],
    "dag": "3",
    "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 6220,
-   "kazi": 0.001,
-   "yukseklik_m": 460,
+   "besleyen_buzul_km2": 6754,
+   "kazi": 0.007,
+   "yukseklik_m": 426,
+   "bugun": "açık su"
+  },
+  {
+   "no": 30,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    40.3,
+    30.45
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 6523,
+   "kazi": 0.003,
+   "yukseklik_m": 1018,
+   "bugun": "açık su"
+  },
+  {
+   "no": 31,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    40.83,
+    20.35
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 6320,
+   "kazi": 0.005,
+   "yukseklik_m": 996,
+   "bugun": "açık su"
+  },
+  {
+   "no": 32,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    61.66,
+    2.07
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 6108,
+   "kazi": 0.0,
+   "yukseklik_m": 181,
+   "bugun": "açık su"
+  },
+  {
+   "no": 33,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    38.63,
+    16.13
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 5981,
+   "kazi": 0.002,
+   "yukseklik_m": 823,
    "bugun": "açık su"
   },
   {
@@ -1225,14 +1225,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    40.21,
-    30.45
+    39.86,
+    21.75
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6151,
-   "kazi": 0.001,
-   "yukseklik_m": 1133,
+   "besleyen_buzul_km2": 5939,
+   "kazi": 0.003,
+   "yukseklik_m": 1050,
    "bugun": "açık su"
   },
   {
@@ -1240,93 +1240,18 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    38.45,
-    16.48
+    58.49,
+    32.92
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 6124,
-   "kazi": 0.001,
-   "yukseklik_m": 786,
+   "besleyen_buzul_km2": 5862,
+   "kazi": 0.0,
+   "yukseklik_m": 1013,
    "bugun": "açık su"
   },
   {
    "no": 36,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    35.55,
-    27.55
-   ],
-   "dag": "3",
-   "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 5919,
-   "kazi": 0.001,
-   "yukseklik_m": 504,
-   "bugun": "açık su"
-  },
-  {
-   "no": 37,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    39.77,
-    36.52
-   ],
-   "dag": "3",
-   "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 5601,
-   "kazi": 0.001,
-   "yukseklik_m": 1224,
-   "bugun": "açık su"
-  },
-  {
-   "no": 38,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    43.29,
-    37.92
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 5571,
-   "kazi": 0.0,
-   "yukseklik_m": 788,
-   "bugun": "açık su"
-  },
-  {
-   "no": 39,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    39.86,
-    21.58
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 5565,
-   "kazi": 0.001,
-   "yukseklik_m": 1070,
-   "bugun": "açık su"
-  },
-  {
-   "no": 40,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    38.72,
-    23.07
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 5490,
-   "kazi": 0.0,
-   "yukseklik_m": 1484,
-   "bugun": "açık su"
-  },
-  {
-   "no": 41,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
@@ -1335,9 +1260,84 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 5455,
+   "besleyen_buzul_km2": 5676,
+   "kazi": 0.005,
+   "yukseklik_m": 1156,
+   "bugun": "açık su"
+  },
+  {
+   "no": 37,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    43.29,
+    38.1
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 5646,
    "kazi": 0.001,
-   "yukseklik_m": 1139,
+   "yukseklik_m": 788,
+   "bugun": "açık su"
+  },
+  {
+   "no": 38,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    45.92,
+    -2.68
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 5491,
+   "kazi": 0.0,
+   "yukseklik_m": 1040,
+   "bugun": "açık su"
+  },
+  {
+   "no": 39,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    39.59,
+    36.61
+   ],
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 5459,
+   "kazi": 0.004,
+   "yukseklik_m": 1191,
+   "bugun": "açık su"
+  },
+  {
+   "no": 40,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    35.64,
+    27.64
+   ],
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 5378,
+   "kazi": 0.003,
+   "yukseklik_m": 626,
+   "bugun": "açık su"
+  },
+  {
+   "no": 41,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    35.99,
+    29.93
+   ],
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 5271,
+   "kazi": 0.003,
+   "yukseklik_m": 544,
    "bugun": "açık su"
   },
   {
@@ -1345,14 +1345,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    35.9,
-    24.74
+    50.14,
+    -2.68
    ],
-   "dag": "3",
-   "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 5353,
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 5237,
    "kazi": 0.001,
-   "yukseklik_m": 617,
+   "yukseklik_m": 885,
    "bugun": "açık su"
   },
   {
@@ -1360,14 +1360,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    40.39,
-    31.6
+    41.44,
+    14.55
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 5351,
-   "kazi": 0.0,
-   "yukseklik_m": 1243,
+   "besleyen_buzul_km2": 5152,
+   "kazi": 0.001,
+   "yukseklik_m": 1398,
    "bugun": "açık su"
   },
   {
@@ -1375,14 +1375,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    36.08,
-    29.93
+    56.56,
+    33.79
    ],
-   "dag": "3",
-   "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 5192,
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 4888,
    "kazi": 0.0,
-   "yukseklik_m": 630,
+   "yukseklik_m": 1100,
    "bugun": "açık su"
   },
   {
@@ -1390,14 +1390,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    50.76,
-    20.96
+    49.88,
+    2.86
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 5116,
-   "kazi": 0.0,
-   "yukseklik_m": 995,
+   "besleyen_buzul_km2": 4863,
+   "kazi": 0.003,
+   "yukseklik_m": 765,
    "bugun": "açık su"
   },
   {
@@ -1405,14 +1405,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    38.63,
-    12.44
+    52.51,
+    6.02
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 5022,
+   "besleyen_buzul_km2": 4589,
    "kazi": 0.0,
-   "yukseklik_m": 765,
+   "yukseklik_m": 769,
    "bugun": "açık su"
   },
   {
@@ -1420,93 +1420,18 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    59.37,
-    -0.13
+    40.39,
+    31.68
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4875,
-   "kazi": 0.0,
-   "yukseklik_m": 313,
+   "besleyen_buzul_km2": 4550,
+   "kazi": 0.001,
+   "yukseklik_m": 1214,
    "bugun": "açık su"
   },
   {
    "no": 48,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    53.39,
-    8.31
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4633,
-   "kazi": 0.0,
-   "yukseklik_m": 1155,
-   "bugun": "açık su"
-  },
-  {
-   "no": 49,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    52.43,
-    15.69
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4565,
-   "kazi": 0.0,
-   "yukseklik_m": 1108,
-   "bugun": "açık su"
-  },
-  {
-   "no": 50,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    49.97,
-    2.68
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4426,
-   "kazi": 0.0,
-   "yukseklik_m": 836,
-   "bugun": "açık su"
-  },
-  {
-   "no": 51,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    44.08,
-    -5.93
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4356,
-   "kazi": 0.0,
-   "yukseklik_m": 1148,
-   "bugun": "açık su"
-  },
-  {
-   "no": 52,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    47.42,
-    29.49
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4261,
-   "kazi": 0.0,
-   "yukseklik_m": 1121,
-   "bugun": "açık su"
-  },
-  {
-   "no": 53,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
@@ -1515,9 +1440,84 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4204,
+   "besleyen_buzul_km2": 4398,
    "kazi": 0.0,
-   "yukseklik_m": 966,
+   "yukseklik_m": 980,
+   "bugun": "açık su"
+  },
+  {
+   "no": 49,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    38.54,
+    15.07
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 4204,
+   "kazi": 0.003,
+   "yukseklik_m": 703,
+   "bugun": "açık su"
+  },
+  {
+   "no": 50,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    63.41,
+    32.56
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 4194,
+   "kazi": 0.0,
+   "yukseklik_m": 774,
+   "bugun": "açık su"
+  },
+  {
+   "no": 51,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    53.31,
+    8.39
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 4131,
+   "kazi": 0.0,
+   "yukseklik_m": 1138,
+   "bugun": "açık su"
+  },
+  {
+   "no": 52,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    47.42,
+    29.58
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 4071,
+   "kazi": 0.0,
+   "yukseklik_m": 1128,
+   "bugun": "açık su"
+  },
+  {
+   "no": 53,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    44.25,
+    -5.93
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 4011,
+   "kazi": 0.001,
+   "yukseklik_m": 1154,
    "bugun": "açık su"
   },
   {
@@ -1525,14 +1525,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    50.05,
-    -2.24
+    38.72,
+    26.15
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4173,
+   "besleyen_buzul_km2": 3611,
    "kazi": 0.0,
-   "yukseklik_m": 944,
+   "yukseklik_m": 1747,
    "bugun": "açık su"
   },
   {
@@ -1540,138 +1540,18 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    47.94,
-    -1.45
+    59.81,
+    31.6
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3857,
+   "besleyen_buzul_km2": 3517,
    "kazi": 0.0,
-   "yukseklik_m": 982,
+   "yukseklik_m": 1060,
    "bugun": "açık su"
   },
   {
    "no": 56,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    54.18,
-    0.4
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3772,
-   "kazi": 0.0,
-   "yukseklik_m": 724,
-   "bugun": "açık su"
-  },
-  {
-   "no": 57,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    50.84,
-    -0.22
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3727,
-   "kazi": 0.0,
-   "yukseklik_m": 992,
-   "bugun": "açık su"
-  },
-  {
-   "no": 58,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    38.72,
-    25.97
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3618,
-   "kazi": 0.0,
-   "yukseklik_m": 1817,
-   "bugun": "açık su"
-  },
-  {
-   "no": 59,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    51.11,
-    3.82
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3557,
-   "kazi": 0.0,
-   "yukseklik_m": 1025,
-   "bugun": "açık su"
-  },
-  {
-   "no": 60,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    43.02,
-    35.9
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3460,
-   "kazi": 0.0,
-   "yukseklik_m": 1380,
-   "bugun": "açık su"
-  },
-  {
-   "no": 61,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    50.93,
-    22.72
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3391,
-   "kazi": 0.0,
-   "yukseklik_m": 1241,
-   "bugun": "açık su"
-  },
-  {
-   "no": 62,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    35.99,
-    28.87
-   ],
-   "dag": "3",
-   "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 3297,
-   "kazi": 0.0,
-   "yukseklik_m": 731,
-   "bugun": "açık su"
-  },
-  {
-   "no": 63,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "orta",
-   "enlem_boylam": [
-    37.92,
-    19.03
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3225,
-   "kazi": 0.0,
-   "yukseklik_m": 1263,
-   "bugun": "açık su"
-  },
-  {
-   "no": 64,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
@@ -1680,9 +1560,129 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3215,
+   "besleyen_buzul_km2": 3499,
    "kazi": 0.0,
-   "yukseklik_m": 513,
+   "yukseklik_m": 507,
+   "bugun": "açık su"
+  },
+  {
+   "no": 57,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    38.63,
+    12.52
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 3471,
+   "kazi": 0.001,
+   "yukseklik_m": 749,
+   "bugun": "açık su"
+  },
+  {
+   "no": 58,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    41.79,
+    -6.9
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 3465,
+   "kazi": 0.0,
+   "yukseklik_m": 988,
+   "bugun": "açık su"
+  },
+  {
+   "no": 59,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    44.52,
+    -3.3
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 3455,
+   "kazi": 0.0,
+   "yukseklik_m": 1296,
+   "bugun": "açık su"
+  },
+  {
+   "no": 60,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    56.56,
+    1.71
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 3405,
+   "kazi": 0.0,
+   "yukseklik_m": 797,
+   "bugun": "açık su"
+  },
+  {
+   "no": 61,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    37.84,
+    19.03
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 3302,
+   "kazi": 0.001,
+   "yukseklik_m": 1013,
+   "bugun": "açık su"
+  },
+  {
+   "no": 62,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    49.09,
+    0.66
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 3280,
+   "kazi": 0.001,
+   "yukseklik_m": 920,
+   "bugun": "açık su"
+  },
+  {
+   "no": 63,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    50.14,
+    -1.45
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 3277,
+   "kazi": 0.0,
+   "yukseklik_m": 873,
+   "bugun": "açık su"
+  },
+  {
+   "no": 64,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "orta",
+   "enlem_boylam": [
+    48.12,
+    -1.36
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 3227,
+   "kazi": 0.0,
+   "yukseklik_m": 1281,
    "bugun": "açık su"
   },
   {
@@ -1690,14 +1690,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    49.17,
-    0.66
+    60.42,
+    22.63
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3153,
+   "besleyen_buzul_km2": 3175,
    "kazi": 0.0,
-   "yukseklik_m": 1017,
+   "yukseklik_m": 528,
    "bugun": "açık su"
   },
   {
@@ -1705,14 +1705,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    40.91,
-    38.01
+    36.87,
+    22.19
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3135,
-   "kazi": 0.0,
-   "yukseklik_m": 831,
+   "besleyen_buzul_km2": 3036,
+   "kazi": 0.001,
+   "yukseklik_m": 1298,
    "bugun": "açık su"
   },
   {
@@ -1720,14 +1720,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "orta",
    "enlem_boylam": [
-    62.53,
-    34.76
+    49.35,
+    -3.3
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3019,
-   "kazi": 0.0,
-   "yukseklik_m": -50,
+   "besleyen_buzul_km2": 3022,
+   "kazi": 0.001,
+   "yukseklik_m": 898,
    "bugun": "açık su"
   },
   {
@@ -1735,14 +1735,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    36.87,
-    22.1
+    50.93,
+    22.72
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2955,
+   "besleyen_buzul_km2": 2974,
    "kazi": 0.0,
-   "yukseklik_m": 1146,
+   "yukseklik_m": 1233,
    "bugun": "açık su"
   },
   {
@@ -1750,14 +1750,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    63.5,
-    32.56
+    36.08,
+    28.87
    ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2932,
-   "kazi": 0.0,
-   "yukseklik_m": 683,
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 2839,
+   "kazi": 0.001,
+   "yukseklik_m": 758,
    "bugun": "açık su"
   },
   {
@@ -1765,14 +1765,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    59.55,
-    31.68
+    48.65,
+    -0.31
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2916,
-   "kazi": 0.0,
-   "yukseklik_m": 1017,
+   "besleyen_buzul_km2": 2822,
+   "kazi": 0.001,
+   "yukseklik_m": 1030,
    "bugun": "açık su"
   },
   {
@@ -1780,14 +1780,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    41.26,
-    15.25
+    46.89,
+    -2.68
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2905,
+   "besleyen_buzul_km2": 2802,
    "kazi": 0.0,
-   "yukseklik_m": 1249,
+   "yukseklik_m": 1240,
    "bugun": "açık su"
   },
   {
@@ -1795,14 +1795,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    51.9,
-    17.71
+    50.67,
+    2.94
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2826,
+   "besleyen_buzul_km2": 2694,
    "kazi": 0.0,
-   "yukseklik_m": 1025,
+   "yukseklik_m": 1368,
    "bugun": "açık su"
   },
   {
@@ -1810,14 +1810,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    46.89,
-    -4.88
+    42.85,
+    36.17
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2820,
-   "kazi": 0.0,
-   "yukseklik_m": 1090,
+   "besleyen_buzul_km2": 2683,
+   "kazi": 0.001,
+   "yukseklik_m": 1355,
    "bugun": "açık su"
   },
   {
@@ -1825,14 +1825,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    55.06,
-    33.0
+    43.2,
+    -6.46
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2690,
+   "besleyen_buzul_km2": 2668,
    "kazi": 0.0,
-   "yukseklik_m": 1096,
+   "yukseklik_m": 1161,
    "bugun": "açık su"
   },
   {
@@ -1840,14 +1840,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    43.29,
-    -6.55
+    41.35,
+    -5.84
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2666,
+   "besleyen_buzul_km2": 2624,
    "kazi": 0.0,
-   "yukseklik_m": 1163,
+   "yukseklik_m": 336,
    "bugun": "açık su"
   },
   {
@@ -1855,78 +1855,18 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    41.88,
-    -6.9
+    47.94,
+    -4.35
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2544,
+   "besleyen_buzul_km2": 2443,
    "kazi": 0.0,
-   "yukseklik_m": 1066,
+   "yukseklik_m": 1028,
    "bugun": "açık su"
   },
   {
    "no": 77,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    54.01,
-    12.52
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2426,
-   "kazi": 0.0,
-   "yukseklik_m": 1361,
-   "bugun": "açık su"
-  },
-  {
-   "no": 78,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    38.89,
-    29.31
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2395,
-   "kazi": 0.0,
-   "yukseklik_m": 1865,
-   "bugun": "açık su"
-  },
-  {
-   "no": 79,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    48.74,
-    -0.22
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2379,
-   "kazi": 0.0,
-   "yukseklik_m": 1013,
-   "bugun": "açık su"
-  },
-  {
-   "no": 80,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    41.35,
-    -5.93
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2340,
-   "kazi": 0.0,
-   "yukseklik_m": 292,
-   "bugun": "açık su"
-  },
-  {
-   "no": 81,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
@@ -1935,9 +1875,69 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2328,
+   "besleyen_buzul_km2": 2331,
    "kazi": 0.0,
-   "yukseklik_m": 1357,
+   "yukseklik_m": 1284,
+   "bugun": "açık su"
+  },
+  {
+   "no": 78,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    39.42,
+    30.19
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 2300,
+   "kazi": 0.0,
+   "yukseklik_m": 1412,
+   "bugun": "açık su"
+  },
+  {
+   "no": 79,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    49.97,
+    24.3
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 2241,
+   "kazi": 0.0,
+   "yukseklik_m": 1205,
+   "bugun": "açık su"
+  },
+  {
+   "no": 80,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    48.65,
+    27.82
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 2192,
+   "kazi": 0.0,
+   "yukseklik_m": 1414,
+   "bugun": "açık su"
+  },
+  {
+   "no": 81,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    40.65,
+    19.38
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 2184,
+   "kazi": 0.0,
+   "yukseklik_m": 1168,
    "bugun": "açık su"
   },
   {
@@ -1945,14 +1945,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    40.65,
-    19.64
+    55.33,
+    32.83
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2262,
+   "besleyen_buzul_km2": 2151,
    "kazi": 0.0,
-   "yukseklik_m": 1341,
+   "yukseklik_m": 1227,
    "bugun": "açık su"
   },
   {
@@ -1960,14 +1960,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    41.18,
-    -1.27
+    40.47,
+    11.73
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2023,
+   "besleyen_buzul_km2": 2128,
    "kazi": 0.0,
-   "yukseklik_m": 1679,
+   "yukseklik_m": 1440,
    "bugun": "açık su"
   },
   {
@@ -1975,14 +1975,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    40.39,
-    11.73
+    51.11,
+    1.01
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1980,
+   "besleyen_buzul_km2": 2044,
    "kazi": 0.0,
-   "yukseklik_m": 1520,
+   "yukseklik_m": 1081,
    "bugun": "açık su"
   },
   {
@@ -1990,14 +1990,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    48.21,
-    31.33
+    40.74,
+    37.05
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1976,
+   "besleyen_buzul_km2": 2017,
    "kazi": 0.0,
-   "yukseklik_m": 2045,
+   "yukseklik_m": 1465,
    "bugun": "açık su"
   },
   {
@@ -2005,14 +2005,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    38.54,
-    33.35
+    50.67,
+    31.95
    ],
-   "dag": "3",
-   "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 1937,
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1912,
    "kazi": 0.0,
-   "yukseklik_m": 1512,
+   "yukseklik_m": 1399,
    "bugun": "açık su"
   },
   {
@@ -2021,13 +2021,13 @@
    "boy": "küçük",
    "enlem_boylam": [
     38.89,
-    11.56
+    11.65
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1922,
+   "besleyen_buzul_km2": 1849,
    "kazi": 0.0,
-   "yukseklik_m": 859,
+   "yukseklik_m": 813,
    "bugun": "açık su"
   },
   {
@@ -2035,14 +2035,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    53.57,
-    14.28
+    55.94,
+    1.01
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1907,
+   "besleyen_buzul_km2": 1838,
    "kazi": 0.0,
-   "yukseklik_m": 1359,
+   "yukseklik_m": 1175,
    "bugun": "açık su"
   },
   {
@@ -2050,153 +2050,18 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    40.03,
-    10.15
+    40.91,
+    13.23
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1764,
+   "besleyen_buzul_km2": 1824,
    "kazi": 0.0,
-   "yukseklik_m": 1504,
+   "yukseklik_m": 1520,
    "bugun": "açık su"
   },
   {
    "no": 90,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    50.05,
-    24.39
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1756,
-   "kazi": 0.0,
-   "yukseklik_m": 1213,
-   "bugun": "açık su"
-  },
-  {
-   "no": 91,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    56.03,
-    1.63
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1668,
-   "kazi": 0.0,
-   "yukseklik_m": 1127,
-   "bugun": "açık su"
-  },
-  {
-   "no": 92,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    53.75,
-    9.54
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1617,
-   "kazi": 0.0,
-   "yukseklik_m": 1177,
-   "bugun": "açık su"
-  },
-  {
-   "no": 93,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    38.8,
-    13.93
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1554,
-   "kazi": 0.0,
-   "yukseklik_m": 1274,
-   "bugun": "açık su"
-  },
-  {
-   "no": 94,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    62.8,
-    17.45
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1498,
-   "kazi": 0.0,
-   "yukseklik_m": 271,
-   "bugun": "açık su"
-  },
-  {
-   "no": 95,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    41.7,
-    38.63
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1494,
-   "kazi": 0.0,
-   "yukseklik_m": 752,
-   "bugun": "açık su"
-  },
-  {
-   "no": 96,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    39.42,
-    30.1
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1483,
-   "kazi": 0.0,
-   "yukseklik_m": 1535,
-   "bugun": "açık su"
-  },
-  {
-   "no": 97,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    62.36,
-    32.21
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1445,
-   "kazi": 0.0,
-   "yukseklik_m": 873,
-   "bugun": "açık su"
-  },
-  {
-   "no": 98,
-   "tur": "moren seti gölü (Garda/Como türü)",
-   "boy": "küçük",
-   "enlem_boylam": [
-    49.79,
-    31.25
-   ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1408,
-   "kazi": 0.0,
-   "yukseklik_m": 1319,
-   "bugun": "açık su"
-  },
-  {
-   "no": 99,
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
@@ -2205,9 +2070,144 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1392,
+   "besleyen_buzul_km2": 1790,
    "kazi": 0.0,
-   "yukseklik_m": 96,
+   "yukseklik_m": 54,
+   "bugun": "açık su"
+  },
+  {
+   "no": 91,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    49.79,
+    31.33
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1777,
+   "kazi": 0.0,
+   "yukseklik_m": 1236,
+   "bugun": "açık su"
+  },
+  {
+   "no": 92,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    51.2,
+    3.91
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1776,
+   "kazi": 0.0,
+   "yukseklik_m": 1005,
+   "bugun": "açık su"
+  },
+  {
+   "no": 93,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    61.48,
+    31.51
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1747,
+   "kazi": 0.0,
+   "yukseklik_m": 988,
+   "bugun": "açık su"
+  },
+  {
+   "no": 94,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    41.0,
+    17.45
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1672,
+   "kazi": 0.001,
+   "yukseklik_m": 1143,
+   "bugun": "açık su"
+  },
+  {
+   "no": 95,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    38.45,
+    33.44
+   ],
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 1640,
+   "kazi": 0.0,
+   "yukseklik_m": 1523,
+   "bugun": "açık su"
+  },
+  {
+   "no": 96,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    59.81,
+    29.05
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1612,
+   "kazi": 0.0,
+   "yukseklik_m": 1261,
+   "bugun": "açık su"
+  },
+  {
+   "no": 97,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    39.33,
+    35.73
+   ],
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 1468,
+   "kazi": 0.0,
+   "yukseklik_m": 1714,
+   "bugun": "açık su"
+  },
+  {
+   "no": 98,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    40.12,
+    10.06
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1398,
+   "kazi": 0.0,
+   "yukseklik_m": 1476,
+   "bugun": "açık su"
+  },
+  {
+   "no": 99,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    53.75,
+    9.62
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1395,
+   "kazi": 0.0,
+   "yukseklik_m": 1160,
    "bugun": "açık su"
   },
   {
@@ -2215,14 +2215,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    40.39,
-    -1.45
+    48.21,
+    28.87
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1378,
+   "besleyen_buzul_km2": 1388,
    "kazi": 0.0,
-   "yukseklik_m": 918,
+   "yukseklik_m": 1446,
    "bugun": "açık su"
   },
   {
@@ -2230,14 +2230,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    59.99,
-    22.98
+    41.0,
+    -1.1
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1330,
+   "besleyen_buzul_km2": 1304,
    "kazi": 0.0,
-   "yukseklik_m": 486,
+   "yukseklik_m": 1436,
    "bugun": "açık su"
   },
   {
@@ -2245,14 +2245,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    44.78,
-    -3.47
+    41.97,
+    -4.97
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1286,
+   "besleyen_buzul_km2": 1279,
    "kazi": 0.0,
-   "yukseklik_m": 1452,
+   "yukseklik_m": 1214,
    "bugun": "açık su"
   },
   {
@@ -2260,14 +2260,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    60.51,
-    35.64
+    60.78,
+    -5.76
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1268,
+   "besleyen_buzul_km2": 1225,
    "kazi": 0.0,
-   "yukseklik_m": 339,
+   "yukseklik_m": 26,
    "bugun": "açık su"
   },
   {
@@ -2275,14 +2275,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    42.06,
-    33.97
+    37.4,
+    32.48
    ],
-   "dag": "1",
-   "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1211,
+   "dag": "3",
+   "dag_ad": "Doğu Yay Dağları",
+   "besleyen_buzul_km2": 1209,
    "kazi": 0.0,
-   "yukseklik_m": 1379,
+   "yukseklik_m": 1363,
    "bugun": "açık su"
   },
   {
@@ -2290,14 +2290,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    37.4,
-    32.04
+    51.9,
+    18.76
    ],
-   "dag": "3",
-   "dag_ad": "Doğu Yay Dağları",
-   "besleyen_buzul_km2": 1210,
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1169,
    "kazi": 0.0,
-   "yukseklik_m": 1435,
+   "yukseklik_m": 1041,
    "bugun": "açık su"
   },
   {
@@ -2305,14 +2305,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    38.36,
-    24.04
+    57.52,
+    2.24
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1205,
+   "besleyen_buzul_km2": 1167,
    "kazi": 0.0,
-   "yukseklik_m": 1970,
+   "yukseklik_m": 541,
    "bugun": "açık su"
   },
   {
@@ -2320,14 +2320,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    50.84,
-    31.86
+    38.28,
+    23.77
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1195,
+   "besleyen_buzul_km2": 1129,
    "kazi": 0.0,
-   "yukseklik_m": 1454,
+   "yukseklik_m": 1974,
    "bugun": "açık su"
   },
   {
@@ -2335,14 +2335,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    41.09,
-    14.02
+    51.2,
+    20.87
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1157,
+   "besleyen_buzul_km2": 1128,
    "kazi": 0.0,
-   "yukseklik_m": 1501,
+   "yukseklik_m": 1052,
    "bugun": "açık su"
   },
   {
@@ -2350,14 +2350,14 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    61.39,
-    18.85
+    38.98,
+    10.5
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1114,
+   "besleyen_buzul_km2": 1109,
    "kazi": 0.0,
-   "yukseklik_m": 477,
+   "yukseklik_m": 1125,
    "bugun": "açık su"
   },
   {
@@ -2365,14 +2365,74 @@
    "tur": "moren seti gölü (Garda/Como türü)",
    "boy": "küçük",
    "enlem_boylam": [
-    40.91,
-    17.27
+    52.87,
+    31.6
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1087,
+   "besleyen_buzul_km2": 1105,
    "kazi": 0.0,
-   "yukseklik_m": 1500,
+   "yukseklik_m": 1288,
+   "bugun": "açık su"
+  },
+  {
+   "no": 111,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    54.54,
+    0.75
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1099,
+   "kazi": 0.0,
+   "yukseklik_m": 821,
+   "bugun": "açık su"
+  },
+  {
+   "no": 112,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    48.12,
+    32.21
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1092,
+   "kazi": 0.0,
+   "yukseklik_m": 1912,
+   "bugun": "açık su"
+  },
+  {
+   "no": 113,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    59.46,
+    23.69
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1044,
+   "kazi": 0.0,
+   "yukseklik_m": 444,
+   "bugun": "açık su"
+  },
+  {
+   "no": 114,
+   "tur": "moren seti gölü (Garda/Como türü)",
+   "boy": "küçük",
+   "enlem_boylam": [
+    38.89,
+    14.02
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 1038,
+   "kazi": 0.0,
+   "yukseklik_m": 1623,
    "bugun": "açık su"
   }
  ],
@@ -2380,12 +2440,12 @@
   {
    "no": 1,
    "enlem_boylam": [
-    63.68,
+    63.59,
     22.98
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 539544
+   "besleyen_buzul_km2": 499692
   },
   {
    "no": 2,
@@ -2395,7 +2455,7 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 163633
+   "besleyen_buzul_km2": 259803
   },
   {
    "no": 3,
@@ -2405,139 +2465,153 @@
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 68606
+   "besleyen_buzul_km2": 73058
   },
   {
    "no": 4,
    "enlem_boylam": [
     61.74,
-    4.53
+    4.44
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 58295
+   "besleyen_buzul_km2": 53693
   },
   {
    "no": 5,
    "enlem_boylam": [
-    63.68,
-    29.84
+    63.94,
+    30.37
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 54494
+   "besleyen_buzul_km2": 48264
   },
   {
    "no": 6,
    "enlem_boylam": [
-    62.89,
+    62.97,
     1.45
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 50634
+   "besleyen_buzul_km2": 43069
   },
   {
    "no": 7,
    "enlem_boylam": [
-    62.53,
-    11.47
+    62.45,
+    11.29
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 28880
+   "besleyen_buzul_km2": 27557
   },
   {
    "no": 8,
    "enlem_boylam": [
-    62.09,
-    9.8
+    62.01,
+    8.31
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 10249
+   "besleyen_buzul_km2": 10426
   },
   {
    "no": 9,
    "enlem_boylam": [
-    63.33,
-    13.4
+    62.62,
+    34.67
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 4054
+   "besleyen_buzul_km2": 7284
   },
   {
    "no": 10,
    "enlem_boylam": [
-    62.53,
-    34.76
+    63.06,
+    12.88
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 3019
+   "besleyen_buzul_km2": 4378
   },
   {
    "no": 11,
    "enlem_boylam": [
-    60.86,
-    35.55
+    60.25,
+    35.82
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2563
+   "besleyen_buzul_km2": 2599
   },
   {
    "no": 12,
    "enlem_boylam": [
-    62.09,
-    7.51
+    63.59,
+    14.37
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 2365
+   "besleyen_buzul_km2": 2387
   },
   {
    "no": 13,
    "enlem_boylam": [
-    60.95,
-    -5.67
+    61.3,
+    35.55
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1737
+   "besleyen_buzul_km2": 1570
   },
   {
    "no": 14,
    "enlem_boylam": [
-    62.62,
-    -0.4
+    61.22,
+    -6.37
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 1202
+   "besleyen_buzul_km2": 1117
   },
   {
    "no": 15,
    "enlem_boylam": [
-    61.66,
-    -2.07
+    62.62,
+    -0.48
    ],
    "dag": "1",
    "dag_ad": "Mor Sıradağları",
-   "besleyen_buzul_km2": 592
+   "besleyen_buzul_km2": 979
+  },
+  {
+   "no": 16,
+   "enlem_boylam": [
+    61.66,
+    -2.15
+   ],
+   "dag": "1",
+   "dag_ad": "Mor Sıradağları",
+   "besleyen_buzul_km2": 958
   }
  ],
  "sirk_dag_basina": {
   "1": {
-   "sirk": 1488,
-   "bugun_buzsuz_sirk_golu_adayi": 1434
+   "sirk": 2000,
+   "bugun_buzsuz_sirk_golu_adayi": 1929
   },
   "3": {
-   "sirk": 73,
-   "bugun_buzsuz_sirk_golu_adayi": 71
+   "sirk": 125,
+   "bugun_buzsuz_sirk_golu_adayi": 125
+  },
+  "6": {
+   "sirk": 1,
+   "bugun_buzsuz_sirk_golu_adayi": 1
   }
  },
- "sirk_sayisi": 1561,
- "tarn_sayisi": 1505
+ "sirk_sayisi": 2126,
+ "tarn_sayisi": 2055
 }

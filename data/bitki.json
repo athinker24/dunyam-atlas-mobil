@@ -1,10 +1,10 @@
 {
  "ne": "Dünyam doğal bitki örtüsü (bitki/bitki.py); yöntem BITKI.md",
  "kesit": [
-  -44.57145751503006,
-  -2.111449523809523,
+  -44.472556412825654,
+  -2.210423095238096,
   43.417556412825654,
-  65.0256230952381
+  64.95964071428571
  ],
  "kodlar": "bitki.png: paletli, indeks = biyom kodu (0 boş), ince ızgara (~0,033°, harita dokusuyla aynı); bitki_yapi.png: paletli, indeks = örtü yapısı kodu; bitki_veri.png: aynı ızgara, R = biyom kodu + 32 × yapı kodu, G = alfa*200, B = en soğuk ay + 100 °C",
  "biyomlar": {
@@ -17,7 +17,7 @@
     81,
     59
    ],
-   "pay": 0.0251
+   "pay": 0.0271
   },
   "2": {
    "ad": "Tropikal mevsimsel orman",
@@ -28,7 +28,7 @@
     109,
     58
    ],
-   "pay": 0.0089
+   "pay": 0.0107
   },
   "3": {
    "ad": "Tropikal kuru orman ve savan",
@@ -39,7 +39,7 @@
     142,
     70
    ],
-   "pay": 0.0582
+   "pay": 0.0556
   },
   "4": {
    "ad": "Ilık yaprak dökmeyen orman",
@@ -50,7 +50,7 @@
     121,
     79
    ],
-   "pay": 0.0363
+   "pay": 0.0405
   },
   "5": {
    "ad": "Ilıman yaprak döken orman",
@@ -61,7 +61,7 @@
     136,
     54
    ],
-   "pay": 0.0307
+   "pay": 0.0309
   },
   "6": {
    "ad": "Serin karışık orman",
@@ -72,7 +72,7 @@
     103,
     63
    ],
-   "pay": 0.0918
+   "pay": 0.0914
   },
   "7": {
    "ad": "Tayga (iğne yapraklı kuzey ormanı)",
@@ -83,7 +83,7 @@
     63,
     60
    ],
-   "pay": 0.1168
+   "pay": 0.1169
   },
   "8": {
    "ad": "Soğuk yaprak döken orman",
@@ -94,7 +94,7 @@
     93,
     84
    ],
-   "pay": 0.0089
+   "pay": 0.0091
   },
   "9": {
    "ad": "Maki ve sert yapraklı çalılık",
@@ -105,7 +105,7 @@
     116,
     65
    ],
-   "pay": 0.0229
+   "pay": 0.0226
   },
   "10": {
    "ad": "Kurak çalılık ve dikenli savan",
@@ -116,7 +116,7 @@
     139,
     92
    ],
-   "pay": 0.0617
+   "pay": 0.0624
   },
   "11": {
    "ad": "Bozkır (serin otlak)",
@@ -127,7 +127,7 @@
     182,
     117
    ],
-   "pay": 0.1449
+   "pay": 0.1452
   },
   "12": {
    "ad": "Tundra",
@@ -138,7 +138,7 @@
     151,
     143
    ],
-   "pay": 0.0838
+   "pay": 0.0808
   },
   "13": {
    "ad": "Sıcak çöl",
@@ -149,7 +149,7 @@
     210,
     160
    ],
-   "pay": 0.0487
+   "pay": 0.0494
   },
   "14": {
    "ad": "Soğuk çöl ve yarı çöl",
@@ -171,7 +171,7 @@
     116,
     55
    ],
-   "pay": 0.0816
+   "pay": 0.0779
   },
   "15": {
    "ad": "Buz ve kutup çölü",
@@ -182,7 +182,7 @@
     247,
     249
    ],
-   "pay": 0.0189
+   "pay": 0.0187
   },
   "17": {
    "ad": "Serpantin çalılığı",
@@ -206,7 +206,7 @@
     86,
     57
    ],
-   "pay": 0.3181
+   "pay": 0.3262
   },
   "2": {
    "ad": "Açık ağaçlık",
@@ -217,7 +217,7 @@
     125,
     64
    ],
-   "pay": 0.1403
+   "pay": 0.134
   },
   "3": {
    "ad": "Çalılık",
@@ -239,7 +239,7 @@
     185,
     105
    ],
-   "pay": 0.1616
+   "pay": 0.1621
   },
   "5": {
    "ad": "Tundra örtüsü",
@@ -250,7 +250,7 @@
     153,
     143
    ],
-   "pay": 0.0838
+   "pay": 0.0808
   },
   "6": {
    "ad": "Seyrek bitki",
@@ -261,7 +261,7 @@
     184,
     144
    ],
-   "pay": 0.1997
+   "pay": 0.2005
   },
   "7": {
    "ad": "Çıplak",

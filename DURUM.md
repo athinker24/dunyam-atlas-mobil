@@ -3,6 +3,22 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda, main'e ALINMADI: `tuval-16k` (14 Aralık; sahibi: atlas_ana_paket_6 ve EGRI.md; `main` üstüne)
+
+- **Girdi:** tuval 16k'dan yeniden üretildi (her tuval pikseli 16k ayak izinin metre alan ortalaması, yalnız kara pikselleri);
+  `max_elev_m` 5550 -> 6783 (Mor zirvesi; 16k'da sahibin 8000 m beyaz pikselleri var, ortancayla temizlenirse 6186,5). Sahibin
+  16k eğrisi `girdi/tektonik/kayit.json` `egri_16k`: kara m = 8000 x ((g - 14642) / 50893)^2, deniz m = -6840 x (1 - g / 14642)^(1/0,607);
+  kara eşiği 15000 -> 14642. Kabartma görseli aynı.
+- **Kod:** `doku._egri_16k` ince yükseklikte tuvalden öğrenilen eşlemenin yerini aldı; `tektonik/derinlik.py` deniz tabanını
+  sahibin eğrisiyle çevirir (derin taban ~1,4 km -> ~5,2 km; yalnız derinlik katmanı, motorun denizi değişmedi).
+- **Tuval farkı:** ortak kara ortalaması 778 m aynı, piksel farkı std 76 m; volkan pikseli 2297 -> 3493 m; kıyıda ~2.200 piksel
+  yer değiştirdi, kara payı %6,463 -> %6,467, deniz pikselleri aynı.
+- **Ölçümler (`main`'e göre):** kara yağışı 724 -> 727 mm; 0,25° Köppen kara alanının %1,86'sında değişti, hiçbir sınıf payı
+  0,1 puan oynamadı; volkan adası (132 hücre) Aw 78 -> 77, BWh 17 -> 16. Kaynak tohum/eşik 667 -> 557 m. Bitki ve hayvan payları
+  en çok 0,6 puan (ılıman orman +0,6, savan sürüleri -0,5, sulak alan -0,5); toprak <0,3; tarım: buğday 33,8 -> 33,2. Tuzak Çanağı
+  bozkır biyomu 42,3 -> 43,2, bozkır sürüleri 38,9 -> 39,7. Nehir 1660 -> 1668 kol, en uzun düz koşu 99 km (aynı). İç tutarlılık
+  12/12, uygulama testi 65/65.
+
 ## Yayında: `ince-16k` (14 Aralık main'e alındı, sahibi: "Maine al"; 13 Aralık; sahibi: "Sönümleme olayını çözmenin bir yolunu bulalım", sonra "İnce yüksekliği 16k'dan alma düzeltmesini ayrı dalda uygula"; `volkan-ic-deniz` üstüne)
 
 - **Sorun:** 16k'nın gri ölçeği metreye doğrusal değil (dışbükey); 2 Aralık'tan beri ince yükseklik "tuval + 16k ayrıntısı x tek
