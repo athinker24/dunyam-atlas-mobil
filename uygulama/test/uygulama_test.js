@@ -303,6 +303,12 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const pc = await p.evaluate(() => { const c = document.querySelector("#parcacik"), x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
         let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i] > 40) n++; return { n, gizli: c.hidden }; });
       denetle("ruzgar: hareketli parcaciklar ciziliyor", !pc.gizli && pc.n > 500, `${pc.n} piksel`);
+      // akinti parcaciklari: hizi tanimli akintilar akar, genlik ayari ve yukselim akmaz; sicak ve soguk renkte cizilir
+      const ak = await p.evaluate(() => { const A = window.__atlas.D.akintilar, c = document.querySelector("#parcacik"), x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let sic = 0, sog = 0; for (let i = 0; i < x.length; i += 4) { if (x[i+3] < 200) continue; if (x[i] > 200 && x[i+2] < 150) sic++; else if (x[i+2] > 200 && x[i] < 180) sog++; }
+        return { akan: A.filter(a => a.hiz_cm_s != null).length, akmayan: A.filter(a => a.hiz_cm_s == null).map(a => a.ad), sic, sog }; });
+      denetle("akinti: hizli akintilar hareketli, genlik ve yukselim degil", ak.akan === 4 && ak.akmayan.length === ak.akmayan.filter(a => /genlik|soğuk dili/i.test(a)).length && ak.akmayan.length === 2, `${ak.akan} akan, akmayan: ${ak.akmayan.join(" / ")}`);
+      denetle("akinti: sicak ve soguk parcaciklar ciziliyor", ak.sic > 30 && ak.sog > 30, `${ak.sic} sicak, ${ak.sog} soguk piksel`);
       await p.evaluate(() => document.querySelector("#parcacik-ac").click()); await bekle(200);
       await p.evaluate(() => document.querySelector("#katman-levha [data-kapat]")?.click()); await bekle(300);
     }

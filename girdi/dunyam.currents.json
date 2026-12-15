@@ -2,6 +2,7 @@
  "_comment": "Elle tanimli yuzey akintilari. path = [[lon,lat],...]. anomaly_c skaler ya da 12 elemanli aylik dizi (Ocak..Aralik). taper = yol boyunca (baslangictan sona) genlik carpani. width_km = Gauss yaricapi. Anomali ZONAL ORTALAMAYA goredir, mutlak sicaklik degil.",
  "_neden_boyle": "7 Aralik (akinti-iki-jir, sahip: 'akintilari duzeltelim'): gezegen 30 Kasim'dan beri 23.934 saatlik gunle kosuyor. OLCULEN okyanus ustu yillik ortalama zonal ruzgar (1 der, model): isaret degisimleri 27K ve 62K; 0-27K doguludan, 27-62K batidan, 62K ustu doguludan. Dunya'daki gibi IKI jir: subtropik jir ~10-45K (batidan esen ruzgarin en guclu oldugu ~45K ile alize en gucunun ~10K arasi), kutup alti jir 45-62K. Subtropik jirin bati kenari (kitanin DOGU kiyisi) sicak ve kuzeye akar (Golfstrim/Kurosio), dogu kenari (kitanin BATI kiyisi) soguk ve guneye akar (Kaliforniya/Kanarya; sahibin -5 C kiyi Akdeniz'i ayari korundu). Kutup alti jirin bati kenari (dogu kiyisi) soguk (Labrador/Oyasio), dogu kenari (bati kiyisi) sicak (Kuzey Atlantik/Alaska). ESKI (15 saatlik gun, 3 jir; kusak sinirlari 17/37/57K) git gecmisinde. Donus degisirse kusaklar yeniden olculmeli.",
  "_havza": "Tek buyuk okyanus havzasi: kitanin dogu kiyisinden dogu yonunde 180'i gecip bati kiyisina kadar, 265 derece. Havzanin BATI siniri = kitanin DOGU kiyisi (dar/hizli/sicak), havzanin DOGU siniri = kitanin BATI kiyisi (genis/yavas/SOGUK, colleri yaratan taraf).",
+ "_hiz": "14 Aralik (sahip: 'Hiz da ekle'). VARSAYIM: hikayede akinti hizi yok; speed_cm_s yuzey akintisinin eksendeki (cekirdekteki) hizidir, taper ve eksenden uzaklikla (exp(-(d/width)^2)) azalir. Degerler Dunya'daki es turlerin buyukluk mertebesinden: dar, hizli bati kenari (Golfstrim/Kurosio ~100) icin 80; genis, yavas dogu kenari (Kaliforniya/Kanarya ~15-25) icin 20; kutup alti jir bati kenari (Labrador/Oyasio ~25-35) icin 30, dogu kenari (Kuzey Atlantik/Alaska ~20-30) icin 25. Hiz motorun sicaklik hesabina GIRMEZ (yalniz uygulamada hareket ve kartta okunur). speed_cm_s olmayan giris (ekvator soguk dili, ic deniz genligi) akis degildir.",
  "currents": [
   {
    "name": "Subtropik jir batı kenarı - Doğu Kıyı Sıcak Akıntısı",
@@ -75,6 +76,7 @@
     0.0
    ],
    "width_km": 400,
+   "speed_cm_s": 80,
    "note": "24 saatlik gun: 10-45K subtropik jir (Golfstrim/Kuroşio benzeri), kuzeye akar."
   },
   {
@@ -148,6 +150,7 @@
     0.0
    ],
    "width_km": 450,
+   "speed_cm_s": 20,
    "note": "Kaliforniya/Kanarya benzeri, guneye akar; sahibin -5 C kiyi Akdeniz'i ayari korunur."
   },
   {
@@ -212,6 +215,7 @@
     0.0
    ],
    "width_km": 350,
+   "speed_cm_s": 30,
    "note": "Labrador/Oyaşio benzeri, guneye akar."
   },
   {
@@ -268,6 +272,7 @@
     0.0
    ],
    "width_km": 450,
+   "speed_cm_s": 25,
    "note": "Kuzey Atlantik/Alaska akintisi benzeri, kuzeye akar."
   },
   {

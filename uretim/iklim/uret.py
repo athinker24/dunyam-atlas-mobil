@@ -347,7 +347,11 @@ def dolasim(r, g, w, pencere, cikti_dir):
         a = np.asarray(c["anomaly_c"], dtype=float)
         akintilar.append({"ad": c.get("name", ""), "yol": [[round(x, 2), round(y, 2)] for x, y in c["path"]],
                           "anomali": round(float(a.mean()), 2), "genislik_km": float(c["width_km"]),
-                          "taper": c.get("taper", [1.0, 1.0])})
+                          "taper": c.get("taper", [1.0, 1.0]),
+                          "hiz_cm_s": (float(c["speed_cm_s"]) if c.get("speed_cm_s") is not None else None),
+                          # Uygulama yalnız hızı tanımlı akıntıyı hareketlendirir: mevsimsel genlik ayarı ve
+                          # "Akinti degil" yükselim bir akış değildir, yönü anlamsızdır (speed_cm_s yok).
+                          "akar": c.get("speed_cm_s") is not None})
     return {"w": int(wd), "h": int(h), "blok": int(f), "ruzgar_ust": ust, "sst_lo": slo, "sst_hi": shi}, akintilar
 
 
