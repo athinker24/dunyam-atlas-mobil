@@ -3,6 +3,25 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda: `akinti-hareket` (15 Aralık, önizlemede, main'e alınmadı; sahibi: "Akıntıları da hareketli hâle getirelim aynı Gerçek Dünya kısmında olduğu gibi", sonra "Hız da ekle"; `main` (tuval-16k) üstüne)
+
+- **Ne değişti:** Dolaşım katmanında "Hareketli" açıkken sıcak (turuncu) ve soğuk (mavi) akıntı parçacıkları elle çizilen yol
+  boyunca akar. Yol çizildiği Catmull-Rom eğrisinin aynısı; enine dağılım motorun sıcaklık desenindeki Gauss
+  (exp(-(d/genişlik)²)); hız yolun taper'iyle uçlarda zayıflar. Hareketli kipte kesikli çizgi kalkar, yalnız şerit kalır.
+  Noktaya dokununca kartta hız yazar ("~63 cm/s", ekseni ve bu noktadaki değer).
+- **Hız VARSAYIMDIR:** hikâyede akıntı hızı yok. `girdi/dunyam.currents.json` dört akıntıya `speed_cm_s` aldı (`_hiz`
+  notunda gerekçe): subtropik jir batı kenarı 80, doğu kenarı 20, kutup altı jir batı kenarı 30, doğu kenarı 25.
+  Değerler Dünya'daki eş türlerin büyüklük mertebesinden (Golfstrim ~100, Kanarya ~20, Labrador ~30). Hız motorun
+  sıcaklık hesabına girmez; atlasın başka hiçbir katmanı değişmedi (yalnız `atlas.json` `akintilar` alanı).
+  Ekran hızı = 0,4 + 0,0125·cm/s px/kare, gerçek zaman ölçeği değildir.
+- **Akmayanlar:** "Ekvator soğuk dili" (dosyanın kendi notu: akıntı değil yükselim) ve "İç Deniz mevsimsel genlik"
+  `speed_cm_s` almadı, hareketlenmez ve kesikli çizgileri durur. Ekvator dilinin yolu doğuya yönlü; alizelerin gerçek
+  akışı batıya olurdu, bu yüzden akıtılmadı.
+- **Doğrulama:** `uret.py` yeniden koşuldu (yalnız `atlas.json` değişti, dokular aynı), uygulama testi 67/67 (iki yeni
+  denetim: hızlı akıntılar hareketli, sıcak ve soğuk parçacık pikselleri).
+- **Gerçek Dünya'dan fark:** orada akıntı OSCAR benzeri ızgara hız alanından akar; Dünyam'da alan yok, elle çizilmiş
+  dört yol var. Bu yüzden parçacıklar ızgarada değil yolda yaşar.
+
 ## Yayında: `tuval-16k` (14 Aralık main'e alındı, sahibi: "Maine al"; 14 Aralık; sahibi: atlas_ana_paket_6 ve EGRI.md; `main` üstüne)
 
 - **Girdi:** tuval 16k'dan yeniden üretildi (her tuval pikseli 16k ayak izinin metre alan ortalaması, yalnız kara pikselleri);
