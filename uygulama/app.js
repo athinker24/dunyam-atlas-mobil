@@ -142,8 +142,10 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  ayrinti:true, dolZemin:"sst", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", bitkiMod:"biyom", gorunumMod:"dogal"},
+  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", bitkiMod:"biyom", gorunumMod:"dogal"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
+// Dolasim: iki ayri gosterim (Gercek Dunya gibi): ruzgar ya da akinti. Akinti hep deniz sicakligi zemininde.
+const dolZ = () => ayar.akim === "akinti" ? "sst" : ayar.dolZemin;
 // Eylul 2026: birlesik kabartma varsayilan oldu. Eski surumde "editor"
 // kaydedilmis telefonlar bir kez birlesige gecer; sonra secim kullanicinin.
 if(ayar.kabSurum !== 2){ if(ayar.kabartmaKaynak === "editor") ayar.kabartmaKaynak = "bir"; ayar.kabSurum = 2; }
@@ -474,7 +476,7 @@ function gorunumKur(D, katman, donem, bant){
   if(katman==="dolasim"){
     // deniz yuzeyi sicakligi; ince gride aradegerlenir, renk dogrusal
     // zemin: deniz yuzeyi sicakligi (yalniz okyanus) ya da ruzgar hizi (her yer)
-    const k = D.dol, m = donem<0 ? 12 : donem, hizZ = ayar.dolZemin==="hiz";
+    const k = D.dol, m = donem<0 ? 12 : donem, hizZ = dolZ()==="hiz";
     // sabit: deniz suyu -2..32 °C (Gercek Dunya ile ayni), ruzgar 0..20,8 m/s (9 bofor alt siniri); etiketler bofor sinirlarinda
     const alanD = hizZ ? k.hiz[m] : k.sst[m], lo = hizZ ? 0 : -2, hi = hizZ ? 20.8 : 32, dur = RAMPA[hizZ ? "ruzgar" : "sicaklik"];
     for(let i=0;i<N;i++) a[i] = Math.round(Math.max(0, Math.min(1, (dolOrnek(D, alanD, i%D.W, (i/D.W)|0)-lo)/(hi-lo)))*255);
@@ -1115,7 +1117,7 @@ function baslat(J, resimler){
     yedekTuval.width = W; yedekTuval.height = H;
     const c2 = yedekTuval.getContext("2d"), img = c2.createImageData(W, H), px = img.data, dz = hex(OKYANUS_DERIN);
     for(let i=0;i<N;i++){ let c = dz;
-      if(katman==="dolasim"){ const b = gor.a[i]; c = D.land[i] && ayar.dolZemin!=="hiz" ? [94,92,84] : [gor.lut[b*3], gor.lut[b*3+1], gor.lut[b*3+2]]; }
+      if(katman==="dolasim"){ const b = gor.a[i]; c = D.land[i] && dolZ()!=="hiz" ? [94,92,84] : [gor.lut[b*3], gor.lut[b*3+1], gor.lut[b*3+2]]; }
       else if(D.land[i]){ if(katman==="iklim"){ c = [palet[D.kop[i]*4], palet[D.kop[i]*4+1], palet[D.kop[i]*4+2]];
           // yalitilmis sinif: shader'daki gibi otekiler gri-koyu (gece denetimi:
           // yedekte yalitma hic yoktu, butun siniflar gorunuyordu)
@@ -1149,7 +1151,7 @@ function baslat(J, resimler){
         gl.uniform1f(U.uGol, golGL() ? 1 : 0);
         gl.uniform1f(U.uIzole, izole ? kodNo[izole] : 0);
         gl.uniform1f(U.uOlcek, D.doku.olcek);
-        gl.uniform1f(U.uZemin, ayar.dolZemin==="hiz" ? 1 : 0);
+        gl.uniform1f(U.uZemin, dolZ()==="hiz" ? 1 : 0);
         const kk = katDoku(); gl.uniform1f(U.uKat, kk ? 1 : 0); if(kk){ gl.uniform4f(U.uKesit, kk[1][0], kk[1][1], kk[1][2], kk[1][3]); gl.uniform2f(U.uKatBoy, kk[2][0], kk[2][1]); }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if(G.nehirVar() && ayar.su && katman !== "dolasim")
@@ -1196,7 +1198,7 @@ function baslat(J, resimler){
     // Donusum SVG'nin icine degil ogenin kendisine (CSS) verilir: tarayici onu
     // katman olarak kaydirir, yeniden boyamaz. SVG donusumu de her karede
     // boyatiyordu: maliyet JS degil boyamaydi (kaplamasiz 3.7 s, olculdu).
-    if(katman==="dolasim" && D.dol && !ayar.parcacik && cizilen && cizilen.katman === katman && cizilen.donem === donem && harekette()){
+    if(katman==="dolasim" && D.dol && !(ayar.akim !== "akinti" && ayar.parcacik) && cizilen && cizilen.katman === katman && cizilen.donem === donem && harekette()){
       const k = olcek/cizilen.olcek;
       kaplama.style.transform = `translate(${(ox - cizilen.ox*k).toFixed(2)}px,${(oy - cizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
       return; }
@@ -1222,19 +1224,20 @@ function baslat(J, resimler){
     const r = canvas.getBoundingClientRect(), g = gorunen(), km = olcek/((B[2]-B[0])/W*KM_DERECE);   // ekran px / km
     let s = "";
     // akintilar: genisligi kadar soluk bir serit + yonunu gosteren cekirdek cizgi
-    for(const a of D.akintilar){
+    const akimR = ayar.akim !== "akinti";
+    for(const a of akimR ? [] : D.akintilar.filter(akarMi)){   // akmayanlar (yukselim, mevsimsel genlik) akinti degil: cizilmez, kartta kalir
       const p = a.yol.map(([lo,la]) => [ekranX(lo), ekranY(la)]);
       let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
       for(let i=0;i<p.length-1;i++){ const a0=p[Math.max(0,i-1)], a1=p[i], a2=p[i+1], a3=p[Math.min(p.length-1,i+2)];
         d += `C${(a1[0]+(a2[0]-a0[0])/6).toFixed(1)},${(a1[1]+(a2[1]-a0[1])/6).toFixed(1)} ${(a2[0]-(a3[0]-a1[0])/6).toFixed(1)},${(a2[1]-(a3[1]-a1[1])/6).toFixed(1)} ${a2[0].toFixed(1)},${a2[1].toFixed(1)}`; }
       const sicak = a.anomali >= 0, renk = sicak ? "#e39a63" : "#86b9d8";
-      const hareket = ayar.parcacik && parcacik.calisiyor && akarMi(a);   // akan akintiyi parcaciklar gosterir; serit kalir
+      const hareket = parcacik.calisiyor && akarMi(a);   // akan akintiyi parcaciklar gosterir; serit kalir
       s += `<path d="${d}" fill="none" stroke="${renk}" stroke-opacity="${hareket ? ".2" : ".13"}" stroke-linecap="round" stroke-width="${Math.max(6, a.genislik_km*km*1.6).toFixed(1)}">${hareket ? `<title>${a.ad}</title>` : ""}</path>`;
       if(hareket) continue;
       s += `<path d="${d}" fill="none" stroke="#0b1116" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>`
         + `<path d="${d}" fill="none" stroke="${renk}" stroke-width="2" stroke-linecap="round" stroke-dasharray="10 7" marker-end="url(#ak-${sicak?"s":"k"})"><title>${a.ad}</title></path>`;
     }
-    if(!(ayar.parcacik && parcacik.calisiyor)) s += ruzgarCiz(r, g);
+    if(akimR && !(ayar.parcacik && parcacik.calisiyor)) s += ruzgarCiz(r, g);
     return `<defs>${["s","k"].map(t=>`<marker id="ak-${t}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${t==="s"?"#e39a63":"#86b9d8"}"/></marker>`).join("")}</defs>` + s;
   }
 
@@ -1692,6 +1695,17 @@ function baslat(J, resimler){
   function akinTaper(a, poz){ const t = a.taper || [1, 1], x = Math.max(0, Math.min(1, poz))*(t.length-1), i = Math.min(t.length-2, x|0);
     return t[i] + (t[i+1]-t[i])*(x-i); }
 
+  // (lon, lat) noktasina en yakin akinti: {d km, a, dx, dy (yol yonu), hz, hzEks cm/s}; yalniz: sadece akan akintilar
+  function akinBul(lon, lat, yalniz){ const rad = Math.PI/180, c = Math.cos(lat*rad); let ak = null;
+    for(const a of D.akintilar){ if(/genlik/i.test(a.ad) || (yalniz && !akarMi(a))) continue; for(let s = 0; s+1 < a.yol.length; s++){
+      const [x1, y1] = a.yol[s], [x2, y2] = a.yol[s+1], dx = (x2-x1)*c, dy = y2-y1, px = (lon-x1)*c, py = lat-y1, L = dx*dx+dy*dy || 1e-9,
+            t = Math.max(0, Math.min(1, (px*dx+py*dy)/L)), d = Math.hypot(px-t*dx, py-t*dy)*KM_DERECE;
+      if(!ak || d < ak.d) ak = {d, a, dx, dy, hz: null, hzEks: null}; } }
+    if(ak && akarMi(ak.a)){ const y = akinYol(ak.a); let en = 1e18, es = 0;   // yol boyunca en yakin konum
+      for(let q=0;q<y.lo.length;q++){ const dd = Math.hypot((y.lo[q]-lon)*c, y.la[q]-lat); if(dd < en){ en = dd; es = y.cum[q]; } }
+      ak.hzEks = ak.a.hiz_cm_s*akinTaper(ak.a, es/y.uz); ak.hz = ak.hzEks*Math.exp(-Math.pow(ak.d/ak.a.genislik_km, 2)); }
+    return ak; }
+
   const parcacik = (() => {
     const cv = $("#parcacik"), c = cv.getContext("2d");
     let P = null, sayi = 0, calisiyor = false, son = null, sonZaman = 0;
@@ -1704,7 +1718,7 @@ function baslat(J, resimler){
       Q[j] = k; Q[j+1] = s; Q[j+2] = g; Q[j+3] = 0; Q[j+4] = 80 + Math.random()*110; }
     function akKur(){ AK = (D.akintilar || []).filter(akarMi); let top = 0;
       AKA = AK.map(a => top += akinYol(a).uz*a.genislik_km);
-      const n = AK.length ? Math.min(900, Math.round(top/40000)) : 0; Q = new Float32Array(n*5);
+      const n = AK.length ? Math.min(900, Math.round(top/12000)) : 0; Q = new Float32Array(n*5);
       for(let i=0;i<n;i++){ akDogur(i); Q[i*5+3] = Math.random()*Q[i*5+4]; } }
     function akAdim(f){ const n = Q ? Q.length/5 : 0; if(!n) return;
       const kmPx = olcek/((B[2]-B[0])/W*KM_DERECE), g = gorunen(), r = cv.getBoundingClientRect(), K = [[], []];
@@ -1721,7 +1735,7 @@ function baslat(J, resimler){
       K.forEach((q, t) => { c.strokeStyle = t ? "rgba(150,205,235,.92)" : "rgba(244,170,110,.92)"; c.beginPath();
         for(let k=0;k<q.length;k+=4){ c.moveTo(q[k]*dpr, q[k+1]*dpr); c.lineTo(q[k+2]*dpr, q[k+3]*dpr); }
         c.stroke(); }); }
-    const ac = () => katman==="dolasim" && ayar.parcacik && D.dol;
+    const ac = () => katman==="dolasim" && D.dol && (ayar.akim === "akinti" || ayar.parcacik);
     // yalniz gorunen haritada dogar (yatay duzende dokun altina harcanmasin)
     function dogur(i){ const g = gorunen();
       const sx = Math.random()*g.w, sy = g.ust + Math.random()*(g.alt-g.ust);
@@ -1735,7 +1749,7 @@ function baslat(J, resimler){
       get calisiyor(){ return calisiyor; },
       gorunumDegisti(){ const g = ac();
         if(!g){ if(calisiyor){ calisiyor = false; c.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; } return; }
-        const imza = `${ox.toFixed(1)},${oy.toFixed(1)},${olcek.toFixed(4)},${canvas.width},${donem}`;
+        const imza = `${ox.toFixed(1)},${oy.toFixed(1)},${olcek.toFixed(4)},${canvas.width},${donem},${ayar.akim}`;
         if(!calisiyor){ calisiyor = true; cv.hidden = false; sonZaman = 0; kur(); }
         else if(imza !== son){ if(cv.width !== canvas.width) kur(); else c.clearRect(0, 0, cv.width, cv.height);
           for(let i=0;i<sayi;i++) dogur(i); }
@@ -1750,6 +1764,7 @@ function baslat(J, resimler){
         // eski izleri sondur (hedef-icinde: yalniz alfa azalir, renk karismaz)
         c.globalCompositeOperation = "destination-in"; c.fillStyle = `rgba(0,0,0,${Math.pow(0.86, f).toFixed(3)})`; c.fillRect(0, 0, cv.width, cv.height);
         c.globalCompositeOperation = "source-over"; c.lineWidth = 1.1*dpr; c.lineCap = "round";
+        if(ayar.akim === "akinti"){ akAdim(f); return; }   // akinti kipinde yalniz akinti parcaciklari
         const kova = [[], [], []];   // hiza gore uc parlaklik; ayni stille toplu cizim hizli
         for(let i=0;i<sayi;i++){ const j = i*4, x = P[j], y = P[j+1];
           if((P[j+2] += f) > P[j+3] || x < 0 || y < 0 || x > W-1 || y > H-1){ dogur(i); continue; }
@@ -1762,7 +1777,6 @@ function baslat(J, resimler){
           for(let q=0;q<a.length;q+=4){ if(a[q+1] < g.ust || a[q+1] > g.alt) continue;
             c.moveTo(a[q]*dpr, a[q+1]*dpr); c.lineTo(a[q+2]*dpr, a[q+3]*dpr); }
           c.stroke(); });
-        akAdim(f);
       },
     };
   })();
@@ -1858,7 +1872,7 @@ function baslat(J, resimler){
 
   /* --- görünüm önbelleği: aynı katman/ay/seçenek ikinci kez hesaplanmaz (ay taraması anında) --- */
   const gorOnb = new Map();
-  const gorAnahtar = (k, d) => `${k}|${d}|${ayar.bant}|${k === "sicaklik" ? ayar.sicMod : ""}|${k === "dolasim" ? ayar.dolZemin : ""}`;
+  const gorAnahtar = (k, d) => `${k}|${d}|${ayar.bant}|${k === "sicaklik" ? ayar.sicMod : ""}|${k === "dolasim" ? dolZ() : ""}`;
   function gorAl(k, d){ const a = gorAnahtar(k, d); let g = gorOnb.get(a);
     if(!g){ g = gorunumKur(D, k, d, ayar.bant); gorOnb.set(a, g); if(gorOnb.size > 60) gorOnb.delete(gorOnb.keys().next().value); }
     return g; }
@@ -2002,7 +2016,7 @@ function baslat(J, resimler){
       sicaklik: (gunlukAl(D) ? SIC_AD[ayar.sicMod] || "" : "") + (ay || "yıllık ortalama"),
       yagis: ay || "yıllık toplam",
       kar: ay ? `${ay} ortasında yerdeki kar` : "kar örtülü ay sayısı",
-      dolasim: (ayar.dolZemin === "hiz" ? "rüzgâr hızı" : "deniz sıcaklığı") + " · " + (ay || "yıllık"),
+      dolasim: (ayar.akim === "akinti" ? "akıntı" : dolZ() === "hiz" ? "rüzgâr hızı" : "rüzgâr · deniz sıcaklığı") + " · " + (ay || "yıllık"),
       arazi: m === "levha" ? "sınırlar ve volkanlar" : m === "bitki" ? (bitkiYapi() ? "örtü yapısı · ağaç, çalı, ot" : "iklime göre doğal örtü") : m === "toprak" ? "WRB toprak türleri" : m === "gorunum" ? (gorunumTur() ? "görünüm türleri · her tür kendi renginde" : "yer şekli, kaya, bitki ve iklimin bileşimi") : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
@@ -2098,11 +2112,15 @@ function baslat(J, resimler){
       return;
     }
     const o = gor.olcek;
-    const dolNot = katman==="dolasim" ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Zemin">`
-      + `<button role="radio" data-zemin="sst" aria-checked="${ayar.dolZemin!=="hiz"}">Deniz sıcaklığı</button>`
-      + `<button role="radio" data-zemin="hiz" aria-checked="${ayar.dolZemin==="hiz"}">Rüzgâr hızı</button></div>`
-      + `<button class="canli" id="parcacik-ac" aria-pressed="${ayar.parcacik}">Hareketli</button></div>`
-      + `<div class="dol-not"><span><i class="ok-ruzgar"></i>rüzgâr</span><span><i class="ak s"></i>sıcak akıntı</span><span><i class="ak k"></i>soğuk akıntı</span></div>` : "";
+    const dolAk = ayar.akim === "akinti";
+    const dolNot = katman==="dolasim" ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Gösterim">`
+      + `<button role="radio" data-akim="ruzgar" aria-checked="${!dolAk}">Rüzgâr</button>`
+      + `<button role="radio" data-akim="akinti" aria-checked="${dolAk}">Akıntı</button></div></div>`
+      + (dolAk ? "" : `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Zemin">`
+        + `<button role="radio" data-zemin="sst" aria-checked="${ayar.dolZemin!=="hiz"}">Deniz sıcaklığı</button>`
+        + `<button role="radio" data-zemin="hiz" aria-checked="${ayar.dolZemin==="hiz"}">Rüzgâr hızı</button></div>`
+        + `<button class="canli" id="parcacik-ac" aria-pressed="${ayar.parcacik}">Hareketli</button></div>`)
+      + `<div class="dol-not">${dolAk ? `<span><i class="ak s"></i>sıcak akıntı</span><span><i class="ak k"></i>soğuk akıntı</span>` : `<span><i class="ok-ruzgar"></i>rüzgâr</span>`}</div>` : "";
     // sicaklik: ortalama / gunduz / gece (gunlukHazirla); tepe ve dip yalniz kartta (2 Aralik)
     const sicNot = katman==="sicaklik" && gunlukAl(D) ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Sıcaklık türü">`
       + [["ort","Ortalama"],["gunduz","Gündüz"],["gece","Gece"]].map(([k,t]) =>
@@ -2228,6 +2246,8 @@ function baslat(J, resimler){
     if(am){ ayar.araziMod = am.dataset.arazimod; ayarYaz(); katmanSec("arazi"); ciz(); }
     if(sm){ ayar.sicMod = sm.dataset.sicmod; ayarYaz(); katmanSec("sicaklik"); }
     if(z){ ayar.dolZemin = z.dataset.zemin; ayarYaz(); katmanSec("dolasim"); }
+    const ak = e.target.closest("[data-akim]");
+    if(ak){ ayar.akim = ak.dataset.akim; ayarYaz(); katmanSec("dolasim"); aciklamaYaz(); }
     if(p){ ayar.parcacik = !ayar.parcacik; ayarYaz(); aciklamaYaz(); ciz(); }
   });
 
@@ -2413,6 +2433,11 @@ function baslat(J, resimler){
       const bas = ay === null ? (K.kalici[0] ? "Kalıcı kar (buzul)" : K.ortu[0] ? `${K.ortu[0]} ay kar örtüsü` : K.yagar[0].some(Boolean) ? "Kar tutunmaz" : "Kar yok")
         : (K.swe[ay][0] >= ORTU_ESIK ? `${bin(K.swe[ay][0])} mm su (kar)` : "Yerde kar yok");
       return {renk: KPAL[I.kod], bas, alt: `${ay === null ? "yıllık" : AYLAR[ay] + " ortası"} · ${I.kod}`}; }
+    if(katman === "dolasim" && D.dol && ayar.akim === "akinti"){ const ak = akinBul(n.lon, n.lat, true);
+      if(ak && ak.d < ak.a.genislik_km){ const ad = ak.a.ad.includes(" - ") ? ak.a.ad.split(" - ").slice(1).join(" - ") : ak.a.ad,
+          yon = YONE[Math.round(((Math.atan2(ak.dx, ak.dy)*180/Math.PI) + 360) % 360 / 45) % 8];
+        return {renk: ak.a.anomali >= 0 ? "#e39a63" : "#86b9d8", bas: `~${Math.round(ak.hz)} cm/s akıntı`, alt: `${yon} · ${ak.a.anomali >= 0 ? "sıcak" : "soğuk"} · ${ad}`}; }
+      return {renk: KPAL[I.kod], bas: "Akıntı yok", alt: `${ay === null ? "yıllık" : AYLAR[ay]} · ${I.kod}`}; }
     if(katman === "dolasim" && D.dol){ const x = i%W, y = (i/W)|0, mm = ay === null ? 12 : ay, hz = dolOrnek(D, D.dol.hiz[mm], x, y);
       return {renk: KPAL[I.kod], bas: `${r1(hz)} m/s · ${beaufort(hz)} bofor`, alt: `${ay === null ? "yıllık ortalama" : AYLAR[ay]} rüzgâr · ${I.kod}`}; }
     if(m === "levha" && TK){ const L = TK.levhalar[TK.levhaAt(n.lon, n.lat)];
@@ -2644,17 +2669,8 @@ function baslat(J, resimler){
     }
     // akinti: yola en yakin nokta; genisligin yarisi icindeyse "icinde"
     // ("Ic Deniz - mevsimsel genlik" bir akinti degil, mevsimsel sicaklik ayari)
-    let ak = null;
-    for(const a of D.akintilar){ if(/genlik/i.test(a.ad)) continue; for(let s = 0; s+1 < a.yol.length; s++){
-      const [x1, y1] = a.yol[s], [x2, y2] = a.yol[s+1], c = Math.cos(lat*rad);
-      const dx = (x2-x1)*c, dy = y2-y1, px = (lon-x1)*c, py = lat-y1, L = dx*dx+dy*dy || 1e-9;
-      const t = Math.max(0, Math.min(1, (px*dx+py*dy)/L)), d = Math.hypot(px-t*dx, py-t*dy)*KM_DERECE;
-      if(!ak || d < ak.d) ak = {d, a, dx, dy}; } }
+    const ak = akinBul(lon, lat), hz = ak ? ak.hz : null, hzEks = ak ? ak.hzEks : null;
     if(ak && ak.d < ak.a.genislik_km){
-      let hz = null, hzEks = null;   // bu noktada ve eksende cm/s (yalniz hizi tanimli akintida)
-      if(akarMi(ak.a)){ const y = akinYol(ak.a), cs = Math.cos(lat*rad); let en = 1e18, es = 0;   // yol boyunca en yakin konum
-        for(let q=0;q<y.lo.length;q++){ const dd = Math.hypot((y.lo[q]-lon)*cs, y.la[q]-lat); if(dd < en){ en = dd; es = y.cum[q]; } }
-        hzEks = ak.a.hiz_cm_s*akinTaper(ak.a, es/y.uz); hz = hzEks*Math.exp(-Math.pow(ak.d/ak.a.genislik_km, 2)); }
       const ad = ak.a.ad.includes(" - ") ? ak.a.ad.split(" - ").slice(1).join(" - ") : ak.a.ad;
       const akYon = YONE[Math.round(((Math.atan2(ak.dx, ak.dy)/rad) + 360) % 360 / 45) % 8];
       satirlar.push(kalem("Akıntı", `${ak.a.anomali >= 0 ? "sıcak" : "soğuk"}, ${ak.d < ak.a.genislik_km/2 ? "içinde" : `~${kmYaz(ak.d)} km uzakta`}${hz !== null ? ` · ~${Math.round(hz)} cm/s` : ""}`,
