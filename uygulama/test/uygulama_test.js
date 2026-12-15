@@ -294,7 +294,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
       await kad2("Rüzgâr"); await bekle(500);
       await p.waitForFunction(() => document.querySelectorAll("#kaplama path.ruzgar").length > 0, null, { timeout: 5000 }).catch(() => {});
       const d = await p.evaluate(() => ({ cizgi: [...document.querySelectorAll("#kaplama path.ruzgar")].reduce((t, e) => t + e.getAttribute("d").split("M").length - 1, 0),
-        akinti: document.querySelectorAll("#kaplama marker").length ? window.__atlas.D.akintilar.length : 0 }));
+        akinti: document.querySelectorAll("#kaplama path[marker-end]").length }));   // marker tanimlari hep var; okli akinti yolu sayilir
       denetle("ruzgar: yalniz ruzgar cizgileri, akintilar ayri gosterimde", d.cizgi > 20 && d.akinti === 0, `${d.cizgi} parca, ${d.akinti} akinti`);
       await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(400);
       await p.evaluate(() => document.querySelector("#parcacik-ac").click()); await bekle(1200);
