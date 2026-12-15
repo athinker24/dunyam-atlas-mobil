@@ -5,7 +5,11 @@ Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
 
 ## Dalda: `akinti-hareket` (15 Aralık, önizlemede, main'e alınmadı; sahibi: "Akıntıları da hareketli hâle getirelim aynı Gerçek Dünya kısmında olduğu gibi", sonra "Hız da ekle"; `main` (tuval-16k) üstüne)
 
-- **Ne değişti:** Dolaşım katmanında "Hareketli" açıkken sıcak (turuncu) ve soğuk (mavi) akıntı parçacıkları elle çizilen yol
+- **İki ayrı gösterim** (15 Aralık, sahibi: "Direkt gerçek dünyadaki yaptığın gibi iki başlık ikisi de ayrı olsun"): Dolaşım
+  panelinde Rüzgâr | Akıntı seçici. Rüzgâr'da yalnız rüzgâr (zemin seçimi ve Hareketli düğmesi eskisi gibi), akıntı çizilmez.
+  Akıntı'da yalnız akıntı, parçacıklar kendiliğinden akar, zemin deniz sıcaklığı, balon "~63 cm/s akıntı" ve yön gösterir.
+  Akmayan iki giriş (ekvator soğuk dili, iç deniz genliği) Akıntı gösteriminde de çizilmez, yalnız ayrıntı kartında kalır.
+- **Ne değişti:** Akıntı gösteriminde sıcak (turuncu) ve soğuk (mavi) akıntı parçacıkları elle çizilen yol
   boyunca akar. Yol çizildiği Catmull-Rom eğrisinin aynısı; enine dağılım motorun sıcaklık desenindeki Gauss
   (exp(-(d/genişlik)²)); hız yolun taper'iyle uçlarda zayıflar. Hareketli kipte kesikli çizgi kalkar, yalnız şerit kalır.
   Noktaya dokununca kartta hız yazar ("~63 cm/s", ekseni ve bu noktadaki değer).
@@ -17,8 +21,8 @@ Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
 - **Akmayanlar:** "Ekvator soğuk dili" (dosyanın kendi notu: akıntı değil yükselim) ve "İç Deniz mevsimsel genlik"
   `speed_cm_s` almadı, hareketlenmez ve kesikli çizgileri durur. Ekvator dilinin yolu doğuya yönlü; alizelerin gerçek
   akışı batıya olurdu, bu yüzden akıtılmadı.
-- **Doğrulama:** `uret.py` yeniden koşuldu (yalnız `atlas.json` değişti, dokular aynı), uygulama testi 67/67 (iki yeni
-  denetim: hızlı akıntılar hareketli, sıcak ve soğuk parçacık pikselleri).
+- **Doğrulama:** `uret.py` yeniden koşuldu (yalnız `atlas.json` değişti, dokular aynı), uygulama testi 69/69 (dört yeni
+  denetim: hızlı akıntılar hareketli, sıcak ve soğuk parçacık pikselleri, iki gösterimin ayrılığı).
 - **Gerçek Dünya'dan fark:** orada akıntı OSCAR benzeri ızgara hız alanından akar; Dünyam'da alan yok, elle çizilmiş
   dört yol var. Bu yüzden parçacıklar ızgarada değil yolda yaşar.
 
