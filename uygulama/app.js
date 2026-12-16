@@ -1738,15 +1738,24 @@ function baslat(J, resimler){
         // Adim gecen sureyle olceklenir; arka plandan donuste sicrama olmasin
         // diye 3 kareyle sinirli.
         const simdi = performance.now(), f = sonZaman ? Math.min(3, Math.max(0.25, (simdi - sonZaman)/16.67)) : 1; sonZaman = simdi;
-        // akinti: ayni parcaciklar akinti alaninda; hiz carpani 20 kat (Gercek Dunya ile ayni oran: 0.9 / 0.045)
+        // akinti: ayni parcaciklar akinti alaninda; hiz carpani ruzgarin ~13 kati (Gercek Dunya 20; hizli kiyi akintilari ekrandan firlamasin)
         const ak = akintiKip(), m = donem<0 ? 12 : donem, U = ak ? D.dol.au[m] : D.dol.u[m], V = ak ? D.dol.av[m] : D.dol.v[m],
-              ust = ak ? 0.6 : D.dol.ruzgar_ust, k = (ak ? 7.6 : 0.38)*f/olcek;
+              ust = ak ? 0.6 : D.dol.ruzgar_ust, k = (ak ? 5 : 0.38)*f/olcek;
         // eski izleri sondur (hedef-icinde: yalniz alfa azalir, renk karismaz)
         c.globalCompositeOperation = "destination-in"; c.fillStyle = `rgba(0,0,0,${Math.pow(0.86, f).toFixed(3)})`; c.fillRect(0, 0, cv.width, cv.height);
         c.globalCompositeOperation = "source-over"; c.lineWidth = 1.1*dpr; c.lineCap = "round";
         const kova = [[], [], []];   // hiza gore uc parlaklik; ayni stille toplu cizim hizli
         for(let i=0;i<sayi;i++){ const j = i*4, x = P[j], y = P[j+1];
           if((P[j+2] += f) > P[j+3] || x < 0 || y < 0 || x > W-1 || y > H-1){ dogur(i); continue; }
+          if(ak){   // akinti: hizli akintida uzun adim kirik cizgi yapmasin; 3 alt adim, orta nokta (RK2) ile egriyi izler
+            let px = x, py = y, h = 0; const kk = k/3;
+            for(let a=0;a<3;a++){ const u0 = dolOrnek(D, U, px, py), v0 = dolOrnek(D, V, px, py),
+                mx = px + u0*kk/2, my = py - v0*kk/2, u1 = dolOrnek(D, U, mx, my), v1 = dolOrnek(D, V, mx, my),
+                qx = px + u1*kk, qy = py - v1*kk; h = Math.hypot(u1, v1);
+              kova[h < ust*0.25 ? 0 : h < ust*0.5 ? 1 : 2].push(ox + (px+0.5)*olcek, oy + (py+0.5)*olcek, ox + (qx+0.5)*olcek, oy + (qy+0.5)*olcek);
+              px = qx; py = qy; }
+            if(h < 0.005 || !denizMi(px, py)){ dogur(i); continue; }   // karaya ya da durgun suya varan yeniden dogar
+            P[j] = px; P[j+1] = py; continue; }
           const u = dolOrnek(D, U, x, y), v = dolOrnek(D, V, x, y), h = Math.hypot(u, v);
           const nx = x + u*k, ny = y - v*k;   // ekranda ~0.38 px/kare her m/s icin
           kova[h < ust*0.25 ? 0 : h < ust*0.5 ? 1 : 2].push(ox + (x+0.5)*olcek, oy + (y+0.5)*olcek, ox + (nx+0.5)*olcek, oy + (ny+0.5)*olcek);

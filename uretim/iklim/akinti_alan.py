@@ -140,29 +140,59 @@ def yuzey_akinti(u, v, kara, lat, lon, omega, R, wraps, isaret=1, prm=None):
     return us, vs
 
 
+def _egri(pts, S=8):
+    """Yolun uygulamada çizildiği Catmull-Rom eğrisi (uygulama/app.js akinYol ile aynı), S ara nokta/parça."""
+    p = np.asarray(pts, float); n = len(p); out = []
+    for i in range(n - 1):
+        a0, a1, a2, a3 = p[max(0, i - 1)], p[i], p[i + 1], p[min(n - 1, i + 2)]
+        c1, c2 = a1 + (a2 - a0) / 6, a2 - (a3 - a1) / 6
+        for k in range(S):
+            t = k / S; u = 1 - t
+            out.append(u**3 * a1 + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t**3 * a2)
+    out.append(p[-1])
+    return np.array(out)
+
+
+def yumusat(us, vs, kara, sigma=1.0):
+    """Alanı denizde Gauss ile yumuşatır (kara hücreleri ağırlığa girmez): tek hücrelik kıyı
+    sıçramaları ve parça köşeleri parçacık izinde kırık çizgi yapmasın."""
+    from scipy import ndimage
+    d = (~kara).astype(float)
+    n = ndimage.gaussian_filter(d, sigma, mode=("nearest", "wrap"))
+    f = lambda a: np.where(kara, 0.0, ndimage.gaussian_filter(a * d, sigma, mode=("nearest", "wrap")) / np.maximum(n, 1e-6))
+    return np.stack([f(a) for a in us]), np.stack([f(a) for a in vs])
+
+
 def elle_akintilar(us, vs, kara, lat, lon, akintilar, R_km, wraps):
     """Sahibin elle çizdiği akıntılar (girdi/dunyam.currents.json) alana işlenir:
     hızı tanımlı (speed_cm_s) her akıntı kendi yolu boyunca, motorun sıcaklık
     desenindeki ağırlıkla (taper · exp(-(d/genişlik)²)) alanın yerini alır.
-    Böylece deniz sıcaklığını belirleyen akıntı haritadaki akışta da görünür.
-    Hızı olmayan girişler (yükselim, mevsimsel genlik) akış değildir, işlenmez."""
+    Yön, yolun uygulamada çizildiği yumuşak eğriden; parçaların katkısı ağırlıklı
+    ortalamayla birleşir (köşede yön sıçramaz). Hızı olmayan girişler (yükselim,
+    mevsimsel genlik) akış değildir, işlenmez."""
     from motor.temperature import _segment_distance_km
     lon2 = np.broadcast_to(lon[None, :], kara.shape); lat2 = np.broadcast_to(lat[:, None], kara.shape)
-    agirlik = np.zeros(kara.shape); eu = np.zeros(kara.shape); ev = np.zeros(kara.shape)
+    top_w = np.zeros(kara.shape); eu = np.zeros(kara.shape); ev = np.zeros(kara.shape); en = np.zeros(kara.shape)
     for c in akintilar:
         if c.get("speed_cm_s") is None:
             continue
-        pts = c["path"]; w = float(c["width_km"]); hz = float(c["speed_cm_s"]) / 100
+        pts = _egri(c["path"]); w = float(c["width_km"]); hz = float(c["speed_cm_s"]) / 100
         taper = np.asarray(c.get("taper", [1.0, 1.0]), float)
         lens = [_segment_distance_km(lon2[:1, :1], lat2[:1, :1], pts[i], pts[i + 1], wraps, R_km)[2] for i in range(len(pts) - 1)]
         cum = np.concatenate([[0.0], np.cumsum(lens)]); top = max(cum[-1], 1e-9)
         for i in range(len(pts) - 1):
+            if lens[i] < 1e-6:
+                continue
             d, t, _ = _segment_distance_km(lon2, lat2, pts[i], pts[i + 1], wraps, R_km)
             a = np.interp((cum[i] + t * lens[i]) / top, np.linspace(0, 1, taper.size), taper) * np.exp(-((d / w) ** 2))
             dl = (pts[i + 1][0] - pts[i][0] + 180) % 360 - 180 if wraps else pts[i + 1][0] - pts[i][0]
             tx = dl * np.cos(np.radians((pts[i][1] + pts[i + 1][1]) / 2)); ty = pts[i + 1][1] - pts[i][1]
             n = np.hypot(tx, ty) or 1.0
-            m = a > agirlik
-            agirlik[m] = a[m]; eu[m] = hz * tx / n; ev[m] = hz * ty / n
-    agirlik = np.where(kara, 0.0, agirlik)
+            # yakin parcalar baskin: ortalama agirligi a^4 (en yakin parcanin yonu, komsulariyla yumusak gecis)
+            q = a ** 4
+            top_w += q; eu += q * hz * tx / n; ev += q * hz * ty / n
+            en = np.maximum(en, a)
+    m = top_w > 1e-12
+    eu = np.where(m, eu / np.maximum(top_w, 1e-12), 0.0); ev = np.where(m, ev / np.maximum(top_w, 1e-12), 0.0)
+    agirlik = np.where(kara, 0.0, en)
     return us * (1 - agirlik) + eu * agirlik, vs * (1 - agirlik) + ev * agirlik

@@ -365,6 +365,7 @@ def dolasim(r, g, w, pencere, cikti_dir):
                                       w.radius_m, g.wraps, w.rotation_sign)
     au, av = akinti_alan.elle_akintilar(au, av, gkara, glat, glon, temperature.load_currents(w),
                                         w.radius_km, g.wraps)
+    au, av = akinti_alan.yumusat(au, av, gkara)
     by, bx = (y0 - oy) // f, (x0 - ox) // f
     au, av = au[:, by:by + h, bx:bx + wd], av[:, by:by + h, bx:bx + wd]
     ak_ust = float(np.ceil(max(np.abs(au).max(), np.abs(av).max()) * 10) / 10)
