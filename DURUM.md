@@ -3,28 +3,27 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda: `akinti-hareket` (15 Aralık, önizlemede, main'e alınmadı; sahibi: "Akıntıları da hareketli hâle getirelim aynı Gerçek Dünya kısmında olduğu gibi", sonra "Hız da ekle"; `main` (tuval-16k) üstüne)
+## Dalda: `akinti-hareket` (15-16 Aralık, önizlemede, main'e alınmadı; `main` (tuval-16k) üstüne)
 
-- **İki ayrı gösterim** (15 Aralık, sahibi: "Direkt gerçek dünyadaki yaptığın gibi iki başlık ikisi de ayrı olsun"): Dolaşım
-  panelinde Rüzgâr | Akıntı seçici. Rüzgâr'da yalnız rüzgâr (zemin seçimi ve Hareketli düğmesi eskisi gibi), akıntı çizilmez.
-  Akıntı'da yalnız akıntı, parçacıklar kendiliğinden akar, zemin deniz sıcaklığı, balon "~63 cm/s akıntı" ve yön gösterir.
-  Akmayan iki giriş (ekvator soğuk dili, iç deniz genliği) Akıntı gösteriminde de çizilmez, yalnız ayrıntı kartında kalır.
-- **Ne değişti:** Akıntı gösteriminde sıcak (turuncu) ve soğuk (mavi) akıntı parçacıkları elle çizilen yol
-  boyunca akar. Yol çizildiği Catmull-Rom eğrisinin aynısı; enine dağılım motorun sıcaklık desenindeki Gauss
-  (exp(-(d/genişlik)²)); hız yolun taper'iyle uçlarda zayıflar. Hareketli kipte kesikli çizgi kalkar, yalnız şerit kalır.
-  Noktaya dokununca kartta hız yazar ("~63 cm/s", ekseni ve bu noktadaki değer).
-- **Hız VARSAYIMDIR:** hikâyede akıntı hızı yok. `girdi/dunyam.currents.json` dört akıntıya `speed_cm_s` aldı (`_hiz`
-  notunda gerekçe): subtropik jir batı kenarı 80, doğu kenarı 20, kutup altı jir batı kenarı 30, doğu kenarı 25.
-  Değerler Dünya'daki eş türlerin büyüklük mertebesinden (Golfstrim ~100, Kanarya ~20, Labrador ~30). Hız motorun
-  sıcaklık hesabına girmez; atlasın başka hiçbir katmanı değişmedi (yalnız `atlas.json` `akintilar` alanı).
-  Ekran hızı = 0,4 + 0,0125·cm/s px/kare, gerçek zaman ölçeği değildir.
-- **Akmayanlar:** "Ekvator soğuk dili" (dosyanın kendi notu: akıntı değil yükselim) ve "İç Deniz mevsimsel genlik"
-  `speed_cm_s` almadı, hareketlenmez ve kesikli çizgileri durur. Ekvator dilinin yolu doğuya yönlü; alizelerin gerçek
-  akışı batıya olurdu, bu yüzden akıtılmadı.
-- **Doğrulama:** `uret.py` yeniden koşuldu (yalnız `atlas.json` değişti, dokular aynı), uygulama testi 69/69 (dört yeni
-  denetim: hızlı akıntılar hareketli, sıcak ve soğuk parçacık pikselleri, iki gösterimin ayrılığı).
-- **Gerçek Dünya'dan fark:** orada akıntı OSCAR benzeri ızgara hız alanından akar; Dünyam'da alan yok, elle çizilmiş
-  dört yol var. Bu yüzden parçacıklar ızgarada değil yolda yaşar.
+Sahibinin istekleri sırayla: "Akıntıları da hareketli hâle getirelim aynı Gerçek Dünya kısmında olduğu gibi", "Hız da
+ekle", "Direkt gerçek dünyadaki yaptığın gibi iki başlık ikisi de ayrı olsun", "Hani bütün dünya sularını kaplayan akıntı
+görüntüleri varya, o şekilde", "Çok kaba bu çizgiler".
+
+- **Dolaşım paneli iki ayrı gösterim:** Rüzgâr | Akıntı. Rüzgâr'da yalnız rüzgâr (zemin seçimi ve Hareketli düğmesi
+  eskisi gibi). Akıntı'da parçacıklar bütün denizde kendiliğinden akar (Gerçek Dünya'daki şamandıra akıntısı gibi),
+  zemin deniz sıcaklığı; balon ve kart noktadaki cm/s ve yönü okur.
+- **Akıntı alanı hesaplanır** (`uretim/iklim/akinti_alan.py`, yöntem ve ayar `uretim/iklim/README.md`): motorun aylık
+  rüzgârından Stommel jiri + Ekman sürüklenmesi, gezegen çapında tek kural, katsayılar gerçek Dünya'da şamandıra
+  verisiyle ayarlandı (u-v ilişkisi r 0,56, yön uyumu 0,64, hız oranı 1,06). Çıktı `data/akinti.png` (`uret.py`, veri.yml
+  kendisi üretir). Motorun sıcaklık hesabına GİRMEZ; deniz sıcaklığını hâlâ elle çizilen akıntılar belirler.
+- **Elle çizilen dört akıntı alana işlenir:** yolun yumuşak eğrisi boyunca, motorun sıcaklık desenindeki ağırlıkla.
+  Hızları VARSAYIM (`girdi/dunyam.currents.json` `_hiz`: 80, 20, 30, 25 cm/s). Ekvator soğuk dili ve iç deniz genliği
+  akış değil, işlenmez.
+- **Kaba çizgi düzeltmesi:** yol köşelerinde yön sıçraması ve tek hücrelik kıyı sıçramaları giderildi (eğri yol,
+  ağırlıklı ortalama, 1 hücre Gauss); parçacıklar 3 alt adım ve orta nokta yöntemiyle ilerler. En hızlı hücre 151 → 92 cm/s.
+- **Sınır:** Dünyam'ın motor rüzgârı açık denizde boylamca düzgün, bu yüzden uzak denizde akıntı kuşaklı; yapı kıyılarda
+  ve elle çizilen akıntılarda. Adalar çevresindeki net dolaşım çözülmez.
+- `sw.js` `AD` v33 (`akinti.png` önbellekte), `yayinla.sh` `akinti.png`'yi kopyalar. Uygulama testi 69/69.
 
 ## Yayında: `tuval-16k` (14 Aralık main'e alındı, sahibi: "Maine al"; 14 Aralık; sahibi: atlas_ana_paket_6 ve EGRI.md; `main` üstüne)
 
