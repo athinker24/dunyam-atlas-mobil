@@ -2099,7 +2099,7 @@ function baslat(J, resimler){
         + `<button role="radio" data-zemin="sst" aria-checked="${ayar.dolZemin!=="hiz"}">Deniz sıcaklığı</button>`
         + `<button role="radio" data-zemin="hiz" aria-checked="${ayar.dolZemin==="hiz"}">Rüzgâr hızı</button></div>`
         + `<button class="canli" id="parcacik-ac" aria-pressed="${ayar.parcacik}">Hareketli</button></div>`)
-      + `<div class="dol-not">${dolAk ? `<span><i class="ok-akinti"></i>yüzey akıntısı · rüzgârdan, elle çizilen sıcak ve soğuk akıntılar işlenmiş</span>` : `<span><i class="ok-ruzgar"></i>rüzgâr</span>`}</div>` : "";
+      + `<div class="dol-not">${dolAk ? `<span><i class="ok-akinti"></i>yüzey akıntısı</span>` : `<span><i class="ok-ruzgar"></i>rüzgâr</span>`}</div>` : "";
     // sicaklik: ortalama / gunduz / gece (gunlukHazirla); tepe ve dip yalniz kartta (2 Aralik)
     const sicNot = katman==="sicaklik" && gunlukAl(D) ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Sıcaklık türü">`
       + [["ort","Ortalama"],["gunduz","Gündüz"],["gece","Gece"]].map(([k,t]) =>
