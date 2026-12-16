@@ -1670,6 +1670,14 @@ function baslat(J, resimler){
      "hangi elle cizilmis akintinin icindesin" sorusu icin. */
   function akarMi(a){ return a.hiz_cm_s != null; }
   const akintiKip = () => ayar.akim === "akinti" && !!(D.dol && D.dol.au);
+  // akinti.png acilista yuklenemediyse (zayif baglanti, eski onbellek) Akinti secilince yeniden dener;
+  // olmazsa sessiz kalmaz, panelde soyler
+  let akYukleniyor = null, akHata = false;
+  function akintiGerekirseYukle(elle){
+    if((akHata && !elle) || ayar.akim !== "akinti" || !D.dol || D.dol.au || akYukleniyor || !D.R.dolasim || !D.R.dolasim.akinti_ust) return;
+    akYukleniyor = resimYukle("data/akinti.png?r=" + Date.now()).then(im => {
+      resimler.akinti = im; D.dol = dolasimHazirla(D, resimler.dolasim, im); akHata = !D.dol.au;
+    }).catch(() => { akHata = true; }).finally(() => { akYukleniyor = null; if(katman === "dolasim"){ aciklamaYaz(); ciz(); } }); }
   // (lon, lat) noktasinda akinti alani [u, v] m/s (ay: 0-11, 12 yil); veri yoksa null
   function akAlan(lon, lat, ay){ const k = D.dol; if(!k || !k.au) return null;
     const x = (lon-B[0])/(B[2]-B[0])*W - 0.5, y = (B[3]-lat)/(B[3]-B[1])*H - 0.5;
@@ -2101,6 +2109,7 @@ function baslat(J, resimler){
     }
     const o = gor.olcek;
     const dolAk = ayar.akim === "akinti";
+    if(katman === "dolasim" && dolAk) akintiGerekirseYukle();
     const dolNot = katman==="dolasim" ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Gösterim">`
       + `<button role="radio" data-akim="ruzgar" aria-checked="${!dolAk}">Rüzgâr</button>`
       + `<button role="radio" data-akim="akinti" aria-checked="${dolAk}">Akıntı</button></div></div>`
@@ -2108,6 +2117,7 @@ function baslat(J, resimler){
         + `<button role="radio" data-zemin="sst" aria-checked="${ayar.dolZemin!=="hiz"}">Deniz sıcaklığı</button>`
         + `<button role="radio" data-zemin="hiz" aria-checked="${ayar.dolZemin==="hiz"}">Rüzgâr hızı</button></div>`
         + `<button class="canli" id="parcacik-ac" aria-pressed="${ayar.parcacik}">Hareketli</button></div>`)
+      + (dolAk && !(D.dol && D.dol.au) ? `<p class="not">${akHata || !(D.R.dolasim && D.R.dolasim.akinti_ust) ? "Akıntı verisi yüklenemedi (data/akinti.png). Bağlantıyı denetleyip sayfayı yenile." : "Akıntı verisi yükleniyor…"}</p>` : "")
       + `<div class="dol-not">${dolAk ? `<span><i class="ok-akinti"></i>yüzey akıntısı</span>` : `<span><i class="ok-ruzgar"></i>rüzgâr</span>`}</div>` : "";
     // sicaklik: ortalama / gunduz / gece (gunlukHazirla); tepe ve dip yalniz kartta (2 Aralik)
     const sicNot = katman==="sicaklik" && gunlukAl(D) ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Sıcaklık türü">`
@@ -2235,7 +2245,7 @@ function baslat(J, resimler){
     if(sm){ ayar.sicMod = sm.dataset.sicmod; ayarYaz(); katmanSec("sicaklik"); }
     if(z){ ayar.dolZemin = z.dataset.zemin; ayarYaz(); katmanSec("dolasim"); }
     const ak = e.target.closest("[data-akim]");
-    if(ak){ ayar.akim = ak.dataset.akim; ayarYaz(); katmanSec("dolasim"); aciklamaYaz(); }
+    if(ak){ ayar.akim = ak.dataset.akim; ayarYaz(); katmanSec("dolasim"); aciklamaYaz(); akintiGerekirseYukle(true); }
     if(p){ ayar.parcacik = !ayar.parcacik; ayarYaz(); aciklamaYaz(); ciz(); }
   });
 
