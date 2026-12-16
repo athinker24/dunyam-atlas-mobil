@@ -315,6 +315,10 @@ def dolasim(r, g, w, pencere, cikti_dir):
     Alanlar puruzsuz: ~0.75 derecelik bloklara ortalanir (0.25'te 3x3). Tam
     cozunurlukte 12 ay x 3 alan 7.5 MB'lik PNG olurdu, bu ~150 KB.
 
+    data/akinti.png, RGB, ayni izgara ve dizilis: R, G = yuzey akintisi u, v
+        (128 + deger/akinti_ust*127, m/s); B = 255 deniz, 0 kara. Ruzgardan
+        akinti_alan.py ile hesaplanir, elle cizilen akintilar ustune islenir.
+
     Akinti yollari motora giren dosyadan (girdi/dunyam.currents.json)
     oldugu gibi gecer: uygulama motorun kullandigi yolu cizer, turetilmis
     bir sey degil.
@@ -342,6 +346,35 @@ def dolasim(r, g, w, pencere, cikti_dir):
     img = np.stack([bayt(u), bayt(v), sb], axis=-1).reshape(12 * h, wd, 3)
     Image.fromarray(img).save(os.path.join(cikti_dir, "dolasim.png"), optimize=True)
 
+    # Yüzey akıntısı alanı (akinti_alan.py): rüzgârdan, bütün küre üzerinde
+    # çözülür (jir havzanın tamamını görmeli), sonra pencereye kesilir. Bloklar
+    # pencereninkilerle hizalı: küresel blok ızgarası y0 % f, x0 % f'den başlar.
+    import akinti_alan
+    ny_t, nx_t = g.shape
+    oy, ox = y0 % f, x0 % f
+    gh, gw = (ny_t - oy) // f, (nx_t - ox) // f
+
+    def gblok(a):
+        a = np.asarray(a)[..., oy:oy + gh * f, ox:ox + gw * f]
+        return a.reshape(a.shape[:-2] + (gh, f, gw, f)).mean(axis=(-3, -1))
+
+    glat = gblok(np.broadcast_to(np.asarray(g.lat)[:, None], g.shape))[:, 0]
+    glon = gblok(np.broadcast_to(np.asarray(g.lon)[None, :], g.shape))[0]
+    gkara = gblok(g.land.astype(float)) > 0.5
+    au, av = akinti_alan.yuzey_akinti(gblok(r["u"]), gblok(r["v"]), gkara, glat, glon, w.omega,
+                                      w.radius_m, g.wraps, w.rotation_sign)
+    au, av = akinti_alan.elle_akintilar(au, av, gkara, glat, glon, temperature.load_currents(w),
+                                        w.radius_km, g.wraps)
+    by, bx = (y0 - oy) // f, (x0 - ox) // f
+    au, av = au[:, by:by + h, bx:bx + wd], av[:, by:by + h, bx:bx + wd]
+    ak_ust = float(np.ceil(max(np.abs(au).max(), np.abs(av).max()) * 10) / 10)
+    ab = lambda a: np.clip(np.round(128 + a / ak_ust * 127), 1, 255).astype(np.uint8)
+    deniz_b = np.where(kara, 0, 255).astype(np.uint8)
+    img = np.stack([ab(au), ab(av), np.broadcast_to(deniz_b, au.shape)], axis=-1).reshape(12 * h, wd, 3)
+    Image.fromarray(img).save(os.path.join(cikti_dir, "akinti.png"), optimize=True)
+    hz = np.hypot(au, av)[:, ~kara]
+    print("akinti alani: en hizli %.0f cm/s, %%99 %.0f, ortanca %.0f" % (hz.max() * 100, np.percentile(hz, 99) * 100, np.median(hz) * 100))
+
     akintilar = []
     for c in temperature.load_currents(w):
         a = np.asarray(c["anomaly_c"], dtype=float)
@@ -352,7 +385,8 @@ def dolasim(r, g, w, pencere, cikti_dir):
                           # Uygulama yalnız hızı tanımlı akıntıyı hareketlendirir: mevsimsel genlik ayarı ve
                           # "Akinti degil" yükselim bir akış değildir, yönü anlamsızdır (speed_cm_s yok).
                           "akar": c.get("speed_cm_s") is not None})
-    return {"w": int(wd), "h": int(h), "blok": int(f), "ruzgar_ust": ust, "sst_lo": slo, "sst_hi": shi}, akintilar
+    return {"w": int(wd), "h": int(h), "blok": int(f), "ruzgar_ust": ust, "sst_lo": slo, "sst_hi": shi,
+            "akinti_ust": ak_ust}, akintilar
 
 
 def kunye(w, g, yillik_yagis):

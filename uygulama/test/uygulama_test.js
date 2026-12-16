@@ -309,11 +309,11 @@ const RENK = async () => { const A = window.__atlas, a = [];
       await p.waitForFunction(() => { const c = document.querySelector("#parcacik"), x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
         let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i] > 40 && ++n > 300) return true; return false; }, null, { timeout: 5000 }).catch(() => {});
       const ak = await p.evaluate(() => { const A = window.__atlas.D.akintilar, c = document.querySelector("#parcacik"), x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
-        let sic = 0, sog = 0, ruz = 0; for (let i = 0; i < x.length; i += 4) { if (x[i+3] < 200) continue; if (x[i] > 200 && x[i+2] < 150) sic++; else if (x[i+2] > 200 && x[i] < 180) sog++; else if (x[i] > 200 && x[i+1] > 200) ruz++; }
-        return { akan: A.filter(a => a.hiz_cm_s != null).length, akmayan: A.filter(a => a.hiz_cm_s == null).map(a => a.ad), sic, sog, ruz, rcizgi: document.querySelectorAll("#kaplama path.ruzgar").length, ok: document.querySelectorAll("#kaplama marker").length, gizli: c.hidden,
+        let mavi = 0, ruz = 0; for (let i = 0; i < x.length; i += 4) { if (x[i+3] < 100) continue; if (x[i+2] > 200 && x[i] < 190) mavi++; else if (x[i] > 220 && x[i+1] > 220) ruz++; }
+        return { akan: A.filter(a => a.hiz_cm_s != null).length, akmayan: A.filter(a => a.hiz_cm_s == null).map(a => a.ad), mavi, ruz, alan: !!(window.__atlas.D.dol && window.__atlas.D.dol.au), rcizgi: document.querySelectorAll("#kaplama path.ruzgar").length, ok: document.querySelectorAll("#kaplama marker").length, gizli: c.hidden,
           secili: document.querySelector('[data-akim="akinti"]').getAttribute("aria-checked"), hareketli: !!document.querySelector("#parcacik-ac") }; });
-      denetle("akinti: hizli akintilar hareketli, genlik ve yukselim degil", ak.akan === 4 && ak.akmayan.length === 2 && ak.akmayan.every(a => /genlik|soğuk dili/i.test(a)), `${ak.akan} akan, akmayan: ${ak.akmayan.join(" / ")}`);
-      denetle("akinti: sicak ve soguk parcaciklar kendiliginden ciziliyor", !ak.gizli && ak.sic > 30 && ak.sog > 30, `${ak.sic} sicak, ${ak.sog} soguk piksel`);
+      denetle("akinti: elle cizilen hizli akintilar alana islenir, genlik ve yukselim degil", ak.akan === 4 && ak.akmayan.length === 2 && ak.akmayan.every(a => /genlik|soğuk dili/i.test(a)), `${ak.akan} akan, akmayan: ${ak.akmayan.join(" / ")}`);
+      denetle("akinti: akinti alani yuklu, parcaciklar butun denizde kendiliginden ciziliyor", ak.alan && !ak.gizli && ak.mavi > 2000 && ak.ruz < ak.mavi/10, `${ak.mavi} akinti, ${ak.ruz} ruzgar rengi piksel`);
       denetle("akinti: ruzgar cizgisi yok, Hareketli dugmesi yok, Akinti secili", ak.rcizgi === 0 && !ak.hareketli && ak.secili === "true", `ruzgar ${ak.rcizgi}, dugme ${ak.hareketli}`);
       await p.evaluate(() => document.querySelector('[data-akim="ruzgar"]').click()); await bekle(800);
       const rk = await p.evaluate(() => ({ ok: document.querySelectorAll("#kaplama marker").length, hareketli: !!document.querySelector("#parcacik-ac"), c: document.querySelector("#parcacik").hidden }));

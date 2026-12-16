@@ -298,6 +298,7 @@ div.kalem{cursor:default}
 .dol-not span,.tk-not span{display:flex;align-items:center;gap:6px}
 .dol-not i,.tk-not i{display:block;width:18px;height:3px;border-radius:1px}
 .dol-not .ok-ruzgar{background:#ebe6dc}
+.dol-not .ok-akinti{background:#96d6ec}
 .dol-not .ak{height:0;border-top:2px dashed;border-radius:0}
 .dol-not .ak.s{border-color:#e39a63}.dol-not .ak.k{border-color:#86b9d8}
 .tk-not i.yak{background:#e0563f}.tk-not i.ira{background:#3fbf8a}.tk-not i.don{background:#f0a23c}

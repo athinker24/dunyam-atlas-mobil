@@ -78,6 +78,35 @@ Değişmezler:
   olmamalı (Dünya doğrulamasına özeldi).
 - Nem çözücüsü 12 ayı `fork` ile paralel çözer, sonuç bit bit aynı; `DUNYAM_ISCI=1` sıralı.
 
+## Yüzey akıntısı alanı (uygulamanın Akıntı gösterimi)
+
+16 Aralık, sahibi: "bütün dünya sularını kaplayan akıntı görüntüleri ... o şekilde" (Gerçek Dünya'daki şamandıra
+akıntısı gibi). `akinti_alan.py`, `uret.py` `dolasim()` içinde koşar, `data/akinti.png` yazar (dolasim.png ile aynı ızgara,
+12 ay; R, G = u, v, ölçek `atlas.json` `dolasim.akinti_ust`; B = 255 deniz). **Motorun sıcaklık hesabına girmez**: deniz
+sıcaklığını hâlâ elle çizilen akıntılar (`girdi/dunyam.currents.json`) belirler; bu alan yalnız görüntü ve kart içindir.
+
+Kural, gezegen çapında ve bölgeye özel değil; motorun aylık yüzey rüzgârından:
+- **Jir dolaşımı (Stommel 1948):** `r∇²Ψ + β∂Ψ/∂x = rot(τ)/ρ`, τ = ρ_hava·C_D·|U|·U, her kıyıda Ψ = 0, havzanın kendi
+  geometrisinde ve bütün küre üzerinde çözülür (sonra uygulama penceresine kesilir). Batı kenarındaki dar hızlı akıntı ve
+  geniş yavaş iç akış kendiliğinden çıkar. Taşınım etkin bir derinliğe bölünerek yüzey hızı olur.
+- **Ekman sürüklenmesi:** rüzgâr hızının bir kesri, kuzeyde 45° sağa (güneyde sola); ekvatorda açı 0'a iner ve kesir
+  büyür (Coriolis kaybolur, alizeler suyu batıya sürer). Ters dönen gezegende β ve açı işaret değiştirir.
+- **Elle çizilen akıntılar** (`speed_cm_s` olan dördü) motorun sıcaklık desenindeki ağırlıkla (taper·exp(-(d/genişlik)²))
+  alanın yerini alır: sıcaklığı belirleyen akıntı akışta da görünür. Hızları VARSAYIM (`currents.json` `_hiz`).
+
+**Gerçek Dünya'da ayar** (`akinti_kiyas.py`: NCEP 10 m rüzgârından hesaplanan alan, GDP şamandıra iklimsel akıntısıyla,
+1°, 60°G-60°K, alan ağırlıklı, yıllık): 432 katsayı üçlüsü + ekvator çarpanı tarandı. Seçilen: Ekman kesri 0,015, ekvator
+çarpanı 4, etkin derinlik 120 m, batı kenarı genişliği 80 km (ızgara 1,2 hücreyle sınırlar). Sonuç: u-v ilişkisi r 0,56,
+hız ağırlıklı yön uyumu (cos açı) 0,64, ortalama hız oranı 1,06. Yalnız Ekman r 0,49, yalnız jir r 0,44. Kuşaklara göre
+ortalama hız (model / gözlem, cm/s): 60-30°G 18/13, 30-10°G 11/8, 10°G-10°K 16/20, 10-30°K 9/10, 30-60°K 6/9.
+En hızlı %1: model 40, gözlem 56 cm/s (batı kenarı akıntıları 1° ızgarada yayvan).
+
+Sınırlar: adaların çevresindeki net dolaşım çözülmez (her kıyıda Ψ = 0), bu yüzden kıtalar arası kuşak akıntıları
+(Antarktika Çevresi) yalnız Ekman'dan gelir ve Güney Okyanusu fazla hızlı çıkar; dönen girdaplar, ekvator karşı akıntısı
+ve gelgit yok. Dünyam'ın motor rüzgârı açık denizde boylamca düzgün olduğundan alan uzakta kuşaklıdır; yapı kıyılarda
+(batı kenarı akıntıları) ve elle çizilen akıntılarda yoğunlaşır. Dünyam'da en hızlı hücre ~1,5 m/s (kıtanın doğu
+kıyısının kuzeyinde, aylık).
+
 ## Bilinen sınırlar
 
 Bir sonucu "hata" diye kovalamadan önce bak.

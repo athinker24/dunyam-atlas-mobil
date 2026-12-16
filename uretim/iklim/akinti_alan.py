@@ -37,11 +37,11 @@ CD = 1.3e-3          # yüzey sürüklenme katsayısı (Large ve Pond 1981 merte
 
 # Gerçek Dünya'da ayarlanan katsayılar (akinti_kiyas.py)
 VARSAYILAN = {
-    "ekman": 0.020,      # Ekman yüzey hızı / rüzgâr hızı
+    "ekman": 0.015,      # Ekman yüzey hızı / rüzgâr hızı
     "ekman_enlem": 5.0,  # açının 45°'ye yaklaştığı enlem ölçeği (tanh)
-    "ekvator": 1.0,      # ekvatorda Ekman kesrinin ek çarpanı (f → 0: sürüklenme güçlenir), Gauss ölçeği 6°
-    "derinlik": 400.0,   # m: jir taşınımını yüzey hızına çeviren etkin derinlik
-    "delta_km": 120.0,   # Stommel batı kenarı genişliği r/β (en az ~1 hücre)
+    "ekvator": 4.0,      # ekvatorda Ekman kesrinin ek çarpanı (f → 0: sürüklenme güçlenir), Gauss ölçeği 6°
+    "derinlik": 120.0,   # m: jir taşınımını yüzey hızına çeviren etkin derinlik
+    "delta_km": 80.0,    # Stommel batı kenarı genişliği r/β (en az ~1 hücre)
     "kutup": 80.0,       # bu enlemin ötesi jir çözümünde kara sayılır (ızgara daralması)
 }
 
@@ -73,7 +73,7 @@ def _stommel_matris(deniz, lat, dlon_r, dlat_r, R, beta, delta_m, wraps):
     b = beta[iy]
     # batı kenarı genişliği en az 1.2 hücre: merkezi fark kararlı kalsın
     d = np.maximum(delta_m, 1.2 * np.maximum(dx, dy))
-    r = b * d
+    r = np.abs(b) * d
     k = np.arange(idx.size)
     satir.append(k); sutun.append(k); deger.append(-2 * r / dx**2 - 2 * r / dy**2)
 
@@ -106,14 +106,15 @@ def yuzey_akinti(u, v, kara, lat, lon, omega, R, wraps, isaret=1, prm=None):
     u = np.asarray(u, float); v = np.asarray(v, float)
     ny, nx = kara.shape
     dlon_r = np.radians(abs(lon[1] - lon[0])); dlat_r = np.radians(abs(lat[1] - lat[0]))
-    beta = 2 * omega * np.cos(np.radians(lat)) / R
+    # ters dönen gezegende f ve β işaret değiştirir: batı kenarı akıntısı doğu kıyıya geçer
+    beta = isaret * 2 * omega * np.cos(np.radians(lat)) / R
     deniz = ~kara & (np.abs(lat)[:, None] < p["kutup"])
     A, idx = _stommel_matris(deniz, lat, dlon_r, dlat_r, R, beta, p["delta_km"] * 1e3, wraps)
     lu = splu(A.tocsc())
 
     W = np.hypot(u, v)
     tx, ty = RHO_HAVA * CD * W * u, RHO_HAVA * CD * W * v
-    rot = _rot(tx, ty, lat, dlon_r, dlat_r, R, wraps) / RHO_SU * isaret
+    rot = _rot(tx, ty, lat, dlon_r, dlat_r, R, wraps) / RHO_SU
     cs = np.cos(np.radians(lat))[:, None]
     us = np.zeros_like(u); vs = np.zeros_like(v)
     # Ekman: kuzeyde sağa (saat yönü, negatif açı), ekvatorda 0
@@ -137,3 +138,31 @@ def yuzey_akinti(u, v, kara, lat, lon, omega, R, wraps, isaret=1, prm=None):
         us[m] = np.where(kara, 0.0, ug + ue)
         vs[m] = np.where(kara, 0.0, vg + ve)
     return us, vs
+
+
+def elle_akintilar(us, vs, kara, lat, lon, akintilar, R_km, wraps):
+    """Sahibin elle çizdiği akıntılar (girdi/dunyam.currents.json) alana işlenir:
+    hızı tanımlı (speed_cm_s) her akıntı kendi yolu boyunca, motorun sıcaklık
+    desenindeki ağırlıkla (taper · exp(-(d/genişlik)²)) alanın yerini alır.
+    Böylece deniz sıcaklığını belirleyen akıntı haritadaki akışta da görünür.
+    Hızı olmayan girişler (yükselim, mevsimsel genlik) akış değildir, işlenmez."""
+    from motor.temperature import _segment_distance_km
+    lon2 = np.broadcast_to(lon[None, :], kara.shape); lat2 = np.broadcast_to(lat[:, None], kara.shape)
+    agirlik = np.zeros(kara.shape); eu = np.zeros(kara.shape); ev = np.zeros(kara.shape)
+    for c in akintilar:
+        if c.get("speed_cm_s") is None:
+            continue
+        pts = c["path"]; w = float(c["width_km"]); hz = float(c["speed_cm_s"]) / 100
+        taper = np.asarray(c.get("taper", [1.0, 1.0]), float)
+        lens = [_segment_distance_km(lon2[:1, :1], lat2[:1, :1], pts[i], pts[i + 1], wraps, R_km)[2] for i in range(len(pts) - 1)]
+        cum = np.concatenate([[0.0], np.cumsum(lens)]); top = max(cum[-1], 1e-9)
+        for i in range(len(pts) - 1):
+            d, t, _ = _segment_distance_km(lon2, lat2, pts[i], pts[i + 1], wraps, R_km)
+            a = np.interp((cum[i] + t * lens[i]) / top, np.linspace(0, 1, taper.size), taper) * np.exp(-((d / w) ** 2))
+            dl = (pts[i + 1][0] - pts[i][0] + 180) % 360 - 180 if wraps else pts[i + 1][0] - pts[i][0]
+            tx = dl * np.cos(np.radians((pts[i][1] + pts[i + 1][1]) / 2)); ty = pts[i + 1][1] - pts[i][1]
+            n = np.hypot(tx, ty) or 1.0
+            m = a > agirlik
+            agirlik[m] = a[m]; eu[m] = hz * tx / n; ev[m] = hz * ty / n
+    agirlik = np.where(kara, 0.0, agirlik)
+    return us * (1 - agirlik) + eu * agirlik, vs * (1 - agirlik) + ev * agirlik
