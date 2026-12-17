@@ -3,7 +3,7 @@
 Son güncelleme: 17 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda: `maden-arastirma` (17 Aralık; main'e alınmadı; `main` (bitki-biome1) üstüne)
+## Yayında: `maden-arastirma` (17 Aralık main'e alındı, sahibi: "Maine al"; `main` (bitki-biome1) üstüne)
 
 Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", "Araştırmanı yap o zaman…", kararlardan sonra "Başla".
 - **Araştırma:** `belge/arastirma/MADEN.md` (yatak türleri, tektonik ortam, iklim, korunma, 16-17. yüzyıl madenciliği,
@@ -21,7 +21,7 @@ Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", "Araştırmanı
 - **VARSAYIMLAR (sahibine söylendi):** `IL_ORTAM` tablosu (illerin ortamı ve yaşı; Kaynak Sırası, Kızıl kenar kuşağı,
   Köz mikro kıtası yorum), Tuzak Çanağı altında ince tuzlu platform, damarların yeri ve doğrultusu, Ak Kalkan güney kenarında bantlı demir havzası
   (HIKAYE.md değişmedi), Köz kömürü ve Batı kıyısı petrolü, simgelerin yeri ve boyu.
-- **Açık:** sahibin telefonda bakışı (ikinci sürüm); bataklık demiri ve kimberlit yalnız yatak (alan değil).
+- **Açık:** bataklık demiri ve kimberlit yalnız yatak (alan değil). Dal birleşti; sahibi GitHub → Branches'tan silebilir.
 
 ## Yayında: `bitki-biome1` (17 Aralık main'e alındı, sahibi: "Tamam maine al"; `main` (akinti-hareket) üstüne)
 
