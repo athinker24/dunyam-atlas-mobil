@@ -8,16 +8,17 @@ Son güncelleme: 17 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
 Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", "Araştırmanı yap o zaman…", kararlardan sonra "Başla".
 - **Araştırma:** `belge/arastirma/MADEN.md` (yatak türleri, tektonik ortam, iklim, korunma, 16-17. yüzyıl madenciliği,
   MRDS, yöntemler; §11 sahibinin kararları, §12 17. yüzyıl süzgeci, §13 kurulan katman).
-- **Katman:** `uretim/maden/maden.py` (~30 sn; kaya, buzul ve su zincirinden sonra), `uretim/maden/README.md`. 16 aile,
-  24 tür; maden illeri karanın ~%25'i, 1.184 yatak simgesi. Uygulamada Yeryüzü > Maden: uzakta doygun maden illeri,
-  yakında soluk alan ve yatak simgeleri; "17. yüzyıl" (varsayılan) ve "Tümü" seçeneği; kartta "Maden ili" ve "Yakın
-  yatak" satırları. `sw.js` v34, `yayinla.sh` maden dosyalarını kopyalar. Uygulama testi 69/69.
+- **Katman:** `uretim/maden/maden.py` (~1 dk; kaya, buzul ve su zincirinden sonra), `uretim/maden/README.md`. 16 aile,
+  24 tür; maden illeri karanın ~%20'si, 876 yatak, 1.845 damar. Uygulamada Yeryüzü > Maden, üç görünüm "İller | Yataklar |
+  Damarlar" (sahibinin seçimi). İller uzakta genelleştirilmiş, yakında alacalı ayrıntılı harita (aynı renkler); yataklar ve
+  damarlar yakınlaştıkça küçükleriyle çoğalır; lejantta aileye dokununca haritada yalnız o kalır. 17. yüzyıl görünümü
+  ikinci sürümde kalktı (sahibi: "modern-17.yy ayrımına gerek yok"). `sw.js` v35. Uygulama testi 69/69.
 - **Gerçek Dünya:** laterit kuralı MRDS'ye karşı sınandı (`uretim/maden/gercek_sina.py`): iklim terimi 2,9 kat kaldıraç;
   yükseklik terimi kıyı lateritlerini kaçırdığı için gevşetildi. Öbür aileler hikâyeye dayandığı için sınanamadı.
 - **VARSAYIMLAR (sahibine söylendi):** `IL_ORTAM` tablosu (illerin ortamı ve yaşı; Kaynak Sırası, Kızıl kenar kuşağı,
-  Köz mikro kıtası yorum), Tuzak Çanağı altında ince tuzlu platform, Ak Kalkan güney kenarında bantlı demir havzası
+  Köz mikro kıtası yorum), Tuzak Çanağı altında ince tuzlu platform, damarların yeri ve doğrultusu, Ak Kalkan güney kenarında bantlı demir havzası
   (HIKAYE.md değişmedi), Köz kömürü ve Batı kıyısı petrolü, simgelerin yeri ve boyu.
-- **Açık:** sahibin telefonda bakışı; bataklık demiri ve kimberlit yalnız simge (alan değil) kararı.
+- **Açık:** sahibin telefonda bakışı (ikinci sürüm); bataklık demiri ve kimberlit yalnız yatak (alan değil).
 
 ## Yayında: `bitki-biome1` (17 Aralık main'e alındı, sahibi: "Tamam maine al"; `main` (akinti-hareket) üstüne)
 

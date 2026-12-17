@@ -3,24 +3,30 @@
     python uretim/maden/maden.py          # ~1 dk; kaya, buzul (_izler, _iklim_bugun025), su zincirinden sonra
 
 Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum", araştırmadan sonra (belge/arastirma/MADEN.md) kararları:
-tek katman; gösterim "C: ikisi, ölçeğe göre" (uzakta maden ili alanları, yakında yatak simgeleri); çağ "İki şekilde
-olsun o zaman. Biri 17.yy diğeri de tamamı"; petrol ve büyük demir havzası girer (demir havzası "Ak Kalkan güney
-kenarı"); Tuzak Çanağı'nın altı "Sen karar ver, VARSAYIM yaz"; sonra "Başla".
+tek katman; petrol ve büyük demir havzası girer (demir havzası "Ak Kalkan güney kenarı"); Tuzak Çanağı'nın altı "Sen
+karar ver, VARSAYIM yaz"; sonra "Başla". İlk sürümden sonra (17 Aralık): görünümler "İller | Yataklar | Damarlar",
+"modern-17.yy ayrımına gerek yok. Sadece güncel bilinenler olsun yeter"; yakınlaşınca ayrıntı bitki ve görünüm
+katmanlarındaki gibi ortaya çıksın, doygunluk değişmesin; "boyamaları düz çizgiler şeklinde yapma, alternatif şeyler
+yap" (şerit gibi alanlar ve düz renk dolgusu ikisi de); damar tipi yataklar çizgi olarak.
 
 Yöntem (maden sistemleri yaklaşımı, McCuaig vd. 2010; bilgiye dayalı kurallar, MADEN.md §9-10): her yatak ailesi için
 0-1 olasılık = süreç (ilin tektonik ortamı ve yaşı) × tuzak (yan kaya, bitişiklik) × korunma (yaş, aşınma, buzul).
 Kurallar gezegen çapında; yer seçimini hikâye yapar (kaya katmanıyla aynı biçimde). İllerin ortamı ve yaşı burada
 (`IL_ORTAM`, il adıyla; kaya_taslak.py'deki `ILLER` sırası değişse de bozulmaz). Ayrıntı ve gerekçeler README.md.
 
+Doku (görüntü, kural değil): olasılık alanları sabit tohumlu, çok ölçekli gürültüyle hafifçe bükülür (sınırlar il
+sınırının düz çizgisini izlemesin) ve aile başına bir yoğunlaşma alanıyla çarpılır (cevher bölgeleri gerçekte kümelenir;
+bant düz renkli şerit değil, kümeler ve boşluklar olur). Alan üç tonla boyanır: çekirdek, orta, kenar.
+
 Girdi: data/kaya_veri.png ve data/kaya.json (ince ızgara ~0,033°, ana kaya, il, yüzey çökel türü), data/yukseklik.png
 (ince yükseklik, kaya_taslak.py'deki ölçekle), uretim/buzul/_iklim_bugun025.npz (aylık sıcaklık ve yağış),
 uretim/buzul/_izler.npz (son buzul çağı buzu), data/su.json (nehirler, uretim/ortak/yasam.py).
 
 Çıktı (data/):
-  maden.png, maden_17.png              yakın görünüm, paletli: 1 belirgin maden ili yok, 2.. aile (soluk renk); 0 deniz
-  maden_genel.png, maden_17_genel.png  uzak görünüm, aynı indeks, doygun renk
-  maden_veri.png                       R = aile indeksi (Tümü), G = olasılık × 200
-  maden.json                           kesit, aileler, türler, yataklar (simgeler), paylar
+  maden.png         yakın görünüm, paletli: 0 deniz, 1 belirgin maden ili yok, aile başına üç ton (çekirdek, orta, kenar)
+  maden_genel.png   uzak görünüm: aynı renkler, yumuşatılmış ve küçük parçaları ayıklanmış (bitki ve görünüm gibi)
+  maden_veri.png    R = aile kodu (maden.json aileler anahtarı), G = olasılık × 200
+  maden.json        kesit, aileler (tonlarıyla), türler, yataklar (noktalar), damarlar (çizgiler), paylar
 """
 import json
 import os
@@ -62,10 +68,10 @@ IL_ORTAM = {
 }
 ARKEEN = ("Ak Kalkan", "Boz Kalkan", "Tuzak Çanağı")   # kalkan ana kayası 2,5 milyar yıldan yaşlı (Kır Çekirdeği Tuzak'ın altında)
 
-# 17. yüzyıl durumu (MADEN.md §12): 2 işlenir, 1 kısmen (yalnız üst zon, yüzey, plaser), 0 bilinmez
-D17_AD = {2: "işlenir", 1: "kısmen", 0: "bilinmez"}
 
 # Yatak türleri: kod → (ad, aile, metaller, cevher mineralleri, süreç, Dünya örneği, 17. yy durumu, 17. yy notu, yoğunluk)
+# 17. yy alanları (2 işlenir, 1 kısmen, 0 bilinmez; MADEN.md §12) araştırma kaydıdır; uygulamada gösterilmez (sahibi,
+# 17 Aralık: "modern-17.yy ayrımına gerek yok").
 # yoğunluk: olasılığı 1 olan 10.000 km² başına beklenen yatak (simge) sayısı
 TURLER = {
     "porfiri": ("Porfiri bakır", "yay", "bakır, molibden, altın", "kalkopirit, bornit, molibdenit",
@@ -161,24 +167,27 @@ TURLER["kimberlit"] = ("Kimberlit (elmas)", "elmas", "elmas", "elmas, pirop gran
                        "kalın kökünde kararlı (Clifford kuralı).", "Kimberley (Güney Afrika), Mir (Rusya)",
                        0, "Boru 19. yüzyılda bulundu; 17. yüzyılda yalnız nehirdeki elmas (plaser) toplanır.", 0.25)
 
-# Aileler (alan ve simge rengi): kod → (ad, renk, açıklama). Sıra: alanın önceliği değil, lejant sırası.
+# Aileler (alan ve simge rengi): kod → (ad, renk, açıklama). Sıra: lejant sırası.
+# Renkler (17 Aralık, sahibi: "Renkleri daha uygun yapalım") maden haritalarının alışılmış eşleşmesine göre: altın sarı,
+# bakır turuncu, tortul bakır malakit yeşili, krom ve ofiyolit serpantin yeşili, kurşun gri, kalay mor, demir hematit
+# kırmızısı, kömür siyah, petrol kahve, tuz buz mavisi, boksit pas rengi; aynı tonlar komşu ailelere verilmedi.
 AILELER = {
-    "yay": ("Genç yay: bakır, altın, gümüş", (214, 62, 48), "Genç volkan yaylarının porfiri bakırı ve epitermal altın-gümüşü."),
-    "skarn": ("Temas yatakları", (226, 118, 168), "Granit ya da yay magmasının kireçtaşına değdiği temas zonu."),
-    "ofiyolit": ("Ofiyolit: krom, bakır", (40, 128, 76), "Karaya taşınmış okyanus kabuğu: kromit ve masif sülfür."),
-    "altin": ("Damar altını ve yeşil taş demiri", (236, 186, 26), "Yeşil şist kuşaklarının ve dağ kuşaklarının altın damarları."),
-    "kalay": ("Granit: kalay, tungsten", (120, 92, 204), "Granit tepesinde kalay ve tungsten; pegmatit."),
-    "pbzn": ("Kurşun ve çinko", (92, 116, 150), "Havza tuzlu suyunun kireçtaşına ya da yarık çamuruna bıraktığı kurşun ve çinko."),
-    "tortul_cu": ("Tortul bakır", (236, 136, 58), "Kızıl kumtaşı ile organik şeyl sınırındaki bakır."),
-    "tuz": ("Tuz", (200, 200, 206), "Eski tuz havzaları ve bugünkü tuzlalar."),
-    "komur": ("Kömür", (46, 44, 44), "Karbon dönemi benzeri bataklık havzasının kömürü."),
-    "petrol": ("Petrol ve gaz", (110, 68, 40), "Organik çamurlu, tuz örtülü havzalar."),
-    "nikel": ("Nikel, bakır, platin", (0, 150, 170), "Taşkın bazaltının derin fay boyunca sülfür sokulumları (VARSAYIM)."),
-    "bif": ("Bantlı demir havzası", (150, 40, 56), "Oksijenlenme döneminin bantlı demiri (VARSAYIM)."),
-    "elmas": ("Kimberlit (elmas)", (150, 200, 230), "Yaşlı kalkanlarda elmaslı kimberlit boruları."),
-    "laterit": ("Laterit: boksit, nikel", (178, 92, 70), "Sıcak yağışlı iklimde ayrışma örtüsü."),
-    "plaser": ("Plaser: altın, kalay, elmas", (252, 222, 92), "Nehir çakılında biriken ağır taneler."),
-    "bataklik": ("Bataklık demiri", (128, 104, 60), "Serin nemli ovaların limonit yumruları."),
+    "yay": ("Porfiri ve epitermal: bakır, altın, gümüş", (224, 112, 48), "Genç volkan yaylarının porfiri bakırı ve epitermal altın-gümüşü."),
+    "skarn": ("Temas yatakları", (196, 72, 132), "Granit ya da yay magmasının kireçtaşına değdiği temas zonu."),
+    "ofiyolit": ("Ofiyolit: krom, bakır", (52, 110, 74), "Karaya taşınmış okyanus kabuğu: kromit ve masif sülfür."),
+    "altin": ("Damar altını", (226, 178, 24), "Yeşil şist kuşaklarının ve dağ kuşaklarının altın damarları; yeşil taş demiri."),
+    "kalay": ("Kalay ve tungsten", (118, 88, 190), "Granit tepesinde kalay ve tungsten; pegmatit."),
+    "pbzn": ("Kurşun ve çinko", (122, 128, 140), "Havza tuzlu suyunun kireçtaşına ya da yarık çamuruna bıraktığı kurşun ve çinko."),
+    "tortul_cu": ("Tortul bakır", (46, 158, 128), "Kızıl kumtaşı ile organik şeyl sınırındaki bakır (malakit yeşili)."),
+    "tuz": ("Tuz", (168, 206, 224), "Eski tuz havzaları ve bugünkü tuzlalar."),
+    "komur": ("Kömür", (48, 46, 46), "Karbon dönemi benzeri bataklık havzasının kömürü."),
+    "petrol": ("Petrol ve gaz", (112, 78, 46), "Organik çamurlu, tuz örtülü havzalar."),
+    "nikel": ("Nikel, bakır, platin", (64, 112, 176), "Taşkın bazaltının derin fay boyunca sülfür sokulumları (VARSAYIM)."),
+    "bif": ("Bantlı demir", (156, 44, 44), "Oksijenlenme döneminin bantlı demiri (VARSAYIM)."),
+    "elmas": ("Kimberlit (elmas)", (150, 206, 236), "Yaşlı kalkanlarda elmaslı kimberlit boruları."),
+    "laterit": ("Laterit: boksit, nikel", (182, 98, 58), "Sıcak yağışlı iklimde ayrışma örtüsü."),
+    "plaser": ("Plaser: altın, kalay, elmas", (236, 214, 120), "Nehir çakılında biriken ağır taneler."),
+    "bataklik": ("Bataklık demiri", (132, 108, 58), "Serin nemli ovaların limonit yumruları."),
 }
 AILE_SIRA = list(AILELER)
 # alanın önceliği (eşit olasılıkta önce gelen kazanır): küçük ve özgül aileler önce
@@ -188,7 +197,23 @@ ONCELIK = ["nikel", "kalay", "skarn", "ofiyolit", "yay", "tortul_cu", "bif", "al
 # dağınık, düşük tenörlü; alan olarak kuzey ovalarının nehir ağını kaplıyordu, maden ili değil)
 YALNIZ_SIMGE = ("elmas", "bataklik")
 ESIK = 0.35   # alanın çizildiği en düşük olasılık
-BOS_RENK = (226, 220, 206)
+BOS_RENK = (232, 228, 219)
+TON = (0.0, 0.32, 0.58)   # çekirdek, orta, kenar: zemin rengine karışma payı
+# damar tipi yataklar (Damarlar görünümü): tür → (uzunluk medyanı km, doğrultu sapması derece, yoğunluk / 10.000 km²)
+# Doğrultu: orojenik altın kayma zonlarıyla dağ kuşağına koşut (sapma küçük); epitermal ve kalay damarları fay ve granit
+# tavanı denetiminde daha dağınık; pegmatit dayklarında doğrultu zayıf. Uzunluk harita ölçeğinde damar kuşağıdır
+# (tek damar 0,1-3 km; bir lode sistemi 10-40 km; Mother Lode kuşağı ~190 km).
+DAMAR = {"orojenik_au": (20.0, 12, 5.0), "epitermal": (10.0, 35, 6.0), "kalay": (12.0, 30, 4.5), "pegmatit": (6.0, 55, 3.0)}
+
+
+def gurultu(shape, sigmalar, tohum):
+    """Çok ölçekli, sabit tohumlu yumuşak gürültü; ortalama 0, std 1."""
+    rng = np.random.default_rng(tohum)
+    g = np.zeros(shape, np.float32)
+    for k, s in enumerate(sigmalar):
+        a = ndimage.gaussian_filter(rng.standard_normal(shape).astype(np.float32), s, mode="wrap")
+        g += a / (a.std() + 1e-9) / (k + 1)
+    return (g - g.mean()) / (g.std() + 1e-9)
 
 
 def ss(x, a, b):
@@ -336,11 +361,15 @@ def main():
     T["petrol"] = ((IL("Batı kıyısı (Batı yarığı)") | IL("Batı Körfezi tuzları")) & ~A["bazalt"] & ~A["yarik"]) * 0.9 \
         + IL("Sarı Ön Havzası") * ss(uzak(IL("Sarı Sıradağları")), 250, 60)
     F["petrol"] = T["petrol"]
-    # --- nikel (VARSAYIM): Tuzak Çanağı'nda Çanak Sıraları'nın eski dikişine (derin fay) 70 km içi
-    T["nikel"] = IL("Tuzak Çanağı") * ss(uzak(IL("Çanak Sıraları")), 70, 10)
+    # --- nikel (VARSAYIM): Tuzak Çanağı'nda Çanak Sıraları'nın eski dikişine (derin fay) ~150 km içi (Norilsk'in
+    #     sokulumları Norilsk-Kharaelakh fayının ~50 km iki yanında; ilk sürümün 70 km'si haritada ince şerit veriyordu)
+    T["nikel"] = IL("Tuzak Çanağı") * ss(uzak(IL("Çanak Sıraları")), 170, 20)
     F["nikel"] = T["nikel"]
-    # --- bantlı demir havzası (VARSAYIM): Ak güney platformunun Ak Kalkan'a 90 km içi
-    T["bif"] = IL("Ak güney platformu") * ss(uzak(IL("Ak Kalkan")), 90, 25)
+    # --- bantlı demir havzası (VARSAYIM): Ak güney platformunun Ak Kalkan'a ~140 km içi (Hamersley havzası ~400 km,
+    #     Superior'un demir kuşakları 100-200 km genişlikte bir şeritte) ve kalkanın platforma ~100 km'lik kenarı (Hamersley
+    #     dizisi Pilbara kalkanının üstünde durur; platform ili tek başına haritada ince şerit veriyordu)
+    T["bif"] = IL("Ak güney platformu") * ss(uzak(IL("Ak Kalkan")), 140, 30) \
+        + IL("Ak Kalkan") * ss(uzak(IL("Ak güney platformu")), 110, 20)
     F["bif"] = T["bif"]
     # --- kimberlit: Arkeen kalkan ana kayası (simge; alan çizilmez)
     T["kimberlit"] = (A["kalkan"] & np.isin(il, [ILN[a] for a in ARKEEN])).astype(np.float32)
@@ -357,8 +386,11 @@ def main():
     F["laterit"] = np.maximum(T["boksit"], T["ni_laterit"])
     # --- plaser: nehir hücresi, kaynağa (altın, kalay, kimberlit) 180 km içinde, rölyef azalmış (< 900 m), son buzul
     #     örtüsünün dışında (buz kazır ve gömer; Klondike buzdan kurtulduğu için zengin)
-    nehir = ns > 0
-    nehir = ndimage.binary_dilation(nehir, iterations=1)
+    # nehir koridoru: tek hücrelik çizgi değil, akarsuyun taşkın ve teras çakılı (yan derelerle) ~10-20 km genişlikte;
+    #     büyük nehirde geniş (sınıf 1-3)
+    #     yalnız orta ve büyük nehirler (sınıf ≥ 2): akış yavaşlayıp çakılın biriktiği yer; küçük dereler haritada
+    #     dallanan bir ağ çiziyordu
+    nehir = np.clip(ndimage.gaussian_filter((ns >= 2).astype(np.float32), 3.5) * 4.0, 0, 1)
     acik = (~buz) * ss(rel, 1200, 500)
     kaynak = {"plaser_au": (T["orojenik_au"] > 0.5) | (T["epitermal"] > 0.3),
               "plaser_sn": T["kalay"] > 0.5, "plaser_el": T["kimberlit"] > 0.5}
@@ -379,44 +411,72 @@ def main():
     for k in list(T):
         T[k] = np.where(kara, T[k], 0).astype(np.float32)
 
-    # --- alan sınıfı: eşiği aşan ailelerden en olasısı, eşitlikte ONCELIK
-    alan_aileler = [a for a in ONCELIK]
-    st = np.stack([F[a] + 1e-3 * (len(ONCELIK) - i) for i, a in enumerate(alan_aileler)])
-    en = st.argmax(0)
-    deger = st.max(0)
-    aile_idx = {a: AILE_SIRA.index(a) + 2 for a in AILE_SIRA}
-    sinif = np.where(kara, 1, 0).astype(np.uint8)
-    ust = kara & (deger >= ESIK)
-    sinif[ust] = np.array([aile_idx[a] for a in alan_aileler], np.uint8)[en[ust]]
-    # 8 pikselden (~100 km²) küçük parçalar komşuya (boş) katılır: harita gürültüsüz
-    for a in AILE_SIRA:
-        m = sinif == aile_idx[a]
-        if not m.any():
-            continue
-        lb, n = ndimage.label(m)
-        if n:
-            boy = ndimage.sum(m, lb, range(1, n + 1))
-            kucuk = np.isin(lb, np.nonzero(boy < 8)[0] + 1)
-            sinif[kucuk] = 1
+    # --- doku: bükme (sınırlar düz çizgi olmasın) ve aile başına yoğunlaşma alanı (kümeler ve boşluklar)
+    bx = 4.0 * gurultu((H, W), (6, 16), TOHUM + 1) + 1.5 * gurultu((H, W), (1.5,), TOHUM + 2)
+    by = 4.0 * gurultu((H, W), (6, 16), TOHUM + 3) + 1.5 * gurultu((H, W), (1.5,), TOHUM + 4)
+    II, JJ = np.meshgrid(np.arange(H, dtype=np.float32), np.arange(W, dtype=np.float32), indexing="ij")
+    koord = [II + by, JJ + bx]
 
-    # 17. yüzyıl görünümü: bütün türleri bilinmeyen aileler (laterit; kimberlitin alanı yok) boş
-    aile_d17 = {a: max(TURLER[t][6] for t in TURLER if TURLER[t][1] == a) for a in AILE_SIRA}
-    sinif17 = sinif.copy()
-    for a, d in aile_d17.items():
-        if d == 0:
-            sinif17[sinif17 == aile_idx[a]] = 1
+    def buk(a):
+        return np.where(kara, ndimage.map_coordinates(a, koord, order=1, mode="nearest"), 0).astype(np.float32)
+    M = {}
+    for i, a in enumerate(AILE_SIRA):
+        g = gurultu((H, W), (2.5, 7, 18), TOHUM + 100 + i)
+        # şerit biçimli kurallı aileler (nehir koridoru, fay kuşağı, havza kenarı) daha iri ve güçlü kümelere bölünür
+        guc = 0.5 if a in ("plaser", "nikel", "bif", "komur", "petrol") else 0.32
+        M[a] = np.clip(0.78 + guc * g, 0.2, 1.4).astype(np.float32)
+    for a in list(F):
+        F[a] = buk(F[a]) * M[a]
+    tur_aile = {t: v[1] for t, v in TURLER.items()}
+    for t in list(T):
+        T[t] = buk(T[t]) * M[tur_aile.get(t, "yay")]
 
-    # --- yataklar (simgeler): her tür için olasılıktan belirlenimci örnekleme, alan ağırlıklı yoğunluk; aralık ≥ 3 hücre
+    aile_kod = {a: i + 2 for i, a in enumerate(AILE_SIRA)}      # maden.json aileler anahtarı ve maden_veri R
+
+    def siniflandir(Fd, en_kucuk):
+        st = np.stack([Fd[a] + 1e-3 * (len(ONCELIK) - i) for i, a in enumerate(ONCELIK)])
+        en, deger = st.argmax(0), st.max(0)
+        s = np.where(kara, 1, 0).astype(np.uint8)
+        ust = kara & (deger >= ESIK)
+        s[ust] = np.array([aile_kod[a] for a in ONCELIK], np.uint8)[en[ust]]
+        for a in ONCELIK:
+            m = s == aile_kod[a]
+            lb, n = ndimage.label(m)
+            if n:
+                boy = ndimage.sum(m, lb, range(1, n + 1))
+                s[np.isin(lb, np.nonzero(boy < en_kucuk)[0] + 1)] = 1
+        return s, np.where(s >= 2, deger, 0)
+    sinif, deger = siniflandir(F, 8)
+    # uzak görünüm: olasılık yumuşatılıp sınıflanır, ~500 km²'den küçük parçalar ayıklanır (sade.py'nin yaptığı gibi
+    # genelleştirme; renkler aynı)
+    Fg = {a: np.where(kara, ndimage.gaussian_filter(F[a], 2.5), 0) for a in ONCELIK}
+    sinif_g, deger_g = siniflandir(Fg, 40)
+
+    # --- tonlar: çekirdek, orta, kenar. Yakında olasılık ve ince gürültüyle (benekli, alacalı dolgu); uzakta yalnız
+    #     yumuşatılmış olasılıkla (iki ton)
+    ince = gurultu((H, W), (1.4, 3), TOHUM + 7)
+    v = deger + 0.08 * ince
+    ton = np.where(v >= 0.85, 0, np.where(v >= 0.58, 1, 2)).astype(np.uint8)
+    ton_g = np.where(deger_g >= 0.62, 0, 1).astype(np.uint8)
+
+    def indeks(s, t):
+        o = s.copy()
+        m = s >= 2
+        o[m] = 2 + (s[m].astype(np.int32) - 2) * 3 + t[m]
+        return o.astype(np.uint8)
+    yakin, genel = indeks(sinif, ton), indeks(sinif_g, ton_g)
+
+    # --- yataklar (noktalar): her tür için olasılıktan belirlenimci örnekleme, alan ağırlıklı yoğunluk; aralık ≥ 3 hücre
     rng = np.random.default_rng(TOHUM)
     hucre_km2 = dy * dx
     adaylar = []
-    for t, v in TURLER.items():
-        yog = v[8]
+    for t, v_ in TURLER.items():
+        yog = v_[8]
         if t == "supergen":
             continue
         p = T[t] * yog * hucre_km2 / 10000.0
-        if t == "tuzla":   # tuzla: her tuz gölü ya da çukuru kümesine bir simge
-            lb, n = ndimage.label(T["tuzla"] > 0)
+        if t == "tuzla":   # tuzla: her tuz gölü ya da çukuru kümesine bir nokta
+            lb, n = ndimage.label(T["tuzla"] > 0.3)
             for i in range(1, n + 1):
                 rr, cc = np.nonzero(lb == i)
                 if len(rr) >= 20:
@@ -440,56 +500,107 @@ def main():
         yataklar.append([round(float(lon[c]), 3), round(float(lat[r]), 3), t, boy, int(il[r, c]) + 1])
     yataklar.sort(key=lambda y: (y[2], y[1]))
 
-    # --- paylar (alan ağırlıklı, kara)
-    def pay(s, a):
-        return float((aw * (s == aile_idx[a])).sum() / aw.sum())
-    paylar = {a: (pay(sinif, a), pay(sinif17, a)) for a in AILE_SIRA}
+    # --- damarlar (çizgiler): damar tipi türlerin olasılığından tohum; doğrultu yerel yapı doğrultusu (yükseklik
+    #     alanının yapı tensörü: sıradağ ve kıvrım eksenine koşut), tutarlılığı düşük (düz) yerde yumuşak rastgele alan.
+    #     Her tohumdan 1-4 koşut damar (kademeli, en echelon), aralık 2-5 km.
+    zs = ndimage.gaussian_filter(z, 4)
+    gy, gx = np.gradient(zs)
+    gx, gy = gx / dxo, -gy / dy                       # doğu ve kuzey yönünde m/km
+    Jxx, Jyy, Jxy = (ndimage.gaussian_filter(q, 8) for q in (gx * gx, gy * gy, gx * gy))
+    egim_aci = 0.5 * np.arctan2(2 * Jxy, Jxx - Jyy)   # en dik değişimin yönü (doğudan, saat yönü tersine)
+    tutarlik = np.sqrt((Jxx - Jyy) ** 2 + 4 * Jxy ** 2) / (Jxx + Jyy + 1e-6)
+    rast_aci = np.pi * (0.5 + 0.5 * np.tanh(gurultu((H, W), (25,), TOHUM + 9)))
+    dogrultu = np.where(tutarlik > 0.3, egim_aci + np.pi / 2, rast_aci)
+    rng = np.random.default_rng(TOHUM + 50)
+    damarlar = []
+    tohum_yer = np.zeros((H, W), bool)
+    for t, (uz, sap, yog) in DAMAR.items():
+        p = T[t] * yog * hucre_km2 / 10000.0
+        rr, cc = np.nonzero(rng.random((H, W)) < p)
+        sira = rng.permutation(len(rr))
+        for k in sira:
+            r, c = rr[k], cc[k]
+            if tohum_yer[max(0, r - 2):r + 3, max(0, c - 2):c + 3].any():
+                continue
+            tohum_yer[r, c] = True
+            aci0 = dogrultu[r, c] + np.radians(rng.normal(0, sap))
+            L0 = uz * rng.lognormal(0, 0.55)
+            n = 1 + min(3, rng.poisson(1.0))
+            aralik = rng.uniform(2.0, 5.0)
+            for j in range(n):
+                kay = (j - (n - 1) / 2) * aralik             # doğrultuya dik kayma (km)
+                boyuna = rng.uniform(-0.3, 0.3) * L0         # kademeli kayma
+                ex, ey = np.cos(aci0), np.sin(aci0)
+                ox_ = boyuna * ex - kay * ey
+                oy_ = boyuna * ey + kay * ex
+                la = float(lat[r]) + oy_ / 111.2
+                lo = float(lon[c]) + ox_ / (111.2 * np.cos(np.radians(la)))
+                L = L0 * (rng.uniform(0.55, 1.0) if j else 1.0)
+                # iki ucu da karada olmalı (göl ve deniz üstünde damar yok)
+                uc = [(la + sg * L / 2 * ey / 111.2, lo + sg * L / 2 * ex / (111.2 * np.cos(np.radians(la)))) for sg in (-1, 1)]
+                if not all(0 <= (ri := int((lat[0] - a_) / (lat[0] - lat[1]))) < H and 0 <= (ci := int((b_ - lon[0]) / (lon[1] - lon[0]))) < W
+                           and kara[ri, ci] for a_, b_ in uc):
+                    continue
+                aci = np.degrees(aci0 + rng.normal(0, 0.08)) % 180
+                kalin = 3 if L > 2.2 * uz else 2 if L > uz else 1
+                damarlar.append([round(lo, 3), round(la, 3), int(round(aci)), round(float(L), 1),
+                                 round(float(rng.uniform(-0.6, 0.6)), 2), t, kalin])
+    damarlar.sort(key=lambda d: (d[5], -d[3]))
+
+    # --- paylar (alan ağırlıklı, kara; yakın görünüm)
+    paylar = {a: float((aw * (sinif == aile_kod[a])).sum() / aw.sum()) for a in AILE_SIRA}
 
     # --- yaz
-    def palet(soluk):
-        p = [0, 0, 0] * 256
-        p[3:6] = list(BOS_RENK)
-        for a in AILE_SIRA:
-            r = np.array(AILELER[a][1], float)
-            if soluk:
-                r = r * 0.55 + np.array(BOS_RENK) * 0.45
-            i = aile_idx[a]
-            p[3 * i:3 * i + 3] = [int(round(v)) for v in r]
-        return p
-    for ad, s, soluk in (("maden.png", sinif, True), ("maden_genel.png", sinif, False),
-                         ("maden_17.png", sinif17, True), ("maden_17_genel.png", sinif17, False)):
-        im = Image.fromarray(s, "P"); im.putpalette(palet(soluk))
+    def tonlar(a):
+        r = np.array(AILELER[a][1], float)
+        return [[int(round(x)) for x in r * (1 - k) + np.array(BOS_RENK) * k] for k in TON]
+    pal = [0, 0, 0] * 256
+    pal[3:6] = list(BOS_RENK)
+    for a in AILE_SIRA:
+        for j, rk in enumerate(tonlar(a)):
+            i = 2 + (aile_kod[a] - 2) * 3 + j
+            pal[3 * i:3 * i + 3] = rk
+    for ad, s_ in (("maden.png", yakin), ("maden_genel.png", genel)):
+        im = Image.fromarray(s_, "P"); im.putpalette(pal)
         im.save(os.path.join(_Y.DATA, ad), optimize=True, transparency=0)
+    for eski in ("maden_17.png", "maden_17_genel.png"):            # 17. yüzyıl görünümü kalktı (17 Aralık)
+        if os.path.exists(os.path.join(_Y.DATA, eski)):
+            os.remove(os.path.join(_Y.DATA, eski))
     veri = np.zeros((H, W, 3), np.uint8)
     veri[..., 0] = sinif
-    veri[..., 1] = np.clip(np.where(sinif >= 2, deger, 0) * 200, 0, 200).astype(np.uint8)
+    veri[..., 1] = (np.clip(deger, 0, 1) * 20).round().astype(np.uint8) * 10   # 10'luk adım: dosya küçük kalır
     Image.fromarray(veri, "RGB").save(os.path.join(_Y.DATA, "maden_veri.png"), optimize=True)
 
     say = {t: sum(1 for y in yataklar if y[2] == t) for t in TURLER}
+    dsay = {t: sum(1 for d in damarlar if d[5] == t) for t in DAMAR}
     J = dict(
-        ne="Maden yatakları (uretim/maden/maden.py; araştırma belge/arastirma/MADEN.md). Alan: maden ili (kuraldan); "
-           "simge: olasılıktan belirlenimci tohumla çekilen yatak (yeri VARSAYIM).",
+        ne="Maden yatakları (uretim/maden/maden.py; araştırma belge/arastirma/MADEN.md). İller: maden ili (kuraldan, "
+           "dokusu gürültüyle); yataklar ve damarlar: olasılıktan belirlenimci tohumla çekilir (yeri VARSAYIM).",
         kesit=KJ["kesit"], esik=ESIK, bos=dict(ad="Belirgin maden ili yok", renk=list(BOS_RENK)),
-        aileler={str(aile_idx[a]): dict(kod=a, ad=AILELER[a][0], renk=list(AILELER[a][1]), ne=AILELER[a][2],
-                                        turler=[t for t in TURLER if TURLER[t][1] == a],
-                                        pay=round(paylar[a][0], 4), pay17=round(paylar[a][1], 4), d17=aile_d17[a],
-                                        alan=a not in YALNIZ_SIMGE)
+        aileler={str(aile_kod[a]): dict(kod=a, ad=AILELER[a][0], renk=list(AILELER[a][1]), tonlar=tonlar(a),
+                                        ne=AILELER[a][2], turler=[t for t in TURLER if TURLER[t][1] == a],
+                                        pay=round(paylar[a], 4), alan=a not in YALNIZ_SIMGE,
+                                        yatak=sum(say[t] for t in TURLER if TURLER[t][1] == a),
+                                        damar=sum(dsay.get(t, 0) for t in TURLER if TURLER[t][1] == a))
                  for a in AILE_SIRA},
-        turler={t: dict(ad=v[0], aile=aile_idx[v[1]], metal=v[2], mineral=v[3], ne=v[4], ornek=v[5], d17=v[6],
-                        d17_ne=v[7], sayi=say.get(t, 0)) for t, v in TURLER.items()},
-        d17_ad=D17_AD,
+        turler={t: dict(ad=v_[0], aile=aile_kod[v_[1]], metal=v_[2], mineral=v_[3], ne=v_[4], ornek=v_[5],
+                        sayi=say.get(t, 0), damar=dsay.get(t, 0)) for t, v_ in TURLER.items()},
         boy_ad={"1": "küçük", "2": "orta", "3": "büyük", "4": "dev"},
-        yataklar=yataklar)
+        yataklar=yataklar,
+        damar_alan=["lon", "lat", "doğrultu (derece, doğudan saat yönü tersine)", "uzunluk km", "kıvrım", "tür", "kalınlık"],
+        damarlar=damarlar)
     with open(os.path.join(_Y.DATA, "maden.json"), "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(BURASI, "_maden_T.npz"), "wb") as fh:
-        np.savez_compressed(fh, **{k: (v * 200).astype(np.uint8) for k, v in T.items()}, sinif=sinif, lat=lat, lon=lon)
+        np.savez_compressed(fh, **{k: (np.clip(v_, 0, 1.27) * 200).astype(np.uint8) for k, v_ in T.items()},
+                            sinif=sinif, lat=lat, lon=lon)
 
-    print("ızgara %dx%d, yatak %d" % (W, H, len(yataklar)))
+    print("ızgara %dx%d, yatak %d, damar %d" % (W, H, len(yataklar), len(damarlar)))
     for a in AILE_SIRA:
-        print("  %-36s Tümü %%%5.2f  17. yy %%%5.2f" % (AILELER[a][0], 100 * paylar[a][0], 100 * paylar[a][1]))
+        print("  %-42s %%%5.2f" % (AILELER[a][0], 100 * paylar[a]))
     print("  türler:", {t: n for t, n in say.items() if n})
-    for ad in ("maden.png", "maden_genel.png", "maden_17.png", "maden_veri.png", "maden.json"):
+    print("  damarlar:", dsay)
+    for ad in ("maden.png", "maden_genel.png", "maden_veri.png", "maden.json"):
         print("  %s %.0f KB" % (ad, os.path.getsize(os.path.join(_Y.DATA, ad)) / 1024))
 
 

@@ -507,6 +507,16 @@ uygulamada Yeryüzü > Maden. §10'daki plandan sapmalar:
   (27), epitermal Doğu Yay (21) ve Sarı yayında (20); damar altını Köz kıvrım kuşağı, Kızıl kenar kuşağı ve iki Arkeen
   kalkanın yeşil taşında; petrol Sarı Ön Havzası (27) ve Batı Körfezi tuzlarında (19). Beklenmeyen bir yoğunlaşma yok.
 
+## 14. İkinci sürüm (17 Aralık)
+
+Sahibi ilk sürüme: "Noktaları ayrı bir seçenek olarak ekleyelim, modern-17.yy ayrımına gerek yok. Sadece güncel
+bilinenler olsun yeter, 17.yy teknolojisi işini ben kendim ayrı araştırırım." Uygulamada çağ süzgeci kalktı; §12'nin
+tablosu araştırma kaydı olarak duruyor. Görünümler "İller | Yataklar | Damarlar"; damar tipi yataklar (orojenik altın,
+epitermal, kalay-tungsten, pegmatit) yerel yapı doğrultusunda çizgi olarak. Alanlar düz renk ve şerit yerine kümeli ve
+alacalı; nikel ve bantlı demir kuşakları ile plaser koridoru genişledi; renkler maden haritalarının alışılmış
+eşleşmesine çekildi; lejantta dokunulan aile haritada yalnız kalır. Ayrıntı `uretim/maden/README.md` "Sahibinin
+istekleri" ve "Damarlar".
+
 ## Kaynaklar
 
 1. Cox, D.P. ve Singer, D.A. (ed.) 1986. Mineral Deposit Models. USGS Bulletin 1693. https://pubs.usgs.gov/bul/b1693/
