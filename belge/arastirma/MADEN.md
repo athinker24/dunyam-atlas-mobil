@@ -486,7 +486,7 @@ plaser kısmı; simge küçülür), **bilinmez** (görünmez). Tümü görünüm
 | plaser altın, kalay | işlenir | |
 | bataklık demiri | işlenir | İskandinavya'da 18. yüzyıla kadar |
 
-Bu tablo bir VARSAYIM değil, tarihsel genellemedir; tek tek tarihleri §8'deki ve [58]'e dayanır, "kısmen"
+Bu tablo bir VARSAYIM değil, tarihsel genellemedir; tek tek tarihleri §8'e ve [58]'e dayanır, "kısmen"
 sınıfının eşiği ise katman kurulurken (simge büyüklüğü) seçilecek.
 
 ## Kaynaklar
