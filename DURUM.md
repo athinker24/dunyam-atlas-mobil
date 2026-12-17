@@ -7,7 +7,7 @@ Son güncelleme: 17 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
 
 Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", "Araştırmanı yap o zaman…", kararlardan sonra "Başla".
 - **Araştırma:** `belge/arastirma/MADEN.md` (yatak türleri, tektonik ortam, iklim, korunma, 16-17. yüzyıl madenciliği,
-  MRDS, yöntemler; §11 sahibinin kararları, §12 17. yüzyıl süzgeci, §13 kurulan katman).
+  MRDS, yöntemler; §11 sahibinin kararları, §12 17. yüzyıl süzgeci, §13 kurulan katman, §14 ikinci sürüm).
 - **Katman:** `uretim/maden/maden.py` (~1 dk; kaya, buzul ve su zincirinden sonra), `uretim/maden/README.md`. 16 aile,
   24 tür; maden illeri karanın ~%20'si, 876 yatak, 1.845 damar. Uygulamada Yeryüzü > Maden, üç görünüm "İller | Yataklar |
   Damarlar" (sahibinin seçimi). İller uzakta genelleştirilmiş, yakında alacalı ayrıntılı harita (aynı renkler); yataklar ve
@@ -283,7 +283,7 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
 - **Kaya tutarlılık turu** (8 Aralık, sahibi: "hepsini yap"): toprak ve bitki kayayı okur (rendzik Leptosol, Vertisol,
   Arenosol, Solonchak, serpantin çalılığı), karadaki volkan kuşağında andezit, platform örtüsü (kristalin %33 → %28),
   Doğu Hendeği yayı kesintisiz (`uretim/kaya/README.md`, `uretim/toprak/README.md`, `uretim/tektonik/README.md`).
-- Katmanlar: Sıcaklık, Yağış, Köppen, Kar, Dolaşım, Yeryüzü (Yükseklik, Levhalar, Kaya), Bitki, Toprak, Tarım, Hayvanlar,
+- Katmanlar: Sıcaklık, Yağış, Köppen, Kar, Dolaşım, Yeryüzü (Yükseklik, Levhalar, Kaya, Görünüm, Maden), Bitki, Toprak, Tarım, Hayvanlar,
   su kaplaması. İklim: muson 0,4, kış fırtınası kapalı, çözünürlük 0,25° (8 Aralık; `_col_kusagi`).
 
 ## Sahibinin kararını bekleyen
@@ -294,7 +294,8 @@ Sahibi (9 Aralık): "Bu eksikleri, tam olmayanları, uyumluluk sorunları üzeri
   dayanağı yok.
 - **Hayvan tür zenginliği sınıf eşikleri** (`uretim/hayvan/README.md`): gerçek Dünya'ya göre ayarlanırsa (0,30 / 0,77 /
   0,82 / 0,92) sınıf uyumu %51 → %65, ama Dünyam'da yüksek ve çok yüksek %19 → %1.
-- **Birleşmiş eski dallar** GitHub'da duruyor (44 tane; bulut oturumu silemez, 403). Silmek: GitHub → Branches.
+- **Birleşmiş eski dallar** GitHub'da duruyor (44 tane, artı 17 Aralık'ta birleşen `akinti-hareket`, `bitki-biome1`, `maden-arastirma`;
+  bulut oturumu silemez, 403). Silmek: GitHub → Branches.
 
 ## Telefonda bakılacak
 

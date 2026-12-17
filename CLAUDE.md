@@ -15,7 +15,8 @@ ve **neyin nerede, neden öyle durduğunu** yeniden keşfetmek zorunda kalmamak.
 Kurgusal bir gezegenin (Dünyam) atlası: telefona kurulan bir PWA ve onun verisini üreten hesap zinciri. İklim motoru bir
 GCM değil; katmanlı, belirlenimci bir hesap: girdi yükseklik haritası ve gezegen parametreleri, çıktı 12 aylık sıcaklık
 ve yağış ile Köppen-Geiger sınıfları. Üstüne kurulan katmanlar: levha tektoniği, buzul geçmişi, göl ve nehirler, kaya
-illeri, bitki örtüsü, toprak, tarım (16-17. yüzyıl ekinleri), hayvanlar. Yanında aynı arayüzle gerçek veriden bir
+illeri, bitki örtüsü, toprak, tarım (16-17. yüzyıl ekinleri), hayvanlar, maden
+yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`). Yanında aynı arayüzle gerçek veriden bir
 **Gerçek Dünya atlası** (`gercek/`): Dünyam'ın kurallarını gerçek Dünya'da sınamak için.
 
 ## 2. Dosya hiyerarşisi
@@ -40,7 +41,7 @@ illeri, bitki örtüsü, toprak, tarım (16-17. yüzyıl ekinleri), hayvanlar. Y
 │  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
 ├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, uret/, veri/ (372 MB döşeme), kiyas/, README.md
 └─ belge/
-   ├─ arastirma/      araştırma belgeleri: GORUNUM, KATMAN_TASARIMI, TARIM_ETKENLER, TARIM_GERCEK_EKSIKLER, IKLIM_DENEYLERI
+   ├─ arastirma/      araştırma belgeleri: GORUNUM, KATMAN_TASARIMI, TARIM_ETKENLER, TARIM_GERCEK_EKSIKLER, IKLIM_DENEYLERI, MADEN, SU_TASARIMI
    └─ gecmis/         GUNLUK.md: arşiv (eski DURUM, geçersiz hikâye, eski modeller); güncel değildir
 ```
 
@@ -86,7 +87,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
 
 | değişen | yeniden koşulacak | süre (4 çekirdek) |
 |---|---|---|
-| `girdi/dunyam.json`, akıntılar, `uretim/iklim/` | `uretim/iklim/uret.py` (GitHub'da veri.yml kendisi koşar), sonra buzul `iklim_kos.py --res 0.25 --cikti uretim/buzul/_iklim_bugun025.npz`, su zinciri, kaya, bitki, toprak, tarım, hayvan | uret ~12 dk, iklim_kos ~16 dk, tarım ~18 dk; hepsi ~1 saat |
+| `girdi/dunyam.json`, akıntılar, `uretim/iklim/` | `uretim/iklim/uret.py` (GitHub'da veri.yml kendisi koşar), sonra buzul `iklim_kos.py --res 0.25 --cikti uretim/buzul/_iklim_bugun025.npz`, su zinciri, kaya, bitki, toprak, tarım, hayvan, maden | uret ~12 dk, iklim_kos ~16 dk, tarım ~18 dk; hepsi ~1 saat |
 | arazi | yukarıdakilerin hepsi + `ayrinti.py`, tektonik `derinlik.py`, kabartma (`uretim/iklim/README.md`) | |
 | tektonik hikâye ya da levha modeli | tektonik zinciri, kaya, toprak, tarım, hayvan | |
 | kaya kuralları | kaya, bitki, toprak, tarım, hayvan, maden, `gorunum/toprak_kalinlik_dunyam.py`, `gorunum/gorunum.py`, `ortak/sade.py` | ~25 dk |
@@ -130,7 +131,7 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 - **`main`'e push = telefona yayın** (Cloudflare her push'ta `sh yayinla.sh` + `npx wrangler deploy`). `main`'e YALNIZ
   sahibi "main'e al / birleştir" deyince girilir. İş önce bir dalda yapılır; her dalın Cloudflare önizleme adresi olur
   (`<dal>-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`), sahibi telefonda bakar.
-- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (53 denetim; zamanlamaya bağlı
+- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (69 denetim; zamanlamaya bağlı
   biri arada bir düşer, tekrarında geçerse sorun değil, bunu söyle).
 - Bulut oturumu GitHub'da dal SİLEMEZ (403); birleşmiş dalları sahibi GitHub → Branches'tan siler.
 - `sw.js` `AD` sürümü yalnız önbelleğe alınan dosya listesi değişince artırılır.

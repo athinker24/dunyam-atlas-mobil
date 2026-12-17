@@ -1,7 +1,7 @@
 # Dünyam Atlası
 
 Kurgusal bir gezegenin (Dünyam) telefona kurulan atlası ve onu üreten hesap zinciri: iklim (12 aylık sıcaklık ve yağış,
-Köppen), levha tektoniği, buzul geçmişi, göl ve nehirler, kaya, bitki örtüsü, toprak, tarım, hayvanlar. Yanında aynı
+Köppen), levha tektoniği, buzul geçmişi, göl ve nehirler, kaya, bitki örtüsü, toprak, tarım, hayvanlar, maden yatakları. Yanında aynı
 arayüzle gerçek veriden bir Gerçek Dünya atlası.
 
 ## Nereye bakılır
@@ -11,7 +11,7 @@ arayüzle gerçek veriden bir Gerçek Dünya atlası.
 | `uygulama/` | telefona kurulan uygulama (PWA) | `uygulama/README.md` |
 | `data/` | uygulamanın okuduğu veri; yalnız üreticiler yazar | |
 | `girdi/` | sahibin girdileri: dünya parametreleri, akıntılar, arazi, tektonik hikâye | `girdi/tektonik/HIKAYE.md` |
-| `uretim/<katman>/` | üreticiler: `iklim`, `tektonik`, `buzul`, `su`, `kaya`, `bitki`, `toprak`, `tarim`, `hayvan`, `gorunum`, `ortak` | her klasörün `README.md`'si |
+| `uretim/<katman>/` | üreticiler: `iklim`, `tektonik`, `buzul`, `su`, `kaya`, `bitki`, `toprak`, `tarim`, `hayvan`, `maden`, `gorunum`, `ortak` | her klasörün `README.md`'si |
 | `gercek/` | Gerçek Dünya atlası | `gercek/README.md` |
 | `belge/` | araştırma belgeleri ve geçmiş arşivi | |
 
@@ -35,7 +35,7 @@ Yayınlanan dal Cloudflare panelinde seçilir (Settings → Build → Branch con
 
 Telefondan GitHub'da `girdi/dunyam.json`'daki bir sayıyı değiştirip commit'lemek yeter: `.github/workflows/veri.yml`
 atlas verisini yeniden üretir, uygulamayı tarayıcıda test eder ve geçerse commit eder. Aşağı katmanlar (su, kaya, bitki,
-toprak, tarım, hayvan) elle yeniden koşulur (`CLAUDE.md`, "Üretim zinciri"). Ayrıntı `uretim/iklim/README.md`.
+toprak, tarım, hayvan, maden) elle yeniden koşulur (`CLAUDE.md`, "Üretim zinciri"). Ayrıntı `uretim/iklim/README.md`.
 
 ```bash
 pip install -r requirements.txt

@@ -84,8 +84,9 @@ arkasında kalmasın; koyu mod".
 |---|---|---|
 | Sıcaklık, Yağış, Köppen, Kar | `atlas.json`, `doku.png`, `yukseklik.png`, `yagis_*.png`, `kar_*.png`, `kabartma*.jpg` | `uretim/iklim/` |
 | Dolaşım (rüzgâr, deniz sıcaklığı, akıntılar) | `dolasim.png`, `atlas.json` | `uretim/iklim/` |
-| Yeryüzü: Yükseklik, Levhalar, Kaya | `tektonik.json`, `levha.png`, `derinlik.png`, `kaya*.png`, `kaya.json` | `uretim/tektonik/`, `uretim/kaya/` |
+| Yeryüzü: Yükseklik, Levhalar, Kaya, Görünüm | `tektonik.json`, `levha.png`, `derinlik.png`, `kaya*.png`, `kaya.json`, `gorunum*` | `uretim/tektonik/`, `uretim/kaya/`, `uretim/gorunum/` |
 | Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*` | `uretim/bitki/` ... `uretim/hayvan/` |
+| Yeryüzü: Maden (İller, Yataklar, Damarlar) | `maden.json`, `maden.png`, `maden_genel.png`, `maden_veri.png` | `uretim/maden/` |
 | Su (kaplama) | `su.json` | `uretim/su/` |
 
 ## Önbellek ve güncelleme
@@ -98,6 +99,6 @@ arkasında kalmasın; koyu mod".
 ## Test
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
-rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası: 53
+rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden ve lejant süzgeci: 69
 denetim. GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.
