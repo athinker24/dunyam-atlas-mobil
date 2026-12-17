@@ -1,7 +1,16 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 17 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
+
+## Dalda: `maden-arastirma` (17 Aralık; main'e alınmadı; `main` (bitki-biome1) üstüne)
+
+Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", sonra "Araştırmanı yap o zaman. Detaylı… farklı kaynaklardan,
+karşılaştırmalı… dokümanli olacak şekilde." Yalnız belge: `belge/arastirma/MADEN.md` (kod ve veri değişmedi). Öneri tek
+katman "Maden yatakları"; yatak türlerinin oluşumu, tektonik ortam matrisi, iklim ve korunma, kaynakların ayrıştığı yerler,
+16-17. yüzyıl madenciliği, gerçek Dünya verisi (USGS MRDS) ve olasılık yöntemleri; Dünyam'ın kaya illeriyle eşleşme.
+Sahibinin kararını bekleyen: çağ süzgeci, gösterim (olasılık alanı mı simgeli yatak mı), hikâyede olmayanlar (Tuzak
+Çanağı altında tortul, büyük demir havzası, petrol); belgenin §11'i.
 
 ## Yayında: `bitki-biome1` (17 Aralık main'e alındı, sahibi: "Tamam maine al"; `main` (akinti-hareket) üstüne)
 
