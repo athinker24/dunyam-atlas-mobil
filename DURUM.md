@@ -3,7 +3,7 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda: `akinti-hareket` (15-17 Aralık, önizlemede, main'e alınmadı; `main` (tuval-16k) üstüne)
+## Yayında: `akinti-hareket` (17 Aralık main'e alındı, sahibi: "Maine al"; 15-17 Aralık; `main` (tuval-16k) üstüne)
 
 Sahibinin istekleri sırayla: "Akıntıları da hareketli hâle getirelim aynı Gerçek Dünya kısmında olduğu gibi", "Hız da
 ekle", "Direkt gerçek dünyadaki yaptığın gibi iki başlık ikisi de ayrı olsun", "Hani bütün dünya sularını kaplayan akıntı
