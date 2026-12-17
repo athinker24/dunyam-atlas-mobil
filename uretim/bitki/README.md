@@ -26,28 +26,62 @@ eşikler `uretim/bitki/bitki.py` başındaki tabloda. Değişkenler kaynak arazi
 
 Hiç erimeyen kar buz sayılır. Göl ve deniz boş.
 
-**Denetlenmesi gereken:** eşikler makalenin Tablo 1'inden alındı, ama bu
-oturumdan makaleye ağ kısıtı yüzünden erişilemedi; değerler yeniden
-karşılaştırılmalı.
+Eşikler 17 Aralık'ta makalenin tablosuyla denetlendi (aşağıda "BIOME1 denetimi").
 
-## Sonuç (kara alanına göre)
+## Sonuç (kara alanına göre, ince ızgara, 17 Aralık)
 
 | biyom | pay |
 |---|---|
-| Ilık yaprak dökmeyen orman | %27 |
-| Bozkır (serin otlak) | %14 |
-| Ilıman yaprak döken orman | %10 |
-| Maki ve sert yapraklı çalılık | %8 |
-| Tropikal kuru orman ve savan | %8 |
-| Serin karışık orman | %8 |
-| Tayga | %7 |
-| Tundra | %7 |
-| Tropikal mevsimsel orman | %4 |
-| Buz ve kutup çölü | %2 |
-| Kurak çalılık ve dikenli savan | %2 |
-| Soğuk yaprak döken orman | %2 |
-| Kuru ağaçlık ve açık orman | %1 |
-| Soğuk çöl ve yarı çöl | %0.4 |
+| Soğuk çöl ve yarı çöl | %16,0 |
+| Bozkır (serin otlak) | %14,4 |
+| Tayga | %11,7 |
+| Serin karışık orman | %9,1 |
+| Tundra | %8,2 |
+| Kuru ağaçlık ve açık orman | %7,8 |
+| Kurak çalılık ve dikenli savan | %6,2 |
+| Tropikal kuru orman ve savan | %5,6 |
+| Sıcak çöl | %4,9 |
+| Ilık yaprak dökmeyen orman | %4,1 |
+| Ilıman yaprak döken orman | %3,1 |
+| Tropikal yağmur ormanı | %2,7 |
+| Maki ve sert yapraklı çalılık | %2,3 |
+| Buz ve kutup çölü | %1,9 |
+| Tropikal mevsimsel orman | %1,1 |
+| Soğuk yaprak döken orman | %0,9 |
+| Serpantin çalılığı | %0,1 |
+
+`bitki.py` her koşuda bu tabloyu basar; `data/bitki.json` `biyomlar` aynı payları taşır. 27 Eylül'deki ilk tablo (ılık yaprak
+dökmeyen orman %27, soğuk çöl %0,4) o günün iklimindendi; sonra iklim (30 Kasım'dan beri Dünya değerleri, 12-30°K çöl kuşağı),
+arazi ve aşağıdaki düzeltmeler değişti. Köppen'le denetim bölümündeki eşleşme tablosu da 27 Eylül'ündür; o günkü
+düzeltmelerin gerekçesi olarak duruyor, bugünkü payları göstermez.
+
+## BIOME1 denetimi (17 Aralık, sahibi: "Bunları düzeltelim")
+
+27 Eylül'de makaleye erişilemediği için eşikler denetlenmemişti. Asıl makalenin açık kopyası (HAL) bot korumalı; karşılaştırma
+Tablo 1 ve 2'yi aynen basan Szelepcsényi vd. 2022 ile yapıldı (Hungarian Geographical Bulletin 71(1): 3-19, Tablo 1-2).
+
+**Eşikler (Tablo 1).** On üç bitki işlev tipinin sınırları, bir tanesi dışında kodla aynı. Yazım hatası serin ot/çalıdaydı:
+makalede GDD5 ≥ 500, kodda GDD0 ≥ 500 yazılmıştı; düzeltildi. Bilerek farklı olan tropik sınırı (15,5 yerine 18 °C, aşağıda 5.
+madde) olduğu gibi kaldı. Etki küçük ve doğru yönde:
+- Dünyam: biyomu değişen kara %0,045, neredeyse tamamı bozkırdan tundraya (GDD5'i 350-500 arası, GDD0'ı 500 üstü otlak).
+  Eski eşikle koşu yayındaki veriyi bayt bayt verdi; fark yalnız bu düzeltmeden.
+- Gerçek Dünya (WorldClim 10', Ramankutty ve Foley 1999, yangın kuralı olmadan): biyom uyumu %54,52 → %54,54; değişen kara
+  %0,04, orada gözlem %45 tundra, %31 yarı çöl, %18 bozkır. Gerçek Dünya atlası aynı kodu kullanır; döşemeleri yeniden
+  üretilmedi (ham veri ~4 GB), fark bu ölçekte görünmez.
+
+**Biyom birleşimleri (Tablo 2).** Baskınlık sırası (tropik ağaç, ılık ağaç, ılıman ve boreal ağaçlar, sert yapraklı, sıcak
+ot, serin ve soğuk ot, sıcak çöl, soğuk çöl) kodla aynı. İki birleşim kodda yok, değiştirilmedi:
+- Serin iğne yapraklı orman (COCO: serin iğne yapraklı + boreal iğne yapraklı + boreal yaz yeşili, ılıman yaz yeşili yok)
+  kodda tayga. Gerçek Dünya'da bu iklim karanın %3,3'ü; gözlem %37 karışık orman, %35 boreal iğne yapraklı, %7 ılıman iğne
+  yapraklı. Tayga denmesi gözlemle %35 uyuyor, serin karışık orman denseydi %44 (toplam uyumda yaklaşık +0,3 puan).
+- Soğuk karışık orman (CLMX: serin iğne yapraklı + boreal yaz yeşili, boreal iğne yapraklı yok) kodda serin karışık orman.
+  Gerçek Dünya'da karanın %0,55'i; gözlemin en büyük payı otlak (%38), uyum %18.
+İkisini değiştirmek yeni biyom ya da sınıf kaydırma demek; bitkiden aşağı bütün katmanlara (toprak, tarım, hayvan, görünüm)
+dokunur. Sahibin kararına bırakıldı.
+
+**Bilerek yapılan sapmalar** (BIOME1'de yok, gerekçeleri aşağıdaki bölümlerde): tropik sınırı 18 °C; Köppen düzeltmeleri;
+tropik ormanların nem oranıyla ayrılması; yangın kuralı; yer düzeltmesi; serpantin çalılığı; en sıcak ayı 10 °C altı ya da
+GDD5'i 350 altı otlağın tundra sayılması.
 
 ## Köppen'le denetim (27 Eylül, sahibi: "savan çok mu oldu", "tekrar kontrol et, dünyamın bilgilerine uygun")
 

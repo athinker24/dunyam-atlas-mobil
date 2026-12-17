@@ -3,6 +3,22 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
+## Dalda: `bitki-biome1` (17 Aralık, önizlemede, main'e alınmadı; `main` (akinti-hareket) üstüne)
+
+Sahibi: "Bunları düzeltelim" (bitki katmanının iki açık eksiği: BIOME1 eşikleri hiç denetlenmemişti, README'nin pay tablosu
+27 Eylül'den kalmaydı). Ayrıntı `uretim/bitki/README.md` "BIOME1 denetimi".
+- **Eşikler:** makalenin Tablo 1 ve 2'si, onları aynen basan Szelepcsényi vd. 2022'yle karşılaştırıldı (asıl makalenin açık
+  kopyası bot korumalı). Tek yazım hatası: serin ot/çalı GDD5 ≥ 500 olmalıydı, kodda GDD0 ≥ 500 vardı; düzeltildi.
+- **Etki:** Dünyam'da biyomu değişen kara %0,045 (bozkırdan tundraya); Tuzak Çanağı'nda bozkır biyomu %44,95 → %44,83, bozkır
+  sürüleri %42,77 → %42,72. Gerçek Dünya'da biyom uyumu %54,52 → %54,54 (değişen yerde gözlem çoğunlukla tundra). Eski
+  eşikle koşu yayındaki bitki verisini bayt bayt verdi.
+- **Değiştirilmeyen, sahibin kararı:** BIOME1'in iki biyom birleşimi kodda yok. Serin iğne yapraklı orman (gerçek Dünya'da
+  karanın %3,3'ü) tayga sayılıyor, soğuk karışık orman (%0,55) serin karışık orman. Birincisi serin karışık orman sayılsaydı
+  gerçek Dünya uyumu ~0,3 puan artardı; ikisi de bitkiden aşağı bütün katmanlara dokunur.
+- **Yeniden koşulan:** bitki, toprak, tarım (tarim.py, sistem.py), hayvan, gorunum.py, ortak/sade.py. Gerçek Dünya atlasının
+  döşemeleri yeniden üretilmedi (aynı kodu kullanır, ham veri ~4 GB; fark %0,04).
+- README pay tablosu güncel (ince ızgara); `bitki.py` her koşuda basar. Uygulama testi 69/69.
+
 ## Yayında: `akinti-hareket` (17 Aralık main'e alındı, sahibi: "Maine al"; 15-17 Aralık; `main` (tuval-16k) üstüne)
 
 Sahibinin istekleri sırayla: "Akıntıları da hareketli hâle getirelim aynı Gerçek Dünya kısmında olduğu gibi", "Hız da

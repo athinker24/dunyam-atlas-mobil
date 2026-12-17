@@ -24,15 +24,17 @@ Eşikler (bitki işlev tipleri, Prentice vd. 1992 Tablo 1):
   boreal yaz yeşil            Tc <= 5, GDD5 >= 350, alfa >= 0.65
   sert yapraklı / sukulent    Tc >= 5, alfa >= 0.28
   sıcak ot/çalı               Tw >= 22, alfa >= 0.18
-  serin ot/çalı               GDD0 >= 500, alfa >= 0.33
+  serin ot/çalı               GDD5 >= 500, alfa >= 0.33   (17 Aralık'a dek yanlışlıkla GDD0)
   soğuk ot/çalı (tundra)      GDD0 >= 100, alfa >= 0.33
   sıcak çöl çalısı            Tw >= 22
   soğuk çöl çalısı            GDD0 >= 100
 Ağaçlar otlardan, otlar çöl çalılarından baskındır (BIOME1 baskınlık
 sırası); biyom baskın tiplerin birleşiminden adlandırılır.
 
-NOT: eşikler makalenin tablosundan alındı ama bu oturumdan makaleye
-erişilemedi (ağ kısıtı); değerler tekrar kontrol edilmeli (uretim/bitki/README.md).
+Denetim (17 Aralık): eşikler Tablo 1'in Szelepcsényi vd. 2022'deki (Hungarian Geographical
+Bulletin 71(1):3-19, Tablo 1-2) aynen basımıyla karşılaştırıldı. Tek yazım hatası serin otun
+GDD0 >= 500 yazılmasıydı (makalede GDD5); düzeltildi. Biyom birleşimlerindeki farklar
+uretim/bitki/README.md "BIOME1 denetimi" bölümünde.
 
 Kalıcı kar (su modelinde hiç erimeyen kar) buz sayılır. Göl ve deniz
 boştur (uygulamada su katmanı çizer).
@@ -123,7 +125,7 @@ def siniflandir(Tc, Tw, gdd5, gdd0, alfa, buz, K=None):
     bs = (Tc <= 5) & (gdd5 >= 350) & (alfa >= 0.65)
     ss = (Tc >= 5) & (alfa >= 0.28)
     wg = (Tw >= 22) & (alfa >= 0.18)
-    cg = (gdd0 >= 500) & (alfa >= 0.33)
+    cg = (gdd5 >= 500) & (alfa >= 0.33)
     cold = (gdd0 >= 100) & (alfa >= 0.33)
     hd = Tw >= 22
     cd = gdd0 >= 100
@@ -157,7 +159,7 @@ def siniflandir(Tc, Tw, gdd5, gdd0, alfa, buz, K=None):
     k[te] = 1
     # Köppen'le (motorun kendi sınıfı, aynı ızgarada) üç düzeltme, 27 Eylül
     # denetimi (sahibi: "savan çok mu oldu", "dünyamın bilgilerine uygun"):
-    # 1) Tundra: BIOME1'in serin otu (GDD0 >= 500) Tw < 10 °C yerleri de
+    # 1) Tundra: serin ot (27 Eylül'de yanlışlıkla GDD0 >= 500 yazılmıştı) Tw < 10 °C yerleri de
     #    kapsıyordu ve Köppen ET'nin yarısı bozkır çıkıyordu (GDD5 medyan 62,
     #    Tw 6.5 °C). En sıcak ay 10 °C altı ya da GDD5 < 350 ise tundra
     #    (Köppen'in ET sınırı ağaç sınırıdır; 350 BIOME1'in boreal ağaç eşiği).
