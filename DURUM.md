@@ -3,7 +3,7 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda: `bitki-biome1` (17 Aralık, önizlemede, main'e alınmadı; `main` (akinti-hareket) üstüne)
+## Yayında: `bitki-biome1` (17 Aralık main'e alındı, sahibi: "Tamam maine al"; `main` (akinti-hareket) üstüne)
 
 Sahibi: "Bunları düzeltelim" (bitki katmanının iki açık eksiği: BIOME1 eşikleri hiç denetlenmemişti, README'nin pay tablosu
 27 Eylül'den kalmaydı). Ayrıntı `uretim/bitki/README.md` "BIOME1 denetimi".
