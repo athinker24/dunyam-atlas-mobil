@@ -5,15 +5,19 @@ Son güncelleme: 17 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
 
 ## Dalda: `maden-arastirma` (17 Aralık; main'e alınmadı; `main` (bitki-biome1) üstüne)
 
-Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", sonra "Araştırmanı yap o zaman. Detaylı… farklı kaynaklardan,
-karşılaştırmalı… dokümanli olacak şekilde." Yalnız belge: `belge/arastirma/MADEN.md` (kod ve veri değişmedi). Öneri tek
-katman "Maden yatakları"; yatak türlerinin oluşumu, tektonik ortam matrisi, iklim ve korunma, kaynakların ayrıştığı yerler,
-16-17. yüzyıl madenciliği, gerçek Dünya verisi (USGS MRDS) ve olasılık yöntemleri; Dünyam'ın kaya illeriyle eşleşme.
-Sahibinin kararları (belgenin §11'i): gösterim C (uzakta alanlar, yakında simgeler; görselle seçildi); petrol ve büyük
-demir havzası girer, demir havzası Ak Kalkan'ın güney kenarında (VARSAYIM, HIKAYE.md'ye eklenmedi); Tuzak Çanağı altında
-ince tuzlu platform örtüsü (VARSAYIM, sahibi "Sen karar ver"); fosfat, IOCG, karbonatit girmez. Çağ: iki görünüm, 17. yüzyıl
-ve Tümü (sahibi: "Biri 17.yy diğeri de tamamı olacak şekilde"; süzgeç kuralı belgenin §12'si). Bütün tasarım kararları
-verildi; katman henüz kurulmadı.
+Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", "Araştırmanı yap o zaman…", kararlardan sonra "Başla".
+- **Araştırma:** `belge/arastirma/MADEN.md` (yatak türleri, tektonik ortam, iklim, korunma, 16-17. yüzyıl madenciliği,
+  MRDS, yöntemler; §11 sahibinin kararları, §12 17. yüzyıl süzgeci, §13 kurulan katman).
+- **Katman:** `uretim/maden/maden.py` (~30 sn; kaya, buzul ve su zincirinden sonra), `uretim/maden/README.md`. 16 aile,
+  24 tür; maden illeri karanın ~%25'i, 1.184 yatak simgesi. Uygulamada Yeryüzü > Maden: uzakta doygun maden illeri,
+  yakında soluk alan ve yatak simgeleri; "17. yüzyıl" (varsayılan) ve "Tümü" seçeneği; kartta "Maden ili" ve "Yakın
+  yatak" satırları. `sw.js` v34, `yayinla.sh` maden dosyalarını kopyalar. Uygulama testi 69/69.
+- **Gerçek Dünya:** laterit kuralı MRDS'ye karşı sınandı (`uretim/maden/gercek_sina.py`): iklim terimi 2,9 kat kaldıraç;
+  yükseklik terimi kıyı lateritlerini kaçırdığı için gevşetildi. Öbür aileler hikâyeye dayandığı için sınanamadı.
+- **VARSAYIMLAR (sahibine söylendi):** `IL_ORTAM` tablosu (illerin ortamı ve yaşı; Kaynak Sırası, Kızıl kenar kuşağı,
+  Köz mikro kıtası yorum), Tuzak Çanağı altında ince tuzlu platform, Ak Kalkan güney kenarında bantlı demir havzası
+  (HIKAYE.md değişmedi), Köz kömürü ve Batı kıyısı petrolü, simgelerin yeri ve boyu.
+- **Açık:** sahibin telefonda bakışı; bataklık demiri ve kimberlit yalnız simge (alan değil) kararı.
 
 ## Yayında: `bitki-biome1` (17 Aralık main'e alındı, sahibi: "Tamam maine al"; `main` (akinti-hareket) üstüne)
 

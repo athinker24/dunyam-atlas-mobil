@@ -489,6 +489,24 @@ plaser kısmı; simge küçülür), **bilinmez** (görünmez). Tümü görünüm
 Bu tablo bir VARSAYIM değil, tarihsel genellemedir; tek tek tarihleri §8'e ve [58]'e dayanır, "kısmen"
 sınıfının eşiği ise katman kurulurken (simge büyüklüğü) seçilecek.
 
+## 13. Kurulan katman (17 Aralık)
+
+Sahibi: "Başla". Üretici `uretim/maden/maden.py`, yöntem, kural tablosu, paylar ve varsayımlar `uretim/maden/README.md`'de;
+uygulamada Yeryüzü > Maden. §10'daki plandan sapmalar:
+
+- **Alan yerine yalnız simge:** kimberlit (boru küçük) ve bataklık demiri. Bataklık demiri alan olarak kuzey ovalarının
+  nehir ağını kaplıyordu (kara alanının %3,7'si) ve düşük tenörlü, dağınık bir kaynak için "maden ili" yanıltıcıydı.
+- **"Kısmen" eşiği:** simge 0,62 kat küçük; §12'nin açık bıraktığı nokta.
+- **Doğrulama planının (1). maddesi** yalnız laterit için yapılabildi (README "Gerçek Dünya sınaması"): öbür ailelerin
+  kuralları hikâyenin kaya illerine dayanıyor; gerçek Dünya'da onların karşılığı (orojen yaşı, yay, ofiyolit) Gerçek
+  Dünya atlasının GLiM katmanında ayrılmıyor. İklim terimi laterit boksit ve nikel lateriti noktalarını 2,9 kat
+  kaldıraçla yakaladı; ilk taslağın yükseklik terimi isabeti %63'ten %41'e düşürdüğü için gevşetildi.
+- **(2). madde, Dünyam iç tutarlılığı** (yatak simgelerinin illere dağılımı): kalayın 152 yatağından 138'i Köz'de (98'i
+  Köz Masifleri); kömürün 22'si de Köz ön ülke havzasında; nikelin 16'sı Tuzak Çanağı kenarında; bantlı demirin 14'ü Ak
+  güney platformunda; kromit Köz kıvrım kuşağının (335 MYÖ), Mor'un ve Mavi'nin ofiyolitlerinde; porfiri en çok Doğu Yay'da
+  (27), epitermal Doğu Yay (21) ve Sarı yayında (20); damar altını Köz kıvrım kuşağı, Kızıl kenar kuşağı ve iki Arkeen
+  kalkanın yeşil taşında; petrol Sarı Ön Havzası (27) ve Batı Körfezi tuzlarında (19). Beklenmeyen bir yoğunlaşma yok.
+
 ## Kaynaklar
 
 1. Cox, D.P. ve Singer, D.A. (ed.) 1986. Mineral Deposit Models. USGS Bulletin 1693. https://pubs.usgs.gov/bul/b1693/
