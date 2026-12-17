@@ -426,19 +426,30 @@ nikeli, Yeşiltaş altını, ofiyolit kromiti); (3) paylar alan ağırlıklı.
 **Zincirdeki yeri:** kaya, buzul, su, iklim ve topraktan sonra; tarım ve hayvandan bağımsız. `uretim/maden/` (yeni katman
 klasörü, `yollar.py` `KATMANLAR`'a eklenir), çıktı `data/maden.png` + `data/maden.json`.
 
-## 11. Sahibinin kararı gereken
+## 11. Sahibinin kararları (17 Aralık)
 
-1. **Çağ süzgeci:** bütün yataklar mı, 16-17. yüzyılda işlenebilenler mi, ikisi seçenekle mi (§8).
-2. **Gösterim:** olasılık alanı, simgeli yatak ya da ikisi (§10). Simgeli yatakların yeri VARSAYIM olur.
-3. **Hikâyede olmayan ama gereken:**
-   - Tuzak Çanağı'nın altında kükürtlü tortul (evaporit ya da kömür) var mı? Yoksa Norilsk benzeri nikel olasılığı düşük
-     kalır. Hikâye yalnız Kır Çekirdeği diyor.
-   - Büyük Superior türü demir havzası (oksijenlenme dönemi) olacak mı? Hikâyede 3000 MYÖ Yeşiltaş demiri ve 700/640 MYÖ
-     buzullaşmalar var; büyük demir havzası yok.
-   - Petrol katmanda olacak mı (180 MYÖ organik çamur ve tuz hikâyede var)? 16-17. yüzyılda yalnız sızıntı.
-   - Fosfat, IOCG, karbonatit: hikâyede dayanağı zayıf; atlanması önerilir.
-4. **Kaya katmanındaki VARSAYIMlar** yatağı doğrudan etkiler: Mavi Dağlar kireçtaşı (skarn), Derin Göl Yarığı'nın yeri
-   (karbonatit), Kaynak dikişi (orojenik altın).
+Sorular seçenekli soruldu; gösterim üç görselle (A alanlar, B simgeler, C ikisi; ön hesap, repoya girmedi).
+
+1. **Çağ süzgeci:** açık. Sahibi: "Bunun ile ilgili en son ayrı konuşalım birkaç sorum olacak."
+2. **Gösterim: C, ikisi ölçeğe göre.** Uzakta maden ili alanları; yakınlaşınca alan soluklaşır, tek tek yatak simgeleri
+   çıkar (büyüklük tenör-tonaj dağılımından). Simgelerin yeri olasılıktan belirlenimci tohumla çekilir: her simge VARSAYIM,
+   kartta böyle yazar.
+3. **Tuzak Çanağı'nın altı: sahibi "Sen karar ver, VARSAYIM yaz".** VARSAYIM: Kır Çekirdeği ile 252 MYÖ bazaltı arasında
+   ince bir platform örtüsü (Neoproterozoyik ve Paleozoyik sığ deniz tortulu, yer yer alçı ve tuz) vardır; Norilsk'in
+   altındaki 5-7 km'lik dizinin [11] çok daha incesi. Hikâyede dayanağı yok; Kır Çekirdeği kalkanı Sibirya Kratonu gibi
+   düşünülürse makul. Sonucu: nikel, bakır, platin olasılığı yalnız örtünün yarıldığı derin faylarda, yani Çanak
+   Sıraları'nın eski dikişlerine yakın Tuzak Çanağı kenarında (kural gezegen çapında: taşkın bazaltı + eski dikiş).
+   Çanağın içi düşük olasılıklı. Kaya katmanına yeni grup eklemez (örtü bazaltın altında, yüzeyde görünmez).
+4. **Petrol ve gaz: girer.** Kaynak 180 MYÖ Batı kıyı havzalarının organik çamuru ve örtü tuzu (hikâye), ikinci aday Sarı Ön
+   Havzası (Zagros benzeri) ve Batı Körfezi tuzları. 16-17. yüzyıl görünümünde yalnız zift ve katran sızıntısı.
+5. **Büyük bantlı demir havzası: girer, Ak Kalkan'ın güney kenarı** (sahibinin seçimi). VARSAYIM (hikâyeye ekleme):
+   ~2400-1900 MYÖ, oksijenlenme döneminde Ak Kalkan'ın güney kıyısındaki sığ denizde Superior türü demir oluşumu birikir;
+   1850 MYÖ yay kabuğu eklenince kıvrılır ve bugün Ak güney platformunun kuzey kesiminde, genç tortulun altından yer
+   yer çıkar. Lake Superior'un Animikie havzası ile Penokean eklenmesinin karşılığı. Hikâyede yeni bir satır gerektirir
+   (`girdi/tektonik/HIKAYE.md` sahibindir; eklenmedi).
+6. **Fosfat, IOCG, karbonatit: girmez** (seçilmedi).
+7. **Kaya katmanındaki VARSAYIMlar** yatağı doğrudan etkiler: Mavi Dağlar kireçtaşı (skarn), Derin Göl Yarığı'nın yeri,
+   Kaynak dikişi (orojenik altın). Bunlar kaya README'sindeki gibi kalır.
 
 ## Kaynaklar
 

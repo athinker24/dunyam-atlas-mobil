@@ -9,8 +9,10 @@ Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", sonra "Araştı
 karşılaştırmalı… dokümanli olacak şekilde." Yalnız belge: `belge/arastirma/MADEN.md` (kod ve veri değişmedi). Öneri tek
 katman "Maden yatakları"; yatak türlerinin oluşumu, tektonik ortam matrisi, iklim ve korunma, kaynakların ayrıştığı yerler,
 16-17. yüzyıl madenciliği, gerçek Dünya verisi (USGS MRDS) ve olasılık yöntemleri; Dünyam'ın kaya illeriyle eşleşme.
-Sahibinin kararını bekleyen: çağ süzgeci, gösterim (olasılık alanı mı simgeli yatak mı), hikâyede olmayanlar (Tuzak
-Çanağı altında tortul, büyük demir havzası, petrol); belgenin §11'i.
+Sahibinin kararları (belgenin §11'i): gösterim C (uzakta alanlar, yakında simgeler; görselle seçildi); petrol ve büyük
+demir havzası girer, demir havzası Ak Kalkan'ın güney kenarında (VARSAYIM, HIKAYE.md'ye eklenmedi); Tuzak Çanağı altında
+ince tuzlu platform örtüsü (VARSAYIM, sahibi "Sen karar ver"); fosfat, IOCG, karbonatit girmez. **Açık:** çağ süzgeci
+(sahibi: "en son ayrı konuşalım birkaç sorum olacak").
 
 ## Yayında: `bitki-biome1` (17 Aralık main'e alındı, sahibi: "Tamam maine al"; `main` (akinti-hareket) üstüne)
 
