@@ -3,11 +3,12 @@
 Son güncelleme: 12 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
 
-## Dalda: `akinti-hareket` (15-16 Aralık, önizlemede, main'e alınmadı; `main` (tuval-16k) üstüne)
+## Dalda: `akinti-hareket` (15-17 Aralık, önizlemede, main'e alınmadı; `main` (tuval-16k) üstüne)
 
 Sahibinin istekleri sırayla: "Akıntıları da hareketli hâle getirelim aynı Gerçek Dünya kısmında olduğu gibi", "Hız da
 ekle", "Direkt gerçek dünyadaki yaptığın gibi iki başlık ikisi de ayrı olsun", "Hani bütün dünya sularını kaplayan akıntı
-görüntüleri varya, o şekilde", "Çok kaba bu çizgiler".
+görüntüleri varya, o şekilde", "Çok kaba bu çizgiler", "Bariz şekilde dünyamdaki kıyıları takip etmiyor, ayrıca varyant da
+yok hepsi aynı gözüküyor tek bir yönde gidiyorlar" (17 Aralık).
 
 - **Dolaşım paneli iki ayrı gösterim:** Rüzgâr | Akıntı. Rüzgâr'da yalnız rüzgâr (zemin seçimi ve Hareketli düğmesi
   eskisi gibi). Akıntı'da parçacıklar bütün denizde kendiliğinden akar (Gerçek Dünya'daki şamandıra akıntısı gibi),
@@ -21,8 +22,12 @@ görüntüleri varya, o şekilde", "Çok kaba bu çizgiler".
   akış değil, işlenmez.
 - **Kaba çizgi düzeltmesi:** yol köşelerinde yön sıçraması ve tek hücrelik kıyı sıçramaları giderildi (eğri yol,
   ağırlıklı ortalama, 1 hücre Gauss); parçacıklar 3 alt adım ve orta nokta yöntemiyle ilerler. En hızlı hücre 151 → 92 cm/s.
-- **Sınır:** Dünyam'ın motor rüzgârı açık denizde boylamca düzgün, bu yüzden uzak denizde akıntı kuşaklı; yapı kıyılarda
-  ve elle çizilen akıntılarda. Adalar çevresindeki net dolaşım çözülmez.
+- **Kıyı ve girdap (17 Aralık):** alan ~0,5° ızgarada; kıyıdan geçen ve ıraksayan kısım izdüşümle atılır (akım kıyı
+  boyunca döner); durağan girdaplar eklenir, şiddeti gerçek Dünya şamandıra verisinden ölçülen kuralla (4 + 0,5·L cm/s),
+  yerleri belirlenimci gürültü (VARSAYIM). Parçacıklar haritanın ince kara maskesinde ölür (önce 0,75°'lik kaba hücre
+  denizse karaya taşıyordu).
+- **Sınır:** Dünyam'ın motor rüzgârı açık denizde boylamca düzgün ve kara az, bu yüzden büyük ölçekli akış uzakta kuşaklı;
+  çeşitlilik girdaplardan ve kıyıdan. Adalar çevresindeki net dolaşım çözülmez; Ekman yükselimi görünmez.
 - `sw.js` `AD` v33 (`akinti.png` önbellekte), `yayinla.sh` `akinti.png`'yi kopyalar. Uygulama testi 69/69.
 
 ## Yayında: `tuval-16k` (14 Aralık main'e alındı, sahibi: "Maine al"; 14 Aralık; sahibi: atlas_ana_paket_6 ve EGRI.md; `main` üstüne)

@@ -81,8 +81,8 @@ Değişmezler:
 ## Yüzey akıntısı alanı (uygulamanın Akıntı gösterimi)
 
 16 Aralık, sahibi: "bütün dünya sularını kaplayan akıntı görüntüleri ... o şekilde" (Gerçek Dünya'daki şamandıra
-akıntısı gibi). `akinti_alan.py`, `uret.py` `dolasim()` içinde koşar, `data/akinti.png` yazar (dolasim.png ile aynı ızgara,
-12 ay; R, G = u, v, ölçek `atlas.json` `dolasim.akinti_ust`; B = 255 deniz). **Motorun sıcaklık hesabına girmez**: deniz
+akıntısı gibi). `akinti_alan.py`, `uret.py` `dolasim()` içinde koşar, `data/akinti.png` yazar (kendi ~0,5° ızgarası, `dolasim.akinti_w`
+× `akinti_h`, 12 ay; R, G = u, v, ölçek `atlas.json` `dolasim.akinti_ust`; B = 255 deniz). **Motorun sıcaklık hesabına girmez**: deniz
 sıcaklığını hâlâ elle çizilen akıntılar (`girdi/dunyam.currents.json`) belirler; bu alan yalnız görüntü ve kart içindir.
 
 Kural, gezegen çapında ve bölgeye özel değil; motorun aylık yüzey rüzgârından:
@@ -93,6 +93,16 @@ Kural, gezegen çapında ve bölgeye özel değil; motorun aylık yüzey rüzgâ
   büyür (Coriolis kaybolur, alizeler suyu batıya sürer). Ters dönen gezegende β ve açı işaret değiştirir.
 - **Elle çizilen akıntılar** (`speed_cm_s` olan dördü) motorun sıcaklık desenindeki ağırlıkla (taper·exp(-(d/genişlik)²))
   alanın yerini alır: sıcaklığı belirleyen akıntı akışta da görünür. Hızları VARSAYIM (`currents.json` `_hiz`).
+- **Girdaplar** (17 Aralık, sahibi: "varyant da yok hepsi aynı gözüküyor tek bir yönde gidiyorlar"): durağan orta ölçekli
+  girdaplar, akım fonksiyonu ~180 km'lik süzülmüş gürültü, hızı yerel büyük ölçekli akıma göre `4 + 0,5·L` cm/s. Kural
+  gerçek Dünya'da ölçüldü (`akinti_kiyas.py girdap`): şamandıra akıntısının 2°'den küçük ölçekli kalıntısı L 3, 7, 15,
+  25, 45 cm/s'de 5,7 / 7,8 / 11,1 / 19,1 / 33,2 cm/s; kural 5,4 / 7,6 / 11,2 / 16,3 / 26,3. Girdapların YERİ
+  belirlenimci gürültüden gelir, fiziksel konum iddiası yoktur (VARSAYIM); şiddeti ve boyu ölçümden.
+- **Kıyıya uydurma** (aynı gün, sahibi: "bariz şekilde dünyamdaki kıyıları takip etmiyor"): alanın kıyıdan geçen ve
+  ıraksayan kısmı Helmholtz izdüşümüyle atılır (∇²φ = ∇·u, kıyıda ∂φ/∂n = 0; u − ∇φ). Akım kıyıya çarpıp kaybolmaz,
+  kıyı boyunca döner. Bedeli: Ekman'ın ıraksayan kısmı (ekvatorda yükselim, kıyıdan açılma) görünmez. Gerçek Dünya'da
+  ölçüye etkisi küçük: r 0,56 → 0,55, yön uyumu 0,64 → 0,62, hız oranı 1,06 → 0,92; ekvator kuşağı 16 → 11 cm/s
+  (gözlem 20).
 
 **Gerçek Dünya'da ayar** (`akinti_kiyas.py`: NCEP 10 m rüzgârından hesaplanan alan, GDP şamandıra iklimsel akıntısıyla,
 1°, 60°G-60°K, alan ağırlıklı, yıllık): 432 katsayı üçlüsü + ekvator çarpanı tarandı. Seçilen: Ekman kesri 0,015, ekvator
@@ -103,8 +113,9 @@ En hızlı %1: model 40, gözlem 56 cm/s (batı kenarı akıntıları 1° ızgar
 
 Sınırlar: adaların çevresindeki net dolaşım çözülmez (her kıyıda Ψ = 0), bu yüzden kıtalar arası kuşak akıntıları
 (Antarktika Çevresi) yalnız Ekman'dan gelir ve Güney Okyanusu fazla hızlı çıkar; dönen girdaplar, ekvator karşı akıntısı
-ve gelgit yok. Dünyam'ın motor rüzgârı açık denizde boylamca düzgün olduğundan alan uzakta kuşaklıdır; yapı kıyılarda
-(batı kenarı akıntıları) ve elle çizilen akıntılarda yoğunlaşır. Dünyam'da en hızlı hücre ~1,5 m/s (kıtanın doğu
+ve gelgit yok. Dünyam'ın motor rüzgârı açık denizde boylamca düzgün ve kara payı %6,5 olduğundan büyük ölçekli akış
+uzakta kuşaklıdır (kapalı havza yok, jir kuracak kıyı az); çeşitlilik girdaplardan, kıyıdaki dönüşten ve elle çizilen
+akıntılardan gelir. Uygulamada parçacık haritanın ince kara maskesine değince yeniden doğar. Dünyam'da en hızlı hücre ~1,5 m/s (kıtanın doğu
 kıyısının kuzeyinde, aylık).
 
 ## Bilinen sınırlar

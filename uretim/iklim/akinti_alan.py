@@ -22,6 +22,9 @@ Yüzey akıntısı iki parçanın toplamı:
      Coriolis kaybolduğu için açı sıfıra iner ve su rüzgârla aynı yöne gider
      (alizelerin batıya sürdüğü ekvator akıntıları).
 
+Üstüne elle çizilen akıntılar (elle_akintilar) ve durağan girdaplar (girdaplar) eklenir;
+en son kiyiya_uydur alanın kıyıdan geçen ve ıraksayan kısmını atar (akım kıyı boyunca döner).
+
 Üç katsayı (Ekman kesri, etkin derinlik, batı kenarı genişliği) gerçek
 Dünya'da ayarlandı: NCEP rüzgârıyla hesaplanan alan Küresel Sürüklenen
 Şamandıra Programı'nın aylık iklimsel akıntısıyla karşılaştırıldı
@@ -196,3 +199,94 @@ def elle_akintilar(us, vs, kara, lat, lon, akintilar, R_km, wraps):
     eu = np.where(m, eu / np.maximum(top_w, 1e-12), 0.0); ev = np.where(m, ev / np.maximum(top_w, 1e-12), 0.0)
     agirlik = np.where(kara, 0.0, en)
     return us * (1 - agirlik) + eu * agirlik, vs * (1 - agirlik) + ev * agirlik
+
+
+# Girdap (orta ölçekli) bileşeni: gerçek Dünya'da şamandıra iklim akıntısının 2°'den küçük ölçekli
+# kalıntısının karekök ortalama hızı, büyük ölçekli (2° Gauss) akımın hızıyla neredeyse doğrusal
+# artar: L 2.5 cm/s'de 5.7, 7.5'te 7.8, 15'te 11.1, 30'da 19.1, 60'ta 33.2 cm/s  ->  ≈ 4 + 0.5·L
+# (akinti_kiyas.py girdap). Kural bütün denizlerde aynı; girdapların YERİ belirlenimci bir
+# gürültüden gelir (fiziksel bir konum iddiası yok, VARSAYIM), şiddeti ve boyu bu ölçümden.
+GIRDAP = {"taban": 0.04, "egim": 0.5, "olcek_km": 180.0, "tohum": 7}
+
+
+def _deniz_gauss(a, d, sigma):
+    from scipy import ndimage
+    n = ndimage.gaussian_filter(d, sigma, mode=("nearest", "wrap"))
+    return ndimage.gaussian_filter(a * d, sigma, mode=("nearest", "wrap")) / np.maximum(n, 1e-6)
+
+
+def girdaplar(us, vs, kara, lat, R, dlat_r, wraps, prm=None):
+    """Durağan orta ölçekli girdaplar: akım fonksiyonu süzülmüş beyaz gürültü (ölçek olcek_km),
+    hızı yerel büyük ölçekli akımın hızına göre (taban + egim·L). Aylar aynı girdabı taşır
+    (iklimsel ortalamada kalan girdaplar gibi). Kıyıya uyum sonra kiyiya_uydur ile."""
+    from scipy import ndimage
+    p = dict(GIRDAP, **(prm or {}))
+    ny, nx = kara.shape
+    d = (~kara).astype(float)
+    hucre_km = R * dlat_r / 1e3
+    s = p["olcek_km"] / hucre_km
+    rng = np.random.default_rng(p["tohum"])
+    # km cinsinden eş yönlü: doğu-batı süzgeci her satırda 1/cos(enlem) kat geniş
+    cs = np.maximum(np.cos(np.radians(lat)), 0.05)
+    psi = rng.standard_normal((ny, nx))
+    for i in range(ny):
+        psi[i] = ndimage.gaussian_filter1d(psi[i], min(s / cs[i], nx / 6), mode="wrap" if wraps else "nearest")
+    psi = ndimage.gaussian_filter1d(psi, s, axis=0, mode="nearest")
+    # birim hızlı girdap alanı (km cinsinden rotasyonel; boyut önemsiz, sonra ölçeklenir)
+    gu = np.gradient(psi, axis=0)           # satır güneye artar: u = -∂ψ/∂y = +∂ψ/∂satır
+    gv = ((np.roll(psi, -1, 1) - np.roll(psi, 1, 1)) / 2 if wraps else np.gradient(psi, axis=1)) / cs[:, None]
+    rms = np.sqrt(((gu ** 2 + gv ** 2) * d).sum() / d.sum())
+    gu, gv = gu / rms, gv / rms
+    # yerel büyük ölçekli hız: yıllık ortalama alanın 2° Gauss'u (ölçüm de böyle yapıldı)
+    s2 = np.radians(2.0) / dlat_r
+    L = np.hypot(_deniz_gauss(us.mean(0), d, s2), _deniz_gauss(vs.mean(0), d, s2))
+    A = np.where(kara, 0.0, p["taban"] + p["egim"] * L)
+    return us + A * gu, vs + A * gv
+
+
+def kiyiya_uydur(us, vs, kara, lat, dlon_r, dlat_r, wraps, kutup=89.0):
+    """Alanın kıyıdan geçen ve ıraksayan kısmını atar (Helmholtz izdüşümü, kıyıda akış sıfır):
+    akım kıyıya çarpıp kaybolmaz, kıyı boyunca döner. Yüz hızları hücre ortalarından; ∇²φ = ∇·u
+    (kıyıda ∂φ/∂n = 0) çözülür, u − ∇φ hücre ortasına geri ortalanır."""
+    from scipy import sparse
+    from scipy.sparse.linalg import splu
+    ny, nx = kara.shape
+    deniz = ~kara & (np.abs(lat)[:, None] < kutup)
+    cs = np.cos(np.radians(lat))
+    lat_k = lat + np.degrees(dlat_r) / 2          # her satırın kuzey yüzü
+    cs_k = np.cos(np.radians(lat_k))
+    dy = dlat_r                                     # R çarpanı her yerde sadeleşir (R = 1)
+    dx = cs * dlon_r
+    alan = cs * dlon_r * dlat_r
+    # yüz maskeleri: doğu yüzü (i, j)|(i, j+1); kuzey yüzü (i-1, j)|(i, j)
+    dog = deniz & (np.roll(deniz, -1, 1) if wraps else np.pad(deniz[:, 1:], ((0, 0), (0, 1))))
+    kuz = deniz & np.pad(deniz[:-1], ((1, 0), (0, 0)))
+    no = -np.ones((ny, nx), int); idx = np.flatnonzero(deniz.ravel()); no.ravel()[idx] = np.arange(idx.size)
+    iy, ix = np.divmod(idx, nx)
+    sat, sut, deg = [], [], []
+    # doğu yüzü katsayısı: uzunluk dy / mesafe dx ; kuzey yüzü: uzunluk cs_k dlon / mesafe dy
+    ke = dy / dx; kn = cs_k * dlon_r / dy
+    def bag(maske, ia, ja, ib, jb, k):
+        a = no[ia, ja]; b = no[ib, jb]
+        sat.extend([a, b, a, b]); sut.extend([b, a, a, b]); deg.extend([k, k, -k, -k])
+    yy, xx = np.nonzero(dog)
+    bag(dog, yy, xx, yy, (xx + 1) % nx, ke[yy])
+    yy, xx = np.nonzero(kuz)
+    bag(kuz, yy, xx, yy - 1, xx, kn[yy])
+    L = sparse.csr_matrix((np.concatenate(deg), (np.concatenate(sat), np.concatenate(sut))), shape=(idx.size, idx.size))
+    eps = 1e-9 * np.abs(L.diagonal()).max()
+    lu = splu((L - eps * sparse.identity(idx.size)).tocsc())
+    cikU = np.zeros_like(us); cikV = np.zeros_like(vs)
+    for m in range(us.shape[0]):
+        u, v = np.where(deniz, us[m], 0.0), np.where(deniz, vs[m], 0.0)
+        ue = np.where(dog, (u + np.roll(u, -1, 1)) / 2, 0.0)              # doğu yüzü
+        vn = np.where(kuz, (v + np.pad(v[:-1], ((1, 0), (0, 0)))) / 2, 0.0)  # kuzey yüzü
+        # akı (alan çarpılmış ıraksama): doğu − batı + kuzey − güney
+        aki = ue * dy - np.roll(ue, 1, 1) * dy + vn * cs_k[:, None] * dlon_r \
+            - np.pad(vn[1:], ((0, 1), (0, 0))) * np.cos(np.radians(lat - np.degrees(dlat_r) / 2))[:, None] * dlon_r
+        phi = np.zeros((ny, nx)); phi.ravel()[idx] = lu.solve(aki.ravel()[idx])
+        ue = np.where(dog, ue - (np.roll(phi, -1, 1) - phi) / dx[:, None], 0.0)
+        vn = np.where(kuz, vn - (np.pad(phi[:-1], ((1, 0), (0, 0))) - phi) / dy, 0.0)
+        cikU[m] = np.where(deniz, (ue + np.roll(ue, 1, 1)) / 2, 0.0)
+        cikV[m] = np.where(deniz, (vn + np.pad(vn[1:], ((0, 1), (0, 0)))) / 2, 0.0)
+    return cikU, cikV

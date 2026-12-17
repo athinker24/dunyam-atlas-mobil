@@ -6,7 +6,8 @@ Küresel Sürüklenen Şamandıra Programı'nın aylık iklimsel akıntısıyla
 (gercek/veri/akinti.png) 1 derecede karşılaştırır. Kara maskesi OISST'nin
 veri olmayan hücreleri (gercek/veri/deniz.png).
 
-    python uretim/iklim/akinti_kiyas.py [ekman=0.02 derinlik=400 ...]
+    python uretim/iklim/akinti_kiyas.py [ekman=0.02 derinlik=400 kiyi=0 ...]
+    python uretim/iklim/akinti_kiyas.py girdap     (girdap kuralının ölçümü)
 
 Ölçüler (yıllık ortalama, alan ağırlıklı, 60°G-60°K arası şamandıra verisi olan deniz):
   yön uyumu: iki vektör arasındaki açının kosinüsünün hız ağırlıklı ortalaması
@@ -73,14 +74,40 @@ def olc(us, vs, gu, gv, kara, lat):
     return {"yon": yon, "kor": kor, "oran": oran, "kus": kus, "p99": p99}
 
 
+def girdap_olc():
+    """Şamandıra akıntısının 2°'den küçük ölçekli kalıntısı (girdaplar, kıyı ayrıntısı) büyük ölçekli
+    hıza göre: akinti_alan.GIRDAP kuralı (taban + egim·L) buradan."""
+    from scipy import ndimage
+    a = np.asarray(Image.open(os.path.join(VERI, "akinti.png")), float).reshape(12, 316, 720, 3)
+    var = a[..., 2] == 255
+    m = var.all(0); d = m.astype(float)
+    U = np.where(var, a[..., 0] / 50 - 2.5, 0).mean(0); V = np.where(var, a[..., 1] / 50 - 2.5, 0).mean(0)
+    lat = 85 - (np.arange(316) + .5) * 0.5
+    g = lambda x: np.where(m, ndimage.gaussian_filter(x * d, 4, mode=("nearest", "wrap"))
+                           / np.maximum(ndimage.gaussian_filter(d, 4, mode=("nearest", "wrap")), 1e-6), 0)
+    Ul, Vl = g(U), g(V); e = np.hypot(U - Ul, V - Vl); L = np.hypot(Ul, Vl)
+    k = m & (np.abs(lat)[:, None] < 60)
+    for lo, hi in ((0, .05), (.05, .1), (.1, .2), (.2, .4), (.4, 2)):
+        kk = k & (L >= lo) & (L < hi)
+        print("  L %2.0f-%2.0f cm/s  ortalama L %4.1f  kalinti %4.1f cm/s  (kural %4.1f)" % (
+            lo * 100, hi * 100, L[kk].mean() * 100, np.sqrt((e[kk] ** 2).mean()) * 100,
+            (A.GIRDAP["taban"] + A.GIRDAP["egim"] * L[kk].mean()) * 100))
+
+
 def main():
+    if sys.argv[1:] == ["girdap"]:
+        return girdap_olc()
     u, v, kara, gu, gv = oku()
     lat = 90 - (np.arange(180) + 0.5); lon = -180 + (np.arange(360) + 0.5)
     prm = {}
     for a in sys.argv[1:]:
         k, d = a.split("="); prm[k] = float(d)
     om = 2 * np.pi / (23.934 * 3600)
+    kiyi = prm.pop("kiyi", 1.0)
     us, vs = A.yuzey_akinti(u, v, kara, lat, lon, om, 6.371e6, True, 1, prm)
+    if kiyi:   # uret.py'deki gibi: yumusat, sonra kıyıya uydur (girdapsız: rastgele konum ölçüyü bozar)
+        us, vs = A.yumusat(us, vs, kara)
+        us, vs = A.kiyiya_uydur(us, vs, kara, lat, np.radians(1.0), np.radians(1.0), True)
     o = olc(us, vs, gu, gv, kara, lat)
     print("katsayi", dict(A.VARSAYILAN, **prm))
     print("yon uyumu %.3f  vektor iliskisi %.3f  hiz orani %.2f  en hizli %%1: model %.0f / gozlem %.0f cm/s"

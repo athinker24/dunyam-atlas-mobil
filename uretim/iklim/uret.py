@@ -315,9 +315,11 @@ def dolasim(r, g, w, pencere, cikti_dir):
     Alanlar puruzsuz: ~0.75 derecelik bloklara ortalanir (0.25'te 3x3). Tam
     cozunurlukte 12 ay x 3 alan 7.5 MB'lik PNG olurdu, bu ~150 KB.
 
-    data/akinti.png, RGB, ayni izgara ve dizilis: R, G = yuzey akintisi u, v
+    data/akinti.png, RGB, ayni dizilis, kendi izgarasi (akinti_w x akinti_h,
+        ~0.5 derece, akinti_blok ince hucre): R, G = yuzey akintisi u, v
         (128 + deger/akinti_ust*127, m/s); B = 255 deniz, 0 kara. Ruzgardan
-        akinti_alan.py ile hesaplanir, elle cizilen akintilar ustune islenir.
+        akinti_alan.py ile hesaplanir, elle cizilen akintilar ve girdaplar
+        eklenir, kiyiya uydurulur.
 
     Akinti yollari motora giren dosyadan (girdi/dunyam.currents.json)
     oldugu gibi gecer: uygulama motorun kullandigi yolu cizer, turetilmis
@@ -347,33 +349,40 @@ def dolasim(r, g, w, pencere, cikti_dir):
     Image.fromarray(img).save(os.path.join(cikti_dir, "dolasim.png"), optimize=True)
 
     # Yüzey akıntısı alanı (akinti_alan.py): rüzgârdan, bütün küre üzerinde
-    # çözülür (jir havzanın tamamını görmeli), sonra pencereye kesilir. Bloklar
-    # pencereninkilerle hizalı: küresel blok ızgarası y0 % f, x0 % f'den başlar.
+    # çözülür (jir havzanın tamamını görmeli), sonra pencereye kesilir. Izgara
+    # rüzgârınkinden ince (~0.5°): girdaplar ve kıyı görünsün. Bloklar
+    # pencereninkilerle hizalı: küresel blok ızgarası y0 % fa, x0 % fa'dan başlar.
     import akinti_alan
+    fa = max(1, int(round(0.5 / hucre)))
     ny_t, nx_t = g.shape
-    oy, ox = y0 % f, x0 % f
-    gh, gw = (ny_t - oy) // f, (nx_t - ox) // f
+    oy, ox = y0 % fa, x0 % fa
+    gh, gw = (ny_t - oy) // fa, (nx_t - ox) // fa
+    ah, aw = (y1 - y0) // fa, (x1 - x0) // fa
 
     def gblok(a):
-        a = np.asarray(a)[..., oy:oy + gh * f, ox:ox + gw * f]
-        return a.reshape(a.shape[:-2] + (gh, f, gw, f)).mean(axis=(-3, -1))
+        a = np.asarray(a)[..., oy:oy + gh * fa, ox:ox + gw * fa]
+        return a.reshape(a.shape[:-2] + (gh, fa, gw, fa)).mean(axis=(-3, -1))
 
     glat = gblok(np.broadcast_to(np.asarray(g.lat)[:, None], g.shape))[:, 0]
     glon = gblok(np.broadcast_to(np.asarray(g.lon)[None, :], g.shape))[0]
     gkara = gblok(g.land.astype(float)) > 0.5
+    dlon_r, dlat_r = np.radians(abs(glon[1] - glon[0])), np.radians(abs(glat[1] - glat[0]))
     au, av = akinti_alan.yuzey_akinti(gblok(r["u"]), gblok(r["v"]), gkara, glat, glon, w.omega,
                                       w.radius_m, g.wraps, w.rotation_sign)
     au, av = akinti_alan.elle_akintilar(au, av, gkara, glat, glon, temperature.load_currents(w),
                                         w.radius_km, g.wraps)
     au, av = akinti_alan.yumusat(au, av, gkara)
-    by, bx = (y0 - oy) // f, (x0 - ox) // f
-    au, av = au[:, by:by + h, bx:bx + wd], av[:, by:by + h, bx:bx + wd]
+    au, av = akinti_alan.girdaplar(au, av, gkara, glat, w.radius_m, dlat_r, g.wraps)
+    au, av = akinti_alan.kiyiya_uydur(au, av, gkara, glat, dlon_r, dlat_r, g.wraps)
+    by, bx = (y0 - oy) // fa, (x0 - ox) // fa
+    au, av = au[:, by:by + ah, bx:bx + aw], av[:, by:by + ah, bx:bx + aw]
+    akara = gkara[by:by + ah, bx:bx + aw]
     ak_ust = float(np.ceil(max(np.abs(au).max(), np.abs(av).max()) * 10) / 10)
     ab = lambda a: np.clip(np.round(128 + a / ak_ust * 127), 1, 255).astype(np.uint8)
-    deniz_b = np.where(kara, 0, 255).astype(np.uint8)
-    img = np.stack([ab(au), ab(av), np.broadcast_to(deniz_b, au.shape)], axis=-1).reshape(12 * h, wd, 3)
+    deniz_b = np.where(akara, 0, 255).astype(np.uint8)
+    img = np.stack([ab(au), ab(av), np.broadcast_to(deniz_b, au.shape)], axis=-1).reshape(12 * ah, aw, 3)
     Image.fromarray(img).save(os.path.join(cikti_dir, "akinti.png"), optimize=True)
-    hz = np.hypot(au, av)[:, ~kara]
+    hz = np.hypot(au, av)[:, ~akara]
     print("akinti alani: en hizli %.0f cm/s, %%99 %.0f, ortanca %.0f" % (hz.max() * 100, np.percentile(hz, 99) * 100, np.median(hz) * 100))
 
     akintilar = []
@@ -387,7 +396,7 @@ def dolasim(r, g, w, pencere, cikti_dir):
                           # "Akinti degil" yükselim bir akış değildir, yönü anlamsızdır (speed_cm_s yok).
                           "akar": c.get("speed_cm_s") is not None})
     return {"w": int(wd), "h": int(h), "blok": int(f), "ruzgar_ust": ust, "sst_lo": slo, "sst_hi": shi,
-            "akinti_ust": ak_ust}, akintilar
+            "akinti_ust": ak_ust, "akinti_w": int(aw), "akinti_h": int(ah), "akinti_blok": int(fa)}, akintilar
 
 
 def kunye(w, g, yillik_yagis):

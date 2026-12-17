@@ -237,19 +237,21 @@ function dolasimHazirla(D, resim, akResim){
   const hiz = []; for(let m=0;m<13;m++) hiz.push(new Float32Array(n));
   for(let m=0;m<12;m++) for(let j=0;j<n;j++){ const h = Math.hypot(u[m][j], v[m][j]); hiz[m][j] = h; hiz[12][j] += h/12; }
   let hizUst = 0; for(let m=0;m<12;m++) for(let j=0;j<n;j++) hizUst = Math.max(hizUst, hiz[m][j]);
-  // akinti.png (uret.py, akinti_alan.py): ayni izgara; R,G = yuzey akintisi u,v; B = 255 deniz. Yil: ortalama vektor
+  // akinti.png (uret.py, akinti_alan.py): kendi izgarasi (~0.5°, akinti_w x akinti_h); R,G = yuzey akintisi u,v;
+  // B = 255 deniz. Yil: ortalama vektor
   let au = null, av = null, akDeniz = null;
-  if(akResim && k.akinti_ust){ const c2 = document.createElement("canvas"); c2.width = k.w; c2.height = k.h*12;
-    const g2 = c2.getContext("2d"); g2.drawImage(akResim, 0, 0); const q = g2.getImageData(0, 0, k.w, k.h*12).data;
+  const akIz = {w: k.akinti_w || k.w, h: k.akinti_h || k.h, blok: k.akinti_blok || k.blok};
+  if(akResim && k.akinti_ust){ const c2 = document.createElement("canvas"), n = akIz.w*akIz.h; c2.width = akIz.w; c2.height = akIz.h*12;
+    const g2 = c2.getContext("2d"); g2.drawImage(akResim, 0, 0); const q = g2.getImageData(0, 0, akIz.w, akIz.h*12).data;
     const ak = kanal => { const o = []; for(let m=0;m<13;m++) o.push(new Float32Array(n));
       for(let m=0;m<12;m++) for(let j=0;j<n;j++){ const v = (q[(m*n + j)*4 + kanal]-128)/127*k.akinti_ust; o[m][j] = v; o[12][j] += v/12; }
       return o; };
     au = ak(0); av = ak(1); akDeniz = new Uint8Array(n); for(let j=0;j<n;j++) akDeniz[j] = q[j*4+2] > 127 ? 1 : 0; }
-  return {...k, u, v, hiz, hizUst: Math.ceil(hizUst), sst: ay(2, sic), au, av, akDeniz};
+  return {...k, u, v, hiz, hizUst: Math.ceil(hizUst), sst: ay(2, sic), au, av, akDeniz, akIz};
 }
 // kaba griddeki alani ince hucre koordinatinda (x, y: hucre birimi) cift dogrusal oku
-function dolOrnek(D, a, x, y){
-  const k = D.dol, f = k.blok, gx = Math.max(0, Math.min(k.w-1.001, (x+0.5)/f - 0.5)),
+function dolOrnek(D, a, x, y, iz){
+  const k = iz || D.dol, f = k.blok, gx = Math.max(0, Math.min(k.w-1.001, (x+0.5)/f - 0.5)),
         gy = Math.max(0, Math.min(k.h-1.001, (y+0.5)/f - 0.5)), x0 = gx|0, y0 = gy|0, fx = gx-x0, fy = gy-y0, i = y0*k.w + x0;
   return (a[i]*(1-fx) + a[i+1]*fx)*(1-fy) + (a[i+k.w]*(1-fx) + a[i+k.w+1]*fx)*fy;
 }
@@ -1681,7 +1683,7 @@ function baslat(J, resimler){
   // (lon, lat) noktasinda akinti alani [u, v] m/s (ay: 0-11, 12 yil); veri yoksa null
   function akAlan(lon, lat, ay){ const k = D.dol; if(!k || !k.au) return null;
     const x = (lon-B[0])/(B[2]-B[0])*W - 0.5, y = (B[3]-lat)/(B[3]-B[1])*H - 0.5;
-    return [dolOrnek(D, k.au[ay], x, y), dolOrnek(D, k.av[ay], x, y)]; }
+    return [dolOrnek(D, k.au[ay], x, y, k.akIz), dolOrnek(D, k.av[ay], x, y, k.akIz)]; }
   function akinYol(a){ if(a._yol) return a._yol;
     const p = a.yol, n = p.length, lo = [], la = [], S = 12;
     for(let i=0;i<n-1;i++){ const a0 = p[Math.max(0,i-1)], a1 = p[i], a2 = p[i+1], a3 = p[Math.min(n-1,i+2)],
@@ -1720,8 +1722,9 @@ function baslat(J, resimler){
     const ac = () => katman==="dolasim" && D.dol && (akintiKip() || (ayar.akim !== "akinti" && ayar.parcacik));
     // yalniz gorunen haritada dogar (yatay duzende dokun altina harcanmasin)
     // akinti kipinde yalniz denizde dogar (karada akinti yok, parcacik bosa gider)
-    const denizMi = (x, y) => { const k = D.dol, f = k.blok, gx = Math.min(k.w-1, Math.max(0, ((x+0.5)/f)|0)), gy = Math.min(k.h-1, Math.max(0, ((y+0.5)/f)|0));
-      return !k.akDeniz || k.akDeniz[gy*k.w + gx] === 1; };
+    // haritada cizilen ince kara maskesiyle (kaba izgaranin kiyi hucresi karaya tasar)
+    const denizMi = (x, y) => { const gx = Math.min(W-1, Math.max(0, Math.round(x))), gy = Math.min(H-1, Math.max(0, Math.round(y)));
+      return !D.land[gy*W + gx]; };
     function dogur(i){ const g = gorunen(), ak = akintiKip();
       for(let n=0;n<12;n++){ const sx = Math.random()*g.w, sy = g.ust + Math.random()*(g.alt-g.ust);
         P[i*4] = (sx-ox)/olcek - 0.5; P[i*4+1] = (sy-oy)/olcek - 0.5; if(!ak || denizMi(P[i*4], P[i*4+1])) break; }
@@ -1748,7 +1751,7 @@ function baslat(J, resimler){
         const simdi = performance.now(), f = sonZaman ? Math.min(3, Math.max(0.25, (simdi - sonZaman)/16.67)) : 1; sonZaman = simdi;
         // akinti: ayni parcaciklar akinti alaninda; hiz carpani ruzgarin ~13 kati (Gercek Dunya 20; hizli kiyi akintilari ekrandan firlamasin)
         const ak = akintiKip(), m = donem<0 ? 12 : donem, U = ak ? D.dol.au[m] : D.dol.u[m], V = ak ? D.dol.av[m] : D.dol.v[m],
-              ust = ak ? 0.6 : D.dol.ruzgar_ust, k = (ak ? 5 : 0.38)*f/olcek;
+              ust = ak ? 0.6 : D.dol.ruzgar_ust, k = (ak ? 5 : 0.38)*f/olcek, iz = ak ? D.dol.akIz : null;
         // eski izleri sondur (hedef-icinde: yalniz alfa azalir, renk karismaz)
         c.globalCompositeOperation = "destination-in"; c.fillStyle = `rgba(0,0,0,${Math.pow(0.86, f).toFixed(3)})`; c.fillRect(0, 0, cv.width, cv.height);
         c.globalCompositeOperation = "source-over"; c.lineWidth = 1.1*dpr; c.lineCap = "round";
@@ -1757,8 +1760,8 @@ function baslat(J, resimler){
           if((P[j+2] += f) > P[j+3] || x < 0 || y < 0 || x > W-1 || y > H-1){ dogur(i); continue; }
           if(ak){   // akinti: hizli akintida uzun adim kirik cizgi yapmasin; 3 alt adim, orta nokta (RK2) ile egriyi izler
             let px = x, py = y, h = 0; const kk = k/3;
-            for(let a=0;a<3;a++){ const u0 = dolOrnek(D, U, px, py), v0 = dolOrnek(D, V, px, py),
-                mx = px + u0*kk/2, my = py - v0*kk/2, u1 = dolOrnek(D, U, mx, my), v1 = dolOrnek(D, V, mx, my),
+            for(let a=0;a<3;a++){ const u0 = dolOrnek(D, U, px, py, iz), v0 = dolOrnek(D, V, px, py, iz),
+                mx = px + u0*kk/2, my = py - v0*kk/2, u1 = dolOrnek(D, U, mx, my, iz), v1 = dolOrnek(D, V, mx, my, iz),
                 qx = px + u1*kk, qy = py - v1*kk; h = Math.hypot(u1, v1);
               kova[h < ust*0.25 ? 0 : h < ust*0.5 ? 1 : 2].push(ox + (px+0.5)*olcek, oy + (py+0.5)*olcek, ox + (qx+0.5)*olcek, oy + (qy+0.5)*olcek);
               px = qx; py = qy; }
