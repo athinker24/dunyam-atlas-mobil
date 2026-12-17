@@ -331,6 +331,10 @@ div.kalem{cursor:default}
 .satir[aria-pressed="true"]{background:rgba(255,255,255,.1)}
 .satir.md{grid-template-columns:14px 1fr auto;min-height:40px}
 .md-liste{margin-top:6px}
+[data-katsinif]{cursor:pointer;border-radius:6px}
+.lj-s[aria-pressed="true"],.bk-not span[aria-pressed="true"]{background:rgba(255,255,255,.1);color:var(--yazi)}
+.lj-s[data-soluk],.bk-not span[data-soluk]{opacity:.45}
+.lj .izole,.izole+.lj,.izole+.bk-not{margin-top:8px}
 /* seçimler (hap) ve anahtarlar (yuvarlak) */
 .secim{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2px;margin:8px 0 4px;padding:3px;border-radius:10px;background:rgba(255,255,255,.07)}
 .secim button{height:36px;font-size:13px;color:var(--yazi-2);border-radius:7px;transition:background-color .22s var(--egri),color .22s,transform .14s}

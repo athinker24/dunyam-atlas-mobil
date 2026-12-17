@@ -18,6 +18,13 @@ arkasında kalmasın; koyu mod".
   tekerlek) kaydırma ortadakini açar (`elle`); kadranın kendi kaydırması katman değiştirmez (yarıda kalınca önceki katmanı
   geri açıyordu). Aylık katmanlarda ay cetveli (`#cetvel`) ve oynat.
 - İç model: `katman` + arazi için `ayar.araziMod`; son katman hatırlanır (`ayar.sonKatman`).
+- **Lejant süzgeci** (17 Aralık; sahibi: "Lejant harita işini aynı bu dalda, bitki, tarım, hayvan, vb işe yarayacak
+  katmanların hepsine uygula"): iklim lejantındaki gibi bir sınıfa dokununca haritada yalnız o kalır, öbürleri koyu
+  griye döner; "Hepsi" ya da aynı sınıfa yeniden dokunmak kaldırır. Sınıflı arazi haritalarının hepsinde: bitki (biyom,
+  örtü yapısı), toprak, kaya (ana kaya, yüzey; il sınırının koyu tonu sınıfına bağlı), görünüm türleri, tarım (sistem,
+  en uygun ekin), hayvan (topluluk, zenginlik). Paletli dokunun yalnız renk tablosu değişir (`katPal`, `izMod`,
+  `katIz`), uzak ve yakın haritada aynı çalışır. Sürekli ölçekler (tarım verimliliği, görünümün doğal renk portresi)
+  süzülmez. Maden kendi süzgecini kullanır (öbür aileler zemin rengine döner, nokta ve damarlar süzülür).
 - Köşeler orta (kart 14 px, balon ve düğmeler 10-12 px, seçimler 7 px; sahibi: "aşırı köşeli yapıyı değiştir", "tamamen
   yumuşak da yapma"). Hareket transform/opacity ile (katman ve ayda çapraz geçiş `fotoAl`, halka dalgası, yaylı levhalar,
   kaydırmada atalet `akis`). Dokunma alanları en az 44-48 px.

@@ -13,6 +13,9 @@ Sahibi: "Mineral ve maden katmanı yapmayı düşünüyorum…", "Araştırmanı
   Damarlar" (sahibinin seçimi). İller uzakta genelleştirilmiş, yakında alacalı ayrıntılı harita (aynı renkler); yataklar ve
   damarlar yakınlaştıkça küçükleriyle çoğalır; lejantta aileye dokununca haritada yalnız o kalır. 17. yüzyıl görünümü
   ikinci sürümde kalktı (sahibi: "modern-17.yy ayrımına gerek yok"). `sw.js` v35. Uygulama testi 69/69.
+- **Lejant süzgeci bütün sınıflı katmanlarda** (sahibi: "Lejant harita işini aynı bu dalda, bitki, tarım, hayvan, vb işe
+  yarayacak katmanların hepsine uygula"): bitki, toprak, kaya, görünüm türleri, tarım sistemi ve ekin, hayvan; sınıfa
+  dokununca haritada yalnız o kalır (`uygulama/README.md` "Arayüz"). Sürekli ölçekler süzülmez. Test 69/69.
 - **Gerçek Dünya:** laterit kuralı MRDS'ye karşı sınandı (`uretim/maden/gercek_sina.py`): iklim terimi 2,9 kat kaldıraç;
   yükseklik terimi kıyı lateritlerini kaçırdığı için gevşetildi. Öbür aileler hikâyeye dayandığı için sınanamadı.
 - **VARSAYIMLAR (sahibine söylendi):** `IL_ORTAM` tablosu (illerin ortamı ve yaşı; Kaynak Sırası, Kızıl kenar kuşağı,

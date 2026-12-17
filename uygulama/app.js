@@ -1630,10 +1630,45 @@ function baslat(J, resimler){
     return genelIm[ad]; }
   function katKaynak(){ const k = katAyrinti(), ad = k && uzak() && genelAd(), im = ad && genelRes(ad); if(!im) return k;
     const key = "genel|" + ad; return katHazir(key, im) ? [im, k[1], key] : k; }
+  /* Lejant süzgeci (17 Aralık; sahibi: "Lejant harita işini aynı bu dalda, bitki, tarım, hayvan, vb işe yarayacak
+     katmanların hepsine uygula"): sınıflı arazi haritalarında lejanttaki bir sınıfa dokununca haritada yalnız o kalır,
+     iklim lejantındaki gibi öbürleri koyu griye döner. Paletli dokunun renk tablosu değiştirilir (doku aynı kalır; uzak
+     ve yakın haritada aynı). Kayada il sınırının koyu tonu (sınıf renginin 0,55 katı) da sınıfına bağlanır. Sürekli
+     ölçekler (tarım verimliliği, görünümün doğal renk portresi) süzülmez. Maden kendi süzgecini kullanır (öbürleri
+     zemine döner, nokta ve damarlar da süzülür). */
+  let katIz = null;
+  // süzülebilen harita: anahtar ve sınıfları; yoksa null
+  function izMod(){ if(katman !== "arazi") return null; const m = ayar.araziMod;
+    if(m === "bitki" && BI) return ["bitki|" + (bitkiYapi() ? "y" : "b"), bitkiSinif()];
+    if(m === "toprak" && TP) return ["toprak", TPJ.topraklar];
+    if(m === "kaya" && KY) return ["kaya|" + (kayaYuzey() ? "y" : "a"), kayaPaylar()];
+    if(m === "gorunum" && GR && gorunumTur()) return ["gorunum|t", GRJ.turler];
+    if(m === "tarim" && TR && trSis()) return ["tarim|s", TRJ.sistemler];
+    if(m === "tarim" && TR && trEkin() && TR_EKO) return ["tarim|e|" + ayar.tarimSu, TR_EKO];
+    if(m === "hayvan" && HY){ const zen = ayar.hayvanMod === "zengin" && resimler.hayvanZengin;
+      return ["hayvan|" + (zen ? "z" : "t"), zen ? HYJ.zenginlik : HYJ.topluluklar]; }
+    return null; }
+  // etkin süzgeç: {k, t (sınıf), mod} ya da null
+  function katIzAktif(){ if(!katIz) return null; const m = izMod(); if(!m || m[0] !== katIz.mod) return null;
+    const t = m[1][katIz.k]; return t ? {...katIz, t} : null; }
+  const palIz = {};
+  function katPal(key){ const iz = katIzAktif(); if(!iz) return "pal:" + key;
+    const pk = "pal:" + key + "|iz:" + iz.mod + ":" + iz.k; if(palIz[pk]) return pk;
+    const d = katDizi[key]; if(!d) return "pal:" + key;
+    const r = iz.t.renk, k1 = r.map(v => Math.floor(v*0.55)), p = d.pal.slice();
+    for(let i = 1; i < 256; i++){ if(!p[4*i+3]) continue; const c = [p[4*i], p[4*i+1], p[4*i+2]];
+      if((c[0] === r[0] && c[1] === r[1] && c[2] === r[2]) || (c[0] === k1[0] && c[1] === k1[1] && c[2] === k1[2])) continue;
+      // iklim süzgeciyle aynı: parlaklık, koyu zemine %62 karışık
+      const g = (0.299*c[0] + 0.587*c[1] + 0.114*c[2])/255;
+      p[4*i] = Math.round(255*(g*0.38 + 0.13*0.62)); p[4*i+1] = Math.round(255*(g*0.38 + 0.16*0.62)); p[4*i+2] = Math.round(255*(g*0.38 + 0.18*0.62)); }
+    G.kur("tKatPal", p, 256, 1, "RGBA", false, pk); palIz[pk] = true; return pk; }
+  // lejant satırının süzgeç öznitelikleri
+  const izOz = k => { const iz = katIzAktif(); if(!izMod()) return "";
+    return ` data-katsinif="${k}" role="button" aria-pressed="${!!iz && iz.k === String(k)}"${iz && iz.k !== String(k) ? ' data-soluk=""' : ""}`; };
   // hazır değilse (açılıştan hemen sonra) öncelikle hazırlanır, o sırada yükseklik görünür
   function katDoku(){ const k = katKaynak(); if(!G || !k) return null;
     const boy = katHazir(k[2], k[0]); if(!boy) return null;
-    const pk = MD && katman === "arazi" && ayar.araziMod === "maden" ? madenPal(k[2]) : "pal:" + k[2], imza = k[2] + "|" + pk;
+    const pk = MD && katman === "arazi" && ayar.araziMod === "maden" ? madenPal(k[2]) : katPal(k[2]), imza = k[2] + "|" + pk;
     if(katImza !== imza){ G.bagla("tKat", "kat:" + k[2]); G.bagla("tKatPal", pk); katImza = imza; }
     return [k[0], k[1], boy]; }
   function hayvanSatiri(lon, lat){
@@ -2052,6 +2087,7 @@ function baslat(J, resimler){
     if(!aylik(k)) donem = -1;
     if(k !== "iklim") izole = null;
     if(k !== "arazi" || ayar.araziMod !== "maden") madenIzole = null;
+    if(katIz){ const m = izMod(); if(!m || m[0] !== katIz.mod) katIz = null; }
     if(k !== "iklim"){ gor = gorAl(k, donem);
       if(G){ const kd = k === "kar" || k === "yagis" ? karDoku(donem, k) : null, ak = kd || gorAnahtar(k, donem);
         if(ak !== sonAlanAnahtar){
@@ -2130,6 +2166,7 @@ function baslat(J, resimler){
         : m === "maden" ? (madenIzole && MDJ ? "yalnız " + MDJ.aileler[madenIzole].ad.toLocaleLowerCase("tr-TR") + " · " : "") + ({il: "maden illeri", yatak: "yataklar", damar: "damar tipi yataklar"})[madenMod()]
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
+    { const iz = katIzAktif(); if(iz) $("#hud-alt").textContent = "yalnız " + (iz.t.kisa || iz.t.ad).replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + $("#hud-alt").textContent; }
     // küçük lejant: sürekli ölçekte şerit ve iki uç, sınıflıda en geniş sınıfların payı kadar dilimler
     const sr = $("#hud-olcek i"), sol = $("#hud-olcek .sol"), sag = $("#hud-olcek .sag");
     let serit = "", u0 = "", u1 = "";
@@ -2201,19 +2238,23 @@ function baslat(J, resimler){
     tarim: [["Tarla tarımı", [1, 2, 3, 4, 5, 6]], ["Sürü ve av", [7, 8]], ["Tarım yok", [9]]]};
   const yuzde = p => p >= 0.0095 ? "%" + Math.round(p*100) : "%" + virgul((p*100).toFixed(1));
   function lejantAile(o, aileler, esik = 0.003){
-    const sat = (t, ic) => `<span class="lj-s${ic ? " ic" : ""}"><i style="background:rgb(${t.renk.join(",")})"></i>${t.kisa || t.ad} <b>${yuzde(t.pay)}</b></span>`;
+    const sat = (k, t, ic) => `<span class="lj-s${ic ? " ic" : ""}"${izOz(k)}><i style="background:rgb(${t.renk.join(",")})"></i>${t.kisa || t.ad} <b>${yuzde(t.pay)}</b></span>`;
     const kul = new Set(); let h = "";
     for(const [ad, uy] of aileler){
       const l = uy.map(k => [String(k), o[k]]).filter(([, t]) => t && t.pay >= esik).sort((a, b) => b[1].pay - a[1].pay);
       l.forEach(([k]) => kul.add(k)); if(!l.length) continue;
-      if(l.length === 1) { h += `<div class="lj-a">${sat(l[0][1])}</div>`; continue; }
+      if(l.length === 1) { h += `<div class="lj-a">${sat(l[0][0], l[0][1])}</div>`; continue; }
       const top = l.reduce((x, [, t]) => x + t.pay, 0);
       h += `<div class="lj-a"><div class="lj-b"><i style="background:linear-gradient(90deg,${l.map(([, t]) => `rgb(${t.renk.join(",")})`).join(",")})"></i>${ad} <b>${yuzde(top)}</b></div>`
-        + l.map(([, t]) => sat(t, true)).join("") + `</div>`; }
+        + l.map(([k, t]) => sat(k, t, true)).join("") + `</div>`; }
     const kalan = Object.entries(o).filter(([k, t]) => !kul.has(k) && t && t.renk && t.pay >= esik).sort((a, b) => b[1].pay - a[1].pay);
-    h += kalan.map(([, t]) => `<div class="lj-a">${sat(t)}</div>`).join("");
+    h += kalan.map(([k, t]) => `<div class="lj-a">${sat(k, t)}</div>`).join("");
     return `<div class="lj">${h}</div>`; }
-  function aciklamaYaz(){
+  function aciklamaYaz(){ aciklamaYaz0();
+    const iz = katIzAktif(), el = $("#aciklama"), ilk = iz && el.querySelector(".lj, .bk-not");
+    if(ilk) ilk.insertAdjacentHTML("beforebegin", `<div class="izole"><span><b>${(iz.t.kisa || iz.t.ad).replace(/ \(.*\)/, "")}</b>`
+      + ((v => v != null ? ` · ${yuzde(v)}` : "")(iz.mod === "tarim|e|yagmur" && iz.t.pay_yagmur != null ? iz.t.pay_yagmur : iz.t.pay)) + `</span><button data-katsinif="">Hepsi</button></div>`); }
+  function aciklamaYaz0(){
     const el = $("#aciklama");
     if(katman==="iklim"){
       if(izole){ el.innerHTML = `<div class="izole"><span><b>${izole}</b> · ${D.KNAME[izole]||""} · %${virgul((paylar[izole]*100).toFixed(1))}</span><button id="izole-kaldir">Hepsi</button></div>`;
@@ -2247,8 +2288,8 @@ function baslat(J, resimler){
         + [["biyom","Biyom"],["yapi","Örtü yapısı"]].map(([k, t]) => `<button role="radio" data-bitkimod="${k}" aria-checked="${yp ? k==="yapi" : k==="biyom"}">${t}</button>`).join("") + `</div></div>` : "";
       if(!yp){ el.innerHTML = araziSec + sec + lejantAile(BJ.biyomlar, LEJ_AILE.bitki); return; }
       const liste = Object.entries(bitkiSinif()).filter(([, b]) => b.pay >= 0.005).sort((a, b) => b[1].pay - a[1].pay);
-      el.innerHTML = araziSec + sec + `<div class="bk-not">` + liste.map(([, b]) =>
-        `<span><i style="background:rgb(${b.renk.join(",")})"></i>${b.ad.replace(/ \(.*\)/, "")} <b>%${Math.round(b.pay*100)}</b></span>`).join("") + `</div>`
+      el.innerHTML = araziSec + sec + `<div class="bk-not">` + liste.map(([k, b]) =>
+        `<span${izOz(k)}><i style="background:rgb(${b.renk.join(",")})"></i>${b.ad.replace(/ \(.*\)/, "")} <b>%${Math.round(b.pay*100)}</b></span>`).join("") + `</div>`
         + (yp ? `<p class="soluk" style="margin:6px 0 0;font-size:12px">Örtü yapısı: biyomun ağaç, çalı ve ot dengesi; eşikler gerçek Dünya'da ayarlı (Ramankutty ve Foley 1999).</p>` : "");
       return; }
     if(katman==="arazi" && TR && ayar.araziMod==="tarim"){
@@ -2266,7 +2307,7 @@ function baslat(J, resimler){
       if(trEkin()){
         const liste = TRJ.ekinler.filter(e => e[pk] >= 0.003).sort((a, b) => b[pk] - a[pk]);
         el.innerHTML = araziSec + suSec + `<div class="bk-not" style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden">`
-          + liste.map(e => `<span><i style="background:rgb(${e.renk.join(",")})"></i>${e.ad} <b>%${Math.round(e[pk]*100)}</b></span>`).join("") + `</div>`;
+          + liste.map(e => `<span${izOz(TRJ.ekinler.indexOf(e))}><i style="background:rgb(${e.renk.join(",")})"></i>${e.ad} <b>%${Math.round(e[pk]*100)}</b></span>`).join("") + `</div>`;
         return; }
       // sürekli puan (2 Aralık, 5. aşama): rampa şeridi, sınıf eşikleri üstünde, payları altında
       if(TRJ.rampa){
@@ -2288,8 +2329,8 @@ function baslat(J, resimler){
       const liste = Object.entries(zen ? HYJ.zenginlik : HYJ.topluluklar).filter(([, c]) => c.pay >= 0.005);
       if(!zen) liste.sort((a, b) => b[1].pay - a[1].pay);
       // 11 topluluk iki satırda yatay kayıyordu ve sondakiler görünmüyordu: üç sütunlu ızgara
-      el.innerHTML = araziSec + sec + `<div class="bk-not"${liste.length > 8 ? ' style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden"' : ""}>` + liste.map(([, c]) =>
-        `<span><i style="background:rgb(${c.renk.join(",")})"></i>${c.kisa || c.ad} <b>%${Math.round(c.pay*100)}</b></span>`).join("") + `</div>`;
+      el.innerHTML = araziSec + sec + `<div class="bk-not"${liste.length > 8 ? ' style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden"' : ""}>` + liste.map(([k, c]) =>
+        `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.kisa || c.ad} <b>%${Math.round(c.pay*100)}</b></span>`).join("") + `</div>`;
       return; }
     if(katman==="arazi" && MD && ayar.araziMod==="maden"){
       const mod = madenMod();
@@ -2371,6 +2412,9 @@ function baslat(J, resimler){
     if(gm){ ayar.gorunumMod = gm.dataset.gorunummod; ayarYaz(); katmanSec("arazi"); }
     const mm = e.target.closest("[data-madenmod]");
     if(mm){ ayar.madenMod = mm.dataset.madenmod; ayarYaz(); katmanSec("arazi"); }
+    const ks = e.target.closest("[data-katsinif]");
+    if(ks){ const k = ks.dataset.katsinif, m = izMod();
+      katIz = !k || !m || (katIz && katIz.mod === m[0] && katIz.k === k) ? null : {mod: m[0], k}; katmanSec("arazi"); }
     const ma = e.target.closest("[data-madenaile]");
     if(ma){ const k = ma.dataset.madenaile; madenIzole = !k || madenIzole === k ? null : k; katmanSec("arazi"); }
     const km = e.target.closest("[data-kayamod]");
