@@ -430,7 +430,9 @@ klasörü, `yollar.py` `KATMANLAR`'a eklenir), çıktı `data/maden.png` + `data
 
 Sorular seçenekli soruldu; gösterim üç görselle (A alanlar, B simgeler, C ikisi; ön hesap, repoya girmedi).
 
-1. **Çağ süzgeci:** açık. Sahibi: "Bunun ile ilgili en son ayrı konuşalım birkaç sorum olacak."
+1. **Çağ süzgeci: iki görünüm.** Sahibi önce çağların madencilik tarihini sordu (ilk kullanımlar; MÖ 2000 ile 17.
+   yüzyıl arası), sonra: "İki şekilde olsun o zaman. Biri 17.yy diğeri de tamamı olacak şekilde." Katmanda iki seçenek:
+   **17. yüzyıl** (işlenen ve bilinen) ve **Tümü** (jeolojinin verdiği her yatak). Süzgecin kuralı §12'de.
 2. **Gösterim: C, ikisi ölçeğe göre.** Uzakta maden ili alanları; yakınlaşınca alan soluklaşır, tek tek yatak simgeleri
    çıkar (büyüklük tenör-tonaj dağılımından). Simgelerin yeri olasılıktan belirlenimci tohumla çekilir: her simge VARSAYIM,
    kartta böyle yazar.
@@ -450,6 +452,42 @@ Sorular seçenekli soruldu; gösterim üç görselle (A alanlar, B simgeler, C i
 6. **Fosfat, IOCG, karbonatit: girmez** (seçilmedi).
 7. **Kaya katmanındaki VARSAYIMlar** yatağı doğrudan etkiler: Mavi Dağlar kireçtaşı (skarn), Derin Göl Yarığı'nın yeri,
    Kaynak dikişi (orojenik altın). Bunlar kaya README'sindeki gibi kalır.
+
+## 12. 17. yüzyıl süzgeci (17 Aralık)
+
+Çağın teknik çerçevesi (§8 ve sahibiyle konuşulan tarih): metallerden altın, gümüş, bakır, kalay, kurşun, demir, cıva
+biliniyor; çinko metal olarak Avrupa'da yok ama çinko cevheri (kalamin) pirinç için kullanılıyor; kobalt (1735), platin
+(~1741), nikel (1751), tungsten (1783), krom (1797), alüminyum (1825) element olarak tanınmıyor [58]. Derinliği su sınırlıyor (su çarkı, pistonlu pompa); barutla patlatma 1627'de başlıyor;
+gümüş amalgamı 1554'ten beri var; kömür yakıt olarak yükseliyor. Toplu açık ocak madenciliği yok.
+
+Her yatak türü 17. yüzyıl görünümünde üç durumdan birini alır: **işlenir**, **kısmen** (yalnız üst zon, yüzey ya da
+plaser kısmı; simge küçülür), **bilinmez** (görünmez). Tümü görünümünde hepsi görünür, kartta 17. yüzyıl durumu yazar.
+
+| tür | 17. yüzyıl | gerekçe |
+|---|---|---|
+| porfiri Cu-Mo-Au | kısmen | yalnız yükseltgenmiş ve süperjen zenginleşmiş üst zon; %0,5'lik ana kütle açık ocak ister |
+| epitermal Au-Ag, cıva | işlenir | yüzeye yakın zengin damar; amalgamla düşük tenörlü gümüş de işlenir |
+| skarn | işlenir (Fe, Cu, Pb-Zn), bilinmez (W, Mo) | tungsten ve molibden tanınmıyor |
+| VMS | kısmen | gossan ve üst kısım (Kıbrıs, Rio Tinto gibi); derin masif sülfür suyun altında |
+| orojenik altın | işlenir | kuvars damarı yüzeyde görünür |
+| granit Sn-W | işlenir (kalay), bilinmez (tungsten) | Cornwall kalayı; volfram cevheri atılırdı |
+| pegmatit | kısmen | mika ve değerli taş; lityum, tantal değersiz |
+| MVT, SEDEX Pb-Zn | işlenir | kurşun ve gümüş; çinko yalnız pirinç için kalamin |
+| tortul bakır | işlenir | Mansfeld (Kupferschiefer) |
+| bantlı demir | işlenir | yüzeydeki zengin demir cevheri |
+| evaporit | işlenir | kaya tuzu (Wieliczka, Hallstatt); potas değersiz |
+| kömür | işlenir | yüzeye çıkan ve sığ damar |
+| petrol ve gaz | kısmen | yalnız zift ve katran sızıntısı |
+| Ni-Cu-PGE | kısmen | bakır işlenir; nikel ve platin tanınmıyor |
+| kromit | bilinmez | krom 1797 |
+| kimberlit elmas | kısmen | yalnız nehir plaserindeki elmas; boru 19. yüzyıl (doğrulanmadı) |
+| boksit, nikel lateriti | bilinmez | alüminyum ve nikel tanınmıyor; laterit demiri yerel |
+| süperjen bakır | işlenir | |
+| plaser altın, kalay | işlenir | |
+| bataklık demiri | işlenir | İskandinavya'da 18. yüzyıla kadar |
+
+Bu tablo bir VARSAYIM değil, tarihsel genellemedir; tek tek tarihleri §8'deki ve [58]'e dayanır, "kısmen"
+sınıfının eşiği ise katman kurulurken (simge büyüklüğü) seçilecek.
 
 ## Kaynaklar
 
@@ -511,3 +549,4 @@ Sorular seçenekli soruldu; gösterim üç görselle (A alanlar, B simgeler, C i
 55. Osmanlı Darphanesi ve Anadolu madenleri (Belleten). https://belleten.gov.tr/tam-metin/2357/tur
 56. Ergani ve Keban madenleri (DergiPark). https://dergipark.org.tr/en/download/article-file/2521804 ; https://dergipark.org.tr/en/download/article-file/755612
 57. USGS Mineral Resources Data System (MRDS). https://mrdata.usgs.gov/mrds/ ; https://www.usgs.gov/publications/mineral-resources-data-system-mrds
+58. Elementlerin keşif tarihleri: Wikidoc, Discoveries of the chemical elements; Marshall, nikel (UNT). https://wikidoc.org/index.php/Discoveries_of_the_chemical_elements ; https://chemistry.unt.edu/system/files/james-l-marshall-pdfs/nickel.pdf

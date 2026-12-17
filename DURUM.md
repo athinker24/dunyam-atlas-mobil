@@ -11,8 +11,9 @@ katman "Maden yatakları"; yatak türlerinin oluşumu, tektonik ortam matrisi, i
 16-17. yüzyıl madenciliği, gerçek Dünya verisi (USGS MRDS) ve olasılık yöntemleri; Dünyam'ın kaya illeriyle eşleşme.
 Sahibinin kararları (belgenin §11'i): gösterim C (uzakta alanlar, yakında simgeler; görselle seçildi); petrol ve büyük
 demir havzası girer, demir havzası Ak Kalkan'ın güney kenarında (VARSAYIM, HIKAYE.md'ye eklenmedi); Tuzak Çanağı altında
-ince tuzlu platform örtüsü (VARSAYIM, sahibi "Sen karar ver"); fosfat, IOCG, karbonatit girmez. **Açık:** çağ süzgeci
-(sahibi: "en son ayrı konuşalım birkaç sorum olacak").
+ince tuzlu platform örtüsü (VARSAYIM, sahibi "Sen karar ver"); fosfat, IOCG, karbonatit girmez. Çağ: iki görünüm, 17. yüzyıl
+ve Tümü (sahibi: "Biri 17.yy diğeri de tamamı olacak şekilde"; süzgeç kuralı belgenin §12'si). Bütün tasarım kararları
+verildi; katman henüz kurulmadı.
 
 ## Yayında: `bitki-biome1` (17 Aralık main'e alındı, sahibi: "Tamam maine al"; `main` (akinti-hareket) üstüne)
 
