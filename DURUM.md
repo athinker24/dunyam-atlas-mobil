@@ -3,7 +3,7 @@
 Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Dalda: `maden-gri` (18 Aralık; `main` üstüne; main'e ALINMADI)
+## Yayında: `maden-gri` (18 Aralık main'e alındı, sahibi: "Maine al"; `main` üstüne)
 
 Sahibi: "maden katmanında belli birşey olmayan yerler şuan beyaz, çok göz alıyor. Koyu gri veya … gri yapmayı dene"; dört
 seçenekten görselle "B: Açık gri", sonra "Bir ton daha karart". Boş zemin (232, 228, 219) → (128, 128, 126); `maden.png` ve `maden_genel.png`'de yalnız
