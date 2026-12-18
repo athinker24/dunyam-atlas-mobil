@@ -3,6 +3,13 @@
 Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
+## Dalda: `tehlike-arastirma` (18 Aralık; `main` üstüne; main'e ALINMADI)
+
+Sahibi: yeni katman olarak doğal tehlikeler ("3 mantıklı"); bileşenler deprem, volkan, tsunami, tropik fırtına, taşkın,
+heyelan ve "Toprak kayması, sel, yangın, çığ, fırtına gibi şeyler de"; görünüm birleşik ve tek tek ("İkisi de"); Gerçek
+Dünya'da ayar ("Evet"). Araştırma ve plan `belge/arastirma/TEHLIKE.md` (on bileşen, her birinin girdisi, kuralı, gözlem
+verisi ve zayıflığı; önerilen sıra). Kod yazılmadı.
+
 ## Yayında: 18 Aralık küçük işler (hepsi main'de)
 
 - **`maden-gri`** (sahibi: "maden katmanında belli birşey olmayan yerler şuan beyaz, çok göz alıyor"; görselle "B: Açık gri",
