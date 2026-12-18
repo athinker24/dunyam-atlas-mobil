@@ -1,9 +1,9 @@
 {
  "siniflar": {
-  "Kayalık: çıplak kaya ve kayaya 10 cm'den az toprak baskın": 0.051,
-  "Sığ toprak baskın (kayaya 50 cm'den az)": 0.1245,
-  "Derin toprak": 0.8245
+  "Kayalık: çıplak kaya ve kayaya 10 cm'den az toprak baskın": 0.0511,
+  "Sığ toprak baskın (kayaya 50 cm'den az)": 0.1246,
+  "Derin toprak": 0.8243
  },
- "ort_kayalik": 0.0405,
+ "ort_kayalik": 0.0406,
  "ort_sig": 0.1861
 }

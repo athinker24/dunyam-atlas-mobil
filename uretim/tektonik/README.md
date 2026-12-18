@@ -105,9 +105,12 @@ biri atlasın kara maskesinde (iklim ızgarası, 0,1°); "deniz" ikisi de deniz.
 | `dogu_hendegi_kacis` | Doğu Hendeği Kaçış kesimi | hepsi | 1167 | 1032 | 1,00 | 0,83 | 1,00 |
 | `esik_yay_ardi` | Eşik yay ardı havzası | hepsi | 313 | 313 | 1,00 | 1,00 | 1,00 |
 
-**Aşağı katmanlar:** kaya kuralı sınırı ad ön ekiyle arar ("Güneydoğu Kanalı" artık hem kuzey hem güney kolu); Güney omzu
-yeniden Doğu Dil'in güney yarımadasının batı kıyısında. Kıta yarığı noktaları değişti; hiçbir havza gölü yarık eşiğine girmedi
-(su zinciri koşulmadı). Kaya, bitki, toprak, tarım, hayvan, maden, görünüm ve sade yeniden koşuldu.
+**Aşağı katmanlar:** kaya kuralı sınırları ve kuşağı paketin `anahtar`ıyla arar (`gd_kanal` + `gd_kanal_guney` Güney omzu),
+bulunamazsa hata verir. Kıta yarığı noktaları değişti; hiçbir havza gölü yarık eşiğine girmedi (su zinciri koşulmadı).
+Dördüncü turda kaya, bitki, toprak, tarım, hayvan, maden, görünüm ve sade yeniden koşuldu. Kural kalkınca hendek kıyıdan
+açıldı ve yay kuşağının bir kısmı denize geçti: Doğu Yay Dağları karanın %1,42'sinden %1,15'ine, Andosol %2,18 → %2,09,
+porfiri ve epitermal yataklar %1,63 → %1,39. Mor (%1,97), Sarı (%1,61) ve Güney omzu (%0,44) değişmedi; biyomlarda ve
+tarımda fark en çok 0,1 puan; Tuzak Çanağı bozkır biyomu %43,18, bozkır sürüleri %39,67.
 
 **Çıktılar** (`uygulama.py`): `data/tektonik.json`, `data/levha.png`, `data/blok.png` (19 kabuk bloğu), `data/taban_yasi.png`,
 `data/tektonik_gecmis.json` (91 yaş, RDP 0,12°). Uygulamada Levhalar katmanının üç görünümü ve Geçmiş paneli.
