@@ -5,24 +5,22 @@ Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
 
 ## Dalda: `tektonik-son` (18 Aralık; `main` (maden-arastirma) üstüne; main'e ALINMADI)
 
-Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur…", aynı gün ikinci ve üçüncü tur ("Sınırları
-adla değil anahtar alanıyla ara … Yay kuşağını yalnız dalma_kesimleri listesine çiz … Kuralı koş, … taşınan hücre sayısını
-bildir"). Ayrıntı `uretim/tektonik/README.md` "SON PAKET".
-- **Girdi:** `girdi/tektonik/` paketin üçüncü turu (`PAKET.md`; `sinirlar.json` anahtar, ad, tur, ust, alt, kesim adı ve
+Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur…", aynı gün üç tur daha; dördüncü (son) tur:
+"Ön yay kuralını kapat … Uyum farkları kabul … Eşik'te volkan yayı yok … 19°G'deki Doğu / Güney sınırı dönüşüm fayı … doğrula
+… Anahtarlar, alan adları, levha kimlikleri ve tuval boyutu donduruldu. Zinciri koş." Ayrıntı `uretim/tektonik/README.md` "SON PAKET".
+- **Girdi:** `girdi/tektonik/` paketin son sürümü (`PAKET.md`; `sinirlar.json` anahtar, ad, tur, ust, alt, kesim adı ve
   dalma alanı, dalma_kesimleri; `tarih.json` yer_adlari; `hendek_olcum.json`; `gecmis/`, `bloklar/`, taban yaşı). Eski 8k
-  kimlik, uzak okyanus, hikâye tabloları ve `HIKAYE.md` silindi.
-- **Model:** üst levha paketin `ust` alanından. Ön yay kuralı: Doğu Dil 10.348, Kuzey 11.162, Kaçış 1.013, Ada 633 hücre
-  taşındı (Doğu Dil'dekilerin %58'i hendeğin güney kuyruğunda, karadan 300 km'den uzak). Uyum 0,906 (kural kapalı 0,914,
-  paket 0,913). Yay kuşağı yalnız `dalma_kesimleri`'nde: Doğu Hendeği ve kolları, Ada Hendeği, Sarı çarpışmasının 6°K güneyi.
+  kimlik, uzak okyanus, hikâye tabloları ve `HIKAYE.md` silindi. Paket donduruldu: anahtar, alan adları, levha kimlikleri ve
+  tuval boyutu değişmeyecek (ad ve açıklama metinleri değişebilir).
+- **Model:** levha kimliği paketin tuvalinden olduğu gibi; ön yay kuralı kaldırıldı (kod silindi). Üst levha paketin `ust`
+  alanından. Uyum 0,914 (paket 0,913); kalan sınır başına farklar ölçüm yönteminden, sahibi kabul etti. Yay kuşağı yalnız
+  `dalma_kesimleri`'nde: Doğu Hendeği ve kolları, Ada Hendeği, Sarı çarpışmasının 6°K güneyi; Eşik'te yay yok (paket de öyle).
+- **Taban yaşı:** 19°G'deki Doğu / Güney dönüşüm fayında yaş sıçraması yok (doğrulandı); karşılığı 17,4°D'de Güney Levhası
+  içinde ~80 My'lik kuzey güney basamak (kırık kuşağı izi, yalnız Okyanus tabanı görünümünde).
 - **Uygulama:** Levhalar katmanında üç görünüm (Levhalar | Kabuk blokları | Okyanus tabanı), lejant panelinde Geçmiş
-  (zaman çubuğu, 91 yaş). Yeni veri `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json`; `sw.js` v36. Test 70/70.
-- **Aşağı katmanlar:** kaya sınırları ve kuşağı paketin `anahtar`ıyla arar, bulunamazsa hata verir (ikinci turda Mor ve
-  Sarı Sıradağları illeri ad değişince sessizce sıfıra düşmüştü). Kaya, bitki, toprak, tarım, hayvan, maden, görünüm, sade
-  yeniden koşuldu; su zinciri koşulmadı. main'e göre Andosol %2,52 → %2,18, biyomlarda ve madende en çok 0,04 puan; Tuzak
-  Çanağı bozkır biyomu %43,18 (aynı), bozkır sürüleri %39,66 → %39,67.
+  (zaman çubuğu, 91 yaş). Yeni veri `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json`; `sw.js` v36.
+- **Aşağı katmanlar:** kaya sınırları ve kuşağı paketin `anahtar`ıyla arar, bulunamazsa hata verir. Dördüncü turun aşağı zinciri (kaya … sade) koşuyor; sonuç gelince buraya yazılacak.
 - **VARSAYIM (sahibine söylendi):** blok renkleri (önizlemeye gözle yakın).
-- **Açık:** ön yay kuralı hendeğin karşısında kara olmayan kuyruklarda da çalışıyor (Doğu Dil'in güneyi, Kuzey'in kuzeyi);
-  kuralın kapsamı sahibinin kararı.
 
 ## Yayında: `maden-arastirma` (17 Aralık main'e alındı, sahibi: "Maine al"; `main` (bitki-biome1) üstüne)
 
