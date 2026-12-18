@@ -165,7 +165,7 @@ ILLER = [
      "30 MYÖ Mor çarpışmasının uzak etkisiyle açılan yarık; çukurunda Derin Göl"),
     ('Şerit Yaylası', "alan", [(1250, 500), (1450, 505), (1650, 520), (1850, 450)], 'tuz', [1], None,
      '210 MYÖ İnce Şerit eklenir; 205 MYÖ kapalı havzalarda kalın tuz; 240 ve 170 MYÖ yay volkanları'),
-    ('Mor Sıradağları', "dag", ("tek", "Mor çarpışması"), 'kivrim', [1, 2], 300,
+    ('Mor Sıradağları', "dag", ("tek", "mor_carpisma"), 'kivrim', [1, 2], 300,
      "50 MYÖ'den beri 3 ile 2'nin çarpışması; 155 MYÖ kireçtaşı platformları, güney yamaçta 70 MYÖ ofiyolitler"),
     ('Mor Ön Ovası', "alan", [(1200, 660), (1400, 690), (1650, 720), (1100, 640)], 'molas', [2], None,
      '42 MYÖ sıradağın yükü altında esneyen ön ova'),
@@ -176,9 +176,9 @@ ILLER = [
     ('Kızıl Basamaklar', "alan", [(1170, 910), (1230, 960)], 'bazalt', [2], None,
      '66 MYÖ sıcak nokta taşkın bazaltları; altında 2900 MYÖ Kızıl Kalkan'),
     # 8 Aralık'tan beri tektonik modelin Doğu Hendeği kuşağı karada (levhalar.py ön yay kuralı): il onun cephesini izler
-    ('Doğu Yay Dağları', "dag", ("kusak", "Doğu Hendeği"), 'yay', [2], 250,
+    ('Doğu Yay Dağları', "dag", ("kusak", "dogu_hendegi"), 'yay', [2], 250,
      "60 MYÖ'den beri Doğu dalmasının volkan yayı"),
-    ('Güney omzu', "kiyi", ("tek", "Güneydoğu Kanalı"), 'yarik', [2], (130, 220),
+    ('Güney omzu', "kiyi", ("tek", ("gd_kanal", "gd_kanal_guney")), 'yarik', [2], (130, 220),
      '9 MYÖ kanala bakan dik basamak (Asir gibi)'),
     ('Köprü Dağları', "dag", [[(40, 780), (100, 795), (170, 820)]], 'kivrim', [1], 250,
      '130-55 MYÖ kara köprüsünde bindirmeler'),
@@ -196,7 +196,7 @@ ILLER = [
      "345 MYÖ 4'ün güneyine eklenen kıta parçası; 7 bin yıl önce boğulmuş vadiler"),
     ('Sarı yayı', "serit", [[(610, 990), (585, 1120), (585, 1260)]], 'yay', [1], 45,
      "14 MYÖ 4'ün doğu kenarında volkanlar"),
-    ('Sarı Sıradağları', "dag", ("tek", "Sarı çarpışması"), 'karbonat', [1, 3], 250,
+    ('Sarı Sıradağları', "dag", ("tek", "sari_carpisma"), 'karbonat', [1, 3], 250,
      "8 MYÖ'den beri 5 ile 4'ün çarpışması; Zagros gibi"),
     ('Sarı Ön Havzası', "alan", [(830, 1200), (880, 1080), (930, 1300)], 'molas', [3], None,
      "Sarı Sıradağları'nın önündeki havza"),
@@ -251,17 +251,18 @@ def main():
         x = np.cumsum(kod[0::2]) / 100.0; y = np.cumsum(kod[1::2]) / 100.0
         return list(zip(y, x))
     def eksen(nokta):
-        """İlin çizgileri (enlem, boylam): etiketli haritadan okunan pikseller ya da tektonik modelden ("tek", ad) sınır,
-        ("kusak", ad) volkan kuşağının cephesi."""
+        """İlin çizgileri (enlem, boylam): etiketli haritadan okunan pikseller ya da tektonik modelden ("tek", anahtar ya da
+        anahtar listesi) sınır, ("kusak", anahtar) volkan kuşağının cephesi."""
         if isinstance(nokta, tuple) and nokta[0] == "tek":
-            # ön ek: 18 Aralık paketinden beri sınır adları açıklama taşır ("Güneydoğu Kanalı (8 MYÖ'den beri ...)")
-            c_ = [coz(b["p"]) for b in TK["sinirlar"] if (b.get("ad") or "").startswith(nokta[1])]
-            # sessiz kayıp olmasın: paket sınır adını değiştirirse il sıfıra düşer (18 Aralık'ta Mor ve Sarı böyle kayboldu)
-            assert c_, "data/tektonik.json'da '%s' adlı sınır yok" % nokta[1]
+            # 18 Aralık üçüncü tur: sınır paketin kalıcı "anahtar"ıyla aranır (ad sürümden sürüme değişti, Mor ve Sarı bu yüzden
+            # bir kez sessizce kayboldu). Kendi adı olan ayrı kesim (ör. "Orta Doğu Dil güney açığı") anahtarsız yazılır, dahil değil.
+            an = nokta[1] if isinstance(nokta[1], (list, tuple)) else (nokta[1],)
+            c_ = [coz(b["p"]) for b in TK["sinirlar"] if b.get("anahtar") in an]
+            assert c_, "data/tektonik.json'da anahtarı %s olan sınır yok" % (an,)
             return c_
         if isinstance(nokta, tuple) and nokta[0] == "kusak":
-            c_ = [coz(k["on"]) for k in TK["kusaklar"] if k["ad"] == nokta[1]]
-            assert c_, "data/tektonik.json'da '%s' adlı volkan kuşağı yok" % nokta[1]
+            c_ = [coz(k["on"]) for k in TK["kusaklar"] if k.get("anahtar") == nokta[1]]
+            assert c_, "data/tektonik.json'da anahtarı '%s' olan volkan kuşağı yok" % nokta[1]
             return c_
         return [[P(*q) for q in c] for c in nokta]
 

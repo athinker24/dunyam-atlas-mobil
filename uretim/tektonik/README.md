@@ -25,56 +25,77 @@ güneye kaymıştı; sahibi: "Yer adlarını tarih.json → yer_adlari'dan oku v
 (20°K 40°D, 261°, 6,5 cm/yıl). Sınır adımları (~55 km) Bird (2003) sınıflarına 20° eşikle ayrılır. **Üst levha paketin `ust`
 alanından** (ilk turdaki sıra tablosu kalktı); paketin 29 sınırında olmayan çift kalırsa kara yanı.
 
-**Ön yay kuralı (8 Aralık, sahibi: "Dağlar karada kalsın") koşuldu.** Paketin tuvalinde hendek artık kıyıya yakın (Doğu Dil
-kıyı karşısı ortanca 186 km, `hendek_olcum.json`). Kural, `tur` "dalma" olan ve paketin üst levhası kıta olan çiftte, üst
-levhanın karasından 100 km'den açıktaki denizi dalan levhaya geçirir; tohum hız farkı 0,5 cm/yıl altındaki çift ve üçüncü
-levhaya 100 km'den yakın hücreler hariç. İkinci turda taşınan hücreler (0,1°): **Doğu Dil → Doğu Okyanusu 0, Kuzey → Doğu
-Okyanusu 0, Kaçış → Doğu Okyanusu 1.616, Ada → Doğu Havza 633** (ilk turda 33.400, 14.314, yok, 1.087). Uyum kural açık 0,907,
-kapalı 0,914 (paket 0,914). Eşik 130 km'ye çıkarılınca sonuç tekdüze değil (Doğu Dil'den 10.135, Kuzey'den 10.704 hücre):
-koridor koşulu eşiğe bağlı; 100 km korundu. Kuralı kapatmak: `ONYAY=0 python uretim/tektonik/levhalar.py`.
+**Üçüncü tur** (sahibi: "Sınırları adla değil anahtar alanıyla ara … Yay kuşağını yalnız dalma_kesimleri listesine çiz …
+Kesim etiketleri için kesimin kendi ad alanını kullan … Doğu Hendeği kıyının 90 km açığında. Ada payı bilerek 130 km").
+`sinirlar.json` her sınıra kalıcı bir `anahtar` (levha çiftine bağlı), her kesime `ad` ve `dalma`, her sınıra `dalma_kesimleri`
+verdi. `data/tektonik.json`'daki sınır, kuşak ve yarık kayıtları `anahtar` taşır; kendi adı olan ayrı kesim (Doğu Dil / Orta
+Blok'un güney deniz kesimi "Orta Doğu Dil güney açığı") kendi adıyla ve anahtarsız yazılır (`kesim_anahtari` alanında çiftin
+anahtarı). Kaya kuralı sınırları anahtarla arar (`mor_carpisma`, `sari_carpisma`, `gd_kanal` + `gd_kanal_guney`,
+kuşakta `dogu_hendegi`); anahtar bulunamazsa hata verir.
 
-**Yay kuşağı** (`uygulama.py`) yalnız ana türü "dalma" olan sınırda ya da sınırın `kesimler`indeki "yaklasma" kutusunun içinde
-(sahibi: "Yay kuşağını tur dalma olan sınırlarla, ayrıca türü yaklasma olan kesimlerle çiz"); yanında eski koşullar (Bird SUB
-ya da OCB, yaklaşma ≥ 0,5 cm/yıl, baskın sınıf CCB değil). Kesim kuralıyla gelen kuşaklar: Sarı çarpışması güneyi (10,7°G ile
-5,4°K, 13°B ile 0°; 2.350 km), Havza doğu kenarı (iki parça, 1.902 km), Kanal Fayı (17-19°K, 5-2,5°B; 475 km), Orta Blok kuzey
-kenarı (19-23°K, 6-3°B; 788 km), Batı Güney dönüşüm kuşağı (21-11°G, 71-66°B; 1.226 km), Büyük Güney Sırtı yakın yarıküre
-kesimi (13°G ile 0°, 50-54°D; 1.497 km). Güney / Büyük'ün uzak yarıküre dalma kesimi (36-16°G, 180-83°B) atlasın çizim
-çerçevesinin dışında.
+**Ön yay kuralı (8 Aralık, sahibi: "Dağlar karada kalsın") koşuldu.** `tur` "dalma" olan ve paketin üst levhası kıta olan
+çiftte, üst levhanın karasından 100 km'den açıktaki deniz dalan levhaya geçer (koridor: hücre kıyısından çok dalan levhaya
+yakın, hendeğe 900 km'den yakın; tohum hız farkı 0,5 cm/yıl altındaki çift ve üçüncü levhaya 100 km'den yakın hücre
+hariç), sonra hendek 250 km ölçeğinde düzleştirilir. Üçüncü turda taşınan hücreler (0,1°; ilk adım / düzleştirme sonrası):
 
-**Amaçlanan türle Bird sınıflandırmasının karşılaştırması.** Eşleme: ayrılma → OSR, CRB; yanal → OTF, CTF; yaklaşma → SUB,
-OCB, CCB. Kesim paketin `olculen_kesim`'i. Uzunluk ağırlıklı uyum **0,907** (kural kapalı 0,914; paket 0,914).
+| üst → alt | ilk adım | toplam | taşınanın üst levha karasına uzaklığı (km, %10 / %50 / %90) |
+|---|---|---|---|
+| Doğu Dil → Doğu Okyanusu | 10.052 | 10.348 | 125 / 600 / 2.302 (%58'i 300 km'den uzak: hendeğin güneye inen kuyruğu) |
+| Kuzey → Doğu Okyanusu | 10.179 | 11.162 | 124 / 211 / 417 |
+| Kaçış → Doğu Okyanusu | 638 | 1.013 | 89 / 130 / 190 |
+| Ada → Doğu Havza | 556 | 633 | 80 / 117 / 145 (sahibi bilerek 130 km) |
 
-| sınır | levhalar | ana tür | kesim | km | uyum | kural kapalı | paket |
+İkinci turda Doğu Dil ve Kuzey'den 0 taşınıyordu, hendek kıyıya daha yakın çizilmişken bu turda 10 binin üstünde: paketin
+kendi ölçümüne göre de üst levha karasından hendeğe kıyı karşısı ortanca uzaklık Doğu Dil 157, Kuzey 144 km (100 km'yi
+aşıyor; "90 km" en doğudaki karadan ölçü). Uyum kural açık 0,906, kapalı 0,914 (paket 0,913). Kuralı kapatmak:
+`ONYAY=0 python uretim/tektonik/levhalar.py`.
+
+**Yay kuşağı** (`uygulama.py`) yalnız sınırın `dalma_kesimleri` kutularında (±0,3°); yanında eski koşullar (Bird SUB ya da
+OCB, yaklaşma ≥ 0,5 cm/yıl, baskın sınıf CCB değil). Kuşaklar: Doğu Hendeği, kuzey kolu (iki parça), Kaçış kesimi, Ada
+Hendeği, Sarı çarpışmasının 6°K güneyi. Eşik dalması 0,3 cm/yıl ile eşiğin altında, yay yok. Büyük Güney Sırtı'nın dalma
+kesimleri atlasın çizim çerçevesinin dışında.
+
+**Atlasın uyum ölçümü** (paketle farkın nedenini aramak için). Izgara 0,1° (3600 × 1800); levha kimliği 4096 × 2048 tuvalden
+en yakın örnekle. Sınır, kimlik pikselleri zincirlenip 9 noktalık pencereyle düzleştirilir ve 0,5° adımla (~55 km) yeniden
+örneklenir; adımın yönü bu düzgün çizgiden. Göreli hız adımın ortasında, iki yanın Euler vektörlerinden. Hız 0,2 cm/yıl
+(2 km/My) altındaysa PAS (hareketsiz) ve hiçbir türe uymaz; göreli hız sınıra 20°'den dar açılıysa yanal (OTF/CTF);
+değilse yaklaşma ya da ayrılma. "Kara" kesim: sınır adımının iki yanında, çizgiden 0,35° (~39 km) uzaktaki iki noktadan en az
+biri atlasın kara maskesinde (iklim ızgarası, 0,1°); "deniz" ikisi de deniz. Paket: 4096 × 2048 tuvalde piksel basamaklarıyla,
+0,05 cm/yıl altı yanal, kara kıyıdan ~20 km içi. Farkın çoğu yönün ölçülmesinden: paket aynı sınırları %7-29 daha uzun
+ölçüyor (basamaklı çizgi) ve basamak yönü 20° eşiğini aşınca düz bir sırtın bir kısmı yaklaşma ya da yanal sayılıyor
+(Güneydoğu Kanalı güney kolu: paket %28 yaklaşma, atlas %2).
+
+| anahtar | sınır | kesim | km (atlas) | km (paket) | uyum | kural kapalı | paket |
 |---|---|---|---|---|---|---|---|
-| Büyük Güney Sırtı | Güney Okyanusu Levhası / Büyük Okyanus Levhası | ayrılma | hepsi | 26329 | 0,90 | 0,90 | 0,99 |
-| Doğu Sırtı | Doğu Okyanusu Levhası / Büyük Okyanus Levhası | ayrılma | hepsi | 11360 | 1,00 | 1,00 | 1,00 |
-| Batı Sırtı | Kuzey Levhası / Batı Okyanusu Levhası | ayrılma | hepsi | 11450 | 1,00 | 1,00 | 1,00 |
-| Batı Hendeği | Batı Okyanusu Levhası / Büyük Okyanus Levhası | dalma | hepsi | 10585 | 1,00 | 1,00 | 0,96 |
-| Doğu Hendeği | Doğu Dil Levhası / Doğu Okyanusu Levhası | dalma | hepsi | 7012 | 0,75 | 0,76 | 0,77 |
-| Kutup Sırtı | Kuzey Levhası / Kutup Levhası | ayrılma | hepsi | 4886 | 0,95 | 0,96 | 0,95 |
-| Kutup Hendeği | Kutup Levhası / Büyük Okyanus Levhası | dalma | hepsi | 5582 | 0,98 | 0,98 | 0,95 |
-| Batı Güney dönüşüm kuşağı | Batı Okyanusu Levhası / Güney Okyanusu Levhası | yanal | hepsi | 4631 | 0,68 | 0,68 | 0,69 |
-| Güney Sırtı | Kuzey Levhası / Güney Okyanusu Levhası | ayrılma | hepsi | 5601 | 1,00 | 1,00 | 0,99 |
-| Sarı çarpışması | Kuzey Levhası / Orta Blok | kıta çarpışması | kara | 1994 | 1,00 | 1,00 | 0,82 |
-| Mor çarpışması | Kuzey Levhası / Doğu Dil Levhası | kıta çarpışması | kara | 2561 | 1,00 | 1,00 | 0,80 |
-| Doğu Hendeği kuzey kolu | Kuzey Levhası / Doğu Okyanusu Levhası | dalma | hepsi | 5209 | 0,86 | 1,00 | 1,00 |
-| Doğu Kutup kavşağı | Doğu Okyanusu Levhası / Kutup Levhası | yanal | hepsi | 4030 | 1,00 | 1,00 | 1,00 |
-| Ada yay ardı ayrılması | Kuzey Levhası / Ada Bloğu | ayrılma | hepsi | 3427 | 0,63 | 0,63 | 0,73 |
-| Güneydoğu Kanalı güney kolu | Doğu Dil Levhası / Uzun Yarımada Bloğu | ayrılma | hepsi | 2975 | 0,98 | 0,98 | 0,72 |
-| Havza doğu kenarı | Doğu Dil Levhası / Doğu Havza Levhası | yanal | hepsi | 2851 | 0,89 | 0,89 | 0,80 |
-| Kanal Fayı | Orta Blok / Uzun Yarımada Bloğu | yanal | hepsi | 2927 | 0,72 | 0,72 | 0,87 |
-| Batı Kutup dönüşüm kuşağı | Batı Okyanusu Levhası / Kutup Levhası | yanal | hepsi | 3375 | 1,00 | 1,00 | 0,97 |
-| Doğu Güney dönüşüm kuşağı | Doğu Okyanusu Levhası / Güney Okyanusu Levhası | yanal | hepsi | 3429 | 0,97 | 0,95 | 0,97 |
-| Büyük Kaçış Fayı | Kuzey Levhası / Kaçış Bloğu | yanal | kara | 1606 | 0,86 | 0,86 | 0,93 |
-| İç deniz kuzey fayı | Kuzey Levhası / Doğu Havza Levhası | yanal | hepsi | 1888 | 0,49 | 0,49 | 0,61 |
-| Ada Hendeği | Ada Bloğu / Doğu Havza Levhası | dalma | hepsi | 1686 | 0,73 | 0,70 | 0,82 |
-| Orta Blok kuzey kenarı | Orta Blok / Doğu Havza Levhası | ayrılma | hepsi | 1566 | 0,59 | 0,59 | 0,72 |
-| Eşik dalması | Kuzey Levhası / Eşik Bloğu | dalma | hepsi | 1314 | 0,72 | 0,72 | 0,88 |
-| Güney Sırtı | Doğu Dil Levhası / Güney Okyanusu Levhası | ayrılma | hepsi | 1191 | 1,00 | 1,00 | 0,80 |
-| Güneydoğu Kanalı | Doğu Dil Levhası / Orta Blok | ayrılma | hepsi | 1485 | 1,00 | 1,00 | 0,86 |
-| Eşik doğu kenarı | Doğu Havza Levhası / Eşik Bloğu | yanal | hepsi | 905 | 1,00 | 1,00 | 0,64 |
-| Doğu Hendeği Kaçış kesimi | Doğu Okyanusu Levhası / Kaçış Bloğu | dalma | hepsi | 1300 | 0,83 | 1,00 | 1,00 |
-| Eşik yay ardı havzası | Ada Bloğu / Eşik Bloğu | ayrılma | hepsi | 166 | 1,00 | 1,00 | 1,00 |
+| `buyuk_guney_sirti` | Büyük Güney Sırtı | hepsi | 26366 | 25629 | 0,90 | 0,90 | 0,99 |
+| `dogu_sirti` | Doğu Sırtı | hepsi | 11400 | 11756 | 1,00 | 1,00 | 1,00 |
+| `bati_sirti` | Batı Sırtı | hepsi | 11450 | 11403 | 1,00 | 1,00 | 1,00 |
+| `bati_hendegi` | Batı Hendeği | hepsi | 10585 | 11187 | 1,00 | 1,00 | 0,96 |
+| `dogu_hendegi` | Doğu Hendeği | hepsi | 7005 | 5883 | 0,73 | 0,75 | 0,76 |
+| `kutup_sirti` | Kutup Sırtı | hepsi | 4830 | 4904 | 0,95 | 0,96 | 0,95 |
+| `kutup_hendegi` | Kutup Hendeği | hepsi | 5630 | 4773 | 0,98 | 0,98 | 0,95 |
+| `bati_guney_donusum` | Batı Güney dönüşüm kuşağı | hepsi | 4631 | 4740 | 0,68 | 0,68 | 0,69 |
+| `guney_sirti_kuzey` | Güney Sırtı | hepsi | 5601 | 4734 | 1,00 | 1,00 | 0,99 |
+| `sari_carpisma` | Sarı çarpışması | kara | 1994 | 4341 | 1,00 | 1,00 | 0,82 |
+| `mor_carpisma` | Mor çarpışması | kara | 2561 | 4301 | 1,00 | 1,00 | 0,80 |
+| `dogu_hendegi_kuzey` | Doğu Hendeği kuzey kolu | hepsi | 5240 | 4195 | 0,86 | 1,00 | 1,00 |
+| `dogu_kutup_kavsagi` | Doğu Kutup kavşağı | hepsi | 4041 | 3651 | 1,00 | 1,00 | 1,00 |
+| `ada_yay_ardi` | Ada yay ardı ayrılması | hepsi | 3427 | 3519 | 0,63 | 0,63 | 0,73 |
+| `gd_kanal_guney` | Güneydoğu Kanalı güney kolu | hepsi | 2975 | 3203 | 0,98 | 0,98 | 0,72 |
+| `havza_dogu_kenari` | Havza doğu kenarı | hepsi | 2851 | 3050 | 0,89 | 0,89 | 0,80 |
+| `kanal_fayi` | Kanal Fayı | hepsi | 2927 | 3033 | 0,72 | 0,72 | 0,87 |
+| `bati_kutup_donusum` | Batı Kutup dönüşüm kuşağı | hepsi | 3375 | 2840 | 1,00 | 1,00 | 0,97 |
+| `dogu_guney_donusum` | Doğu Güney dönüşüm kuşağı | hepsi | 3402 | 2628 | 0,98 | 0,95 | 0,97 |
+| `buyuk_kacis_fayi` | Büyük Kaçış Fayı | kara | 1606 | 2166 | 0,86 | 0,86 | 0,93 |
+| `ic_deniz_kuzey_fayi` | İç deniz kuzey fayı | hepsi | 1888 | 2154 | 0,49 | 0,49 | 0,61 |
+| `ada_hendegi` | Ada Hendeği | hepsi | 1686 | 1929 | 0,73 | 0,70 | 0,82 |
+| `orta_kuzey_kenari` | Orta Blok kuzey kenarı | hepsi | 1566 | 1797 | 0,59 | 0,59 | 0,72 |
+| `esik_dalmasi` | Eşik dalması | hepsi | 1314 | 1572 | 0,72 | 0,72 | 0,88 |
+| `gd_kanal` | Güneydoğu Kanalı | hepsi | 1485 | 1506 | 1,00 | 1,00 | 0,86 |
+| `guney_sirti_dogu_dil` | Güney Sırtı | hepsi | 1157 | 1491 | 1,00 | 1,00 | 0,80 |
+| `esik_dogu_kenari` | Eşik doğu kenarı | hepsi | 905 | 1064 | 1,00 | 1,00 | 0,64 |
+| `dogu_hendegi_kacis` | Doğu Hendeği Kaçış kesimi | hepsi | 1290 | 1032 | 0,83 | 1,00 | 1,00 |
+| `esik_yay_ardi` | Eşik yay ardı havzası | hepsi | 166 | 313 | 1,00 | 1,00 | 1,00 |
 
 **Aşağı katmanlar:** kaya kuralı sınırı ad ön ekiyle arar ("Güneydoğu Kanalı" artık hem kuzey hem güney kolu); Güney omzu
 yeniden Doğu Dil'in güney yarımadasının batı kıyısında. Kıta yarığı noktaları değişti; hiçbir havza gölü yarık eşiğine girmedi

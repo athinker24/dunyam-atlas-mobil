@@ -90,6 +90,7 @@ ON_YAY_HIZ_ESIK = 0.5      # cm/yil, tohumlardaki hizlarin farki (uygulama.py YA
 ON_YAY_ENFAZLA_KM = 900.0   # goruntudeki en genis aralik ~720 km
 ON_YAY_YUMUSAK_KM = 250.0  # hendek cizgisini duzlestirme olcegi (Gauss sigma bunun yarisi)
 _dalma = [s["levhalar"] for s in SINIRLAR if s["tur"] == "dalma"]
+ON_YAY_SAYI = {}
 _dy = abs(lat[1] - lat[0]) * np.pi / 180 * RKM
 for _a, _b in (_dalma if os.environ.get("ONYAY", "1") == "1" else []):
     ia, ib = LEVHALAR[_a]["kimlik"], LEVHALAR[_b]["kimlik"]
@@ -125,6 +126,7 @@ for _a, _b in (_dalma if os.environ.get("ONYAY", "1") == "1" else []):
         continue
     deg = ndimage.binary_dilation(kimlik == alt, iterations=2) & aday
     sec_ = np.isin(et, np.unique(et[deg])[np.unique(et[deg]) > 0])
+    ham = int(sec_.sum())       # ilk adim: kiyidan ON_YAY_KM'den acik ve dalan levhaya degen hucreler
     kimlik[sec_] = alt
     # hendek cizgisini duzelt: degisebilen hucrelerde (ust levhanin eski denizi) ust levha gostergesi Gauss ile
     # yumusatilip 0,5'ten kesilir; kiyiya ON_YAY_KM/2'den yakin deniz ust levhada kalir
@@ -134,7 +136,9 @@ for _a, _b in (_dalma if os.environ.get("ONYAY", "1") == "1" else []):
     kimlik[alan_] = np.where(f_[alan_] > 0.5, ust, alt)
     sec_ = alan_ & (kimlik == alt)
     goruntu[sec_ & (goruntu == ust)] = alt     # karsilastirma sahibin cizimini kuralla birlikte okur
-    print("on yay: %s -> %s, %d hucre (%s'nin karasindan %.0f km oteye)" % (ADLAR[ust - 1], ADLAR[alt - 1], int(sec_.sum()), ADLAR[ust - 1], ON_YAY_KM))
+    ON_YAY_SAYI[ADLAR[ust - 1]] = dict(alt=ADLAR[alt - 1], ilk_adim=ham, duzlestirme_sonrasi=int(sec_.sum()))
+    print("on yay: %s -> %s, %d hucre; ilk adim %d (%s'nin karasindan %.0f km oteye), gerisi duzlestirmeden" % (
+        ADLAR[ust - 1], ADLAR[alt - 1], int(sec_.sum()), ham, ADLAR[ust - 1], ON_YAY_KM))
 
 def levha_at(la, lo):
     return ADLAR[kimlik[min(max(row(la), 0), H - 1), col(((lo + 180) % 360) - 180) % W] - 1]

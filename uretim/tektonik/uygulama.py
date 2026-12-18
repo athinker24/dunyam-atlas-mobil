@@ -259,12 +259,23 @@ def main():
     # dalma olan sınırlarla, ayrıca türü yaklasma olan kesimlerle çiz"). Bird hesabı başka yerde dalma bulsa da yay yok.
     _sj = json.load(open(os.path.join(_Y.GIRDI, "tektonik", "sinirlar.json"), encoding="utf-8"))
     amac = {frozenset(s["levhalar"]): s["tur"] for s in _sj}
-    yak_kesim = {frozenset(s["levhalar"]): [k for k in s.get("kesimler", []) if k["tur"] == "yaklasma"] for s in _sj}
-    def yay_izni(cift, la, lo, pay=0.3):
-        if amac.get(cift) == "dalma":
-            return True
-        return any(k["enlem"][0] - pay <= la <= k["enlem"][1] + pay and k["boylam"][0] - pay <= lo <= k["boylam"][1] + pay
-                   for k in yak_kesim.get(cift, []))
+    # 18 Aralık üçüncü tur (sahibi: "Yay kuşağını yalnız dalma_kesimleri listesine çiz; kesimlerdeki yaklasma kesimleri Bird
+    # ölçümüdür"): yay yalnız sınırın dalma_kesimleri kutularının içinde. Sınırlar adla değil kalıcı "anahtar"la tanınır.
+    dalma_k = {frozenset(s["levhalar"]): s.get("dalma_kesimleri", []) for s in _sj}
+    ANAHTAR = {frozenset(s["levhalar"]): s["anahtar"] for s in _sj}
+    kesim_ad = {frozenset(s["levhalar"]): [k for k in s.get("kesimler", []) if k.get("ad") and k["ad"] != s["ad"]] for s in _sj}
+    def kutuda(k, la, lo, pay=0.3):
+        return k["enlem"][0] - pay <= la <= k["enlem"][1] + pay and k["boylam"][0] - pay <= lo <= k["boylam"][1] + pay
+    def yay_izni(cift, la, lo):
+        return any(kutuda(k, la, lo) for k in dalma_k.get(cift, []))
+    def cizgi_adi(cift, varsayilan, pts):
+        # kesimin kendi adı (ör. Doğu Dil / Orta Blok güney deniz kesimi "Orta Doğu Dil güney açığı"): çizginin orta noktası
+        lo, la = pts[len(pts) // 2]
+        for k in kesim_ad.get(cift, []):
+            if kutuda(k, la, lo, 0.1):
+                return k["ad"]
+        return varsayilan
+    sinir_cift = {s["sinir"]: frozenset(s["levhalar"]) for s in oz["sinirlar"]}
     for s in oz["sinirlar"]:
         ad_sinir[s["sinir"]] = s["ad"]
         anlam[(s["sinir"], frozenset(s["levhalar"]))] = s["anlam"]
@@ -310,7 +321,9 @@ def main():
                     if levha_at(a, *q) == ust_id:
                         oy[sgn] += 1
             u = 1 if oy[1] >= oy[-1] else -1
-        sinirlar.append(dict(ad=ad_sinir.get(sinir, sinir), s=sinif, u=u, l=[sol, sag], y=round(yak, 1),
+        _c = frozenset((sol, sag))
+        _ad0 = ad_sinir.get(sinir, sinir); _ad = cizgi_adi(_c, _ad0, s["p"])
+        sinirlar.append(dict(ad=_ad, anahtar=ANAHTAR.get(_c) if _ad == _ad0 else None, kesim_anahtari=ANAHTAR.get(_c), s=sinif, u=u, l=[sol, sag], y=round(yak, 1),
                              km=round(s["km"]), n=anlam.get((sinir, frozenset((sol, sag))), ""), p=kodla(s["p"])))
 
     # --- volkan kuşakları
@@ -384,12 +397,12 @@ def main():
         if len(k["on"]) < 3:
             continue
         on = [(lo, la) for la, lo in k["on"]]; arka = [(lo, la) for la, lo in k["arka"]]
-        kusak_cikis.append(dict(ad=ad_sinir.get(k["sinir"], k["sinir"]), sonuk=k["sonuk"], y=round(float(np.mean(k["y"])), 1),
+        kusak_cikis.append(dict(ad=ad_sinir.get(k["sinir"], k["sinir"]), anahtar=ANAHTAR.get(sinir_cift.get(k["sinir"])), sonuk=k["sonuk"], y=round(float(np.mean(k["y"])), 1),
                                 on=kodla(on), arka=kodla(arka)))
     yarik_cikis = {}
     for s, lo, la in yariklar:
         yarik_cikis.setdefault(s, []).append((lo, la))
-    yarik_cikis = [dict(ad=ad_sinir.get(s, s), p=kodla(v)) for s, v in yarik_cikis.items() if len(v) >= 3]
+    yarik_cikis = [dict(ad=ad_sinir.get(s, s), anahtar=ANAHTAR.get(sinir_cift.get(s)), p=kodla(v)) for s, v in yarik_cikis.items() if len(v) >= 3]
 
     levhalar = {}
     LJ = json.load(open(os.path.join(BURASI, "levhalar.json"), encoding="utf-8"))["levhalar"]

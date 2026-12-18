@@ -25,14 +25,14 @@
    "donme_derece_My": 0.0,
    "euler_kutbu": null,
    "euler_hizi_derece_My": 0.0,
-   "alan_milyon_km2": 62.26,
+   "alan_milyon_km2": 62.24,
    "kara_payi": 0.372
   },
   "Doğu Dil Levhası": {
    "kimlik": 2,
    "tohum": [
     19.56,
-    11.38
+    11.12
    ],
    "hiz_tohumda_dogu_kuzey": [
     0.0,
@@ -40,7 +40,7 @@
    ],
    "etiket": [
     19.56,
-    11.38
+    11.12
    ],
    "hiz_etikette_dogu_kuzey": [
     0.0,
@@ -50,11 +50,11 @@
    "donme_derece_My": 0.3,
    "euler_kutbu": [
     17.14,
-    -18.42
+    -18.68
    ],
    "euler_hizi_derece_My": 0.3409,
-   "alan_milyon_km2": 12.47,
-   "kara_payi": 0.538
+   "alan_milyon_km2": 12.42,
+   "kara_payi": 0.54
   },
   "Orta Blok": {
    "kimlik": 3,
@@ -193,7 +193,7 @@
     64.92
    ],
    "euler_hizi_derece_My": 0.5846,
-   "alan_milyon_km2": 29.8,
+   "alan_milyon_km2": 29.51,
    "kara_payi": 0.0
   },
   "Batı Okyanusu Levhası": {
@@ -305,14 +305,14 @@
     45.0
    ],
    "euler_hizi_derece_My": 0.1619,
-   "alan_milyon_km2": 196.45,
+   "alan_milyon_km2": 196.81,
    "kara_payi": 0.0
   },
   "Kaçış Bloğu": {
    "kimlik": 12,
    "tohum": [
     44.08,
-    40.74
+    40.3
    ],
    "hiz_tohumda_dogu_kuzey": [
     1.2,
@@ -320,7 +320,7 @@
    ],
    "etiket": [
     44.08,
-    40.74
+    40.3
    ],
    "hiz_etikette_dogu_kuzey": [
     1.2,
@@ -330,11 +330,11 @@
    "donme_derece_My": 0.0,
    "euler_kutbu": [
     45.92,
-    -139.26
+    -139.7
    ],
    "euler_hizi_derece_My": 0.1079,
    "alan_milyon_km2": 0.48,
-   "kara_payi": 0.801
+   "kara_payi": 0.807
   },
   "Eşik Bloğu": {
    "kimlik": 13,
@@ -366,15 +366,15 @@
   }
  },
  "sinif_uzunluk_km": {
-  "SUB": 50136.0,
+  "SUB": 50018.0,
   "CCB": 5063.0,
-  "OSR": 55056.0,
-  "OTF": 20512.0,
+  "OSR": 55034.0,
+  "OTF": 20598.0,
   "CRB": 2965.0,
   "CTF": 2264.0,
-  "PAS": 1325.0
+  "PAS": 1322.0
  },
- "adim_sayisi": 2480,
+ "adim_sayisi": 2482,
  "amaclanan_tur_karsilastirma": [
   {
    "levhalar": [
@@ -387,12 +387,12 @@
     "yaklaşma (dalma ya da çarpışma)"
    ],
    "kesim": "hepsi",
-   "km": 26329,
+   "km": 26366,
    "bird": "SUB",
    "uyum": 0.9,
    "paket_uyum": 0.99,
-   "paket_km": 25592,
-   "hepsi_km": 26329,
+   "paket_km": 25629,
+   "hepsi_km": 26366,
    "paylar": {
     "SUB": 0.49,
     "OSR": 0.41,
@@ -412,15 +412,15 @@
     "yanal"
    ],
    "kesim": "hepsi",
-   "km": 11360,
+   "km": 11400,
    "bird": "OSR",
    "uyum": 1.0,
    "paket_uyum": 1.0,
-   "paket_km": 11804,
-   "hepsi_km": 11360,
+   "paket_km": 11756,
+   "hepsi_km": 11400,
    "paylar": {
-    "OSR": 0.89,
-    "OTF": 0.11
+    "OSR": 0.87,
+    "OTF": 0.13
    },
    "aciklama": "Doğu Sırtı ve dönüşüm fayları"
   },
@@ -479,15 +479,16 @@
     "yaklaşma (dalma ya da çarpışma)"
    ],
    "kesim": "hepsi",
-   "km": 7012,
+   "km": 7005,
    "bird": "SUB",
-   "uyum": 0.75,
-   "paket_uyum": 0.77,
-   "paket_km": 5856,
-   "hepsi_km": 7012,
+   "uyum": 0.73,
+   "paket_uyum": 0.76,
+   "paket_km": 5883,
+   "hepsi_km": 7005,
    "paylar": {
-    "SUB": 0.75,
-    "OTF": 0.25
+    "SUB": 0.73,
+    "OTF": 0.25,
+    "OSR": 0.02
    },
    "aciklama": "Doğu Hendeği; Doğu Okyanusu, Doğu Dil'in altına"
   },
@@ -502,12 +503,12 @@
     "yanal"
    ],
    "kesim": "hepsi",
-   "km": 4886,
+   "km": 4830,
    "bird": "OSR",
    "uyum": 0.95,
    "paket_uyum": 0.95,
-   "paket_km": 4934,
-   "hepsi_km": 4886,
+   "paket_km": 4904,
+   "hepsi_km": 4830,
    "paylar": {
     "OSR": 0.84,
     "OTF": 0.11,
@@ -525,12 +526,12 @@
     "yaklaşma (dalma ya da çarpışma)"
    ],
    "kesim": "hepsi",
-   "km": 5582,
+   "km": 5630,
    "bird": "SUB",
    "uyum": 0.98,
    "paket_uyum": 0.95,
-   "paket_km": 4742,
-   "hepsi_km": 5582,
+   "paket_km": 4773,
+   "hepsi_km": 5630,
    "paylar": {
     "SUB": 0.98,
     "OTF": 0.02
@@ -638,16 +639,16 @@
     "yanal"
    ],
    "kesim": "hepsi",
-   "km": 5209,
+   "km": 5240,
    "bird": "SUB",
    "uyum": 0.86,
    "paket_uyum": 1.0,
-   "paket_km": 4177,
-   "hepsi_km": 5209,
+   "paket_km": 4195,
+   "hepsi_km": 5240,
    "paylar": {
-    "SUB": 0.72,
-    "OSR": 0.14,
-    "OTF": 0.14
+    "SUB": 0.73,
+    "OTF": 0.14,
+    "OSR": 0.14
    },
    "aciklama": "Doğu Hendeği'nin kuzey kolu; Doğu Okyanusu, Kuzey'in altına (kuzey ucunda yanal)"
   },
@@ -663,15 +664,15 @@
     "yaklaşma (dalma ya da çarpışma)"
    ],
    "kesim": "hepsi",
-   "km": 4030,
+   "km": 4041,
    "bird": "OSR",
    "uyum": 1.0,
    "paket_uyum": 1.0,
-   "paket_km": 3653,
-   "hepsi_km": 4030,
+   "paket_km": 3651,
+   "hepsi_km": 4041,
    "paylar": {
-    "OSR": 0.53,
-    "OTF": 0.4,
+    "OSR": 0.54,
+    "OTF": 0.39,
     "SUB": 0.07
    },
    "aciklama": "Doğu ile Kutup arası; Doğu Okyanusu batıya, Kutup kuzeye"
@@ -814,16 +815,16 @@
     "ayrılma"
    ],
    "kesim": "hepsi",
-   "km": 3429,
+   "km": 3402,
    "bird": "OTF",
-   "uyum": 0.97,
+   "uyum": 0.98,
    "paket_uyum": 0.97,
-   "paket_km": 2621,
-   "hepsi_km": 3429,
+   "paket_km": 2628,
+   "hepsi_km": 3402,
    "paylar": {
     "OTF": 0.92,
-    "OSR": 0.05,
-    "SUB": 0.03
+    "OSR": 0.06,
+    "SUB": 0.02
    },
    "aciklama": "Doğu ile Güney arası"
   },
@@ -842,7 +843,7 @@
    "bird": "CRB",
    "uyum": 0.86,
    "paket_uyum": 0.93,
-   "paket_km": 2224,
+   "paket_km": 2166,
    "hepsi_km": 1606,
    "paylar": {
     "CRB": 0.65,
@@ -951,28 +952,6 @@
   {
    "levhalar": [
     "Doğu Dil Levhası",
-    "Güney Okyanusu Levhası"
-   ],
-   "tur": "ayrılma",
-   "amaclanan": [
-    "ayrılma",
-    "yanal"
-   ],
-   "kesim": "hepsi",
-   "km": 1191,
-   "bird": "OSR",
-   "uyum": 1.0,
-   "paket_uyum": 0.8,
-   "paket_km": 1535,
-   "hepsi_km": 1191,
-   "paylar": {
-    "OSR": 1.0
-   },
-   "aciklama": "Güney Sırtı (Doğu Dil'in güneyi)"
-  },
-  {
-   "levhalar": [
-    "Doğu Dil Levhası",
     "Orta Blok"
    ],
    "tur": "ayrılma",
@@ -990,6 +969,28 @@
     "OSR": 1.0
    },
    "aciklama": "Güneydoğu Kanalı (8 MYÖ'den beri okyanus kabuğu)"
+  },
+  {
+   "levhalar": [
+    "Doğu Dil Levhası",
+    "Güney Okyanusu Levhası"
+   ],
+   "tur": "ayrılma",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 1157,
+   "bird": "OSR",
+   "uyum": 1.0,
+   "paket_uyum": 0.8,
+   "paket_km": 1491,
+   "hepsi_km": 1157,
+   "paylar": {
+    "OSR": 1.0
+   },
+   "aciklama": "Güney Sırtı (Doğu Dil'in güneyi)"
   },
   {
    "levhalar": [
@@ -1026,12 +1027,12 @@
     "yanal"
    ],
    "kesim": "hepsi",
-   "km": 1300,
+   "km": 1290,
    "bird": "SUB",
    "uyum": 0.83,
    "paket_uyum": 1.0,
-   "paket_km": 1060,
-   "hepsi_km": 1300,
+   "paket_km": 1032,
+   "hepsi_km": 1290,
    "paylar": {
     "SUB": 0.78,
     "OSR": 0.17,
@@ -1063,5 +1064,5 @@
   }
  ],
  "paketsiz_ciftler_km": {},
- "uyum_uzunluk_agirlikli": 0.907
+ "uyum_uzunluk_agirlikli": 0.906
 }
