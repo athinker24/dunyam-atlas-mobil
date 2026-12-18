@@ -34,7 +34,7 @@ yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`). Yanında aynı
 ├─ data/              uygulamanın okuduğu veri; yalnız üreticiler yazar        YERİ SABİT
 ├─ girdi/             sahibin girdileri: dunyam.json, dunyam.currents.json, dunyam_heightmap.png,
 │                     kabartma_kaynak.jpg, dunyam_ana_16k.png, bozkir_hedef.json, tektonik/ (son paket: PAKET.md,
-│                     levha_kimlik_tuval.png, levhalar.json, sinirlar.json, tarih.json, gecmis/, bloklar/; HIKAYE.md eski)
+│                     levha_kimlik_tuval.png, levhalar.json, sinirlar.json, tarih.json, gecmis/, bloklar/)
 ├─ uretim/            üreticiler, katman başına bir klasör
 │  ├─ ortak/          yollar.py (TEK yol tablosu), ince.py (yaşam katmanlarının ince ızgarası), yasam.py, sade.py
 │  ├─ iklim/          uret.py, doku.py, ayrinti.py, kabartma_kaydet.py, mevsim_olc.py, tara*.py, motor/
@@ -167,8 +167,8 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 deniz seviyesi sıcaklığı girdisi 13 °C. Kara payı %6,3 (alan), kara kuşağı 65°K-2°G, en yüksek nokta 5.440 m (tuvalde
 5.500; sahibin Merak haritası, yükseklik eğrisi doğrusal, kıta bilerek Dünya'dan yüksek). Akıntılar iki jirli (7 Aralık;
 `_akintilar`). Arazinin kaynağı sahibin Merak ana haritası (`girdi/dunyam_ana_16k.png`, 16000 × 7719, 16 bit); tuvale
-kaydı `girdi/tektonik/kayit.json`. Tektonik tarih, dönemler ve olaylar `girdi/tektonik/tarih.json` (18 Aralık son paket, `PAKET.md`); `HIKAYE.md` eski
-paketten, yer adları hâlâ oradan okunur, çeliştiğinde `tarih.json` geçerli.
+kaydı `girdi/tektonik/kayit.json`. Tektonik tarih, dönemler, olaylar ve yer adları `girdi/tektonik/tarih.json` (18 Aralık son paket, `PAKET.md`;
+`yer_adlari`, olay metnindeki parça numaraları `hikaye_numaralari`). Eski `HIKAYE.md` silindi (enlemleri ~5° kaymıştı).
 
 **Bozkır = Tuzak Çanağı** (`girdi/bozkir_hedef.json`, sahibin poligonu). Ölçüt (30 Kasım): "tamamen bozkır olmasına
 gerek yok, bozkır kültürü ağırlıklı olsun yeter": Köppen BSk payı değil, poligonda bitki katmanında "Bozkır (serin otlak)"

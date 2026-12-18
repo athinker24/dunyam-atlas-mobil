@@ -48,17 +48,14 @@ def ll_px16(la, lo):
 # ------------------------------------------------------------------ levhalar
 PAKET = json.load(open(os.path.join(KAYNAK, "levhalar.json"), encoding="utf-8"))["levhalar"]
 METIN = {x["ad"]: x for x in json.load(open(os.path.join(KAYNAK, "tarih.json"), encoding="utf-8"))["bugunku_levhalar_metin"]}
-# Levha sirasi: dalma ve carpismada iki yan da kara ya da iki yan da deniz ise ustte kalan levha (buyuk sira ustte).
-# Paket sira vermiyor; hikayenin "altina daliyor" cumlelerinden (tarih.json bugunku_levhalar_metin): Doğu Okyanusu
-# 3'un ve Kacis'in altina, Doğu Havza 6'nin altina, Esik'in kuzey kenari 2'nin altina, Buyuk Okyanus Bati Okyanusu ile
-# Kutup'un altina dalar. Eski levhalarin sirasi 23 Kasim tablosundaki gibi.
-SIRA = {"Kuzey Levhası": 10, "Kaçış Bloğu": 8, "Ada Bloğu": 7, "Doğu Dil Levhası": 6, "Orta Blok": 5, "Uzun Yarımada Bloğu": 4,
-        "Eşik Bloğu": 4, "Doğu Havza Levhası": 3, "Doğu Okyanusu Levhası": 2, "Batı Okyanusu Levhası": 2, "Kutup Levhası": 2,
-        "Güney Okyanusu Levhası": 2, "Büyük Okyanus Levhası": 1}
+# Ust levha: paketin sinirlar.json "ust" alani (18 Aralik ikinci tur; sira hikayeden, istisnalar sahibin secimi,
+# girdi/tektonik/PAKET.md "Ust levha, kesimler ve hendekler"). Paketin 29 sinirinda olmayan cift kalirsa kara yani ustte.
+SINIRLAR = json.load(open(os.path.join(KAYNAK, "sinirlar.json"), encoding="utf-8"))
+UST = {frozenset(s["levhalar"]): s["ust"] for s in SINIRLAR if s.get("ust")}
 LEVHALAR = {}
 for ad, v in sorted(PAKET.items(), key=lambda x: x[1]["kimlik"]):
     LEVHALAR[ad] = dict(kimlik=v["kimlik"], tohum=tuple(round(float(x), 2) for x in v["tohum_enlem_boylam"]),
-                        hiz=tuple(float(x) for x in v["hiz_dogu_kuzey_cm_yil"]), sira=SIRA[ad], renk=tuple(v["renk"]),
+                        hiz=tuple(float(x) for x in v["hiz_dogu_kuzey_cm_yil"]), renk=tuple(v["renk"]),
                         kabuk=v["kabuk"], kapsam=METIN.get(ad, {}).get("kapsam", ""), euler_paket=v["euler_rad_my"])
 DONME = {ad: v["donme_derece_my_saat_tersi"] for ad, v in PAKET.items() if v["donme_derece_my_saat_tersi"]}   # derece/My, saat yonunun tersi (+)
 ADLAR = sorted(LEVHALAR, key=lambda a: LEVHALAR[a]["kimlik"])
@@ -92,8 +89,7 @@ ON_YAY_KM = 100.0
 ON_YAY_HIZ_ESIK = 0.5      # cm/yil, tohumlardaki hizlarin farki (uygulama.py YAY_ESIK)
 ON_YAY_ENFAZLA_KM = 900.0   # goruntudeki en genis aralik ~720 km
 ON_YAY_YUMUSAK_KM = 250.0  # hendek cizgisini duzlestirme olcegi (Gauss sigma bunun yarisi)
-_dalma = [s["levhalar"] for s in json.load(open(os.path.join(KAYNAK, "sinirlar.json"), encoding="utf-8"))
-          if "dalma" in s["tur"]]
+_dalma = [s["levhalar"] for s in SINIRLAR if s["tur"] == "dalma"]
 _dy = abs(lat[1] - lat[0]) * np.pi / 180 * RKM
 for _a, _b in (_dalma if os.environ.get("ONYAY", "1") == "1" else []):
     ia, ib = LEVHALAR[_a]["kimlik"], LEVHALAR[_b]["kimlik"]
@@ -102,6 +98,9 @@ for _a, _b in (_dalma if os.environ.get("ONYAY", "1") == "1" else []):
     if ka == kb:                       # iki okyanus levhasi ya da iki kita: on yay kurali yok
         continue
     ust, alt = (ia, ib) if ka else (ib, ia)
+    _u = UST.get(frozenset((_a, _b)))
+    if _u and LEVHALAR[_u]["kimlik"] != ust:   # paket okyanus levhasini ustte veriyorsa kural kara yayi icin degil
+        continue
     # 18 Aralik: kural yay volkani icin (kusak karada kalsin); goreli hizi yay esiginin (uygulama.py YAY_ESIK, 0,5 cm/yil)
     # altinda kalan ciftte yay olusmaz, sahibin cizimi aynen kalir (Kuzey / Esik: 0,3 cm/yil)
     _v = np.subtract(LEVHALAR[_a]["hiz"], LEVHALAR[_b]["hiz"])
@@ -274,13 +273,13 @@ for sad, p in S.items():
         if hz < 0.2: sinif = "PAS"
         elif np.degrees(np.arctan2(abs(yak), abs(boy))) < 20: sinif = "OTF" if okyanus else "CTF"
         elif yak > 0:
-            if okyanus: sinif = "SUB" if LEVHALAR[A]["sira"] != LEVHALAR[B]["sira"] else "OCB"
+            if okyanus: sinif = "SUB" if frozenset((A, B)) in UST else "OCB"
             else: sinif = "CCB" if (kara_at(*sol) and kara_at(*sag)) else "SUB"
         else: sinif = "OSR" if okyanus else "CRB"
         ust = None
         if sinif in ("SUB", "CCB", "OCB"):
             ka, kb = kara_at(*sol), kara_at(*sag)
-            ust = A if (ka and not kb) else B if (kb and not ka) else (A if LEVHALAR[A]["sira"] >= LEVHALAR[B]["sira"] else B)
+            ust = UST.get(frozenset((A, B))) or (A if (ka and not kb) else B if (kb and not ka) else A)
         km = np.hypot((b2 - b1) * c, a2 - a1) * np.radians(1) * RKM
         # sahibin goruntusunde de bu iki levha mi karsi karsiya (cerceve disi uzantilar ve yer tutucular haric)
         gi = lambda la_, lo_: int(goruntu[min(max(row(la_), 0), H - 1), col(((lo_ + 180) % 360) - 180) % W])
@@ -327,7 +326,7 @@ def yaz(dizin=os.path.join(_Y.U("tektonik"))):
         L = LEVHALAR[ad]; m = kimlik == i; om = L["omega"]; rt = np.linalg.norm(om)
         kut = (float(np.degrees(np.arcsin(om[2] / rt))), float(np.degrees(np.arctan2(om[1], om[0])))) if rt else None
         out["levhalar"][ad] = {"kimlik": i, "tohum": L["tohum"], "hiz_tohumda_dogu_kuzey": L["hiz"], "etiket": L["etiket"],
-                               "hiz_etikette_dogu_kuzey": [round(float(x), 2) for x in hiz(ad, *L["etiket"])], "sira": L["sira"], "kabuk": L["kabuk"],
+                               "hiz_etikette_dogu_kuzey": [round(float(x), 2) for x in hiz(ad, *L["etiket"])], "kabuk": L["kabuk"],
                                "donme_derece_My": DONME.get(ad, 0.0),
                                "euler_kutbu": [round(kut[0], 2), round(kut[1], 2)] if kut else None,
                                "euler_hizi_derece_My": round(float(np.degrees(rt)), 4),

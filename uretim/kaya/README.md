@@ -24,7 +24,7 @@ konumlar sahibinin etiketli haritasından okundu. 32 il, 14 kaya grubu ve üstte
 - **Genç alüvyon:** 1-2. kademe nehirlerin düz koridorları (15-30 km) ve deltalar (`data/su.json`).
 - Her il yalnız kendi levhasında.
 
-**Çerçeve farkı:** etiketli harita ve `girdi/tektonik/HIKAYE.md`'deki yer tablosu k5 kaydırmasından ÖNCEKİ çerçevede (kara 60°K..7°G).
+**Çerçeve farkı:** etiketli harita ve eski `girdi/tektonik/HIKAYE.md` yer tablosu (18 Aralık'ta silindi, yerine `tarih.json` `yer_adlari`) k5 kaydırmasından ÖNCEKİ çerçevede (kara 60°K..7°G).
 Atlas tuvali 57 satır (~5,0°) kuzeyde: Mor'un sırtı haritada 35°K, atlasta 40°K. Betik bu farkı ekler. `CLAUDE.md` §6'daki
 "60°K .. −7°K" de eski çerçeveyi yazıyor.
 
@@ -59,9 +59,9 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
 **4. sürüm (8 Aralık, `kaya-illeri` dalı, main'in üstünde; sahibi: "kaya yerleşimi işine geri dönelim"):**
 - **Tektonik modelin çizgileri:** Mor ve Sarı Sıradağları'nın ekseni etiketli haritadan gözle okunmuş çizgi yerine
   `data/tektonik.json`'daki çarpışma sınırı (atlas çerçevesinde, k5 kaydırması gerekmiyor). Mor'un çizgisi sıradağın güney
-  eteğinde, çarpışma dikişinde; dağlık pikseller 300 km içinde ona bağlanıyor. Güney omzu `Güneydoğu Kanalı` yarığına bakan kıyı. 18 Aralık'tan beri tektonik sınır adları açıklama taşıdığı için
-  sınır ön ekle aranır; son paket kanalı Doğu Dil / Orta Blok arasına, çoğunlukla denize koyduğu için il karanın %0,46'sından
-  %0,04'üne indi (kalan Kızıl kenar kuşağı (güney)).
+  eteğinde, çarpışma dikişinde; dağlık pikseller 300 km içinde ona bağlanıyor. Güney omzu `Güneydoğu Kanalı` yarığına bakan kıyı. 18 Aralık'tan beri sınır ad ön ekiyle
+  aranır: son paketin ikinci turunda kanal iki sınırda ("Güneydoğu Kanalı" Doğu Dil / Orta, "Güneydoğu Kanalı güney kolu" Doğu
+  Dil / Uzun Yarımada); omuz Doğu Dil'in güney yarımadasının batı kıyısında, karanın %0,44'ü (önce %0,46).
 - **Kıyı şeritleri:** yarık kenarları (Batı kıyısı, Güney omzu) çizgi çevresinde bant yerine eksenin yakınındaki kıyıdan içeri
   90-130 km (gürültüyle). Batı kıyısı %0,1 → %0,3, yarık grubu %0,5.
 - **Ulu Dağlar:** aşınmış eski dağ için eşik düşük (yerel fark 200 m, yükseklik 150 m), arama 350 km: %0,3 → %0,9.

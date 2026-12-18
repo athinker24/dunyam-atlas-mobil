@@ -215,7 +215,7 @@ def kita(cikti):
     for ad, (la, lo) in etiketler().items():
         if -16 < la < 64 and -55 < lo < 48: h.yazi(np.array(h.P(la, lo)) + [0, -30], ad.upper(), F(26, True))
     # hikayedeki sinir adlari: sahibin goruntusunde cizili kesimin ortasina
-    amac = {frozenset(s["levhalar"]): s["aciklama"].split(":")[0] for s in ozet.AMAC.values() if s["aciklama"]}
+    amac = {frozenset(s["levhalar"]): s["ad"] for s in ozet.AMAC.values() if s.get("ad")}
     yazilan = set()
     for ad_, s_ in sorted(M.S.items(), key=lambda x: -sum(a["goruntude"] for a in M.ADIMLAR if a["sinir"] == x[0])):
         cift = frozenset(M.CIFT[ad_]); ad = amac.get(cift)
@@ -224,7 +224,7 @@ def kita(cikti):
         if len(ic) < 3: continue
         m = ic[len(ic) // 2]["p"]
         if -16 < m[0] < 64 and -55 < m[1] < 48: h.yazi(np.array(h.P(*m)) + [0, 26], ad, F(19)); yazilan.add(cift)
-    # sahibin yer adlari (HIKAYE.md tablosu, atlas enlem ve boylami)
+    # sahibin yer adlari (tarih.json yer_adlari, atlas enlem ve boylami)
     for y_ in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ozet.json"), encoding="utf-8")).get("yer_adlari", []) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ozet.json")) else []:
         _dg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ozet.json"), encoding="utf-8")).get("dag_ve_yer_sekilleri", [])
         if any(d_["ad"].split()[0].lower() == y_["ad"].split()[0].lower() and abs(d_["enlem_boylam"][0] - y_["enlem"]) < 6
@@ -239,8 +239,9 @@ def kita(cikti):
     im = h.bitir()
     satir = [("CCB", AD["CCB"]), ("SUB", AD["SUB"]), ("OSR", AD["OSR"]), ("CRB", AD["CRB"]), ("CTF", "dönüşüm fayı (yanal)"),
              ("HIZ", "levha hızı (Kuzey Levhası'na göre)")]
-    zaman = ["ZAMAN ÇİZELGESİ (eskiden yeniye; ayrıntı HIKAYE.md)"]
-    for d_, s_ in ozet.OLAYLAR[-6:]:
+    zaman = ["ZAMAN ÇİZELGESİ (eskiden yeniye; ayrıntı tarih.json)"]
+    for d_, a_, s_, _ in ozet.OLAYLAR[-6:]:
+        s_ = "%s, %s" % (a_, s_)
         zaman.append("%s: %s" % (d_, s_[:96] + ("…" if len(s_) > 96 else "")))
     aciklama(im, "Dünyam levhaları — kıta", satir, zaman, genislik=720).convert("RGB").save(cikti)
 

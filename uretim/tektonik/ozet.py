@@ -94,7 +94,7 @@ def uret():
         goruntu_km = sum(a["km"] for a in ad_ if a["goruntude"])
         am = AMAC.get(frozenset(cift))
         tasarim = am is None          # paketin 29 sınırının dışında kalan çift (kimlik rasterındaki küçük değme)
-        ad_uzun = (am["aciklama"].split(":")[1].split(";")[0].strip() if (am and ":" in am["aciklama"]) else " / ".join(cift))
+        ad_uzun = am["ad"] if am else " / ".join(cift)
         not_ = ("[tasarım] " if tasarim else "") + cumle(bas, cift, u_, yak) + (" Hikâyede: %s." % am["aciklama"] if am else "")
         sin.append({"sinir": ad, "ad": ad_uzun, "levhalar": list(cift), "uzunluk_km": round(km), "hikayede_cizili_km": round(goruntu_km),
                     "baskin_sinif": bas, "sinif_paylari": {k: round(v / km, 2) for k, v in sorted(sc.items(), key=lambda x: -x[1])},
@@ -102,12 +102,9 @@ def uret():
                     "anlam": not_, "kaba_iz_enlem_boylam": [[round(p[0], 1), round(p[1], 1)] for p in nk]})
     DG = daglar()
     YER = []
-    _h = open(os.path.join(M._Y.GIRDI, "tektonik", "HIKAYE.md"), encoding="utf-8").read()
-    if "## Yer adları" in _h:
-        for _s in _h.split("## Yer adları", 1)[1].split("\n## ", 1)[0].splitlines():
-            _p = [x.strip() for x in _s.strip().strip("|").split("|")]
-            if len(_p) == 4 and _p[1].endswith("°") and _p[0] != "ad":
-                YER.append({"ad": _p[0], "enlem": float(_p[1].rstrip("°")), "boylam": float(_p[2].rstrip("°")), "hikaye": _p[3]})
+    # sahibin yer adları: tarih.json "yer_adlari" (18 Aralık ikinci tur; eski HIKAYE.md tablosu ~5° güneye kaymıştı, silindi)
+    for _y in TARIH["yer_adlari"]:
+        YER.append({"ad": _y["ad"], "enlem": float(_y["enlem_boylam"][0]), "boylam": float(_y["enlem_boylam"][1]), "hikaye": _y["tur"]})
     J = {"ne": "Dünyam (kurgusal gezegen) levha tektoniği özeti, sahibin son paketi (18 Aralık, girdi/tektonik/PAKET.md). "
                "Bütün küre sahibin levha kimliği tuvalinden; hızlar ve tohumlar paketten; sınıflar hesaptan.",
          "gezegen": {"yaricap_km": M.RKM, "gun_saat": M.w.rotation_period_h, "eksen_egikligi_derece": M.w.axial_tilt_deg,
@@ -115,7 +112,7 @@ def uret():
          "kurallar": {"koordinat": "enlem kuzey +, boylam doğu + (−180..180), derece",
                       "hiz": "cm/yıl, Kuzey Levhası sabit kabul edilir (göreli çerçeve)",
                       "sinif_olcutu": "Bird (2003) PB2002: göreli hız sınıra 20°'den yakınsa yanal, değilse yaklaşma/ayrılma; iki yanı denizse okyanusal",
-                      "ust_levha": "dalma/çarpışmada: kıta tarafı; ikisi de aynıysa levha sırası"},
+                      "ust_levha": "dalma/çarpışmada: sahibin sinirlar.json \"ust\" alanı"},
          "siniflar": M.SINIF_AD, "levhalar": lev, "sinirlar": sin, "amaclanan_tur_karsilastirma": o["amaclanan_tur_karsilastirma"],
          "uyum_uzunluk_agirlikli": o["uyum_uzunluk_agirlikli"],
          "dag_ve_yer_sekilleri": [{"no": str(i + 1), "ad": a, "enlem_boylam": p, "yukseklik_m": h, "gercek_benzeri": g, "koken": k}
@@ -125,7 +122,6 @@ def uret():
          "dosyalar": {"../../girdi/tektonik/PAKET.md": "sahibin son tektonik paketi: dosyalar, bloklar, düzeltilen çelişkiler, seçimler",
                       "../../girdi/tektonik/tarih.json": "dönemler, olaylar, sınır çizelgesi, eski okyanuslar, yer şekilleri (tek kaynak olaylar.py)",
                       "../../girdi/tektonik/gecmis/gecmis.geojson": "91 yaş için geri kurgu: bloklar, okyanus adları, sırtlar, hendekler",
-                      "../../girdi/tektonik/HIKAYE.md": "önceki paketin hikâye metni ve yer adları tablosu (yer adları buradan okunur)",
                       "gorsel/levha_dunya.png": "tüm gezegen, Equal Earth", "gorsel/levha_kure.png": "iki küre görünümü",
                       "gorsel/levha_haritasi.png": "kıta ayrıntısı, zaman çizelgesi",
                       "sinirlar.geojson": "her sınır adımı bir LineString; özellikler: sinir, sol, sag, sinif, ust, yaklasma, yanal, km, goruntude",
@@ -153,10 +149,13 @@ def uret():
           "- Hız: cm/yıl, **Kuzey Levhası sabit** kabul edilir; diğer hızlar ona göredir (sahibin `girdi/tektonik/levhalar.json`'u). "
           "Her levhanın Euler vektörü paketteki tohum noktasındaki hızdan (ve Doğu Dil ile Eşik'in dönmesinden) kurulur.",
           "- Levhaların yeri sahibin levha kimliği tuvalinden (bütün küre). Tek değişiklik atlasın ön yay kuralı: yay volkanı veren "
-          "dalmalarda hendek kıyıdan en çok ~100 km açığa çekilir (README.md \"Ön yay kuralı\").",
+          "dalmalarda üst levhanın karasından 100 km'den açıktaki deniz dalan levhaya geçer (README.md \"Ön yay kuralı\").",
           "- Sınır türü elle yazılmadı: her ~55 km'lik sınır adımında iki levhanın göreli hızından hesaplandı "
           "(Bird 2003, PB2002 ölçütü): göreli hız sınıra 20°'den yakınsa **yanal**, değilse **yaklaşma** ya da **ayrılma**; "
           "iki yanı denizse okyanusal, değilse kıtasal. Hikâyedeki amaçlanan türle karşılaştırma bölüm 5'te.",
+          "- Olay metinlerindeki 1, 2, 3 gibi numaralar sahibin çizdiği kıta parçalarıdır, levha kimliği değil: 3 = Doğu Dil, 5 = Orta Blok, "
+          "6 = Ada Bloğu, 7 = Uzun Yarımada; 1, 2, 4 ve İnce Şerit Kuzey Levhası'nda (`tarih.json` \"hikaye_numaralari\").",
+          "- Üst levha (dalma ve çarpışmada üstte kalan) sahibin `sinirlar.json` \"ust\" alanından.",
           "- [tasarım] işaretli sınırlar paketin sınır tablosunda yok (kimlik rasterındaki küçük değmeler).", "",
           "| kısaltma | anlamı |", "|---|---|"]
     L += ["| %s | %s |" % (k, v) for k, v in M.SINIF_AD.items()]
@@ -187,15 +186,13 @@ def uret():
           "| ad | yer (enlem, boylam) | yükseklik (m) | gerçek benzeri | kökeni |", "|---|---|---|---|---|"]
     for a, p, h, g, k in DG:
         L.append("| %s | %.1f, %.1f | %d | %s | %s |" % (a, p[0], p[1], h, g, k))
-    L += ["", "Sahibin yer adları (HIKAYE.md, atlas enlem ve boylamı; ad yerleri, sıradağlarda yaklaşık orta nokta):", "",
-          "| ad | enlem | boylam | hikâyedeki karşılığı |", "|---|---|---|---|"]
+    L += ["", "Sahibin yer adları (`tarih.json` \"yer_adlari\", atlas enlem ve boylamı):", "",
+          "| ad | enlem | boylam | tür |", "|---|---|---|---|"]
     L += ["| %s | %.1f | %.1f | %s |" % (y["ad"], y["enlem"], y["boylam"], y["hikaye"]) for y in YER]
     L += ["", "## 7. Tarih (eskiden yeniye)", "", "Sahibin `tarih.json`'undan; %d dönem, %d olay. Olaylar `ozet.json`'da." % (
         len(OLAYLAR), sum(len(x[3]) for x in OLAYLAR)), ""]
     L += ["%d. **%s, %s**: %s" % (i + 1, d, a, t) for i, (d, a, t, _) in enumerate(OLAYLAR)]
     L += ["", "## 8. Açık kararlar", "",
-          "- Doğu Okyanusu Levhası'nın hız tohumu (25°K 62°D) sahibin tuvalinde Büyük Okyanus'a düşüyor; hız yine o noktada verilmiş sayıldı "
-          "(paketin Euler vektörüyle aynı), etiket levhanın içine kondu.",
           "- 400 MYÖ'den eski bütün konumlar şematik; batık kıtaların (Batı Platosu, Güney Kıtası) derinliği belirlenmedi (PAKET.md).",
           "- Doğu Dil Levhası dönerek ilerliyor (doğu ucu ~2,4, batı ucu ~1,2 cm/yıl); Euler vektörüne 0,3°/My dönme eklendi. Eşik Bloğu da 0,3°/My döner.", "",
           "## 9. Dosyalar", ""]

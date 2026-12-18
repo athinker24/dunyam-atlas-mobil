@@ -102,7 +102,7 @@ eksenine koşut yön; tutarlılığın düşük olduğu düz yerde yumuşak rast
 
 ## Varsayımlar (sahibine söylendi)
 
-- **`IL_ORTAM`:** her ilin ortamı ve yaşı hikâyeden okundu (`girdi/tektonik/HIKAYE.md`, `data/kaya.json` il notları);
+- **`IL_ORTAM`:** her ilin ortamı ve yaşı hikâyeden okundu (o zamanki `girdi/tektonik/HIKAYE.md`, 18 Aralık'ta silindi, yerine `tarih.json`; `data/kaya.json` il notları);
   hikâyede yazmayan yerlerde yorum: Kaynak Sırası 2000 MYÖ orojen, Kızıl kenar kuşağı 1800 MYÖ orojen, Köz mikro kıtası
   345 MYÖ orojen.
 - **Tuzak Çanağı'nın altı** (sahibi: "Sen karar ver, VARSAYIM yaz"): bazaltın altında ince, tuzlu bir platform örtüsü;
