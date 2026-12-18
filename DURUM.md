@@ -3,7 +3,7 @@
 Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Dalda: `karar-18-aralik` (18 Aralık; `main` üstüne; main'e ALINMADI)
+## Yayında: `karar-18-aralik` (18 Aralık main'e alındı, sahibi: "Al Maine"; `main` üstüne)
 
 Sahibi: "İki kararı da sor"; görselle seçti.
 - **Hayvan tür zenginliği:** "B: Dünya'ya ayarlı". Eşikler 0,30 / 0,77 / 0,82 / 0,92 (`uretim/hayvan/hayvan.py`). Dünyam'da
