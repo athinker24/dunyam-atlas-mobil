@@ -5,26 +5,23 @@ Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a 
 
 ## Dalda: `tektonik-son` (18 Aralık; `main` (maden-arastirma) üstüne; main'e ALINMADI)
 
-Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur; README.md kendi başına okunur. Bu paket
-önceki atlas_tektonik ve atlas_tektonik_tam paketlerinin yerini alır." Ayrıntı `uretim/tektonik/README.md` "SON PAKET".
-- **Girdi:** `girdi/tektonik/` paketle değişti (`PAKET.md`, `levha_kimlik_tuval.png` 13 levha bütün küre, `levhalar.json`,
-  `sinirlar.json`, `tarih.json`, `gecmis/gecmis.geojson` 91 yaş, `bloklar/`, `okyanus_tabani_yasi_tuval.png`). Eski
-  `levha_kimlik_8k.png`, `uzak_okyanus.png`, `levhalar_hikaye.json`, `sinirlar_hikaye.json` silindi. `HIKAYE.md` eski
-  paketten kaldı; `tarih.json` ile çeliştiği yerde `tarih.json` geçerli.
-- **Uyum:** amaçlanan türle Bird sınıflandırması uzunluk ağırlıklı 0,911 (paket 0,91); sınır başına tablo README'de.
-  Ön yay kuralı (8 Aralık) iki inceltmeyle korundu, bedeli 0,927 → 0,911.
+Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur…"; aynı gün ikinci tur: "atlas_tektonik_son
+ikinci tur ekte … Kendi sıra tablon yerine sinirlar.json'daki ust alanını kullan ve sınır başına uyumu yeniden bildir."
+Ayrıntı `uretim/tektonik/README.md` "SON PAKET".
+- **Girdi:** `girdi/tektonik/` paketin ikinci turu (`PAKET.md`, `levha_kimlik_tuval.png` 13 levha bütün küre, `levhalar.json`,
+  `sinirlar.json` ad/aciklama/tur/ust/alt/kesimler, `tarih.json` yer_adlari ve hikaye_numaralari, `hendek_olcum.json`,
+  `gecmis/`, `bloklar/`, `okyanus_tabani_yasi_tuval.png`). Eski 8k kimlik, uzak okyanus, hikâye tabloları ve `HIKAYE.md` silindi.
+- **Model:** üst levha paketin `ust` alanından. Ön yay kuralı koşuldu: Doğu Dil 0, Kuzey 0, Kaçış 1.616, Ada 633 hücre taşındı.
+  Uyum 0,907 (kural kapalı 0,914, paket 0,914). Yay kuşağı ana türü dalma olan sınırda ya da yaklaşma kesiminde; kesim kuralıyla
+  altı yeni kuşak (Sarı çarpışması güneyi, Havza doğu kenarı, Kanal Fayı, Orta Blok kuzey kenarı, Batı Güney, Büyük Güney Sırtı).
 - **Uygulama:** Levhalar katmanında üç görünüm (Levhalar | Kabuk blokları | Okyanus tabanı), lejant panelinde Geçmiş
-  (zaman çubuğu, 91 yaş, dönem ve olaylar). Yeni veri `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json`; `sw.js` v36.
-  Test 70/70.
-- **Aşağı katmanlar:** kaya, bitki, toprak, tarım, hayvan, maden, görünüm, sade yeniden koşuldu. Kaya kuralı sınırı tam adla
-  arıyordu, paketin adları açıklama taşıdığı için ön ek eşleşmesine çevrildi. Güney omzu ili %0,46 → %0,04 (karanın):
-  paket Güneydoğu Kanalı'nı Doğu Dil / Orta Blok arasına, çoğunlukla denize koyuyor. Su zinciri koşulmadı (hiçbir göl yarık
-  eşiğini geçmedi). Değişimler küçük: Andosol karanın %2,52'si → %2,17 (yay kuşakları yeni çizgilerde), biyomlarda en çok
-  0,01 puan, maden ailelerinde en çok 0,04 puan. Tuzak Çanağı bozkır biyomu %43,18 → %43,18, bozkır sürüleri %39,66 → %39,67
-  (aynı yöntemle, ince ızgara).
-- **VARSAYIMLAR (sahibine söylendi):** levha sıra tablosu (`SIRA`), blok renkleri.
-- **Açık:** paketin tuvalinde Doğu Hendeği kıyıdan açıkta, kendi `tarih.json` çizgisi kıyıda; Doğu Okyanusu tohumu kendi
-  levhasında değil; `bloklar.json` Kaçış doğumu 3.100 MYÖ, PAKET.md boş.
+  (zaman çubuğu, 91 yaş). Yeni veri `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json`; `sw.js` v36. Test 70/70.
+- **Aşağı katmanlar:** kaya kuralı sınırları paketin yeni adlarıyla arar ("Mor çarpışması", "Sarı çarpışması", "Güneydoğu
+  Kanalı"); ad bulunamazsa artık hata verir (ikinci turda Mor ve Sarı Sıradağları illeri sessizce sıfıra düşmüştü). Kaya,
+  bitki, toprak, tarım, hayvan, maden, görünüm, sade yeniden koşuldu; su zinciri koşulmadı.
+- **VARSAYIM (sahibine söylendi):** blok renkleri (önizlemeye gözle yakın).
+- **Açık:** kesim kuralıyla Kanal Fayı (yanal) ve Orta Blok kuzey kenarı (ayrılma) da yay alıyor; Büyük Güney Sırtı'nın yakın
+  yarıküredeki yaklaşma kesimi (18°G-4°K, 47-59°D) açıklamadaki "yakın yarıkürede sırt" ile çelişiyor. Sahibinin kararı.
 
 ## Yayında: `maden-arastirma` (17 Aralık main'e alındı, sahibi: "Maine al"; `main` (bitki-biome1) üstüne)
 

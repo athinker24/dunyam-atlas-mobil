@@ -165,7 +165,7 @@ ILLER = [
      "30 MYÖ Mor çarpışmasının uzak etkisiyle açılan yarık; çukurunda Derin Göl"),
     ('Şerit Yaylası', "alan", [(1250, 500), (1450, 505), (1650, 520), (1850, 450)], 'tuz', [1], None,
      '210 MYÖ İnce Şerit eklenir; 205 MYÖ kapalı havzalarda kalın tuz; 240 ve 170 MYÖ yay volkanları'),
-    ('Mor Sıradağları', "dag", ("tek", "Mor Sıradağları"), 'kivrim', [1, 2], 300,
+    ('Mor Sıradağları', "dag", ("tek", "Mor çarpışması"), 'kivrim', [1, 2], 300,
      "50 MYÖ'den beri 3 ile 2'nin çarpışması; 155 MYÖ kireçtaşı platformları, güney yamaçta 70 MYÖ ofiyolitler"),
     ('Mor Ön Ovası', "alan", [(1200, 660), (1400, 690), (1650, 720), (1100, 640)], 'molas', [2], None,
      '42 MYÖ sıradağın yükü altında esneyen ön ova'),
@@ -196,7 +196,7 @@ ILLER = [
      "345 MYÖ 4'ün güneyine eklenen kıta parçası; 7 bin yıl önce boğulmuş vadiler"),
     ('Sarı yayı', "serit", [[(610, 990), (585, 1120), (585, 1260)]], 'yay', [1], 45,
      "14 MYÖ 4'ün doğu kenarında volkanlar"),
-    ('Sarı Sıradağları', "dag", ("tek", "Sarı Sıradağları"), 'karbonat', [1, 3], 250,
+    ('Sarı Sıradağları', "dag", ("tek", "Sarı çarpışması"), 'karbonat', [1, 3], 250,
      "8 MYÖ'den beri 5 ile 4'ün çarpışması; Zagros gibi"),
     ('Sarı Ön Havzası', "alan", [(830, 1200), (880, 1080), (930, 1300)], 'molas', [3], None,
      "Sarı Sıradağları'nın önündeki havza"),
@@ -255,9 +255,14 @@ def main():
         ("kusak", ad) volkan kuşağının cephesi."""
         if isinstance(nokta, tuple) and nokta[0] == "tek":
             # ön ek: 18 Aralık paketinden beri sınır adları açıklama taşır ("Güneydoğu Kanalı (8 MYÖ'den beri ...)")
-            return [coz(b["p"]) for b in TK["sinirlar"] if (b.get("ad") or "").startswith(nokta[1])]
+            c_ = [coz(b["p"]) for b in TK["sinirlar"] if (b.get("ad") or "").startswith(nokta[1])]
+            # sessiz kayıp olmasın: paket sınır adını değiştirirse il sıfıra düşer (18 Aralık'ta Mor ve Sarı böyle kayboldu)
+            assert c_, "data/tektonik.json'da '%s' adlı sınır yok" % nokta[1]
+            return c_
         if isinstance(nokta, tuple) and nokta[0] == "kusak":
-            return [coz(k["on"]) for k in TK["kusaklar"] if k["ad"] == nokta[1]]
+            c_ = [coz(k["on"]) for k in TK["kusaklar"] if k["ad"] == nokta[1]]
+            assert c_, "data/tektonik.json'da '%s' adlı volkan kuşağı yok" % nokta[1]
+            return c_
         return [[P(*q) for q in c] for c in nokta]
 
     def cizgi_maske(cizgiler, ll=False):
