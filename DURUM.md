@@ -19,7 +19,9 @@ Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur;
 - **Aşağı katmanlar:** kaya, bitki, toprak, tarım, hayvan, maden, görünüm, sade yeniden koşuldu. Kaya kuralı sınırı tam adla
   arıyordu, paketin adları açıklama taşıdığı için ön ek eşleşmesine çevrildi. Güney omzu ili %0,46 → %0,04 (karanın):
   paket Güneydoğu Kanalı'nı Doğu Dil / Orta Blok arasına, çoğunlukla denize koyuyor. Su zinciri koşulmadı (hiçbir göl yarık
-  eşiğini geçmedi).
+  eşiğini geçmedi). Değişimler küçük: Andosol karanın %2,52'si → %2,17 (yay kuşakları yeni çizgilerde), biyomlarda en çok
+  0,01 puan, maden ailelerinde en çok 0,04 puan. Tuzak Çanağı bozkır biyomu %43,18 → %43,18, bozkır sürüleri %39,66 → %39,67
+  (aynı yöntemle, ince ızgara).
 - **VARSAYIMLAR (sahibine söylendi):** levha sıra tablosu (`SIRA`), blok renkleri.
 - **Açık:** paketin tuvalinde Doğu Hendeği kıyıdan açıkta, kendi `tarih.json` çizgisi kıyıda; Doğu Okyanusu tohumu kendi
   levhasında değil; `bloklar.json` Kaçış doğumu 3.100 MYÖ, PAKET.md boş.
