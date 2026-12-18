@@ -3,26 +3,18 @@
 Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Yayında: `maden-gri` (18 Aralık main'e alındı, sahibi: "Maine al"; `main` üstüne)
+## Yayında: 18 Aralık küçük işler (hepsi main'de)
 
-Sahibi: "maden katmanında belli birşey olmayan yerler şuan beyaz, çok göz alıyor. Koyu gri veya … gri yapmayı dene"; dört
-seçenekten görselle "B: Açık gri", sonra "Bir ton daha karart". Boş zemin (232, 228, 219) → (128, 128, 126); `maden.png` ve `maden_genel.png`'de yalnız
-palet değişti (piksel dizinleri aynı), `maden.json`'da yalnız `bos.renk`. Lejant süzgecinde ve Yataklar / Damarlar
-görünümünde de zemin bu renk.
-
-## Yayında: `karar-18-aralik` (18 Aralık main'e alındı, sahibi: "Al Maine"; `main` üstüne)
-
-Sahibi: "İki kararı da sor"; görselle seçti.
-- **Hayvan tür zenginliği:** "B: Dünya'ya ayarlı". Eşikler 0,30 / 0,77 / 0,82 / 0,92 (`uretim/hayvan/hayvan.py`). Dünyam'da
-  çok düşük %58,6, düşük %35,7, orta %3,1, yüksek %0,6, çok yüksek %0,1 (önce yüksek ve çok yüksek %18,6). Gerçek Dünya
-  atlasında modelin `zm` döşemeleri yeniden sınıflandı, gözlem 0,2 adımla kaldı; sınıf uyumu %51,1 → %63,9. Hayvan ve genel
-  haritalar yeniden üretildi; topluluklar değişmedi. Test 70/70.
-- **Derin Göl Yarığı:** "Bugünkü yer kalsın"; **Mavi Dağlar kireçtaşı:** "Kireçtaşı kalsın". Kod değişmedi, varsayım notları
-  karar olarak yazıldı (`uretim/kaya/README.md`).
+- **`maden-gri`** (sahibi: "maden katmanında belli birşey olmayan yerler şuan beyaz, çok göz alıyor"; görselle "B: Açık gri",
+  sonra "Bir ton daha karart"): maden ili olmayan zemin krem beyaz (232, 228, 219) → gri (128, 128, 126). Yalnız palet ve
+  `maden.json` `bos.renk` değişti; aile renkleri aynı (`uretim/maden/README.md` "Renkler").
+- **`karar-18-aralik`** (sahibi: "İki kararı da sor"; görselle seçti): tür zenginliği eşikleri gerçek Dünya'ya ayarlı
+  (0,30 / 0,77 / 0,82 / 0,92; Dünyam'da yüksek ve çok yüksek %18,6 → %0,7; Gerçek Dünya atlasında model döşemeleri yeniden
+  sınıflandı, gözlem 0,2 adımla kaldı, sınıf uyumu %51,1 → %63,9; `uretim/hayvan/README.md`). Derin Göl Yarığı ve Mavi
+  Dağlar kireçtaşı varsayımları karar oldu, kod değişmedi (`uretim/kaya/README.md`).
+- **`belge-18-aralik`**: eski DURUM bölümleri ve geçersiz tektonik turları arşive (`belge/gecmis/GUNLUK.md` §6, §7).
 
 ## Yayında: `tektonik-son` (18 Aralık main'e alındı, sahibi: "Maine al"; `main` (maden-arastirma) üstüne)
-
-Belgeler 18 Aralık'ta güncellendi (`belge-18-aralik`, main'e alındı, sahibi: "Maine al").
 
 Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur…", aynı gün üç tur daha; dördüncü (son) tur:
 "Ön yay kuralını kapat … Uyum farkları kabul … Eşik'te volkan yayı yok … 19°G'deki Doğu / Güney sınırı dönüşüm fayı … doğrula
@@ -55,12 +47,13 @@ Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur�
 ## Sahibinin kararını bekleyen
 
 - **Birleşmiş eski dallar** GitHub'da duruyor (44 tane, artı 17-18 Aralık'ta birleşen `akinti-hareket`, `bitki-biome1`, `maden-arastirma`,
-  `tektonik-son`; bulut oturumu silemez, 403).
+  `tektonik-son`, `belge-18-aralik`, `karar-18-aralik`, `maden-gri`; bulut oturumu silemez, 403).
 - **Birleşmemiş dallar** (silinirse işleri gider): `relief-16k` (birleştirilmesi önerilmiyor), `gercek-kaya`, `gercek-yasam`,
   `gercek-dunya`, `bulut-kapali`, `bulut-kapali-k8`, `hayvanlar`. Silmek: GitHub → Branches.
 
 ## Telefonda bakılacak
 
+- Levhalar katmanının yeni görünümleri (Kabuk blokları, Okyanus tabanı) ve Geçmiş zaman çubuğu.
 - Paletli katmanlar ve Köppen yakında sınıf seçimiyle çiziliyor (`katSec`, `sinifSec`); yazılımsal GPU'da ana çizim
   ~83 → ~117-150 ms ölçüldü, telefon GPU'sunda gözle bakılmadı.
 - Gerçek Dünya atlası main'den ilk kez yayında; ayarlar → "Gerçek Dünya atlası".

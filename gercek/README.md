@@ -202,7 +202,7 @@ Gözlem verileri (araştırma sonucu seçilenler):
 - Tür zenginliği: Jenkins vd. 2013 (PNAS 110), BiodiversityMapping.org: memeli (2018), üreyen kuş (v7, deniz kuşu yok),
   kurbağa (2017) tür sayısı, 10 km, Eckert IV (döşemeye ileri izdüşümle örneklenir). Raster sıfır türü "veri yok" yazıyor;
   60°G kuzeyinde karada boş sıfır sayılır (kurbağa Sahra'da, Tibet'te yok: karanın %15'i). Haritada bileşik indeks: üç grubun
-  karada 99,9. yüzdeliğe (193, 552, 118) bölünmüş sayılarının ortalaması, Dünyam'ın eşikleriyle (0,2 adım) sınıflanır.
+  karada 99,9. yüzdeliğe (193, 552, 118) bölünmüş sayılarının ortalaması, 0,2 adımla sınıflanır (`GOZLEM_ESIK`; modelin eşikleri 18 Aralık'tan beri ayrı, aşağıda).
 
 Model (`yasam_model.py`): Dünyam'ın kodu olduğu gibi yüklenir (`uretim/bitki/bitki.py` siniflandir ve yangın otlağı, `uretim/hayvan/hayvan.py`
 topluluk ve zenginlik). Girdiler WorldClim (z3, ~4,9 km), uretim/su/akim.py ile aynı kova (PE, AET, buzul), kendi Köppen sınıfı
@@ -226,7 +226,7 @@ Karşılaştırma (`yasam_kiyas.py`; alan ağırlıklı, buzsuz kara; görseller
 | sulak alan, GLWD v2 (pikselin yarısından çoğu sulak): gözlem %5,5, model %5,3, ortak / birleşim | %17 (%10) |
 | tür zenginliği, Spearman (bileşik; memeli, kuş, kurbağa) | 0,86 (0,78; 0,80; 0,88); ~1,4° bloklarda 0,88 (değişmedi) |
 | zenginlik, yalnız AET ile Spearman | 0,87 |
-| zenginlik sınıfı, aynı sınıf | %51, kappa 0,30 |
+| zenginlik sınıfı, aynı sınıf | %51, kappa 0,30 (eski 0,2 adım eşiklerle; 18 Aralık'tan beri model eşikleri gözleme ayarlı: %63,9) |
 
 Okuma:
 - Topluluklarda model RESOLVE'a, RF'den türetilen gözlemin RESOLVE'a uyduğu kadar uyuyor (%63 ve %61): iki gözlem kümesinin
