@@ -184,7 +184,7 @@ def main():
     top[sulak & ~buzm] = 10
     top[buzm] = 11
     top[~kara] = 0
-    zc = YG.zengin_sinif(R); zc[buzm] = 6; zc[~kara] = 0
+    zc = YG.zengin_sinif(R, HY.ZENGIN_ESIK); zc[buzm] = 6; zc[~kara] = 0
     print("hayvan %.0f s" % (time.time() - t0), flush=True)
 
     pb = YG.paylar(k, wgt, BK.BIYOM); ph = YG.paylar(top, wgt, HY.TOPLULUK); pz = YG.paylar(zc, wgt, HY.ZENGIN)
@@ -199,7 +199,7 @@ def main():
     GT.doseme_yaz(np.stack([k, top, np.where(kara, np.round(R * 250), 0).astype(np.uint8)], -1), "ym", Z)
     with open(os.path.join(O.VERI, "yasam_model.json"), "w", encoding="utf-8") as f:
         json.dump(dict(ne="Dünyam'ın bitki ve hayvan modelleri, WorldClim ve ETOPO ile (gercek/uret/yasam_model.py)",
-                       egim_olcek=EGIM_OLCEK, nehir_kademe=NEHIR_KADEME,
+                       egim_olcek=EGIM_OLCEK, nehir_kademe=NEHIR_KADEME, zengin_esik=HY.ZENGIN_ESIK,
                        bitki={str(c): round(p, 4) for c, p in pb.items()}, topluluk={str(c): round(p, 4) for c, p in ph.items()},
                        zenginlik={str(c): round(p, 4) for c, p in pz.items()}), f, ensure_ascii=False, separators=(",", ":"))
     print("bitti %.0f s" % (time.time() - t0))

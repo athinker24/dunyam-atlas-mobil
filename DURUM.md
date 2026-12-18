@@ -3,6 +3,16 @@
 Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
+## Dalda: `karar-18-aralik` (18 Aralık; `main` üstüne; main'e ALINMADI)
+
+Sahibi: "İki kararı da sor"; görselle seçti.
+- **Hayvan tür zenginliği:** "B: Dünya'ya ayarlı". Eşikler 0,30 / 0,77 / 0,82 / 0,92 (`uretim/hayvan/hayvan.py`). Dünyam'da
+  çok düşük %58,6, düşük %35,7, orta %3,1, yüksek %0,6, çok yüksek %0,1 (önce yüksek ve çok yüksek %18,6). Gerçek Dünya
+  atlasında modelin `zm` döşemeleri yeniden sınıflandı, gözlem 0,2 adımla kaldı; sınıf uyumu %51,1 → %63,9. Hayvan ve genel
+  haritalar yeniden üretildi; topluluklar değişmedi. Test 70/70.
+- **Derin Göl Yarığı:** "Bugünkü yer kalsın"; **Mavi Dağlar kireçtaşı:** "Kireçtaşı kalsın". Kod değişmedi, varsayım notları
+  karar olarak yazıldı (`uretim/kaya/README.md`).
+
 ## Yayında: `tektonik-son` (18 Aralık main'e alındı, sahibi: "Maine al"; `main` (maden-arastirma) üstüne)
 
 Belgeler 18 Aralık'ta güncellendi (`belge-18-aralik`, main'e alındı, sahibi: "Maine al").
@@ -37,11 +47,6 @@ Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur�
 
 ## Sahibinin kararını bekleyen
 
-- **Kaya hikâyesindeki varsayımlar** (`uretim/kaya/README.md` → "Hikâyede eksik ya da çelişen yerler"): son paketle
-  Kaynak dikişi çelişkisi kalktı (L biçimli dikiş) ve Kaçış Bloğu levha oldu; kalanlar Derin Göl Yarığı'nın yeri (en derin
-  gölün üstüne varsayımla) ve Mavi Dağlar kireçtaşı (paket yalnız "kalın kıyı çökelleri" diyor).
-- **Hayvan tür zenginliği sınıf eşikleri** (`uretim/hayvan/README.md`): gerçek Dünya'ya göre ayarlanırsa (0,30 / 0,77 /
-  0,82 / 0,92) sınıf uyumu %51 → %65, ama Dünyam'da yüksek ve çok yüksek %19 → %1.
 - **Birleşmiş eski dallar** GitHub'da duruyor (44 tane, artı 17-18 Aralık'ta birleşen `akinti-hareket`, `bitki-biome1`, `maden-arastirma`,
   `tektonik-son`; bulut oturumu silemez, 403).
 - **Birleşmemiş dallar** (silinirse işleri gider): `relief-16k` (birleştirilmesi önerilmiyor), `gercek-kaya`, `gercek-yasam`,

@@ -16,7 +16,7 @@ Kaynaklar (HAM klasöründe; README.md'de indirme adresleri):
              hayvan topluluklarına RESOLVE_TOPLULUK'la çevrilir. Ekobölge adı kartta.
   zenginlik  Jenkins vd. 2013, BiodiversityMapping.org: memeli (Mart 2018), kuş (üreyen, deniz kuşu yok; v7) ve kurbağa
              (Aralık 2017) tür sayısı, 10 km, Eckert IV. Bileşik indeks = üç grubun 99,9. yüzdeliğe bölünmüş sayılarının
-             ortalaması (0-1); sınıflar Dünyam'ınkiyle aynı eşikler (0,2 adım). Spearman karşılaştırması sıraya bakar,
+             ortalaması (0-1); sınıflar 0,2 adımla (GOZLEM_ESIK; Dünyam modelinin eşikleri 18 Aralık'tan beri bu paylara ayarlı). Spearman karşılaştırması sıraya bakar,
              ölçeğe bağlı değil.
 
 Çıktı (veri/):
@@ -196,8 +196,13 @@ def jenkins_oku(lat, lon, kara):
     return sonuc
 
 
-def zengin_sinif(R):
-    return np.clip(np.digitize(R, HY.ZENGIN_ESIK) + 1, 1, 5).astype(np.uint8)
+# Gözlenen bileşik indeks 0,2 adımla sınıflanır (gözlemin kendi ölçeği); modelin eşikleri HY.ZENGIN_ESIK (18 Aralık'tan beri
+# gözlenen sınıf paylarına ayarlı, yasam_model.py).
+GOZLEM_ESIK = [0.2, 0.4, 0.6, 0.8]
+
+
+def zengin_sinif(R, esik=GOZLEM_ESIK):
+    return np.clip(np.digitize(R, esik) + 1, 1, 5).astype(np.uint8)
 
 
 # ------------------------------------------------------------------ döşemeler
@@ -292,7 +297,7 @@ def main():
         # Dünyam'ın sınıf tabloları (uretim/bitki/bitki.py BIYOM, uretim/hayvan/hayvan.py TOPLULUK, ZENGIN): uygulama ad ve renkleri buradan okur
         biyomlar={str(c): dict(ad=a, ne=n, ornek=o, renk=list(r)) for c, (a, n, o, r) in BK.BIYOM.items()},
         topluluklar={str(c): dict(ad=a, kisa=HY.KISA.get(c, a), ne=n, hayvanlar=h, ornek=o, renk=list(r)) for c, (a, n, h, o, r) in HY.TOPLULUK.items()},
-        zengin={str(c): dict(ad=a, renk=list(r)) for c, (a, r) in HY.ZENGIN.items()}, zengin_esik=HY.ZENGIN_ESIK,
+        zengin={str(c): dict(ad=a, renk=list(r)) for c, (a, r) in HY.ZENGIN.items()}, zengin_esik=GOZLEM_ESIK,
         bitki=dict(rf={str(c): a for c, a in RF_AD.items()}, paylar={str(c): round(p, 4) for c, p in pb.items()},
                    kaynak="Ramankutty ve Foley 1999, Global Biogeochemical Cycles 13, 997-1027; 5', potansiyel doğal bitki örtüsü"),
         topluluk=dict(resolve={str(c): a for c, a in RESOLVE_AD.items()}, esle={str(b): t for b, t in RESOLVE_TOPLULUK.items()},

@@ -40,8 +40,9 @@ artırır (Rahbek vd. 2019, Science).
 
     R = ss(AET, 50, 1200)^0.6 × (0.35 + 0.65 ss(T, −8, 18)) × (1 + 0.45 ss(yükseklik std, 50, 700 m)) × (1 + 0.15 sulak) / 1.3
 
-Yükseklik std 7×7 hücrelik pencerede. Sınıflar 0.2 adımla: çok düşük %22.9, düşük %14.4, orta %15.9,
-yüksek %37.8, çok yüksek %6.8, buz %2.0.
+Yükseklik std 7×7 hücrelik pencerede. Sınıf eşikleri 0,30 / 0,77 / 0,82 / 0,92 (18 Aralık; aşağıda): çok düşük %58,6,
+düşük %35,7, orta %3,1, yüksek %0,6, çok yüksek %0,1, buz %1,9 (alan ağırlıklı, ince ızgara). Önce 0,2 adımla yüksek ve çok
+yüksek %18,6'ydı.
 
 Dünya sağlaması (kaba normaller, `hayvan.py` → `DUNYA`): Ekvador And yamacı 1.00, Himalaya eteği 1.00,
 Amazon 0.83, Kongo 0.82, Serengeti 0.55, Akdeniz 0.48, Orta Avrupa 0.34, Kazak bozkırı 0.15, Yakutsk
@@ -69,9 +70,12 @@ Kural: büyük nehir ya da göl kıyısında eğim < 20 (önce 80) ve < 1200 m, 
 GLWD ile kesişim / birleşim %10,3 → %17,1, sulak alan payı %4,3 → 5,3 (gözlem 5,5). RESOLVE topluluk uyumu 0,3 puan düştü.
 Dünyam: sulak alan topluluğu %6,6 → 5,6; Tuzak Çanağı'nda %12 → %10, bozkır sürüleri %37 → %38.
 
-Zenginlik sınıf eşikleri (karar bekliyor): formül gerçek Dünya'da tür sayılarının sırasını iyi veriyor (Spearman 0,86), ama
-sınıflar fazla yüksek (yüksek ve çok yüksek %32, gözlem %6). Eşikler gözlenen sınıf paylarına göre ayarlanırsa (0,30 / 0,77 /
-0,82 / 0,92) sınıf uyumu %51 → %65; Dünyam'da yüksek ve çok yüksek %19 → %1 olur.
+Zenginlik sınıf eşikleri (18 Aralık, sahibi iki haritayı yan yana görüp seçti: "B: Dünya'ya ayarlı"): formül gerçek Dünya'da
+tür sayılarının sırasını iyi veriyor (Spearman 0,86), ama 0,2 adımla sınıflar fazla yüksekti (yüksek ve çok yüksek %32, gözlem
+%6). Eşikler gözlenen sınıf paylarına ayarlandı: 0,30 / 0,77 / 0,82 / 0,92 (`ZENGIN_ESIK`). Gerçek Dünya'da sınıf uyumu %51,1 →
+%63,9 (z3, |enlem| < 70°, buz hariç, alan ağırlıklı; `yasam_kiyas.py` maskesiyle hesaplanan öneri %65). Dünyam'da yüksek ve çok
+yüksek %18,6 → %0,7: Dünyam'ın kıtası ılıman ve kuzey ağırlıklı, Dünya'nın zengin yerleri tropik yağmur ormanı. Gözlem tarafı
+0,2 adımla kalır (`gercek/uret/yasam_gozlem.py` `GOZLEM_ESIK`).
 
 ## Renkler (9 Aralık)
 

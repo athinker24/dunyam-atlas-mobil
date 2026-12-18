@@ -284,8 +284,8 @@ A ve B iki gözleme göre de kötüleştirmiyor. C yalnız RF'ye göre iyileşti
 
 Tür zenginliği: formülün AET dışındaki çarpanları gerçek Dünya'da sırayı iyileştirmiyor (Spearman: yalnız AET 0,864, AET ×
 sıcaklık 0,864, tam formül 0,861; yalnız yağış 0,78, yalnız sıcaklık 0,34). Sınıf eşikleri gözlenen sınıf paylarına göre
-ayarlanırsa (0,30 / 0,77 / 0,81 / 0,92) sınıf uyumu %51 → %65; ama Dünyam'da yüksek ve çok yüksek sınıf %19,5 → %1,3'e iner
-(kıta ılıman ve kuzey ağırlıklı, Dünya'nın zengin yerleri tropik yağmur ormanı).
+ayarlanırsa (0,30 / 0,77 / 0,82 / 0,92) sınıf uyumu %51 → %65; ama Dünyam'da yüksek ve çok yüksek sınıf %19 → %1'e iner
+(kıta ılıman ve kuzey ağırlıklı, Dünya'nın zengin yerleri tropik yağmur ormanı). 18 Aralık'ta uygulandı (aşağıda).
 
 Sulak alan: RESOLVE'un sel basan otlakları (Sudd, Pantanal) ile modelin nehir koridoru aynı şey değil; adil sınama için bir sulak
 alan haritası gerekir (ör. Global Lakes and Wetlands Database, Lehner ve Döll 2004). Yapılmadı.
@@ -311,8 +311,13 @@ ya da göl kıyısında eğim < 20 ve < 1200 m, ya da eğim < 5 ve < 100 m ova).
 Earth System Science Data 17, 2277; CC BY 4.0; HAM/glwd/GLWD_v2_0_main_class.tif): taşkın ovası, göl kıyısı, bataklık, delta,
 mangrov, tuzlu bataklık sayıldı; turbalık, geçici sulak alan, tuz düzlüğü ve çeltik sayılmadı. Gözlenen sulak alan en çok çok düz
 arazide (eğim < 5: pikseli sulak olan pay %22), 100 m altında (%18) ve büyük nehre 5 km'de (%21); kara geneli %5,5. Sonuç: biyom
-%48,8 → 54,1, sulak alan GLWD örtüşmesi %10 → 17; RESOLVE topluluğu %59,7 → 59,6. Karar bekleyen: zenginlik sınıf eşikleri
-(gözlenen sınıf paylarına ayarlanırsa 0,30 / 0,77 / 0,82 / 0,92: sınıf uyumu %51 → %65, Dünyam'da yüksek sınıflar %19 → %1).
+%48,8 → 54,1, sulak alan GLWD örtüşmesi %10 → 17; RESOLVE topluluğu %59,7 → 59,6. Zenginlik sınıf eşikleri
+(18 Aralık, sahibi: "B: Dünya'ya ayarlı"): model 0,30 / 0,77 / 0,82 / 0,92 (`uretim/hayvan/hayvan.py` `ZENGIN_ESIK`), gözlem 0,2
+adımla (`yasam_gozlem.py` `GOZLEM_ESIK`). `veri/zm` döşemeleri `veri/ym/3`'teki model indeksinden (B = indeks × 250) yeniden
+sınıflandı (eski eşikle aynı yoldan eski döşemelerin %99,6'sı çıkıyor; fark 1/250 yuvarlaması); `yasam_model.py` tam koşuda aynı
+sonucu verir. Sınıf uyumu %51,1 → %63,9 (z3, |enlem| < 70°, buz hariç, alan ağırlıklı); model payları gözleme yakın (yüksek
+%4,1 / gözlem %4,3, çok yüksek %2,0 / %1,9). `yasam_kiyas.py` ham veri istediği için koşulmadı; `veri/yasam_kiyas.json` eski
+eşikle kaldı.
 
 Daha büyük adım: kuralların yerine gerçek Dünya'dan öğrenilmiş iklim zarfı (biyomda +10-12 puan). Bedeli: kara kutu, RF'nin
 sınıflamasını öğrenir, motorun Dünya'dan iki kat mevsimsel yağışı (CLAUDE.md §8) zarfın görmediği iklimler üretir.

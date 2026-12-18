@@ -158,8 +158,8 @@ ILLER = [
      '28 MYÖ Uzak Sıra ile Çanak Sıraları arasında çöküntü havzası'),
     ('Boz Kalkan', "alan", [(1470, 55), (1650, 120), (1850, 230), (1880, 380), (1950, 150), (950, 100), (1150, 90), (870, 60)], 'kalkan', [1], None,
      "3100 MYÖ, 2'nin doğu yarısının çekirdeği; en geniş kalkan"),
-    # Derin Göl Yarığı (8 Aralık, VARSAYIM): hikâye yalnız "2'nin içinde, kuzeydoğu güneybatı uzanan" diyor, yer vermiyor.
-    # Adı derin gölden; 2'nin içindeki en derin göl (su.json, 617 m, 57°K 28,7°D, Boz Kalkan) yarığın çukuru sayıldı,
+    # Derin Göl Yarığı (8 Aralık varsayımdı; 18 Aralık sahibi görselle onayladı: "Bugünkü yer kalsın"): hikâye yalnız "2'nin içinde, kuzeydoğu güneybatı uzanan" diyor, yer vermiyor.
+    # Adı derin gölden; 2'nin içindeki en derin göl (su.json, bugün 674 m, 57°K 29°D, Boz Kalkan) yarığın çukuru sayıldı,
     # eksen gölün ortasından KD-GB, ~700 km (Baykal gibi)
     ('Derin Göl Yarığı', "serit", [[(1576, 230), (1669, 179), (1763, 129)]], 'yarik', [1], 55,
      "30 MYÖ Mor çarpışmasının uzak etkisiyle açılan yarık; çukurunda Derin Göl"),

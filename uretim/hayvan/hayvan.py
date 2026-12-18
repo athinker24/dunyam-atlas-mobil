@@ -66,7 +66,9 @@ KISA = {2: "Savan", 5: "Bozkır", 7: "Tundra", 10: "Sulak alan"}
 ZENGIN = {1: ("Çok düşük", (70, 60, 90)), 2: ("Düşük", (70, 100, 150)), 3: ("Orta", (60, 150, 140)),
           4: ("Yüksek", (120, 190, 90)), 5: ("Çok yüksek", (230, 210, 80)), 6: ("Buz", (232, 236, 240))}
 ZENGIN = {k: (v[0], _ton(v[1])) for k, v in ZENGIN.items()}  # 9 Aralık: renk tonu (uretim/ortak/sade.py)
-ZENGIN_ESIK = [0.2, 0.4, 0.6, 0.8]
+# 18 Aralık (sahibi görselle seçti: "B: Dünya'ya ayarlı"): eşikler gerçek Dünya'da gözlenen sınıf paylarına ayarlı (gercek/README.md,
+# Jenkins vd. 2013 bileşik indeksi 0,2 adımla sınıflanınca yüksek ve çok yüksek %6); sınıf uyumu %51 -> %65. Önce 0,2 adım.
+ZENGIN_ESIK = [0.30, 0.77, 0.82, 0.92]
 # Sulak alan (8 Aralık, gerçek Dünya'da GLWD v2 sulak alan haritasıyla sınandı, Lehner vd. 2025; gercek/README.md):
 # büyük nehir (>= 200 m³/s) ya da göl kıyısında eğim < SULAK_EGIM_KIYI (önce 80) ve < 1200 m, YA DA çok düz alçak ova
 # (eğim < SULAK_EGIM_OVA, yükseklik < SULAK_OVA_M). Gözlenen sulak alan (taşkın ovası, göl kıyısı, bataklık, delta,

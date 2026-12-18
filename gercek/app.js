@@ -1067,11 +1067,12 @@ async function yasamOku(lon, lat){ const [g, e, v, m] = await Promise.all(["yg",
   if(v && v[0] !== 255) Object.assign(y, {mem: v[0], kurb: v[1] === 255 ? null : v[1], kus: v[2] === 255 ? null : v[2]*3});
   if(m && m[0]) Object.assign(y, {bm: m[0], hm: m[1], rm: m[2]/250});
   return y; }
-const zSinif = r => r === undefined || r === null ? null : 1 + D.yg.zengin_esik.filter(t => r >= t).length;
+// gözlem 0,2 adımla, model kendi eşikleriyle (18 Aralık'tan beri gözlenen paylara ayarlı; yasam_model.json zengin_esik)
+const zSinif = (r, e = D.yg.zengin_esik) => r === undefined || r === null ? null : 1 + e.filter(t => r >= t).length;
 // gözlem ve modelin sınıfları ad ve renkleriyle
 function yasamBil(y, kod){ const Y = D.yg, B = Y.biyomlar, T = Y.topluluklar, Zn = Y.zengin;
   const buzG = kod === "EF", hg = buzG ? 11 : y.rbio ? Y.topluluk.esle[y.rbio] : null;
-  const zg = buzG ? 6 : y.ri !== undefined && y.mem !== undefined ? zSinif(y.ri) : null, zm = y.hm === 11 ? 6 : y.rm !== undefined ? zSinif(y.rm) : null;
+  const zg = buzG ? 6 : y.ri !== undefined && y.mem !== undefined ? zSinif(y.ri) : null, zm = y.hm === 11 ? 6 : y.rm !== undefined ? zSinif(y.rm, (D.ym && D.ym.zengin_esik) || D.yg.zengin_esik) : null;
   return {bg: B[y.bg], bm: B[y.bm], hg: T[hg], hm: T[y.hm], zg: Zn[zg], zm: Zn[zm], hgk: hg, zgk: zg, zmk: zm}; }
 const rgbA = r => `rgb(${r.join(",")})`;
 function yasamOzet(o){ const y = o.ya, b = yasamBil(y, o.kod), mod = S.yasamKay === "model", diger = mod ? "Gözlem" : "Model";
@@ -1709,7 +1710,7 @@ function yasamLejant(){ const mod = S.yasamKay === "model", yk = D.yk, zen = S.k
       + `<p class="not">${mod ? "Model: Dünyam'ın yapı kuralları (biyom, nem oranı, büyüme mevsimi; eşikler gerçek Dünya'da ayarlı), WorldClim 10′ (~18 km). Dünyam'daki yer düzeltmeleri (bakı, çukur, kaya, nehir vadisi) burada yok." : "Gözlem: Ramankutty ve Foley 1999'un 15 sınıfı yedi yapıya (ormanlar kapalı orman, ağaçlık savan açık ağaçlık, çöl seyrek bitki, kutup çölü ve kaya çıplak)."}</p>`; }
   if(yk){ const n = v => virgul(String(v));
     h += S.katman === "bitki" ? `<p class="not">Model ile gözlem aynı biyomda: buzsuz karanın %${n(yk.biyom)}'i (kappa ${n(yk.biyom_kappa)}); geniş gruplarda %${n(yk.biyom_genis)}, orman, açık alan, çöl ve tundra ayrımında %${n(yk.orman_acik)}.</p>`
-      : zen ? `<p class="not">Modelin zenginliği ile gözlenen tür sayısının sıra korelasyonu (Spearman) ${n(yk.zenginlik_spearman)} (~5 km), ${n(yk.zenginlik_spearman_blok)} (~1,4°). Sınıf eşikleri iki tarafta aynı ama ölçekler aynı değil: model yüksek sınıfları fazla buluyor.</p>`
+      : zen ? `<p class="not">Modelin zenginliği ile gözlenen tür sayısının sıra korelasyonu (Spearman) ${n(yk.zenginlik_spearman)} (~5 km), ${n(yk.zenginlik_spearman_blok)} (~1,4°). Ölçekler aynı değil: gözlem 0,2 adımla, modelin eşikleri gözlenen sınıf paylarına ayarlı (0,30 / 0,77 / 0,82 / 0,92).</p>`
       : `<p class="not">Model ile gözlem aynı toplulukta: buzsuz karanın %${n(yk.topluluk)}'i (kappa ${n(yk.topluluk_kappa)}). Dağ ve sulak alan dışında model %${n(yk.model_resolve)}; iki gözlem (RF bitki örtüsünden ve RESOLVE) kendi aralarında %${n(yk.rf_resolve)}.</p>`; }
   h += `<p class="not">${zen ? (mod ? "Model: su-enerji dengesi (gerçek buharlaşma, sıcaklık), arazi çeşitliliği ve sulak alandan 0-1 indeks." : "Gözlem: memeli, kuş (deniz kuşu yok) ve kurbağa tür sayılarının dünyadaki en yüksek değerlere bölünüp ortalaması (0-1), ~10 km.") : mod ? "Model: Dünyam'daki kurallar, WorldClim iklimi ve ETOPO arazisiyle; kendi Köppen sınıfıyla." : S.katman === "bitki" ? "Gözlem: insan etkisi olmasaydı bulunacak örtü; uydu verisinden, tarımın yoğun olduğu yerlerde bir modelle (BIOME3) doldurulmuş." : "Gözlem: RESOLVE ekobölgelerinin biyomu Dünyam'ın topluluklarına çevrildi (dağ otlağı dağ, sel basan otlak ve mangrov sulak alan)."}</p>`;
   return h; }
