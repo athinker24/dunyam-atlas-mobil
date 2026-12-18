@@ -197,8 +197,11 @@ ONCELIK = ["nikel", "kalay", "skarn", "ofiyolit", "yay", "tortul_cu", "bif", "al
 # dağınık, düşük tenörlü; alan olarak kuzey ovalarının nehir ağını kaplıyordu, maden ili değil)
 YALNIZ_SIMGE = ("elmas", "bataklik")
 ESIK = 0.35   # alanın çizildiği en düşük olasılık
-BOS_RENK = (232, 228, 219)
-TON = (0.0, 0.32, 0.58)   # çekirdek, orta, kenar: zemin rengine karışma payı
+# boş zemin (maden ili yok): 18 Aralık açık gri (sahibi: "belli birşey olmayan yerler şuan beyaz, çok göz alıyor"; görselle
+# seçti: "B: Açık gri"). Ailelerin kenar tonları önceki krem zemine karışır (TON_ZEMIN), renkleri değişmedi.
+BOS_RENK = (150, 150, 148)
+TON_ZEMIN = (232, 228, 219)
+TON = (0.0, 0.32, 0.58)   # çekirdek, orta, kenar: TON_ZEMIN'e karışma payı
 # damar tipi yataklar (Damarlar görünümü): tür → (uzunluk medyanı km, doğrultu sapması derece, yoğunluk / 10.000 km²)
 # Doğrultu: orojenik altın kayma zonlarıyla dağ kuşağına koşut (sapma küçük); epitermal ve kalay damarları fay ve granit
 # tavanı denetiminde daha dağınık; pegmatit dayklarında doğrultu zayıf. Uzunluk harita ölçeğinde damar kuşağıdır
@@ -553,7 +556,7 @@ def main():
     # --- yaz
     def tonlar(a):
         r = np.array(AILELER[a][1], float)
-        return [[int(round(x)) for x in r * (1 - k) + np.array(BOS_RENK) * k] for k in TON]
+        return [[int(round(x)) for x in r * (1 - k) + np.array(TON_ZEMIN) * k] for k in TON]
     pal = [0, 0, 0] * 256
     pal[3:6] = list(BOS_RENK)
     for a in AILE_SIRA:

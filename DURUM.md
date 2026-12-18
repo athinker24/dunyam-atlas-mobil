@@ -3,6 +3,13 @@
 Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
+## Dalda: `maden-gri` (18 Aralık; `main` üstüne; main'e ALINMADI)
+
+Sahibi: "maden katmanında belli birşey olmayan yerler şuan beyaz, çok göz alıyor. Koyu gri veya … gri yapmayı dene"; dört
+seçenekten görselle "B: Açık gri". Boş zemin (232, 228, 219) → (150, 150, 148); `maden.png` ve `maden_genel.png`'de yalnız
+palet değişti (piksel dizinleri aynı), `maden.json`'da yalnız `bos.renk`. Lejant süzgecinde ve Yataklar / Damarlar
+görünümünde de zemin bu renk.
+
 ## Yayında: `karar-18-aralik` (18 Aralık main'e alındı, sahibi: "Al Maine"; `main` üstüne)
 
 Sahibi: "İki kararı da sor"; görselle seçti.
