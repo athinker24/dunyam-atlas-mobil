@@ -1,193 +1,293 @@
 {
- "yontem": "TEKTONIK.md 'Yeni hikâye (23 Kasım)'; kıta levhaları sahibin kimlik görüntüsünden, sınıflar Bird (2003) ölçütü, 20 derece eşiği",
+ "yontem": "README.md 'Son paket (18 Aralık)'; bütün küre sahibin levha kimliği tuvalinden, sınıflar Bird (2003) ölçütü, 20 derece eşiği",
  "cerceve": "Kuzey Levhası sabit; hız cm/yıl",
  "cozunurluk_derece": 0.0879,
  "levhalar": {
   "Kuzey Levhası": {
    "kimlik": 1,
    "tohum": [
-    44.35,
-    -21.32
+    45.57,
+    -43.02
    ],
    "hiz_tohumda_dogu_kuzey": [
     0.0,
     0.0
    ],
+   "etiket": [
+    45.57,
+    -43.02
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    0.0,
+    0.0
+   ],
    "sira": 10,
+   "kabuk": "kıta ve okyanus",
+   "donme_derece_My": 0.0,
    "euler_kutbu": null,
    "euler_hizi_derece_My": 0.0,
-   "alan_milyon_km2": 117.91,
-   "kara_payi": 0.199
+   "alan_milyon_km2": 62.51,
+   "kara_payi": 0.37
   },
   "Doğu Dil Levhası": {
    "kimlik": 2,
    "tohum": [
-    19.01,
-    14.92
+    19.38,
+    13.67
    ],
    "hiz_tohumda_dogu_kuzey": [
     0.0,
     1.8
    ],
+   "etiket": [
+    19.38,
+    13.67
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    -0.0,
+    1.8
+   ],
    "sira": 6,
+   "kabuk": "kıta",
+   "donme_derece_My": 0.3,
    "euler_kutbu": [
-    16.66,
-    -14.79
+    16.98,
+    -16.1
    ],
    "euler_hizi_derece_My": 0.3409,
-   "alan_milyon_km2": 10.29,
-   "kara_payi": 0.651
+   "alan_milyon_km2": 12.36,
+   "kara_payi": 0.542
   },
   "Orta Blok": {
    "kimlik": 3,
    "tohum": [
-    4.46,
-    -5.9
+    3.12,
+    -4.53
    ],
    "hiz_tohumda_dogu_kuzey": [
     -2.8,
     -0.0
    ],
-   "sira": 5,
-   "euler_kutbu": [
-    -85.54,
-    -5.9
+   "etiket": [
+    3.12,
+    -4.53
    ],
-   "euler_hizi_derece_My": 0.2518,
-   "alan_milyon_km2": 5.01,
-   "kara_payi": 0.28
+   "hiz_etikette_dogu_kuzey": [
+    -2.8,
+    0.0
+   ],
+   "sira": 5,
+   "kabuk": "kıta",
+   "donme_derece_My": -0.2,
+   "euler_kutbu": [
+    -54.66,
+    175.47
+   ],
+   "euler_hizi_derece_My": 0.3216,
+   "alan_milyon_km2": 3.29,
+   "kara_payi": 0.426
   },
   "Uzun Yarımada Bloğu": {
    "kimlik": 4,
    "tohum": [
-    7.36,
-    2.78
+    8.83,
+    3.12
    ],
    "hiz_tohumda_dogu_kuzey": [
     -3.25,
     3.25
    ],
+   "etiket": [
+    8.83,
+    3.12
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    -3.25,
+    3.25
+   ],
    "sira": 4,
+   "kabuk": "kıta",
+   "donme_derece_My": 0.0,
    "euler_kutbu": [
-    -44.53,
-    -79.92
+    -44.32,
+    -78.15
    ],
    "euler_hizi_derece_My": 0.4133,
-   "alan_milyon_km2": 1.88,
-   "kara_payi": 0.25
+   "alan_milyon_km2": 1.48,
+   "kara_payi": 0.314
   },
   "Ada Bloğu": {
    "kimlik": 5,
    "tohum": [
-    31.0,
-    -11.28
+    30.1,
+    -10.42
    ],
    "hiz_tohumda_dogu_kuzey": [
     0.0,
     -0.7
    ],
-   "sira": 7,
-   "euler_kutbu": [
+   "etiket": [
+    30.1,
+    -10.42
+   ],
+   "hiz_etikette_dogu_kuzey": [
     -0.0,
-    78.72
+    -0.7
+   ],
+   "sira": 7,
+   "kabuk": "kıta",
+   "donme_derece_My": 0.0,
+   "euler_kutbu": [
+    0.0,
+    79.58
    ],
    "euler_hizi_derece_My": 0.063,
-   "alan_milyon_km2": 1.81,
-   "kara_payi": 0.494
+   "alan_milyon_km2": 1.88,
+   "kara_payi": 0.476
   },
   "Doğu Havza Levhası": {
    "kimlik": 6,
    "tohum": [
-    27.93,
-    -1.81
+    30.19,
+    0.75
    ],
    "hiz_tohumda_dogu_kuzey": [
     -0.5,
     -0.0
    ],
+   "etiket": [
+    30.19,
+    0.75
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    -0.5,
+    -0.0
+   ],
    "sira": 3,
+   "kabuk": "okyanus (Yeni Mor kalıntısı)",
+   "donme_derece_My": 0.0,
    "euler_kutbu": [
-    -62.07,
-    -1.81
+    -59.81,
+    0.75
    ],
    "euler_hizi_derece_My": 0.045,
-   "alan_milyon_km2": 2.03,
-   "kara_payi": 0.001
+   "alan_milyon_km2": 1.64,
+   "kara_payi": 0.002
   },
   "Doğu Okyanusu Levhası": {
    "kimlik": 7,
    "tohum": [
-    11.03,
-    63.59
+    25.0,
+    62.0
    ],
    "hiz_tohumda_dogu_kuzey": [
     -6.5,
     -0.0
    ],
+   "etiket": [
+    49.88,
+    61.48
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    -5.9,
+    -0.02
+   ],
    "sira": 2,
+   "kabuk": "okyanus",
+   "donme_derece_My": 0.0,
    "euler_kutbu": [
-    -78.97,
-    63.59
+    -65.0,
+    62.0
    ],
    "euler_hizi_derece_My": 0.5846,
-   "alan_milyon_km2": 80.64,
+   "alan_milyon_km2": 30.89,
    "kara_payi": 0.0
   },
   "Batı Okyanusu Levhası": {
    "kimlik": 8,
    "tohum": [
-    30.72,
-    -140.25
+    25.0,
+    -85.0
    ],
    "hiz_tohumda_dogu_kuzey": [
     -2.4,
     -0.0
    ],
+   "etiket": [
+    25.0,
+    -85.0
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    -2.4,
+    0.0
+   ],
    "sira": 2,
+   "kabuk": "okyanus (batık Batı Platosu)",
+   "donme_derece_My": 0.0,
    "euler_kutbu": [
-    -59.28,
-    -140.25
+    -65.0,
+    -85.0
    ],
    "euler_hizi_derece_My": 0.2158,
-   "alan_milyon_km2": 99.05,
+   "alan_milyon_km2": 30.44,
    "kara_payi": 0.0
   },
   "Kutup Levhası": {
    "kimlik": 9,
    "tohum": [
-    92.14,
-    -91.42
+    76.0,
+    0.0
    ],
    "hiz_tohumda_dogu_kuzey": [
     0.0,
     0.6
    ],
+   "etiket": [
+    76.0,
+    0.0
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    0.0,
+    0.6
+   ],
    "sira": 2,
+   "kabuk": "okyanus",
+   "donme_derece_My": 0.0,
    "euler_kutbu": [
     0.0,
-    178.58
+    -90.0
    ],
    "euler_hizi_derece_My": 0.054,
-   "alan_milyon_km2": 5.96,
+   "alan_milyon_km2": 24.74,
    "kara_payi": 0.0
   },
   "Güney Okyanusu Levhası": {
    "kimlik": 10,
    "tohum": [
-    -57.31,
-    -103.33
+    -45.0,
+    0.0
    ],
    "hiz_tohumda_dogu_kuzey": [
     0.0,
     -1.5
    ],
+   "etiket": [
+    -45.0,
+    0.0
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    0.0,
+    -1.5
+   ],
    "sira": 2,
+   "kabuk": "okyanus (batık Güney Kıtası)",
+   "donme_derece_My": 0.0,
    "euler_kutbu": [
-    -0.0,
-    -13.33
+    0.0,
+    90.0
    ],
    "euler_hizi_derece_My": 0.1349,
-   "alan_milyon_km2": 102.18,
+   "alan_milyon_km2": 144.68,
    "kara_payi": 0.0
   },
   "Büyük Okyanus Levhası": {
@@ -197,361 +297,790 @@
     135.0
    ],
    "hiz_tohumda_dogu_kuzey": [
-    1.0,
-    1.5
+    1.01,
+    1.49
    ],
-   "sira": 2,
+   "etiket": [
+    0.0,
+    135.0
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    1.01,
+    1.49
+   ],
+   "sira": 1,
+   "kabuk": "okyanus",
+   "donme_derece_My": 0.0,
    "euler_kutbu": [
-    33.69,
+    34.13,
     45.0
    ],
-   "euler_hizi_derece_My": 0.1621,
-   "alan_milyon_km2": 83.33,
+   "euler_hizi_derece_My": 0.1619,
+   "alan_milyon_km2": 195.34,
    "kara_payi": 0.0
+  },
+  "Kaçış Bloğu": {
+   "kimlik": 12,
+   "tohum": [
+    43.81,
+    39.59
+   ],
+   "hiz_tohumda_dogu_kuzey": [
+    1.2,
+    0.0
+   ],
+   "etiket": [
+    43.81,
+    39.59
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    1.2,
+    0.0
+   ],
+   "sira": 8,
+   "kabuk": "kıta",
+   "donme_derece_My": 0.0,
+   "euler_kutbu": [
+    46.19,
+    -140.41
+   ],
+   "euler_hizi_derece_My": 0.1079,
+   "alan_milyon_km2": 0.4,
+   "kara_payi": 0.975
+  },
+  "Eşik Bloğu": {
+   "kimlik": 13,
+   "tohum": [
+    37.31,
+    -3.65
+   ],
+   "hiz_tohumda_dogu_kuzey": [
+    -0.21,
+    0.21
+   ],
+   "etiket": [
+    37.31,
+    -3.65
+   ],
+   "hiz_etikette_dogu_kuzey": [
+    -0.21,
+    0.21
+   ],
+   "sira": 4,
+   "kabuk": "ince kıta (çoğu sığ deniz)",
+   "donme_derece_My": 0.3,
+   "euler_kutbu": [
+    33.63,
+    -7.97
+   ],
+   "euler_hizi_derece_My": 0.3012,
+   "alan_milyon_km2": 0.41,
+   "kara_payi": 0.001
   }
  },
  "sinif_uzunluk_km": {
-  "SUB": 21816.0,
-  "CCB": 4904.0,
-  "OTF": 23995.0,
-  "OSR": 59434.0,
-  "CRB": 2503.0,
-  "CTF": 1740.0,
-  "OCB": 24171.0
+  "SUB": 47820.0,
+  "CCB": 5066.0,
+  "OSR": 55639.0,
+  "OTF": 18768.0,
+  "CRB": 3539.0,
+  "CTF": 2376.0,
+  "OCB": 2497.0,
+  "PAS": 1486.0
  },
- "adim_sayisi": 2501,
+ "adim_sayisi": 2484,
  "amaclanan_tur_karsilastirma": [
   {
    "levhalar": [
-    "Batı Okyanusu Levhası",
-    "Kutup Levhası"
+    "Güney Okyanusu Levhası",
+    "Büyük Okyanus Levhası"
    ],
-   "amac": "yanal",
-   "bird": null,
-   "uyum": null,
-   "km": 0,
-   "disarida_km": 2054,
-   "paylar": {},
-   "aciklama": ""
-  },
-  {
-   "levhalar": [
-    "Batı Okyanusu Levhası",
-    "Güney Okyanusu Levhası"
+   "tur": "ayrılma ve dalma",
+   "amaclanan": [
+    "ayrılma",
+    "yaklaşma (dalma ya da çarpışma)"
    ],
-   "amac": "ayrılma",
-   "bird": null,
-   "uyum": null,
-   "km": 0,
-   "disarida_km": 5670,
-   "paylar": {},
-   "aciklama": ""
-  },
-  {
-   "levhalar": [
-    "Kuzey Levhası",
-    "Kutup Levhası"
-   ],
-   "amac": "ayrılma",
-   "bird": null,
-   "uyum": null,
-   "km": 0,
-   "disarida_km": 6152,
-   "paylar": {},
-   "aciklama": "kuzey okyanus sırtı (uzak)"
-  },
-  {
-   "levhalar": [
-    "Doğu Okyanusu Levhası",
-    "Güney Okyanusu Levhası"
-   ],
-   "amac": "dalma",
-   "bird": null,
-   "uyum": null,
-   "km": 0,
-   "disarida_km": 9079,
-   "paylar": {},
-   "aciklama": ""
+   "kesim": "hepsi",
+   "km": 26721,
+   "bird": "SUB",
+   "uyum": 0.91,
+   "paket_uyum": 0.99,
+   "paket_km": 26335,
+   "hepsi_km": 26721,
+   "paylar": {
+    "SUB": 0.49,
+    "OSR": 0.42,
+    "PAS": 0.06,
+    "OTF": 0.03
+   },
+   "aciklama": "ayrılma ve dalma: yakın yarıkürede Büyük Okyanus Güney Sırtı; uzak yarıkürede Güney Levhası kutbun öbür yanında kuzeye ilerler ve Büyük Okyanus'un altına dalar"
   },
   {
    "levhalar": [
     "Kuzey Levhası",
     "Batı Okyanusu Levhası"
    ],
-   "amac": "ayrılma",
-   "bird": null,
-   "uyum": null,
-   "km": 0,
-   "disarida_km": 17188,
-   "paylar": {},
-   "aciklama": "batı okyanus sırtı (uzak)"
+   "tur": "ayrılma",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 11466,
+   "bird": "OSR",
+   "uyum": 1.0,
+   "paket_uyum": 1.0,
+   "paket_km": 11428,
+   "hepsi_km": 11466,
+   "paylar": {
+    "OSR": 0.89,
+    "OTF": 0.11
+   },
+   "aciklama": "ayrılma: Batı Sırtı ve dönüşüm fayları"
+  },
+  {
+   "levhalar": [
+    "Batı Okyanusu Levhası",
+    "Büyük Okyanus Levhası"
+   ],
+   "tur": "dalma",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 10594,
+   "bird": "SUB",
+   "uyum": 1.0,
+   "paket_uyum": 0.96,
+   "paket_km": 11190,
+   "hepsi_km": 10594,
+   "paylar": {
+    "SUB": 1.0
+   },
+   "aciklama": "dalma: Batı Hendeği; Büyük Okyanus, Batı Okyanusu'nun altına (uçlarında yanal)"
+  },
+  {
+   "levhalar": [
+    "Doğu Okyanusu Levhası",
+    "Büyük Okyanus Levhası"
+   ],
+   "tur": "ayrılma",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 10548,
+   "bird": "OSR",
+   "uyum": 1.0,
+   "paket_uyum": 1.0,
+   "paket_km": 11133,
+   "hepsi_km": 10548,
+   "paylar": {
+    "OSR": 0.96,
+    "OTF": 0.04
+   },
+   "aciklama": "ayrılma: Doğu Sırtı ve dönüşüm fayları"
   },
   {
    "levhalar": [
     "Kuzey Levhası",
-    "Doğu Okyanusu Levhası"
+    "Kutup Levhası"
    ],
-   "amac": "dalma",
-   "bird": "SUB",
-   "uyum": 0.83,
-   "km": 5689,
-   "disarida_km": 498,
+   "tur": "ayrılma",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 5919,
+   "bird": "OSR",
+   "uyum": 0.96,
+   "paket_uyum": 0.92,
+   "paket_km": 6163,
+   "hepsi_km": 5919,
    "paylar": {
-    "SUB": 0.83,
-    "CRB": 0.07,
-    "OTF": 0.05,
-    "OSR": 0.04,
-    "CTF": 0.02
+    "OSR": 0.85,
+    "OTF": 0.11,
+    "SUB": 0.04
    },
-   "aciklama": "2'nin doğu açığı: Doğu Okyanusu batıya 6,5 cm/yıl kıtanın doğu kenarına dik yaklaşır, dalma (Doğu Hendeği'nin kuzeye devamı)"
+   "aciklama": "ayrılma: Kutup Sırtı ve dönüşüm fayları"
   },
   {
    "levhalar": [
     "Doğu Dil Levhası",
     "Doğu Okyanusu Levhası"
    ],
-   "amac": "dalma",
+   "tur": "dalma",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)"
+   ],
+   "kesim": "hepsi",
+   "km": 6933,
    "bird": "SUB",
    "uyum": 0.74,
-   "km": 5787,
-   "disarida_km": 1056,
+   "paket_uyum": 0.81,
+   "paket_km": 5304,
+   "hepsi_km": 6933,
    "paylar": {
     "SUB": 0.74,
-    "OTF": 0.26
+    "OTF": 0.25,
+    "OSR": 0.02
    },
-   "aciklama": "Doğu Hendeği: Doğu Okyanusu 3'ün altına dalıyor; Doğu Yay Dağları"
+   "aciklama": "dalma: Doğu Hendeği; Doğu Okyanusu, Doğu Dil'in altına"
   },
   {
    "levhalar": [
     "Kuzey Levhası",
     "Güney Okyanusu Levhası"
    ],
-   "amac": "ayrılma",
-   "bird": null,
-   "uyum": null,
-   "km": 0,
-   "disarida_km": 11807,
-   "paylar": {},
-   "aciklama": "güney okyanus sırtı (uzak)"
+   "tur": "ayrılma",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 5785,
+   "bird": "OSR",
+   "uyum": 1.0,
+   "paket_uyum": 0.98,
+   "paket_km": 5012,
+   "hepsi_km": 5785,
+   "paylar": {
+    "OSR": 0.97,
+    "OTF": 0.03
+   },
+   "aciklama": "ayrılma: Güney Sırtı (4'ün güneyi) ve dönüşüm fayları"
   },
   {
    "levhalar": [
-    "Kuzey Levhası",
-    "Ada Bloğu"
+    "Kutup Levhası",
+    "Büyük Okyanus Levhası"
    ],
-   "amac": "ayrılma",
-   "bird": "OSR",
-   "uyum": 0.43,
-   "km": 2554,
-   "disarida_km": 0,
+   "tur": "dalma",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)"
+   ],
+   "kesim": "hepsi",
+   "km": 5556,
+   "bird": "SUB",
+   "uyum": 0.96,
+   "paket_uyum": 0.9,
+   "paket_km": 4922,
+   "hepsi_km": 5556,
    "paylar": {
-    "OSR": 0.37,
-    "OTF": 0.28,
-    "SUB": 0.21,
-    "CCB": 0.08,
-    "CRB": 0.06
+    "SUB": 0.96,
+    "OTF": 0.04
    },
-   "aciklama": "Ada'nın çevresi: ada güneye çekilirken kuzey kolu ayrılma (yay ardı gerilmesi), batı ve doğu kolları yanal"
+   "aciklama": "dalma: Kutup Hendeği; Büyük Okyanus, Kutup Levhası'nın altına"
   },
   {
    "levhalar": [
-    "Doğu Dil Levhası",
-    "Uzun Yarımada Bloğu"
+    "Batı Okyanusu Levhası",
+    "Güney Okyanusu Levhası"
    ],
-   "amac": "ayrılma",
+   "tur": "yanal ve ayrılma (seçimim)",
+   "amaclanan": [
+    "yanal",
+    "ayrılma"
+   ],
+   "kesim": "hepsi",
+   "km": 4799,
    "bird": "OSR",
-   "uyum": 0.71,
-   "km": 3506,
-   "disarida_km": 55,
+   "uyum": 0.65,
+   "paket_uyum": 0.69,
+   "paket_km": 4890,
+   "hepsi_km": 4799,
    "paylar": {
-    "OSR": 0.66,
-    "OTF": 0.2,
-    "SUB": 0.06,
-    "CRB": 0.05,
-    "CCB": 0.02,
-    "CTF": 0.01
+    "OSR": 0.53,
+    "OCB": 0.35,
+    "OTF": 0.13
    },
-   "aciklama": "Güneydoğu Kanalı: 22 MYÖ'den beri açılan yarık, kuzeyinde okyanus kabuğu (Kızıldeniz benzeri)"
+   "aciklama": "yanal ve ayrılma (seçimim): Batı ile Güney arası"
   },
   {
    "levhalar": [
     "Kuzey Levhası",
     "Doğu Dil Levhası"
    ],
-   "amac": "kıta çarpışması",
+   "tur": "kıta çarpışması",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)"
+   ],
+   "kesim": "kara",
+   "km": 2561,
    "bird": "CCB",
    "uyum": 1.0,
-   "km": 2691,
-   "disarida_km": 0,
+   "paket_uyum": 0.8,
+   "paket_km": 4417,
+   "hepsi_km": 4025,
    "paylar": {
-    "CCB": 0.94,
-    "SUB": 0.06
+    "CCB": 0.98,
+    "SUB": 0.02
    },
-   "aciklama": "Mor Sıradağları: 3, 2'nin altına giriyor (Himalaya benzeri, 50 MYÖ'den beri)"
+   "aciklama": "kıta çarpışması: Mor Sıradağları; Doğu Dil, Kuzey'in (İnce Şerit) altına giriyor"
+  },
+  {
+   "levhalar": [
+    "Kuzey Levhası",
+    "Doğu Okyanusu Levhası"
+   ],
+   "tur": "dalma",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 4443,
+   "bird": "SUB",
+   "uyum": 0.9,
+   "paket_uyum": 0.94,
+   "paket_km": 4371,
+   "hepsi_km": 4443,
+   "paylar": {
+    "SUB": 0.84,
+    "CRB": 0.07,
+    "OTF": 0.05,
+    "OSR": 0.04,
+    "CTF": 0.01
+   },
+   "aciklama": "dalma: Doğu Hendeği'nin kuzey kolu; Doğu Okyanusu, Kuzey'in altına (kuzey ucunda yanal)"
+  },
+  {
+   "levhalar": [
+    "Kuzey Levhası",
+    "Orta Blok"
+   ],
+   "tur": "kıta çarpışması",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)"
+   ],
+   "kesim": "kara",
+   "km": 1994,
+   "bird": "CCB",
+   "uyum": 1.0,
+   "paket_uyum": 0.82,
+   "paket_km": 4341,
+   "hepsi_km": 4211,
+   "paylar": {
+    "CCB": 0.97,
+    "SUB": 0.03
+   },
+   "aciklama": "kıta çarpışması: Sarı Sıradağları; Orta Blok, Kuzey'in (4) altına giriyor; güneyde okyanus kabuğu dalıyor"
+  },
+  {
+   "levhalar": [
+    "Kuzey Levhası",
+    "Ada Bloğu"
+   ],
+   "tur": "ayrılma (kuzey kolu) ve yanal (yan kolları)",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 3427,
+   "bird": "OSR",
+   "uyum": 0.63,
+   "paket_uyum": 0.73,
+   "paket_km": 3519,
+   "hepsi_km": 3427,
+   "paylar": {
+    "OSR": 0.39,
+    "SUB": 0.32,
+    "OTF": 0.21,
+    "CCB": 0.05,
+    "CRB": 0.03
+   },
+   "aciklama": "ayrılma (kuzey kolu) ve yanal (yan kolları): Ada çevresi yay ardı gerilmesi"
   },
   {
    "levhalar": [
     "Doğu Okyanusu Levhası",
     "Kutup Levhası"
    ],
-   "amac": "dalma",
-   "bird": "OCB",
-   "uyum": 1.0,
-   "km": 109,
-   "disarida_km": 1547,
-   "paylar": {
-    "OCB": 1.0
-   },
-   "aciklama": ""
-  },
-  {
-   "levhalar": [
-    "Kuzey Levhası",
-    "Orta Blok"
+   "tur": "karışık (seçimim)",
+   "amaclanan": [
+    "yanal",
+    "ayrılma",
+    "yaklaşma (dalma ya da çarpışma)"
    ],
-   "amac": "kıta çarpışması",
-   "bird": "CCB",
+   "kesim": "hepsi",
+   "km": 3685,
+   "bird": "OTF",
    "uyum": 1.0,
-   "km": 3736,
-   "disarida_km": 1453,
+   "paket_uyum": 0.99,
+   "paket_km": 3340,
+   "hepsi_km": 3685,
    "paylar": {
-    "CCB": 0.52,
-    "SUB": 0.48
+    "OTF": 0.47,
+    "OSR": 0.43,
+    "OCB": 0.1
    },
-   "aciklama": "Sarı Sıradağları: 5, 4'ün altına giriyor (Zagros benzeri, 8 MYÖ'den beri)"
-  },
-  {
-   "levhalar": [
-    "Kuzey Levhası",
-    "Doğu Havza Levhası"
-   ],
-   "amac": "yanal",
-   "bird": "SUB",
-   "uyum": 0.36,
-   "km": 3271,
-   "disarida_km": 393,
-   "paylar": {
-    "SUB": 0.36,
-    "OTF": 0.22,
-    "OSR": 0.15,
-    "CTF": 0.14,
-    "CRB": 0.13
-   },
-   "aciklama": "iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal)"
+   "aciklama": "karışık (seçimim): Doğu ile Kutup arası; Doğu Okyanusu batıya, Kutup kuzeye"
   },
   {
    "levhalar": [
     "Doğu Dil Levhası",
     "Doğu Havza Levhası"
    ],
-   "amac": "yanal",
+   "tur": "yanal ve yaklaşma",
+   "amaclanan": [
+    "yanal",
+    "yaklaşma (dalma ya da çarpışma)"
+   ],
+   "kesim": "hepsi",
+   "km": 3023,
    "bird": "SUB",
-   "uyum": 0.39,
-   "km": 3059,
-   "disarida_km": 0,
+   "uyum": 0.89,
+   "paket_uyum": 0.81,
+   "paket_km": 3243,
+   "hepsi_km": 3023,
    "paylar": {
-    "SUB": 0.48,
-    "CTF": 0.2,
-    "OTF": 0.2,
-    "CRB": 0.09,
-    "OSR": 0.04
+    "SUB": 0.53,
+    "OTF": 0.22,
+    "CTF": 0.15,
+    "CRB": 0.11
    },
-   "aciklama": "Doğu Havza'nın doğu kenarı: yanal ve ayrılma karışık (yaklaşık %37 ve %37), zayıf hareket"
+   "aciklama": "yanal ve yaklaşma: Doğu Havza'nın doğu kenarı; kuzeyde Doğu Dil'in saat yönü tersi dönüşü Havza'yı sıkıştırır"
+  },
+  {
+   "levhalar": [
+    "Doğu Dil Levhası",
+    "Uzun Yarımada Bloğu"
+   ],
+   "tur": "ayrılma ve yanal",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 2886,
+   "bird": "OSR",
+   "uyum": 1.0,
+   "paket_uyum": 0.72,
+   "paket_km": 3119,
+   "hepsi_km": 2886,
+   "paylar": {
+    "OSR": 0.62,
+    "OTF": 0.23,
+    "CRB": 0.09,
+    "CTF": 0.06
+   },
+   "aciklama": "ayrılma ve yanal: Kanal'ın güney kolu ve Kanal Fayı'nın ucu"
+  },
+  {
+   "levhalar": [
+    "Batı Okyanusu Levhası",
+    "Kutup Levhası"
+   ],
+   "tur": "yanal ve ayrılma (seçimim)",
+   "amaclanan": [
+    "yanal",
+    "ayrılma"
+   ],
+   "kesim": "hepsi",
+   "km": 3591,
+   "bird": "OTF",
+   "uyum": 0.94,
+   "paket_uyum": 0.93,
+   "paket_km": 3116,
+   "hepsi_km": 3591,
+   "paylar": {
+    "OTF": 0.76,
+    "OSR": 0.18,
+    "OCB": 0.06
+   },
+   "aciklama": "yanal ve ayrılma (seçimim): Batı ile Kutup arası, üçlü kavşaklar arası"
   },
   {
    "levhalar": [
     "Orta Blok",
     "Uzun Yarımada Bloğu"
    ],
-   "amac": "yanal",
+   "tur": "yanal",
+   "amaclanan": [
+    "yanal",
+    "ayrılma"
+   ],
+   "kesim": "hepsi",
+   "km": 2792,
    "bird": "OTF",
-   "uyum": 0.64,
-   "km": 3239,
-   "disarida_km": 56,
+   "uyum": 0.76,
+   "paket_uyum": 0.86,
+   "paket_km": 2926,
+   "hepsi_km": 2792,
    "paylar": {
-    "OTF": 0.54,
-    "OSR": 0.12,
-    "SUB": 0.1,
-    "CTF": 0.1,
-    "CRB": 0.09,
-    "CCB": 0.05
+    "OTF": 0.4,
+    "CTF": 0.16,
+    "SUB": 0.16,
+    "OSR": 0.14,
+    "CCB": 0.08,
+    "CRB": 0.06
    },
-   "aciklama": "Kanal fayı: 7, 5'e göre kuzeybatıya kayıyor (Ölü Deniz fayı benzeri)"
+   "aciklama": "yanal: Kanal Fayı (Ölü Deniz benzeri) ve çekme havzaları"
+  },
+  {
+   "levhalar": [
+    "Doğu Okyanusu Levhası",
+    "Güney Okyanusu Levhası"
+   ],
+   "tur": "yanal ve ayrılma (seçimim)",
+   "amaclanan": [
+    "yanal",
+    "ayrılma"
+   ],
+   "kesim": "hepsi",
+   "km": 4014,
+   "bird": "OTF",
+   "uyum": 0.94,
+   "paket_uyum": 0.96,
+   "paket_km": 2905,
+   "hepsi_km": 4014,
+   "paylar": {
+    "OTF": 0.77,
+    "OSR": 0.16,
+    "OCB": 0.06
+   },
+   "aciklama": "yanal ve ayrılma (seçimim): Doğu ile Güney arası"
+  },
+  {
+   "levhalar": [
+    "Kuzey Levhası",
+    "Doğu Havza Levhası"
+   ],
+   "tur": "yanal",
+   "amaclanan": [
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 1888,
+   "bird": "OTF",
+   "uyum": 0.49,
+   "paket_uyum": 0.61,
+   "paket_km": 2154,
+   "hepsi_km": 1888,
+   "paylar": {
+    "OTF": 0.3,
+    "SUB": 0.29,
+    "CTF": 0.19,
+    "CRB": 0.14,
+    "OSR": 0.08
+   },
+   "aciklama": "yanal: iç denizin kuzey kıyısı, Doğu Havza batıya kayar"
+  },
+  {
+   "levhalar": [
+    "Doğu Dil Levhası",
+    "Güney Okyanusu Levhası"
+   ],
+   "tur": "ayrılma",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 1167,
+   "bird": "OSR",
+   "uyum": 1.0,
+   "paket_uyum": 0.83,
+   "paket_km": 1907,
+   "hepsi_km": 1167,
+   "paylar": {
+    "OSR": 1.0
+   },
+   "aciklama": "ayrılma: Güney Sırtı (Doğu Dil'in güneyi)"
+  },
+  {
+   "levhalar": [
+    "Kuzey Levhası",
+    "Kaçış Bloğu"
+   ],
+   "tur": "yanal ve ayrılma",
+   "amaclanan": [
+    "yanal",
+    "ayrılma"
+   ],
+   "kesim": "kara",
+   "km": 1546,
+   "bird": "CRB",
+   "uyum": 0.86,
+   "paket_uyum": 0.93,
+   "paket_km": 1656,
+   "hepsi_km": 1657,
+   "paylar": {
+    "CRB": 0.68,
+    "CTF": 0.18,
+    "CCB": 0.14
+   },
+   "aciklama": "yanal ve ayrılma: Büyük Kaçış Fayı (kuzey kenarı, sol yanal) ve batı kenarı gerilmesi"
+  },
+  {
+   "levhalar": [
+    "Orta Blok",
+    "Doğu Havza Levhası"
+   ],
+   "tur": "ayrılma ve yanal",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 1467,
+   "bird": "CRB",
+   "uyum": 0.79,
+   "paket_uyum": 0.83,
+   "paket_km": 1639,
+   "hepsi_km": 1467,
+   "paylar": {
+    "CRB": 0.53,
+    "SUB": 0.21,
+    "CTF": 0.15,
+    "OTF": 0.11
+   },
+   "aciklama": "ayrılma ve yanal: Orta Blok'un kuzey kıyısı, Kanal açılmasının kuzey kolu"
+  },
+  {
+   "levhalar": [
+    "Kuzey Levhası",
+    "Eşik Bloğu"
+   ],
+   "tur": "dalma (yavaş)",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)",
+    "ayrılma"
+   ],
+   "kesim": "hepsi",
+   "km": 1314,
+   "bird": "SUB",
+   "uyum": 0.72,
+   "paket_uyum": 0.88,
+   "paket_km": 1572,
+   "hepsi_km": 1314,
+   "paylar": {
+    "SUB": 0.6,
+    "CTF": 0.24,
+    "CRB": 0.12,
+    "OTF": 0.04
+   },
+   "aciklama": "dalma (yavaş): Eşik Bloğu, Kuzey'in (2) altına; Dinar tipi kuşak; batı ucunda geri çekilme (ayrılma)"
   },
   {
    "levhalar": [
     "Ada Bloğu",
     "Doğu Havza Levhası"
    ],
-   "amac": "dalma",
+   "tur": "dalma",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)"
+   ],
+   "kesim": "hepsi",
+   "km": 1617,
    "bird": "SUB",
-   "uyum": 0.63,
-   "km": 2445,
-   "disarida_km": 218,
+   "uyum": 0.79,
+   "paket_uyum": 0.94,
+   "paket_km": 1548,
+   "hepsi_km": 1617,
    "paylar": {
-    "SUB": 0.63,
-    "OTF": 0.37
+    "SUB": 0.79,
+    "OTF": 0.21
    },
-   "aciklama": "Ada Hendeği: doğu iç deniz tabanı 6'nın altına dalıyor"
+   "aciklama": "dalma: Ada Hendeği; Doğu Havza, Ada Bloğu'nun altına"
   },
   {
    "levhalar": [
-    "Doğu Dil Levhası",
-    "Güney Okyanusu Levhası"
+    "Doğu Okyanusu Levhası",
+    "Kaçış Bloğu"
    ],
-   "amac": "ayrılma",
-   "bird": null,
-   "uyum": null,
-   "km": 0,
-   "disarida_km": 0,
-   "paylar": {},
-   "aciklama": ""
-  },
-  {
-   "levhalar": [
-    "Orta Blok",
-    "Doğu Havza Levhası"
+   "tur": "dalma",
+   "amaclanan": [
+    "yaklaşma (dalma ya da çarpışma)",
+    "yanal"
    ],
-   "amac": "ayrılma",
-   "bird": "CRB",
-   "uyum": 0.61,
-   "km": 1244,
-   "disarida_km": 117,
+   "kesim": "hepsi",
+   "km": 1140,
+   "bird": "SUB",
+   "uyum": 0.91,
+   "paket_uyum": 0.87,
+   "paket_km": 1391,
+   "hepsi_km": 1140,
    "paylar": {
-    "CRB": 0.61,
-    "CTF": 0.17,
-    "OTF": 0.13,
-    "SUB": 0.09
+    "SUB": 0.86,
+    "CRB": 0.09,
+    "CTF": 0.04
    },
-   "aciklama": "Orta Blok'un kuzey kıyısı: Orta Blok batıya giderken Doğu Havza'dan uzaklaşır; Güneydoğu Kanalı açılmasının kuzey kolu, ayrılma (hikâye tasarımı)"
-  },
-  {
-   "levhalar": [
-    "Orta Blok",
-    "Güney Okyanusu Levhası"
-   ],
-   "amac": "ayrılma",
-   "bird": null,
-   "uyum": null,
-   "km": 0,
-   "disarida_km": 727,
-   "paylar": {},
-   "aciklama": ""
+   "aciklama": "dalma: Doğu Hendeği; Doğu Okyanusu, Kaçış Bloğu'nun altına (kıyıya paralel kesimde yanal)"
   },
   {
    "levhalar": [
     "Doğu Dil Levhası",
     "Orta Blok"
    ],
-   "amac": "ayrılma",
+   "tur": "ayrılma",
+   "amaclanan": [
+    "ayrılma"
+   ],
+   "kesim": "hepsi",
+   "km": 1076,
    "bird": "OSR",
    "uyum": 1.0,
-   "km": 189,
-   "disarida_km": 415,
+   "paket_uyum": 0.8,
+   "paket_km": 1070,
+   "hepsi_km": 1076,
    "paylar": {
     "OSR": 1.0
    },
-   "aciklama": "Güneydoğu Kanalı'nın kuzey ucu"
+   "aciklama": "ayrılma: Güneydoğu Kanalı (8 MYÖ'den beri okyanus kabuğu)"
+  },
+  {
+   "levhalar": [
+    "Doğu Havza Levhası",
+    "Eşik Bloğu"
+   ],
+   "tur": "yanal ve ayrılma",
+   "amaclanan": [
+    "yanal",
+    "ayrılma"
+   ],
+   "kesim": "hepsi",
+   "km": 828,
+   "bird": "OTF",
+   "uyum": 1.0,
+   "paket_uyum": 0.52,
+   "paket_km": 798,
+   "hepsi_km": 828,
+   "paylar": {
+    "OTF": 0.73,
+    "OSR": 0.2,
+    "CTF": 0.07
+   },
+   "aciklama": "yanal ve ayrılma: Eşik'in doğu kenarı"
+  },
+  {
+   "levhalar": [
+    "Ada Bloğu",
+    "Eşik Bloğu"
+   ],
+   "tur": "ayrılma ve yanal",
+   "amaclanan": [
+    "ayrılma",
+    "yanal"
+   ],
+   "kesim": "hepsi",
+   "km": 252,
+   "bird": "OTF",
+   "uyum": 1.0,
+   "paket_uyum": 1.0,
+   "paket_km": 579,
+   "hepsi_km": 252,
+   "paylar": {
+    "OTF": 0.6,
+    "OSR": 0.4
+   },
+   "aciklama": "ayrılma ve yanal: Eşik ile Ada arası sığ yay ardı havzası"
   }
- ]
+ ],
+ "paketsiz_ciftler_km": {},
+ "uyum_uzunluk_agirlikli": 0.911
 }

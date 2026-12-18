@@ -254,7 +254,8 @@ def main():
         """İlin çizgileri (enlem, boylam): etiketli haritadan okunan pikseller ya da tektonik modelden ("tek", ad) sınır,
         ("kusak", ad) volkan kuşağının cephesi."""
         if isinstance(nokta, tuple) and nokta[0] == "tek":
-            return [coz(b["p"]) for b in TK["sinirlar"] if b.get("ad") == nokta[1]]
+            # ön ek: 18 Aralık paketinden beri sınır adları açıklama taşır ("Güneydoğu Kanalı (8 MYÖ'den beri ...)")
+            return [coz(b["p"]) for b in TK["sinirlar"] if (b.get("ad") or "").startswith(nokta[1])]
         if isinstance(nokta, tuple) and nokta[0] == "kusak":
             return [coz(k["on"]) for k in TK["kusaklar"] if k["ad"] == nokta[1]]
         return [[P(*q) for q in c] for c in nokta]

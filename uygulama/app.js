@@ -142,7 +142,7 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", madenMod:"il", bitkiMod:"biyom", gorunumMod:"dogal"},
+  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", madenMod:"il", levhaMod:"levha", bitkiMod:"biyom", gorunumMod:"dogal"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Dolasim: iki ayri gosterim (Gercek Dunya gibi): ruzgar ya da akinti. Akinti hep deniz sicakligi zemininde.
 const dolZ = () => ayar.akim === "akinti" ? "sst" : ayar.dolZemin;
@@ -309,7 +309,21 @@ function suHazirla(S){
    kırpılmış levha kimliği (gri ton = kimlik). */
 const LEVHA_RENK = {1:[201,166,107], 2:[217,140,95], 3:[181,138,216], 4:[224,192,96], 5:[111,179,160], 6:[224,122,138],
   7:[143,191,90], 8:[91,143,214], 9:[79,176,198], 10:[122,127,208], 11:[76,120,168], 12:[154,184,200], 13:[138,160,184]};
-function tektHazirla(T, im){
+// okyanus tabanı yaşı (My) rampası: genç kırmızı, yaşlı mor (taban yaşı haritalarının yaygın sırası)
+const TABAN_RAMPA = [[0,[205,45,45]],[20,[236,128,52]],[50,[236,206,84]],[80,[124,190,96]],[120,[70,168,190]],[170,[62,104,200]],[230,[112,64,162]]];
+const BATIK_RENK = [158,136,104];
+function tabanRenk(v){ if(v >= 254) return v === 254 ? BATIK_RENK : null; let i = 1; while(i < TABAN_RAMPA.length-1 && v > TABAN_RAMPA[i][0]) i++;
+  const [a, ra] = TABAN_RAMPA[i-1], [b, rb] = TABAN_RAMPA[i], t = Math.max(0, Math.min(1, (v-a)/(b-a))); return ra.map((x, k) => Math.round(x + (rb[k]-x)*t)); }
+// gri tonlu kimlik görüntüsünü boyalı tuvale ve kimlik dizisine çevirir (renk(k) -> [r,g,b] ya da null)
+function kimlikTuvali(im, renk){
+  const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement("canvas");
+  cv.width = w; cv.height = h; const c = cv.getContext("2d", {willReadFrequently:true}); c.drawImage(im, 0, 0);
+  const px = c.getImageData(0, 0, w, h), kim = new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){ const k = px.data[4*i]; kim[i] = k; const r = renk(k);
+    if(r){ px.data[4*i] = r[0]; px.data[4*i+1] = r[1]; px.data[4*i+2] = r[2]; px.data[4*i+3] = 255; } else px.data[4*i+3] = 0; }
+  c.putImageData(px, 0, 0); return {cv, kim, w, h};
+}
+function tektHazirla(T, im, blokIm, tabanIm){
   if(!T || !im) return null;
   const coz = kod => { const n = kod.length/2, a = new Float32Array(kod.length); let x = 0, y = 0;
     for(let i=0;i<n;i++){ x += kod[2*i]; y += kod[2*i+1]; a[2*i] = x/100; a[2*i+1] = y/100; } return a; };
@@ -335,7 +349,14 @@ function tektHazirla(T, im){
   const K = T.kesit;
   const levhaAt = (lon, lat) => { const x = Math.floor((lon-K[0])/(K[2]-K[0])*w), y = Math.floor((K[3]-lat)/(K[3]-K[1])*h);
     return x < 0 || y < 0 || x >= w || y >= h ? 0 : kim[y*w + x]; };
-  return {levhalar: T.levhalar, siniflar: T.siniflar, sinirlar, kusaklar, yariklar, tuval: cv, kesit: K, levhaAt};
+  // kabuk blokları ve okyanus tabanı yaşı (18 Aralık; eski veride yok): aynı kesitte, tuval çözünürlüğünde
+  const BK = T.blok_kesit, bl = blokIm && T.bloklar ? kimlikTuvali(blokIm, k => T.bloklar[k] && T.bloklar[k].renk) : null,
+    tb = tabanIm && BK ? kimlikTuvali(tabanIm, tabanRenk) : null;
+  const ornek = (t, lon, lat) => { if(!t) return null; const x = Math.floor((lon-BK[0])/(BK[2]-BK[0])*t.w), y = Math.floor((BK[3]-lat)/(BK[3]-BK[1])*t.h);
+    return x < 0 || y < 0 || x >= t.w || y >= t.h ? null : t.kim[y*t.w + x]; };
+  return {levhalar: T.levhalar, siniflar: T.siniflar, sinirlar, kusaklar, yariklar, tuval: cv, kesit: K, levhaAt,
+    bloklar: T.bloklar || {}, blokKesit: BK, blokTuval: bl && bl.cv, tabanTuval: tb && tb.cv,
+    blokAt: (lon, lat) => ornek(bl, lon, lat), tabanAt: (lon, lat) => ornek(tb, lon, lat)};
 }
 
 const PUSULA = ["kuzeyden","kuzeydoğudan","doğudan","güneydoğudan","güneyden","güneybatıdan","batıdan","kuzeybatıdan"];
@@ -946,7 +967,7 @@ function baslat(J, resimler){
   const D = veriHazirla(J), {W, H, N, B} = D;
   D.dol = dolasimHazirla(D, resimler.dolasim, resimler.akinti);
   D.su = suHazirla(resimler.su);
-  D.tk = tektHazirla(resimler.tekt, resimler.levha);
+  D.tk = tektHazirla(resimler.tekt, resimler.levha, resimler.blok, resimler.taban);
   // kabartma kaynaklari (kabartmaKur GL kurulurken cagrilir, once tanimli olmali)
   const KAB = {bir: resimler.kabartmaBir, editor: resimler.kabartma, gri: resimler.kabartmaGri};
   if(!KAB[ayar.kabartmaKaynak]) ayar.kabartmaKaynak = KAB.bir ? "bir" : "editor";
@@ -1701,6 +1722,8 @@ function baslat(J, resimler){
   const TK_RENK = {yak:"#e0563f", ira:"#3fbf8a", don:"#f0a23c", pas:"#9a9a9a"};
   const tkTur = s => /^(SUB|OCB|CCB)$/.test(s) ? "yak" : /^(OSR|CRB)$/.test(s) ? "ira" : /^(OTF|CTF)$/.test(s) ? "don" : "pas";
   const levhaModu = () => !!TK && katman === "arazi" && ayar.araziMod === "levha";
+  // Levhalar görünümü: levhalar, kabuk blokları ya da okyanus tabanı yaşı (18 Aralık; sahibi: "isteğe bağlı katman olarak okyanus_tabani_yasi")
+  const levhaMod = () => ayar.levhaMod === "blok" && TK && TK.blokTuval ? "blok" : ayar.levhaMod === "taban" && TK && TK.tabanTuval ? "taban" : "levha";
   let tkCizilen = null;
   // çizgi boyunca eşit aralıklı noktalar (derece uzayında), yön ile
   function boyunca(p, aralik, f){
@@ -1711,7 +1734,7 @@ function baslat(J, resimler){
       while(t <= L){ f(x0 + dx*t/L, y0 + dy*t/L, dx/L, dy/L); t += aralik; }
       kalan = t - L; } }
   function tektCiz(){
-    const imza = `${levhaModu()}|${katman}`;
+    const imza = `${levhaModu()}|${katman}|${levhaMod()}`;
     if(tkCizilen && tkCizilen.imza === imza && harekette()){
       const k = olcek/tkCizilen.olcek;
       tkCv.style.transform = `translate(${(ox - tkCizilen.ox*k).toFixed(2)}px,${(oy - tkCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
@@ -1732,8 +1755,9 @@ function baslat(J, resimler){
     const kx = olcek/sx, ky = olcek/sy, birim = 1/Math.sqrt(kx*ky);
     // levha renkleri: y ekseni -enlem (resim kuzeyden güneye)
     tkC.setTransform(dpr*kx, 0, 0, dpr*ky, dpr*(ox - B[0]*kx), dpr*(oy + B[3]*ky));
-    const K = TK.kesit; tkC.globalAlpha = 0.34; tkC.imageSmoothingEnabled = false;
-    tkC.drawImage(TK.tuval, K[0], -K[3], K[2]-K[0], K[3]-K[1]); tkC.globalAlpha = 1;
+    const lm = levhaMod(), K = lm === "levha" ? TK.kesit : TK.blokKesit;
+    tkC.globalAlpha = lm === "levha" ? 0.34 : lm === "blok" ? 0.78 : 0.72; tkC.imageSmoothingEnabled = false;
+    tkC.drawImage(lm === "levha" ? TK.tuval : lm === "blok" ? TK.blokTuval : TK.tabanTuval, K[0], -K[3], K[2]-K[0], K[3]-K[1]); tkC.globalAlpha = 1;
     tkC.setTransform(dpr*kx, 0, 0, -dpr*ky, dpr*(ox - B[0]*kx), dpr*(oy + B[3]*ky));
     tkC.save(); tkC.beginPath(); tkC.rect(B[0], B[1], B[2]-B[0], B[3]-B[1]); tkC.clip();   // harita kutusunun dışı boş
     tkC.lineCap = "round"; tkC.lineJoin = "round";
@@ -1762,8 +1786,9 @@ function baslat(J, resimler){
         tkC.fillStyle = anahtar === "p" ? "#f2c14e" : k.sonuk ? "#8f887e" : "#ff6a3d";
         tkC.strokeStyle = "rgba(11,17,22,.7)"; tkC.lineWidth = 0.9*birim; tkC.fill(yol); tkC.stroke(yol); } }
     tkC.restore();
-    // levha adları ve hızları: tohum noktasında, ekran uzayında
+    // levha adları ve hızları: tohum noktasında, ekran uzayında (blok ve taban yaşı görünümünde yazılmaz)
     tkC.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if(lm !== "levha") return;
     tkC.font = `600 11px system-ui, sans-serif`; tkC.textAlign = "center"; tkC.textBaseline = "middle";
     for(const L of Object.values(TK.levhalar)){ const [la, lo] = L.tohum;
       const X = ox + (lo-B[0])/sx*olcek, Y = oy + (B[3]-la)/sy*olcek;
@@ -1786,6 +1811,12 @@ function baslat(J, resimler){
     const buyukBas = t => t[0].toLocaleUpperCase("tr-TR") + t.slice(1);
     if(L) out.push(kalem("Levha", L.ad, `<p>${buyukBas(L.tur)}. ${L.hiz ? `${buyukBas(L.yon)} doğru yılda ${virgul(L.hiz.toFixed(1))} cm hareket ediyor.` : "Sabit kabul edilir; öteki levhaların hızı buna göre ölçülür."}</p>`,
       LEVHA_RENK[id] && `rgb(${LEVHA_RENK[id].join(",")})`));
+    const bk = TK.blokAt(lon, lat), bj = bk && TK.bloklar[bk];
+    if(bj) out.push(kalem("Kabuk bloğu", bj.ad, `<p>${bj.dogum ? `İlk görünüşü ${bin(bj.dogum)} MYÖ` : ""}${bj.birlesme && bj.birlesme !== bj.dogum ? `; kıtaya katılışı ${bin(bj.birlesme)} MYÖ` : ""}${bj.dogum ? ". " : ""}Bugün ${bj.levha} üstünde.</p>`
+      + `<p class="soluk">${bj.dayanak}</p>`, `rgb(${bj.renk.join(",")})`));
+    const ty = TK.tabanAt(lon, lat);
+    if(ty !== null && ty <= 253) out.push(kalem("Okyanus tabanı", `~${ty} milyon yıl`, `<p>Tabanın yaşı: sırttan uzaklık bölü yarı açılma hızı (sahibin paketi).</p>`, `rgb(${tabanRenk(ty).join(",")})`));
+    else if(ty === 254) out.push(kalem("Okyanus tabanı", "batık kıta", `<p>Batık kıta kabuğu (Batı Platosu ya da Güney Kıtası); derinliği belirlenmedi.</p>`, `rgb(${BATIK_RENK.join(",")})`));
     let en = null, ed = 250;
     for(const s of TK.sinirlar){ const k = s.kutu; if(lon < k[0]-3 || lon > k[2]+3 || lat < k[1]-3 || lat > k[3]+3) continue;
       for(let i=0;i<s.p.length/2;i++){ const d = km(s.p[2*i], s.p[2*i+1]); if(d < ed){ ed = d; en = s; } } }
@@ -1994,7 +2025,7 @@ function baslat(J, resimler){
     {g:"iklim", t:"Kar", ad:"Kar", k:"kar", not:"Yıl görünümünde kar örtüsünün yerde kaldığı ay sayısı; ay görünümünde o ayın ortasında yerdeki kar."},
     {g:"iklim", t:"Rüzgâr", ad:"Rüzgâr ve akıntılar", k:"dolasim", var:!!D.dol, not:"Yüzey rüzgârı ve okyanus akıntıları. Zemin rengi deniz sıcaklığını ya da rüzgâr hızını gösterir; akıntılar rüzgârdan hesaplanır, elle çizilen sıcak ve soğuk akıntılar üstüne işlenir."},
     {g:"yeryuzu", t:"Yükseklik", ad:"Yükseklik", k:"arazi", am:"yukseklik", not:"Metre cinsinden. Kabartma gölgesi ayarlardan açılıp kapanır."},
-    {g:"yeryuzu", t:"Levhalar", ad:"Levhalar", k:"arazi", am:"levha", var:!!D.tk, not:"Tektonik levhalar, sınırları ve volkan kuşakları."},
+    {g:"yeryuzu", t:"Levhalar", ad:"Levhalar", k:"arazi", am:"levha", var:!!D.tk, not:"Tektonik levhalar, sınırları ve volkan kuşakları; kabuk blokları, okyanus tabanı yaşı ve zaman çubuğuyla geçmiş."},
     {g:"yeryuzu", t:"Görünüm", ad:"Görünüm", k:"arazi", am:"gorunum", var:!!GR, not:"Yer şekli, kaya, yüzey çökeli, kayalık, bitki yapısı, iklim ve suyun bileşimi: ~60 görünüm türü, her biri Dünya'dan bir örnekle."},
     {g:"yeryuzu", t:"Kaya", ad:"Kaya", k:"arazi", am:"kaya", var:!!KY, not:"Ana kaya: tektonik hikâyeden kaya illeri (koyu çizgi il sınırı) ve içlerindeki kaya grupları; Yüzey seçeneğinde ovaları ve havzaları örten gevşek çökel de. Taslak; hikâyeden kurallarla."},
     {g:"yeryuzu", t:"Maden", ad:"Maden yatakları", k:"arazi", am:"maden", var:!!MD, not:"Maden illeri, yataklar ve damarlar: kaya, tektonik, iklim ve sudan gezegen çapında kurallarla; bugün bilinen bütün yatak türleri. Yatakların ve damarların yeri varsayım."},
@@ -2162,7 +2193,7 @@ function baslat(J, resimler){
       yagis: ay || "yıllık toplam",
       kar: ay ? `${ay} ortasında yerdeki kar` : "kar örtülü ay sayısı",
       dolasim: (ayar.akim === "akinti" ? "akıntı" : dolZ() === "hiz" ? "rüzgâr hızı" : "rüzgâr · deniz sıcaklığı") + " · " + (ay || "yıllık"),
-      arazi: m === "levha" ? "sınırlar ve volkanlar" : m === "bitki" ? (bitkiYapi() ? "örtü yapısı · ağaç, çalı, ot" : "iklime göre doğal örtü") : m === "toprak" ? "WRB toprak türleri" : m === "gorunum" ? (gorunumTur() ? "görünüm türleri · her tür kendi renginde" : "yer şekli, kaya, bitki ve iklimin bileşimi") : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
+      arazi: m === "levha" ? ({levha: "sınırlar ve volkanlar", blok: "kabuk blokları", taban: "okyanus tabanı yaşı"})[levhaMod()] : m === "bitki" ? (bitkiYapi() ? "örtü yapısı · ağaç, çalı, ot" : "iklime göre doğal örtü") : m === "toprak" ? "WRB toprak türleri" : m === "gorunum" ? (gorunumTur() ? "görünüm türleri · her tür kendi renginde" : "yer şekli, kaya, bitki ve iklimin bileşimi") : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
         : m === "maden" ? (madenIzole && MDJ ? "yalnız " + MDJ.aileler[madenIzole].ad.toLocaleLowerCase("tr-TR") + " · " : "") + ({il: "maden illeri", yatak: "yataklar", damar: "damar tipi yataklar"})[madenMod()]
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
@@ -2250,6 +2281,71 @@ function baslat(J, resimler){
     const kalan = Object.entries(o).filter(([k, t]) => !kul.has(k) && t && t.renk && t.pay >= esik).sort((a, b) => b[1].pay - a[1].pay);
     h += kalan.map(([k, t]) => `<div class="lj-a">${sat(k, t)}</div>`).join("");
     return `<div class="lj">${h}</div>`; }
+  /* --- tektonik geçmiş (Levhalar lejantı): zaman çubuğu (18 Aralık; sahibi: "Zaman çubuğu için gecmis/gecmis.geojson (91 yaş)").
+     Veri data/tektonik_gecmis.json (tektonik/uygulama.py), ilk açılışta yüklenir. Bütün küreyi değil geri kurgunun kapladığı
+     çerçeveyi (boylam -112..70, enlem -78..72) eşdikdörtgen çizer; bloklar renkleriyle, sırtlar sarı, hendekler turuncu,
+     okyanus adları yazı. Kaydırıcı yaşlar arasında adım adım gider (aralar boş: 0-400 MYÖ 5-10 My, sonra seyrek). */
+  const TG_CER = [-112, -78, 70, 72];
+  let TG = null, tgYuk = null, tgI = null, tgZaman = null;
+  function tgYukle(){
+    if(!tgYuk) tgYuk = fetch("data/tektonik_gecmis.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).then(j => {
+      if(!j) return; const coz = k => { const a = new Float32Array(k.length); let x = 0, y = 0;
+        for(let i=0;i<k.length;i+=2){ x += k[i]; y += k[i+1]; a[i] = x/10; a[i+1] = y/10; } return a; };
+      TG = {...j, kare: j.kare.map(f => ({b: f.b.map(([id, h]) => [id, h.map(coz)]), o: f.o, s: f.s.map(coz), h: f.h.map(coz)}))};
+      if(tgI === null) tgI = TG.yaslar.length - 1;
+      tgGuncelle(); }).catch(() => null);
+    return tgYuk; }
+  function tgHtml(){
+    return `<div class="tk-gecmis"><h4>Geçmiş</h4><div class="tg-ust"><b id="tg-yas">…</b><span id="tg-donem"></span>`
+      + `<button class="canli" id="tg-oynat" aria-pressed="${!!tgZaman}">${tgZaman ? "Durdur" : "Oynat"}</button></div>`
+      + `<canvas id="tg-cv" aria-label="Kıtanın geçmişteki konumu"></canvas>`
+      + `<input type="range" id="tg-kay" min="0" max="${TG ? TG.yaslar.length-1 : 90}" step="1" value="${tgI ?? 90}" aria-label="Yaş, milyon yıl önce">`
+      + `<div class="tg-uc"><span>3400 MYÖ</span><span>bugün</span></div><div id="tg-metin"></div></div>`; }
+  function tgBagla(){ tgYukle(); tgGuncelle(); }
+  function tgDonem(y){ return TG.donemler.find(d => y <= d.a[0] && y >= d.a[1]) || null; }
+  function tgGuncelle(){
+    const cv = $("#tg-cv"); if(!cv) return;
+    if(!TG){ $("#tg-yas").textContent = "yükleniyor"; return; }
+    const kay = $("#tg-kay"); kay.max = TG.yaslar.length - 1; kay.value = tgI;
+    const ki = TG.yaslar.length - 1 - tgI, y = TG.yaslar[ki], d = tgDonem(y);      // kaydırıcı solda en yaşlı, sağda bugün
+    $("#tg-yas").textContent = y ? `${bin(y)} MYÖ` : "Bugün";
+    $("#tg-donem").textContent = d ? d.ad : "";
+    const olay = d ? d.olay.filter(o => o[0] === y) : [];
+    $("#tg-metin").innerHTML = (olay.length ? olay.map(o => `<p><b>${o[1]}</b>. ${o[2]}</p>`).join("") : "")
+      + (d ? `<details><summary>${d.ad} (${bin(d.a[0])}-${virgul(d.a[1])} MYÖ)</summary><p>${d.ozet}</p></details>` : "")
+      + (y > 400 ? `<p class="soluk">400 MYÖ'den eski konumlar şematik.</p>` : "");
+    tgCiz(cv, TG.kare[ki]); }
+  function tgCiz(cv, f){
+    const r = cv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.width*(TG_CER[3]-TG_CER[1])/(TG_CER[2]-TG_CER[0])*dpr);
+    if(!w) return;
+    if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; cv.style.height = (h/dpr) + "px"; }
+    const c = cv.getContext("2d"), kx = w/(TG_CER[2]-TG_CER[0]), ky = h/(TG_CER[3]-TG_CER[1]);
+    c.setTransform(1,0,0,1,0,0); c.fillStyle = "#14283a"; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "rgba(255,255,255,.07)"; c.lineWidth = 1;
+    for(let la=-60; la<=60; la+=30){ const Y = (TG_CER[3]-la)*ky; c.beginPath(); c.moveTo(0, Y); c.lineTo(w, Y); c.stroke(); }
+    for(let lo=-90; lo<=60; lo+=30){ const X = (lo-TG_CER[0])*kx; c.beginPath(); c.moveTo(X, 0); c.lineTo(X, h); c.stroke(); }
+    c.setTransform(kx, 0, 0, -ky, -TG_CER[0]*kx, TG_CER[3]*ky);
+    const yol = a => { const p = new Path2D(); p.moveTo(a[0], a[1]); for(let i=2;i<a.length;i+=2) p.lineTo(a[i], a[i+1]); return p; };
+    for(const [id, halkalar] of f.b){ const b = TK.bloklar[id], p = new Path2D();
+      for(const a of halkalar){ p.moveTo(a[0], a[1]); for(let i=2;i<a.length;i+=2) p.lineTo(a[i], a[i+1]); p.closePath(); }
+      c.fillStyle = b ? `rgb(${b.renk.join(",")})` : "#9a8f7c"; c.fill(p, "evenodd");
+      c.strokeStyle = "rgba(10,14,18,.55)"; c.lineWidth = 0.7/kx; c.stroke(p); }
+    c.lineCap = "round"; c.lineJoin = "round";
+    for(const [liste, renk] of [[f.s, "#f2d04e"], [f.h, "#f08a3c"]]){ c.strokeStyle = renk; c.lineWidth = 1.8/kx; for(const a of liste) c.stroke(yol(a)); }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.font = "600 10px system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    for(const [ad, lo, la] of f.o){ const X = (lo-TG_CER[0])*kx/dpr, Y = (TG_CER[3]-la)*ky/dpr;
+      c.lineWidth = 3; c.strokeStyle = "rgba(10,14,18,.8)"; c.strokeText(ad, X, Y); c.fillStyle = "#dfe8ef"; c.fillText(ad, X, Y); } }
+  function tgOynat(){
+    if(tgZaman){ clearInterval(tgZaman); tgZaman = null; }
+    else { if(!TG) return; if(tgI >= TG.yaslar.length - 1) tgI = 0;
+      tgZaman = setInterval(() => { if(!TG || !$("#tg-cv")){ clearInterval(tgZaman); tgZaman = null; return; }
+        tgI = Math.min(TG.yaslar.length - 1, tgI + 1); tgGuncelle();
+        if(tgI >= TG.yaslar.length - 1){ clearInterval(tgZaman); tgZaman = null; const b = $("#tg-oynat"); if(b){ b.textContent = "Oynat"; b.setAttribute("aria-pressed", "false"); } } }, 650); }
+    const b = $("#tg-oynat"); if(b){ b.textContent = tgZaman ? "Durdur" : "Oynat"; b.setAttribute("aria-pressed", String(!!tgZaman)); } }
+  $("#aciklama").addEventListener("input", e => { if(e.target.id !== "tg-kay" || !TG) return;
+    tgI = +e.target.value; if(tgZaman){ clearInterval(tgZaman); tgZaman = null; const b = $("#tg-oynat"); if(b){ b.textContent = "Oynat"; b.setAttribute("aria-pressed", "false"); } } tgGuncelle(); });
+  $("#aciklama").addEventListener("click", e => { if(e.target.closest("#tg-oynat")) tgOynat(); });
+
   function aciklamaYaz(){ aciklamaYaz0();
     const iz = katIzAktif(), el = $("#aciklama"), ilk = iz && el.querySelector(".lj, .bk-not");
     if(ilk) ilk.insertAdjacentHTML("beforebegin", `<div class="izole"><span><b>${(iz.t.kisa || iz.t.ad).replace(/ \(.*\)/, "")}</b>`
@@ -2381,8 +2477,22 @@ function baslat(J, resimler){
       el.innerHTML = araziSec + lejantAile(TPJ.topraklar, LEJ_AILE.toprak);
       return; }
     if(katman==="arazi" && TK && ayar.araziMod==="levha"){
-      el.innerHTML = araziSec + `<div class="tk-not"><span><i class="yak"></i>yakınsak</span><span><i class="ira"></i>ıraksak</span>`
-        + `<span><i class="don"></i>dönüşüm</span><span><b class="vk"></b>etkin volkan</span><span><b class="vk s"></b>sönmüş volkan</span></div>`;
+      const lm = levhaMod(), secenek = [["levha","Levhalar"]].concat(TK.blokTuval ? [["blok","Bloklar"]] : [], TK.tabanTuval ? [["taban","Taban yaşı"]] : []);
+      const sec = secenek.length > 1 ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Levha görünümü">`
+        + secenek.map(([k, t]) => `<button role="radio" data-levhamod="${k}" aria-checked="${lm===k}">${t}</button>`).join("") + `</div></div>` : "";
+      const sinir = `<div class="tk-not"><span><i class="yak"></i>yakınsak</span><span><i class="ira"></i>ıraksak</span>`
+        + `<span><i class="don"></i>dönüşüm</span><span><b class="vk"></b>etkin volkan</span></div>`;
+      let ic = sinir;
+      if(lm === "blok"){ const l = Object.entries(TK.bloklar).filter(([, b]) => b.pay > 0).sort((a, b) => (b[1].dogum || 0) - (a[1].dogum || 0));
+        ic = `<div class="md-liste">` + l.map(([k, b]) => `<div class="satir md"><i style="background:rgb(${b.renk.join(",")})"></i><span class="ad">${b.ad}</span>`
+          + `<span class="pay">${b.dogum ? bin(b.dogum) : "—"}</span></div>`).join("") + `</div>`
+          + `<p class="soluk" style="margin:6px 0 0;font-size:12px">Sağdaki sayı bloğun ilk göründüğü yaş (milyon yıl önce). Sınırlar sahibin paketinden; 400 MYÖ'den eski konumlar şematik.</p>`; }
+      if(lm === "taban") ic = `<div class="olcek"><div class="serit" style="background:linear-gradient(90deg,${TABAN_RAMPA.map(([v, r]) => `rgb(${r.join(",")}) ${(v/230*100).toFixed(1)}%`).join(",")})"></div>`
+        + `<div class="etiketler"><span style="left:0">0</span><span style="left:${50/230*100}%">50</span><span style="left:${120/230*100}%">120</span><span style="left:100%">230 <span class="birim">milyon yıl</span></span></div></div>`
+        + `<div class="tk-not"><span><i style="background:rgb(${BATIK_RENK.join(",")});height:10px;width:14px"></i>batık kıta</span></div>`
+        + `<p class="soluk" style="margin:2px 0 0;font-size:12px">Sırtta sıfır, uzaklaştıkça yaşlanır (sırttan uzaklık bölü yarı açılma hızı). Kıta kabuğu ve sahanlık boş.</p>`;
+      el.innerHTML = araziSec + sec + ic + tgHtml();
+      tgBagla();
       return; }
     el.innerHTML = araziSec + dolNot + sicNot + `<div class="olcek"><div class="serit" style="background:${o.serit}"></div><div class="etiketler">`
       + o.etiket.map((e,k)=>`<span style="left:${e.x*100}%">${e.t}${k===o.etiket.length-1?` <span class="birim">${o.birim}</span>`:""}</span>`).join("")
@@ -2410,6 +2520,8 @@ function baslat(J, resimler){
     if(bm){ ayar.bitkiMod = bm.dataset.bitkimod; ayarYaz(); katmanSec("arazi"); }
     const gm = e.target.closest("[data-gorunummod]");
     if(gm){ ayar.gorunumMod = gm.dataset.gorunummod; ayarYaz(); katmanSec("arazi"); }
+    const lv = e.target.closest("[data-levhamod]");
+    if(lv){ ayar.levhaMod = lv.dataset.levhamod; ayarYaz(); katmanSec("arazi"); }
     const mm = e.target.closest("[data-madenmod]");
     if(mm){ ayar.madenMod = mm.dataset.madenmod; ayarYaz(); katmanSec("arazi"); }
     const ks = e.target.closest("[data-katsinif]");
@@ -2618,6 +2730,10 @@ function baslat(J, resimler){
       return {renk: "#1d3544", bas: `${Math.round(hz*100)} cm/s akıntı`, alt: `${yon} · ${ay === null ? "yıllık ortalama" : AYLAR[ay]}`}; }
     if(katman === "dolasim" && D.dol){ const x = i%W, y = (i/W)|0, mm = ay === null ? 12 : ay, hz = dolOrnek(D, D.dol.hiz[mm], x, y);
       return {renk: KPAL[I.kod], bas: `${r1(hz)} m/s · ${beaufort(hz)} bofor`, alt: `${ay === null ? "yıllık ortalama" : AYLAR[ay]} rüzgâr · ${I.kod}`}; }
+    if(m === "levha" && TK && levhaMod() === "blok"){ const b = TK.bloklar[TK.blokAt(n.lon, n.lat)];
+      if(b) return {renk: `rgb(${b.renk.join(",")})`, bas: b.ad, alt: b.dogum ? `${bin(b.dogum)} MYÖ'den beri` : iklim}; }
+    if(m === "levha" && TK && levhaMod() === "taban"){ const t = TK.tabanAt(n.lon, n.lat);
+      if(t !== null && t <= 254) return {renk: `rgb(${tabanRenk(t).join(",")})`, bas: t === 254 ? "Batık kıta" : `${t} milyon yıllık taban`, alt: "okyanus tabanı yaşı"}; }
     if(m === "levha" && TK){ const L = TK.levhalar[TK.levhaAt(n.lon, n.lat)];
       return {renk: L ? `rgb(${(LEVHA_RENK[TK.levhaAt(n.lon, n.lat)] || [128,128,128]).join(",")})` : "#888", bas: L ? L.ad : "Levha yok", alt: L && L.hiz ? `${L.yon} · yılda ${virgul(L.hiz.toFixed(1))} cm` : iklim}; }
     if(m === "bitki" && BI){ const b = renkSinif(bitkiSinif(), katAyrinti()[2], bitkiRes(), BJ.kesit, n); if(b) return {renk: `rgb(${b.renk.join(",")})`, bas: b.ad, alt: iklim}; }
@@ -3316,7 +3432,7 @@ async function acilis(){
   let J, resimler;
   try {
     J = await veriCek();
-    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akintiRes, madenJ, maden] = await Promise.all([
+    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akintiRes, madenJ, maden] = await Promise.all([
       ...["data/doku.png","data/yukseklik.png","data/kabartma.jpg"].map(resimYukle),
       resimYukle("data/kabartma_gri.jpg").catch(() => null),     // eski veride yok
       resimYukle("data/kabartma_bir.jpg").catch(() => null),
@@ -3326,6 +3442,8 @@ async function acilis(){
       // tektonik katman da istege bagli (tektonik/uygulama.py)
       fetch("data/tektonik.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/levha.png").catch(() => null),
+      // kabuk blokları ve okyanus tabanı yaşı (18 Aralık, son tektonik paket)
+      resimYukle("data/blok.png").catch(() => null), resimYukle("data/taban_yasi.png").catch(() => null),
       // bitki örtüsü de isteğe bağlı (bitki/bitki.py)
       fetch("data/bitki.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/bitki.png").catch(() => null),
@@ -3367,7 +3485,7 @@ async function acilis(){
       // maden yatakları (uretim/maden/maden.py, 17 Aralık); maden_veri ilk istekte, genel haritalar ilk gerektiğinde
       fetch("data/maden.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       resimYukle("data/maden.png").catch(() => null)]);
-    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akinti: akintiRes, madenJ, maden};
+    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akinti: akintiRes, madenJ, maden};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekir; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi: "+tarih(J.uretim)), 600);

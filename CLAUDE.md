@@ -33,7 +33,8 @@ yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`). Yanında aynı
 ├─ uygulama/          PWA: index.html, app.js, style.css, sw.js, manifest, icons/, test/, README.md
 ├─ data/              uygulamanın okuduğu veri; yalnız üreticiler yazar        YERİ SABİT
 ├─ girdi/             sahibin girdileri: dunyam.json, dunyam.currents.json, dunyam_heightmap.png,
-│                     kabartma_kaynak.jpg, dunyam_ana_16k.png, bozkir_hedef.json, tektonik/ (HIKAYE.md + kaynaklar)
+│                     kabartma_kaynak.jpg, dunyam_ana_16k.png, bozkir_hedef.json, tektonik/ (son paket: PAKET.md,
+│                     levha_kimlik_tuval.png, levhalar.json, sinirlar.json, tarih.json, gecmis/, bloklar/; HIKAYE.md eski)
 ├─ uretim/            üreticiler, katman başına bir klasör
 │  ├─ ortak/          yollar.py (TEK yol tablosu), ince.py (yaşam katmanlarının ince ızgarası), yasam.py, sade.py
 │  ├─ iklim/          uret.py, doku.py, ayrinti.py, kabartma_kaydet.py, mevsim_olc.py, tara*.py, motor/
@@ -131,7 +132,7 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 - **`main`'e push = telefona yayın** (Cloudflare her push'ta `sh yayinla.sh` + `npx wrangler deploy`). `main`'e YALNIZ
   sahibi "main'e al / birleştir" deyince girilir. İş önce bir dalda yapılır; her dalın Cloudflare önizleme adresi olur
   (`<dal>-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`), sahibi telefonda bakar.
-- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (69 denetim; zamanlamaya bağlı
+- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (70 denetim; zamanlamaya bağlı
   biri arada bir düşer, tekrarında geçerse sorun değil, bunu söyle).
 - Bulut oturumu GitHub'da dal SİLEMEZ (403); birleşmiş dalları sahibi GitHub → Branches'tan siler.
 - `sw.js` `AD` sürümü yalnız önbelleğe alınan dosya listesi değişince artırılır.
@@ -166,7 +167,8 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 deniz seviyesi sıcaklığı girdisi 13 °C. Kara payı %6,3 (alan), kara kuşağı 65°K-2°G, en yüksek nokta 5.440 m (tuvalde
 5.500; sahibin Merak haritası, yükseklik eğrisi doğrusal, kıta bilerek Dünya'dan yüksek). Akıntılar iki jirli (7 Aralık;
 `_akintilar`). Arazinin kaynağı sahibin Merak ana haritası (`girdi/dunyam_ana_16k.png`, 16000 × 7719, 16 bit); tuvale
-kaydı `girdi/tektonik/kayit.json`. Hikâyedeki yer adları ve tarih `girdi/tektonik/HIKAYE.md`.
+kaydı `girdi/tektonik/kayit.json`. Tektonik tarih, dönemler ve olaylar `girdi/tektonik/tarih.json` (18 Aralık son paket, `PAKET.md`); `HIKAYE.md` eski
+paketten, yer adları hâlâ oradan okunur, çeliştiğinde `tarih.json` geçerli.
 
 **Bozkır = Tuzak Çanağı** (`girdi/bozkir_hedef.json`, sahibin poligonu). Ölçüt (30 Kasım): "tamamen bozkır olmasına
 gerek yok, bozkır kültürü ağırlıklı olsun yeter": Köppen BSk payı değil, poligonda bitki katmanında "Bozkır (serin otlak)"

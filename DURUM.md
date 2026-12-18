@@ -1,7 +1,28 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 17 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 8 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv).
+
+## Dalda: `tektonik-son` (18 Aralık; `main` (maden-arastirma) üstüne; main'e ALINMADI)
+
+Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur; README.md kendi başına okunur. Bu paket
+önceki atlas_tektonik ve atlas_tektonik_tam paketlerinin yerini alır." Ayrıntı `uretim/tektonik/README.md` "SON PAKET".
+- **Girdi:** `girdi/tektonik/` paketle değişti (`PAKET.md`, `levha_kimlik_tuval.png` 13 levha bütün küre, `levhalar.json`,
+  `sinirlar.json`, `tarih.json`, `gecmis/gecmis.geojson` 91 yaş, `bloklar/`, `okyanus_tabani_yasi_tuval.png`). Eski
+  `levha_kimlik_8k.png`, `uzak_okyanus.png`, `levhalar_hikaye.json`, `sinirlar_hikaye.json` silindi. `HIKAYE.md` eski
+  paketten kaldı; `tarih.json` ile çeliştiği yerde `tarih.json` geçerli.
+- **Uyum:** amaçlanan türle Bird sınıflandırması uzunluk ağırlıklı 0,911 (paket 0,91); sınır başına tablo README'de.
+  Ön yay kuralı (8 Aralık) iki inceltmeyle korundu, bedeli 0,927 → 0,911.
+- **Uygulama:** Levhalar katmanında üç görünüm (Levhalar | Kabuk blokları | Okyanus tabanı), lejant panelinde Geçmiş
+  (zaman çubuğu, 91 yaş, dönem ve olaylar). Yeni veri `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json`; `sw.js` v36.
+  Test 70/70.
+- **Aşağı katmanlar:** kaya, bitki, toprak, tarım, hayvan, maden, görünüm, sade yeniden koşuldu. Kaya kuralı sınırı tam adla
+  arıyordu, paketin adları açıklama taşıdığı için ön ek eşleşmesine çevrildi. Güney omzu ili %0,46 → %0,04 (karanın):
+  paket Güneydoğu Kanalı'nı Doğu Dil / Orta Blok arasına, çoğunlukla denize koyuyor. Su zinciri koşulmadı (hiçbir göl yarık
+  eşiğini geçmedi).
+- **VARSAYIMLAR (sahibine söylendi):** levha sıra tablosu (`SIRA`), blok renkleri.
+- **Açık:** paketin tuvalinde Doğu Hendeği kıyıdan açıkta, kendi `tarih.json` çizgisi kıyıda; Doğu Okyanusu tohumu kendi
+  levhasında değil; `bloklar.json` Kaçış doğumu 3.100 MYÖ, PAKET.md boş.
 
 ## Yayında: `maden-arastirma` (17 Aralık main'e alındı, sahibi: "Maine al"; `main` (bitki-biome1) üstüne)
 

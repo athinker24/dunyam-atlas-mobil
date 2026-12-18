@@ -328,6 +328,24 @@ const RENK = async () => { const A = window.__atlas, a = [];
       await kad2("Levhalar"); await bekle(700); const acik = await tkPiksel();
       await kad2("Yükseklik"); await bekle(500); const kapali = await tkPiksel();
       denetle("levhalar: sinirlar ve levha renkleri ciziliyor, yukseklikte bos", acik > 20000 && kapali === 0, `acik ${acik}, kapali ${kapali}`);
+      // 18 Aralik (son tektonik paket): Bloklar ve Taban yasi gorunumleri, lejantta zaman cubugu (Gecmis)
+      if (await p.evaluate(() => !!window.__atlas.D.tk.blokTuval)) {
+        await kad2("Levhalar"); await bekle(500);
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(600);
+        const tm = await p.evaluate(() => document.querySelectorAll("[data-levhamod]").length);
+        await p.evaluate(() => document.querySelector('[data-levhamod="taban"]').click()); await bekle(700); const tb = await tkPiksel();
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(400);
+        await p.waitForFunction(() => document.querySelector("#tg-yas") && /MYÖ|Bugün/.test(document.querySelector("#tg-yas").textContent), null, { timeout: 8000 }).catch(() => {});
+        const g0 = await p.evaluate(() => document.querySelector("#tg-yas")?.textContent);
+        await p.evaluate(() => { const k = document.querySelector("#tg-kay"); k.value = "30"; k.dispatchEvent(new Event("input", { bubbles: true })); }); await bekle(300);
+        const g1 = await p.evaluate(() => { const c = document.querySelector("#tg-cv"), x = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+          let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - 0x14) + Math.abs(x[i + 1] - 0x28) + Math.abs(x[i + 2] - 0x3a) > 60) n++;
+          return { yas: document.querySelector("#tg-yas").textContent, n, donem: document.querySelector("#tg-donem").textContent }; });
+        await p.evaluate(() => document.querySelector('[data-levhamod="levha"]').click()); await bekle(300);
+        await p.evaluate(() => document.querySelector("#katman-levha [data-kapat]")?.click()); await bekle(300);
+        denetle("levhalar: uc gorunum (levha, blok, taban yasi), taban yasi ciziliyor, zaman cubugu yas degistirince bloklari ciziyor",
+          tm === 3 && tb > 20000 && g0 === "Bugün" && /MYÖ/.test(g1.yas) && g1.n > 2000 && g1.donem, JSON.stringify({ tm, tb, g0, g1 }));
+      }
     }
     // Tarim: iki secenek cizimi degistirir
     if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Tarım"))) {

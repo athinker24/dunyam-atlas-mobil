@@ -6,6 +6,92 @@ Dünyanın sahibiyle adım adım kuruluyor. 23 Kasım'dan beri hikâye sahibinin
 geliyor (aşağıda "YENİ HİKÂYE"); eskiden arazi elle çizilip hikâye araziden geriye doğru okunuyordu. Motor levha bilmez, iklimi etkilemez. Numaralar
 26 Eylül dağ ölçümündeki sıradağlar (tepe yüksekliğine göre sıralı).
 
+## SON PAKET (18 Aralık, `atlas_tektonik_son`, `tektonik-son` dalı)
+
+Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur … Bu paket önceki atlas_tektonik ve
+atlas_tektonik_tam paketlerinin yerini alır." Paketin kendi README'si `girdi/tektonik/PAKET.md`.
+
+**Girdi.** `girdi/tektonik/levha_kimlik_tuval.png` (4096 × 2048, eşdikdörtgen, bütün küre, 13 levha) hem eski
+`levha_kimlik_8k.png`'nin hem `uzak_okyanus.png`'nin yerini aldı; ikisi ve `levhalar_hikaye.json`, `sinirlar_hikaye.json`
+silindi. Hızlar, tohumlar, dönme ve kabuk türü `levhalar.json`'dan; amaçlanan sınır türleri `sinirlar.json`'dan; dönemler,
+olaylar ve yer şekilleri `tarih.json`'dan; zaman çubuğunun 91 yaşı `gecmis/gecmis.geojson`'dan; kabuk blokları
+`bloklar/`'dan; okyanus tabanı yaşı `okyanus_tabani_yasi_tuval.png`'den. `HIKAYE.md` eski paketten kaldı (yer adlarını
+hâlâ oradan okuyan kod var); `tarih.json` ile çeliştiği yerde `tarih.json` geçerli.
+
+**Yöntem** (`levhalar.py`). 0,1° ızgara; kimlik tuvalden en yakın örnekle. Euler vektörü paketin tohum ve hızından
+(ω = tohum × v / R + dönme × tohum); paketin kendi Euler'iyle fark 5·10⁻⁶ rad/My altında. Sınır adımları (~55 km) Bird
+(2003) sınıflarına 20° eşikle ayrılır. Üst levha kara tarafından, ikisi de kara ya da ikisi de denizse sıra tablosundan
+(`SIRA`) seçilir. **VARSAYIM:** sıra tablosu `tarih.json`'daki "altına dalıyor" cümlelerinden kuruldu (Kuzey 10, Kaçış 8,
+Ada 7, Doğu Dil 6, Orta 5, Uzun ve Eşik 4, Doğu Havza 3, Doğu Okyanusu, Batı, Kutup ve Güney 2, Büyük 1); paket sıra vermiyor.
+
+**Ön yay kuralı korundu, iki inceltmeyle.** Paketin tuvalinde Doğu Dil / Doğu Okyanusu sınırı kıyıdan 303 / 579 / 1.929 km
+açıkta (%10 / %50 / %90); paketin kendi `tarih.json` Doğu Hendeği çizgisi ise kıyıdan 0-200 km. Tuval ile hikâye çeliştiği
+için 8 Aralık kuralı (sahibi: "Dağlar karada kalsın") uygulanmaya devam ediyor. Yeni: (1) tohum hız farkı 0,5 cm/yıl
+altındaki dalma çiftine uygulanmaz (`ON_YAY_HIZ_ESIK`; yoksa Kuzey Eşik Bloğu'ndan 723 hücre alıyordu); (2) üçüncü bir
+levhaya 100 km'den yakın hücreler taşınmaz (yoksa Ada / Eşik sınırı siliniyordu). Taşınan hücreler (0,1°): Doğu Dil →
+Doğu Okyanusu 33.400, Kuzey → Doğu Okyanusu 14.314, Ada → Doğu Havza 1.087. Bedeli: uzunluk ağırlıklı uyum 0,927 → 0,911;
+Doğu Dil / Doğu Okyanusu 1,00 → 0,74. Kuralı kapatmak: `ONYAY=0 python uretim/tektonik/levhalar.py`.
+
+**Yay kuşağı yalnız türü "dalma" ile BAŞLAYAN sınırlarda** çizilir. Önceki kod türünde "dalma" geçen her sınıra
+yay koyuyordu; "Yakın yarıkürede Büyük Okyanus Güney Sırtı" bir sırt olduğu halde yay alıyordu, hikâyeye ters.
+
+**Doğu Okyanusu tohumu kendi levhasında değil.** Paketin tohumu (25°K 62°D) paketin tuvalinde Büyük Okyanus Levhası'nda.
+Tohum hız çapası olarak aynen tutuldu (Euler paketle aynı kalsın diye); yalnız etiket levhanın içine (49,88°K 61,48°D) kondu.
+
+**Amaçlanan türle Bird sınıflandırmasının karşılaştırması.** Eşleme: ayrılma → OSR, CRB; yanal → OTF, CTF; yaklaşma → SUB,
+OCB, CCB. Kesim paketin `olculen_kesim`'i (kara: en az bir yanı kara; hepsi). Uzunluk ağırlıklı uyum **0,911**; paketin
+ölçtüğü 0,91. Pakette olmayan sınır çifti yok.
+
+| sınır | amaçlanan | kesim | km | uyum (bizim) | uyum (paket) |
+|---|---|---|---|---|---|
+| Güney Okyanusu Levhası / Büyük Okyanus Levhası | ayrılma, yaklaşma (dalma ya da çarpışma) | hepsi | 26721 | 0,91 | 0,99 |
+| Kuzey Levhası / Batı Okyanusu Levhası | ayrılma, yanal | hepsi | 11466 | 1,00 | 1,00 |
+| Batı Okyanusu Levhası / Büyük Okyanus Levhası | yaklaşma (dalma ya da çarpışma), yanal | hepsi | 10594 | 1,00 | 0,96 |
+| Doğu Okyanusu Levhası / Büyük Okyanus Levhası | ayrılma, yanal | hepsi | 10548 | 1,00 | 1,00 |
+| Kuzey Levhası / Kutup Levhası | ayrılma, yanal | hepsi | 5919 | 0,96 | 0,92 |
+| Doğu Dil Levhası / Doğu Okyanusu Levhası | yaklaşma (dalma ya da çarpışma) | hepsi | 6933 | 0,74 | 0,81 |
+| Kuzey Levhası / Güney Okyanusu Levhası | ayrılma, yanal | hepsi | 5785 | 1,00 | 0,98 |
+| Kutup Levhası / Büyük Okyanus Levhası | yaklaşma (dalma ya da çarpışma) | hepsi | 5556 | 0,96 | 0,90 |
+| Batı Okyanusu Levhası / Güney Okyanusu Levhası | yanal, ayrılma | hepsi | 4799 | 0,65 | 0,69 |
+| Kuzey Levhası / Doğu Dil Levhası | yaklaşma (dalma ya da çarpışma) | kara | 2561 | 1,00 | 0,80 |
+| Kuzey Levhası / Doğu Okyanusu Levhası | yaklaşma (dalma ya da çarpışma), yanal | hepsi | 4443 | 0,90 | 0,94 |
+| Kuzey Levhası / Orta Blok | yaklaşma (dalma ya da çarpışma) | kara | 1994 | 1,00 | 0,82 |
+| Kuzey Levhası / Ada Bloğu | ayrılma, yanal | hepsi | 3427 | 0,63 | 0,73 |
+| Doğu Okyanusu Levhası / Kutup Levhası | yanal, ayrılma, yaklaşma (dalma ya da çarpışma) | hepsi | 3685 | 1,00 | 0,99 |
+| Doğu Dil Levhası / Doğu Havza Levhası | yanal, yaklaşma (dalma ya da çarpışma) | hepsi | 3023 | 0,89 | 0,81 |
+| Doğu Dil Levhası / Uzun Yarımada Bloğu | ayrılma, yanal | hepsi | 2886 | 1,00 | 0,72 |
+| Batı Okyanusu Levhası / Kutup Levhası | yanal, ayrılma | hepsi | 3591 | 0,94 | 0,93 |
+| Orta Blok / Uzun Yarımada Bloğu | yanal, ayrılma | hepsi | 2792 | 0,76 | 0,86 |
+| Doğu Okyanusu Levhası / Güney Okyanusu Levhası | yanal, ayrılma | hepsi | 4014 | 0,94 | 0,96 |
+| Kuzey Levhası / Doğu Havza Levhası | yanal | hepsi | 1888 | 0,49 | 0,61 |
+| Doğu Dil Levhası / Güney Okyanusu Levhası | ayrılma, yanal | hepsi | 1167 | 1,00 | 0,83 |
+| Kuzey Levhası / Kaçış Bloğu | yanal, ayrılma | kara | 1546 | 0,86 | 0,93 |
+| Orta Blok / Doğu Havza Levhası | ayrılma, yanal | hepsi | 1467 | 0,79 | 0,83 |
+| Kuzey Levhası / Eşik Bloğu | yaklaşma (dalma ya da çarpışma), ayrılma | hepsi | 1314 | 0,72 | 0,88 |
+| Ada Bloğu / Doğu Havza Levhası | yaklaşma (dalma ya da çarpışma) | hepsi | 1617 | 0,79 | 0,94 |
+| Doğu Okyanusu Levhası / Kaçış Bloğu | yaklaşma (dalma ya da çarpışma), yanal | hepsi | 1140 | 0,91 | 0,87 |
+| Doğu Dil Levhası / Orta Blok | ayrılma | hepsi | 1076 | 1,00 | 0,80 |
+| Doğu Havza Levhası / Eşik Bloğu | yanal, ayrılma | hepsi | 828 | 1,00 | 0,52 |
+| Ada Bloğu / Eşik Bloğu | ayrılma, yanal | hepsi | 252 | 1,00 | 1,00 |
+
+En düşük üç uyum: Kuzey / Doğu Havza 0,49 (yanal amaçlı, kıyı boyunca kesimler dalma çıkıyor), Kuzey / Ada 0,63, Batı /
+Güney 0,65. Paketten en çok ayrıldığımız sınır Doğu Havza / Eşik (1,00 ve 0,52): 828 km, kısa, sıra tablosuna duyarlı.
+
+**Paketin küçük tutarsızlıkları (düzeltilmedi, sahibinin dosyası):** `bloklar.json` Kaçış Bloğu'na doğum 3.100 MYÖ veriyor,
+PAKET.md tablosu boş bırakıyor. Taban yaşı haritasında Kutup sırtı yakınında bantlaşma ve batı kıtasının güneyinde kare
+biçimli bir yama var.
+
+**Çıktılar** (`uygulama.py`): `data/tektonik.json` (215 sınır çizgisi, 8 yay kuşağı, 8 yarık, bloklar), `data/levha.png`,
+`data/blok.png` (19 kabuk bloğu), `data/taban_yasi.png`, `data/tektonik_gecmis.json` (91 yaş, Ramer-Douglas-Peucker 0,12°,
+603.143 → 119.644 nokta, 710 KB, sıkıştırılmış ~100 KB). Uygulamada Levhalar katmanının üç görünümü (Levhalar | Kabuk
+blokları | Okyanus tabanı) ve lejant panelinde Geçmiş (zaman çubuğu, dönem ve olaylar).
+
+**Aşağı katmanlar:** buzul dağ listesi değişmedi (`ozet.json` `dag_ve_yer_sekilleri` aynı). Kıta yarığı (CRB) noktaları
+46 → 65; `uretim/su/uret_su.py` 150 km içindeki gölleri "yarık (tektonik)" sayıyor, ama hiçbir havza gölü eşiği geçmedi
+(en yakını 247 km), su zinciri yeniden koşulmadı. Kaya, bitki, toprak, tarım, hayvan, maden, görünüm ve sade yeniden koşuldu.
+
+Yeniden üretmek: `python uretim/tektonik/levhalar.py` (~50 sn), `ozet.py`, `uygulama.py`, sonra §3'teki "tektonik" satırı.
+
 ## PAKET 9 / v21 (12 Aralık, `atlas_tektonik_paket`, `arazi-ana-11` dalı; sahibi: "Bunlarla yap tekrar")
 
 Levha kimliği, `levhalar_hikaye.json`, `sinirlar_hikaye.json` ve `HIKAYE.md` paketten; arazi `atlas_ana_paket` v21 (en yüksek

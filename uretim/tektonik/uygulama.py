@@ -2,14 +2,19 @@
 
     python uretim/tektonik/uygulama.py
 
-Girdi yalnız bu klasörün çıktıları (levha_kimlik.png, sinirlar.geojson,
-ozet.json); levha modeli yeniden koşulmaz.
+Girdi bu klasörün çıktıları (levha_kimlik.png, sinirlar.geojson, ozet.json) ve sahibin paketi
+(girdi/tektonik/: bloklar, okyanus tabanı yaşı, geçmiş, tarih); levha modeli yeniden koşulmaz.
 
 - levha.png: harita kutusuna kırpılmış levha kimliği (gri ton = kimlik,
   0 = kutu dışı), kaynak çözünürlüğünde (~0.088°).
 - tektonik.json: levhalar (ad, tür, hız, yön, komşular), sınır çizgileri
   (aynı sınır ve sınıftaki ardışık adımlar birleşik; 0.01° fark kodlu),
-  volkan kuşakları.
+  volkan kuşakları, kabuk blokları (ad, yaş, renk).
+- blok.png ve taban_yasi.png (18 Aralık, son paket): harita kutusunda tuval çözünürlüğünde (0,088°)
+  kabuk bloğu kimliği (sahibin 8k blok haritasından kayıtla) ve okyanus tabanı yaşı (My; 254 batık
+  kıta, 255 kıta).
+- tektonik_gecmis.json: zaman çubuğu için 91 yaşın geri kurgusu (bloklar, okyanus adları, sırtlar,
+  hendekler; sadeleştirilmiş, 0,1° fark kodlu) ve sahibin dönemleri ile olayları.
 
 Volkan kuşakları (27 Eylül, sahibi: "volkan kuşakları ile birlikte"):
 - Yay volkanları: dalan levhanın üstündeki levhada, dalma hattına paralel.
@@ -47,8 +52,17 @@ AD_DUZELT = {"2'nin doğu açığı": "Kuzey Levhası'nın doğu açığı"}
 SINIF_AD = {"OSR": "okyanus sırtı", "OTF": "okyanus dönüşüm fayı", "OCB": "okyanusal yakınsama",
             "SUB": "dalma-batma", "CRB": "kıta yarığı", "CTF": "kıta dönüşüm fayı",
             "CCB": "kıta çarpışması", "PAS": "hareketsiz"}
-TUR_AD = {"kıta + okyanus": "kıtasal ve okyanusal kabuk", "okyanus": "okyanusal kabuk",
-          "okyanus (atlasın kendi levhası)": "okyanusal kabuk (atlas çerçevesinin levhası)"}
+TUR_AD = {"kıta + okyanus": "kıtasal ve okyanusal kabuk", "kıta": "kıtasal kabuk", "okyanus": "okyanusal kabuk",
+          "okyanus (Yeni Mor kalıntısı)": "okyanusal kabuk, Yeni Mor Okyanusu'nun kalıntısı",
+          "okyanus (batık Batı Platosu)": "okyanusal kabuk; batık Batı Platosu'nu taşır",
+          "okyanus (batık Güney Kıtası)": "okyanusal kabuk; batık Güney Kıtası'nı taşır",
+          "ince kıta (çoğu sığ deniz)": "ince kıtasal kabuk, çoğu sığ deniz altında"}
+# Kabuk bloklarının renkleri: sahibin paketindeki önizlemeye (bloklar/onizleme.png) yakın; aynı üst parçanın blokları
+# aynı renk ailesinde (1 yeşil, 2 turuncu, 3 kırmızı, Köz mavi), ofiyolitler koyu.
+BLOK_RENK = {11: (39, 160, 88), 12: (150, 214, 128), 13: (92, 122, 64), 14: (40, 40, 40), 21: (230, 130, 60), 22: (248, 200, 102),
+             23: (92, 130, 220), 24: (220, 52, 160), 3: (200, 160, 200), 41: (178, 30, 34), 42: (234, 150, 150), 43: (60, 24, 24),
+             51: (100, 100, 190), 52: (98, 190, 190), 53: (28, 28, 64), 6: (205, 205, 110), 7: (120, 205, 205), 8: (205, 128, 56),
+             9: (84, 84, 84), 61: (168, 148, 118), 62: (168, 148, 118), 64: (150, 200, 200)}
 
 
 def _son_unlu(s):
@@ -138,6 +152,98 @@ def kodla(p):
     return kod
 
 
+def blok_ve_taban(B):
+    """data/blok.png ve data/taban_yasi.png: harita kutusu (PAY payıyla), tuval çözünürlüğü. Blok kimliği sahibin 8k Merak
+    çerçevesindeki haritasından (girdi/tektonik/bloklar/alt_bloklar_8k.png; 8k piksel = 16k / 2) kayıtla okunur."""
+    G = os.path.join(_Y.GIRDI, "tektonik")
+    taban = np.array(Image.open(os.path.join(G, "okyanus_tabani_yasi_tuval.png")))
+    ny, nx = taban.shape
+    i0 = int(np.floor((90 - (B[3] + PAY)) / 180 * ny)); i1 = int(np.ceil((90 - (B[1] - PAY)) / 180 * ny))
+    j0 = int(np.floor((B[0] - PAY + 180) / 360 * nx)); j1 = int(np.ceil((B[2] + PAY + 180) / 360 * nx))
+    i0, i1 = max(i0, 0), min(i1, ny)
+    Image.fromarray(taban[i0:i1, j0:j1].astype(np.uint8), "L").save(os.path.join(KOK, "data", "taban_yasi.png"), optimize=True)
+    kesit = [(-180 + j0 * 360 / nx), (90 - i1 * 180 / ny), (-180 + j1 * 360 / nx), (90 - i0 * 180 / ny)]
+    K = json.load(open(os.path.join(G, "kayit.json"), encoding="utf-8"))
+    b8 = np.array(Image.open(os.path.join(G, "bloklar", "alt_bloklar_8k.png")))
+    rr, cc = np.meshgrid(np.arange(i0, i1), np.arange(j0, j1), indexing="ij")
+    X16 = (cc - K["ox"]) / K["sx"]; Y16 = (rr - K["oy"]) / K["sy"]          # tuval piksel indisi -> 16k (levhalar.py ll_px16)
+    i8 = np.floor(Y16 / 2).astype(int); j8 = np.floor(X16 / 2).astype(int)
+    ic = (i8 >= 0) & (i8 < b8.shape[0]) & (j8 >= 0) & (j8 < b8.shape[1])
+    blok = np.zeros(i8.shape, np.uint8); blok[ic] = b8[i8[ic], j8[ic]]
+    Image.fromarray(blok, "L").save(os.path.join(KOK, "data", "blok.png"), optimize=True)
+    BJ = json.load(open(os.path.join(G, "bloklar", "bloklar.json"), encoding="utf-8"))["bloklar"]
+    alan = np.cos(np.radians(90 - (np.arange(i0, i1) + 0.5) * 180 / ny))[:, None] * np.ones((1, j1 - j0))
+    kara = (blok > 0); top = (alan * kara).sum()
+    bloklar = {}
+    for b in BJ:
+        k = b["kimlik"]
+        bloklar[str(k)] = dict(ad=b["ad"], dogum=b["dogum_myo"], birlesme=b.get("birlesme_myo"), levha=b["bugunku_levha"],
+                               dayanak=b["dayanak"], renk=list(BLOK_RENK[k]), pay=round(float((alan * (blok == k)).sum() / top), 4))
+    print("blok.png %dx%d, %d blok rasterde; taban_yasi.png" % (blok.shape[1], blok.shape[0], len(set(np.unique(blok)) - {0})))
+    return bloklar, [round(v, 4) for v in kesit]
+
+
+def _rdp(p, eps):
+    """Ramer-Douglas-Peucker (derece uzayında); p (n, 2)"""
+    if len(p) < 3:
+        return p
+    a, b = p[0], p[-1]; d = b - a; L = np.hypot(*d)
+    if L == 0:
+        dist = np.hypot(*(p - a).T)
+    else:
+        dist = np.abs(d[0] * (p[:, 1] - a[1]) - d[1] * (p[:, 0] - a[0])) / L
+    i = int(np.argmax(dist))
+    if dist[i] <= eps:
+        return np.array([a, b])
+    return np.vstack([_rdp(p[:i + 1], eps)[:-1], _rdp(p[i:], eps)])
+
+
+def gecmis_yaz(eps=0.12):
+    """data/tektonik_gecmis.json: zaman çubuğu. Yaş başına bloklar (kimlik, halkalar), okyanus adları, sırtlar ve hendekler;
+    koordinatlar 0,1° tamsayı, fark kodlu ([x0, y0, dx1, dy1, ...]). Dönemler ve olaylar tarih.json'dan."""
+    G = os.path.join(_Y.GIRDI, "tektonik")
+    gj = json.load(open(os.path.join(G, "gecmis", "gecmis.geojson"), encoding="utf-8"))["features"]
+    T = json.load(open(os.path.join(G, "tarih.json"), encoding="utf-8"))
+    kod = lambda a: kodla_n([(x, y) for x, y in a], 10)
+    yas = {}
+    n0 = n1 = 0
+    for f in gj:
+        p = f["properties"]; g = f["geometry"]; y = yas.setdefault(p["yas_myo"], dict(b=[], o=[], s=[], h=[]))
+        if p["tur"] == "blok":
+            polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+            for poly in polys:
+                halkalar = []
+                for ring in poly:
+                    a = np.array(ring, float); n0 += len(a); a = _rdp(a, eps)
+                    if len(a) >= 4:
+                        n1 += len(a); halkalar.append(kod(a))
+                if halkalar:
+                    y["b"].append([p["kimlik"]] + [halkalar])
+        elif p["tur"] == "okyanus":
+            y["o"].append([p["ad"], round(g["coordinates"][0], 1), round(g["coordinates"][1], 1)])
+        else:
+            a = _rdp(np.array(g["coordinates"], float), eps); n0 += len(g["coordinates"]); n1 += len(a)
+            y["s" if p["tur"] == "sirt" else "h"].append(kod(a))
+    yaslar = sorted(yas)
+    donem = [dict(ad=d["ad"], a=d["aralik_myo"], ozet=d["ozet"], olay=[[o["yas_myo"], o["baslik"], o["aciklama"]] for o in d.get("olaylar", [])])
+             for d in T["donemler"]]
+    veri = dict(ne="Dünyam tektonik geçmişi (sahibin paketi, girdi/tektonik/gecmis/gecmis.geojson ve tarih.json; tektonik/uygulama.py)",
+                yaslar=yaslar, kare=[yas[k] for k in yaslar], donemler=donem,
+                not_="400 MYÖ'den eski konumlar şematik; bloklar küre üstünde katı dönmeyle geri kurgulandı.")
+    yol = os.path.join(KOK, "data", "tektonik_gecmis.json")
+    with open(yol, "w", encoding="utf-8") as fh:
+        json.dump(veri, fh, ensure_ascii=False, separators=(",", ":"))
+    print("tektonik_gecmis.json: %d yaş, nokta %d -> %d, %.0f KB" % (len(yaslar), n0, n1, os.path.getsize(yol) / 1024))
+
+
+def kodla_n(p, olcek):
+    X = [int(round(lo * olcek)) for lo, la in p]; Y = [int(round(la * olcek)) for lo, la in p]
+    kod = [X[0], Y[0]]
+    for i in range(1, len(X)):
+        kod += [X[i] - X[i - 1], Y[i] - Y[i - 1]]
+    return kod
+
+
 def main():
     B = kutu()
     icinde = lambda lo, la: B[0] - PAY <= lo <= B[2] + PAY and B[1] - PAY <= la <= B[3] + PAY
@@ -150,8 +256,7 @@ def main():
     baskin = {s["sinir"]: s["baskin_sinif"] for s in sorted(oz["sinirlar"], key=lambda s: s["uzunluk_km"])}
     # hikâye tablosu esas (HIKAYE.md "Sınırlar"): amaçlanan türü dalma olmayan çiftte yay yok,
     # Bird hesabı orada dalma bulsa bile (fark OZET.md bölüm 5'te)
-    YER_TUTUCU = {"Batı Okyanusu Levhası", "Kutup Levhası", "Güney Okyanusu Levhası"}
-    amac = {frozenset(s["levhalar"]): s["tur"] for s in json.load(open(os.path.join(_Y.GIRDI, "tektonik", "sinirlar_hikaye.json"), encoding="utf-8"))}
+    amac = {frozenset(s["levhalar"]): s["tur"] for s in json.load(open(os.path.join(_Y.GIRDI, "tektonik", "sinirlar.json"), encoding="utf-8"))}
     for s in oz["sinirlar"]:
         ad_sinir[s["sinir"]] = s["ad"]
         anlam[(s["sinir"], frozenset(s["levhalar"]))] = s["anlam"]
@@ -240,9 +345,7 @@ def main():
         elif not yay_verir(p):
             continue
         tur = amac.get(frozenset((p["sol"], p["sag"])))
-        if not tur or not tur.startswith("dalma"):   # hikâyede olmayan çift (görüntü kırıntısı) yay vermez
-            continue
-        if YER_TUTUCU & {p["sol"], p["sag"]}:      # hikâyede yer tutucu okyanus levhası: sınırı tasarım, yay çizilmez
+        if not tur or not tur.startswith("dalma"):   # hikâyede asıl türü dalma olmayan çift (kıta çarpışması, yanal; "ayrılma ve dalma"da dalma uzak yarıkürede) ya da tabloda olmayan çift yay vermez
             continue
         # sınır doğrultusu (km) ve iki normal; üst levha hangi taraftaysa
         te = (lo2 - lo1) * 111.2 * math.cos(math.radians(la)); tn = (la2 - la1) * 111.2
@@ -288,9 +391,12 @@ def main():
         # etiket yeri: tohum (levhanın içinde seçilmiş nokta); hız oku tohumdaki (doğu, kuzey) cm/yıl
         levhalar[str(kim[L_["ad"]])] = dict(ad=L_["ad"], tur=L_["tur"], hiz=L_["hiz_cm_yil"], yon=L_["yon"],
                                             alan=L_["alan_milyon_km2"], kara=L_["kara_payi"], komsu=L_["komsular"],
-                                            tohum=lj["tohum"], v=lj["hiz_tohumda_dogu_kuzey"])
+                                            tohum=lj["etiket"], v=lj["hiz_etikette_dogu_kuzey"])
+    bloklar, blok_kesit = blok_ve_taban(B)
+    gecmis_yaz()
     veri = dict(ne="Dünyam levha tektoniği (tektonik/uygulama.py); ayrıntı tektonik/OZET.md",
                 siniflar=oz["siniflar"], kesit=[round(v, 4) for v in kesit], levhalar=levhalar,
+                bloklar=bloklar, blok_kesit=blok_kesit,
                 sinirlar=sinirlar, kusaklar=kusak_cikis, yariklar=yarik_cikis,
                 olcut=dict(cephe_km=CEPHE_KM, kusak_km=KUSAK_KM, yay_esik_cm_yil=YAY_ESIK))
     veri = okunur(veri)

@@ -433,3 +433,16 @@ body.olcum #alt,body.olcum .perde.alt{display:none}
 .lj-s.ic{padding-left:6px}
 .lj-s i{display:block;flex:none;width:14px;height:12px;border-radius:2px}
 .lj b{font-weight:500;color:var(--soluk);margin-left:auto;padding-left:6px}
+/* tektonik geçmiş: zaman çubuğu (Levhalar lejantı, 18 Aralık) */
+.tk-gecmis{margin-top:12px;border-top:1px solid var(--cizgi-2);padding-top:10px}
+.tk-gecmis h4{margin:0 0 6px;font:600 13px var(--sans);color:var(--yazi-2)}
+.tg-ust{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tg-ust b{font:650 16px var(--sans);min-width:92px}
+.tg-ust span{flex:1;font-size:12.5px;color:var(--soluk)}
+.tg-ust .canli{height:32px}
+#tg-cv{display:block;width:100%;border-radius:8px;background:#14283a}
+#tg-kay{width:100%;margin:8px 0 0;accent-color:var(--yazi)}
+.tg-uc{display:flex;justify-content:space-between;font-size:11px;color:var(--soluk)}
+#tg-metin{font-size:12.5px;color:var(--yazi-2);margin-top:6px}
+#tg-metin p{margin:4px 0}
+#tg-metin summary{cursor:pointer;color:var(--yazi)}

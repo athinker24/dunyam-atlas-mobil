@@ -84,10 +84,16 @@ arkasında kalmasın; koyu mod".
 |---|---|---|
 | Sıcaklık, Yağış, Köppen, Kar | `atlas.json`, `doku.png`, `yukseklik.png`, `yagis_*.png`, `kar_*.png`, `kabartma*.jpg` | `uretim/iklim/` |
 | Dolaşım (rüzgâr, deniz sıcaklığı, akıntılar) | `dolasim.png`, `atlas.json` | `uretim/iklim/` |
-| Yeryüzü: Yükseklik, Levhalar, Kaya, Görünüm | `tektonik.json`, `levha.png`, `derinlik.png`, `kaya*.png`, `kaya.json`, `gorunum*` | `uretim/tektonik/`, `uretim/kaya/`, `uretim/gorunum/` |
+| Yeryüzü: Yükseklik, Levhalar, Kaya, Görünüm | `tektonik.json`, `levha.png`, `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json` (geç yüklenir), `derinlik.png`, `kaya*.png`, `kaya.json`, `gorunum*` | `uretim/tektonik/`, `uretim/kaya/`, `uretim/gorunum/` |
 | Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*` | `uretim/bitki/` ... `uretim/hayvan/` |
 | Yeryüzü: Maden (İller, Yataklar, Damarlar) | `maden.json`, `maden.png`, `maden_genel.png`, `maden_veri.png` | `uretim/maden/` |
 | Su (kaplama) | `su.json` | `uretim/su/` |
+
+**Levhalar katmanı** (18 Aralık, `tektonik-son`): lejant panelinde üç görünüm (`ayar.levhaMod`): Levhalar (13 levha,
+sınırlar, yay kuşakları, hız okları), Kabuk blokları (19 blok, yaşa göre sıralı lejant)
+ve Okyanus tabanı (yaş rampası, batık kıta ayrı renk). Kart iki satır ekler: kabuk bloğu, okyanus
+tabanı yaşı. Altında **Geçmiş**: `data/tektonik_gecmis.json` panel açılınca yüklenir; kaydırıcının solu en eski yaş,
+sağı bugün; Oynat düğmesi yaşları sırayla gösterir; dönem adı, özeti ve o yaşa en yakın olaylar metinde.
 
 ## Önbellek ve güncelleme
 
@@ -99,6 +105,6 @@ arkasında kalmasın; koyu mod".
 ## Test
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
-rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden ve lejant süzgeci: 69
+rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu: 70
 denetim. GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

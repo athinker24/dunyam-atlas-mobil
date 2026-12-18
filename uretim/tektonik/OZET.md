@@ -1,20 +1,20 @@
 # Dünyam levha tektoniği — özet
 
-Bu belge kendi başına okunacak biçimde yazıldı (başka bir kişi ya da yapay zekâ sohbeti için). Aynı bilgi makine için `ozet.json`'da. Hikâyenin tamamı `girdi/tektonik/HIKAYE.md`'de, kararların tarihçesi `README.md`'de. Belge `uretim/tektonik/ozet.py` ile modelden üretilir; elle düzenleme, betiği koş.
+Bu belge kendi başına okunacak biçimde yazıldı (başka bir kişi ya da yapay zekâ sohbeti için). Aynı bilgi makine için `ozet.json`'da. Hikâyenin dönemleri ve olayları `girdi/tektonik/tarih.json`'da (sahibin paketi, `PAKET.md`), kararların tarihçesi `README.md`'de. Belge `uretim/tektonik/ozet.py` ile modelden üretilir; elle düzenleme, betiği koş.
 
 ## 1. Kısaca
 
-Dünyam kurgusal bir gezegen: yarıçap 6371 km, gün 23.934 saat, eksen eğikliği 23.44°. Tek bir kıtası var (yaklaşık 60°K ile 7°G, 47°B ile 43°D arası); gerisi okyanus. Kıta yedi parçadan oluşur ve bugün iki çarpışma etkindir: 3, 2'nin altına giriyor (Mor Sıradağları); 5, 4'ün altına giriyor (Sarı Sıradağları). 3 milyon yıl önce 1 ile 4 arasındaki boğaz Köprü Kıstağı ile kapandı. Eski hikâyenin adları (Duvar, Alt Kıta, İber, Ege, Yarımada, Güneybatı, And tipi batı çarpışması) geçersizdir.
+Dünyam kurgusal bir gezegen: yarıçap 6371 km, gün 23.934 saat, eksen eğikliği 23.44°. Tek bir kıtası var (yaklaşık 65°K ile 2°G arası); gerisi okyanus. Bugün 13 levha var: 6 kıta levhası, 1 ince kıta (Eşik Bloğu) ve 6 okyanus levhası; bütün küre kaplı. Kıta 22 kabuk bloğundan kurulmuştur (en yaşlısı 3400 MYÖ). Bugün iki çarpışma etkindir: 3, 2'nin altına giriyor (Mor Sıradağları); 5, 4'ün altına giriyor (Sarı Sıradağları). Kaçış Bloğu 26 MYÖ'den beri Büyük Kaçış Fayı boyunca doğuya kaçıyor. 3 milyon yıl önce 1 ile 4 arasındaki boğaz Köprü Kıstağı ile kapandı. Batı Kıtası ve Güney Kıtası bugün çoğu batık kıtadır (Batı Platosu, Güney Kıtası).
 
 ![tüm gezegen](gorsel/levha_dunya.png)
 
 ## 2. Okuma kuralları
 
 - Koordinat: enlem kuzey +, boylam doğu + (−180..180), derece.
-- Hız: cm/yıl, **Kuzey Levhası sabit** kabul edilir; diğer hızlar ona göredir (sahibin `girdi/tektonik/levhalar_hikaye.json`'u).
-- Kıta levhaları (1-7) sahibin levha kimliği görüntüsünden kayıtla enlem ve boylama çevrildi. Kıta ile uzak sırtlar arasındaki okyanus en yakın kıta levhasına verildi (edilgen kenar). Batı Okyanusu, Kutup ve Güney Okyanusu levhaları hikâyede yer tutucu; yerleri atlasın eski gezegen ölçekli modelinden (sırtlar aynı), Büyük Okyanus Levhası yalnız atlasta var.
+- Hız: cm/yıl, **Kuzey Levhası sabit** kabul edilir; diğer hızlar ona göredir (sahibin `girdi/tektonik/levhalar.json`'u). Her levhanın Euler vektörü paketteki tohum noktasındaki hızdan (ve Doğu Dil ile Eşik'in dönmesinden) kurulur.
+- Levhaların yeri sahibin levha kimliği tuvalinden (bütün küre). Tek değişiklik atlasın ön yay kuralı: yay volkanı veren dalmalarda hendek kıyıdan en çok ~100 km açığa çekilir (README.md "Ön yay kuralı").
 - Sınır türü elle yazılmadı: her ~55 km'lik sınır adımında iki levhanın göreli hızından hesaplandı (Bird 2003, PB2002 ölçütü): göreli hız sınıra 20°'den yakınsa **yanal**, değilse **yaklaşma** ya da **ayrılma**; iki yanı denizse okyanusal, değilse kıtasal. Hikâyedeki amaçlanan türle karşılaştırma bölüm 5'te.
-- [tasarım] işaretli sınırlar sahibin görüntüsünde yok: görüntü çerçevesinin dışındaki uzantılar ya da uzak okyanus sınırları.
+- [tasarım] işaretli sınırlar paketin sınır tablosunda yok (kimlik rasterındaki küçük değmeler).
 
 | kısaltma | anlamı |
 |---|---|
@@ -31,17 +31,19 @@ Dünyam kurgusal bir gezegen: yarıçap 6371 km, gün 23.934 saat, eksen eğikli
 
 | no | levha | tür | kapsam | alan (milyon km²) | kara payı | hareket (Kuzey'e göre) | komşular |
 |---|---|---|---|---|---|---|---|
-| 1 | Kuzey Levhası | kıta + okyanus | 1, 2 (şerit dahil), 4; Köprü Kıstağı; iç denizin batısı; kuzey, batı ve güney sahanlıkları | 117.9 | %20 | sabit (çerçeve) | Ada Bloğu, Batı Okyanusu Levhası, Doğu Dil Levhası, Doğu Havza Levhası, Doğu Okyanusu Levhası, Güney Okyanusu Levhası, Kutup Levhası, Orta Blok |
-| 2 | Doğu Dil Levhası | kıta + okyanus | 3 ve doğu kıyısının önü, Doğu Hendeği'ne kadar | 10.3 | %65 | kuzeye (dönerek) 1.8 cm/yıl | Doğu Havza Levhası, Doğu Okyanusu Levhası, Kuzey Levhası, Orta Blok, Uzun Yarımada Bloğu |
-| 3 | Orta Blok | kıta + okyanus | 5 (Sarı Sıradağları'nın doğu şeridi, Sarı Ön Havzası) | 5.0 | %28 | batıya 2.8 cm/yıl | Doğu Dil Levhası, Doğu Havza Levhası, Doğu Okyanusu Levhası, Güney Okyanusu Levhası, Kuzey Levhası, Uzun Yarımada Bloğu |
-| 4 | Uzun Yarımada Bloğu | kıta + okyanus | 7 (Uzun Yarımada) | 1.9 | %25 | kuzeybatıya 4.6 cm/yıl | Doğu Dil Levhası, Orta Blok |
-| 5 | Ada Bloğu | kıta + okyanus | 6 (iç denizdeki ada) | 1.8 | %49 | güneye 0.7 cm/yıl | Doğu Havza Levhası, Kuzey Levhası |
-| 6 | Doğu Havza Levhası | okyanus | iç denizin doğusu ve güneyi (eski Mor Okyanusu kalıntısı) | 2.0 | %0 | batıya 0.5 cm/yıl | Ada Bloğu, Doğu Dil Levhası, Kuzey Levhası, Orta Blok |
-| 7 | Doğu Okyanusu Levhası | okyanus | Doğu Hendeği'nin dışındaki okyanus | 80.6 | %0 | batıya 6.5 cm/yıl | Büyük Okyanus Levhası, Doğu Dil Levhası, Güney Okyanusu Levhası, Kutup Levhası, Kuzey Levhası, Orta Blok |
-| 8 | Batı Okyanusu Levhası (yer tutucu) | okyanus | batıda, uzak sırtın ötesi | 99.0 | %0 | batıya 2.4 cm/yıl | Büyük Okyanus Levhası, Güney Okyanusu Levhası, Kutup Levhası, Kuzey Levhası |
-| 9 | Kutup Levhası (yer tutucu) | okyanus | kuzeyde, uzak sırtın ötesi | 6.0 | %0 | kuzeye 0.6 cm/yıl | Batı Okyanusu Levhası, Büyük Okyanus Levhası, Doğu Okyanusu Levhası, Kuzey Levhası |
-| 10 | Güney Okyanusu Levhası (yer tutucu) | okyanus | güneyde, uzak sırtın ötesi | 102.2 | %0 | güneye 1.5 cm/yıl | Batı Okyanusu Levhası, Büyük Okyanus Levhası, Doğu Okyanusu Levhası, Kuzey Levhası, Orta Blok |
-| 11 | Büyük Okyanus Levhası (yer tutucu) | okyanus (atlasın kendi levhası) | uzak yarıküre; atlasın gezegen ölçekli okyanus levhası (hikâyede yok) | 83.3 | %0 | kuzeydoğuya 1.8 cm/yıl | Batı Okyanusu Levhası, Doğu Okyanusu Levhası, Güney Okyanusu Levhası, Kutup Levhası |
+| 1 | Kuzey Levhası | kıta + okyanus | 1, 2 ve 4 ile batı iç deniz tabanı, kuzey ve batı kıta sahanlıkları | 62.5 | %37 | sabit (çerçeve) | Ada Bloğu, Batı Okyanusu Levhası, Doğu Dil Levhası, Doğu Havza Levhası, Doğu Okyanusu Levhası, Eşik Bloğu, Güney Okyanusu Levhası, Kaçış Bloğu, Kutup Levhası, Orta Blok |
+| 2 | Doğu Dil Levhası | kıta + okyanus | 3 ve doğu kıyısının önündeki kabuk | 12.4 | %54 | kuzeye (dönerek) 1.8 cm/yıl | Doğu Havza Levhası, Doğu Okyanusu Levhası, Güney Okyanusu Levhası, Kuzey Levhası, Orta Blok, Uzun Yarımada Bloğu |
+| 3 | Orta Blok | kıta + okyanus | 5 | 3.3 | %43 | batıya (dönerek) 2.8 cm/yıl | Doğu Dil Levhası, Doğu Havza Levhası, Kuzey Levhası, Uzun Yarımada Bloğu |
+| 4 | Uzun Yarımada Bloğu | kıta + okyanus | 7 | 1.5 | %31 | kuzeybatıya 4.6 cm/yıl | Doğu Dil Levhası, Orta Blok |
+| 5 | Ada Bloğu | kıta + okyanus | 6 | 1.9 | %48 | güneye 0.7 cm/yıl | Doğu Havza Levhası, Eşik Bloğu, Kuzey Levhası |
+| 6 | Doğu Havza Levhası | okyanus (Yeni Mor kalıntısı) | doğu iç denizin tabanı, Yeni Mor Okyanusu kalıntısı | 1.6 | %0 | batıya 0.5 cm/yıl | Ada Bloğu, Doğu Dil Levhası, Eşik Bloğu, Kuzey Levhası, Orta Blok |
+| 7 | Doğu Okyanusu Levhası | okyanus | doğudaki açık okyanus | 30.9 | %0 | batıya 6.5 cm/yıl | Büyük Okyanus Levhası, Doğu Dil Levhası, Güney Okyanusu Levhası, Kaçış Bloğu, Kutup Levhası, Kuzey Levhası |
+| 8 | Batı Okyanusu Levhası | okyanus (batık Batı Platosu) | batıdaki okyanus | 30.4 | %0 | batıya 2.4 cm/yıl | Büyük Okyanus Levhası, Güney Okyanusu Levhası, Kutup Levhası, Kuzey Levhası |
+| 9 | Kutup Levhası | okyanus | kuzey okyanusu | 24.7 | %0 | kuzeye 0.6 cm/yıl | Batı Okyanusu Levhası, Büyük Okyanus Levhası, Doğu Okyanusu Levhası, Kuzey Levhası |
+| 10 | Güney Okyanusu Levhası | okyanus (batık Güney Kıtası) | güneydeki okyanus | 144.7 | %0 | güneye 1.5 cm/yıl | Batı Okyanusu Levhası, Büyük Okyanus Levhası, Doğu Dil Levhası, Doğu Okyanusu Levhası, Kuzey Levhası |
+| 11 | Büyük Okyanus Levhası | okyanus | haritanın dışındaki uzak yarıküre; Büyük Birlik'i çevreleyen dünya okyanusunun bugünkü kalıntısı | 195.3 | %0 | kuzeydoğuya 1.8 cm/yıl | Batı Okyanusu Levhası, Doğu Okyanusu Levhası, Güney Okyanusu Levhası, Kutup Levhası |
+| 12 | Kaçış Bloğu | kıta | 2'nin güneydoğu köşesi | 0.4 | %98 | doğuya 1.2 cm/yıl | Doğu Okyanusu Levhası, Kuzey Levhası |
+| 13 | Eşik Bloğu | ince kıta (çoğu sığ deniz) | iç denizin kuzey ucu, 2'nin kıyısı ile 6 arası | 0.4 | %0 | kuzeybatıya (dönerek) 0.3 cm/yıl | Ada Bloğu, Doğu Havza Levhası, Kuzey Levhası |
 
 ## 4. Sınırlar
 
@@ -49,66 +51,78 @@ Uzunluğa göre sıralı; 150 km'den kısa parçalar tabloda yok (hepsi `ozet.js
 
 | sınır | arasındaki levhalar | baskın tür (Bird) | uzunluk (km) | yaklaşma (cm/yıl) | üst levha | anlamı |
 |---|---|---|---|---|---|---|
-| batı okyanus sırtı (uzak) | Batı Okyanusu Levhası / Kuzey Levhası | okyanus sırtı (%94) | 17188 | -1.5 | — | [tasarım] Batı Okyanusu Levhası ile Kuzey Levhası birbirinden ayrılıyor (1.5 cm/yıl). |
-| Büyük Okyanus Levhası / Doğu Okyanusu Levhası | Büyük Okyanus Levhası / Doğu Okyanusu Levhası | okyanus sırtı (%85) | 16353 | -4.5 | — | [tasarım] Büyük Okyanus Levhası ile Doğu Okyanusu Levhası birbirinden ayrılıyor (4.5 cm/yıl). |
-| Batı Okyanusu Levhası / Büyük Okyanus Levhası | Batı Okyanusu Levhası / Büyük Okyanus Levhası | okyanusal yakınlaşma (%90) | 14585 | +2.7 | Batı Okyanusu Levhası | [tasarım] Büyük Okyanus Levhası, Batı Okyanusu Levhası altına dalıyor (2.7 cm/yıl). |
-| güney okyanus sırtı (uzak) | Güney Okyanusu Levhası / Kuzey Levhası | okyanus sırtı (%91) | 11807 | -1.0 | — | [tasarım] Güney Okyanusu Levhası ile Kuzey Levhası birbirinden ayrılıyor (1.0 cm/yıl). |
-| Doğu Okyanusu Levhası / Güney Okyanusu Levhası | Doğu Okyanusu Levhası / Güney Okyanusu Levhası | okyanusal yakınlaşma (%60) | 9079 | +2.2 | Güney Okyanusu Levhası | [tasarım] Doğu Okyanusu Levhası, Güney Okyanusu Levhası altına dalıyor (2.2 cm/yıl). |
-| Büyük Okyanus Levhası / Güney Okyanusu Levhası | Büyük Okyanus Levhası / Güney Okyanusu Levhası | okyanus sırtı (%60) | 7455 | -0.7 | — | [tasarım] Büyük Okyanus Levhası ile Güney Okyanusu Levhası birbirinden ayrılıyor (0.7 cm/yıl). |
-| Doğu Hendeği | Doğu Dil Levhası / Doğu Okyanusu Levhası | dalma (%64) | 6843 | +3.8 | Doğu Dil Levhası | Doğu Okyanusu Levhası, Doğu Dil Levhası altına dalıyor (3.8 cm/yıl). Hikâyede: dalma (Subduction), Doğu Hendeği: Doğu Okyanusu 3'ün altına dalıyor; Doğu Yay Dağları. |
-| 2'nin doğu açığı | Doğu Okyanusu Levhası / Kuzey Levhası | dalma (%84) | 6187 | +3.2 | Kuzey Levhası | Doğu Okyanusu Levhası, Kuzey Levhası altına dalıyor (3.2 cm/yıl). Hikâyede: dalma (Subduction), 2'nin doğu açığı: Doğu Okyanusu batıya 6,5 cm/yıl kıtanın doğu kenarına dik yaklaşır, dalma (Doğu Hendeği'nin kuzeye devamı). |
-| kuzey okyanus sırtı (uzak) | Kutup Levhası / Kuzey Levhası | okyanus sırtı (%60) | 6152 | -0.2 | — | [tasarım] Kutup Levhası ile Kuzey Levhası birbirinden ayrılıyor (0.2 cm/yıl). |
-| Sarı Sıradağları | Kuzey Levhası / Orta Blok | dalma (%62) | 5189 | +2.6 | Kuzey Levhası | Orta Blok, Kuzey Levhası altına dalıyor (2.6 cm/yıl). Hikâyede: kıta çarpışması (Continental collision), Sarı Sıradağları: 5, 4'ün altına giriyor (Zagros benzeri, 8 MYÖ'den beri). |
-| Batı Okyanusu Levhası / Güney Okyanusu Levhası | Batı Okyanusu Levhası / Güney Okyanusu Levhası | okyanus sırtı (%73) | 4741 | -0.5 | — | [tasarım] Batı Okyanusu Levhası ile Güney Okyanusu Levhası birbirinden ayrılıyor (0.5 cm/yıl). |
-| Güneydoğu Kanalı | Doğu Dil Levhası / Uzun Yarımada Bloğu | okyanus sırtı (%65) | 3561 | -2.6 | — | Doğu Dil Levhası ile Uzun Yarımada Bloğu birbirinden ayrılıyor (2.6 cm/yıl). Hikâyede: ayrılma (Divergent), Güneydoğu Kanalı: 22 MYÖ'den beri açılan yarık, kuzeyinde okyanus kabuğu (Kızıldeniz benzeri). |
-| Kanal fayı | Orta Blok / Uzun Yarımada Bloğu | okyanus dönüşüm fayı (%54) | 3295 | -0.2 | — | Orta Blok ile Uzun Yarımada Bloğu yan yana kayıyor. Hikâyede: yanal (Transform), Kanal fayı: 7, 5'e göre kuzeybatıya kayıyor (Ölü Deniz fayı benzeri). |
-| Doğu Havza'nın doğu kenarı | Doğu Dil Levhası / Doğu Havza Levhası | dalma (%50) | 2960 | +0.3 | Doğu Dil Levhası | Doğu Havza Levhası, Doğu Dil Levhası altına dalıyor (0.3 cm/yıl). Hikâyede: yanal (Transform), Doğu Havza'nın doğu kenarı: yanal ve ayrılma karışık (yaklaşık %37 ve %37), zayıf hareket. |
-| Mor Sıradağları | Doğu Dil Levhası / Kuzey Levhası | kıta çarpışması (%94) | 2691 | +1.7 | Kuzey Levhası | Doğu Dil Levhası, Kuzey Levhası levhasına çarpıyor, altına giriyor (1.7 cm/yıl). Hikâyede: kıta çarpışması (Continental collision), Mor Sıradağları: 3, 2'nin altına giriyor (Himalaya benzeri, 50 MYÖ'den beri). |
-| Büyük Okyanus Levhası / Kutup Levhası | Büyük Okyanus Levhası / Kutup Levhası | okyanusal yakınlaşma (%71) | 2457 | +1.0 | Kutup Levhası | [tasarım] Büyük Okyanus Levhası, Kutup Levhası altına dalıyor (1.0 cm/yıl). |
-| Ada Hendeği | Ada Bloğu / Doğu Havza Levhası | dalma (%59) | 2177 | +0.4 | Ada Bloğu | Doğu Havza Levhası, Ada Bloğu altına dalıyor (0.4 cm/yıl). Hikâyede: dalma (Subduction), Ada Hendeği: doğu iç deniz tabanı 6'nın altına dalıyor. |
-| Ada'nın çevresi | Ada Bloğu / Kuzey Levhası | okyanus sırtı (%42) | 1975 | -0.2 | — | Ada Bloğu ile Kuzey Levhası birbirinden ayrılıyor (0.2 cm/yıl). Hikâyede: ayrılma (Divergent), Ada'nın çevresi: ada güneye çekilirken kuzey kolu ayrılma (yay ardı gerilmesi), batı ve doğu kolları yanal. |
-| iç denizin kuzey kıyısı | Doğu Havza Levhası / Kuzey Levhası | dalma (%32) | 1735 | -0.0 | Kuzey Levhası | Doğu Havza Levhası, Kuzey Levhası altına dalıyor (0.0 cm/yıl). Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal). |
-| Doğu Okyanusu Levhası / Kutup Levhası | Doğu Okyanusu Levhası / Kutup Levhası | okyanusal yakınlaşma (%92) | 1656 | +2.0 | Doğu Okyanusu Levhası | [tasarım] Kutup Levhası, Doğu Okyanusu Levhası altına dalıyor (2.0 cm/yıl). |
-| Doğu Okyanusu Levhası / Orta Blok | Doğu Okyanusu Levhası / Orta Blok | dalma (%96) | 1338 | +2.7 | Orta Blok | [tasarım] Doğu Okyanusu Levhası, Orta Blok altına dalıyor (2.7 cm/yıl). |
-| Orta Blok'un kuzey kıyısı | Doğu Havza Levhası / Orta Blok | kıta yarığı (%61) | 1244 | -0.9 | — | Doğu Havza Levhası ile Orta Blok birbirinden ayrılıyor (0.9 cm/yıl). Hikâyede: ayrılma (Divergent), Orta Blok'un kuzey kıyısı: Orta Blok batıya giderken Doğu Havza'dan uzaklaşır; Güneydoğu Kanalı açılmasının kuzey kolu, ayrılma (hikâye tasarımı). |
-| iç denizin kuzey kıyısı | Doğu Havza Levhası / Kuzey Levhası | dalma (%54) | 1170 | +0.1 | Kuzey Levhası | Doğu Havza Levhası, Kuzey Levhası altına dalıyor (0.1 cm/yıl). Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal). |
-| Batı Okyanusu Levhası / Kutup Levhası | Batı Okyanusu Levhası / Kutup Levhası | okyanusal yakınlaşma (%58) | 1140 | -0.0 | Batı Okyanusu Levhası | [tasarım] Kutup Levhası, Batı Okyanusu Levhası altına dalıyor (0.0 cm/yıl). |
-| Batı Okyanusu Levhası / Güney Okyanusu Levhası | Batı Okyanusu Levhası / Güney Okyanusu Levhası | okyanusal yakınlaşma (%53) | 928 | +0.3 | Batı Okyanusu Levhası | [tasarım] Güney Okyanusu Levhası, Batı Okyanusu Levhası altına dalıyor (0.3 cm/yıl). |
-| Batı Okyanusu Levhası / Kutup Levhası | Batı Okyanusu Levhası / Kutup Levhası | okyanus dönüşüm fayı (%65) | 913 | -0.3 | — | [tasarım] Batı Okyanusu Levhası ile Kutup Levhası yan yana kayıyor. |
-| iç denizin kuzey kıyısı | Doğu Havza Levhası / Kuzey Levhası | okyanus dönüşüm fayı (%68) | 758 | -0.1 | — | Doğu Havza Levhası ile Kuzey Levhası yan yana kayıyor. Hikâyede: yanal (Transform), iç denizin kuzey kıyısı: Doğu Havza batıya 0,5 cm/yıl, sınıra paralel kayma baskın (karışık, yaklaşık %46 yanal). |
-| Güney Okyanusu Levhası / Orta Blok | Güney Okyanusu Levhası / Orta Blok | okyanus dönüşüm fayı (%100) | 727 | +0.7 | — | [tasarım] Güney Okyanusu Levhası ile Orta Blok yan yana kayıyor. |
-| Ada Hendeği | Ada Bloğu / Doğu Havza Levhası | dalma (%67) | 486 | +0.3 | Ada Bloğu | Doğu Havza Levhası, Ada Bloğu altına dalıyor (0.3 cm/yıl). Hikâyede: dalma (Subduction), Ada Hendeği: doğu iç deniz tabanı 6'nın altına dalıyor. |
-| Güneydoğu Kanalı'nın kuzey ucu | Doğu Dil Levhası / Orta Blok | okyanus sırtı (%100) | 342 | -4.3 | — | [tasarım] Doğu Dil Levhası ile Orta Blok birbirinden ayrılıyor (4.3 cm/yıl). |
-| Ada'nın çevresi | Ada Bloğu / Kuzey Levhası | kıta çarpışması (%60) | 251 | +0.6 | Kuzey Levhası | Ada Bloğu, Kuzey Levhası levhasına çarpıyor, altına giriyor (0.6 cm/yıl). Hikâyede: ayrılma (Divergent), Ada'nın çevresi: ada güneye çekilirken kuzey kolu ayrılma (yay ardı gerilmesi), batı ve doğu kolları yanal. |
-| Ada'nın çevresi | Ada Bloğu / Kuzey Levhası | dalma (%100) | 210 | +0.5 | Kuzey Levhası | Ada Bloğu, Kuzey Levhası altına dalıyor (0.5 cm/yıl). Hikâyede: ayrılma (Divergent), Ada'nın çevresi: ada güneye çekilirken kuzey kolu ayrılma (yay ardı gerilmesi), batı ve doğu kolları yanal. |
+| yakın yarıkürede Büyük Okyanus Güney Sırtı | Büyük Okyanus Levhası / Güney Okyanusu Levhası | okyanus sırtı (%67) | 16484 | -0.6 | — | Büyük Okyanus Levhası ile Güney Okyanusu Levhası birbirinden ayrılıyor (0.6 cm/yıl). Hikâyede: ayrılma ve dalma: yakın yarıkürede Büyük Okyanus Güney Sırtı; uzak yarıkürede Güney Levhası kutbun öbür yanında kuzeye ilerler ve Büyük Okyanus'un altına dalar. |
+| Batı Sırtı ve dönüşüm fayları | Batı Okyanusu Levhası / Kuzey Levhası | okyanus sırtı (%89) | 11466 | -1.7 | — | Batı Okyanusu Levhası ile Kuzey Levhası birbirinden ayrılıyor (1.7 cm/yıl). Hikâyede: ayrılma: Batı Sırtı ve dönüşüm fayları. |
+| Doğu Sırtı ve dönüşüm fayları | Büyük Okyanus Levhası / Doğu Okyanusu Levhası | okyanus sırtı (%96) | 10548 | -5.1 | — | Büyük Okyanus Levhası ile Doğu Okyanusu Levhası birbirinden ayrılıyor (5.1 cm/yıl). Hikâyede: ayrılma: Doğu Sırtı ve dönüşüm fayları. |
+| Batı Hendeği | Batı Okyanusu Levhası / Büyük Okyanus Levhası | dalma (%100) | 10492 | +2.8 | Batı Okyanusu Levhası | Büyük Okyanus Levhası, Batı Okyanusu Levhası altına dalıyor (2.8 cm/yıl). Hikâyede: dalma: Batı Hendeği; Büyük Okyanus, Batı Okyanusu'nun altına (uçlarında yanal). |
+| yakın yarıkürede Büyük Okyanus Güney Sırtı | Büyük Okyanus Levhası / Güney Okyanusu Levhası | dalma (%97) | 10237 | +1.1 | Güney Okyanusu Levhası | Büyük Okyanus Levhası, Güney Okyanusu Levhası altına dalıyor (1.1 cm/yıl). Hikâyede: ayrılma ve dalma: yakın yarıkürede Büyük Okyanus Güney Sırtı; uzak yarıkürede Güney Levhası kutbun öbür yanında kuzeye ilerler ve Büyük Okyanus'un altına dalar. |
+| Doğu Hendeği | Doğu Dil Levhası / Doğu Okyanusu Levhası | dalma (%74) | 6932 | +4.5 | Doğu Dil Levhası | Doğu Okyanusu Levhası, Doğu Dil Levhası altına dalıyor (4.5 cm/yıl). Hikâyede: dalma: Doğu Hendeği; Doğu Okyanusu, Doğu Dil'in altına. |
+| Kutup Sırtı ve dönüşüm fayları | Kutup Levhası / Kuzey Levhası | okyanus sırtı (%85) | 5919 | -0.4 | — | Kutup Levhası ile Kuzey Levhası birbirinden ayrılıyor (0.4 cm/yıl). Hikâyede: ayrılma: Kutup Sırtı ve dönüşüm fayları. |
+| Güney Sırtı (4'ün güneyi) ve dönüşüm fayları | Güney Okyanusu Levhası / Kuzey Levhası | okyanus sırtı (%97) | 5785 | -1.3 | — | Güney Okyanusu Levhası ile Kuzey Levhası birbirinden ayrılıyor (1.3 cm/yıl). Hikâyede: ayrılma: Güney Sırtı (4'ün güneyi) ve dönüşüm fayları. |
+| Batı ile Güney arası | Batı Okyanusu Levhası / Güney Okyanusu Levhası | okyanus sırtı (%53) | 4799 | -0.3 | — | Batı Okyanusu Levhası ile Güney Okyanusu Levhası birbirinden ayrılıyor (0.3 cm/yıl). Hikâyede: yanal ve ayrılma (seçimim): Batı ile Güney arası. |
+| Sarı Sıradağları | Kuzey Levhası / Orta Blok | dalma (%54) | 4211 | +2.2 | Kuzey Levhası | Orta Blok, Kuzey Levhası altına dalıyor (2.2 cm/yıl). Hikâyede: kıta çarpışması: Sarı Sıradağları; Orta Blok, Kuzey'in (4) altına giriyor; güneyde okyanus kabuğu dalıyor. |
+| Kutup Hendeği | Büyük Okyanus Levhası / Kutup Levhası | dalma (%99) | 4045 | +1.7 | Kutup Levhası | Büyük Okyanus Levhası, Kutup Levhası altına dalıyor (1.7 cm/yıl). Hikâyede: dalma: Kutup Hendeği; Büyük Okyanus, Kutup Levhası'nın altına. |
+| Doğu ile Güney arası | Doğu Okyanusu Levhası / Güney Okyanusu Levhası | okyanus dönüşüm fayı (%77) | 4014 | -0.5 | — | Doğu Okyanusu Levhası ile Güney Okyanusu Levhası yan yana kayıyor. Hikâyede: yanal ve ayrılma (seçimim): Doğu ile Güney arası. |
+| Doğu ile Kutup arası | Doğu Okyanusu Levhası / Kutup Levhası | okyanus dönüşüm fayı (%47) | 3685 | -0.9 | — | Doğu Okyanusu Levhası ile Kutup Levhası yan yana kayıyor. Hikâyede: karışık (seçimim): Doğu ile Kutup arası; Doğu Okyanusu batıya, Kutup kuzeye. |
+| Batı ile Kutup arası, üçlü kavşaklar arası | Batı Okyanusu Levhası / Kutup Levhası | okyanus dönüşüm fayı (%79) | 3468 | -0.2 | — | Batı Okyanusu Levhası ile Kutup Levhası yan yana kayıyor. Hikâyede: yanal ve ayrılma (seçimim): Batı ile Kutup arası, üçlü kavşaklar arası. |
+| Ada çevresi yay ardı gerilmesi | Ada Bloğu / Kuzey Levhası | okyanus sırtı (%39) | 3427 | -0.0 | — | Ada Bloğu ile Kuzey Levhası birbirinden ayrılıyor (0.0 cm/yıl). Hikâyede: ayrılma (kuzey kolu) ve yanal (yan kolları): Ada çevresi yay ardı gerilmesi. |
+| Doğu Havza'nın doğu kenarı | Doğu Dil Levhası / Doğu Havza Levhası | dalma (%53) | 3022 | +0.3 | Doğu Dil Levhası | Doğu Havza Levhası, Doğu Dil Levhası altına dalıyor (0.3 cm/yıl). Hikâyede: yanal ve yaklaşma: Doğu Havza'nın doğu kenarı; kuzeyde Doğu Dil'in saat yönü tersi dönüşü Havza'yı sıkıştırır. |
+| Kanal'ın güney kolu ve Kanal Fayı'nın ucu | Doğu Dil Levhası / Uzun Yarımada Bloğu | okyanus sırtı (%62) | 2886 | -2.6 | — | Doğu Dil Levhası ile Uzun Yarımada Bloğu birbirinden ayrılıyor (2.6 cm/yıl). Hikâyede: ayrılma ve yanal: Kanal'ın güney kolu ve Kanal Fayı'nın ucu. |
+| Kanal Fayı (Ölü Deniz benzeri) ve çekme havzaları | Orta Blok / Uzun Yarımada Bloğu | okyanus dönüşüm fayı (%40) | 2792 | -0.1 | — | Orta Blok ile Uzun Yarımada Bloğu yan yana kayıyor. Hikâyede: yanal: Kanal Fayı (Ölü Deniz benzeri) ve çekme havzaları. |
+| Mor Sıradağları | Doğu Dil Levhası / Kuzey Levhası | kıta çarpışması (%94) | 2671 | +1.7 | Kuzey Levhası | Doğu Dil Levhası, Kuzey Levhası levhasına çarpıyor, altına giriyor (1.7 cm/yıl). Hikâyede: kıta çarpışması: Mor Sıradağları; Doğu Dil, Kuzey'in (İnce Şerit) altına giriyor. |
+| Doğu Hendeği'nin kuzey kolu | Doğu Okyanusu Levhası / Kuzey Levhası | dalma (%100) | 2499 | +5.2 | Kuzey Levhası | Doğu Okyanusu Levhası, Kuzey Levhası altına dalıyor (5.2 cm/yıl). Hikâyede: dalma: Doğu Hendeği'nin kuzey kolu; Doğu Okyanusu, Kuzey'in altına (kuzey ucunda yanal). |
+| Doğu Hendeği'nin kuzey kolu | Doğu Okyanusu Levhası / Kuzey Levhası | dalma (%62) | 1944 | +2.5 | Kuzey Levhası | Doğu Okyanusu Levhası, Kuzey Levhası altına dalıyor (2.5 cm/yıl). Hikâyede: dalma: Doğu Hendeği'nin kuzey kolu; Doğu Okyanusu, Kuzey'in altına (kuzey ucunda yanal). |
+| iç denizin kuzey kıyısı, Doğu Havza batıya kayar | Doğu Havza Levhası / Kuzey Levhası | okyanus dönüşüm fayı (%33) | 1696 | +0.1 | — | Doğu Havza Levhası ile Kuzey Levhası yan yana kayıyor. Hikâyede: yanal: iç denizin kuzey kıyısı, Doğu Havza batıya kayar. |
+| Büyük Kaçış Fayı (kuzey kenarı, sol yanal) ve batı kenarı gerilmesi | Kaçış Bloğu / Kuzey Levhası | kıta yarığı (%63) | 1656 | -0.6 | — | Kaçış Bloğu ile Kuzey Levhası birbirinden ayrılıyor (0.6 cm/yıl). Hikâyede: yanal ve ayrılma: Büyük Kaçış Fayı (kuzey kenarı, sol yanal) ve batı kenarı gerilmesi. |
+| Ada Hendeği | Ada Bloğu / Doğu Havza Levhası | dalma (%79) | 1617 | +0.5 | Ada Bloğu | Doğu Havza Levhası, Ada Bloğu altına dalıyor (0.5 cm/yıl). Hikâyede: dalma: Ada Hendeği; Doğu Havza, Ada Bloğu'nun altına. |
+| Kutup Hendeği | Büyük Okyanus Levhası / Kutup Levhası | dalma (%90) | 1510 | +1.3 | Kutup Levhası | Büyük Okyanus Levhası, Kutup Levhası altına dalıyor (1.3 cm/yıl). Hikâyede: dalma: Kutup Hendeği; Büyük Okyanus, Kutup Levhası'nın altına. |
+| Mor Sıradağları | Doğu Dil Levhası / Kuzey Levhası | okyanus sırtı (%100) | 1354 | -2.1 | — | Doğu Dil Levhası ile Kuzey Levhası birbirinden ayrılıyor (2.1 cm/yıl). Hikâyede: kıta çarpışması: Mor Sıradağları; Doğu Dil, Kuzey'in (İnce Şerit) altına giriyor. |
+| Eşik Bloğu, Kuzey'in (2) altına | Eşik Bloğu / Kuzey Levhası | dalma (%60) | 1314 | +0.1 | Kuzey Levhası | Eşik Bloğu, Kuzey Levhası altına dalıyor (0.1 cm/yıl). Hikâyede: dalma (yavaş): Eşik Bloğu, Kuzey'in (2) altına; Dinar tipi kuşak; batı ucunda geri çekilme (ayrılma). |
+| Orta Blok'un kuzey kıyısı, Kanal açılmasının kuzey kolu | Doğu Havza Levhası / Orta Blok | kıta yarığı (%61) | 1271 | -0.6 | — | Doğu Havza Levhası ile Orta Blok birbirinden ayrılıyor (0.6 cm/yıl). Hikâyede: ayrılma ve yanal: Orta Blok'un kuzey kıyısı, Kanal açılmasının kuzey kolu. |
+| Güney Sırtı (Doğu Dil'in güneyi) | Doğu Dil Levhası / Güney Okyanusu Levhası | okyanus sırtı (%100) | 1167 | -2.4 | — | Doğu Dil Levhası ile Güney Okyanusu Levhası birbirinden ayrılıyor (2.4 cm/yıl). Hikâyede: ayrılma: Güney Sırtı (Doğu Dil'in güneyi). |
+| Doğu Hendeği | Doğu Okyanusu Levhası / Kaçış Bloğu | dalma (%86) | 1140 | +5.2 | Kaçış Bloğu | Doğu Okyanusu Levhası, Kaçış Bloğu altına dalıyor (5.2 cm/yıl). Hikâyede: dalma: Doğu Hendeği; Doğu Okyanusu, Kaçış Bloğu'nun altına (kıyıya paralel kesimde yanal). |
+| Güneydoğu Kanalı (8 MYÖ'den beri okyanus kabuğu) | Doğu Dil Levhası / Orta Blok | okyanus sırtı (%100) | 894 | -4.0 | — | Doğu Dil Levhası ile Orta Blok birbirinden ayrılıyor (4.0 cm/yıl). Hikâyede: ayrılma: Güneydoğu Kanalı (8 MYÖ'den beri okyanus kabuğu). |
+| Eşik'in doğu kenarı | Doğu Havza Levhası / Eşik Bloğu | okyanus dönüşüm fayı (%73) | 828 | -0.1 | — | Doğu Havza Levhası ile Eşik Bloğu yan yana kayıyor. Hikâyede: yanal ve ayrılma: Eşik'in doğu kenarı. |
+| Eşik ile Ada arası sığ yay ardı havzası | Ada Bloğu / Eşik Bloğu | okyanus dönüşüm fayı (%60) | 252 | -0.3 | — | Ada Bloğu ile Eşik Bloğu yan yana kayıyor. Hikâyede: ayrılma ve yanal: Eşik ile Ada arası sığ yay ardı havzası. |
+| Orta Blok'un kuzey kıyısı, Kanal açılmasının kuzey kolu | Doğu Havza Levhası / Orta Blok | dalma (%100) | 196 | +1.6 | Orta Blok | Doğu Havza Levhası, Orta Blok altına dalıyor (1.6 cm/yıl). Hikâyede: ayrılma ve yanal: Orta Blok'un kuzey kıyısı, Kanal açılmasının kuzey kolu. |
+| iç denizin kuzey kıyısı, Doğu Havza batıya kayar | Doğu Havza Levhası / Kuzey Levhası | okyanus sırtı (%76) | 193 | -0.3 | — | Doğu Havza Levhası ile Kuzey Levhası birbirinden ayrılıyor (0.3 cm/yıl). Hikâyede: yanal: iç denizin kuzey kıyısı, Doğu Havza batıya kayar. |
+| Güneydoğu Kanalı (8 MYÖ'den beri okyanus kabuğu) | Doğu Dil Levhası / Orta Blok | okyanus sırtı (%100) | 182 | -2.1 | — | Doğu Dil Levhası ile Orta Blok birbirinden ayrılıyor (2.1 cm/yıl). Hikâyede: ayrılma: Güneydoğu Kanalı (8 MYÖ'den beri okyanus kabuğu). |
 
 ## 5. Amaçlanan tür ile Bird sınıfı
 
-Sahibin `sinirlar_hikaye.json`'undaki tür ile yeni hızlardan hesaplanan Bird sınıfı, levha çifti başına; yalnız sahibin görüntüsünde çizili kesimler sayıldı ('görüntüde km'), görüntü dışındaki uzantı ayrı. 'uyum' = amaçlanan türe uyan sınıfların uzunluk payı (kıta çarpışmasında CCB ve kıyı kesimindeki SUB uyar). Hikâyenin kuralı: ayrılırsa **tablo esas alınır**, fark not edilir.
+Sahibin `sinirlar.json`'undaki amaçlanan türler ile bu modelin Bird sınıfı, sınır başına. Uyum = paketin seçtiği kesimde (kara: en az bir yanı kara olan adımlar; deniz: iki yanı deniz; hepsi) amaçlanan türlerden birine düşen adımların uzunluk payı (ayrılma = OSR, CRB; yanal = OTF, CTF; yaklaşma = SUB, OCB, CCB). 'paket' sütunu sahibin kendi ölçümü. Uzunluk ağırlıklı uyum bu modelde **0.91** (paket 0,91). Hikâyenin kuralı: ayrılırsa **tablo esas alınır**, fark not edilir.
 
-| levhalar | amaçlanan | Bird baskın | uyum | görüntüde km | dışarıda km | sınıf payları |
+| levhalar | hikâyedeki tür | kesim | km | uyum | paket | sınıf payları |
 |---|---|---|---|---|---|---|
-| Batı Okyanusu Levhası / Kutup Levhası | yanal | — (yer tutucu, çizilmedi) | — | 0 | 2054 | — |
-| Batı Okyanusu Levhası / Güney Okyanusu Levhası | ayrılma | — (yer tutucu, çizilmedi) | — | 0 | 5670 | — |
-| Kuzey Levhası / Kutup Levhası | ayrılma | — (yer tutucu, çizilmedi) | — | 0 | 6152 | — |
-| Doğu Okyanusu Levhası / Güney Okyanusu Levhası | dalma | — (yer tutucu, çizilmedi) | — | 0 | 9079 | — |
-| Kuzey Levhası / Batı Okyanusu Levhası | ayrılma | — (yer tutucu, çizilmedi) | — | 0 | 17188 | — |
-| Kuzey Levhası / Doğu Okyanusu Levhası | dalma | dalma | %83 | 5689 | 498 | SUB %83, CRB %7, OTF %5, OSR %4, CTF %2 |
-| Doğu Dil Levhası / Doğu Okyanusu Levhası | dalma | dalma | %74 | 5787 | 1056 | SUB %74, OTF %26 |
-| Kuzey Levhası / Güney Okyanusu Levhası | ayrılma | — (yer tutucu, çizilmedi) | — | 0 | 11807 | — |
-| Kuzey Levhası / Ada Bloğu | ayrılma | okyanus sırtı | %43 | 2554 | 0 | OSR %37, OTF %28, SUB %21, CCB %8, CRB %6 |
-| Doğu Dil Levhası / Uzun Yarımada Bloğu | ayrılma | okyanus sırtı | %71 | 3506 | 55 | OSR %66, OTF %20, SUB %6, CRB %5, CCB %2, CTF %1 |
-| Kuzey Levhası / Doğu Dil Levhası | kıta çarpışması | kıta çarpışması | %100 | 2691 | 0 | CCB %94, SUB %6 |
-| Doğu Okyanusu Levhası / Kutup Levhası | dalma | okyanusal yakınlaşma | %100 | 109 | 1547 | OCB %100 |
-| Kuzey Levhası / Orta Blok | kıta çarpışması | kıta çarpışması | %100 | 3736 | 1453 | CCB %52, SUB %48 |
-| Kuzey Levhası / Doğu Havza Levhası | yanal | dalma | %36 | 3271 | 393 | SUB %36, OTF %22, OSR %15, CTF %14, CRB %13 |
-| Doğu Dil Levhası / Doğu Havza Levhası | yanal | dalma | %39 | 3059 | 0 | SUB %48, CTF %20, OTF %20, CRB %9, OSR %4 |
-| Orta Blok / Uzun Yarımada Bloğu | yanal | okyanus dönüşüm fayı | %64 | 3239 | 56 | OTF %54, OSR %12, SUB %10, CTF %10, CRB %9, CCB %5 |
-| Ada Bloğu / Doğu Havza Levhası | dalma | dalma | %63 | 2445 | 218 | SUB %63, OTF %37 |
-| Doğu Dil Levhası / Güney Okyanusu Levhası | ayrılma | — (yer tutucu, çizilmedi) | — | 0 | 0 | — |
-| Orta Blok / Doğu Havza Levhası | ayrılma | kıta yarığı | %61 | 1244 | 117 | CRB %61, CTF %17, OTF %13, SUB %9 |
-| Orta Blok / Güney Okyanusu Levhası | ayrılma | — (yer tutucu, çizilmedi) | — | 0 | 727 | — |
-| Doğu Dil Levhası / Orta Blok | ayrılma | okyanus sırtı | %100 | 189 | 415 | OSR %100 |
+| Güney Okyanusu Levhası / Büyük Okyanus Levhası | ayrılma ve dalma | hepsi | 26721 | %91 | %99 | SUB %49, OSR %42, PAS %6, OTF %3 |
+| Kuzey Levhası / Batı Okyanusu Levhası | ayrılma | hepsi | 11466 | %100 | %100 | OSR %89, OTF %11 |
+| Batı Okyanusu Levhası / Büyük Okyanus Levhası | dalma | hepsi | 10594 | %100 | %96 | SUB %100 |
+| Doğu Okyanusu Levhası / Büyük Okyanus Levhası | ayrılma | hepsi | 10548 | %100 | %100 | OSR %96, OTF %4 |
+| Kuzey Levhası / Kutup Levhası | ayrılma | hepsi | 5919 | %96 | %92 | OSR %85, OTF %11, SUB %4 |
+| Doğu Dil Levhası / Doğu Okyanusu Levhası | dalma | hepsi | 6933 | %74 | %81 | SUB %74, OTF %25, OSR %2 |
+| Kuzey Levhası / Güney Okyanusu Levhası | ayrılma | hepsi | 5785 | %100 | %98 | OSR %97, OTF %3 |
+| Kutup Levhası / Büyük Okyanus Levhası | dalma | hepsi | 5556 | %96 | %90 | SUB %96, OTF %4 |
+| Batı Okyanusu Levhası / Güney Okyanusu Levhası | yanal ve ayrılma (seçimim) | hepsi | 4799 | %65 | %69 | OSR %53, OCB %35, OTF %13 |
+| Kuzey Levhası / Doğu Dil Levhası | kıta çarpışması | kara | 2561 | %100 | %80 | CCB %98, SUB %2 |
+| Kuzey Levhası / Doğu Okyanusu Levhası | dalma | hepsi | 4443 | %90 | %94 | SUB %84, CRB %7, OTF %5, OSR %4, CTF %1 |
+| Kuzey Levhası / Orta Blok | kıta çarpışması | kara | 1994 | %100 | %82 | CCB %97, SUB %3 |
+| Kuzey Levhası / Ada Bloğu | ayrılma (kuzey kolu) ve yanal (yan kolları) | hepsi | 3427 | %63 | %73 | OSR %39, SUB %32, OTF %21, CCB %5, CRB %3 |
+| Doğu Okyanusu Levhası / Kutup Levhası | karışık (seçimim) | hepsi | 3685 | %100 | %99 | OTF %47, OSR %43, OCB %10 |
+| Doğu Dil Levhası / Doğu Havza Levhası | yanal ve yaklaşma | hepsi | 3023 | %89 | %81 | SUB %53, OTF %22, CTF %15, CRB %11 |
+| Doğu Dil Levhası / Uzun Yarımada Bloğu | ayrılma ve yanal | hepsi | 2886 | %100 | %72 | OSR %62, OTF %23, CRB %9, CTF %6 |
+| Batı Okyanusu Levhası / Kutup Levhası | yanal ve ayrılma (seçimim) | hepsi | 3591 | %94 | %93 | OTF %76, OSR %18, OCB %6 |
+| Orta Blok / Uzun Yarımada Bloğu | yanal | hepsi | 2792 | %76 | %86 | OTF %40, CTF %16, SUB %16, OSR %14, CCB %8, CRB %6 |
+| Doğu Okyanusu Levhası / Güney Okyanusu Levhası | yanal ve ayrılma (seçimim) | hepsi | 4014 | %94 | %96 | OTF %77, OSR %16, OCB %6 |
+| Kuzey Levhası / Doğu Havza Levhası | yanal | hepsi | 1888 | %49 | %61 | OTF %30, SUB %29, CTF %19, CRB %14, OSR %8 |
+| Doğu Dil Levhası / Güney Okyanusu Levhası | ayrılma | hepsi | 1167 | %100 | %83 | OSR %100 |
+| Kuzey Levhası / Kaçış Bloğu | yanal ve ayrılma | kara | 1546 | %86 | %93 | CRB %68, CTF %18, CCB %14 |
+| Orta Blok / Doğu Havza Levhası | ayrılma ve yanal | hepsi | 1467 | %79 | %83 | CRB %53, SUB %21, CTF %15, OTF %11 |
+| Kuzey Levhası / Eşik Bloğu | dalma (yavaş) | hepsi | 1314 | %72 | %88 | SUB %60, CTF %24, CRB %12, OTF %4 |
+| Ada Bloğu / Doğu Havza Levhası | dalma | hepsi | 1617 | %79 | %94 | SUB %79, OTF %21 |
+| Doğu Okyanusu Levhası / Kaçış Bloğu | dalma | hepsi | 1140 | %91 | %87 | SUB %86, CRB %9, CTF %4 |
+| Doğu Dil Levhası / Orta Blok | ayrılma | hepsi | 1076 | %100 | %80 | OSR %100 |
+| Doğu Havza Levhası / Eşik Bloğu | yanal ve ayrılma | hepsi | 828 | %100 | %52 | OTF %73, OSR %20, CTF %7 |
+| Ada Bloğu / Eşik Bloğu | ayrılma ve yanal | hepsi | 252 | %100 | %100 | OTF %60, OSR %40 |
 
 ## 6. Dağlar ve yer şekilleri (kıta)
 
@@ -156,36 +170,39 @@ Sahibin yer adları (HIKAYE.md, atlas enlem ve boylamı; ad yerleri, sıradağla
 
 ## 7. Tarih (eskiden yeniye)
 
-Ayrıntı ve tek tek olaylar `HIKAYE.md`'de.
+Sahibin `tarih.json`'undan; 13 dönem, 119 olay. Olaylar `ozet.json`'da.
 
-1. **3400-2500 MYÖ**: Kalkanların doğuşu: Ak Kalkan (1'in kuzeyi), Boz Kalkan (2'nin doğusu), Kır Çekirdeği (2'nin batısı), Kızıl Kalkan (3'ün ortası).
-2. **2100-1700 MYÖ**: Kaynak orojenleri: Kır Çekirdeği ile Boz Kalkan birleşir; 2'nin içi tek parça olur.
-3. **1150-750 MYÖ**: İlk Birlik süper kıtası; 1'in batısında Ulu Dağlar. Parçalanınca 1 ile 2 arasında Ata Okyanusu açılır.
-4. **750-520 MYÖ**: İki büyük buzullaşma; Ata Okyanusu kıyılarında kalın çökeller.
-5. **520-400 MYÖ**: Mavi orojeni: Ata Okyanusu kapanır, 430 MYÖ'de 1 ile 2 çarpışır (Mavi Dağlar, Kaledonya benzeri).
-6. **400-290 MYÖ**: Köz orojeni: Güney Kıtası çarpar, 4'ün temeli kıvrılır; Büyük Birlik. Doğuda Mor Okyanusu kaması açık kalır.
-7. **290-200 MYÖ**: İnce Şerit Güney Kıtası'ndan kopup 210 MYÖ'de 2'nin güneyine yapışır; 252 MYÖ Kuzey Tuzakları.
-8. **200-130 MYÖ**: Büyük Birlik parçalanır: Batı ve Güney okyanusları açılır; 3, 5 ve 7'yi taşıyan Doğu Parça kuzeye yola çıkar.
-9. **130-85 MYÖ**: Makas açılması: 4 ve 6, 1'den ayrılıp ~29° saat yönünde döner; iç denizin batısı açılır, Köprü Dağları başlar.
-10. **85-50 MYÖ**: Kuzeye koşu: Doğu Parça yılda ~6,5 cm ilerler; 66 MYÖ Kızıl Basamaklar; Doğu Okyanusu 3'ün altına dalmaya başlar.
-11. **50-25 MYÖ**: Mor çarpışması: 3, 2'nin altına girer (Mor Sıradağları, Şerit Yaylası); Tuzak Çanağı kalkar; doğu iç deniz kuşatılır.
-12. **25-2,6 MYÖ**: İç deniz evresi: Ada Hendeği, 6 güneye çekilir; 5 kopar ve 8 MYÖ'de 4'e çarpar (Sarı Sıradağları); 12 MYÖ Kaynak eşiği iç denizin nemini Tuzak Çanağı'ndan keser (bozkırın sebebi); 7 Kanal Fayı boyunca kayar; 6 MYÖ Doğu Hendeği'nin güneyi tortuyla dolar; 3 MYÖ Köprü Kıstağı kapanır.
-13. **2,6-0 MYÖ**: Buzul çağları; bugün iki etkin çarpışma (3 ile 2, 5 ile 4), bir yanal fay, bir yay ardı gerilmesi, bir yarık.
+1. **3400-2500 MYÖ, Kalkanların doğuşu**: Kıtanın en eski kabuğu dört ayrı çekirdekte oluştu. Bugün 1'in kuzeyinde Ak Kalkan, 2'nin kuzeyinde ve kenarlarında Boz Kalkan, 2'nin ortasında (Tuzak Çanağı'nın altında) Kır Çekirdeği ve 3'ün ortasında Kızıl Kalkan bu dönemin kayalarını taşır. Bu çekirdekler o zaman birbirinden binlerce kilometre uzaktı. Hepsi kalın, soğuk ve yüzer bir kök geliştirdi; sonraki üç milyar yıl boyunca hemen hiç deforme olmamalarının nedeni bu köktür. Ak ve Boz bugün düz, alçak ve buzulların kazıdığı göllerle dolu ovalardır; Kır Çekirdeği Tuzak Çanağı'nın tabanı olarak bütün halinde yükseltildi, Kızıl Kalkan bazalt örtünün altındadır.
+2. **2100-1700 MYÖ, Kaynak orojenleri**: Kır Çekirdeği ile Boz Kalkan arasındaki dar Kaynak Okyanusu, Boz'un altına dalarak kapandı ve 2'nin bugünkü iç kısmı tek parça oldu. Ak Kalkan'ın güney kenarına da yaylar ve küçük kıta parçaları eklendi. Bu dönemin sıradağları çoktan aşındı; izleri yalnız Kır'ın batısında kuzey güney (Kaynak Sırası) ve kuzeyinde doğu batı (Uzak Sıra ve Çanak Sıraları) uzanan hafif sırtlar, göl dizileri ve nehirlerin aniden yön değiştirdiği yerlerde görülür.
+3. **1300-750 MYÖ, İlk Birlik**: Kuzey çekirdekleri (Ak, Boz ve Kır), Kızıl Kalkan'ı taşıyan Güney Kıtası ve küçük Batı Kıtası İlk Birlik adını verdiğim bir süper kıtada toplandı. Batı Kıtası 1'in batı kenarına çarptı ve bugünkü batı kıyısına paralel uzun bir çarpışma kuşağı yükseldi: Ulu Dağlar. Süper kıta 800 ile 750 milyon yıl önce parçalandığında 1 ile 2 arasında Ata Okyanusu açıldı. Ulu Dağlar bugün 1'in batısında yuvarlak sırtlı, 1300 metreyi pek aşmayan eski dağlardır.
+4. **750-520 MYÖ, Buz ve Ata Okyanusu**: Ata Okyanusu genişlerken iki büyük buzullaşma oldu ve buzullar tropik enlemlere kadar indi. 1 ve 2'nin edilgen kenarlarında kalın kıyı çökelleri birikti. Bu çökeller sonraki çarpışmada Mavi Dağlar'ın kıvrımlı kayalarını oluşturacaktı.
+5. **520-400 MYÖ, Mavi orojeni**: Ata Okyanusu 2'nin batı kenarının altına dalarak kapanmaya başladı. Önce okyanus içi yaylar, sonra küçük kıta parçaları 2'ye eklendi. 430 milyon yıl önce 1 ile 2 çarpıştı ve mavi çizgi boyunca Kaledonya benzeri bir sıradağ yükseldi. Bu dikiş bugün de kabuğun en zayıf yerlerinden biri: kuzey kıyıdaki dar ve uzun girinti, buzulların bu eski zayıflık hattını oyarak açtığı bir fiyorttur. Mavi Dağlar sonraki dönemlerde birkaç kez hafifçe yeniden yükseldi ve bugün 1500 ile 1800 metrelik yaylalar halinde duruyor.
+6. **400-290 MYÖ, Köz orojeni ve Büyük Birlik**: Kuzey Kıtası'nın güneyindeki Orta Okyanus, güneyden gelen Güney Kıtası'nın önünde kapandı. Okyanus kapanırken araya sıkışan yaylar ve kıta parçaları 1'in güney kenarına eklendi; bugünkü 4'ün temeli bu parçalardan oluşur. 320 milyon yıl önce Güney Kıtası çarptı ve Köz orojeni yükseldi. Böylece Büyük Birlik süper kıtası oluştu. Çarpışma batıdan başladığı için doğuda kapanmayan kama biçimli bir okyanus kaldı: Mor Okyanusu. 4'ün içindeki granit masifleri ve yuvarlak tepeler bu dağların aşınmış kökleridir. Ön ülke havzalarında, o zaman ekvatorda olan bataklıklarda kalın kömür katmanları birikti. Büyük Birlik'i dünya okyanusu (Büyük Okyanus) çevreliyordu.
+7. **290-200 MYÖ, Mor kaması ve İnce Şerit**: Büyük Birlik'in içi kurak ve sıcaktı; kızıl kumtaşları ve tuz gölleri yaygındı. Mor Okyanusu'nun güney kıyısında, Güney Kıtası'nın kenarından uzun ve ince bir kıta şeridi koptu. Arkasında Yeni Mor Okyanusu açılırken önündeki Eski Mor Okyanusu 2'nin altına daldı. İnce Şerit 210 milyon yıl önce 2'nin güney kenarına yapıştı. Bugünkü Şerit Yaylası'nın kabuğu çoğunlukla bu şerittir; yaylanın içindeki doğu batı uzanan sırtlar bu eski dikişlerin yeniden sıkışmasıdır. 252 milyon yıl önce 2'nin kuzeyinde büyük bir bazalt püskürmesi oldu; o dönemde canlıların büyük kısmı yok oldu. Kuzey Tuzakları'nın kalın kesimi bugün Boz Kalkan'ın üzerinde, Tuzak Çanağı'nın kuzeyinde basamaklı bir bazalt yaylasıdır; ince akıntıları çanağın tabanında, Kır Çekirdeği'nin üstünde genç çökellerin altında kalır (çanağın adı buradan).
+8. **200-130 MYÖ, Büyük Birlik'in parçalanması**: Süper kıta batıdan ve güneyden yarıldı. 190 milyon yıl önce 1 ile 4'ün batısında, eski Ulu dikişinin batısından Batı Kıtası koptu ve Batı Okyanusu açılmaya başladı; batı kıyıları o zamandan beri sakin, geniş sahanlıklı edilgen kenarlardır. Batı Kıtası gerilerek inceldi; bugün Batı Okyanusu sırtının ötesinde, çoğu deniz altında kalan Batı Platosu'dur. 160 milyon yıl önce Güney Kıtası 4'ten ayrıldı ve Güney Okyanusu açıldı; Güney Kıtası da yarılmalarla inceldi ve bugün güneyde, Güney Sırtı'nın ötesinde, yaklaşık 30 ile 73°G arasında çoğu deniz altında kalan bir kıtadır (Zealandia benzeri). Aynı sıralarda kuzeyde Büyük Okyanus ile Kutup Levhası arasındaki sırt kuzey kenarın hendeğine vardı; kuzey kenarındaki dalma durdu ve kuzey kıyısı edilgen kenar oldu. 150 milyon yıl önce Güney Kıtası'nın kuzeydoğusundan 3, 5 ve 7'yi taşıyan bir parça koptu ve kuzeye, Yeni Mor Okyanusu'na doğru yola çıktı. Yeni Mor Okyanusu'nun kuzey kenarı İnce Şerit'in altına dalmaya başladı ve 2'nin güney kenarında And tipi bir volkan sırası yükseldi.
+9. **130-85 MYÖ, Makas açılması**: 4, 6 ile birlikte 1'den ayrıldı. Açılma bir makas gibiydi: dönme merkezi batı körfezinin batı ucundaydı ve 4, 45 milyon yılda yaklaşık 29° saat yönünde döndü. İç denizin batısı ile batı körfezi doğuya doğru genişleyen bir kama olarak açıldı; doğuda okyanus kabuğu oluştu, batıda kabuk yalnız inceldi. Bu dönüş batıdaki kara köprüsünü sıkıştırdı: dönme merkezinin öbür yanında kalan köprüde 95 milyon yıl önce Köprü Dağları yükselmeye başladı. 1'in iç denize bakan kıyıları yarık omzu olarak yükseldi.
+10. **85-50 MYÖ, Kuzeye koşu**: 3, 5 ve 7'yi taşıyan Doğu Parça Yeni Mor Okyanusu'nu hızla geçti. En hızlı olduğu 66 ile 50 milyon yıl arasında yılda yaklaşık 6,5 cm ilerledi. 66 milyon yıl önce bir sıcak noktanın üzerinden geçti: 3'ün ortası taşkın bazaltlarıyla örtüldü ve bugünkü Kızıl Basamaklar oluştu. Bu sırada Doğu Okyanusu 3'ün doğu kenarının altına dalmaya başladı. Köprü Dağları bu dönemde en yüksek haline ulaştı.
+11. **50-25 MYÖ, Mor çarpışması**: 3, 2'ye (İnce Şerit'in güney kenarına) önce doğu ucundan, yaklaşık 50 milyon yıl önce çarptı. Çarpışma batıya doğru ilerledi ve 35 milyon yıl önce batı ucuna ulaştı. 3 saat yönünün tersine yavaşça dönerek geldiği için doğu ucu hep daha hızlı sıkıştı. 3'ün kuzey kenarı 2'nin altına daldı ve yaklaşık 1000 km genişliğinde ince ve sıcak bir kıta kenarı bu dalmada kayboldu. İnce olduğu için dalmaya direnmedi ve kabuk az kalınlaştı: çarpışma dar bir Mor Sıradağları kuşağı (bugün en yüksek doruk 6,4 km, sırt boyunca çoğunlukla 4 ile 5 km; atlasın yaklaşık 10 km'lik hücrelerinde doruk 5,5 km) ve arkasında 1 km dolayında alçak bir yayla (Şerit Yaylası) yükseltti; Kafkas ölçeğinde, Himalaya ölçeğinde değil. Sıkışmanın küçük bir kısmı kuzeye iletildi ve Uzak Sıra eski dikişler boyunca yeniden yükseldi. Batı ucu yavaş kapandığı için orada kapanmamış bir deniz kolu kaldı: bugünkü üçgen koy. Yeni Mor Okyanusu'nun 3'ün batısında kalan parçası kuşatıldı; doğu iç denizin tabanı bu eski okyanusun kalıntısıdır: bugünkü Doğu Havzası (en derin yaklaşık 3,4 km).
+12. **25-2,6 MYÖ, İç deniz evresi**: Doğu iç denizin okyanus tabanı 6'nın altına dalmaya başladı ve dalan levha güneye doğru geri çekildi. Üstteki 6 gerildi; parmak biçimli yarımadaları ve aralarındaki körfezler bu gerilmenin yükselmiş bloklar ile çöküntüler halindeki izidir. 6, 4'ten koparak güneye kaydı ve güney açığında küçük volkan adaları yükseldi. Aynı dönemde 4'ün doğu kenarının altına dalan levhanın çekişi 5'i batıya sürükledi: 5, 22 milyon yıl önce 3'ten koptu ve arkasında güneydoğu kanalı yarık olarak açıldı. Kanalın kuzeyinde 8 milyon yıldan beri okyanus kabuğu oluşuyor. 5 dönerek ilerlediği için güney ucu önce, yaklaşık 8 milyon yıl önce 4'e çarptı; Sarı Sıradağları en yüksek güney orta kesimdedir ve kuzeye doğru alçalır. 5'in güney ucu kanal fayı boyunca kesildi ve kuzeybatıya sürüklenen 7 oldu. 7, 5'e sıkışarak bastırdığı için dar ve dik bir dağ sırtı taşır; kuzeyindeki dar girinti ilerlemeden kalmış bir yarık koludur.
+13. **2-0 MYÖ, Buzul çağları ve bugün**: Kuzeyde, 40. enlemin üstünde büyük buz örtüleri defalarca ilerleyip çekildi. 1 ve 2'nin kuzeyi buzla kazındı: sayısız küçük göl, fiyortlar, sürüklenmiş kaya örtüsü. Mor Sıradağları, Uzak Sıra ve Sarı Sıradağları'nda dağ buzulları vadileri derinleştirdi. Deniz seviyesi buzul dönemlerinde 120 metreye kadar düştü; son buzul çağından sonra yükselen deniz 4'ün güney kıyısındaki dallı nehir vadilerini boğarak bugünkü girintili kıyıyı yarattı. Bugün iki çarpışma etkin: 3, 2'nin altına; 5, 4'ün altına giriyor. 3 milyon yıl önce kapanan Köprü Kıstağı 1 ile 4'ü karadan bağlar ve iç denizin batı çıkışını kapatır.
 
 ## 8. Açık kararlar
 
-- Uzak okyanus levhalarının (8-11) yeri ve Büyük Okyanus'un hızı tasarım; hikâyede yer tutucu.
-- Kaçış Bloğu (2'nin güneydoğu köşesi, doğuya 1,2 cm/yıl) çok küçük olduğu için levha haritasında yok (hikâye kararı).
-- Doğu Dil Levhası dönerek ilerliyor (doğu ucu ~2,4, batı ucu ~1,2 cm/yıl); modelde Euler vektörüne 0,3°/My dönme eklendi.
+- Doğu Okyanusu Levhası'nın hız tohumu (25°K 62°D) sahibin tuvalinde Büyük Okyanus'a düşüyor; hız yine o noktada verilmiş sayıldı (paketin Euler vektörüyle aynı), etiket levhanın içine kondu.
+- 400 MYÖ'den eski bütün konumlar şematik; batık kıtaların (Batı Platosu, Güney Kıtası) derinliği belirlenmedi (PAKET.md).
+- Doğu Dil Levhası dönerek ilerliyor (doğu ucu ~2,4, batı ucu ~1,2 cm/yıl); Euler vektörüne 0,3°/My dönme eklendi. Eşik Bloğu da 0,3°/My döner.
 
 ## 9. Dosyalar
 
-- `../../girdi/tektonik/HIKAYE.md`: hikâyenin tamamı: dönemler, olaylar (sahibin)
+- `../../girdi/tektonik/PAKET.md`: sahibin son tektonik paketi: dosyalar, bloklar, düzeltilen çelişkiler, seçimler
+- `../../girdi/tektonik/tarih.json`: dönemler, olaylar, sınır çizelgesi, eski okyanuslar, yer şekilleri (tek kaynak olaylar.py)
+- `../../girdi/tektonik/gecmis/gecmis.geojson`: 91 yaş için geri kurgu: bloklar, okyanus adları, sırtlar, hendekler
+- `../../girdi/tektonik/HIKAYE.md`: önceki paketin hikâye metni ve yer adları tablosu (yer adları buradan okunur)
 - `gorsel/levha_dunya.png`: tüm gezegen, Equal Earth
 - `gorsel/levha_kure.png`: iki küre görünümü
 - `gorsel/levha_haritasi.png`: kıta ayrıntısı, zaman çizelgesi
 - `sinirlar.geojson`: her sınır adımı bir LineString; özellikler: sinir, sol, sag, sinif, ust, yaklasma, yanal, km, goruntude
-- `levha_kimlik.png`: kaynak çözünürlüğünde ızgara (4096×2048, satır 0 = 90°K), değer = levha kimliği
+- `levha_kimlik.png`: model ızgarası (0,1°; 3600×1800, satır 0 = 90°K), değer = levha kimliği; ön yay kuralı uygulanmış
 - `levhalar.json`: levha alanları, Euler kutupları, amaçlanan türle karşılaştırma
-- `../../girdi/tektonik/`: sahibin girdileri (levha_kimlik_8k.png, levhalar_hikaye.json, sinirlar_hikaye.json), 16k kaydı, uzak okyanus levhaları
+- `../../girdi/tektonik/`: sahibin girdileri (levha_kimlik_tuval.png, levhalar.json, sinirlar.json, okyanus_tabani_yasi_tuval.png, bloklar/), 16k kaydı
 - `README.md`: kararların tarihçesi (geçersiz eski hikâye belge/gecmis/GUNLUK.md'de)
