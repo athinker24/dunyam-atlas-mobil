@@ -10,7 +10,7 @@ arayüzle gerçek veriden bir Gerçek Dünya atlası.
 |---|---|---|
 | `uygulama/` | telefona kurulan uygulama (PWA) | `uygulama/README.md` |
 | `data/` | uygulamanın okuduğu veri; yalnız üreticiler yazar | |
-| `girdi/` | sahibin girdileri: dünya parametreleri, akıntılar, arazi, tektonik hikâye | `girdi/tektonik/HIKAYE.md` |
+| `girdi/` | sahibin girdileri: dünya parametreleri, akıntılar, arazi, tektonik paket | `girdi/tektonik/PAKET.md`, `tarih.json` |
 | `uretim/<katman>/` | üreticiler: `iklim`, `tektonik`, `buzul`, `su`, `kaya`, `bitki`, `toprak`, `tarim`, `hayvan`, `maden`, `gorunum`, `ortak` | her klasörün `README.md`'si |
 | `gercek/` | Gerçek Dünya atlası | `gercek/README.md` |
 | `belge/` | araştırma belgeleri ve geçmiş arşivi | |

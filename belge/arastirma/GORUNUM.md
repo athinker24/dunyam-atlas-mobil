@@ -14,7 +14,7 @@ arazi örtüsü ve yerleşim desenine göre "karakter türleri" haritalanır ve 
 
 Dünyam'da olanlar: iklim (Köppen, kuraklık, kar ayları), bitki örtüsü (16 biyom), toprak (15 tür; Leptosol ve "buz ve çıplak
 kaya" kayalığa işaret eder), su (nehir, göl, delta, kapalı havza), yükseklik (~0,033° ince ızgara, sahibin 16k haritası),
-buzul geçmişi (`uretim/buzul/README.md`), tektonik model ve hikâyesi (`girdi/tektonik/HIKAYE.md`, yerler ve yaşlarla).
+buzul geçmişi (`uretim/buzul/README.md`), tektonik model ve hikâyesi (o zaman `girdi/tektonik/HIKAYE.md`; 18 Aralık'tan beri `girdi/tektonik/tarih.json`, yerler `yer_adlari`'nda).
 
 Eksikler, etki sırasıyla: **(1)** yer şekli sınıfı (veri var, sınıflama yok), **(2)** kaya türü, **(3)** yüzey çökelleri,
 **(4)** kayalık oranı ve toprak kalınlığı, **(5)** bitki örtüsünün yapısı, **(6)** özel yer şekilleri (bileşimden çıkar),
@@ -63,7 +63,7 @@ Karstlaşabilir karbonat buzsuz karanın %15,2'si (WOKAM, Goldscheider vd. 2020)
 
 **Tektonik ortamdan kaya türü (genel jeoloji):**
 
-| ortam | baskın kaya | Dünyam'daki karşılığı (HIKAYE.md) |
+| ortam | baskın kaya | Dünyam'daki karşılığı (o zamanki HIKAYE.md; bugün `tarih.json`) |
 |---|---|---|
 | kalkan (eski kıta çekirdeği, açıkta) | granit, gnays (metamorfik + asit plütonik) | Ak Kalkan (3400 MYÖ granit ve gnays), Boz Kalkan |
 | platform (çekirdek üstü örtü) | yatay kumtaşı, şeyl, kireçtaşı | Kır Çekirdeği çevresi |
@@ -112,7 +112,7 @@ tarım), kum denizi, tuzla, buzul moreni, alüvyon ovası.
 
 **Dünyam'da bir çelişki var:** `uretim/buzul/README.md`'ye göre ovalarda kıta buz örtüsü yok ("motorun kurallarıyla çıkmıyor; sahibi
 yapay bir örtü istemedi"), yalnız dağ buzulları (buzul çağında karanın %6,7'si; 60°K'de kar çizgisi bugün 2.110 m, o zaman
-1.150 m, kuzey ovaları yılda 220-300 mm ile çok kurak). `girdi/tektonik/HIKAYE.md` ise 2,6 MYÖ'de "kuzey kıyılarında buz örtüsü",
+1.150 m, kuzey ovaları yılda 220-300 mm ile çok kurak). `girdi/tektonik/HIKAYE.md` (bugün `tarih.json`, aynı olaylar) ise 2,6 MYÖ'de "kuzey kıyılarında buz örtüsü",
 0,9 MYÖ'de "büyük buz örtüleri", 11.500 yıl önce "kuzeyde binlerce göl açığa çıkar" diyor. Görünüm için fark büyük: kıta
 buzu olduysa kuzey Kanada Kalkanı ya da Finlandiya gibidir (kazınmış kaya, ince toprak, sayısız göl, moren ve esker);
 olmadıysa buzul izi yalnız dağlarda ve eteklerinde (sirk, U vadi, moren, çıkış ovası). Hangisinin geçerli olduğu sahibinin
@@ -202,7 +202,7 @@ Dünya'dan benzer bir yer (örneğin "Kapadokya gibi", "Toskana tepeleri gibi").
 
 Verilenler (6 Aralık):
 
-- **Kıta buzu olsun.** Kuzeyde buzul çağında kıta buz örtüsü vardı; `girdi/tektonik/HIKAYE.md` geçerli, `uretim/buzul/README.md` buna göre
+- **Kıta buzu olsun.** Kuzeyde buzul çağında kıta buz örtüsü vardı; hikâye (bugün `girdi/tektonik/tarih.json`) geçerli, `uretim/buzul/README.md` buna göre
   yeniden yazılacak. Bedeli: motorun kurallarıyla örtü çıkmıyor (−8 °C senaryosunda bile buz karanın %6,0'ı, yalnız dağlarda;
   kuzey ovaları yılda 220-300 mm ile çok kurak, Dünya'da da kurak Sibirya'nın çoğu buzsuz kaldı). O yüzden örtünün sınırı ya
   akıntılar gibi elle tanımlanan bir kurgu dosyası olur ya da motora gezegen çapında yeni bir kural girer (buzun kendi

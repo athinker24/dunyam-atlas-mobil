@@ -51,7 +51,7 @@ tarağı" kalıyordu ve çizgiler kabartmadaki vadileri izlemiyordu.
 
 Bu bölümün altındaki "Uygulamada" ve "Yöntem" paragrafları kaba ağı anlatır; çizgi ve kıyı için
 geçerli olan bu bölümdür. Dünyam'ın yer adları için bu belgedeki eski hikâye adları (Duvar, Alt Kıta)
-geçersiz (`girdi/tektonik/HIKAYE.md`).
+geçersiz (yer adları bugün `girdi/tektonik/tarih.json` → `yer_adlari`).
 
 ```bash
 python uretim/su/ince_ag.py          # ~1,5 dk; sonra toprak.py, tarim.py, hayvan.py

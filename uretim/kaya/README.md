@@ -157,20 +157,19 @@ volkanik ~11. Kireçtaşı hâlâ Dünya'nın (~15) yarısı.
     ofiyolitte ormanı serpantin çalılığına çevirir. Ayrıntı `uretim/toprak/README.md`, `uretim/bitki/README.md`.
 
 **Hikâyede eksik ya da çelişen yerler (VARSAYIMLA dolduruldu; sahibi düzeltebilir):**
-- *Kaynak dikişi:* 2000 MYÖ satırı "2'nin ortasında kuzey güney uzanan eski dikiş" diyor; 30 MYÖ satırı aynı dikişi Tuzak
-  Çanağı'nın batısına koyuyor ("batısında 2 milyar yıllık Kaynak dikişi yeniden sıkışıp Kaynak Sırası'nı yükseltir") ve
-  sahibin etiketli haritasında Kaynak Sırası orada. Hikâye kendi içinde çelişiyor; taslak 30 MYÖ satırını ve haritayı esas
-  aldı. 2'nin ortasından geçen ikinci bir dikiş çizilmedi.
-- *Derin Göl Yarığı (30 MYÖ):* hikâye yalnız "2'nin içinde, kuzeydoğu güneybatı" diyor. Adı derin gölden; 2'nin içindeki en
+- *Kaynak dikişi (çelişki 18 Aralık'ta paketle kalktı):* eski hikâye dikişi bir yerde "2'nin ortasında", bir yerde Tuzak
+  Çanağı'nın batısında veriyordu; taslak batıyı esas almıştı. Son paket (`tarih.json`, "Kaynak dikişi") dikişi L biçimli
+  veriyor: Kır Çekirdeği'nin batısında kuzey güney (Kaynak Sırası) ve kuzeyinde doğu batı (Uzak Sıra boyunca). İkisi de
+  kayada il olarak var; ortadan geçen ikinci dikiş yok.
+- *Derin Göl Yarığı (30 MYÖ; son pakette de yer yok):* hikâye yalnız "2'nin içinde, kuzeydoğu güneybatı" diyor. Adı derin gölden; 2'nin içindeki en
   derin göl (`su.json`, 617 m, 57°K 28,7°D, Boz Kalkan ile Kum Havzası arası) yarığın çukuru sayıldı: eksen gölün ortasından
   KD-GB, ~700 km, yarı genişlik ~55 km, kaya grubu bazalt ve çakıltaşı (karanın %0,1'i). Gölün kendi biçimi KD-GB uzanmıyor
   (doğu-batıya hafif uzun); göl ve yarık uyumu zayıf.
-- *Kaçış Bloğu (26 MYÖ):* "2'nin güneydoğu köşesi Büyük Kaçış Fayı boyunca doğuya kayar"; levha haritasına küçük olduğu için
-  konmamış (hikâye kararı, `HIKAYE.md`). Doğuya kayan blok ile kuzeyindeki 2 arasındaki fay sol yanal, kabaca doğu-batı;
-  yeri Şerit Yaylası'nın doğu ucu ile Mor'un doğu ucu arası olmalı. Kaçış kaya türü değiştirmez (blok kendi kayasıyla kayar),
-  o yüzden kaya haritasında ayrı il yok; yalnız bu not.
-- *Mavi Dağlar kireçtaşı:* hikâye Mavi'de kireçtaşı anmıyor; 600 MYÖ Ata kenarı kireçtaşının 430 MYÖ dikişte kalması
-  varsayıldı (Mavi'nin mermeri buradan). Hikâyede dayanağı yok.
+- *Kaçış Bloğu (26 MYÖ):* son pakette ayrı levha (12, Büyük Kaçış Fayı `buyuk_kacis_fayi` ile, sol yanal, ~300 km).
+  Kaçış kaya türü değiştirmez (blok kendi kayasıyla kayar), o yüzden kaya haritasında ayrı il yok.
+- *Mavi Dağlar kireçtaşı:* 600 MYÖ Ata kenarı kireçtaşının 430 MYÖ dikişte kalması varsayıldı (Mavi'nin mermeri buradan).
+  Son paket (`tarih.json`, Ata Okyanusu dönemi) "1 ve 2'nin edilgen kenarlarında kalın kıyı çökelleri … Mavi Dağlar'ın
+  kıvrımlı kayalarını oluşturacaktı" diyor: kıyı çökeli dayanağı var, kireçtaşı adı yok; VARSAYIM sürüyor.
 - 1950 MYÖ Boz yayı "gömülü", 3000 MYÖ Yeşiltaş kuşakları kalkanların içinde: yüzeyde ayrı il değil.
 
 

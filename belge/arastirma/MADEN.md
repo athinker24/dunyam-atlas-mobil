@@ -448,7 +448,7 @@ Sorular seçenekli soruldu; gösterim üç görselle (A alanlar, B simgeler, C i
    ~2400-1900 MYÖ, oksijenlenme döneminde Ak Kalkan'ın güney kıyısındaki sığ denizde Superior türü demir oluşumu birikir;
    1850 MYÖ yay kabuğu eklenince kıvrılır ve bugün Ak güney platformunun kuzey kesiminde, genç tortulun altından yer
    yer çıkar. Lake Superior'un Animikie havzası ile Penokean eklenmesinin karşılığı. Hikâyede yeni bir satır gerektirir
-   (`girdi/tektonik/HIKAYE.md` sahibindir; eklenmedi).
+   (hikâye sahibindir; eklenmedi. O zaman `girdi/tektonik/HIKAYE.md`, 18 Aralık'tan beri `tarih.json`).
 6. **Fosfat, IOCG, karbonatit: girmez** (seçilmedi).
 7. **Kaya katmanındaki VARSAYIMlar** yatağı doğrudan etkiler: Mavi Dağlar kireçtaşı (skarn), Derin Göl Yarığı'nın yeri,
    Kaynak dikişi (orojenik altın). Bunlar kaya README'sindeki gibi kalır.
