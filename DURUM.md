@@ -19,6 +19,8 @@ Ayrıntı `uretim/tektonik/README.md` "SON PAKET".
 - **Aşağı katmanlar:** kaya kuralı sınırları paketin yeni adlarıyla arar ("Mor çarpışması", "Sarı çarpışması", "Güneydoğu
   Kanalı"); ad bulunamazsa artık hata verir (ikinci turda Mor ve Sarı Sıradağları illeri sessizce sıfıra düşmüştü). Kaya,
   bitki, toprak, tarım, hayvan, maden, görünüm, sade yeniden koşuldu; su zinciri koşulmadı.
+  main'e göre: Andosol karanın %2,52'si → %3,05 (yeni yay kuşakları), biyomlarda ve maden ailelerinde en çok 0,04 puan;
+  Tuzak Çanağı bozkır biyomu %43,18 (aynı), bozkır sürüleri %39,66 → %39,67.
 - **VARSAYIM (sahibine söylendi):** blok renkleri (önizlemeye gözle yakın).
 - **Açık:** kesim kuralıyla Kanal Fayı (yanal) ve Orta Blok kuzey kenarı (ayrılma) da yay alıyor; Büyük Güney Sırtı'nın yakın
   yarıküredeki yaklaşma kesimi (18°G-4°K, 47-59°D) açıklamadaki "yakın yarıkürede sırt" ile çelişiyor. Sahibinin kararı.
