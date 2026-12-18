@@ -5,6 +5,8 @@ Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a
 
 ## Yayında: `tektonik-son` (18 Aralık main'e alındı, sahibi: "Maine al"; `main` (maden-arastirma) üstüne)
 
+Belgeler 18 Aralık'ta güncellendi (`belge-18-aralik`, main'e alındı, sahibi: "Maine al").
+
 Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur…", aynı gün üç tur daha; dördüncü (son) tur:
 "Ön yay kuralını kapat … Uyum farkları kabul … Eşik'te volkan yayı yok … 19°G'deki Doğu / Güney sınırı dönüşüm fayı … doğrula
 … Anahtarlar, alan adları, levha kimlikleri ve tuval boyutu donduruldu. Zinciri koş." Ayrıntı `uretim/tektonik/README.md` "SON PAKET".
