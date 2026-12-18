@@ -75,70 +75,12 @@ assert tv.shape == (2048, 4096) and tv.min() >= 1 and tv.max() == len(ADLAR)
 _ti = np.clip(np.floor((90 - lat) / 180 * 2048).astype(int), 0, 2047)
 _tj = np.floor(((lon + 180) % 360) / 360 * 4096).astype(int) % 4096
 kimlik = tv[_ti][:, _tj].astype(np.uint8)
-goruntu = kimlik.copy()                 # sahibin cizimi; on yay kurali yalniz kimlik'i degistirir
+goruntu = kimlik.copy()                 # sahibin cizimi (karsilastirmada okunur)
 assert (kimlik > 0).all()
 
-# Dalma kenarinda on yay genisligi (8 Aralik; sahibi: "Daglar karada kalsin, tektonik modeli duzelt"). Kimlik
-# goruntusunde Dogu Hendegi Dogu Dil Levhasi'nin kiyisindan 300-720 km acikta ciziliydi; yay kurali (uygulama.py:
-# cephe hendekten 150 km iceride) volkan kusagini denize koyuyor, hikayedeki Dogu Yay Daglari ise karada. Gercekte
-# hendek kiyiya yakindir: And'da ~80-150 km, Japonya'da ~200 km; on yay (hendek ile yay arasi) 100-300 km ve kiyi
-# genellikle onun icinde (Dickinson 1973; Syracuse ve Abers 2006). Kural, hikayede "dalma" olan her levha ciftinde:
-# karasi olan (ust) levhanin denizdeki parcasi, kendi karasindan ON_YAY_KM'den uzaksa ve dalan levhaya degiyorsa,
-# dalan levhaya gecer. Hendek boylece kiyiya ~ON_YAY_KM uzakliga, yay cephesi kiyinin ~50 km icine gelir.
-ON_YAY_KM = 100.0
-ON_YAY_HIZ_ESIK = 0.5      # cm/yil, tohumlardaki hizlarin farki (uygulama.py YAY_ESIK)
-ON_YAY_ENFAZLA_KM = 900.0   # goruntudeki en genis aralik ~720 km
-ON_YAY_YUMUSAK_KM = 250.0  # hendek cizgisini duzlestirme olcegi (Gauss sigma bunun yarisi)
-_dalma = [s["levhalar"] for s in SINIRLAR if s["tur"] == "dalma"]
-ON_YAY_SAYI = {}
-_dy = abs(lat[1] - lat[0]) * np.pi / 180 * RKM
-for _a, _b in (_dalma if os.environ.get("ONYAY", "1") == "1" else []):
-    ia, ib = LEVHALAR[_a]["kimlik"], LEVHALAR[_b]["kimlik"]
-    # kita levhasi: karasi kendi alaninin %5'inden fazla (okyanus levhalarinda uzak adalar olabilir)
-    ka, kb = [((kimlik == i_) & land).sum() > 0.05 * (kimlik == i_).sum() for i_ in (ia, ib)]
-    if ka == kb:                       # iki okyanus levhasi ya da iki kita: on yay kurali yok
-        continue
-    ust, alt = (ia, ib) if ka else (ib, ia)
-    _u = UST.get(frozenset((_a, _b)))
-    if _u and LEVHALAR[_u]["kimlik"] != ust:   # paket okyanus levhasini ustte veriyorsa kural kara yayi icin degil
-        continue
-    # 18 Aralik: kural yay volkani icin (kusak karada kalsin); goreli hizi yay esiginin (uygulama.py YAY_ESIK, 0,5 cm/yil)
-    # altinda kalan ciftte yay olusmaz, sahibin cizimi aynen kalir (Kuzey / Esik: 0,3 cm/yil)
-    _v = np.subtract(LEVHALAR[_a]["hiz"], LEVHALAR[_b]["hiz"])
-    if np.hypot(*_v) < ON_YAY_HIZ_ESIK:
-        continue
-    uc_k = np.concatenate([kimlik, kimlik, kimlik], 1); uc_l = np.concatenate([land, land, land], 1)
-    sam = (_dy, _dy * np.cos(np.radians(15.0)))
-    ku = (uc_k == ust) & uc_l
-    d, (kr, kc) = ndimage.distance_transform_edt(~ku, sampling=sam, return_indices=True)
-    d, kr, kc = d[:, W:2 * W], kr[:, W:2 * W], kc[:, W:2 * W] - W
-    da = ndimage.distance_transform_edt(~(uc_k == alt), sampling=sam)
-    # koridor: hucre, en yakin kiyi noktasindan dalan levhaya daha yakin (kiyi ile hendek arasinda) ve hendege
-    # ON_YAY_ENFAZLA_KM'den yakin; boylece ayni levhanin baska kiyilarindaki acik deniz el degistirmez
-    aday = (kimlik == ust) & ~land & (d > ON_YAY_KM) & (da[:, W:2 * W] < ON_YAY_ENFAZLA_KM) \
-        & (da[:, W:2 * W] < da[kr, kc + W] - 0.5 * ON_YAY_KM)
-    # ucuncu bir levhaya ON_YAY_KM'den yakin hucre el degistirmez: kural ust levhanin baska bir levhayla sinirini silmesin
-    # (18 Aralik; Ada Bloğu'nun denizi Doğu Havza'ya gecince Ada / Esik siniri kayboluyordu)
-    _uc = ~np.isin(kimlik, (ust, alt))
-    aday &= ndimage.distance_transform_edt(~_uc, sampling=sam) > ON_YAY_KM
-    et, n = ndimage.label(aday)
-    if n == 0:
-        continue
-    deg = ndimage.binary_dilation(kimlik == alt, iterations=2) & aday
-    sec_ = np.isin(et, np.unique(et[deg])[np.unique(et[deg]) > 0])
-    ham = int(sec_.sum())       # ilk adim: kiyidan ON_YAY_KM'den acik ve dalan levhaya degen hucreler
-    kimlik[sec_] = alt
-    # hendek cizgisini duzelt: degisebilen hucrelerde (ust levhanin eski denizi) ust levha gostergesi Gauss ile
-    # yumusatilip 0,5'ten kesilir; kiyiya ON_YAY_KM/2'den yakin deniz ust levhada kalir
-    alan_ = ndimage.binary_dilation(sec_, iterations=int(2 * ON_YAY_YUMUSAK_KM / _dy)) & ((kimlik == ust) | sec_) & ~land \
-        & (d > 0.5 * ON_YAY_KM) & (da[:, W:2 * W] < ON_YAY_ENFAZLA_KM)
-    f_ = ndimage.gaussian_filter((kimlik == ust).astype(np.float32), ON_YAY_YUMUSAK_KM / _dy / 2, mode=["nearest", "wrap"])
-    kimlik[alan_] = np.where(f_[alan_] > 0.5, ust, alt)
-    sec_ = alan_ & (kimlik == alt)
-    goruntu[sec_ & (goruntu == ust)] = alt     # karsilastirma sahibin cizimini kuralla birlikte okur
-    ON_YAY_SAYI[ADLAR[ust - 1]] = dict(alt=ADLAR[alt - 1], ilk_adim=ham, duzlestirme_sonrasi=int(sec_.sum()))
-    print("on yay: %s -> %s, %d hucre; ilk adim %d (%s'nin karasindan %.0f km oteye), gerisi duzlestirmeden" % (
-        ADLAR[ust - 1], ADLAR[alt - 1], int(sec_.sum()), ham, ADLAR[ust - 1], ON_YAY_KM))
+# On yay kurali (8 Aralik, "Daglar karada kalsin") 18 Aralik'ta kaldirildi: son paket hendekleri bilerek yerlestiriyor
+# (Dogu Hendegi kiyinin 90 km, Ada 130 km aciginda) ve sahibi kuralin kapatilmasini istedi. Kuralin tasidigi hucreler
+# hendek karsisinda kara olmayan kuyruklarin edilgen kenar okyanusuydu. Gecmis: uretim/tektonik/README.md.
 
 def levha_at(la, lo):
     return ADLAR[kimlik[min(max(row(la), 0), H - 1), col(((lo + 180) % 360) - 180) % W] - 1]

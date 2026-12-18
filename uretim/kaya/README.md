@@ -73,7 +73,7 @@ birkaç on km sapabilir. İkinci kayaların yeri gürültüden: istatistik olara
   ekseni boyunca tek yönlü gürültüydü, tarama çizgisi gibi görünüyordu.
 - **Doğu Yay Dağları (çelişki giderildi, 8 Aralık):** tektonik modelin Doğu Hendeği volkan kuşağı açık denizdeydi, hikâyedeki
   Doğu Yay Dağları karada. Sahibi: "Dağlar karada kalsın, tektonik modeli düzelt". `levhalar.py` ön yay kuralıyla hendek kıyıya
-  ~100 km'ye geldi (`uretim/tektonik/README.md` → "Ön yay kuralı"); il artık kuşağın cephesini izler (`("kusak", "Doğu Hendeği")`) ve
+  ~100 km'ye geldi (18 Aralık'tan beri kural yok: son paket hendeği kendisi kıyının 90 km açığına koyuyor); il artık kuşağın cephesini izler (`("kusak", "Doğu Hendeği")`) ve
   yarımadanın doğu kıyısı boyunca uzanır (önce etiket çizgisinin kuzey ucunda küçük bir alandı).
 - Toprak kalınlığı (`toprak_kalinlik_dunyam.py`) yeni kaya haritasıyla yeniden koşuldu.
 - **Uygulamada (8 Aralık):** Yeryüzü > Kaya katmanı; betik `data/kaya.png`, `kaya_veri.png`, `kaya.json` da yazar

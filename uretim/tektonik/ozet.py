@@ -125,7 +125,7 @@ def uret():
                       "gorsel/levha_dunya.png": "tüm gezegen, Equal Earth", "gorsel/levha_kure.png": "iki küre görünümü",
                       "gorsel/levha_haritasi.png": "kıta ayrıntısı, zaman çizelgesi",
                       "sinirlar.geojson": "her sınır adımı bir LineString; özellikler: sinir, sol, sag, sinif, ust, yaklasma, yanal, km, goruntude",
-                      "levha_kimlik.png": "model ızgarası (0,1°; 3600×1800, satır 0 = 90°K), değer = levha kimliği; ön yay kuralı uygulanmış",
+                      "levha_kimlik.png": "model ızgarası (0,1°; 3600×1800, satır 0 = 90°K), değer = levha kimliği (sahibin tuvalinden)",
                       "levhalar.json": "levha alanları, Euler kutupları, amaçlanan türle karşılaştırma",
                       "../../girdi/tektonik/": "sahibin girdileri (levha_kimlik_tuval.png, levhalar.json, sinirlar.json, okyanus_tabani_yasi_tuval.png, bloklar/), 16k kaydı",
                       "README.md": "kararların tarihçesi (geçersiz eski hikâye belge/gecmis/GUNLUK.md'de)"}}
@@ -148,8 +148,8 @@ def uret():
           "- Koordinat: enlem kuzey +, boylam doğu + (−180..180), derece.",
           "- Hız: cm/yıl, **Kuzey Levhası sabit** kabul edilir; diğer hızlar ona göredir (sahibin `girdi/tektonik/levhalar.json`'u). "
           "Her levhanın Euler vektörü paketteki tohum noktasındaki hızdan (ve Doğu Dil ile Eşik'in dönmesinden) kurulur.",
-          "- Levhaların yeri sahibin levha kimliği tuvalinden (bütün küre). Tek değişiklik atlasın ön yay kuralı: yay volkanı veren "
-          "dalmalarda üst levhanın karasından 100 km'den açıktaki deniz dalan levhaya geçer (README.md \"Ön yay kuralı\").",
+          "- Levhaların yeri sahibin levha kimliği tuvalinden (bütün küre), değiştirilmeden. Atlasın eski ön yay kuralı 18 Aralık'ta "
+          "kaldırıldı: hendekleri paket bilerek yerleştiriyor (README.md \"Ön yay kuralı kaldırıldı\").",
           "- Sınır türü elle yazılmadı: her ~55 km'lik sınır adımında iki levhanın göreli hızından hesaplandı "
           "(Bird 2003, PB2002 ölçütü): göreli hız sınıra 20°'den yakınsa **yanal**, değilse **yaklaşma** ya da **ayrılma**; "
           "iki yanı denizse okyanusal, değilse kıtasal. Hikâyedeki amaçlanan türle karşılaştırma bölüm 5'te.",

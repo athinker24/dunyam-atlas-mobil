@@ -175,7 +175,7 @@ ILLER = [
      '1800 MYÖ Kızıl Kalkan çevresine eklenen kuşak; 15 MYÖ güney kubbesiyle kalkıp açığa çıkar'),
     ('Kızıl Basamaklar', "alan", [(1170, 910), (1230, 960)], 'bazalt', [2], None,
      '66 MYÖ sıcak nokta taşkın bazaltları; altında 2900 MYÖ Kızıl Kalkan'),
-    # 8 Aralık'tan beri tektonik modelin Doğu Hendeği kuşağı karada (levhalar.py ön yay kuralı): il onun cephesini izler
+    # tektonik modelin Doğu Hendeği kuşağı karada (hendek paketle kıyının ~90 km açığında): il onun cephesini izler
     ('Doğu Yay Dağları', "dag", ("kusak", "dogu_hendegi"), 'yay', [2], 250,
      "60 MYÖ'den beri Doğu dalmasının volkan yayı"),
     ('Güney omzu', "kiyi", ("tek", ("gd_kanal", "gd_kanal_guney")), 'yarik', [2], (130, 220),
