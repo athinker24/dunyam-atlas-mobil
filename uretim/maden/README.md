@@ -44,8 +44,8 @@ Damarlar"; damar "damar tipi yataklar çizgi"; boyamada "ikisi de" (şerit gibi 
   koridorda (küçük dereler dallanan bir ağ çiziyordu).
 - **Renkler:** maden haritalarının alışılmış eşleşmesi: altın sarı, porfiri bakır turuncu, tortul bakır malakit yeşili,
   ofiyolit serpantin yeşili, kurşun ve çinko kurşun grisi, kalay mor, bantlı demir hematit kırmızısı, kömür siyah, petrol
-  kahve, tuz buz mavisi, laterit pas rengi, nikel çelik mavisi. Maden ili olmayan zemin açık gri (150, 150, 148; 18 Aralık,
-  sahibi: "belli birşey olmayan yerler şuan beyaz, çok göz alıyor", dört seçenekten görselle "B: Açık gri"); önce krem beyazdı
+  kahve, tuz buz mavisi, laterit pas rengi, nikel çelik mavisi. Maden ili olmayan zemin gri (128, 128, 126; 18 Aralık,
+  sahibi: "belli birşey olmayan yerler şuan beyaz, çok göz alıyor", dört seçenekten görselle "B: Açık gri" (150, 150, 148), sonra "Bir ton daha karart"); önce krem beyazdı
   (232, 228, 219). Ailelerin orta ve kenar tonları yine krem zemine karışır (`TON_ZEMIN`), aile renkleri değişmedi.
 - **Lejant:** bir aileye dokununca haritada yalnız o kalır (iklim lejantı gibi); öbür ailelerin alanı zemin rengine
   döner, nokta ve damarlar süzülür; "Hepsi" ya da aynı aileye yeniden dokunmak süzgeci kaldırır.

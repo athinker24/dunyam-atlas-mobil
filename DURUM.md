@@ -6,7 +6,7 @@ Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a
 ## Dalda: `maden-gri` (18 Aralık; `main` üstüne; main'e ALINMADI)
 
 Sahibi: "maden katmanında belli birşey olmayan yerler şuan beyaz, çok göz alıyor. Koyu gri veya … gri yapmayı dene"; dört
-seçenekten görselle "B: Açık gri". Boş zemin (232, 228, 219) → (150, 150, 148); `maden.png` ve `maden_genel.png`'de yalnız
+seçenekten görselle "B: Açık gri", sonra "Bir ton daha karart". Boş zemin (232, 228, 219) → (128, 128, 126); `maden.png` ve `maden_genel.png`'de yalnız
 palet değişti (piksel dizinleri aynı), `maden.json`'da yalnız `bos.renk`. Lejant süzgecinde ve Yataklar / Damarlar
 görünümünde de zemin bu renk.
 

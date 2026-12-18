@@ -198,8 +198,8 @@ ONCELIK = ["nikel", "kalay", "skarn", "ofiyolit", "yay", "tortul_cu", "bif", "al
 YALNIZ_SIMGE = ("elmas", "bataklik")
 ESIK = 0.35   # alanın çizildiği en düşük olasılık
 # boş zemin (maden ili yok): 18 Aralık açık gri (sahibi: "belli birşey olmayan yerler şuan beyaz, çok göz alıyor"; görselle
-# seçti: "B: Açık gri"). Ailelerin kenar tonları önceki krem zemine karışır (TON_ZEMIN), renkleri değişmedi.
-BOS_RENK = (150, 150, 148)
+# seçti: "B: Açık gri", 150; sonra "Bir ton daha karart"). Ailelerin kenar tonları önceki krem zemine karışır (TON_ZEMIN), renkleri değişmedi.
+BOS_RENK = (128, 128, 126)
 TON_ZEMIN = (232, 228, 219)
 TON = (0.0, 0.32, 0.58)   # çekirdek, orta, kenar: TON_ZEMIN'e karışma payı
 # damar tipi yataklar (Damarlar görünümü): tür → (uzunluk medyanı km, doğrultu sapması derece, yoğunluk / 10.000 km²)
