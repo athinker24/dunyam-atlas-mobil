@@ -13,6 +13,7 @@ Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a
   sınıflandı, gözlem 0,2 adımla kaldı, sınıf uyumu %51,1 → %63,9; `uretim/hayvan/README.md`). Derin Göl Yarığı ve Mavi
   Dağlar kireçtaşı varsayımları karar oldu, kod değişmedi (`uretim/kaya/README.md`).
 - **`belge-18-aralik`**: eski DURUM bölümleri ve geçersiz tektonik turları arşive (`belge/gecmis/GUNLUK.md` §6, §7).
+- **`belge-18-aralik-2`** (sahibi: "Dokümanları güncelle.", sonra "Maine al"): DURUM ve `gercek/README.md` bu işlere göre.
 
 ## Yayında: `tektonik-son` (18 Aralık main'e alındı, sahibi: "Maine al"; `main` (maden-arastirma) üstüne)
 
@@ -47,7 +48,7 @@ Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur�
 ## Sahibinin kararını bekleyen
 
 - **Birleşmiş eski dallar** GitHub'da duruyor (44 tane, artı 17-18 Aralık'ta birleşen `akinti-hareket`, `bitki-biome1`, `maden-arastirma`,
-  `tektonik-son`, `belge-18-aralik`, `karar-18-aralik`, `maden-gri`; bulut oturumu silemez, 403).
+  `tektonik-son`, `belge-18-aralik`, `karar-18-aralik`, `maden-gri`, `belge-18-aralik-2`; bulut oturumu silemez, 403).
 - **Birleşmemiş dallar** (silinirse işleri gider): `relief-16k` (birleştirilmesi önerilmiyor), `gercek-kaya`, `gercek-yasam`,
   `gercek-dunya`, `bulut-kapali`, `bulut-kapali-k8`, `hayvanlar`. Silmek: GitHub → Branches.
 
