@@ -19,7 +19,7 @@ URETIM = os.path.join(KOK, "uretim")      # üreticiler, katman başına bir kla
 GERCEK = os.path.join(KOK, "gercek")      # Gerçek Dünya atlası
 UYGULAMA = os.path.join(KOK, "uygulama")  # PWA
 
-KATMANLAR = ("ortak", "iklim", "tektonik", "buzul", "su", "kaya", "bitki", "toprak", "tarim", "hayvan", "gorunum", "maden")
+KATMANLAR = ("ortak", "iklim", "tektonik", "buzul", "su", "kaya", "bitki", "toprak", "tarim", "hayvan", "gorunum", "maden", "tehlike")
 
 
 def U(katman, *parca):

@@ -38,7 +38,7 @@ yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`). Yanında aynı
 ├─ uretim/            üreticiler, katman başına bir klasör
 │  ├─ ortak/          yollar.py (TEK yol tablosu), ince.py (yaşam katmanlarının ince ızgarası), yasam.py, sade.py
 │  ├─ iklim/          uret.py, doku.py, ayrinti.py, kabartma_kaydet.py, mevsim_olc.py, tara*.py, motor/
-│  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/ maden/
+│  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/ maden/ tehlike/
 │  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
 ├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, uret/, veri/ (372 MB döşeme), kiyas/, README.md
 └─ belge/
@@ -83,6 +83,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            bitki (kayayı da okur) → toprak (bitki + kaya + su + tektonik) → tarım (tarim.py, sonra sistem.py), hayvan
            gorunum (yer şekli; toprak kalınlığı kayayı okur; görünüm türleri hepsinden sonra: gorunum.py)
            maden (kaya + iklim + buzul + su; başka katman okumaz)
+           tehlike (tektonik + kaya ızgarası; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json)
            ortak/sade.py (uzak ölçeğin genel haritaları; sınıflı haritalardan biri değişince en son)
 ```
 

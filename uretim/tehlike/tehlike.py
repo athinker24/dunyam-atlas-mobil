@@ -1,0 +1,141 @@
+# -*- coding: utf-8 -*-
+"""Doğal tehlikeler katmanı (18 Aralık; sahibi: "3 mantıklı", "Başla"). Yöntem: README.md, belge/arastirma/TEHLIKE.md.
+
+    python uretim/tehlike/tehlike.py      # ~2 dk; tektonik ve kaya katmanlarından sonra
+
+Kurallar kural.py'de, katsayılar ve sınıf eşikleri ayar.json'da (gerçek Dünya'da uydurulur: gercek/uret/tehlike_ayar.py).
+Şimdilik deprem, volkan, tsunami. Izgara: kaya katmanının ince ızgarası (data/kaya_veri.png, kesit data/kaya.json). Tehlike
+göstergeleri 0,1°'lik kaba ızgarada hesaplanır (sınırdan yüzlerce km'lik çekirdekler; ince ızgarada fark yok), logaritması
+ince ızgaraya iki doğrusal ara değerle taşınır ve orada sınıflanır.
+
+Çıktı:
+  data/tehlike_veri.png   R deprem sınıfı (1-5, deniz 0), G volkan, B tsunami sınıfı (0-5)
+  data/tehlike.json       sınıf payları (alan ağırlıklı), kesit
+"""
+import json
+import os
+import sys
+import time
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak"))
+import yollar as _Y  # noqa: E402
+BURASI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BURASI)
+import kural as KR  # noqa: E402
+
+KABA = 0.1   # derece
+TSUNAMI_ICERI_KM = 10.0   # VARSAYIM: kıyıdan bu kadar içeri, TSUNAMI_ALCAK_M altındaki kara da kıyının sınıfını alır
+TSUNAMI_ALCAK_M = 20.0
+
+
+def sinir_parcalari():
+    """uretim/tektonik/sinirlar.geojson adımları -> kural.noktala girdisi. Hız cm/yıl -> mm/yıl."""
+    G = json.load(open(_Y.U("tektonik", "sinirlar.geojson"), encoding="utf-8"))["features"]
+    par = []
+    for f in G:
+        a = f["properties"]
+        (x1, y1), (x2, y2) = f["geometry"]["coordinates"]
+        u = 0
+        if a["ust"]:
+            u = 1 if a["ust"] == a["sol"] else -1 if a["ust"] == a["sag"] else 0
+        par.append((x1, y1, x2, y2, float(np.hypot(a["yaklasma"], a["yanal"])) * 10, a["sinif"], u))
+    return par
+
+
+def main():
+    t0 = time.time()
+    AY = json.load(open(os.path.join(BURASI, "ayar.json"), encoding="utf-8"))
+    KJ = json.load(open(os.path.join(_Y.DATA, "kaya.json"), encoding="utf-8"))
+    B = KJ["kesit"]
+    V = np.array(Image.open(os.path.join(_Y.DATA, "kaya_veri.png")))
+    kara = V[..., 0] > 0
+    H, W = kara.shape
+    flat = B[3] - (np.arange(H) + 0.5) * (B[3] - B[1]) / H
+    flon = B[0] + (np.arange(W) + 0.5) * (B[2] - B[0]) / W
+    # kaba ızgara: kesiti örten 0,1° hücreler; karaya 3 hücre yakın olanlar hesaplanır
+    klat = np.arange(B[3] - KABA / 2, B[1] - KABA, -KABA)
+    klon = np.arange(B[0] + KABA / 2, B[2] + KABA, KABA)
+    ki = np.clip(((B[3] - flat) / KABA).astype(int), 0, len(klat) - 1)
+    kj = np.clip(((flon - B[0]) / KABA).astype(int), 0, len(klon) - 1)
+    kk = np.zeros((len(klat), len(klon)), bool)
+    kk[ki[:, None].repeat(W, 1)[kara], kj[None, :].repeat(H, 0)[kara]] = True
+    kk = ndimage.binary_dilation(kk, iterations=3)
+    ii, jj = np.where(kk)
+    lat, lon = klat[ii], klon[jj]
+    P = KR.noktala(sinir_parcalari())
+    print("sınır noktası %d, kaba hücre %d" % (len(P), len(ii)), flush=True)
+
+    C = KR.Ciftler(lat, lon, P, KR.DEPREM_MENZIL)
+    D = KR.deprem_ham(C, AY["deprem"])
+    del C
+    C = KR.Ciftler(lat, lon, P, KR.VOLKAN_MENZIL)
+    Vm = KR.volkan_ham(C, AY["volkan"])
+    del C
+    sv = json.load(open(os.path.join(_Y.GIRDI, "tektonik", "tarih.json"), encoding="utf-8"))["yer_sekilleri"]["volkanlar"]
+    Ov = KR.volkan_gozlem(lat, lon, np.array(sv["enlem_boylam"], float))
+
+    def ince(a):
+        g = np.zeros(kk.shape, np.float32); g[ii, jj] = np.log(a)
+        _, (pi, pj) = ndimage.distance_transform_edt(~kk, return_indices=True)
+        g = g[pi, pj]
+        ci = ((klat[0] - flat) / KABA).astype(np.float32); cj = ((flon - klon[0]) / KABA).astype(np.float32)
+        CI, CJ = np.meshgrid(ci, cj, indexing="ij")
+        return np.exp(ndimage.map_coordinates(g, [CI, CJ], order=1, mode="nearest"))
+    dc = (np.digitize(ince(D), AY["deprem"]["esik"]) + 1).astype(np.uint8)
+    # volkan: modelin yayı ya da sahibin volkanları (gözlenen volkan gibi), hangisi yüksekse
+    vc = np.maximum(np.digitize(ince(Vm), AY["volkan"]["esik"]),
+                    np.digitize(ince(Ov + 1e-9), KR.VOLKAN_GOZLEM_ESIK)).astype(np.uint8)
+    # tsunami: kaba ızgarada okyanusa komşu kara hücreleri; yol denetimi kaba karayla (kesit dışı deniz)
+    kf = np.zeros(kk.shape); kn = np.zeros(kk.shape)
+    np.add.at(kf, (ki[:, None].repeat(W, 1), kj[None, :].repeat(H, 0)), kara)
+    np.add.at(kn, (ki[:, None].repeat(W, 1), kj[None, :].repeat(H, 0)), 1)
+    kkara = kf > 0.5 * np.maximum(kn, 1)
+    lab, _ = ndimage.label(~kkara)
+    kenar = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
+    okyanus = np.isin(lab, list(kenar))
+    kiyi = kkara & ndimage.binary_dilation(okyanus, np.ones((3, 3), bool))
+    ti, tj = np.where(kiyi)
+
+    def kara_mi(la, lo):
+        r_ = ((B[3] - la) / KABA).astype(int); q_ = ((lo - B[0]) / KABA).astype(int)
+        icinde = (r_ >= 0) & (r_ < kk.shape[0]) & (q_ >= 0) & (q_ < kk.shape[1])
+        out = np.zeros(len(la), bool)
+        out[icinde] = kkara[r_[icinde], q_[icinde]]
+        return out
+    T = KR.TsunamiCiftler(klat[ti], klon[tj], KR.tsunami_kaynak(P), kara_mi)
+    tk = np.zeros(kk.shape, np.uint8)
+    tk[ti, tj] = np.digitize(KR.tsunami_ham(T, AY["tsunami"]), AY["tsunami"]["esik"])
+    # ince ızgara: okyanusa komşu kara pikseli ve TSUNAMI_ICERI_KM içindeki alçak kara, en yakın kaba kıyı hücresinin sınıfı
+    _Y.ekle("maden")
+    import maden
+    z = maden.oku()[-1]
+    okf = okyanus[ki][:, kj] & ~kara
+    px_km = (B[3] - B[1]) / H * 111.2
+    dkiyi = ndimage.distance_transform_edt(~okf) * px_km
+    _, (pi, pj) = ndimage.distance_transform_edt(~kiyi, return_indices=True)
+    tc = tk[pi, pj][ki][:, kj]
+    tc[~(kara & ((dkiyi <= px_km * 1.5) | ((dkiyi <= TSUNAMI_ICERI_KM) & (z < TSUNAMI_ALCAK_M))))] = 0
+    dc[~kara] = 0; vc[~kara] = 0
+    kp = kara & (dkiyi <= px_km * 1.5)       # okyanus kıyısı pikselleri: tsunami payı kıyı uzunluğuna göre de verilir
+    wk = np.cos(np.radians(flat))[:, None] * kp
+    kiyi_pay = {int(k): round(float(wk[tc == k].sum() / wk.sum()), 4) for k in range(6)}
+    w = np.cos(np.radians(flat))[:, None] * np.ones(W)
+    pay = lambda c, ks: {int(k): round(float(w[kara & (c == k)].sum() / w[kara].sum()), 4) for k in ks}
+    J = dict(ne="Doğal tehlikeler (uretim/tehlike/tehlike.py). Sınıf 1 çok düşük ... 5 çok yüksek; volkanda 0 yok.",
+             kesit=B, katmanlar=dict(deprem=dict(kanal="R", pay=pay(dc, range(1, 6))),
+                                     volkan=dict(kanal="G", pay=pay(vc, range(6))),
+                                     tsunami=dict(kanal="B", pay=pay(tc, range(6)), kiyi_pay=kiyi_pay)),
+             ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami")})
+    Image.fromarray(np.dstack([dc, vc, tc]), "RGB").save(os.path.join(_Y.DATA, "tehlike_veri.png"), optimize=True)
+    with open(os.path.join(_Y.DATA, "tehlike.json"), "w", encoding="utf-8") as fh:
+        json.dump(J, fh, ensure_ascii=False, separators=(",", ":"))
+    print(json.dumps(J["katmanlar"], ensure_ascii=False))
+    print("%.0f sn" % (time.time() - t0))
+
+
+if __name__ == "__main__":
+    main()

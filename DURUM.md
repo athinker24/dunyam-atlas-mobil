@@ -3,6 +3,14 @@
 Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
+## Dalda: `tehlike` (18 Aralık; `tehlike-arastirma` üstüne; main'e ALINMADI)
+
+Sahibi "Başla", "Devam et". Deprem, volkan, tsunami hazır: kurallar `uretim/tehlike/kural.py`, gerçek Dünya ayarı
+`gercek/uret/tehlike_ayar.py` (GEM PGA 475 yıl, Smithsonian GVP, NOAA tsunami tırmanmaları) -> `uretim/tehlike/ayar.json`,
+Dünyam `uretim/tehlike/tehlike.py` -> `data/tehlike_veri.png`, `tehlike.json`. Uyum ve varsayımlar
+`uretim/tehlike/README.md`'de. Uygulamada henüz görünmüyor. Sırada taşkın, sel, heyelan, çığ, yangın, fırtınalar; sonra
+uygulama katmanı (birleşik ve tek tek görünüm, düzeni görselle sorulacak) ve Gerçek Dünya katmanı.
+
 ## Dalda: `tehlike-arastirma` (18 Aralık; `main` üstüne; main'e ALINMADI)
 
 Sahibi: yeni katman olarak doğal tehlikeler ("3 mantıklı"); bileşenler deprem, volkan, tsunami, tropik fırtına, taşkın,

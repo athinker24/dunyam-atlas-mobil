@@ -460,6 +460,21 @@ curl -o gercek/_ham/gvp/holosen.json "https://webservices.volcano.si.edu/geoserv
 python gercek/uret/levha.py
 ```
 
+## Doğal tehlike ayarı (18 Aralık)
+
+`uret/tehlike_ayar.py`, Dünyam'ın tehlike kurallarını (`uretim/tehlike/kural.py`) gerçek Dünya'da uydurur ve
+`uretim/tehlike/ayar.json`'u yazar; yöntem ve uyum `uretim/tehlike/README.md`'de. Ek kütüphane `tifffile`. Ham veri: GEM
+Küresel Deprem Tehlike Haritası v2023.1 (PGA, 475 yıl, kaya; CC BY-NC-SA 4.0) ve NOAA NCEI tsunami tırmanmaları; levha ve
+volkanlar `veri/levha.json`'dan.
+
+```bash
+mkdir -p gercek/_ham/gem gercek/_ham/tsunami
+curl -L -o gercek/_ham/gem/gem.zip "https://zenodo.org/records/8409647/files/GEM-GSHM_PGA-475y-rock_v2023.zip?download=1"
+(cd gercek/_ham/gem && unzip gem.zip)
+for p in $(seq 1 176); do curl -s -o gercek/_ham/tsunami/r_$p.json "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/tsunamis/runups?page=$p"; done
+pip install tifffile && python -I gercek/uret/tehlike_ayar.py
+```
+
 ## Toprak türleri (11 Aralık)
 
 Sahibi: "gerçek dünya kısmına eklemediğimiz şeyleri ekle". Dünyam'daki Toprak katmanının karşılığı, `uret/toprak_gozlem.py`.

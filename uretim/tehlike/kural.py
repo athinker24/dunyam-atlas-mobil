@@ -1,0 +1,163 @@
+# -*- coding: utf-8 -*-
+"""Doğal tehlike kuralları: Dünyam'da (tehlike.py) ve gerçek Dünya'da (gercek/uret/tehlike_ayar.py) aynı kod.
+
+Bir kural yalnız levha sınırı noktalarını ve hücre konumlarını görür; Dünya'ya özel sabit yok. Katsayılar gerçek Dünya'da
+uydurulur ve ayar.json'a yazılır (belge/arastirma/TEHLIKE.md, uretim/tehlike/README.md).
+
+Sınır noktası (N x 8): boylam, enlem, uzunluk km, göreli hız mm/yıl, sınıf sırası (SINIF), teğet doğu km, teğet kuzey km,
+üst levha yanı (+1 sol, -1 sağ, 0 yok). Sınırlar ~10 km'lik adımlara bölünür.
+"""
+import numpy as np
+from scipy.spatial import cKDTree
+
+R_KM = 6371.0
+SINIF = ["SUB", "CCB", "OCB", "CRB", "CTF", "OTF", "OSR"]   # Bird (2003) sınır sınıfları
+ADIM_KM = 10.0
+DEPREM_MENZIL = 700.0     # km; bundan uzak sınır noktası katkı vermez
+VOLKAN_MENZIL = 600.0
+GOZLEM_VOLKAN_KM = 50.0   # gözlenen (ya da sahibin koyduğu) volkanın etki çekirdeği
+VOLKAN_ESIK_KM = [200, 150, 100, 50]   # VARSAYIM: "en yakın etkin volkana uzaklık" sınıfları 1-4; 5 = birden çok volkan yakın
+VOLKAN_GOZLEM_ESIK = [float(np.exp(-k / GOZLEM_VOLKAN_KM)) for k in VOLKAN_ESIK_KM] + [1.5]
+DEPREM_PGA_ESIK = [0.05, 0.1, 0.2, 0.4]   # VARSAYIM: GEM ivmesi (g) sınıf sınırları; sınıf 1-5
+
+
+def xyz(lat, lon):
+    la, lo = np.radians(lat), np.radians(lon)
+    return np.c_[np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)]
+
+
+def kiris(km):
+    return 2 * np.sin(km / R_KM / 2)
+
+
+def noktala(parcalar):
+    """parcalar: (x1, y1, x2, y2, hiz_mm, sinif, ust_yani) dizisi -> sınır noktaları (N x 8)."""
+    P = []
+    for x1, y1, x2, y2, v, s, u in parcalar:
+        if abs(x2 - x1) > 180 or s not in SINIF:
+            continue
+        c = np.cos(np.radians((y1 + y2) / 2))
+        tx, ty = (x2 - x1) * c * 111.2, (y2 - y1) * 111.2
+        km = float(np.hypot(tx, ty))
+        if km == 0:
+            continue
+        m = max(1, int(np.ceil(km / ADIM_KM)))
+        t = (np.arange(m) + 0.5) / m
+        P.append(np.c_[x1 + t * (x2 - x1), y1 + t * (y2 - y1), np.full(m, km / m), np.full(m, v),
+                       np.full(m, SINIF.index(s)), np.full(m, tx / km * 111.2), np.full(m, ty / km * 111.2), np.full(m, u)])
+    return np.vstack(P)
+
+
+class Ciftler:
+    """Her hücre için menzildeki sınır noktaları: uzaklık, sınıf, hız, üst levha yanında mı."""
+
+    def __init__(self, lat, lon, P, menzil):
+        self.n = len(lat)
+        S = cKDTree(xyz(lat, lon)).sparse_distance_matrix(cKDTree(xyz(P[:, 1], P[:, 0])), kiris(menzil),
+                                                           output_type="coo_matrix")
+        c, p = S.row, S.col
+        q = P[p]
+        self.c = c
+        self.d = (2 * np.arcsin(np.clip(S.data / 2, 0, 1)) * R_KM).astype(np.float32)
+        self.cls = q[:, 4].astype(np.int8)
+        self.L = q[:, 2].astype(np.float32)
+        self.lv = np.log(np.maximum(q[:, 3], 1.0)).astype(np.float32)
+        dx = ((lon[c] - q[:, 0] + 180) % 360 - 180) * np.cos(np.radians(q[:, 1]))
+        dy = lat[c] - q[:, 1]
+        self.ust = (np.sign(q[:, 5] * dy - q[:, 6] * dx) * q[:, 7]).astype(np.int8)
+
+    def topla(self, t, secim=None):
+        if secim is None:
+            return np.bincount(self.c, t, minlength=self.n)
+        return np.bincount(self.c[secim], t[secim] if len(t) == len(secim) else t, minlength=self.n)
+
+
+def deprem_ham(C, A):
+    """Sığ deprem tehlikesi göstergesi: taban + Σ L · e^(a_sınıf) · v^b · e^(-d / r_sınıf).
+    Bird ve Kagan (2004): sismisite sınır türüne ve hıza bağlı, kuşak genişliği türe göre."""
+    lw = np.array([A["log_agirlik"][s] for s in SINIF], np.float32)
+    r = np.array([A["r_km"][s] for s in SINIF], np.float32)
+    t = C.L * np.exp(lw[C.cls] + np.float32(A["b"]) * C.lv - C.d / r[C.cls])
+    return A["taban"] + C.topla(t)
+
+
+def yay_bilesen(C, mu, sigma, b):
+    """Dalma yayı: üst levha yanında hendekten mu km geride, sigma genişlikte (Syracuse ve Abers 2006); ve dalan levha yanı."""
+    sub = (C.cls == SINIF.index("SUB")) | (C.cls == SINIF.index("OCB"))
+    yay = C.L * np.exp(b * (C.lv - 4) - (C.d - mu) ** 2 / (2 * sigma ** 2))
+    return C.topla(np.where(sub & (C.ust > 0), yay, 0)), C.topla(np.where(sub & (C.ust <= 0), yay, 0))
+
+
+def ustel_bilesen(C, sinif, r):
+    return C.topla(np.where(C.cls == SINIF.index(sinif), C.L * np.exp(-C.d / r), 0))
+
+
+def volkan_bilesenler(C, A):
+    """Volkan yoğunluğunun bileşenleri: taban, dalma yayı (üst ve dalan yan), çarpışma, kıta yarığı, sırt."""
+    u, a = yay_bilesen(C, A["mu_km"], A["sigma_km"], A["b"])
+    return np.vstack([np.ones(C.n), u, a] + [ustel_bilesen(C, s, A["r_km"][s]) for s in ("CCB", "CRB", "OSR")])
+
+
+def volkan_ham(C, A):
+    return np.asarray(A["katsayi"]) @ volkan_bilesenler(C, A)
+
+
+def volkan_gozlem(lat, lon, V):
+    """Gözlenen volkanlardan çekirdek toplamı (V: N x 2 enlem, boylam)."""
+    if not len(V):
+        return np.zeros(len(lat))
+    S = cKDTree(xyz(lat, lon)).sparse_distance_matrix(cKDTree(xyz(V[:, 0], V[:, 1])), kiris(300), output_type="coo_matrix")
+    return np.bincount(S.row, np.exp(-(2 * np.arcsin(np.clip(S.data / 2, 0, 1)) * R_KM) / GOZLEM_VOLKAN_KM), minlength=len(lat))
+
+
+def esik_pay(m, w, paylar):
+    """Model değerinin alan ağırlıklı payları gözlemin sınıf paylarına eşit olsun diye eşikler."""
+    o = np.argsort(m)
+    cw = np.cumsum(w[o]) / w.sum()
+    return [float(m[o][min(np.searchsorted(cw, k), len(m) - 1)]) for k in np.cumsum(paylar)[:-1]]
+
+
+def uyum(a, b, w):
+    return round(float(np.average(a == b, weights=w)), 3), round(float(np.average(abs(a - b) <= 1, weights=w)), 3)
+
+
+# ---------------------------------------------------------------- tsunami
+TSUNAMI_MENZIL = 2000.0   # km
+TSUNAMI_UC_KM = 40.0      # yol denetiminde kaynak ve kıyı ucundan bu kadarı sayılmaz (kıyı kıvrımı, yay adaları)
+TSUNAMI_OLAY_ESIK = [1, 2, 3, 5, 8]   # VARSAYIM: 1900'den beri 50 km içinde >= 1 m tırmanmalı ayrı olay sayısı, sınıf 1-5
+
+
+def tsunami_kaynak(P):
+    """Dalma (SUB, OCB) noktaları ~50 km'lik kümelere: boylam, enlem, uzunluk km, uzunluk ağırlıklı hız."""
+    Q = P[np.isin(P[:, 4], [SINIF.index("SUB"), SINIF.index("OCB")])]
+    g = np.round(Q[:, 1] / 0.45).astype(np.int64) * 100000 + np.round(Q[:, 0] / 0.45).astype(np.int64)
+    _, inv = np.unique(g, return_inverse=True)
+    n = np.bincount(inv); L = np.bincount(inv, Q[:, 2])
+    return np.c_[np.bincount(inv, Q[:, 0]) / n, np.bincount(inv, Q[:, 1]) / n, L, np.bincount(inv, Q[:, 3] * Q[:, 2]) / L]
+
+
+class TsunamiCiftler:
+    """Kıyı hücresi ile kaynak arasındaki uzaklık ve açık deniz yolu (büyük daire üstünde, uçlar hariç kara yok)."""
+
+    def __init__(self, lat, lon, K, kara_mi, adim=101):
+        self.n = len(lat)
+        S = cKDTree(xyz(lat, lon)).sparse_distance_matrix(cKDTree(xyz(K[:, 1], K[:, 0])), kiris(TSUNAMI_MENZIL),
+                                                           output_type="coo_matrix")
+        self.c, p = S.row, S.col
+        self.d = 2 * np.arcsin(np.clip(S.data / 2, 0, 1)) * R_KM
+        self.L, self.lv = K[p, 2], np.log(np.maximum(K[p, 3], 1.0))
+        A, B = xyz(lat[self.c], lon[self.c]), xyz(K[p, 1], K[p, 0])
+        acik = np.ones(len(self.c), bool)
+        for f in np.linspace(0, 1, adim):
+            m = (self.d * f > TSUNAMI_UC_KM) & (self.d * (1 - f) > TSUNAMI_UC_KM)
+            if not m.any():
+                continue
+            X = A[m] * (1 - f) + B[m] * f
+            X /= np.linalg.norm(X, axis=1)[:, None]
+            acik[np.where(m)[0][kara_mi(np.degrees(np.arcsin(X[:, 2])), np.degrees(np.arctan2(X[:, 1], X[:, 0])))]] = False
+        self.acik = acik
+
+
+def tsunami_ham(T, A):
+    """Kıyıya ulaşan dalma kaynaklı tsunami göstergesi: Σ açık yolda L · v^b · e^(-d / r)."""
+    return 1e-6 + np.bincount(T.c, np.where(T.acik, T.L * np.exp(A["b"] * T.lv - T.d / A["r_km"]), 0), minlength=T.n)
