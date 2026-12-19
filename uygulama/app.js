@@ -142,7 +142,7 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", madenMod:"il", levhaMod:"levha", bitkiMod:"biyom", gorunumMod:"dogal"},
+  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanMod:"topluluk", kayaMod:"ana", madenMod:"il", tehlikeMod:"birlesik", levhaMod:"levha", bitkiMod:"biyom", gorunumMod:"dogal"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Dolasim: iki ayri gosterim (Gercek Dunya gibi): ruzgar ya da akinti. Akinti hep deniz sicakligi zemininde.
 const dolZ = () => ayar.akim === "akinti" ? "sst" : ayar.dolZemin;
@@ -1442,6 +1442,39 @@ function baslat(J, resimler){
   function madenListe(){ const mod = madenMod();
     return Object.entries(MDJ.aileler).map(([k, a]) => [k, a, mod === "il" ? a.pay : mod === "yatak" ? a.yatak : a.damar])
       .filter(([, a, v]) => v > 0 && (mod !== "il" || a.alan)).sort((x, y) => y[2] - x[2]); }
+  /* --- doğal tehlikeler (Yeryüzü > Tehlike, 19 Aralık; uretim/tehlike/tehlike.py, yöntem uretim/tehlike/README.md).
+     Sahibinin kararları: hem birleşik hem tek tek ("İkisi de"); birleşikte en yüksek tehlike, renk hangi tehlike, ton
+     sınıf; seçici iki satır: Birleşik | Yer | Su | Hava, altında grubun tehlikeleri. Her görünüm kendi paletli haritası
+     (data/tehlike_<ad>.png), ilk gerektiğinde yüklenir; hazırlanırken yükseklik görünür. Kart ve balon
+     data/tehlike_veri.png (üçer tehlike bir kanalda: a·36 + b·6 + c) ve tehlike_veri2.png'den (yangın). */
+  const TH = resimler.tehlikeJ && resimler.tehlikeJ.tehlikeler ? resimler.tehlikeJ : null;
+  const thIm = {}, thSon = {};
+  const TH_GRUP = TH ? Object.fromEntries(TH.gruplar.flatMap(g => g.tehlikeler.map(t => [t, g.k]))) : {};
+  const thMod = () => TH && TH.tehlikeler[ayar.tehlikeMod] ? ayar.tehlikeMod : "birlesik";
+  function thRes(ad){ if(!(ad in thIm)){ thIm[ad] = null;
+      resimYukle(`data/tehlike_${ad}.png`).then(im => { thIm[ad] = im; katmanSec(katman); }).catch(() => {}); }
+    return thIm[ad]; }
+  // noktadaki sınıflar {deprem: 0-5, ...}; veri yüklenmediyse null
+  function thOku(lon, lat){
+    const V = TH && veriGorsel("tehlike_veri"), V2 = TH && veriGorsel("tehlike_veri2"); if(!V || !V2) return null;
+    const K = TH.kesit, W2 = V.naturalWidth, H2 = V.naturalHeight;
+    const x = Math.floor((lon-K[0])/(K[2]-K[0])*W2), y = Math.floor((K[3]-lat)/(K[3]-K[1])*H2);
+    if(x < 0 || y < 0 || x >= W2 || y >= H2) return null;
+    const p = pikselOku(V, x, y), q = pikselOku(V2, x, y), u = v => [Math.floor(v/36), Math.floor(v/6) % 6, v % 6];
+    const [a, b, c] = u(p[0]), [d, e, f] = u(p[1]), [g, h, i] = u(p[2]);
+    if(!a) return null;     // deprem sınıfı karada en az 1: 0 deniz
+    return {deprem: a, volkan: b, tsunami: c, heyelan: d, cig: e, taskin: f, sel: g, tropik: h, firtina: i, yangin: q[0]}; }
+  // birleşik haritanın kuralı: çok düşük sayılmaz, en yüksek sınıf, eşitlikte üreticinin sırası
+  function thEnYuksek(o){ let en = null;
+    for(const k of TH.birlesik.sira) if(o[k] >= 2 && (!en || o[k] > o[en])) en = k;
+    return en; }
+  const thRenk = (k, c) => `rgb(${TH.tehlikeler[k].tonlar[c].join(",")})`;
+  function tehlikeSatirlari(lon, lat){
+    const o = TH && thOku(lon, lat); if(!o) return "";
+    const l = TH.birlesik.sira.filter(k => o[k] >= 2).sort((a, b) => o[b] - o[a]);
+    if(!l.length) return kalem("Doğal tehlike", "belirgin değil", `<p class="soluk">On tehlikenin hepsi çok düşük ya da yok.</p>`, `rgb(${TH.bos.join(",")})`);
+    return l.map(k => { const t = TH.tehlikeler[k];
+      return kalem(t.ad, TH.sinif_ad[o[k]], `<p>${t.ne}</p><p class="soluk">${t.kaynak} Sınıflar: ${t.olcut}.</p>`, thRenk(k, o[k])); }).join(""); }
   function madenOku(lon, lat){
     const V = MD && veriGorsel("maden_veri"); if(!V) return null;
     const K = MDJ.kesit, W2 = V.naturalWidth, H2 = V.naturalHeight;
@@ -1626,6 +1659,7 @@ function baslat(J, resimler){
     if(m === "gorunum" && GR) return [gorunumRes(), GRJ.kesit, gorunumKat()];
     if(m === "kaya" && KY) return [kayaRes(), KYJ.kesit, "kaya|" + (kayaYuzey() ? "y" : "a")];
     if(m === "maden" && MD) return [MD, MDJ.kesit, "maden"];
+    if(m === "tehlike" && TH){ const ad = thMod(), im = thRes(ad); return im ? [im, TH.kesit, "tehlike|" + ad] : null; }
     if(m === "tarim" && TR){ const r = tarimRes(); return [r[0], TRJ.kesit, "tarim|" + r[1] + r[2]]; }
     if(m === "hayvan" && HY) return [hayvanRes(), HYJ.kesit, "hayvan|" + (hayvanRes() === HY ? "t" : "z")];
     return null; }
@@ -2029,6 +2063,7 @@ function baslat(J, resimler){
     {g:"yeryuzu", t:"Görünüm", ad:"Görünüm", k:"arazi", am:"gorunum", var:!!GR, not:"Yer şekli, kaya, yüzey çökeli, kayalık, bitki yapısı, iklim ve suyun bileşimi: ~60 görünüm türü, her biri Dünya'dan bir örnekle."},
     {g:"yeryuzu", t:"Kaya", ad:"Kaya", k:"arazi", am:"kaya", var:!!KY, not:"Ana kaya: tektonik hikâyeden kaya illeri (koyu çizgi il sınırı) ve içlerindeki kaya grupları; Yüzey seçeneğinde ovaları ve havzaları örten gevşek çökel de. Taslak; hikâyeden kurallarla."},
     {g:"yeryuzu", t:"Maden", ad:"Maden yatakları", k:"arazi", am:"maden", var:!!MD, not:"Maden illeri, yataklar ve damarlar: kaya, tektonik, iklim ve sudan gezegen çapında kurallarla; bugün bilinen bütün yatak türleri. Yatakların ve damarların yeri varsayım."},
+    {g:"yeryuzu", t:"Tehlike", ad:"Doğal tehlikeler", k:"arazi", am:"tehlike", var:!!TH, not:"Deprem, volkan, tsunami, heyelan, çığ, nehir taşkını, ani sel, tropik fırtına, fırtına ve orman yangını: tektonik, iklim, kaya ve sudan gezegen çapında kurallarla, kurallar gerçek Dünya'da ayarlı. Birleşik haritada her yerin en yüksek tehlikesi."},
     {g:"yasam", t:"Bitki", ad:"Bitki örtüsü", k:"arazi", am:"bitki", var:!!BI, not:"İklime göre beklenen doğal bitki örtüsü (BIOME1 eşikleri)."},
     {g:"yasam", t:"Toprak", ad:"Toprak", k:"arazi", am:"toprak", var:!!TP, not:"İklime ve araziye göre WRB toprak türleri."},
     {g:"yasam", t:"Tarım", ad:"Tarım", k:"arazi", am:"tarim", var:!!TR, not:"16-17. yüzyıl tarımıyla en uygun ekin (22 ekin) ya da verimlilik puanı; ısı, su, ıslaklık, toprak ve araziden."},
@@ -2128,7 +2163,9 @@ function baslat(J, resimler){
     if(!G) yedekBoya();
     const c = simdiki(); ayar.sonKatman = c.t; ayarYaz();
     // Veri görselini katman açılınca getir: çağrı balonu beklemesin
-    if(k === "arazi"){ veriGorsel({bitki: "bitki_veri", toprak: "toprak_veri", kaya: "kaya_veri", maden: "maden_veri", gorunum: "gorunum_veri", tarim: TR && tarimRes()[1], hayvan: "hayvan_veri"}[ayar.araziMod]); katDoku(); }
+    if(k === "arazi"){ veriGorsel({bitki: "bitki_veri", toprak: "toprak_veri", kaya: "kaya_veri", maden: "maden_veri", gorunum: "gorunum_veri", tarim: TR && tarimRes()[1], hayvan: "hayvan_veri", tehlike: TH && "tehlike_veri"}[ayar.araziMod]);
+      if(ayar.araziMod === "tehlike" && TH) veriGorsel("tehlike_veri2");
+      katDoku(); }
     kadranYaz(); hudYaz(); zamanYaz();
     if(!katmanLevha.hidden) katmanLevhaYaz();
     if(sec !== null) secimYenile();
@@ -2143,6 +2180,7 @@ function baslat(J, resimler){
     levha: kucukSerit(Object.values(LEVHA_RENK).slice(0, 6).map(c => `rgb(${c.join(",")})`)),
     bitki: BJ && kucukSerit(jsonRenk(BJ.biyomlar).slice(0, 8)), toprak: TPJ && kucukSerit(jsonRenk(TPJ.topraklar).slice(0, 8)),
     kaya: KYJ && kucukSerit(jsonRenk(kayaPaylar()).slice(0, 8)),
+    tehlike: TH && kucukSerit(TH.birlesik.sira.map(k => `rgb(${TH.tehlikeler[k].renk.join(",")})`)),
     maden: MDJ && kucukSerit(Object.values(MDJ.aileler).slice(0, 8).map(a => `rgb(${a.renk.join(",")})`)),
     gorunum: GRJ && kucukSerit(jsonRenk(GRJ.turler).slice(0, 8)),
     tarim: TRJ && TRJ.rampa && `linear-gradient(90deg,${TRJ.rampa.map(([v, c]) => `rgb(${c.join(",")}) ${v}%`).join(",")})`,
@@ -2195,6 +2233,7 @@ function baslat(J, resimler){
       dolasim: (ayar.akim === "akinti" ? "akıntı" : dolZ() === "hiz" ? "rüzgâr hızı" : "rüzgâr · deniz sıcaklığı") + " · " + (ay || "yıllık"),
       arazi: m === "levha" ? ({levha: "sınırlar ve volkanlar", blok: "kabuk blokları", taban: "okyanus tabanı yaşı"})[levhaMod()] : m === "bitki" ? (bitkiYapi() ? "örtü yapısı · ağaç, çalı, ot" : "iklime göre doğal örtü") : m === "toprak" ? "WRB toprak türleri" : m === "gorunum" ? (gorunumTur() ? "görünüm türleri · her tür kendi renginde" : "yer şekli, kaya, bitki ve iklimin bileşimi") : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
         : m === "maden" ? (madenIzole && MDJ ? "yalnız " + MDJ.aileler[madenIzole].ad.toLocaleLowerCase("tr-TR") + " · " : "") + ({il: "maden illeri", yatak: "yataklar", damar: "damar tipi yataklar"})[madenMod()]
+        : m === "tehlike" && TH ? (thMod() === "birlesik" ? "en yüksek tehlike · renk türü, ton sınıfı" : TH.tehlikeler[thMod()].ad.toLocaleLowerCase("tr-TR") + " · çok düşükten çok yükseğe")
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
     { const iz = katIzAktif(); if(iz) $("#hud-alt").textContent = "yalnız " + (iz.t.kisa || iz.t.ad).replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + $("#hud-alt").textContent; }
@@ -2212,6 +2251,13 @@ function baslat(J, resimler){
     else if(katman === "arazi" && m === "maden" && MDJ){ const l = madenListe(), t = l.reduce((x, v) => x + v[2], 0);
       if(l.length){ serit = dilim(l.map(([, a, v]) => [`rgb(${a.renk.join(",")})`, v/t])); u0 = l[0][1].ad;
         u1 = madenMod() === "il" ? "%" + virgul((l[0][2]*100).toFixed(1)) : `${l[0][2]} ${madenMod() === "yatak" ? "yatak" : "damar"}`; } }
+    else if(katman === "arazi" && m === "tehlike" && TH && thMod() === "birlesik"){
+      const l = TH.birlesik.sira.map(k => [k, TH.birlesik.pay[k]]).filter(v => v[1] > 0).sort((a, b) => b[1] - a[1]);
+      const t = l.reduce((x, v) => x + v[1], 0) + TH.birlesik.yok;
+      serit = dilim([...l.map(([k, v]) => [`rgb(${TH.tehlikeler[k].renk.join(",")})`, v/t]), [`rgb(${TH.bos.join(",")})`, TH.birlesik.yok/t]]);
+      u0 = TH.tehlikeler[l[0][0]].kisa; u1 = yuzde(l[0][1]); }
+    else if(katman === "arazi" && m === "tehlike" && TH){ const t = TH.tehlikeler[thMod()];
+      serit = kucukSerit(t.tonlar.slice(1).map(c => `rgb(${c.join(",")})`)); u0 = "çok düşük"; u1 = "çok yüksek"; }
     else if(katman === "arazi" && m === "gorunum" && GRJ){ const [s, b] = pay(gorunumTur() ? GRJ.turler : GRJ.dogal || GRJ.turler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "toprak" && TPJ){ const [s, b] = pay(TPJ.topraklar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ && !(ayar.hayvanMod === "zengin" && resimler.hayvanZengin)){ const [s, b] = pay(HYJ.topluluklar); serit = s; u0 = b.kisa || b.ad; u1 = "%" + Math.round(b.pay*100); }
@@ -2428,6 +2474,25 @@ function baslat(J, resimler){
       el.innerHTML = araziSec + sec + `<div class="bk-not"${liste.length > 8 ? ' style="grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden"' : ""}>` + liste.map(([k, c]) =>
         `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.kisa || c.ad} <b>%${Math.round(c.pay*100)}</b></span>`).join("") + `</div>`;
       return; }
+    if(katman==="arazi" && TH && ayar.araziMod==="tehlike"){
+      const ad = thMod(), grup = ad === "birlesik" ? "birlesik" : TH_GRUP[ad], g = TH.gruplar.find(x => x.k === grup);
+      const sec = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Tehlike grubu">`
+        + [["birlesik", "Birleşik"], ...TH.gruplar.map(x => [x.k, x.ad])].map(([k, t]) => `<button role="radio" data-thgrup="${k}" aria-checked="${grup===k}">${t}</button>`).join("") + `</div></div>`
+        + (g ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Tehlike">`
+          + g.tehlikeler.map(k => `<button role="radio" data-thmod="${k}" aria-checked="${ad===k}">${TH.tehlikeler[k].kisa}</button>`).join("") + `</div></div>` : "");
+      const sat = (renk, ad, p) => `<span class="lj-s"><i style="background:${renk}"></i>${ad} <b>${yuzde(p)}</b></span>`;
+      let ic, not;
+      if(ad === "birlesik"){
+        const l = TH.birlesik.sira.filter(k => TH.birlesik.pay[k] >= 0.0005).sort((a, b) => TH.birlesik.pay[b] - TH.birlesik.pay[a]);
+        ic = l.map(k => sat(`rgb(${TH.tehlikeler[k].renk.join(",")})`, TH.tehlikeler[k].kisa, TH.birlesik.pay[k])).join("")
+          + sat(`rgb(${TH.bos.join(",")})`, "Belirgin değil", TH.birlesik.yok);
+        not = "Her yerde en yüksek sınıflı tehlike; renk tehlikeyi, koyuluk sınıfı (düşük, orta, yüksek, çok yüksek) gösterir. Eşit sınıfta deprem, tsunami, volkan, tropik fırtına, taşkın, sel, heyelan, çığ, yangın, fırtına sırası. Çok düşük sayılmaz. Paylar kara alanına göre; tehlikeleri tek tek görmek için yukarıdaki gruplar.";
+      } else { const t = TH.tehlikeler[ad];
+        ic = [5, 4, 3, 2, 1, 0].filter(c => t.pay[c] > 0).map(c => sat(thRenk(ad, c), TH.sinif_ad[c].replace(/^./, h => h.toLocaleUpperCase("tr-TR")), t.pay[c])).join("");
+        not = `${t.ne} ${t.kaynak} Sınıflar: ${t.olcut}.` + (ad === "tsunami" ? ` Okyanus kıyısının ${yuzde(1 - t.kiyi_pay[0])}'ı tsunami tehlikesinde.` : "");
+      }
+      el.innerHTML = araziSec + sec + `<div class="bk-not">${ic}</div><p class="soluk" style="margin:6px 0 0;font-size:12px">${not}</p>`;
+      return; }
     if(katman==="arazi" && MD && ayar.araziMod==="maden"){
       const mod = madenMod();
       const sec = `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Maden görünümü">`
@@ -2522,6 +2587,11 @@ function baslat(J, resimler){
     if(gm){ ayar.gorunumMod = gm.dataset.gorunummod; ayarYaz(); katmanSec("arazi"); }
     const lv = e.target.closest("[data-levhamod]");
     if(lv){ ayar.levhaMod = lv.dataset.levhamod; ayarYaz(); katmanSec("arazi"); }
+    const tg = e.target.closest("[data-thgrup]");
+    if(tg && TH){ const k = tg.dataset.thgrup, g = TH.gruplar.find(x => x.k === k);
+      ayar.tehlikeMod = g ? thSon[k] || g.tehlikeler[0] : "birlesik"; ayarYaz(); katmanSec("arazi"); }
+    const tt = e.target.closest("[data-thmod]");
+    if(tt && TH){ ayar.tehlikeMod = tt.dataset.thmod; thSon[TH_GRUP[tt.dataset.thmod]] = tt.dataset.thmod; ayarYaz(); katmanSec("arazi"); }
     const mm = e.target.closest("[data-madenmod]");
     if(mm){ ayar.madenMod = mm.dataset.madenmod; ayarYaz(); katmanSec("arazi"); }
     const ks = e.target.closest("[data-katsinif]");
@@ -2741,6 +2811,11 @@ function baslat(J, resimler){
       if(o) return {renk: `rgb(${o.g.renk.join(",")})`, bas: o.g.ad,
         alt: o.ortu && kayaYuzey() ? `altında ${o.ana.ad.toLocaleLowerCase("tr-TR")}` : o.il ? o.il.ad + (o.ortu ? " · üstü örtülü" : "") : iklim};
       const t = renkSinif(kayaPaylar(), katAyrinti()[2], kayaRes(), KYJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
+    if(m === "tehlike" && TH){ const o = thOku(n.lon, n.lat), ad = thMod();
+      if(o && ad === "birlesik"){ const k = thEnYuksek(o);
+        return k ? {renk: thRenk(k, o[k]), bas: `${TH.tehlikeler[k].ad}: ${TH.sinif_ad[o[k]]}`, alt: "en yüksek tehlike"}
+                 : {renk: `rgb(${TH.bos.join(",")})`, bas: "Belirgin tehlike yok", alt: iklim}; }
+      if(o) return {renk: thRenk(ad, o[ad]), bas: `${TH.tehlikeler[ad].ad}: ${TH.sinif_ad[o[ad]]}`, alt: iklim}; }
     if(m === "maden" && MD){ const mod = madenMod();
       if(mod === "yatak"){ const yk = madenYakin(n.lon, n.lat, 25);
         if(yk) return {renk: `rgb(${MDJ.aileler[yk.t.aile].renk.join(",")})`, bas: yk.t.ad, alt: `${Math.round(yk.km)} km · ${MDJ.boy_ad[yk.y[3]]} yatak`}; }
@@ -2921,6 +2996,7 @@ function baslat(J, resimler){
       + kutular(sayi)
       + bol("İklim", klimKutu(klimV = {T, P, gun, kar: K1.kar.map(a=>a[0]), ortuAy: K1.ortuAy[0]}, klimAy = donem) + karSatiri(K1, 0) + gunSatiri(gun))
       + bol("Yeryüzü", gorunumSatiri(lon, lat) + kalem("Yükseklik", `${bin(zI)} m`) + tektSatiri(lon, lat) + kayaSatiri(lon, lat) + madenSatiri(lon, lat))
+      + bol("Doğal tehlikeler", tehlikeSatirlari(lon, lat))
       + bol("Yaşam", bitkiSatiri(lon, lat) + toprakSatiri(lon, lat) + tarimSatiri(lon, lat) + hayvanSatiri(lon, lat))
       + bol("Su", suSatiri(lon, lat))
       + `<p class="d-not">${notlar}</p>`;
@@ -3432,7 +3508,7 @@ async function acilis(){
   let J, resimler;
   try {
     J = await veriCek();
-    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akintiRes, madenJ, maden] = await Promise.all([
+    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akintiRes, madenJ, maden, tehlikeJ] = await Promise.all([
       ...["data/doku.png","data/yukseklik.png","data/kabartma.jpg"].map(resimYukle),
       resimYukle("data/kabartma_gri.jpg").catch(() => null),     // eski veride yok
       resimYukle("data/kabartma_bir.jpg").catch(() => null),
@@ -3484,8 +3560,10 @@ async function acilis(){
       resimYukle("data/akinti.png").catch(() => null),
       // maden yatakları (uretim/maden/maden.py, 17 Aralık); maden_veri ilk istekte, genel haritalar ilk gerektiğinde
       fetch("data/maden.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
-      resimYukle("data/maden.png").catch(() => null)]);
-    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akinti: akintiRes, madenJ, maden};
+      resimYukle("data/maden.png").catch(() => null),
+      // doğal tehlikeler (uretim/tehlike/tehlike.py, 19 Aralık); haritalar ve kart verisi ilk gerektiğinde
+      fetch("data/tehlike.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akinti: akintiRes, madenJ, maden, tehlikeJ};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekir; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi: "+tarih(J.uretim)), 600);

@@ -209,6 +209,27 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await p.keyboard.press("Escape"); await bekle(300);
         await kad("Köppen"); await bekle(300);
       }
+      // Dogal tehlikeler (19 Aralik): birlesik harita, iki satirli secici (Birlesik | Yer | Su | Hava), kartta bolum
+      if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Tehlike"))) {
+        await kad("Yükseklik"); await bekle(300);
+        const nt = await ekr(10, 40), tY = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nt.x, nt.y]);
+        await kad("Tehlike"); await p.waitForFunction(() => window.__atlas.durum().araziMod === "tehlike", null, { timeout: 3000 }).catch(() => {}); await bekle(3000);
+        const tB = await p.evaluate(([x, yy]) => window.__atlas.piksel(x, yy), [nt.x, nt.y]);
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        const l0 = await p.evaluate(() => ({ g: document.querySelectorAll("[data-thgrup]").length, t: document.querySelectorAll("[data-thmod]").length, alt: document.querySelector("#hud-alt").textContent }));
+        await p.evaluate(() => document.querySelector('[data-thgrup="su"]').click()); await bekle(500);
+        const l1 = await p.evaluate(() => ({ t: [...document.querySelectorAll("[data-thmod]")].map(b => b.textContent).join(","), alt: document.querySelector("#hud-alt").textContent }));
+        await p.evaluate(() => document.querySelector('[data-thgrup="birlesik"]').click()); await bekle(300);
+        await p.keyboard.press("Escape"); await bekle(300);
+        const fark = Math.abs(tY[0] - tB[0]) + Math.abs(tY[1] - tB[1]) + Math.abs(tY[2] - tB[2]);
+        denetle("Tehlike: birlesik harita ciziliyor, dort grup, Su grubunda Taskin ve Sel", fark > 20 && l0.g === 4 && l0.t === 0 && /en yüksek/.test(l0.alt) && l1.t === "Taşkın,Sel" && /taşkını/.test(l1.alt),
+          JSON.stringify({ fark, l0, l1 }));
+        await p.mouse.click(nt.x, nt.y); await bekle(1500); await p.mouse.click(nt.x, nt.y); await bekle(1200);
+        await p.tap("#cagri .c-yazi").catch(() => {}); await bekle(800);
+        const tk = await p.evaluate(() => document.querySelector("#detay-ic").textContent);
+        denetle("ayrinti kartinda Dogal tehlikeler bolumu", /Doğal tehlikeler/.test(tk), tk.slice(tk.indexOf("Doğal tehlikeler"), tk.indexOf("Doğal tehlikeler") + 80));
+        await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(500);
+      }
       // Kaya (8 Aralik): GL dokusuyla cizilir; cagri kaya grubu ve il adi, ayrinti kartinin Yeryuzu bolumunde Kaya satiri
       if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Kaya"))) {
         await kad("Yükseklik"); await bekle(300);
