@@ -306,3 +306,22 @@ def heyelan_ham(egim_der, kaya, fay_km, A):
     mf = 1.0 / (1.0 + (fay_km / A["fay_km"]) ** 2)                               # ArcGIS "small"
     g = HEYELAN_GAMA
     return ms * (1 - (1 - kaya) * (1 - mf)) ** g * (kaya * mf) ** (1 - g)
+
+
+# ---------------------------------------------------------------------- çığ
+# Gözlem yok (küresel bir çığ kataloğu ya da haritası bulunamadı): kural VARSAYIM. Çığ eğimli yerde ve kalın kar
+# örtüsünde olur; ikisinin bulanık çarpımı. Kar: ortalaması 0 °C'nin altındaki ayların yağışı (mm su). Eğim üyeliği
+# heyelanınkiyle aynı ızgarada ve aynı biçimde. Gerçek Dünya'da bilinen çığ bölgelerinde denetlenir (tehlike_ayar.py).
+CIG_A = dict(s_orta=3.0, s_yay=2.0, kar_orta=300.0, kar_yay=2.0)   # VARSAYIM
+CIG_ESIK = [0.05, 0.15, 0.3, 0.5, 0.7]                              # VARSAYIM: gösterge sınıf 1-5
+
+
+def kar_suyu(T, P):
+    """T, P: 12 aylık (12 x ...). Ortalaması 0 °C altındaki ayların yağış toplamı, mm."""
+    return np.where(T < 0, P, 0).sum(0)
+
+
+def cig_ham(egim_der, kar_mm, A):
+    ms = 1.0 / (1.0 + (np.maximum(egim_der, 1e-3) / A["s_orta"]) ** (-A["s_yay"]))
+    mk = 1.0 / (1.0 + (np.maximum(kar_mm, 1e-3) / A["kar_orta"]) ** (-A["kar_yay"]))
+    return ms * mk

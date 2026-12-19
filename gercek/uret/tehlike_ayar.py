@@ -216,6 +216,38 @@ def heyelan(J):
     np.save(os.path.join(O.HAM, "heyelan", "heyelan30.npy"), g[::3, ::3])
 
 
+def cig(J):
+    """Çığ: gözlemsiz VARSAYIM kural (kural.cig_ham), gerçek Dünya'da yalnız denetlenir. z3 (~4,9 km): iklim WorldClim 2.1
+    (yasam_model.iklim), yükseklik ETOPO 2022 (z4'ten her ikinci piksel)."""
+    from scipy.spatial import cKDTree
+    import tarim as TR
+    import yasam_model as YM
+    T3, P3, kara3 = YM.iklim()
+    K = KR.kar_suyu(T3, P3); del T3, P3
+    z4, _ = TR.yukseklik_z4()
+    z = z4[::2, ::2].astype(np.float32); del z4
+    H3, W3 = z.shape
+    lat = 90 - (np.arange(H3) + 0.5) * 180 / H3
+    dy = np.radians(180 / H3) * KR.R_KM * 1000; dx = dy * np.cos(np.radians(lat))
+    egim = np.degrees(np.arctan(np.hypot(np.gradient(z, axis=0) / dy, np.gradient(z, axis=1) / dx[:, None])))
+    alan = kara3 & (lat[:, None] > -60)
+    m = np.where(alan, KR.cig_ham(egim, K, KR.CIG_A), 0)
+    c = np.digitize(m, KR.CIG_ESIK)
+    ii, jj = np.where(alan)
+    w = np.cos(np.radians(lat[ii]))
+    pay = np.bincount(c[ii, jj], weights=w, minlength=6) / w.sum()
+    NOK = {"Alpler": (46.5, 10), "Kayalık (Colorado)": (39.5, -106), "Himalaya": (28, 85), "Kafkas": (43, 43),
+           "İskandinav": (61.5, 8), "Japon Alpleri": (36.3, 137.6), "Tien Şan": (42, 80), "And (Şili orta)": (-33, -70),
+           "Sahra": (23, 10), "Amazon": (-5, -62), "Sibirya ovası": (62, 75)}
+    S = cKDTree(np.c_[lat[ii], -180 + (jj + 0.5) * 360 / W3])
+    cc = c[ii, jj]
+    ort = {ad: (round(float(cc[S.query_ball_point(p_, 0.7)].mean()), 2), int(cc[S.query_ball_point(p_, 0.7)].max()))
+           for ad, p_ in NOK.items()}
+    print("çığ: pay", np.round(pay, 4), "\n", ort, flush=True)
+    J["cig"] = dict(KR.CIG_A, esik=KR.CIG_ESIK, pay=[round(float(x), 4) for x in pay], denetim=ort)
+    np.save(os.path.join(O.HAM, "heyelan", "cig_z3.npy"), np.where(alan, c, 255).astype(np.uint8)[::2, ::2])
+
+
 def taskin(J):
     """Nehir taşkını: 1/30° (Dünyam'ın ince ızgarasına yakın). Yükseklik ETOPO 2022 (veri/yuk z4, en yakın), nehirler
     HydroRIVERS (Lehner ve Grill 2013) debi >= 50 m³/s, gözlem JRC 100 yıllık taşkında su altında kalan hücre payı
@@ -369,7 +401,7 @@ def tropik(J):
 
 def main():
     t0 = time.time()
-    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan)):
+    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan), ("--cig", cig)):
         if bolum in sys.argv:            # yalnız bir bölüm: ayar.json'un öbür bölümleri korunur
             J = json.load(open(AYAR, encoding="utf-8")); fn(J)
             with open(AYAR, "w", encoding="utf-8") as fh:
