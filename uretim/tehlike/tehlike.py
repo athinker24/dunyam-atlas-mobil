@@ -4,13 +4,15 @@
     python uretim/tehlike/tehlike.py      # ~2 dk; tektonik ve kaya katmanlarından sonra
 
 Kurallar kural.py'de, katsayılar ve sınıf eşikleri ayar.json'da (gerçek Dünya'da uydurulur: gercek/uret/tehlike_ayar.py).
-Şimdilik deprem, volkan, tsunami. Izgara: kaya katmanının ince ızgarası (data/kaya_veri.png, kesit data/kaya.json). Tehlike
+On tehlike: deprem, volkan, tsunami, heyelan, çığ, nehir taşkını, ani sel, tropik fırtına, orta enlem fırtınası,
+orman yangını. Izgara: kaya katmanının ince ızgarası (data/kaya_veri.png, kesit data/kaya.json). Tehlike
 göstergeleri 0,1°'lik kaba ızgarada hesaplanır (sınırdan yüzlerce km'lik çekirdekler; ince ızgarada fark yok), logaritması
 ince ızgaraya iki doğrusal ara değerle taşınır ve orada sınıflanır.
 
-Çıktı:
-  data/tehlike_veri.png   R deprem sınıfı (1-5, deniz 0), G volkan, B tsunami sınıfı (0-5)
-  data/tehlike.json       sınıf payları (alan ağırlıklı), kesit
+Çıktı (yaz()):
+  data/tehlike_<ad>.png    her tehlikenin renkli sınıf haritası (0 boş zemin, 1-5 açıktan koyuya), tehlike_birlesik.png
+  data/tehlike_veri.png    kart için sınıflar, üçer üçer (tehlike.json "veri"); tehlike_veri2.png yangın
+  data/tehlike.json        tehlikeler (ad, renk, tonlar, ne, kaynak, sınıf payları alan ağırlıklı), birleşik payları, kesit
 """
 import json
 import os
@@ -192,6 +194,103 @@ def sel_sinif(flat, flon, kara, z):
     return c
 
 
+# Uygulamadaki sıra ve gruplar (sahibi 19 Aralık, "Gruplu iki satır"): Birleşik | Yer | Su | Hava. Birleşik haritada eşitlikte
+# bu sıra önce gelir (sahibi: "En yüksek tehlike"; deprem, tsunami, volkan, tropik fırtına, taşkın, sel, heyelan, çığ,
+# yangın, fırtına).
+GRUPLAR = [("yer", "Yer", ["deprem", "volkan", "tsunami", "heyelan", "cig"]), ("su", "Su", ["taskin", "sel"]),
+           ("hava", "Hava", ["tropik", "firtina", "yangin"])]
+ESITLIK = ["deprem", "tsunami", "volkan", "tropik", "taskin", "sel", "heyelan", "cig", "yangin", "firtina"]
+SINIF_AD = ["yok", "çok düşük", "düşük", "orta", "yüksek", "çok yüksek"]
+BOS = (128, 128, 126)     # maden katmanının boş zemini (sahibi 18 Aralık: "Bir ton daha karart")
+# ad, kısa ad, renk (çok yüksek sınıfın tonu), ne ölçülür, kaynak / ayar, sınıf ölçütü
+TEHLIKE = {
+    "deprem": ("Deprem", "Deprem", (178, 24, 43), "Yer sarsıntısı: 475 yılda bir (50 yılda %10 olasılıkla) aşılan en büyük yer ivmesi.",
+               "Levha sınırlarından uzaklık, sınır türü ve hızıyla; GEM küresel deprem tehlikesi haritasına ayarlı.",
+               "ivme 0,05 g, 0,1 g, 0,2 g, 0,4 g (VARSAYIM)"),
+    "volkan": ("Volkan", "Volkan", (214, 72, 20), "Etkin volkana yakınlık: lav, kül ve volkanik çamur akıntısı tehlikesi.",
+               "Dalma-batma yayının ve yarıkların volkan dağılımı (Smithsonian GVP volkanlarına ayarlı) ve sahibinin volkanları.",
+               "en yakın volkan 200, 150, 100, 50 km; en yüksekte birden çok volkan (VARSAYIM)"),
+    "tsunami": ("Tsunami", "Tsunami", (0, 95, 115), "Okyanus kıyısında tsunami: açık denizden yolu olan dalma-batma kaynaklarından.",
+                "NOAA tsunami tırmanma kayıtlarına (1900'den beri) ayarlı. Kıyıdan 10 km içeri, 20 m altındaki kara (sahibinin kararı).",
+                "50 km içinde 1 m üstü tırmanmalı olay sayısı 1, 2, 3, 5, 8 (VARSAYIM)"),
+    "heyelan": ("Heyelan", "Heyelan", (120, 72, 20), "Heyelan yatkınlığı: eğim, kaya türü ve faylara yakınlık.",
+                "NASA'nın küresel heyelan yatkınlığı yöntemi (Stanley ve Kirschbaum 2017); sınıf payları makaledeki gibi.",
+                "yatkınlık sıralaması: her sınıf bir üsttekinin iki katı alan (makale)"),
+    "cig": ("Çığ", "Çığ", (106, 81, 163), "Kar örtüsü kalın, eğimi dik dağlarda çığ.",
+            "VARSAYIM kural: donlu ayların yağışı ve eğim. Küresel çığ gözlemi yok; gerçek Dünya'da Alpler, Kafkas, İskandinav ile denetlendi.",
+            "gösterge 0,05, 0,15, 0,3, 0,5, 0,7 (VARSAYIM)"),
+    "taskin": ("Nehir taşkını", "Taşkın", (33, 102, 172), "Büyük nehirlerin taşması: 100 yılda bir taşkında su altında kalan alan payı.",
+               "Nehre uzaklık, nehirden yükseklik ve debiyle; JRC küresel 100 yıllık taşkın haritasına ayarlı.",
+               "su altında kalan pay %5, %15, %30, %50, %75 (VARSAYIM)"),
+    "sel": ("Ani sel", "Sel", (27, 150, 160), "Dar vadilerde şiddetli yağışla kısa sürede kabaran sel.",
+            "VARSAYIM kural: en yağışlı ayın yağışı ve çevredeki en dik eğim. Küresel ani sel gözlemi yok; kurak bölgelerin sağanak selleri eksik.",
+            "gösterge 0,05, 0,15, 0,3, 0,5, 0,7 (VARSAYIM)"),
+    "tropik": ("Tropik fırtına", "Tropik", (197, 27, 125), "Kasırga ve tayfun: kasırga gücündeki (saatte 119 km üstü) fırtınaların sıklığı.",
+               "Sıcak denizde doğum, batıya ve kutba sürüklenme, karada sönüm; IBTrACS fırtına izlerine (1980'den beri) ayarlı.",
+               "100 km içinden geçen kasırga, on yılda 0,1, 0,5, 1, 2, 4 (VARSAYIM)"),
+    "firtina": ("Fırtına", "Fırtına", (52, 68, 120), "Orta enlem fırtınaları: kuvvetli rüzgârlı gün sayısı.",
+                "Sıcaklık eğimi (cephe kuşağı), denizden esen rüzgâr ve kıyıdan uzaklıkla; NCEP rüzgârına (2011-2020) ayarlı. Uyum zayıf.",
+                "12 m/s üstü rüzgârlı gün, yılda 0,5, 2, 5, 15, 40 (VARSAYIM)"),
+    "yangin": ("Orman yangını", "Yangın", (232, 150, 10), "Doğal örtü yangını: her yıl yanan alan payı.",
+               "Yağış, kurak ay sayısı ve sıcaklıkla; GFED5 uydu yanan alanına (2001-2020, tarım yangınları hariç) ayarlı.",
+               "yılda yanan pay ‰1, %1, %3, %10, %30 (VARSAYIM)"),
+}
+
+
+def tonlar(r):
+    """Sınıf 0 boş zemin, 1-5 açıktan koyuya: 1-4 beyazla karışık, 5 rengin kendisi."""
+    return [list(BOS)] + [[int(round(255 + (c - 255) * k)) for c in r] for k in (0.22, 0.42, 0.62, 0.82)] + [list(r)]
+
+
+def paletli(ind, renkler, yol):
+    """ind: 0 deniz (saydam), 1.. renkler sırası. Öbür katmanlar gibi paletli PNG, 0 saydam."""
+    im = Image.fromarray(ind.astype(np.uint8), "P")
+    im.putpalette([0, 0, 0] + [c for r in renkler for c in r] + [0, 0, 0] * (255 - len(renkler)))
+    im.save(yol, optimize=True, transparency=0)
+
+
+def yaz(S, kara, flat, B, AY, kiyi_pay):
+    """data/tehlike_<ad>.png (görünüm başına renkli harita), data/tehlike_birlesik.png, data/tehlike_veri.png ve
+    data/tehlike_veri2.png (kart), data/tehlike.json."""
+    w = np.cos(np.radians(flat))[:, None] * kara
+    pay = lambda c: [round(float(w[c == k].sum() / w.sum()), 4) for k in range(6)]
+    J = dict(ne="Doğal tehlikeler (uretim/tehlike/tehlike.py). Sınıf 0 yok, 1 çok düşük ... 5 çok yüksek; paylar kara alanına göre.",
+             kesit=B, sinif_ad=SINIF_AD, bos=list(BOS), gruplar=[dict(k=k, ad=a, tehlikeler=t) for k, a, t in GRUPLAR],
+             veri="tehlike_veri.png R = deprem·36 + volkan·6 + tsunami, G = heyelan·36 + çığ·6 + taşkın, "
+                  "B = sel·36 + tropik·6 + fırtına; tehlike_veri2.png R = yangın", tehlikeler={})
+    for k, (ad, kisa, r, ne, kaynak, olcut) in TEHLIKE.items():
+        t = tonlar(r)
+        paletli(np.where(kara, S[k] + 1, 0), t, os.path.join(_Y.DATA, "tehlike_%s.png" % k))
+        J["tehlikeler"][k] = dict(ad=ad, kisa=kisa, renk=list(r), tonlar=t, ne=ne, kaynak=kaynak, olcut=olcut, pay=pay(S[k]),
+                                  **({"uyum": AY[k]["uyum"]} if k in AY and "uyum" in AY[k] else {}))
+    J["tehlikeler"]["tsunami"]["kiyi_pay"] = [kiyi_pay[k] for k in range(6)]
+    # birleşik: en yüksek sınıflı tehlike (çok düşük sayılmaz), eşitlikte ESITLIK sırası
+    en = np.zeros(kara.shape, np.uint8); hangi = np.full(kara.shape, -1, np.int8)
+    for i, k in enumerate(ESITLIK):
+        c = np.where(S[k] >= 2, S[k], 0)
+        ust = c > en
+        en[ust] = c[ust]; hangi[ust] = i
+    ind = np.where(kara, 1, 0).astype(np.uint8)          # 1 boş zemin, 2 + 4·i + (sınıf - 2) tehlikenin tonu
+    renkler = [list(BOS)]
+    bp = {}
+    for i, k in enumerate(ESITLIK):
+        renkler += tonlar(TEHLIKE[k][2])[2:]
+        m = hangi == i
+        ind[m] = 2 + 4 * i + en[m] - 2
+        bp[k] = [round(float(w[m & (en == c)].sum() / w.sum()), 4) for c in range(6)]
+    ind[~kara] = 0
+    paletli(ind, renkler, os.path.join(_Y.DATA, "tehlike_birlesik.png"))
+    J["birlesik"] = dict(sira=ESITLIK, pay={k: round(sum(v), 4) for k, v in bp.items()}, sinif_pay=bp,
+                         yok=round(float(w[kara & (hangi < 0)].sum() / w.sum()), 4))
+    v = np.dstack([S["deprem"] * 36 + S["volkan"] * 6 + S["tsunami"], S["heyelan"] * 36 + S["cig"] * 6 + S["taskin"],
+                   S["sel"] * 36 + S["tropik"] * 6 + S["firtina"]]).astype(np.uint8)
+    Image.fromarray(v, "RGB").save(os.path.join(_Y.DATA, "tehlike_veri.png"), optimize=True)
+    Image.fromarray(S["yangin"].astype(np.uint8), "L").save(os.path.join(_Y.DATA, "tehlike_veri2.png"), optimize=True)
+    with open(os.path.join(_Y.DATA, "tehlike.json"), "w", encoding="utf-8") as fh:
+        json.dump(J, fh, ensure_ascii=False, separators=(",", ":"))
+    return J
+
+
 def main():
     t0 = time.time()
     AY = json.load(open(os.path.join(BURASI, "ayar.json"), encoding="utf-8"))
@@ -280,21 +379,13 @@ def main():
     kiyi_pay = {int(k): round(float(wk[tc == k].sum() / wk.sum()), 4) for k in range(6)}
     w = np.cos(np.radians(flat))[:, None] * np.ones(W)
     pay = lambda c, ks: {int(k): round(float(w[kara & (c == k)].sum() / w[kara].sum()), 4) for k in ks}
-    J = dict(ne="Doğal tehlikeler (uretim/tehlike/tehlike.py). Sınıf 1 çok düşük ... 5 çok yüksek; volkanda 0 yok.",
-             kesit=B, katmanlar=dict(deprem=dict(kanal="R", pay=pay(dc, range(1, 6))),
-                                     volkan=dict(kanal="G", pay=pay(vc, range(6))),
-                                     tsunami=dict(kanal="B", pay=pay(tc, range(6)), kiyi_pay=kiyi_pay),
-                                     taskin=dict(pay=pay(nc, range(6))), yangin=dict(pay=pay(yc, range(6))),
-                                     tropik=dict(pay=pay(rc, range(6))), heyelan=dict(pay=pay(hc, range(5))),
-                                     cig=dict(pay=pay(gc, range(6))), firtina=dict(pay=pay(fc, range(6))),
-                                     sel=dict(pay=pay(sc, range(6)))),
-             ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami", "taskin", "yangin", "tropik", "firtina") if k in AY},
-             heyelan_denetim=AY.get("heyelan", {}).get("denetim"))
-    Image.fromarray(np.dstack([dc, vc, tc]), "RGB").save(os.path.join(_Y.DATA, "tehlike_veri.png"), optimize=True)
-    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), deprem=dc, volkan=vc, tsunami=tc, taskin=nc, yangin=yc, tropik=rc, heyelan=hc, cig=gc, firtina=fc, sel=sc)  # izlenmez
-    with open(os.path.join(_Y.DATA, "tehlike.json"), "w", encoding="utf-8") as fh:
-        json.dump(J, fh, ensure_ascii=False, separators=(",", ":"))
-    print(json.dumps(J["katmanlar"], ensure_ascii=False))
+    S = dict(deprem=dc, volkan=vc, tsunami=tc, heyelan=hc + kara, cig=gc, taskin=nc, sel=sc, tropik=rc, firtina=fc, yangin=yc)
+    for a in S.values():
+        a[~kara] = 0
+    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), **S)  # izlenmez
+    J = yaz(S, kara, flat, B, AY, kiyi_pay)
+    print(json.dumps({k: v["pay"] for k, v in J["tehlikeler"].items()}, ensure_ascii=False))
+    print("birleşik", json.dumps(J["birlesik"]["pay"], ensure_ascii=False))
     print("%.0f sn" % (time.time() - t0))
 
 
