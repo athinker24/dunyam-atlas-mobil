@@ -1464,9 +1464,9 @@ function baslat(J, resimler){
     const [a, b, c] = u(p[0]), [d, e, f] = u(p[1]), [g, h, i] = u(p[2]);
     if(!a) return null;     // deprem sınıfı karada en az 1: 0 deniz
     return {deprem: a, volkan: b, tsunami: c, heyelan: d, cig: e, taskin: f, sel: g, tropik: h, firtina: i, yangin: q[0]}; }
-  // birleşik haritanın kuralı: çok düşük sayılmaz, en yüksek sınıf, eşitlikte üreticinin sırası
-  function thEnYuksek(o){ let en = null;
-    for(const k of TH.birlesik.sira) if(o[k] >= 2 && (!en || o[k] > o[en])) en = k;
+  // birleşik haritanın kuralı (19 Aralık, sahibi görselle "C"): yalnız yüksek ve çok yüksek, en yüksek sınıf, eşitlikte üreticinin sırası
+  function thEnYuksek(o){ let en = null; const e = TH.birlesik.esik ?? 2;
+    for(const k of TH.birlesik.sira) if(o[k] >= e && (!en || o[k] > o[en])) en = k;
     return en; }
   const thRenk = (k, c) => `rgb(${TH.tehlikeler[k].tonlar[c].join(",")})`;
   function tehlikeSatirlari(lon, lat){
@@ -2485,8 +2485,8 @@ function baslat(J, resimler){
       if(ad === "birlesik"){
         const l = TH.birlesik.sira.filter(k => TH.birlesik.pay[k] >= 0.0005).sort((a, b) => TH.birlesik.pay[b] - TH.birlesik.pay[a]);
         ic = l.map(k => sat(`rgb(${TH.tehlikeler[k].renk.join(",")})`, TH.tehlikeler[k].kisa, TH.birlesik.pay[k])).join("")
-          + sat(`rgb(${TH.bos.join(",")})`, "Belirgin değil", TH.birlesik.yok);
-        not = "Her yerde en yüksek sınıflı tehlike; renk tehlikeyi, koyuluk sınıfı (düşük, orta, yüksek, çok yüksek) gösterir. Eşit sınıfta deprem, tsunami, volkan, tropik fırtına, taşkın, sel, heyelan, çığ, yangın, fırtına sırası. Çok düşük sayılmaz. Paylar kara alanına göre; tehlikeleri tek tek görmek için yukarıdaki gruplar.";
+          + sat(`rgb(${TH.bos.join(",")})`, "Yüksek değil", TH.birlesik.yok);
+        not = "Yalnız yüksek ve çok yüksek tehlike boyanır; renk tehlikeyi, koyuluk sınıfı (yüksek, çok yüksek) gösterir. Bir yerde birden çoğu varsa en yüksek sınıflı; eşit sınıfta deprem, tsunami, volkan, tropik fırtına, taşkın, sel, heyelan, çığ, yangın, fırtına sırası. Düşük ve orta tehlikeler tek tek görünümlerde (yukarıdaki gruplar) ve ayrıntı kartında. Paylar kara alanına göre.";
       } else { const t = TH.tehlikeler[ad];
         ic = [5, 4, 3, 2, 1, 0].filter(c => t.pay[c] > 0).map(c => sat(thRenk(ad, c), TH.sinif_ad[c].replace(/^./, h => h.toLocaleUpperCase("tr-TR")), t.pay[c])).join("");
         not = `${t.ne} ${t.kaynak} Sınıflar: ${t.olcut}.` + (ad === "tsunami" ? ` Okyanus kıyısının ${yuzde(1 - t.kiyi_pay[0])}'ı tsunami tehlikesinde.` : "");
@@ -2813,8 +2813,8 @@ function baslat(J, resimler){
       const t = renkSinif(kayaPaylar(), katAyrinti()[2], kayaRes(), KYJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
     if(m === "tehlike" && TH){ const o = thOku(n.lon, n.lat), ad = thMod();
       if(o && ad === "birlesik"){ const k = thEnYuksek(o);
-        return k ? {renk: thRenk(k, o[k]), bas: `${TH.tehlikeler[k].ad}: ${TH.sinif_ad[o[k]]}`, alt: "en yüksek tehlike"}
-                 : {renk: `rgb(${TH.bos.join(",")})`, bas: "Belirgin tehlike yok", alt: iklim}; }
+        return k ? {renk: `rgb(${(TH.birlesik.tonlar ? TH.birlesik.tonlar[k][o[k] - TH.birlesik.esik] : TH.tehlikeler[k].renk).join(",")})`, bas: `${TH.tehlikeler[k].ad}: ${TH.sinif_ad[o[k]]}`, alt: "en yüksek tehlike"}
+                 : {renk: `rgb(${TH.bos.join(",")})`, bas: "Yüksek tehlike yok", alt: iklim}; }
       if(o) return {renk: thRenk(ad, o[ad]), bas: `${TH.tehlikeler[ad].ad}: ${TH.sinif_ad[o[ad]]}`, alt: iklim}; }
     if(m === "maden" && MD){ const mod = madenMod();
       if(mod === "yatak"){ const yk = madenYakin(n.lon, n.lat, 25);

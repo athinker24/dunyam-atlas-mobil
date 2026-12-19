@@ -39,6 +39,11 @@ eşik Dünyam'a uygulanır (tür zenginliğindeki gibi).
 - **Tsunami şeridi:** "10 km, 20 m kalsın" (aşağıdaki tsunami kuralı artık sahibinin kararı).
 - **Birleşik harita:** "En yüksek tehlike". Hücre en yüksek sınıflı tehlikenin rengini, sınıfı tonla alır; eşitlikte sıra
   deprem, tsunami, volkan, tropik fırtına, taşkın, sel, heyelan, çığ, yangın, fırtına. Kart hepsini sıralar.
+- **Görünüm (görselle, 19 Aralık):** tek tehlikede "B": çok düşük ve yok boyanmaz, açık gri zemin (176, 172, 164) kabartmayı
+  gösterir; düşükten çok yükseğe açıktan koyuya (deprem ColorBrewer YlOrRd, öbürleri kendi renginin beyazla %30 ve %62
+  karışığı, kendisi, %60'a koyulaşmışı). Birleşikte "C": yalnız yüksek ve çok yüksek boyanır (`BIRLESIK_ESIK` 4). Gerekçe
+  `belge/arastirma/TEHLIKE.md` §3.1: eski görünümde çok düşük sınıf karanın %58'ini beyaza yakın pembeye boyuyor, kabartmayı
+  bastırıyordu; birleşikte on renk dört tonla karışınca harita alacalı ve okunmazdı.
 - **Görünüm seçici:** "Gruplu iki satır": üstte Birleşik | Yer | Su | Hava, altta seçilen grubun tehlikeleri (Yer: deprem,
   volkan, tsunami, heyelan, çığ; Su: taşkın, sel; Hava: tropik fırtına, fırtına, yangın).
 
@@ -182,11 +187,11 @@ farkla. Kıyıları (İskandinav, Patagonya, Yeni Zelanda) bulur, iç yaylaları
 
 ## Birleşik harita ve uygulama
 
-Birleşik harita sahibinin kuralıyla (yukarıda): çok düşük sayılmaz; kara payı deprem %27, yangın %16, heyelan %16, taşkın %14,
-fırtına %3, sel %3, volkan %0,4, çığ %0,3, belirgin değil %19. Tsunami ve tropik fırtına birleşik haritada hiç öne çıkmaz:
-ikisinin yüksek olduğu kıyılarda deprem (doğu kıyısı) ya da yangın aynı ya da daha yüksek sınıfta ve eşitlikte deprem önce
-gelir. Tek tek görünümlerinde görünürler.
+Birleşik harita sahibinin kuralıyla (yukarıda), yalnız yüksek ve çok yüksek: kara payı deprem %12,7, yangın %9,3, taşkın
+%9,2, heyelan %1,6, sel %1,2, fırtına %1,0, volkan %0,3, çığ %0,3; yüksek tehlike olmayan kara %64,5. Tsunami ve tropik
+fırtına birleşik haritada hiç öne çıkmaz: tsunaminin yüksek sınıfı karanın %0,01'i ve o kıyılarda deprem de yüksek, eşitlikte
+deprem önce gelir; tropik fırtına Dünyam'da yükseğe hiç çıkmaz (en çok orta). Tek tek görünümlerinde görünürler.
 
 Uygulama (Yeryüzü > Tehlike, `uygulama/app.js` "doğal tehlikeler"): lejantta iki satırlı seçici, haritalar ilk gerektiğinde
-yüklenir, balon noktadaki sınıfı, ayrıntı kartı "Doğal tehlikeler" bölümünde düşük ve üstü bütün tehlikeleri sıralar.
+yüklenir, balon noktadaki sınıfı, ayrıntı kartı "Doğal tehlikeler" bölümünde düşük ve üstü bütün tehlikeleri sıralar (birleşik harita yalnız yüksek ve üstünü gösterse de).
 Uzak ölçekte genel harita (sade.py) yok: haritalar zaten yumuşak.

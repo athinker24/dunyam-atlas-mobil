@@ -11,7 +11,7 @@ Sahibi "Başla", "Devam et". On tehlike ve uygulama katmanı (Yeryüzü > Tehlik
 `tehlike.json`. Gözlemle ayarlı: deprem (GEM), volkan (GVP), tsunami (NOAA), taşkın (JRC), yangın (GFED5), tropik fırtına
 (IBTrACS), fırtına (NCEP; uyum zayıf, kara Spearman 0,30), heyelan (NASA yöntemi, makalenin sınıf payları). Gözlemsiz
 VARSAYIM kural: çığ, ani sel. Sahibinin 19 Aralık kararları uygulandı (eşik mutlak, tsunami 10 km/20 m, birleşikte en yüksek
-tehlike, gruplu iki satır). Test 72/72. Yapılmayan: Gerçek Dünya atlasında tehlike haritası; birleşik haritada lejant süzgeci
+tehlike, gruplu iki satır). Görünüm görselle (sahibi "Görüntüler çok aşırı sade ve düz"): tek tehlikede çok düşük boyanmaz, gri kabartmalı zemin, açıktan koyuya; birleşikte yalnız yüksek ve çok yüksek (`belge/arastirma/TEHLIKE.md` §3.1). Test 72/72. Yapılmayan: Gerçek Dünya atlasında tehlike haritası; birleşik haritada lejant süzgeci
 ve uzak ölçek genel haritası. Ayrıntı ve bütün varsayımlar `uretim/tehlike/README.md`.
 
 ## Dalda: `tehlike-arastirma` (18 Aralık; `main` üstüne; main'e ALINMADI)

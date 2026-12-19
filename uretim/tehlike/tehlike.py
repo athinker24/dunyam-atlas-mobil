@@ -201,7 +201,11 @@ GRUPLAR = [("yer", "Yer", ["deprem", "volkan", "tsunami", "heyelan", "cig"]), ("
            ("hava", "Hava", ["tropik", "firtina", "yangin"])]
 ESITLIK = ["deprem", "tsunami", "volkan", "tropik", "taskin", "sel", "heyelan", "cig", "yangin", "firtina"]
 SINIF_AD = ["yok", "çok düşük", "düşük", "orta", "yüksek", "çok yüksek"]
-BOS = (128, 128, 126)     # maden katmanının boş zemini (sahibi 18 Aralık: "Bir ton daha karart")
+# Görünüm (sahibi 19 Aralık, görselle: tek tehlikede "B", birleşikte "C"; belge/arastirma/TEHLIKE.md "Görselleştirme"):
+# çok düşük ve yok boyanmaz, açık gri zemin kabartmayı gösterir (IAVCEI volkan tehlikesi haritaları: kabartma en yaygın
+# zemin); sınıflar açıktan koyuya, en koyu en yüksek (Schneider vd. 2023, IAVCEI). Birleşik yalnız yüksek ve çok yüksek.
+BOS = (176, 172, 164)
+BIRLESIK_ESIK = 4
 # ad, kısa ad, renk (çok yüksek sınıfın tonu), ne ölçülür, kaynak / ayar, sınıf ölçütü
 TEHLIKE = {
     "deprem": ("Deprem", "Deprem", (178, 24, 43), "Yer sarsıntısı: 475 yılda bir (50 yılda %10 olasılıkla) aşılan en büyük yer ivmesi.",
@@ -237,9 +241,22 @@ TEHLIKE = {
 }
 
 
-def tonlar(r):
-    """Sınıf 0 boş zemin, 1-5 açıktan koyuya: 1-4 beyazla karışık, 5 rengin kendisi."""
-    return [list(BOS)] + [[int(round(255 + (c - 255) * k)) for c in r] for k in (0.22, 0.42, 0.62, 0.82)] + [list(r)]
+# deprem: ColorBrewer YlOrRd'den dört ton (sahibinin seçtiği görseldeki); öbürleri kendi renginin açıktan koyuya dizisi
+DEPREM_TON = [[254, 217, 118], [253, 141, 60], [227, 26, 28], [128, 0, 38]]
+
+
+def tonlar(k):
+    """Sınıf 0 ve 1 zemin (boyanmaz); 2-5 açıktan koyuya: beyazla %30 ve %62 karışık, rengin kendisi, %60'a koyulaşmış."""
+    r = TEHLIKE[k][2]
+    t = DEPREM_TON if k == "deprem" else (
+        [[int(round(255 + (c - 255) * a)) for c in r] for a in (0.30, 0.62)] + [list(r), [int(round(c * 0.6)) for c in r]])
+    return [list(BOS), list(BOS)] + [list(c) for c in t]
+
+
+def birlesik_ton(k):
+    """Birleşikte yüksek ve çok yüksek: zeminle %80 karışık renk, rengin kendisi."""
+    r = TEHLIKE[k][2]
+    return [[int(round(b + (c - b) * 0.8)) for b, c in zip(BOS, r)], list(r)]
 
 
 def paletli(ind, renkler, yol):
@@ -259,28 +276,28 @@ def yaz(S, kara, flat, B, AY, kiyi_pay):
              veri="tehlike_veri.png R = deprem·36 + volkan·6 + tsunami, G = heyelan·36 + çığ·6 + taşkın, "
                   "B = sel·36 + tropik·6 + fırtına; tehlike_veri2.png R = yangın", tehlikeler={})
     for k, (ad, kisa, r, ne, kaynak, olcut) in TEHLIKE.items():
-        t = tonlar(r)
+        t = tonlar(k)
         paletli(np.where(kara, S[k] + 1, 0), t, os.path.join(_Y.DATA, "tehlike_%s.png" % k))
         J["tehlikeler"][k] = dict(ad=ad, kisa=kisa, renk=list(r), tonlar=t, ne=ne, kaynak=kaynak, olcut=olcut, pay=pay(S[k]),
                                   **({"uyum": AY[k]["uyum"]} if k in AY and "uyum" in AY[k] else {}))
     J["tehlikeler"]["tsunami"]["kiyi_pay"] = [kiyi_pay[k] for k in range(6)]
-    # birleşik: en yüksek sınıflı tehlike (çok düşük sayılmaz), eşitlikte ESITLIK sırası
+    # birleşik: en yüksek sınıflı tehlike (yalnız yüksek ve çok yüksek), eşitlikte ESITLIK sırası
     en = np.zeros(kara.shape, np.uint8); hangi = np.full(kara.shape, -1, np.int8)
     for i, k in enumerate(ESITLIK):
-        c = np.where(S[k] >= 2, S[k], 0)
+        c = np.where(S[k] >= BIRLESIK_ESIK, S[k], 0)
         ust = c > en
         en[ust] = c[ust]; hangi[ust] = i
-    ind = np.where(kara, 1, 0).astype(np.uint8)          # 1 boş zemin, 2 + 4·i + (sınıf - 2) tehlikenin tonu
+    ind = np.where(kara, 1, 0).astype(np.uint8)          # 1 boş zemin, 2 + 2·i + (sınıf - 4) tehlikenin tonu
     renkler = [list(BOS)]
     bp = {}
     for i, k in enumerate(ESITLIK):
-        renkler += tonlar(TEHLIKE[k][2])[2:]
+        renkler += birlesik_ton(k)
         m = hangi == i
-        ind[m] = 2 + 4 * i + en[m] - 2
+        ind[m] = 2 + 2 * i + en[m] - BIRLESIK_ESIK
         bp[k] = [round(float(w[m & (en == c)].sum() / w.sum()), 4) for c in range(6)]
     ind[~kara] = 0
     paletli(ind, renkler, os.path.join(_Y.DATA, "tehlike_birlesik.png"))
-    J["birlesik"] = dict(sira=ESITLIK, pay={k: round(sum(v), 4) for k, v in bp.items()}, sinif_pay=bp,
+    J["birlesik"] = dict(sira=ESITLIK, esik=BIRLESIK_ESIK, tonlar={k: birlesik_ton(k) for k in ESITLIK}, pay={k: round(sum(v), 4) for k, v in bp.items()}, sinif_pay=bp,
                          yok=round(float(w[kara & (hangi < 0)].sum() / w.sum()), 4))
     v = np.dstack([S["deprem"] * 36 + S["volkan"] * 6 + S["tsunami"], S["heyelan"] * 36 + S["cig"] * 6 + S["taskin"],
                    S["sel"] * 36 + S["tropik"] * 6 + S["firtina"]]).astype(np.uint8)

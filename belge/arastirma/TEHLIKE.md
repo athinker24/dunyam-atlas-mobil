@@ -119,6 +119,27 @@ Tsunami | Tropik fırtına | Fırtına | Taşkın | Sel | Heyelan | Çığ | Yan
 iki sıra, görselle sorulacak). Lejant süzgeci (sınıfa dokununca yalnız o) öbür sınıflı katmanlarla aynı. Uzak ölçekte genel
 harita (`ortak/sade.py`), yakında ince ızgara.
 
+### 3.1 Görselleştirme (19 Aralık)
+
+Sahibi: "Görüntüler çok aşırı sade ve düz değil mi sanki? İnternette bu tarz şeylerin nasıl en iyi şekilde
+görselleştirileceğini araştır". Bulunanlar:
+
+- IAVCEI volkan tehlikesi haritaları veritabanı (volcanichazardmaps.org, "Design & Cartographic Elements"): sıralı tehlike
+  düzeyi için sıralı renk (kırmızıdan sarıya ya da koyudan açığa, en koyu en yüksek); kırmızıdan yeşile ve gökkuşağı
+  önerilmez (yeşil "güvenli" okunur, renk körlüğü); haritaların %44'ünde zemin kabartma, ışık sol üstten; birden çok
+  tehlike ayrı ayrı panellerde.
+- Schneider, M. vd. (2023), NHESS 23, 2505-2521 (Almanya deprem tehlikesi haritasının yeniden tasarımı): açıklığı tekdüze
+  değişen sıralı palet (YlOrRd), gökkuşağı değil; beş ile yedi sınıf iyi ayırt edilir.
+- Roth, Woodruff, Johnson (2010), The Cartographic Journal 47(2): saydamlıkla değer (value-by-alpha); düşük değer zemine
+  karışır. Kabartma rengin üstüne saydamlıkla değil çarpımla bindirilir (Patterson ve Kelso'nun çizgisi; uygulamada
+  KATMAN_TASARIMI §3.4).
+
+Eski görünümün sorunu bunlarla ölçülünce: (1) çok düşük sınıf karanın %58'ini (deprem) beyaza yakın tek tonla boyuyor,
+açık renk kabartmayı bastırıyordu; (2) tek renk tonlarının açıklık aralığı dardı; (3) birleşikte on renk dörder tonla
+karışınca harita alacalıydı. Sahibine A (eski), B, C görselle sunuldu; seçim tek tehlikede B (çok düşük boyanmaz, gri
+kabartmalı zemin, açıktan koyuya), birleşikte C (yalnız yüksek ve çok yüksek). Sürekli (sınıfsız) renk denenmedi: üretici
+yalnız sınıf yazıyor; Schneider vd. sınıflı ile sürekli arasındaki tartışmanın çözülmediğini yazar.
+
 ## 4. Gerçek Dünya atlası
 
 Sahibi: "Evet, kurallar orada ayarlansın". Bitki ve tarımdaki gibi model ile gözlem yan yana, kartta ikisi birden. Ham veri
