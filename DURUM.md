@@ -9,7 +9,8 @@ Sahibi "Başla", "Devam et". Deprem, volkan, tsunami hazır: kurallar `uretim/te
 `gercek/uret/tehlike_ayar.py` (GEM PGA 475 yıl, Smithsonian GVP, NOAA tsunami tırmanmaları) -> `uretim/tehlike/ayar.json`,
 Dünyam `uretim/tehlike/tehlike.py` -> `data/tehlike_veri.png`, `tehlike.json`. Uyum ve varsayımlar
 `uretim/tehlike/README.md`'de. Uygulamada henüz görünmüyor. Sırada taşkın, sel, heyelan, çığ, yangın, fırtınalar; sonra
-uygulama katmanı (birleşik ve tek tek görünüm, düzeni görselle sorulacak) ve Gerçek Dünya katmanı.
+uygulama katmanı ve Gerçek Dünya katmanı. Sahibinin 19 Aralık kararları (README): eşik mutlak, tsunami şeridi 10 km/20 m,
+birleşik haritada en yüksek tehlike, seçici gruplu iki satır (Birleşik | Yer | Su | Hava).
 
 ## Dalda: `tehlike-arastirma` (18 Aralık; `main` üstüne; main'e ALINMADI)
 

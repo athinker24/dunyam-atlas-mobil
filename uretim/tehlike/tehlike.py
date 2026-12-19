@@ -28,7 +28,7 @@ sys.path.insert(0, BURASI)
 import kural as KR  # noqa: E402
 
 KABA = 0.1   # derece
-TSUNAMI_ICERI_KM = 10.0   # VARSAYIM: kıyıdan bu kadar içeri, TSUNAMI_ALCAK_M altındaki kara da kıyının sınıfını alır
+TSUNAMI_ICERI_KM = 10.0   # sahibinin kararı (19 Aralık, "10 km, 20 m kalsın"): kıyıdan bu kadar içeri, TSUNAMI_ALCAK_M altındaki kara da kıyının sınıfını alır
 TSUNAMI_ALCAK_M = 20.0
 
 

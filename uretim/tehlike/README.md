@@ -25,6 +25,16 @@ indirilebilir; `gercek/README.md`).
 sınıfın Dünyam'da gerçek Dünya'dakiyle aynı anlama gelmesi için eşikler Dünya'da gözlemin sınıf paylarına getirilir, aynı
 eşik Dünyam'a uygulanır (tür zenginliğindeki gibi).
 
+## Sahibinin kararları (19 Aralık)
+
+- **Eşik mutlak:** "Mutlak eşik kalsın". Gerçek Dünya'nın eşiği Dünyam'a aynen uygulanır; Dünyam'ın yavaş levhaları daha
+  az tehlike demektir, sınıf 5 Dünya'da da 5 olacak yer demektir. Paylar Dünya'ya eşitlenmez.
+- **Tsunami şeridi:** "10 km, 20 m kalsın" (aşağıdaki tsunami kuralı artık sahibinin kararı).
+- **Birleşik harita:** "En yüksek tehlike". Hücre en yüksek sınıflı tehlikenin rengini, sınıfı tonla alır; eşitlikte sıra
+  deprem, tsunami, volkan, tropik fırtına, taşkın, sel, heyelan, çığ, yangın, fırtına. Kart hepsini sıralar.
+- **Görünüm seçici:** "Gruplu iki satır": üstte Birleşik | Yer | Su | Hava, altta seçilen grubun tehlikeleri (Yer: deprem,
+  volkan, tsunami, heyelan, çığ; Su: taşkın, sel; Hava: tropik fırtına, fırtına, yangın).
+
 ## Ortak: sınır noktaları
 
 Levha sınırı ~10 km'lik noktalara bölünür; her noktada uzunluk, göreli hız (mm/yıl), Bird (2003) sınıfı ve dalma sınırında
@@ -83,7 +93,7 @@ Model kıyı hücrelerinde %77 tam, %93 bir sınıf farkla; olaylı hücrelerde 
 Heyelan ve volkan kaynaklı tsunamiler yok.
 
 Dünyam'da kıyı hücreleri 0,1° kaba ızgarada okyanusa (kesit kenarına bağlı deniz) komşu kara; yol denetimi kaba karayla.
-İnce ızgarada **VARSAYIM**: okyanusa komşu kara pikseli ve kıyıdan 10 km içindeki 20 m altı kara, en yakın kıyı hücresinin
+İnce ızgarada (sahibinin kararı, 19 Aralık): okyanusa komşu kara pikseli ve kıyıdan 10 km içindeki 20 m altı kara, en yakın kıyı hücresinin
 sınıfını alır. Payı kıyı uzunluğuna göre (alan payı kıyı şeridi olduğu için küçük, %0,3): %80 yok, 15, 3, 2, 0,6, 0,1
 (Dünya'da kıyı hücrelerinin %18'i tehlikeli). En yüksek sınıflar doğu kıyısında, Doğu Hendeği'nin karşısında; iç denizin
 kıyıları (Ada Hendeği) düşük.
