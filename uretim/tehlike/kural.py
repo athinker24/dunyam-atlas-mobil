@@ -325,3 +325,29 @@ def cig_ham(egim_der, kar_mm, A):
     ms = 1.0 / (1.0 + (np.maximum(egim_der, 1e-3) / A["s_orta"]) ** (-A["s_yay"]))
     mk = 1.0 / (1.0 + (np.maximum(kar_mm, 1e-3) / A["kar_orta"]) ** (-A["kar_yay"]))
     return ms * mk
+
+
+# ------------------------------------------------------- orta enlem fırtınası
+# Gözlem: NCEP/NCAR yeniden analizinin 6 saatlik 10 m rüzgârı (2011-2020), ızgara kutusu ortalaması 12 m/s'yi aşan
+# gün sayısı (yılda). Tahmin: Eady büyümesinin kaba karşılığı f·|∂T/∂y| (en baroklin ayın meridyen sıcaklık eğimi,
+# K/1000 km, |sin enlem| ile), en rüzgârlı ayın ortalama rüzgâr vektörünün boyu (m/s) ve kıyıdan içeri uzaklık.
+# Girdiler NCEP ızgarasının ölçeğinde (FIRTINA_ADIM) hesaplanır; Dünyam'da da aynı ölçeğe toplanır.
+FIRTINA_ADIM = 1.875
+FIRTINA_ESIK = [0.5, 2, 5, 15, 40]   # VARSAYIM: 12 m/s üstü rüzgârlı gün, yılda; sınıf 1-5
+
+
+def firtina_girdi(T, U, V, lat, adim, kara):
+    """T, U, V: 12 x H x W (°C, m/s), lat: satır enlemleri, adim: satır aralığı (°), kara: H x W. -> (f·|dT/dy|, W).
+    Rüzgâr karada en yakın deniz hücresinden alınır: Dünyam motoru karada yüzey pürüzlülüğüyle yavaşlatmaz (orta
+    enlem karasında ortanca 5,7 m/s, NCEP'te 2,7), içeri sönümü kıyıdan uzaklık terimi taşır."""
+    from scipy import ndimage
+    dy = np.radians(adim) * R_KM / 1000.0      # 1000 km
+    gy = np.abs(np.gradient(T, axis=1) / dy).max(0)
+    W = np.hypot(U, V).max(0)
+    _, (i, j) = ndimage.distance_transform_edt(kara, return_indices=True)
+    return np.abs(np.sin(np.radians(lat)))[:, None] * gy, W[i, j]
+
+
+def firtina_ham(fg, W, dk_km, A):
+    """Rüzgârlı gün tahmini (yılda): log(gün + 0,5) doğrusal."""
+    return np.maximum(np.exp(A["a"] + A["b"] * fg + A["c"] * W + A["d"] * dk_km / 1000.0) - 0.5, 0)

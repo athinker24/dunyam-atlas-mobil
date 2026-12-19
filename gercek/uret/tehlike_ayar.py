@@ -248,6 +248,70 @@ def cig(J):
     np.save(os.path.join(O.HAM, "heyelan", "cig_z3.npy"), np.where(alan, c, 255).astype(np.uint8)[::2, ::2])
 
 
+def firtina(J):
+    """Orta enlem fırtınası (kural.firtina_*). Gözlem ve tahmin girdileri NCEP/NCAR Reanalysis 1 (Kalnay vd. 1996; NOAA
+    PSL): 6 saatlik 10 m rüzgâr 2011-2020 (surface_gauss/uwnd, vwnd), aylık 2 m sıcaklık (air.2m.mon.mean), kara maskesi
+    (land.sfc.gauss). Kıyıdan uzaklık WorldClim kara maskesinden (z3), NCEP hücresindeki kara piksellerinin ortalaması.
+    Katsayılar log(gün + 0,5) üstünde alan ağırlıklı en küçük kareler."""
+    import glob
+    import netCDF4
+    from scipy import ndimage
+    from scipy.stats import spearmanr
+    import yasam_model as YM
+    H = os.path.join(O.HAM, "ncep")
+    on = os.path.join(H, "firtina.npz")
+    if not os.path.exists(on):
+        fs = sorted(glob.glob(os.path.join(H, "uwnd.10m.gauss.20[12]*.nc")))
+        gun = 0; U = 0; V = 0; n = np.zeros(12)
+        for f in fs:
+            du = netCDF4.Dataset(f); u = du["uwnd"][:].filled(np.nan)
+            v = netCDF4.Dataset(f.replace("uwnd", "vwnd"))["vwnd"][:].filled(np.nan)
+            ay = np.array([x.month - 1 for x in netCDF4.num2date(du["time"][:], du["time"].units)])
+            s_ = np.hypot(u, v); nd = len(s_) // 4
+            gun = gun + (s_[:nd * 4].reshape(nd, 4, *s_.shape[1:]).max(1) >= 12).sum(0)
+            U = U + np.stack([u[ay == m].sum(0) for m in range(12)]); V = V + np.stack([v[ay == m].sum(0) for m in range(12)])
+            n += np.bincount(ay, minlength=12)
+        np.savez(on, gun=gun / len(fs), U=U / n[:, None, None], V=V / n[:, None, None], lat=du["lat"][:], lon=du["lon"][:])
+    d = np.load(on); lat = np.asarray(d["lat"]); gun = d["gun"]
+    A_ = netCDF4.Dataset(os.path.join(H, "air.2m.mon.mean.nc"))
+    t = netCDF4.num2date(A_["time"][:], A_["time"].units)
+    sec = np.array([2011 <= x.year <= 2020 for x in t]); ay = np.array([x.month - 1 for x in t])[sec]
+    Ta = A_["air"][sec].filled(np.nan)
+    T = np.stack([Ta[ay == m].mean(0) for m in range(12)]) - 273.15
+    L = netCDF4.Dataset(os.path.join(H, "land.sfc.gauss.nc"))["land"][0] > 0.5
+    fg, W = KR.firtina_girdi(T, d["U"], d["V"], lat, KR.FIRTINA_ADIM, L)
+    _, _, kara3 = YM.iklim()
+    h3, w3 = kara3.shape
+    dk3 = ndimage.distance_transform_edt(kara3) * (180.0 / h3 * 111.2)
+    la3 = 90 - (np.arange(h3) + 0.5) * 180 / h3; lo3 = (np.arange(w3) + 0.5) * 360 / w3      # 0-360, NCEP gibi
+    ri = np.abs(la3[:, None] - lat[None, :]).argmin(1); ci = (lo3 / KR.FIRTINA_ADIM).round().astype(int) % len(d["lon"])
+    RR = np.repeat(ri, w3).reshape(h3, w3); CC = np.tile(ci, (h3, 1))
+    sd = np.zeros(L.shape); sn = np.zeros(L.shape)
+    np.add.at(sd, (RR[kara3], CC[kara3]), dk3[kara3]); np.add.at(sn, (RR, CC), 1)
+    dk = sd / np.maximum(sn, 1)                    # deniz pikselleri 0 sayılır: kıyı hücresinde ortalama küçük
+    w = np.cos(np.radians(lat))[:, None] * np.ones(W.shape)
+    kara = L & (lat[:, None] < 72) & (lat[:, None] > -56)
+    # uydurma deniz ve karada birlikte: yalnız karada uydurulunca katsayılar fiziğe ters döner (içeri gidildikçe
+    # fırtına artar, deniz rüzgârı etkisizleşir), çünkü NCEP'in yüksek yayla rüzgârı (Tibet, Moğolistan) karayı belirler
+    ok = (np.abs(lat) < 80)[:, None] & np.isfinite(fg) & np.isfinite(W)
+    y = np.log(gun + 0.5)
+    X = np.c_[np.ones(ok.sum()), fg[ok], W[ok], dk[ok] / 1000.0]
+    b = np.linalg.lstsq(X * np.sqrt(w[ok])[:, None], y[ok] * np.sqrt(w[ok]), rcond=None)[0]
+    A = dict(a=float(b[0]), b=float(b[1]), c=float(b[2]), d=float(b[3]))
+    p = KR.firtina_ham(fg, W, dk, A)
+    co = np.digitize(gun, KR.FIRTINA_ESIK)
+    wk = w[kara]
+    gp = np.bincount(co[kara], weights=wk, minlength=6) / wk.sum()
+    esik = KR.esik_pay(p[kara] + 1e-9 * W[kara], wk, gp)    # model eşikleri: karada gözlenen sınıf payları
+    cm = np.digitize(p + 1e-9 * W, esik)
+    J["firtina"] = dict(A, esik=esik, gun_esik=KR.FIRTINA_ESIK, gozlem_pay=[round(float(x), 4) for x in gp],
+                        model_pay=[round(float(x), 4) for x in np.bincount(cm[kara], weights=wk, minlength=6) / wk.sum()],
+                        uyum=KR.uyum(co[kara], cm[kara], wk), spearman=round(float(spearmanr(p[kara], gun[kara])[0]), 3),
+                        spearman_hepsi=round(float(spearmanr(p[ok], gun[ok])[0]), 3))
+    print("fırtına:", J["firtina"], flush=True)
+    np.savez(os.path.join(H, "firtina_kiyas.npz"), gun=gun, p=p, kara=kara, lat=lat, lon=d["lon"])
+
+
 def taskin(J):
     """Nehir taşkını: 1/30° (Dünyam'ın ince ızgarasına yakın). Yükseklik ETOPO 2022 (veri/yuk z4, en yakın), nehirler
     HydroRIVERS (Lehner ve Grill 2013) debi >= 50 m³/s, gözlem JRC 100 yıllık taşkında su altında kalan hücre payı
@@ -401,7 +465,7 @@ def tropik(J):
 
 def main():
     t0 = time.time()
-    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan), ("--cig", cig)):
+    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan), ("--cig", cig), ("--firtina", firtina)):
         if bolum in sys.argv:            # yalnız bir bölüm: ayar.json'un öbür bölümleri korunur
             J = json.load(open(AYAR, encoding="utf-8")); fn(J)
             with open(AYAR, "w", encoding="utf-8") as fh:
