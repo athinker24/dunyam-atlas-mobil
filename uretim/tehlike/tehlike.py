@@ -113,6 +113,27 @@ def tropik_sinif(A, flat, flon, kara, dkiyi):
     return c_
 
 
+def heyelan_sinif(A, flat, flon, kara, z, V, P):
+    """Heyelan: Stanley ve Kirschbaum (2017) yöntemi (kural.heyelan_ham). Kaya puanı ana kayadan; gevşek örtülü
+    (data/kaya_veri.png B > 0) yerde örtünün (aluvyon) puanı. Eşikler gerçek Dünya'dan, mutlak."""
+    import kaya_taslak as KT
+    anah = list(KT.GRUP)
+    lut = np.zeros(256, np.float32)
+    for i, g in enumerate(anah):
+        lut[i + 1] = KR.HEYELAN_DUNYAM[g]
+    puan = np.where(V[..., 2] > 0, KR.HEYELAN_DUNYAM["aluvyon"], lut[V[..., 0]])
+    H, W = kara.shape
+    dy = np.radians(abs(flat[1] - flat[0])) * KR.R_KM * 1000; dx = np.radians(abs(flon[1] - flon[0])) * KR.R_KM * 1000 * np.cos(np.radians(flat))
+    zz = np.where(kara, z, 0).astype(np.float32)
+    egim = np.degrees(np.arctan(np.hypot(np.gradient(zz, axis=0) / dy, np.gradient(zz, axis=1) / dx[:, None])))
+    ii, jj = np.where(kara)
+    f = KR.fay_uzaklik(flat[ii], flon[jj], P)
+    m = KR.heyelan_ham(egim[ii, jj], puan[ii, jj], f, A)
+    c = np.zeros((H, W), np.uint8)
+    c[ii, jj] = np.digitize(m, A["esik"])
+    return c
+
+
 def main():
     t0 = time.time()
     AY = json.load(open(os.path.join(BURASI, "ayar.json"), encoding="utf-8"))
@@ -190,6 +211,8 @@ def main():
     # nehir taşkını: su.json'un ince nehirleri debileriyle (data/su.json, 0,01° fark kodlu, tepe başına 10·log10 Q)
     nc = taskin_sinif(AY["taskin"], flat, flon, kara, z) if "taskin" in AY else np.zeros_like(dc)
     yc = yangin_sinif(AY["yangin"], flat, flon, kara) if "yangin" in AY else np.zeros_like(dc)
+    _Y.ekle("kaya")
+    hc = heyelan_sinif(AY["heyelan"], flat, flon, kara, z, V, P) if "heyelan" in AY else np.zeros_like(dc)
     rc = tropik_sinif(AY["tropik"], flat, flon, kara, dkiyi) if "tropik" in AY else np.zeros_like(dc)
     kp = kara & (dkiyi <= px_km * 1.5)       # okyanus kıyısı pikselleri: tsunami payı kıyı uzunluğuna göre de verilir
     wk = np.cos(np.radians(flat))[:, None] * kp
@@ -201,10 +224,11 @@ def main():
                                      volkan=dict(kanal="G", pay=pay(vc, range(6))),
                                      tsunami=dict(kanal="B", pay=pay(tc, range(6)), kiyi_pay=kiyi_pay),
                                      taskin=dict(pay=pay(nc, range(6))), yangin=dict(pay=pay(yc, range(6))),
-                                     tropik=dict(pay=pay(rc, range(6)))),
-             ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami", "taskin", "yangin", "tropik") if k in AY})
+                                     tropik=dict(pay=pay(rc, range(6))), heyelan=dict(pay=pay(hc, range(5)))),
+             ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami", "taskin", "yangin", "tropik") if k in AY},
+             heyelan_denetim=AY.get("heyelan", {}).get("denetim"))
     Image.fromarray(np.dstack([dc, vc, tc]), "RGB").save(os.path.join(_Y.DATA, "tehlike_veri.png"), optimize=True)
-    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), deprem=dc, volkan=vc, tsunami=tc, taskin=nc, yangin=yc, tropik=rc)  # izlenmez
+    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), deprem=dc, volkan=vc, tsunami=tc, taskin=nc, yangin=yc, tropik=rc, heyelan=hc)  # izlenmez
     with open(os.path.join(_Y.DATA, "tehlike.json"), "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps(J["katmanlar"], ensure_ascii=False))

@@ -131,6 +131,91 @@ def taskin_hazirla():
     return np.load(hedef)["S"], np.load(nehir)
 
 
+def dunya30():
+    """1/30° (Dünyam'ın ince ızgarasına yakın) yükseklik, kara, göl, enlem: ETOPO 2022 (veri/yuk z4, en yakın)."""
+    import tarim as TR
+    from PIL import Image
+    N = 30
+    z4, gol4 = TR.yukseklik_z4()
+    H4, W4 = z4.shape
+    ri = ((np.arange(180 * N) + 0.5) / (180 * N) * H4).astype(int); ci = ((np.arange(360 * N) + 0.5) / (360 * N) * W4).astype(int)
+    kara4 = np.zeros((H4, W4), bool)
+    nx, ny = O.doseme_sayisi(4)
+    for y in range(ny):
+        for x in range(nx):
+            yol = os.path.join(O.VERI, "yuk", "4", "%d_%d.webp" % (x, y))
+            if os.path.exists(yol):
+                kara4[y * 512:(y + 1) * 512, x * 512:(x + 1) * 512] = (np.asarray(Image.open(yol).convert("RGB"))[..., 2] & 128) > 0
+    z = z4[ri][:, ci]; kara = kara4[ri][:, ci]; gol = gol4[ri][:, ci]
+    del z4, kara4, gol4
+    return z, kara, gol, 90 - (np.arange(180 * N) + 0.5) / N
+
+
+def pb2002():
+    L = json.load(open(os.path.join(O.VERI, "levha.json"), encoding="utf-8"))
+    par = []
+    for s in L["sinirlar"]:
+        k = np.array(s["p"]).reshape(-1, 2).cumsum(0) / 100.0      # levha.py: 0,01° farklar
+        for (x1, y1), (x2, y2) in zip(k[:-1], k[1:]):
+            par.append((x1, y1, x2, y2, s["v"], s["s"], s["u"]))
+    return KR.noktala(par)
+
+
+def heyelan(J):
+    """Heyelan yatkınlığı: Stanley ve Kirschbaum (2017) yöntemi, 1/30°. Kaya GLiM (veri/ky z3, en yakın), fay yerine
+    PB2002 sınırları. Gözlem haritası indirilemedi (NASA NCCS harita sunucusuna erişilemiyor); ayar ölçütü makalenin
+    yayımladığı sınıf payları: her sınıf bir üsttekinin ~2 katı, en yüksek ~%3 (piksel sayısıyla, buzsuz kara, 60°G-72°K).
+    Eğim fonksiyonunun orta noktası ve yayılımı bu paylara uydurulur."""
+    import itertools
+    import tarim as TR
+    z, kara, gol, lat = dunya30()
+    del gol
+    N = 30
+    ky = TR.birlestir_doseme("ky", 3, kanal=1)
+    H3, W3 = ky.shape
+    ri = ((np.arange(180 * N) + 0.5) / (180 * N) * H3).astype(int); ci = ((np.arange(360 * N) + 0.5) / (360 * N) * W3).astype(int)
+    ky = ky[ri][:, ci]
+    KG = json.load(open(os.path.join(O.VERI, "kaya_gozlem.json"), encoding="utf-8"))["siniflar"]
+    lut = np.zeros(256, np.float32)
+    for c, v in KG.items():
+        lut[int(c)] = KR.HEYELAN_GLIM[v["glim"]]
+    dy = np.radians(1.0 / N) * KR.R_KM * 1000; dx = dy * np.cos(np.radians(lat))
+    gy = np.gradient(z.astype(np.float32), axis=0) / dy; gx = np.gradient(z.astype(np.float32), axis=1) / dx[:, None]
+    egim = np.degrees(np.arctan(np.hypot(gx, gy)))
+    del gx, gy
+    alan = kara & (ky > 0) & (ky != 14) & (lat[:, None] > -60) & (lat[:, None] < 72)
+    ii, jj = np.where(alan)
+    e = egim[ii, jj]; k = lut[ky[ii, jj]]
+    del egim, z, ky
+    f = KR.fay_uzaklik(lat[ii], -180 + (jj + 0.5) / N, pb2002())
+    print("heyelan: hücre %d" % len(ii), flush=True)
+    from scipy.spatial import cKDTree
+    lo = -180 + (jj + 0.5) / N; la = lat[ii]
+    # denetim noktaları: makalenin "çok yüksek" bulduğu dağ kuşakları ve düz kalkanlar (Stanley ve Kirschbaum 2017, Şekil 4)
+    NOK = {"Himalaya": (28, 85), "And (Peru)": (-10, -76), "Apalaş": (37.5, -81), "Doğu Brezilya": (-21, -43),
+           "Alpler": (46.5, 10), "Japonya": (36, 138), "Kafkas": (43, 43), "Sahra": (23, 10), "Amazon": (-5, -62),
+           "Kanada Kalkanı": (55, -90), "Sibirya ovası": (62, 75)}
+    S = cKDTree(np.c_[la, lo])
+    deneme = []
+    for so, sy, fk in ((1.5, 2, 400), (3, 2, 400), (5, 2, 400), (3, 3, 400), (3, 2, 200), (3, 2, 800)):
+        A = dict(s_orta=so, s_yay=sy, fay_km=fk)
+        m = KR.heyelan_ham(e, k, f, A).astype(np.float64)
+        esik = KR.esik_pay(m, np.ones_like(m), KR.HEYELAN_PAY)
+        c = np.digitize(m, esik)
+        ort = {ad: round(float(c[S.query_ball_point(p_, 1.0)].mean()), 2) for ad, p_ in NOK.items()}
+        print(A, ort, flush=True)
+        deneme.append((A, esik, ort))
+    A = dict(KR.HEYELAN_A)
+    m = KR.heyelan_ham(e, k, f, A).astype(np.float64)
+    esik = KR.esik_pay(m, np.ones_like(m), KR.HEYELAN_PAY)
+    c = np.digitize(m, esik)
+    ort = {ad: round(float(c[S.query_ball_point(p_, 1.0)].mean()), 2) for ad, p_ in NOK.items()}
+    J["heyelan"] = dict(A, esik=esik, pay=[round(float(x), 4) for x in np.bincount(c, minlength=5) / len(c)],
+                        denetim=ort, egim_medyan=round(float(np.median(e)), 2))
+    g = np.full((180 * N, 360 * N), 255, np.uint8); g[ii, jj] = c
+    np.save(os.path.join(O.HAM, "heyelan", "heyelan30.npy"), g[::3, ::3])
+
+
 def taskin(J):
     """Nehir taşkını: 1/30° (Dünyam'ın ince ızgarasına yakın). Yükseklik ETOPO 2022 (veri/yuk z4, en yakın), nehirler
     HydroRIVERS (Lehner ve Grill 2013) debi >= 50 m³/s, gözlem JRC 100 yıllık taşkında su altında kalan hücre payı
@@ -140,20 +225,7 @@ def taskin(J):
     import tarim as TR
     S, R = taskin_hazirla()
     N = 30
-    z4, gol4 = TR.yukseklik_z4()
-    H4, W4 = z4.shape
-    ri = ((np.arange(180 * N) + 0.5) / (180 * N) * H4).astype(int); ci = ((np.arange(360 * N) + 0.5) / (360 * N) * W4).astype(int)
-    kara4 = np.zeros((H4, W4), bool)
-    from PIL import Image
-    nx, ny = O.doseme_sayisi(4)
-    for y in range(ny):
-        for x in range(nx):
-            yol = os.path.join(O.VERI, "yuk", "4", "%d_%d.webp" % (x, y))
-            if os.path.exists(yol):
-                kara4[y * 512:(y + 1) * 512, x * 512:(x + 1) * 512] = (np.asarray(Image.open(yol).convert("RGB"))[..., 2] & 128) > 0
-    z = z4[ri][:, ci]; kara = kara4[ri][:, ci]; gol = gol4[ri][:, ci]
-    del z4, kara4, gol4
-    lat = 90 - (np.arange(180 * N) + 0.5) / N
+    z, kara, gol, lat = dunya30()
     Q = KR.nehir_q(R["x"], R["y"], R["q"], 90.0, -180.0, 1.0 / N, z.shape)
     olc = KR.taskin_olc(z, kara, Q, lat, 1.0 / N)
     alan = kara & ~gol & (np.abs(lat)[:, None] < 72) & (lat[:, None] > -56)
@@ -297,7 +369,7 @@ def tropik(J):
 
 def main():
     t0 = time.time()
-    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik)):
+    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan)):
         if bolum in sys.argv:            # yalnız bir bölüm: ayar.json'un öbür bölümleri korunur
             J = json.load(open(AYAR, encoding="utf-8")); fn(J)
             with open(AYAR, "w", encoding="utf-8") as fh:

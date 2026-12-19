@@ -216,5 +216,37 @@
   ],
   "spearman": 0.393,
   "firtina": 2066
+ },
+ "heyelan": {
+  "s_orta": 3.0,
+  "s_yay": 2.0,
+  "fay_km": 400.0,
+  "esik": [
+   0.008882796072882717,
+   0.10442738093789067,
+   0.3503406116692555,
+   0.5937842591818515
+  ],
+  "pay": [
+   0.5161,
+   0.2581,
+   0.129,
+   0.0645,
+   0.0323
+  ],
+  "denetim": {
+   "Himalaya": 2.96,
+   "And (Peru)": 2.35,
+   "Apalaş": 1.09,
+   "Doğu Brezilya": 0.73,
+   "Alpler": 2.33,
+   "Japonya": 3.07,
+   "Kafkas": 2.7,
+   "Sahra": 0.2,
+   "Amazon": 0.0,
+   "Kanada Kalkanı": 0.0,
+   "Sibirya ovası": 0.0
+  },
+  "egim_medyan": 0.36
  }
 }

@@ -270,3 +270,39 @@ def tropik_ham(G, lat1, A):
         Gp = np.concatenate([Gy[:, -n:], Gy, Gy[:, :n]], axis=1)
         out += fftconvolve(Gp, K, mode="same")[:, n:-n]
     return out
+
+
+# ------------------------------------------------------------------ heyelan
+# Stanley ve Kirschbaum (2017, Nat Hazards 87, 145-164; NASA'nın küresel heyelan yatkınlığı haritası) yöntemi: kaya
+# türü ve faya uzaklık bulanık gama birleşimiyle (gama 0,9), eğim çarpımla girer (düz yer hiç yatkın olmaz). Orman
+# kaybı ve yol 21. yüzyılın insan etkisi: Dünyam'da karşılığı yok, ikisi de alınmadı. Sınıf sınırları makaleninki
+# sınıf payları (her sınıf bir üsttekinin ~2 katı, en yüksek ~%3): eşikler gerçek Dünya'da bu paylara göre konur
+# (tehlike_ayar.py). Makalenin bulanık eşikleri (0,11, 0,49, 0,67, 0,75) kullanılamaz: makalenin eğimi 90 m'lik
+# eğimin 1 km'deki en büyüğü, buradaki 1/30° (~3,7 km) ortalama eğim; gerçek Dünya karasında ortancası 0,36°.
+# Sınıf 0 çok düşük, 1 düşük, 2 orta, 3 yüksek, 4 çok yüksek.
+HEYELAN_PAY = [16 / 31, 8 / 31, 4 / 31, 2 / 31, 1 / 31]   # makalede her sınıf bir üsttekinin ~2 katı, en yüksek ~%3
+HEYELAN_GAMA = 0.9
+HEYELAN_A = dict(s_orta=3.0, s_yay=2.0, fay_km=400.0)   # VARSAYIM (gözlemsiz; aşağıdaki tehlike_ayar.py denetimine bak)
+# VARSAYIM: kaya puanı, makalenin Tablo 3'ü (Nadim vd. 2006; genç volkanik 1,0, tortul 0,6-0,8, eski derinlik ve
+# metamorfik 0,2-0,4) yaş bilgisi olmadan kaya türüne indirgenmiş
+HEYELAN_GLIM = {"su": 0.8, "ss": 0.7, "sm": 0.7, "sc": 0.5, "ev": 0.6, "py": 1.0, "va": 0.8, "vi": 0.9, "vb": 0.6,
+                "pa": 0.4, "pi": 0.4, "pb": 0.4, "mt": 0.3, "ig": 0.1}
+HEYELAN_DUNYAM = {"kalkan": 0.2, "kok": 0.3, "granit": 0.4, "eskikiv": 0.4, "kivrim": 0.7, "karbonat": 0.5,
+                  "mermer": 0.3, "ortu": 0.7, "molas": 0.7, "tuz": 0.6, "bazalt": 0.6, "yay": 0.9, "yarik": 0.6,
+                  "yesiltas": 0.3, "ofiyolit": 0.6, "aluvyon": 0.8}
+# faya uzaklık üyeliği 1/(1+(d/fay_km)^2); fay yerine levha sınırları (makalenin GMW fayları kıta içinde de sık: bu
+# seyrekliği fay_km'nin ayarı karşılar)
+
+
+def fay_uzaklik(lat, lon, P):
+    """Her hücrenin en yakın sınır noktasına uzaklığı, km."""
+    d, _ = cKDTree(xyz(P[:, 1], P[:, 0])).query(xyz(lat, lon))
+    return 2 * R_KM * np.arcsin(np.clip(d / 2, 0, 1))
+
+
+def heyelan_ham(egim_der, kaya, fay_km, A):
+    """egim_der: eğim (derece), kaya: kaya puanı 0-1, fay_km: sınıra uzaklık. Bulanık yatkınlık 0-1."""
+    ms = 1.0 / (1.0 + (np.maximum(egim_der, 1e-3) / A["s_orta"]) ** (-A["s_yay"]))   # ArcGIS "large"
+    mf = 1.0 / (1.0 + (fay_km / A["fay_km"]) ** 2)                               # ArcGIS "small"
+    g = HEYELAN_GAMA
+    return ms * (1 - (1 - kaya) * (1 - mf)) ** g * (kaya * mf) ** (1 - g)
