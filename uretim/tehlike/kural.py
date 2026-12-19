@@ -210,3 +210,34 @@ def taskin_ham(olc, A):
         v = s ** A["g"] * np.exp(-np.maximum(h, 0) / (A["h0"] * s ** A["c"]) - d / (A["d0"] * s ** A["e"]))
         m = v if m is None else np.maximum(m, v)
     return m
+
+
+# ---------------------------------------------------------------- yangın
+YANGIN_PAY_ESIK = [0.001, 0.01, 0.03, 0.1, 0.3]   # VARSAYIM: yıllık yanan alan payı (sınıf 1-5; ~1000, 100, 33, 10, 3 yılda bir)
+AY_GUN = np.array([31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+
+
+def atmosfer_ustu(lat):
+    """Aylık ortalama atmosfer üstü ışınım (MJ/m²/gün), FAO-56 (Allen vd. 1998) denklem 21; ay ortası günü."""
+    J = np.cumsum(AY_GUN) - AY_GUN / 2
+    phi = np.radians(np.asarray(lat, float))[None, :]
+    dr = 1 + 0.033 * np.cos(2 * np.pi * J / 365.25)[:, None]
+    d = 0.409 * np.sin(2 * np.pi * J / 365.25 - 1.39)[:, None]
+    ws = np.arccos(np.clip(-np.tan(phi) * np.tan(d), -1, 1))
+    return 24 * 60 / np.pi * 0.082 * dr * (ws * np.sin(phi) * np.sin(d) + np.cos(phi) * np.cos(d) * np.sin(ws))
+
+
+def yangin_girdi(T, P, lat):
+    """T, P (12, ny, nx) °C ve mm/ay; lat (ny,). Dönüş: yıllık yağış, kurak büyüme ayı sayısı (T > 5, P < PE/2;
+    PE Oudin vd. 2005), en sıcak ay."""
+    Ra = atmosfer_ustu(lat)[:, :, None]
+    PE = np.where(T > -5, Ra / 2.45 * (T + 5) / 100, 0) * AY_GUN[:, None, None]
+    kurak = ((T > 5) & (P < 0.5 * PE)).sum(0)
+    return P.sum(0), kurak, T.max(0)
+
+
+def yangin_ham(Pyil, kurak, Tmax, A):
+    """Yangın göstergesi: yakıt (yağışla artar) x kurak mevsim x sıcaklık; çok yağışlı yerde kurak ay yoksa sıfıra iner."""
+    def ss(x, a, b):
+        t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+    return ss(Pyil, A["p1"], A["p2"]) * ss(kurak, A["k1"], A["k2"]) * ss(Tmax, A["t1"], A["t2"])

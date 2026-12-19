@@ -180,9 +180,57 @@ def taskin(J):
     print("taskin", json.dumps(J["taskin"], ensure_ascii=False), flush=True)
 
 
+def yangin(J):
+    """Yangın: 0,25°. İklim WorldClim 2.1 (veri/t0-t3, p0-p3; yasam_model.iklim, z3 -> 0,25° kara ortalaması);
+    gözlem GFED5 yanan alanı (Chen vd. 2023; Zenodo 10.5281/zenodo.7668424, BA.zip), 2001-2020, tarım ve ormansızlaştırma
+    yangınları çıkarılmış (Total - Crop - Defo), yıllık yanan pay. Katsayılar ızgarada Spearman ile."""
+    import glob
+    import itertools
+    import netCDF4
+    from scipy.stats import spearmanr
+    import yasam_model as YM
+    H = os.path.join(O.HAM, "gfed5")
+    fs = sorted(f for f in glob.glob(os.path.join(H, "ba", "BA*.nc")) if "2001" <= os.path.basename(f)[2:6] <= "2020")
+    B = np.zeros((720, 1440))
+    for f in fs:
+        d = netCDF4.Dataset(f)
+        B += (d["Total"][0] - d["Crop"][0] - d["Defo"][0]).filled(0)       # km²; enlem güneyden kuzeye
+    lat = 90 - (np.arange(720) + 0.5) * 0.25
+    fr = (B / (len(fs) / 12))[::-1] / ((0.25 * 111.2) ** 2 * np.cos(np.radians(lat))[:, None])
+    T3, P3, kara3 = YM.iklim()
+    h3, w3 = kara3.shape
+    R = np.repeat(np.arange(h3) * 720 // h3, w3).reshape(h3, w3)[kara3]
+    C = np.tile(np.arange(w3) * 1440 // w3, (h3, 1))[kara3]
+    n = np.zeros((720, 1440)); np.add.at(n, (R, C), 1)
+    T = np.zeros((12, 720, 1440), np.float32); P = np.zeros_like(T)
+    for m in range(12):
+        a = np.zeros((720, 1440)); np.add.at(a, (R, C), T3[m][kara3]); T[m] = a / np.maximum(n, 1)
+        a = np.zeros((720, 1440)); np.add.at(a, (R, C), P3[m][kara3]); P[m] = a / np.maximum(n, 1)
+    del T3, P3
+    Py, ku, Tm = KR.yangin_girdi(T, P, lat)
+    alan = (n / ((h3 / 720) * (w3 / 1440)) > 0.5) & (lat[:, None] > -56)
+    ii, jj = np.where(alan); w = np.cos(np.radians(lat[ii])); y = fr[ii, jj]
+    a, b, c = Py[ii, jj], ku[ii, jj], Tm[ii, jj]
+    en = None
+    for p1, p2, k1, k2, t1, t2 in itertools.product((100, 200, 300), (700, 1000, 1500, 2000), (0, 1), (4, 6, 8, 10),
+                                                     (10, 15), (18, 20, 22, 24)):
+        A = dict(p1=p1, p2=p2, k1=k1, k2=k2, t1=t1, t2=t2)
+        sp = spearmanr(KR.yangin_ham(a, b, c, A), y)[0]
+        if en is None or sp > en[0]:
+            en = (sp, A)
+    A = en[1]
+    m = KR.yangin_ham(a, b, c, A) + 1e-9 * c          # eşit değerleri en sıcak ay ayırır
+    oc = np.digitize(y, KR.YANGIN_PAY_ESIK)
+    pay = [float(np.average(oc == k, weights=w)) for k in range(6)]
+    e = KR.esik_pay(m, w, pay); mc = np.digitize(m, e)
+    J["yangin"] = dict(A, esik=e, gozlem_pay=[round(p, 4) for p in pay], uyum=KR.uyum(mc, oc, w),
+                       uyum_yanan=KR.uyum(mc[oc > 0], oc[oc > 0], w[oc > 0]), spearman=round(float(en[0]), 3))
+    print("yangin", json.dumps(J["yangin"], ensure_ascii=False), flush=True)
+
+
 def main():
     t0 = time.time()
-    for bolum, fn in (("--taskin", taskin),):
+    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin)):
         if bolum in sys.argv:            # yalnız bir bölüm: ayar.json'un öbür bölümleri korunur
             J = json.load(open(AYAR, encoding="utf-8")); fn(J)
             with open(AYAR, "w", encoding="utf-8") as fh:
@@ -286,6 +334,7 @@ def main():
              deprem=deprem, volkan=volkan)
     tsunami(P, gem, J)
     taskin(J)
+    yangin(J)
     with open(AYAR, "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, indent=1)
     print("yazıldı", AYAR)
