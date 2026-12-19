@@ -5,23 +5,30 @@ fırtına, Taşkın ve heyelan, Toprak kayması, sel, yangın, çığ, fırtına
 (birleşik harita ve tek tek); Gerçek Dünya "Evet, kurallar orada ayarlansın"; sonra "Başla", "Devam et". Araştırma, kaynaklar
 ve sıra `belge/arastirma/TEHLIKE.md`'de; bu belge yöntemi, sayıları ve varsayımları tutar.
 
-**Durum:** deprem, volkan, tsunami hazır (dalda). Taşkın, sel, heyelan, çığ, yangın, fırtınalar ve uygulama katmanı sırada.
+**Durum (19 Aralık):** on tehlike ve uygulama katmanı hazır (dalda `tehlike`). Gerçek Dünya atlasında tehlike katmanı yok
+(kurallar orada ayarlandı, harita olarak gösterilmiyor).
 
 ```
-python -I gercek/uret/tehlike_ayar.py            # ~20 dk; gerçek Dünya ayarı -> uretim/tehlike/ayar.json (ham veri gerekir)
-python -I gercek/uret/tehlike_ayar.py --tsunami  # ~15 sn; yalnız tsunami bölümü
-python uretim/tehlike/tehlike.py                 # ~25 sn; Dünyam -> data/tehlike_veri.png, data/tehlike.json
+python -I gercek/uret/tehlike_ayar.py            # ~20 dk; deprem, volkan, tsunami -> uretim/tehlike/ayar.json (ham veri gerekir)
+python -I gercek/uret/tehlike_ayar.py --tsunami  # ~15 sn; yalnız bir bölüm; öbürleri: --taskin --yangin --tropik
+python -I gercek/uret/tehlike_ayar.py --heyelan  #   --heyelan --cig --firtina --sel (her biri 0,5-3 dk; ayar.json'un öbür
+                                                 #   bölümleri korunur)
+python uretim/tehlike/tehlike.py                 # ~1 dk; Dünyam -> data/tehlike*.png, data/tehlike.json
 ```
 
 Dosyalar: `kural.py` (kurallar; Dünyam ve gerçek Dünya aynı kodu çağırır), `ayar.json` (gerçek Dünya'da uydurulan
 katsayılar ve sınıf eşikleri; ara ürün, izlenir, elle düzenlenmez), `tehlike.py` (Dünyam üreticisi). Girdiler: tektonik
 (`uretim/tektonik/sinirlar.geojson`: Bird sınıfı, yaklaşma ve yanal hız cm/yıl, üst levha), kaya ızgarası ve ince yükseklik
-(`data/kaya_veri.png`, `kaya.json`, `maden.oku`), sahibin volkanları (`girdi/tektonik/tarih.json` yer_sekilleri.volkanlar).
-Tektonik ya da kaya değişince yeniden koşulur. ayar.json yalnız kural.py değişince yeniden üretilir (ham veri bulutta
+(`data/kaya_veri.png`, `kaya.json`, `maden.oku`), sahibin volkanları (`girdi/tektonik/tarih.json` yer_sekilleri.volkanlar),
+nehirler (`data/su.json`), motorun bugünkü iklimi 0,25° (`uretim/buzul/_iklim_bugun025.npz`: sıcaklık, yağış, rüzgâr) ve
+deniz yüzeyi sıcaklığı (`data/dolasim.png`). Tektonik, kaya, su ya da iklim değişince yeniden koşulur. ayar.json yalnız kural.py değişince yeniden üretilir (ham veri bulutta
 indirilebilir; `gercek/README.md`).
 
-Çıktı: `data/tehlike_veri.png` ince ızgarada (kaya ile aynı), R deprem sınıfı 1-5 (deniz 0), G volkan 0-5, B tsunami 0-5.
-`data/tehlike.json` alan ağırlıklı paylar ve gerçek Dünya uyumu. Sınıflar göreli: 1 çok düşük … 5 çok yüksek, 0 yok. Bir
+Çıktı (ince ızgara, kaya ile aynı): `data/tehlike_<ad>.png` her tehlikenin paletli haritası (deniz saydam, 0 boş zemin
+maden katmanının grisi, 1-5 açıktan koyuya), `data/tehlike_birlesik.png`, kart için `data/tehlike_veri.png` (R = deprem·36 +
+volkan·6 + tsunami, G = heyelan·36 + çığ·6 + taşkın, B = sel·36 + tropik·6 + fırtına) ve `tehlike_veri2.png` (yangın; on
+tehlike 24 bite sığmıyor), `data/tehlike.json` (adlar, renkler, tonlar, açıklamalar, alan ağırlıklı paylar, birleşik
+payları). Sınıflar göreli: 1 çok düşük … 5 çok yüksek, 0 yok. Bir
 sınıfın Dünyam'da gerçek Dünya'dakiyle aynı anlama gelmesi için eşikler Dünya'da gözlemin sınıf paylarına getirilir, aynı
 eşik Dünyam'a uygulanır (tür zenginliğindeki gibi).
 
@@ -97,3 +104,89 @@ Dünyam'da kıyı hücreleri 0,1° kaba ızgarada okyanusa (kesit kenarına bağ
 sınıfını alır. Payı kıyı uzunluğuna göre (alan payı kıyı şeridi olduğu için küçük, %0,3): %80 yok, 15, 3, 2, 0,6, 0,1
 (Dünya'da kıyı hücrelerinin %18'i tehlikeli). En yüksek sınıflar doğu kıyısında, Doğu Hendeği'nin karşısında; iç denizin
 kıyıları (Ada Hendeği) düşük.
+
+## Nehir taşkını
+
+Kural: her debi bandı için (50, 200, 1.000, 5.000 m³/s) en yakın nehre uzaklık d ve nehirden yükseklik h (HAND benzeri);
+gösterge = (Q/1000)^g · e^(-max(h,0)/h0) · e^(-d/d0), bantların en büyüğü. Gözlem: JRC GloFAS v2.1.2 (Baugh vd. 2024) 100 yıllık
+taşkın haritası, 1/30° hücrede su altında kalan pay; nehirler HydroRIVERS (Lehner ve Grill 2013), yükseklik ETOPO 2022.
+Sonuç h0 = 5 m, d0 = 20 km, g = 0,2 (debi üsleri sıfıra indi). **VARSAYIM** sınıf sınırları su altında kalan pay %5, 15, 30,
+50, 75; gözlem payı %78 yok, 7, 5, 3, 3, 4. Model %71 tam, %84 bir sınıf farkla; taşkınlı hücrelerde %14 tam, %51; Spearman
+0,46. Yerel engebe eklemek uyumu artırmadı. Dünyam (su.json'un ince nehirleri ve debileri): %72 yok, 8, 5, 5, 5, 6; taşkın
+nehir boylarında, çöl kuşağında yok.
+
+## Orman yangını
+
+Kural: gösterge = ss(yıllık yağış; 200, 1.500 mm) · ss(kurak ay; 0, 8) · ss(en sıcak ay; 15, 20 °C) (ss yumuşak basamak).
+Kurak ay: ortalaması 5 °C üstü ve yağışı yarım potansiyel buharlaşmanın (Oudin, FAO-56 atmosfer üstü ışınım) altında. Gözlem:
+GFED5 yanan alan (Chen vd. 2023), 2001-2020, tarım ve ormansızlaştırma yangınları çıkarılmış; iklim WorldClim 2.1. Hepsi
+0,25°'de. **VARSAYIM** sınırlar yıllık yanan pay ‰1, %1, %3, %10, %30; gözlem payı %46 yok, 21, 11, 10, 6, 6. Model %40 tam,
+%78 bir farkla; yanan hücrelerde %22 tam, %70; Spearman 0,59. Dünyam: %45 yok, 22, 11, 10, 3, 9; en yüksek güneydeki savan
+kuşağında.
+
+## Tropik fırtına
+
+Kural: 1°'de doğum = deniz yüzeyi sıcaklığı 26-28 °C arasında yumuşak basamak × enlem 8-15° arasında basamak, aylar
+toplamı; iz çekirdeği doğumun batısına ve kutbuna sürüklenmiş Gauss (kutba 5°, genişlik 5°), karada kıyıdan uzaklıkla
+e^(-d/100 km). Gözlem: IBTrACS (1980 ve sonrası, 2.066 kasırga), 100 km içinden geçen ≥ 64 kn fırtına, on yılda. **VARSAYIM**
+sınırlar 0,1, 0,5, 1, 2, 4. Model %92 tam, %98 bir farkla (çoğu boş alan); fırtınalı hücrelerde %23 tam, %74; Spearman 0,39.
+Hata: model fazla ekvatorda (Hindistan yüksek), Japonya ve ABD doğu kıyısı eksik (gerçek izler kuzeydoğuya döner, çekirdek
+dönmez). Dünyam'da deniz yüzeyi sıcaklığı motorun (`data/dolasim.png`, atlas bölgesi; bölge dışı doğum yeri sayılmaz): kara
+payı %2,6, 14-36°K kıyıları.
+
+## Heyelan
+
+Yöntem: NASA'nın küresel heyelan yatkınlığı haritası (Stanley ve Kirschbaum 2017, Nat Hazards 87). Kaya puanı ve faya uzaklık
+bulanık gama ile (γ = 0,9), eğim çarpımla; makalenin orman kaybı ve yol girdileri insan etkisi olduğu için alınmadı, fay yerine
+levha sınırları. Makalenin haritası indirilemedi (NASA'nın harita sunucusuna ağdan erişilemiyor) ve bulanık eşikleri (0,11,
+0,49, 0,67, 0,75) kullanılamaz: makalenin eğimi 90 m'lik eğimin 1 km'deki en büyüğü, buradaki 1/30° ortalama eğim (gerçek
+Dünya karasında ortanca 0,36°). Bu yüzden eşikler gerçek Dünya'da makalenin sınıf paylarına konur: her sınıf bir üsttekinin
+iki katı, en yüksek %3 (piksel sayısıyla, makaledeki gibi; buzsuz kara 60°G-72°K). **VARSAYIM:** kaya puanları (makalenin
+Tablo 3'ü yaşsız: genç volkanik 0,9-1, gevşek ve kırıntılı tortul 0,7-0,8, kristalin 0,2-0,4), eğim üyeliğinin orta noktası
+3° ve üssü 2, fay ölçeği 400 km. Sonuç bu üçüne duyarsız: denetim noktalarında (1° içindeki ortalama sınıf, 0-4) Himalaya 3,0,
+Japonya 3,1, Kafkas 2,7, And 2,4, Alpler 2,3, Apalaş 1,1, Doğu Brezilya 0,7; Sahra 0,2, Amazon, Kanada Kalkanı, Sibirya ovası 0.
+Makalenin çok yüksek bulduğu Apalaş ve Doğu Brezilya düşük kalır: kaba eğim alçak, dik yamaçlı dağları göremiyor.
+Dünyam'da (1-5; uygulamada çok düşük 1): %59, 28, 10, 2, 0,9; Dünyam'ın arazisi Dünya'dan pürüzsüz.
+
+## Çığ
+
+Küresel çığ gözlemi bulunamadı: kural **VARSAYIM**. Gösterge = eğim üyeliği (heyelanla aynı) × kar üyeliği; kar donlu
+ayların (ortalaması 0 °C altı) yağışı, orta noktası 300 mm, üssü 2. Sınırlar 0,05, 0,15, 0,3, 0,5, 0,7. Gerçek Dünya
+denetimi (WorldClim ve ETOPO, ~5 km; 0,7° içinde ortalama ve en yüksek sınıf): İskandinav 3,0/5, Kafkas 2,5/5, Alpler 2,2/5,
+orta Şili Andları 2,1/5, Japon Alpleri 1,4/5, Kayalıklar 1,3/4, Tien Şan 0,9/4, Himalaya'nın güney yamacı 0,4/4; Sahra,
+Amazon, Sibirya ovası 0. Dünyam'da motorun 0,25° iklimi ince yüksekliğe motorun düşüş oranıyla (5,2 K/km) indirilir: %8
+karada çığ, kuzeydeki yüksek dağ kuşaklarında.
+
+## Ani sel
+
+Küresel ani sel gözlemi bulunamadı: kural **VARSAYIM**. Gösterge = en yağışlı ayın yağışı (orta 150 mm, üs 2) × 10 km
+çevredeki en dik eğimin üyeliği. Sınırlar çığdaki gibi. Denetim (0,5° içinde ortalama ve en yüksek sınıf): Tayvan 4,7/5,
+Kerala Ghatları 4,1/5, Himalaya eteği 4,0/5, Liguria 3,4/4, Doğu Karadeniz 2,5/4, Apalaş 1,4/2; Umman dağları 0,5/2, Teksas Tepe
+Ülkesi 0/1. Kurak bölgelerin sağanak selleri (Teksas, Arabistan vadileri) aylık yağışla görülmez; bu bilinen eksik. Dünyam:
+%71 yok, 15, 8, 5, 2, 0,6; dik ve yağışlı dağ yamaçlarında.
+
+## Orta enlem fırtınası
+
+Gözlem: NCEP/NCAR Reanalysis 1 (Kalnay vd. 1996, NOAA PSL), 6 saatlik 10 m rüzgâr 2011-2020; ızgara kutusu (1,875°) ortalaması
+12 m/s'yi aşan gün, yılda (17 m/s, yani fırtına gücü, kara kutularında neredeyse hiç aşılmıyor). Kural: log(gün + 0,5) = a +
+b · f·|∂T/∂y| + c · W + d · kıyıdan uzaklık; f·|∂T/∂y| en baroklin ayın meridyen sıcaklık eğimi (K/1000 km, |sin enlem| ile;
+Eady büyümesinin kaba karşılığı), W en rüzgârlı ayın ortalama rüzgâr vektörünün boyu, ikisi de 1,875° ölçeğinde. W karada en
+yakın denizden alınır: Dünyam motoru kara rüzgârını pürüzlülükle yavaşlatmıyor (orta enlem karasında ortanca 5,7 m/s, NCEP'te
+2,7), olduğu gibi alınsa Dünyam'ın karası fırtınalı çıkardı. Uydurma deniz ve karada birlikte (en küçük kareler); yalnız
+karada uydurulunca katsayılar fiziğe ters döndü (içeri gidildikçe fırtına artıyor), çünkü NCEP'in kara rüzgârını yüksek
+yaylalar (Tibet, Moğolistan) belirliyor; yükseklik terimi de aynı nedenle alınmadı. Sonuç a = -0,51, b = 0,071, c = 0,39,
+d = -0,80 (1.000 km başına). Sınıf eşikleri modelde gözlemin kara paylarına getirilir; **VARSAYIM** gün sınırları 0,5, 2, 5,
+15, 40; gözlem payı %77 yok, 10, 5, 4, 2, 0,7. Uyum zayıf: kara Spearman 0,30 (bütün hücrelerde 0,48), %67 tam, %84 bir
+farkla. Kıyıları (İskandinav, Patagonya, Yeni Zelanda) bulur, iç yaylaları ve Büyük Ovaları bulamaz. Dünyam: %65 yok, 20, 7, 5,
+2, 0; iç denizin kuzey kıyısında ve doğu kıyısında, 35-45°K.
+
+## Birleşik harita ve uygulama
+
+Birleşik harita sahibinin kuralıyla (yukarıda): çok düşük sayılmaz; kara payı deprem %27, yangın %16, heyelan %16, taşkın %14,
+fırtına %3, sel %3, volkan %0,4, çığ %0,3, belirgin değil %19. Tsunami ve tropik fırtına birleşik haritada hiç öne çıkmaz:
+ikisinin yüksek olduğu kıyılarda deprem (doğu kıyısı) ya da yangın aynı ya da daha yüksek sınıfta ve eşitlikte deprem önce
+gelir. Tek tek görünümlerinde görünürler.
+
+Uygulama (Yeryüzü > Tehlike, `uygulama/app.js` "doğal tehlikeler"): lejantta iki satırlı seçici, haritalar ilk gerektiğinde
+yüklenir, balon noktadaki sınıfı, ayrıntı kartı "Doğal tehlikeler" bölümünde düşük ve üstü bütün tehlikeleri sıralar.
+Uzak ölçekte genel harita (sade.py) yok: haritalar zaten yumuşak.

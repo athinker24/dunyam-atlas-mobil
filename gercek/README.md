@@ -475,6 +475,28 @@ for p in $(seq 1 176); do curl -s -o gercek/_ham/tsunami/r_$p.json "https://www.
 pip install tifffile && python -I gercek/uret/tehlike_ayar.py
 ```
 
+Öbür tehlikeler (19 Aralık) bölüm bölüm koşulur (`--taskin`, `--yangin`, `--tropik`, `--heyelan`, `--cig`, `--firtina`,
+`--sel`); her bölüm ayar.json'un yalnız kendi anahtarını yazar. Ek kütüphaneler `pyshp` (HydroRIVERS) ve `netCDF4` (GFED5,
+NCEP). Taşkın: JRC GloFAS v2.1.2 100 yıllık taşkın haritası (271 parça; betik kendisi indirir, 1/30°'ye toplayıp siler) ve
+HydroRIVERS v1.0. Yangın: GFED5 yanan alan (Zenodo 7668424). Tropik fırtına: IBTrACS v04r01. Orta enlem fırtınası: NCEP/NCAR
+Reanalysis 1, 6 saatlik 10 m rüzgâr 2011-2020 (~1 GB), aylık 2 m sıcaklık, kara maskesi. Heyelan, çığ ve selin ham verisi yok
+(repo içindeki `veri/ky` kaya, `veri/yuk` yükseklik ve WorldClim iklimiyle).
+
+```bash
+mkdir -p gercek/_ham/hydrorivers gercek/_ham/gfed5/ba gercek/_ham/ibtracs gercek/_ham/ncep gercek/_ham/heyelan
+curl -o gercek/_ham/hydrorivers/h.zip https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_shp.zip
+(cd gercek/_ham/hydrorivers && unzip h.zip 'HydroRIVERS_v10_shp/*.shp' 'HydroRIVERS_v10_shp/*.shx' 'HydroRIVERS_v10_shp/*.dbf' && rm h.zip)
+curl -L -o gercek/_ham/gfed5/BA.zip https://zenodo.org/api/records/7668424/files/BA.zip/content
+(cd gercek/_ham/gfed5 && unzip -d ba BA.zip)
+curl -o gercek/_ham/ibtracs/since1980.csv https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv
+P=https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis
+for y in $(seq 2011 2020); do for c in uwnd vwnd; do curl -s -o gercek/_ham/ncep/$c.10m.gauss.$y.nc $P/surface_gauss/$c.10m.gauss.$y.nc; done; done
+curl -o gercek/_ham/ncep/land.sfc.gauss.nc $P/surface_gauss/land.sfc.gauss.nc
+curl -o gercek/_ham/ncep/air.2m.mon.mean.nc $P.derived/surface_gauss/air.2m.mon.mean.nc
+pip install pyshp netCDF4
+for b in taskin yangin tropik heyelan cig firtina sel; do python -I gercek/uret/tehlike_ayar.py --$b; done
+```
+
 ## Toprak türleri (11 Aralık)
 
 Sahibi: "gerçek dünya kısmına eklemediğimiz şeyleri ekle". Dünyam'daki Toprak katmanının karşılığı, `uret/toprak_gozlem.py`.

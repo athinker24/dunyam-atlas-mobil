@@ -4,7 +4,7 @@ Sahibi: "Eklenilecek işe yarar başka bir katman" sorusuna verilen seçeneklerd
 bileşenler "Deprem ve volkan, Tsunami, Tropik fırtına, Taşkın ve heyelan, Toprak kayması, sel, yangın, çığ, fırtına gibi şeyler
 de olsun isterim"; görünüm "İkisi de" (birleşik harita ve tek tek tehlikeler); Gerçek Dünya "Evet, kurallar orada ayarlansın".
 
-Bu belge yöntem önerisidir. Uygulanan bileşenlerin yöntemi ve sayıları `uretim/tehlike/README.md`'de (18 Aralık: deprem, volkan, tsunami). Sahibinin kalıcı istekleri geçerli: her kural gezegen çapında (bölgeye özel kural
+Bu belge yöntem önerisidir. Uygulanan bileşenlerin yöntemi ve sayıları `uretim/tehlike/README.md`'de (19 Aralık: on tehlikenin hepsi; NASA heyelan kataloğu ve ERA5 erişilemediği için heyelan makalenin sınıf paylarına, fırtına NCEP rüzgârına ayarlandı, çığ ve ani sel gözlemsiz). Sahibinin kalıcı istekleri geçerli: her kural gezegen çapında (bölgeye özel kural
 yok), gerçek Dünya'da ayarlanır, paylar alan ağırlıklı, seçenekler görselle sorulur.
 
 ## 1. Ölçek ve tanım

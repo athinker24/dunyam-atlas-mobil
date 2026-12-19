@@ -1,16 +1,18 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 18 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 19 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Dalda: `tehlike` (18 Aralık; `tehlike-arastirma` üstüne; main'e ALINMADI)
+## Dalda: `tehlike` (18-19 Aralık; `tehlike-arastirma` üstüne; main'e ALINMADI)
 
-Sahibi "Başla", "Devam et". Deprem, volkan, tsunami hazır: kurallar `uretim/tehlike/kural.py`, gerçek Dünya ayarı
-`gercek/uret/tehlike_ayar.py` (GEM PGA 475 yıl, Smithsonian GVP, NOAA tsunami tırmanmaları) -> `uretim/tehlike/ayar.json`,
-Dünyam `uretim/tehlike/tehlike.py` -> `data/tehlike_veri.png`, `tehlike.json`. Uyum ve varsayımlar
-`uretim/tehlike/README.md`'de. Uygulamada henüz görünmüyor. Sırada taşkın, sel, heyelan, çığ, yangın, fırtınalar; sonra
-uygulama katmanı ve Gerçek Dünya katmanı. Sahibinin 19 Aralık kararları (README): eşik mutlak, tsunami şeridi 10 km/20 m,
-birleşik haritada en yüksek tehlike, seçici gruplu iki satır (Birleşik | Yer | Su | Hava).
+Sahibi "Başla", "Devam et". On tehlike ve uygulama katmanı (Yeryüzü > Tehlike) hazır; önizleme
+`tehlike-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`. Kurallar `uretim/tehlike/kural.py`, gerçek Dünya ayarı
+`gercek/uret/tehlike_ayar.py` -> `uretim/tehlike/ayar.json`, Dünyam `uretim/tehlike/tehlike.py` -> `data/tehlike*.png`,
+`tehlike.json`. Gözlemle ayarlı: deprem (GEM), volkan (GVP), tsunami (NOAA), taşkın (JRC), yangın (GFED5), tropik fırtına
+(IBTrACS), fırtına (NCEP; uyum zayıf, kara Spearman 0,30), heyelan (NASA yöntemi, makalenin sınıf payları). Gözlemsiz
+VARSAYIM kural: çığ, ani sel. Sahibinin 19 Aralık kararları uygulandı (eşik mutlak, tsunami 10 km/20 m, birleşikte en yüksek
+tehlike, gruplu iki satır). Test 72/72. Yapılmayan: Gerçek Dünya atlasında tehlike haritası; birleşik haritada lejant süzgeci
+ve uzak ölçek genel haritası. Ayrıntı ve bütün varsayımlar `uretim/tehlike/README.md`.
 
 ## Dalda: `tehlike-arastirma` (18 Aralık; `main` üstüne; main'e ALINMADI)
 
@@ -69,6 +71,8 @@ Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur�
   `gercek-dunya`, `bulut-kapali`, `bulut-kapali-k8`, `hayvanlar`. Silmek: GitHub → Branches.
 
 ## Telefonda bakılacak
+
+- `tehlike` dalı: Doğal tehlikeler katmanı (birleşik harita renkleri, iki satırlı seçici, karttaki bölüm).
 
 - Levhalar katmanının yeni görünümleri (Kabuk blokları, Okyanus tabanı) ve Geçmiş zaman çubuğu.
 - Paletli katmanlar ve Köppen yakında sınıf seçimiyle çiziliyor (`katSec`, `sinifSec`); yazılımsal GPU'da ana çizim
