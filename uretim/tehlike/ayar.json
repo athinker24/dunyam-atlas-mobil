@@ -357,5 +357,72 @@
   ],
   "spearman": 0.3,
   "spearman_hepsi": 0.483
+ },
+ "sel": {
+  "p_orta": 150.0,
+  "p_yay": 2.0,
+  "s_orta": 3.0,
+  "s_yay": 2.0,
+  "esik": [
+   0.05,
+   0.15,
+   0.3,
+   0.5,
+   0.7
+  ],
+  "pay": [
+   0.6599,
+   0.1458,
+   0.0889,
+   0.0584,
+   0.0359,
+   0.0111
+  ],
+  "denetim": {
+   "Liguria": [
+    3.36,
+    4
+   ],
+   "Tayvan": [
+    4.68,
+    5
+   ],
+   "Teksas Tepe Ülkesi": [
+    0.04,
+    1
+   ],
+   "Apalaş": [
+    1.41,
+    2
+   ],
+   "Himalaya eteği": [
+    4.02,
+    5
+   ],
+   "Kerala Ghatları": [
+    4.1,
+    5
+   ],
+   "Doğu Karadeniz": [
+    2.5,
+    4
+   ],
+   "Umman dağları": [
+    0.5,
+    2
+   ],
+   "Sahra": [
+    0.0,
+    0
+   ],
+   "Sibirya ovası": [
+    0.0,
+    0
+   ],
+   "Amazon ovası": [
+    0.0,
+    0
+   ]
+  }
  }
 }

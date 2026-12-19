@@ -312,6 +312,40 @@ def firtina(J):
     np.savez(os.path.join(H, "firtina_kiyas.npz"), gun=gun, p=p, kara=kara, lat=lat, lon=d["lon"])
 
 
+def sel(J):
+    """Ani sel: gözlemsiz VARSAYIM kural (kural.sel_ham), gerçek Dünya'da yalnız denetlenir. z3 (~4,9 km): iklim
+    WorldClim 2.1, yükseklik ETOPO 2022."""
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    import tarim as TR
+    import yasam_model as YM
+    T3, P3, kara3 = YM.iklim()
+    pm = P3.max(0); del T3, P3
+    z4, _ = TR.yukseklik_z4()
+    z = z4[::2, ::2].astype(np.float32); del z4
+    H3, W3 = z.shape
+    lat = 90 - (np.arange(H3) + 0.5) * 180 / H3
+    dy = np.radians(180 / H3) * KR.R_KM * 1000; dx = dy * np.cos(np.radians(lat))
+    egim = np.degrees(np.arctan(np.hypot(np.gradient(z, axis=0) / dy, np.gradient(z, axis=1) / dx[:, None])))
+    r = max(1, int(round(KR.SEL_KOMSU_KM / (dy / 1000))))
+    egim = ndimage.maximum_filter(np.where(kara3, egim, 0), 2 * r + 1)
+    alan = kara3 & (lat[:, None] > -60)
+    c = np.digitize(np.where(alan, KR.sel_ham(pm, egim, KR.SEL_A), 0), KR.SEL_ESIK)
+    ii, jj = np.where(alan)
+    w = np.cos(np.radians(lat[ii]))
+    pay = np.bincount(c[ii, jj], weights=w, minlength=6) / w.sum()
+    NOK = {"Liguria": (44.3, 9), "Tayvan": (23.8, 121), "Teksas Tepe Ülkesi": (30, -98.5), "Apalaş": (37.5, -81),
+           "Himalaya eteği": (27.5, 85), "Kerala Ghatları": (10, 77), "Doğu Karadeniz": (40.9, 40.5),
+           "Umman dağları": (23, 57.5), "Sahra": (23, 10), "Sibirya ovası": (62, 75), "Amazon ovası": (-5, -62)}
+    S = cKDTree(np.c_[lat[ii], -180 + (jj + 0.5) * 360 / W3])
+    cc = c[ii, jj]
+    ort = {ad: (round(float(cc[S.query_ball_point(p_, 0.5)].mean()), 2), int(cc[S.query_ball_point(p_, 0.5)].max()))
+           for ad, p_ in NOK.items()}
+    print("sel: pay", np.round(pay, 4), "\n", ort, flush=True)
+    J["sel"] = dict(KR.SEL_A, esik=KR.SEL_ESIK, pay=[round(float(x), 4) for x in pay], denetim=ort)
+    np.save(os.path.join(O.HAM, "heyelan", "sel_z3.npy"), np.where(alan, c, 255).astype(np.uint8)[::2, ::2])
+
+
 def taskin(J):
     """Nehir taşkını: 1/30° (Dünyam'ın ince ızgarasına yakın). Yükseklik ETOPO 2022 (veri/yuk z4, en yakın), nehirler
     HydroRIVERS (Lehner ve Grill 2013) debi >= 50 m³/s, gözlem JRC 100 yıllık taşkında su altında kalan hücre payı
@@ -465,7 +499,7 @@ def tropik(J):
 
 def main():
     t0 = time.time()
-    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan), ("--cig", cig), ("--firtina", firtina)):
+    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan), ("--cig", cig), ("--firtina", firtina), ("--sel", sel)):
         if bolum in sys.argv:            # yalnız bir bölüm: ayar.json'un öbür bölümleri korunur
             J = json.load(open(AYAR, encoding="utf-8")); fn(J)
             with open(AYAR, "w", encoding="utf-8") as fh:

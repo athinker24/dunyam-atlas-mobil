@@ -175,6 +175,23 @@ def firtina_sinif(A, flat, flon, kara):
     return c
 
 
+def sel_sinif(flat, flon, kara, z):
+    """Ani sel (kural.sel_ham, VARSAYIM): motorun 0,25° iklimi ince ızgaraya iki doğrusal; eğim ince ızgarada,
+    SEL_KOMSU_KM içindeki en büyüğü."""
+    d = np.load(_Y.U("buzul", "_iklim_bugun025.npz"))
+    la, lo = d["lat"], d["lon"]
+    FI, FJ = np.meshgrid((flat - la[0]) / (la[1] - la[0]), (flon - lo[0]) / (lo[1] - lo[0]), indexing="ij")
+    pm = ndimage.map_coordinates(d["P"].max(0), [FI, FJ], order=1, mode="nearest")
+    zz = np.where(kara, z, 0).astype(np.float32)
+    dy = np.radians(abs(flat[1] - flat[0])) * KR.R_KM * 1000; dx = np.radians(abs(flon[1] - flon[0])) * KR.R_KM * 1000 * np.cos(np.radians(flat))
+    egim = np.degrees(np.arctan(np.hypot(np.gradient(zz, axis=0) / dy, np.gradient(zz, axis=1) / dx[:, None])))
+    r = max(1, int(round(KR.SEL_KOMSU_KM / (dy / 1000))))
+    egim = ndimage.maximum_filter(np.where(kara, egim, 0), 2 * r + 1)
+    c = np.digitize(KR.sel_ham(pm, egim, KR.SEL_A), KR.SEL_ESIK).astype(np.uint8)
+    c[~kara] = 0
+    return c
+
+
 def main():
     t0 = time.time()
     AY = json.load(open(os.path.join(BURASI, "ayar.json"), encoding="utf-8"))
@@ -255,6 +272,7 @@ def main():
     _Y.ekle("kaya")
     hc = heyelan_sinif(AY["heyelan"], flat, flon, kara, z, V, P) if "heyelan" in AY else np.zeros_like(dc)
     gc = cig_sinif(flat, flon, kara, z)
+    sc = sel_sinif(flat, flon, kara, z)
     fc = firtina_sinif(AY["firtina"], flat, flon, kara) if "firtina" in AY else np.zeros_like(dc)
     rc = tropik_sinif(AY["tropik"], flat, flon, kara, dkiyi) if "tropik" in AY else np.zeros_like(dc)
     kp = kara & (dkiyi <= px_km * 1.5)       # okyanus kıyısı pikselleri: tsunami payı kıyı uzunluğuna göre de verilir
@@ -268,11 +286,12 @@ def main():
                                      tsunami=dict(kanal="B", pay=pay(tc, range(6)), kiyi_pay=kiyi_pay),
                                      taskin=dict(pay=pay(nc, range(6))), yangin=dict(pay=pay(yc, range(6))),
                                      tropik=dict(pay=pay(rc, range(6))), heyelan=dict(pay=pay(hc, range(5))),
-                                     cig=dict(pay=pay(gc, range(6))), firtina=dict(pay=pay(fc, range(6)))),
+                                     cig=dict(pay=pay(gc, range(6))), firtina=dict(pay=pay(fc, range(6))),
+                                     sel=dict(pay=pay(sc, range(6)))),
              ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami", "taskin", "yangin", "tropik", "firtina") if k in AY},
              heyelan_denetim=AY.get("heyelan", {}).get("denetim"))
     Image.fromarray(np.dstack([dc, vc, tc]), "RGB").save(os.path.join(_Y.DATA, "tehlike_veri.png"), optimize=True)
-    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), deprem=dc, volkan=vc, tsunami=tc, taskin=nc, yangin=yc, tropik=rc, heyelan=hc, cig=gc, firtina=fc)  # izlenmez
+    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), deprem=dc, volkan=vc, tsunami=tc, taskin=nc, yangin=yc, tropik=rc, heyelan=hc, cig=gc, firtina=fc, sel=sc)  # izlenmez
     with open(os.path.join(_Y.DATA, "tehlike.json"), "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps(J["katmanlar"], ensure_ascii=False))

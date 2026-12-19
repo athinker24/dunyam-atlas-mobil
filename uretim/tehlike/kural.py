@@ -351,3 +351,18 @@ def firtina_girdi(T, U, V, lat, adim, kara):
 def firtina_ham(fg, W, dk_km, A):
     """Rüzgârlı gün tahmini (yılda): log(gün + 0,5) doğrusal."""
     return np.maximum(np.exp(A["a"] + A["b"] * fg + A["c"] * W + A["d"] * dk_km / 1000.0) - 0.5, 0)
+
+
+# ---------------------------------------------------------------------- sel
+# Ani sel (dar vadide kısa sürede kabaran su; nehir taşkınından ayrı). Küresel bir ani sel kataloğu ya da haritası
+# bulunamadı: kural VARSAYIM. Şiddetli yağış ve dik, küçük havza: en yağışlı ayın yağışı ile çevredeki (SEL_KOMSU_KM)
+# en dik eğimin bulanık çarpımı. Kurak bölgelerin vadi selleri (vadi, sağanak) aylık yağışla görülmez: eksik kalır.
+SEL_A = dict(p_orta=150.0, p_yay=2.0, s_orta=3.0, s_yay=2.0)   # VARSAYIM
+SEL_KOMSU_KM = 10.0
+SEL_ESIK = [0.05, 0.15, 0.3, 0.5, 0.7]                          # VARSAYIM: gösterge sınıf 1-5
+
+
+def sel_ham(pmax_mm, egim_der, A):
+    mp = 1.0 / (1.0 + (np.maximum(pmax_mm, 1e-3) / A["p_orta"]) ** (-A["p_yay"]))
+    ms = 1.0 / (1.0 + (np.maximum(egim_der, 1e-3) / A["s_orta"]) ** (-A["s_yay"]))
+    return mp * ms
