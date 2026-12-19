@@ -46,6 +46,30 @@ def sinir_parcalari():
     return par
 
 
+def nehir_noktalari():
+    S = json.load(open(os.path.join(_Y.DATA, "su.json"), encoding="utf-8"))
+    X, Y, Q = [], [], []
+    for n in S["nehirler"]:
+        xy = np.cumsum(np.asarray(n["p"], float).reshape(-1, 2), 0) / 100
+        q = 10 ** (np.asarray(n["q"], float) / 10)
+        for i in range(len(xy) - 1):
+            m = max(2, int(np.hypot(*(xy[i + 1] - xy[i])) / 0.01) + 1)
+            t = np.linspace(0, 1, m)
+            X.append(xy[i, 0] + t * (xy[i + 1, 0] - xy[i, 0])); Y.append(xy[i, 1] + t * (xy[i + 1, 1] - xy[i, 1]))
+            Q.append(np.full(m, max(q[i], q[min(i + 1, len(q) - 1)])))
+    return np.concatenate(X), np.concatenate(Y), np.concatenate(Q)
+
+
+def taskin_sinif(A, flat, flon, kara, z):
+    adim = float(flat[0] - flat[1])
+    X, Y, Q = nehir_noktalari()
+    Qr = KR.nehir_q(X, Y, Q, flat[0] + adim / 2, flon[0] - adim / 2, adim, kara.shape)
+    m = KR.taskin_ham(KR.taskin_olc(z, kara, Qr, flat, adim), A)
+    c = np.digitize(m, A["esik"]).astype(np.uint8)
+    c[~kara] = 0
+    return c
+
+
 def main():
     t0 = time.time()
     AY = json.load(open(os.path.join(BURASI, "ayar.json"), encoding="utf-8"))
@@ -120,6 +144,8 @@ def main():
     tc = tk[pi, pj][ki][:, kj]
     tc[~(kara & ((dkiyi <= px_km * 1.5) | ((dkiyi <= TSUNAMI_ICERI_KM) & (z < TSUNAMI_ALCAK_M))))] = 0
     dc[~kara] = 0; vc[~kara] = 0
+    # nehir taşkını: su.json'un ince nehirleri debileriyle (data/su.json, 0,01° fark kodlu, tepe başına 10·log10 Q)
+    nc = taskin_sinif(AY["taskin"], flat, flon, kara, z) if "taskin" in AY else np.zeros_like(dc)
     kp = kara & (dkiyi <= px_km * 1.5)       # okyanus kıyısı pikselleri: tsunami payı kıyı uzunluğuna göre de verilir
     wk = np.cos(np.radians(flat))[:, None] * kp
     kiyi_pay = {int(k): round(float(wk[tc == k].sum() / wk.sum()), 4) for k in range(6)}
@@ -128,9 +154,11 @@ def main():
     J = dict(ne="Doğal tehlikeler (uretim/tehlike/tehlike.py). Sınıf 1 çok düşük ... 5 çok yüksek; volkanda 0 yok.",
              kesit=B, katmanlar=dict(deprem=dict(kanal="R", pay=pay(dc, range(1, 6))),
                                      volkan=dict(kanal="G", pay=pay(vc, range(6))),
-                                     tsunami=dict(kanal="B", pay=pay(tc, range(6)), kiyi_pay=kiyi_pay)),
-             ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami")})
+                                     tsunami=dict(kanal="B", pay=pay(tc, range(6)), kiyi_pay=kiyi_pay),
+                                     taskin=dict(pay=pay(nc, range(6)))),
+             ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami", "taskin") if k in AY})
     Image.fromarray(np.dstack([dc, vc, tc]), "RGB").save(os.path.join(_Y.DATA, "tehlike_veri.png"), optimize=True)
+    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), deprem=dc, volkan=vc, tsunami=tc, taskin=nc)  # izlenmez
     with open(os.path.join(_Y.DATA, "tehlike.json"), "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps(J["katmanlar"], ensure_ascii=False))

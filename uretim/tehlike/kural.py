@@ -161,3 +161,52 @@ class TsunamiCiftler:
 def tsunami_ham(T, A):
     """Kıyıya ulaşan dalma kaynaklı tsunami göstergesi: Σ açık yolda L · v^b · e^(-d / r)."""
     return 1e-6 + np.bincount(T.c, np.where(T.acik, T.L * np.exp(A["b"] * T.lv - T.d / A["r_km"]), 0), minlength=T.n)
+
+
+# ---------------------------------------------------------------- nehir taşkını
+TASKIN_BANT = (50.0, 200.0, 1000.0, 5000.0)   # m³/s; her bant kendi en yakın nehrine göre ölçülür
+TASKIN_PAY_ESIK = [0.05, 0.15, 0.3, 0.5, 0.75]  # VARSAYIM: 100 yıllık taşkında su altında kalan hücre payı, sınıf 1-5
+
+
+def nehir_q(xs, ys, qs, lat0, lon0, adim, shape):
+    """Nehir noktalarını (boylam, enlem, debi) ızgaraya işler: hücreden geçen en büyük debi."""
+    r = np.round((lat0 - ys) / adim - 0.5).astype(int)
+    c = np.round((xs - lon0) / adim - 0.5).astype(int)
+    ok = (r >= 0) & (r < shape[0]) & (c >= 0) & (c < shape[1])
+    Q = np.zeros(shape, np.float32)
+    np.maximum.at(Q, (r[ok], c[ok]), qs[ok])
+    return Q
+
+
+def taskin_olc(z, kara, Q, lat, adim):
+    """Her debi bandı için: en yakın nehre uzaklık (km) ve nehre göre yükseklik (m; HAND benzeri, en yakın nehir
+    pikselinin yüksekliği). Pahalı kısım; katsayılar taskin_ham'da."""
+    from scipy import ndimage
+    km_y = adim * 111.2
+    km_x = km_y * np.maximum(np.cos(np.radians(lat)), 0.05)[:, None]
+    out = []
+    for b in TASKIN_BANT:
+        m = Q >= b
+        if not m.any():
+            out.append(None); continue
+        _, (pi, pj) = ndimage.distance_transform_edt(~m, return_indices=True)
+        ii, jj = np.indices(m.shape, sparse=True)
+        d = np.hypot((pi - ii) * km_y, (pj - jj) * km_x).astype(np.float32)
+        h = (z - z[pi, pj]).astype(np.float32)
+        out.append((d, h, Q[pi, pj]))
+        del pi, pj
+    return out
+
+
+def taskin_ham(olc, A):
+    """Taşkın göstergesi: bantların en büyüğü, w(Q) · e^(-max(h,0) / h(Q)) · e^(-d / D(Q));
+    h(Q) = h0 (Q/1000)^c (taşkın derinliği debiyle büyür), D(Q) = d0 (Q/1000)^e, w(Q) = (Q/1000)^g."""
+    m = None
+    for o in olc:
+        if o is None:
+            continue
+        d, h, q = o
+        s = q / 1000.0
+        v = s ** A["g"] * np.exp(-np.maximum(h, 0) / (A["h0"] * s ** A["c"]) - d / (A["d0"] * s ** A["e"]))
+        m = v if m is None else np.maximum(m, v)
+    return m

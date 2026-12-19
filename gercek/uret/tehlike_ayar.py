@@ -91,8 +91,103 @@ def tsunami(P, gem, J):
     print("tsunami", json.dumps(J["tsunami"], ensure_ascii=False), flush=True)
 
 
+def taskin_hazirla():
+    """_ham/taskin/rp100_30.npz (JRC GloFAS v2.1.2 RP100 sınıflı derinlik, 271 parça -> 1/30° su basan piksel sayısı)
+    ve _ham/hydrorivers/nehir50.npz (HydroRIVERS v1.0, ortalama debi >= 50 m³/s kolların köşe noktaları)."""
+    import subprocess
+    H = os.path.join(O.HAM, "taskin")
+    hedef = os.path.join(H, "rp100_30.npz")
+    if not os.path.exists(hedef):
+        import tifffile
+        url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/flood_hazard/"
+        if not os.path.exists(os.path.join(H, "tile_extents.geojson")):
+            os.makedirs(H, exist_ok=True)
+            subprocess.run(["curl", "-s", "-o", os.path.join(H, "tile_extents.geojson"), url + "tile_extents.geojson"], check=True)
+        N = 30; S = np.zeros((180 * N, 360 * N), np.float32)
+        for f in json.load(open(os.path.join(H, "tile_extents.geojson")))["features"]:
+            ad = "ID%d_%s_RP100_depth_reclass.tif" % (f["properties"]["id"], f["properties"]["name"])
+            yol = os.path.join(H, ad)
+            if not os.path.exists(yol):
+                subprocess.run(["curl", "-s", "--retry", "3", "-o", yol, url + "RP100/" + ad], check=True)
+            p = tifffile.TiffFile(yol).pages[0]; a = p.asarray()
+            tp, sc = p.tags["ModelTiepointTag"].value, p.tags["ModelPixelScaleTag"].value
+            r = np.clip(((90 - (tp[4] - (np.arange(a.shape[0]) + 0.5) * sc[1])) * N).astype(int), 0, 180 * N - 1)
+            c = np.clip(((tp[3] + (np.arange(a.shape[1]) + 0.5) * sc[0] + 180) * N).astype(int), 0, 360 * N - 1)
+            fl = ((a >= 1) & (a <= 4)).astype(np.uint16)       # 1-4 su derinliği sınıfı, 255 su basmaz / kalıcı su
+            rs = np.add.reduceat(fl, np.r_[0, np.where(np.diff(r))[0] + 1], axis=0)
+            cs = np.add.reduceat(rs.astype(np.uint32), np.r_[0, np.where(np.diff(c))[0] + 1], axis=1)
+            S[np.ix_(np.unique(r), np.unique(c))] += cs
+            os.remove(yol)
+        np.savez_compressed(hedef, S=S)
+    nehir = os.path.join(O.HAM, "hydrorivers", "nehir50.npz")
+    if not os.path.exists(nehir):
+        import shapefile                                     # pyshp
+        r = shapefile.Reader(os.path.join(O.HAM, "hydrorivers", "HydroRIVERS_v10_shp", "HydroRIVERS_v10"))
+        X, Y, Q = [], [], []
+        for i, rec in enumerate(r.iterRecords(fields=["DIS_AV_CMS"])):
+            if rec[0] >= KR.TASKIN_BANT[0]:
+                p = np.array(r.shape(i).points); X.append(p[:, 0]); Y.append(p[:, 1]); Q.append(np.full(len(p), rec[0]))
+        np.savez_compressed(nehir, x=np.concatenate(X), y=np.concatenate(Y), q=np.concatenate(Q))
+    return np.load(hedef)["S"], np.load(nehir)
+
+
+def taskin(J):
+    """Nehir taşkını: 1/30° (Dünyam'ın ince ızgarasına yakın). Yükseklik ETOPO 2022 (veri/yuk z4, en yakın), nehirler
+    HydroRIVERS (Lehner ve Grill 2013) debi >= 50 m³/s, gözlem JRC 100 yıllık taşkında su altında kalan hücre payı
+    (Baugh vd. 2024). Kurallar kural.taskin_*; katsayılar ızgarada Spearman ile, alan ağırlıklı örneklemde."""
+    import itertools
+    from scipy.stats import spearmanr
+    import tarim as TR
+    S, R = taskin_hazirla()
+    N = 30
+    z4, gol4 = TR.yukseklik_z4()
+    H4, W4 = z4.shape
+    ri = ((np.arange(180 * N) + 0.5) / (180 * N) * H4).astype(int); ci = ((np.arange(360 * N) + 0.5) / (360 * N) * W4).astype(int)
+    kara4 = np.zeros((H4, W4), bool)
+    from PIL import Image
+    nx, ny = O.doseme_sayisi(4)
+    for y in range(ny):
+        for x in range(nx):
+            yol = os.path.join(O.VERI, "yuk", "4", "%d_%d.webp" % (x, y))
+            if os.path.exists(yol):
+                kara4[y * 512:(y + 1) * 512, x * 512:(x + 1) * 512] = (np.asarray(Image.open(yol).convert("RGB"))[..., 2] & 128) > 0
+    z = z4[ri][:, ci]; kara = kara4[ri][:, ci]; gol = gol4[ri][:, ci]
+    del z4, kara4, gol4
+    lat = 90 - (np.arange(180 * N) + 0.5) / N
+    Q = KR.nehir_q(R["x"], R["y"], R["q"], 90.0, -180.0, 1.0 / N, z.shape)
+    olc = KR.taskin_olc(z, kara, Q, lat, 1.0 / N)
+    alan = kara & ~gol & (np.abs(lat)[:, None] < 72) & (lat[:, None] > -56)
+    ii, jj = np.where(alan)
+    w = np.cos(np.radians(lat[ii]))
+    sec = np.random.default_rng(1).random(len(ii)) < 0.03 * w     # alan ağırlıklı örneklem
+    ii, jj = ii[sec], jj[sec]
+    y = np.clip(S[ii, jj] / 1600.0, 0, 1)                         # 1/30° = 40 x 40 piksel (3″)
+    Ob = [None if o is None else tuple(a[ii, jj] for a in o) for o in olc]
+    en = None
+    for h0, c, d0, e, g in itertools.product((3, 5, 8), (0, 0.15, 0.3), (10, 20, 40, 80), (0, 0.2, 0.4), (0, 0.2, 0.4, 0.6)):
+        A = dict(h0=h0, c=c, d0=d0, e=e, g=g)
+        sp = spearmanr(KR.taskin_ham(Ob, A), y)[0]
+        if en is None or sp > en[0]:
+            en = (sp, A)
+    A = en[1]
+    m = KR.taskin_ham(Ob, A); w1 = np.ones(len(y))
+    oc = np.digitize(y, KR.TASKIN_PAY_ESIK)
+    pay = [float(np.mean(oc == k)) for k in range(6)]
+    e_ = KR.esik_pay(m, w1, pay); mc = np.digitize(m, e_)
+    J["taskin"] = dict(A, esik=e_, gozlem_pay=[round(p, 4) for p in pay], uyum=KR.uyum(mc, oc, w1),
+                       uyum_taskinli=KR.uyum(mc[oc > 0], oc[oc > 0], w1[oc > 0]), spearman=round(float(en[0]), 3),
+                       orneklem=int(len(y)), su_basan_pay=round(float(y.mean()), 4))
+    print("taskin", json.dumps(J["taskin"], ensure_ascii=False), flush=True)
+
+
 def main():
     t0 = time.time()
+    for bolum, fn in (("--taskin", taskin),):
+        if bolum in sys.argv:            # yalnız bir bölüm: ayar.json'un öbür bölümleri korunur
+            J = json.load(open(AYAR, encoding="utf-8")); fn(J)
+            with open(AYAR, "w", encoding="utf-8") as fh:
+                json.dump(J, fh, ensure_ascii=False, indent=1)
+            return
     if "--tsunami" in sys.argv:          # yalnız tsunami: ayar.json'un öbür bölümleri korunur
         J = json.load(open(AYAR, encoding="utf-8"))
         L = json.load(open(os.path.join(O.VERI, "levha.json"), encoding="utf-8"))
@@ -190,6 +285,7 @@ def main():
     J = dict(ne="Doğal tehlike kurallarının gerçek Dünya ayarı (gercek/uret/tehlike_ayar.py). Elle düzenlenmez.",
              deprem=deprem, volkan=volkan)
     tsunami(P, gem, J)
+    taskin(J)
     with open(AYAR, "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, indent=1)
     print("yazıldı", AYAR)
