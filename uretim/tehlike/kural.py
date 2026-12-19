@@ -241,3 +241,32 @@ def yangin_ham(Pyil, kurak, Tmax, A):
     def ss(x, a, b):
         t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
     return ss(Pyil, A["p1"], A["p2"]) * ss(kurak, A["k1"], A["k2"]) * ss(Tmax, A["t1"], A["t2"])
+
+
+# ---------------------------------------------------------------- tropik fırtına
+TROPIK_ESIK = [0.1, 0.5, 1, 2, 4]   # VARSAYIM: 100 km içinden geçen kasırga gücünde (>= 64 kn) fırtına, on yılda; sınıf 1-5
+
+
+def tropik_dogum(SST, lat, A):
+    """Aylık deniz yüzeyi sıcaklığından (12, ny, nx; kara NaN) yıllık doğum göstergesi: Gray (1968) koşullarından motorun
+    bildikleri, deniz sıcaklığı ve ekvatordan uzaklık (girdap kuvveti)."""
+    def ss(x, a, b):
+        t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+    e = np.abs(np.asarray(lat))[:, None]
+    return np.nansum(ss(SST, A["s1"], A["s2"]), axis=0) * ss(e, A.get("e1", 4), A.get("e2", 8)) * (1 - ss(e, 25, 35))
+
+
+def tropik_ham(G, lat1, A):
+    """1° ızgarada (G: 180 x 360, kuzey üstte, boylam -180'den) doğum göstergesinin fırtına yollarıyla taşınması:
+    alize kuşağında batıya, sonra kutba (Kuzey'de kuzeye, Güney'de güneye) kayan Gauss çekirdek; boylamda dolanır."""
+    from scipy.signal import fftconvolve
+    sg = A["sigma"]; n = int(3 * sg + max(abs(A["bati"]), abs(A["kutup"]))) + 2
+    dy, dx = np.mgrid[-n:n + 1, -n:n + 1]
+    out = np.zeros_like(G)
+    for yari, isaret in ((lat1 >= 0, 1), (lat1 < 0, -1)):
+        # hedef - kaynak = (kutup * işaret, -bati): satır ekseni kuzey üstte olduğundan kuzey = -satır
+        K = np.exp(-((dx + A["bati"]) ** 2 + (dy + isaret * A["kutup"]) ** 2) / (2 * sg * sg))
+        Gy = np.where(yari[:, None], G, 0)
+        Gp = np.concatenate([Gy[:, -n:], Gy, Gy[:, :n]], axis=1)
+        out += fftconvolve(Gp, K, mode="same")[:, n:-n]
+    return out

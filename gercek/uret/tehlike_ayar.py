@@ -228,9 +228,76 @@ def yangin(J):
     print("yangin", json.dumps(J["yangin"], ensure_ascii=False), flush=True)
 
 
+def tropik(J):
+    """Tropik fırtına: doğum göstergesi 1°'de NOAA OISST v2.1 aylık deniz sıcaklığından (veri/deniz.png), kara hücreleri
+    0,25° (yasam_model.iklim karası). Gözlem IBTrACS v04r01 (Knapp vd. 2010), 1980-2023, NATURE = TS ve rüzgâr >= 64 kn
+    (USA_WIND, yoksa WMO_WIND): hücrenin 100 km içinden geçen ayrı fırtına, on yılda. _ham/ibtracs/since1980.csv."""
+    import csv
+    import itertools
+    from PIL import Image
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    from scipy.stats import spearmanr
+    import yasam_model as YM
+    f = open(os.path.join(O.HAM, "ibtracs", "since1980.csv"), encoding="utf-8")
+    r = csv.reader(f); h = next(r); next(r)
+    I = {k: h.index(k) for k in ("SID", "SEASON", "NATURE", "LAT", "LON", "USA_WIND", "WMO_WIND")}
+    Pt, sid = [], {}
+    for row in r:
+        try:
+            v = row[I["USA_WIND"]].strip() or row[I["WMO_WIND"]].strip()
+            if not v or float(v) < 64 or row[I["NATURE"]] != "TS" or int(row[I["SEASON"]]) > 2023:
+                continue
+            Pt.append((float(row[I["LAT"]]), float(row[I["LON"]]), sid.setdefault(row[I["SID"]], len(sid))))
+        except ValueError:
+            pass
+    Pt = np.array(Pt)
+    a = np.asarray(Image.open(os.path.join(O.VERI, "deniz.png"))).astype(float).reshape(12, 360, 720, 3)
+    sst = np.where(a[..., 2] > 0, a[..., 0] / 7 - 3, np.nan)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        sst1 = np.nanmean(sst.reshape(12, 180, 2, 360, 2), axis=(2, 4))
+    lat1 = 90 - (np.arange(180) + 0.5)
+    _, _, kara3 = YM.iklim()
+    h3, w3 = kara3.shape
+    n = np.zeros((720, 1440))
+    np.add.at(n, (np.repeat(np.arange(h3) * 720 // h3, w3).reshape(h3, w3)[kara3],
+                  np.tile(np.arange(w3) * 1440 // w3, (h3, 1))[kara3]), 1)
+    kara = n / ((h3 / 720) * (w3 / 1440)) > 0.5
+    lat = 90 - (np.arange(720) + 0.5) * 0.25; lon = -180 + (np.arange(1440) + 0.5) * 0.25
+    dk = ndimage.distance_transform_edt(kara) * 0.25 * 111.2
+    ii, jj = np.where(kara & (np.abs(lat)[:, None] < 50)); w = np.cos(np.radians(lat[ii]))
+    S = cKDTree(KR.xyz(lat[ii], lon[jj])).sparse_distance_matrix(cKDTree(KR.xyz(Pt[:, 0], Pt[:, 1])), KR.kiris(100),
+                                                                  output_type="coo_matrix")
+    ob = np.zeros(len(ii))
+    for c_, _ in set(zip(S.row.tolist(), Pt[S.col, 2].astype(int).tolist())):
+        ob[c_] += 1
+    ob = ob / 44 * 10
+    ri = (90 - lat[ii]).astype(int); ci = (lon[jj] + 180).astype(int)
+    en = None
+    for s1, s2, e1, e2 in ((26, 28, 4, 8), (26, 28, 6, 12), (26, 28, 8, 15), (26.5, 28.5, 8, 15), (26, 28, 10, 18)):
+        G = KR.tropik_dogum(sst1, lat1, dict(s1=s1, s2=s2, e1=e1, e2=e2))
+        for bati, kutup, sg in itertools.product((0, 5, 10), (5, 10, 15, 20), (5, 8)):
+            H = KR.tropik_ham(G, lat1, dict(bati=bati, kutup=kutup, sigma=sg))
+            for rin in (100, 200, 400):
+                sp = spearmanr(H[ri, ci] * np.exp(-dk[ii, jj] / rin), ob)[0]
+                if en is None or sp > en[0]:
+                    en = (sp, dict(s1=s1, s2=s2, e1=e1, e2=e2, bati=bati, kutup=kutup, sigma=sg, r_ic=rin))
+    A = en[1]
+    m = KR.tropik_ham(KR.tropik_dogum(sst1, lat1, A), lat1, A)[ri, ci] * np.exp(-dk[ii, jj] / A["r_ic"])
+    oc = np.digitize(ob, KR.TROPIK_ESIK)
+    pay = [float(np.average(oc == k, weights=w)) for k in range(6)]
+    e = KR.esik_pay(m, w, pay); mc = np.digitize(m, e)
+    J["tropik"] = dict(A, esik=e, gozlem_pay=[round(p, 4) for p in pay], uyum=KR.uyum(mc, oc, w),
+                       uyum_firtinali=KR.uyum(mc[oc > 0], oc[oc > 0], w[oc > 0]), spearman=round(float(en[0]), 3),
+                       firtina=int(len(sid)))
+    print("tropik", json.dumps(J["tropik"], ensure_ascii=False), flush=True)
+
+
 def main():
     t0 = time.time()
-    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin)):
+    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik)):
         if bolum in sys.argv:            # yalnız bir bölüm: ayar.json'un öbür bölümleri korunur
             J = json.load(open(AYAR, encoding="utf-8")); fn(J)
             with open(AYAR, "w", encoding="utf-8") as fh:
@@ -335,6 +402,7 @@ def main():
     tsunami(P, gem, J)
     taskin(J)
     yangin(J)
+    tropik(J)
     with open(AYAR, "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, indent=1)
     print("yazıldı", AYAR)

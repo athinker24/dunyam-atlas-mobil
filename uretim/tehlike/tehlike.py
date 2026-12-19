@@ -84,6 +84,35 @@ def yangin_sinif(A, flat, flon, kara):
     return c
 
 
+def tropik_sinif(A, flat, flon, kara, dkiyi):
+    """Tropik fırtına: motorun aylık deniz yüzeyi sıcaklığı (data/dolasim.png B kanalı, atlas bölgesinde ~0,8°) 1°'lik
+    küresel ızgaraya; bölge dışı ve kara doğum yeri değil (VARSAYIM değil, verinin sınırı: bölge kıyıdan ~1.500 km öteye
+    uzanır). Gösterge ince ızgaraya iki doğrusal, okyanus kıyısından uzaklıkla söner."""
+    R = json.load(open(os.path.join(_Y.DATA, "atlas.json"), encoding="utf-8"))["data"]["regions"]["global"]
+    Dl = R["dolasim"]; Bb = R["bounds"]; w, h = Dl["w"], Dl["h"]
+    im = np.asarray(Image.open(os.path.join(_Y.DATA, "dolasim.png"))).astype(float)[..., 2].reshape(12, h, w)
+    sst = Dl["sst_lo"] + (im - 1) / 254 * (Dl["sst_hi"] - Dl["sst_lo"])
+    lat1 = 90 - (np.arange(180) + 0.5); lon1 = -180 + (np.arange(360) + 0.5)
+    adx = (Bb[2] - Bb[0]) / R["w"] * Dl["blok"]; ady = (Bb[3] - Bb[1]) / R["h"] * Dl["blok"]
+    r = np.floor((Bb[3] - lat1) / ady).astype(int); c = np.floor((lon1 - Bb[0]) / adx).astype(int)
+    ic = (r >= 0) & (r < h); jc = (c >= 0) & (c < w)
+    S1 = np.full((12, 180, 360), np.nan)
+    S1[:, np.ix_(ic, jc)[0], np.ix_(ic, jc)[1]] = sst[:, r[ic]][:, :, c[jc]]
+    # 1° kara payı (kaya ızgarası); yarıdan çok kara olan hücre doğum yeri değil
+    H, W = kara.shape
+    ri = np.clip((90 - flat).astype(int), 0, 179); cj = np.clip((flon + 180).astype(int), 0, 359)
+    k1 = np.zeros((180, 360)); n1 = np.zeros((180, 360))
+    np.add.at(k1, (ri[:, None].repeat(W, 1), cj[None, :].repeat(H, 0)), kara)
+    np.add.at(n1, (ri[:, None].repeat(W, 1), cj[None, :].repeat(H, 0)), 1)
+    S1[:, (n1 > 0) & (k1 > 0.5 * n1)] = np.nan
+    m1 = KR.tropik_ham(KR.tropik_dogum(S1, lat1, A), lat1, A)
+    FI, FJ = np.meshgrid(90 - flat - 0.5, flon + 180 - 0.5, indexing="ij")
+    m = ndimage.map_coordinates(m1, [FI, FJ], order=1, mode="nearest") * np.exp(-dkiyi / A["r_ic"])
+    c_ = np.digitize(m, A["esik"]).astype(np.uint8)
+    c_[~kara] = 0
+    return c_
+
+
 def main():
     t0 = time.time()
     AY = json.load(open(os.path.join(BURASI, "ayar.json"), encoding="utf-8"))
@@ -161,6 +190,7 @@ def main():
     # nehir taşkını: su.json'un ince nehirleri debileriyle (data/su.json, 0,01° fark kodlu, tepe başına 10·log10 Q)
     nc = taskin_sinif(AY["taskin"], flat, flon, kara, z) if "taskin" in AY else np.zeros_like(dc)
     yc = yangin_sinif(AY["yangin"], flat, flon, kara) if "yangin" in AY else np.zeros_like(dc)
+    rc = tropik_sinif(AY["tropik"], flat, flon, kara, dkiyi) if "tropik" in AY else np.zeros_like(dc)
     kp = kara & (dkiyi <= px_km * 1.5)       # okyanus kıyısı pikselleri: tsunami payı kıyı uzunluğuna göre de verilir
     wk = np.cos(np.radians(flat))[:, None] * kp
     kiyi_pay = {int(k): round(float(wk[tc == k].sum() / wk.sum()), 4) for k in range(6)}
@@ -170,10 +200,11 @@ def main():
              kesit=B, katmanlar=dict(deprem=dict(kanal="R", pay=pay(dc, range(1, 6))),
                                      volkan=dict(kanal="G", pay=pay(vc, range(6))),
                                      tsunami=dict(kanal="B", pay=pay(tc, range(6)), kiyi_pay=kiyi_pay),
-                                     taskin=dict(pay=pay(nc, range(6))), yangin=dict(pay=pay(yc, range(6)))),
-             ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami", "taskin", "yangin") if k in AY})
+                                     taskin=dict(pay=pay(nc, range(6))), yangin=dict(pay=pay(yc, range(6))),
+                                     tropik=dict(pay=pay(rc, range(6)))),
+             ayar={k: AY[k]["uyum"] for k in ("deprem", "volkan", "tsunami", "taskin", "yangin", "tropik") if k in AY})
     Image.fromarray(np.dstack([dc, vc, tc]), "RGB").save(os.path.join(_Y.DATA, "tehlike_veri.png"), optimize=True)
-    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), deprem=dc, volkan=vc, tsunami=tc, taskin=nc, yangin=yc)  # izlenmez
+    np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), deprem=dc, volkan=vc, tsunami=tc, taskin=nc, yangin=yc, tropik=rc)  # izlenmez
     with open(os.path.join(_Y.DATA, "tehlike.json"), "w", encoding="utf-8") as fh:
         json.dump(J, fh, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps(J["katmanlar"], ensure_ascii=False))
