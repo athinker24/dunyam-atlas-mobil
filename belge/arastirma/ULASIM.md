@@ -58,6 +58,21 @@ ve yol yok: Dünyam'da insan altyapısı hiç tanımlı değil.
 5. Hesap nerede: telefonda anlık (dokunulan noktadan ~1/15° ızgarada en ucuz yol, tahminen 1 sn altı; ölçülmedi) ya da
    önceden üretilmiş haritalar.
 
+## 6.1 Sahibinin kararları (20 Aralık)
+
+- Araçlar: yaya, atlı, yük kervanı / araba, nehir ve yelkenli (hepsi).
+- Görünüm: noktadan süre haritası, iki nokta arası yol, geçilebilirlik haritası, doğal koridorlar (hepsi).
+- Mevsim: aylık.
+- Yol: yolsuz arazi; yol, sahibinin yerleşimleri olursa sonra.
+
+## 6.2 Önerilen aşamalar (henüz başlanmadı)
+
+1. Gerçek Dünya'da ayar: kara hızları (eğim, bitki örtüsü, sulak alan, kum, kar) ve nehir ve yelkenli hızları; ORBIS v2
+   kenar süreleriyle (Akdeniz) ve CLIWOC gemi hızlarıyla karşılaştırma.
+2. Dünyam'ın aylık sürtünme yüzeyleri (araç başına) ve deniz için aylık rüzgâr ve akıntı alanı: `uretim/ulasim/`.
+3. Uygulama: geçilebilirlik haritası (sabit), telefonda anlık en ucuz yol (dokunulan noktadan süre haritası; iki nokta
+   arası yol), önceden üretilmiş doğal koridor haritası.
+
 ## 7. Kaynaklar
 
 - Tobler, W. (1993). Three presentations on geographical analysis and modeling. NCGIA Technical Report 93-1.
