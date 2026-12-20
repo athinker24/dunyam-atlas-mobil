@@ -3,7 +3,7 @@
 Son güncelleme: 20 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Ulaşım katmanı (20 Aralık, dal `ulasim`; main'e alınmadı)
+## main'de: ulaşım katmanı (20 Aralık, sahibi "Maine al"; dal `ulasim`)
 
 Sahibi: "yürüyüş hesaplama olayı ... Ona bakalım. Direkt yapma ama"; kararlar (araçlar hepsi, görünümler hepsi, aylık,
 yolsuz arazi), sonra "Başla". Araştırma `belge/arastirma/ULASIM.md` (dal `ulasim-arastirma`, `ulasim` onu içerir); yöntem,
