@@ -250,6 +250,13 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await p.mouse.click(n2.x, n2.y); await bekle(1200);
         const us = await p.evaluate(() => ({ s: window.__atlas.ulasim.sonuc(), c: window.__atlas.ulasim.cizgi(), t: document.querySelector("#cagri").textContent, alt: document.querySelector("#hud-alt").textContent }));
         denetle("Ulasim: dokunulan noktadan sure haritasi, ikinci dokunusta gun ve km", !!us.s && us.c && /\d+ gün/.test(us.t) && /km/.test(us.t) && /bantlar/.test(us.alt), JSON.stringify(us).slice(0, 160));
+        // ucuncu nokta: yol noktadan noktaya; toplam ayaklarin toplami, her ayak dogrudan aramayla ayni
+        const kp3 = []; for (const [lo, la] of ks) if (kp3.length < 3 && await p.evaluate(([lo, la]) => window.__atlas.ulasim.sinif(lo, la), [lo, la]) >= 2) kp3.push([lo, la]);
+        const n3 = await ekr(...kp3[2]); await p.mouse.click(n3.x, n3.y);
+        await p.waitForFunction(() => { const T = window.__atlas.ulasim.toplam(); return T && T.ayak.length === 2; }, null, { timeout: 30000 }).catch(() => {});
+        const T3 = await p.evaluate(() => ({ T: window.__atlas.ulasim.toplam(), n: window.__atlas.ulasim.noktalar() }));
+        const ayk = await p.evaluate(([a, b, c]) => { const U = window.__atlas.ulasim, h = (lo, la) => U.hucre(lo, la); return [U.ayak("yaya", 3, h(...a), h(...b)), U.ayak("yaya", 3, h(...b), h(...c))]; }, kp3);
+        denetle("Ulasim: ucuncu dokunus yeni nokta, toplam sure ayaklarin toplami", T3.n === 3 && !!T3.T && Math.abs(T3.T.gun - ayk[0] - ayk[1]) < 1e-6 * Math.max(1, T3.T.gun), JSON.stringify({ T3, ayk }));
         await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
         await p.evaluate(() => document.querySelector('[data-ulgor="koridor"]').click()); await bekle(800);
         const kr = await p.evaluate(() => document.querySelector("#hud-alt").textContent);

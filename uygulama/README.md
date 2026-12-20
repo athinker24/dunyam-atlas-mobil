@@ -107,6 +107,6 @@ sağı bugün; Oynat düğmesi yaşları sırayla gösterir; dönem adı, özeti
 ## Test
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
-rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım: 75
+rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım: 76
 denetim. GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

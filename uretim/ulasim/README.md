@@ -72,10 +72,15 @@ açık kuşak; tek bir yol değil.
 
 ## Uygulama
 
-`Ulaşım` katmanı (kadranda İnsan grubunda) dört görünüm: süre ve yol (dokunulan nokta başlangıç olur, her hücreye
-en hızlı sürenin bantları; ikinci dokunuşta oraya yol ve gün, km; yol çizgisi kara, nehir, deniz parçalarına göre),
+`Ulaşım` katmanı (kadranda İnsan grubunda) dört görünüm: süre ve yol, geçilebilirlik, doğal koridorlar. Süre ve yolda
+her dokunuş numaralı yeni bir nokta olur (sahibi, 20 Aralık: "Süre ve yol katmanındaki çizgiler benim koyduğum noktalardan
+teker teker hesaplansın"): yol ardışık iki nokta arasında ayrı ayrı en hızlı yoldur, toplam süre ve km ayakların
+toplamıdır, çağrıda noktaya kadarki toplam ve son ayak, katman levhasında ayakların listesi; renkli bantlar son noktadan
+her hücreye süre (yeni noktanın ayağı bir önceki noktanın bantlarından hemen çıkar; araç ya da ay değişince ayaklar
+hedefte duran aramalarla yeniden hesaplanır). Levhada "Son noktayı kaldır" ve "Noktaları kaldır"; yol çizgisi kara,
+nehir, deniz parçalarına göre renkli. Öbür görünümler:
 geçilebilirlik (seçili araç ve ayın günlük yolu), doğal koridorlar. Araç ve ay seçicisi katman levhasında; ayrıntı kartında
-"Buradan başla". Hesap dilimli iş kuyruğunda (her 40 bin düğümde bir), arayüz donmaz. Bulutta CPU 4 kat yavaşlatılınca bir
+"Buradan başla" (noktaları silip oradan başlar). Hesap dilimli iş kuyruğunda (her 40 bin düğümde bir), arayüz donmaz. Bulutta CPU 4 kat yavaşlatılınca bir
 süre haritası yaya 0,9 s, atlı 0,8 s, kervan 0,7 s, nehir ve yelkenli 6,6 s (bütün denizi tarıyor); telefonda gözle
 doğrulanmadı.
 

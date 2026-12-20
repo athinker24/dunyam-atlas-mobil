@@ -10,8 +10,9 @@ yolsuz arazi), sonra "Başla". Araştırma `belge/arastirma/ULASIM.md` (dal `ula
 sayılar ve VARSAYIM listesi `uretim/ulasim/README.md`. Gerçek Dünya ayarı `gercek/uret/ulasim_ayar.py` ->
 `uretim/ulasim/ayar.json` (yelkenli hızı CLIWOC'a uydurulmuş R² 0,88; sefer sınamasında ortanca mutlak log hata 0,23,
 kıyas 0,30; eğim ölçeği SRTM karolarında 2,57; deniz buzu eşiği OISST'de -1,1 °C). Dünyam `uretim/ulasim/ulasim.py` ->
-`data/ulasim*.png`, `ulasim.json`. Uygulamada İnsan > Ulaşım: süre ve yol (telefonda anlık Dijkstra), geçilebilirlik,
-doğal koridorlar; araç ve ay seçicisi. Test 75/75 (üç yeni: tarayıcı süreleri üreticinin denetimiyle aynı, dokununca süre ve
+`data/ulasim*.png`, `ulasim.json`. Uygulamada İnsan > Ulaşım: süre ve yol (telefonda anlık Dijkstra; sahibi "çizgiler benim koyduğum
+noktalardan teker teker hesaplansın": her dokunuş yeni nokta, yol noktadan noktaya, toplam ayakların toplamı), geçilebilirlik,
+doğal koridorlar; araç ve ay seçicisi. Test 76/76 (dört yeni: çok noktalı yol da; tarayıcı süreleri üreticinin denetimiyle aynı, dokununca süre ve
 yol, koridor). Önizleme `ulasim-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`. Açık: telefonda hız ve görünüm gözle
 denenmedi (su kipi CPU 4 kat yavaşlatmada 6,6 s); kara hızlarının gözlem sınaması yok; CLIWOC gemileri 1750-1854'ün,
 sahibin çağından hızlı olabilir.

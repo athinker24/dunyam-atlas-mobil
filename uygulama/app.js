@@ -1489,7 +1489,11 @@ function baslat(J, resimler){
   const ulArac = () => UL_ARAC.includes(ayar.ulasimArac) ? ayar.ulasimArac : "yaya";
   const ulAy = () => Number.isInteger(ayar.ulasimAy) && ayar.ulasimAy >= 0 && ayar.ulasimAy < 12 ? ayar.ulasimAy : 3;
   const ulasimModu = () => !!ULJ && katman === "arazi" && ayar.araziMod === "ulasim";
-  let UL = null, ulYuk = false, ulSonuc = null, ulIs = null, ulHedef = null, ulBas = null;
+  let UL = null, ulYuk = false, ulSonuc = null, ulIs = null;
+  // sahibinin noktaları (20 Aralık: "çizgiler benim koyduğum noktalardan teker teker hesaplansın"): her dokunuş bir nokta,
+  // yol ardışık iki nokta arasında ayak ayak; süre bantları son noktadan. ulAyak: "a|b|araç|ay" -> {p, tur, km, gun}
+  let ulNok = []; const ulAyak = new Map();
+  const ulSon = () => ulNok.length ? ulNok[ulNok.length - 1] : null;
   const ulCv = $("#ulasim"), ulC = ulCv.getContext("2d");
   function ulDizi(im){ const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
     const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }
@@ -1538,7 +1542,7 @@ function baslat(J, resimler){
       hz += (cu*Math.sin(yon) + cv*Math.cos(yon))*86.4; }
     return km/(Math.max(hz, c.hiz_alt)*(c.verim ?? 1)); }
   // en hızlı yol (Dijkstra, ikili yığın); her ~40.000 düğümde bir yol verir (dilimli iş kuyruğu)
-  function* ulDijkstra(arac, ay, kaynak, bitti){
+  function* ulDijkstra(arac, ay, kaynak, bitti, hedef = -1){
     const U = UL, n = U.n, w = U.w, h = U.h, K = ULJ.kurallar, vk = ulKaraHiz(arac, ay), su = arac === "su";
     const [nA, nY] = K.nehir, binis = K.binis;
     const kara = i => U.sinif[i] >= 2, acik = i => (U.bit2[i] >> ay) & 1;
@@ -1551,7 +1555,7 @@ function baslat(J, resimler){
       while(true){ let c = 2*i + 1; if(c >= hn) break; if(c + 1 < hn && hk[c+1] < hk[c]) c++; if(hk[c] >= sk) break; hk[i] = hk[c]; hd[i] = hd[c]; i = c; }
       hk[i] = sk; hd[i] = sd; return v; };
     d[kaynak] = 0; it(0, kaynak); let say = 0;
-    while(hn){ const u = al(); if(bitmis[u]) continue; bitmis[u] = 1;
+    while(hn){ const u = al(); if(bitmis[u]) continue; bitmis[u] = 1; if(u === hedef) break;
       const y = (u / w) | 0, x = u - y*w, du = d[u], ku = kara(u);
       for(let k = 0; k < 16; k++){ const [di, dj] = U.yon[k], y2 = y + di, x2 = x + dj;
         if(y2 < 0 || y2 >= h || x2 < 0 || x2 >= w) continue; const v = y2*w + x2;
@@ -1573,12 +1577,42 @@ function baslat(J, resimler){
     return x < 0 || y < 0 || x >= UL.w || y >= UL.h ? -1 : y*UL.w + x; };
   const ulGecer = (i, arac, ay) => i >= 0 && (UL.sinif[i] >= 2 || (arac === "su" && UL.sinif[i] < 2 && ((UL.bit2[i] >> ay) & 1)));
   // süre haritası: başlangıç, araç ya da ay değişince yeniden
-  function ulHesapla(){ if(!UL || !ulBas || ulGor() !== "sure") return;
-    const arac = ulArac(), ay = ulAy(), imza = `${ulBas.i}|${arac}|${ay}`;
-    if(ulSonuc && ulSonuc.imza === imza) return; if(ulIs && ulIs.imza === imza) return;
-    if(!ulGecer(ulBas.i, arac, ay)){ ulSonuc = {imza, d: null}; ulCizilen = null; ciz(); return; }
-    const g = ulDijkstra(arac, ay, ulBas.i, (d, o) => { ulSonuc = {imza, d, o, t: performance.now() - t0}; ulIs = null; ulResim = null; ulCizilen = null; secimYenile(); hudYaz(); if(!katmanLevha.hidden) katmanLevhaYaz(); aciklamaYaz(); ciz(); });
-    const t0 = performance.now(); g.imza = imza; ulIs = g; ulSonuc = null; isEkle(g, true); }
+  const ulAyakAd = (a, b, arac, ay) => `${a}|${b}|${arac}|${ay}`;
+  // öncül zincirinden yol: p (lon, lat), tur (kara, nehir, deniz), km, gun
+  function ulZincir(d, o, hi, arac, ay){ if(!(d[hi] < Infinity)) return {p: [], tur: [], km: 0, gun: Infinity};
+    const nok = []; let x = hi, km = 0; while(x >= 0){ nok.push(x); x = o[x]; if(nok.length > UL.n) break; }
+    nok.reverse(); const p = nok.map(i => [UL.lon[i % UL.w], UL.lat[(i / UL.w) | 0]]);
+    const tur = nok.map((i, k) => UL.sinif[i] < 2 ? "deniz" : k && UL.nyon[i] && UL.nyon[nok[k-1]] && arac === "su" && ((UL.bit2[i] >> ay) & 1) ? "nehir" : "kara");
+    for(let k = 1; k < nok.length; k++){ const a = p[k-1], b = p[k], la = (a[1]+b[1])/2*Math.PI/180;
+      km += Math.hypot((b[1]-a[1])*Math.PI/180*6371, (b[0]-a[0])*Math.PI/180*6371*Math.cos(la)); }
+    return {p, tur, km, gun: d[hi]}; }
+  function ulTazele(){ ulResim = null; ulCizilen = null; secimYenile(); hudYaz(); if(!katmanLevha.hidden) katmanLevhaYaz(); aciklamaYaz(); ciz(); }
+  function ulHesapla(){ if(!UL || !ulNok.length || ulGor() !== "sure") return;
+    const arac = ulArac(), ay = ulAy(), son = ulSon(), imza = `${son.i}|${arac}|${ay}`, tum = imza + "|" + ulNok.map(n => n.i).join(",");
+    if(ulIs && ulIs.tum === tum) return;
+    const eksik = ulNok.slice(1).some((n, k) => !ulAyak.has(ulAyakAd(ulNok[k].i, n.i, arac, ay)));
+    if(!eksik && ulSonuc && ulSonuc.imza === imza) return;
+    const nok = ulNok.slice(); let g = null; g = (function*(){
+      for(let k = 0; k + 1 < nok.length; k++){ const a = nok[k].i, b = nok[k+1].i, ad = ulAyakAd(a, b, arac, ay); if(ulAyak.has(ad)) continue;
+        if(!ulGecer(a, arac, ay) || !ulGecer(b, arac, ay)){ ulAyak.set(ad, {p: [], tur: [], km: 0, gun: Infinity}); continue; }
+        let r = null; for(const it = ulDijkstra(arac, ay, a, (d, o) => { r = ulZincir(d, o, b, arac, ay); }, b); !it.next().done; ){ if(ulIs !== g) return; yield; }
+        ulAyak.set(ad, r); }
+      if(!(ulSonuc && ulSonuc.imza === imza)){
+        if(!ulGecer(son.i, arac, ay)) ulSonuc = {imza, d: null};
+        else { const t0 = performance.now(); let r = null;
+          for(const it = ulDijkstra(arac, ay, son.i, (d, o) => { r = {imza, d, o, t: performance.now() - t0}; }); !it.next().done; ){ if(ulIs !== g) return; yield; }
+          ulSonuc = r; } }
+      ulIs = null; ulTazele(); })();
+    g.tum = tum; ulIs = g; if(!(ulSonuc && ulSonuc.imza === imza)) ulSonuc = null; isEkle(g, true); }
+  // ayaklar (yol sırasıyla); hesaplanmamış ayak null
+  const ulAyaklar = () => ulNok.slice(1).map((n, k) => ulAyak.get(ulAyakAd(ulNok[k].i, n.i, ulArac(), ulAy())) || null);
+  // yeni nokta: önceki son noktanın bantları hazırsa ayak oradan hemen çıkar (ikinci arama gerekmez)
+  function ulNoktaEkle(n){ const i = ulHucre(n.lon, n.lat); if(i < 0) return; const son = ulSon(); if(son && son.i === i) return;
+    const arac = ulArac(), ay = ulAy();
+    if(son && ulSonuc && ulSonuc.imza === `${son.i}|${arac}|${ay}`)
+      ulAyak.set(ulAyakAd(son.i, i, arac, ay), ulSonuc.d ? ulZincir(ulSonuc.d, ulSonuc.o, i, arac, ay) : {p: [], tur: [], km: 0, gun: Infinity});
+    ulNok.push({i, lon: n.lon, lat: n.lat}); ulHesapla(); ulCizilen = null; }
+  function ulSifirla(){ ulNok = []; ulAyak.clear(); ulSonuc = null; ulIs = null; ulCizilen = null; ulResim = null; }
   // renkler: süre bantları (yakın açık sarı, uzak koyu mor; magma'nın ters yarısı), geçilebilirlik (yavaş kırmızı, hızlı yeşil-mavi)
   const UL_SURE = [[252,253,191],[254,224,139],[253,174,97],[244,109,67],[215,48,39],[165,15,21],[122,4,61],[73,0,106],[36,0,60]];
   const UL_HIZ_ESIK = [5, 10, 15, 20, 30, 45, 70, 120, 200], UL_HIZ = [[103,0,13],[203,24,29],[241,105,19],[253,174,107],[254,224,144],[199,233,180],[127,205,187],[65,182,196],[29,145,192],[34,94,168]];
@@ -1604,16 +1638,8 @@ function baslat(J, resimler){
         p[q] = r[0]*kenar; p[q+1] = r[1]*kenar; p[q+2] = r[2]*kenar; p[q+3] = UL.sinif[i] >= 2 ? 210 : 165; } }
     g.putImageData(im, 0, 0); return ulResim = {imza, c}; }
   const U_km1 = (y, k) => UL.km[y*16 + k];
-  // hedefe yol: öncül zinciri; parçalar kara, nehir, deniz
-  function ulYol(hi){ if(!ulSonuc || !ulSonuc.d || hi < 0 || !(ulSonuc.d[hi] < Infinity)) return null;
-    const o = ulSonuc.o, nok = []; let x = hi, km = 0; while(x >= 0){ nok.push(x); x = o[x]; if(nok.length > UL.n) break; }
-    nok.reverse(); const p = nok.map(i => [UL.lon[i % UL.w], UL.lat[(i / UL.w) | 0]]);
-    const tur = nok.map((i, k) => UL.sinif[i] < 2 ? "deniz" : k && UL.nyon[i] && UL.nyon[nok[k-1]] && ulArac() === "su" && ((UL.bit2[i] >> ulAy()) & 1) ? "nehir" : "kara");
-    for(let k = 1; k < nok.length; k++){ const a = p[k-1], b = p[k], la = (a[1]+b[1])/2*Math.PI/180;
-      km += Math.hypot((b[1]-a[1])*Math.PI/180*6371, (b[0]-a[0])*Math.PI/180*6371*Math.cos(la)); }
-    return {p, tur, km, gun: ulSonuc.d[hi]}; }
   function ulasimCiz(){
-    const acik = ulasimModu() && !!UL, imza = `${acik}|${ulGor()}|${ulArac()}|${ulAy()}|${ulSonuc ? ulSonuc.imza : ""}|${ulHedef ? ulHedef.i : ""}|${ulBas ? ulBas.i : ""}`;
+    const acik = ulasimModu() && !!UL, imza = `${acik}|${ulGor()}|${ulArac()}|${ulAy()}|${ulSonuc ? ulSonuc.imza : ""}|${ulNok.map(n => n.i).join(",")}|${ulAyaklar().filter(Boolean).length}`;
     if(ulCizilen && ulCizilen.imza === imza && harekette()){
       const k = olcek/ulCizilen.olcek;
       ulCv.style.transform = `translate(${(ox - ulCizilen.ox*k).toFixed(2)}px,${(oy - ulCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
@@ -1629,25 +1655,27 @@ function baslat(J, resimler){
     const Rm = ulResimKur(); ulC.imageSmoothingEnabled = false;
     ulC.drawImage(Rm.c, UL.B[0], -UL.B[3], UL.B[2]-UL.B[0], UL.B[3]-UL.B[1]);
     ulC.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const yol = ulHedef && ulGor() === "sure" ? ulYol(ulHedef.i) : null;
-    if(yol){ ulC.lineCap = "round"; ulC.lineJoin = "round";
-      const ciz1 = (renk, gen, tur) => { ulC.strokeStyle = renk; ulC.lineWidth = gen; ulC.beginPath(); let acik2 = false;
-        for(let k = 0; k < yol.p.length; k++){ const X = ekranX(yol.p[k][0]), Y = ekranY(yol.p[k][1]);
-          if(tur && yol.tur[k] !== tur && (k === 0 || yol.tur[k-1] !== tur)){ acik2 = false; continue; }
-          if(!acik2){ ulC.moveTo(X, Y); acik2 = true; } else ulC.lineTo(X, Y); } ulC.stroke(); };
-      ciz1("rgba(11,17,22,.8)", 5.5); ciz1("#f6f1e7", 2.8, "kara"); ciz1("#5ad1ff", 2.8, "deniz"); ciz1("#3f8cff", 2.8, "nehir"); }
-    if(ulBas && ulGor() === "sure"){ const X = ekranX(ulBas.lon), Y = ekranY(ulBas.lat);
-      ulC.fillStyle = "#f6f1e7"; ulC.strokeStyle = "rgba(11,17,22,.85)"; ulC.lineWidth = 2;
-      ulC.beginPath(); ulC.arc(X, Y, 6, 0, 2*Math.PI); ulC.fill(); ulC.stroke();
-      ulC.fillStyle = "#1b1f24"; ulC.beginPath(); ulC.arc(X, Y, 2.4, 0, 2*Math.PI); ulC.fill(); } }
+    if(ulGor() === "sure"){ ulC.lineCap = "round"; ulC.lineJoin = "round";
+      const ayk = ulAyaklar().filter(y => y && y.p.length > 1);
+      const ciz1 = (renk, gen, tur) => { ulC.strokeStyle = renk; ulC.lineWidth = gen; ulC.beginPath();
+        for(const yol of ayk){ let acik2 = false;
+          for(let k = 0; k < yol.p.length; k++){ const X = ekranX(yol.p[k][0]), Y = ekranY(yol.p[k][1]);
+            if(tur && yol.tur[k] !== tur && (k === 0 || yol.tur[k-1] !== tur)){ acik2 = false; continue; }
+            if(!acik2){ ulC.moveTo(X, Y); acik2 = true; } else ulC.lineTo(X, Y); } } ulC.stroke(); };
+      if(ayk.length){ ciz1("rgba(11,17,22,.8)", 5.5); ciz1("#f6f1e7", 2.8, "kara"); ciz1("#5ad1ff", 2.8, "deniz"); ciz1("#3f8cff", 2.8, "nehir"); }
+      // noktalar sırayla numaralı; son nokta (bantların kaynağı) büyük
+      ulC.textAlign = "center"; ulC.textBaseline = "middle"; ulC.font = "600 9px system-ui, sans-serif";
+      ulNok.forEach((n, k) => { const X = ekranX(n.lon), Y = ekranY(n.lat), son = k === ulNok.length - 1, r = son ? 7.5 : 6.5;
+        ulC.fillStyle = son ? "#f6f1e7" : "#d9d2c3"; ulC.strokeStyle = "rgba(11,17,22,.85)"; ulC.lineWidth = 2;
+        ulC.beginPath(); ulC.arc(X, Y, r, 0, 2*Math.PI); ulC.fill(); ulC.stroke();
+        ulC.fillStyle = "#1b1f24"; ulC.fillText(String(k + 1), X, Y + 0.5); }); } }
   const ulGun = g => g < 1.5 ? `${virgul((g*24 < 10 ? (g*24).toFixed(1) : Math.round(g*24).toString()))} saat` : `${bin(Math.round(g))} gün`;
-  // dokunuş: başlangıç yoksa başlangıç olur, varsa hedef (sahibinin kararı: noktadan süre ve iki nokta arası yol)
-  function ulDokun(n){ if(!ulasimModu() || !UL || ulGor() !== "sure") return;
-    const i = ulHucre(n.lon, n.lat); if(i < 0) return;
-    if(!ulBas){ ulBas = {i, lon: n.lon, lat: n.lat}; ulHedef = null; ulHesapla(); }
-    else ulHedef = {i, lon: n.lon, lat: n.lat};
-    ulCizilen = null; }
-  function ulBasla(n){ const i = ulHucre(n.lon, n.lat); if(i < 0) return; ulBas = {i, lon: n.lon, lat: n.lat}; ulHedef = null; ulHesapla(); ulCizilen = null; hudYaz(); aciklamaYaz(); ciz(); }
+  // dokunuş: yeni nokta (ilk dokunuş başlangıç); yol noktadan noktaya
+  function ulDokun(n){ if(!ulasimModu() || !UL || ulGor() !== "sure") return; ulNoktaEkle(n); }
+  function ulBasla(n){ if(ulHucre(n.lon, n.lat) < 0) return; ulSifirla(); ulNoktaEkle(n); hudYaz(); aciklamaYaz(); ciz(); }
+  // toplam: bütün ayaklar hazırsa {gun, km, n}; bekleyen varsa null
+  function ulToplam(){ const a = ulAyaklar(); if(a.some(y => !y)) return null;
+    return {gun: a.reduce((t, y) => t + y.gun, 0), km: a.reduce((t, y) => t + y.km, 0), ayak: a}; }
   function ulasimOzet(n){ if(!ulasimModu()) return null;
     const arac = ULJ.kurallar.arac_ad[ulArac()], ay = AYLAR[ulAy()];
     if(!UL) return {renk: "#555", bas: "Ulaşım hazırlanıyor", alt: `${arac} · ${ay}`};
@@ -1656,11 +1684,16 @@ function baslat(J, resimler){
     if(ulGor() === "koridor") return {renk: "#ffc864", bas: UL.kor[i] ? `Koridor yoğunluğu ${Math.round(UL.kor[i]/2.55)}/100` : "Koridor yok", alt: "yaya, yıl boyu · " + S};
     if(ulGor() === "gecis"){ if(UL.sinif[i] < 2) return {renk: "#1d3544", bas: UL.sinif[i] ? "Göl" : "Deniz", alt: arac === ULJ.kurallar.arac_ad.su ? `${ay} · yelkenli rüzgâra göre` : "karada yol yok"};
       const v = ulKaraHiz(ulArac(), ulAy())[i]; return {renk: "#888", bas: `${bin(Math.round(v))} km/gün`, alt: `${arac} · ${ay} · ${S}`}; }
-    if(!ulBas || ulBas.i === i && !ulHedef) return {renk: "#f6f1e7", bas: ulBas ? "Başlangıç noktası" : "Başlangıç seçin", alt: `${arac} · ${ay}`};
-    if(!ulSonuc) return {renk: "#888", bas: "Süre hesaplanıyor", alt: `${arac} · ${ay}`};
-    if(!ulSonuc.d) return {renk: "#888", bas: "Başlangıç bu araçla geçilmez", alt: `${arac} · ${ay} · ${S}`};
-    const g = ulSonuc.d[i]; if(!(g < Infinity)) return {renk: "#888", bas: "Ulaşılamaz", alt: `${arac} · ${ay}`};
-    const yl = ulYol(i); return {renk: "#f6f1e7", bas: ulGun(g), alt: `${arac} · ${ay}` + (yl ? ` · ${bin(Math.round(yl.km/10)*10)} km` : "")}; }
+    const k = ulNok.findIndex(p => p.i === i);
+    if(!ulNok.length) return {renk: "#f6f1e7", bas: "Başlangıç seçin", alt: `${arac} · ${ay}`};
+    if(k === 0) return {renk: "#f6f1e7", bas: "Başlangıç noktası", alt: `${arac} · ${ay}` + (ulGecer(i, ulArac(), ulAy()) ? "" : " · bu araçla geçilmez")};
+    if(k < 0){ // nokta olmayan hücre (bantlardan süre)
+      if(!ulSonuc || !ulSonuc.d) return {renk: "#888", bas: "Süre hesaplanıyor", alt: `${arac} · ${ay}`};
+      const g = ulSonuc.d[i]; return {renk: "#f6f1e7", bas: g < Infinity ? ulGun(g) : "Ulaşılamaz", alt: `son noktadan · ${arac} · ${ay}`}; }
+    const a = ulAyaklar().slice(0, k); if(a.some(y => !y)) return {renk: "#888", bas: "Süre hesaplanıyor", alt: `${arac} · ${ay} · ${k + 1}. nokta`};
+    const gun = a.reduce((t, y) => t + y.gun, 0), km = a.reduce((t, y) => t + y.km, 0), son = a[a.length - 1];
+    if(!(gun < Infinity)) return {renk: "#888", bas: "Ulaşılamaz", alt: `${arac} · ${ay} · ${k + 1}. nokta` + (son.gun < Infinity ? "" : `, ${k}. noktadan yol yok`)};
+    return {renk: "#f6f1e7", bas: ulGun(gun), alt: `${arac} · ${ay} · ${k + 1}. nokta · ${bin(Math.round(km/10)*10)} km` + (k > 1 ? ` · son ayak ${ulGun(son.gun)}` : "")}; }
   function ulasimSatirlari(lon, lat){ if(!ULJ || !UL) return "";
     const i = ulHucre(lon, lat); if(i < 0) return "";
     const s = UL.sinif[i], K = ULJ.kurallar, ay = ulAy(), satir = [];
@@ -2434,7 +2467,7 @@ function baslat(J, resimler){
       arazi: m === "levha" ? ({levha: "sınırlar ve volkanlar", blok: "kabuk blokları", taban: "okyanus tabanı yaşı"})[levhaMod()] : m === "bitki" ? (bitkiYapi() ? "örtü yapısı · ağaç, çalı, ot" : "iklime göre doğal örtü") : m === "toprak" ? "WRB toprak türleri" : m === "gorunum" ? (gorunumTur() ? "görünüm türleri · her tür kendi renginde" : "yer şekli, kaya, bitki ve iklimin bileşimi") : m === "kaya" ? (kayaYuzey() ? "yüzey · gevşek örtüyle" : "ana kaya · iller")
         : m === "maden" ? (madenIzole && MDJ ? "yalnız " + MDJ.aileler[madenIzole].ad.toLocaleLowerCase("tr-TR") + " · " : "") + ({il: "maden illeri", yatak: "yataklar", damar: "damar tipi yataklar"})[madenMod()]
         : m === "ulasim" && ULJ && ulGor() === "koridor" ? "yaya · yıl boyu · en ucuz yolların geçtiği bantlar"
-        : m === "ulasim" && ULJ ? ULJ.kurallar.arac_ad[ulArac()].replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + AYLAR[ulAy()].toLocaleLowerCase("tr-TR") + " · " + ({sure: ulBas ? (ulSonuc && ulSonuc.d ? `${ulAdim()} günlük bantlar` : "hesaplanıyor") : "başlangıç için dokunun", gecis: "günlük yol", koridor: "yaya, yıl boyu"})[ulGor()]
+        : m === "ulasim" && ULJ ? ULJ.kurallar.arac_ad[ulArac()].replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + AYLAR[ulAy()].toLocaleLowerCase("tr-TR") + " · " + ({sure: ulNok.length ? (ulSonuc && ulSonuc.d ? `son noktadan ${ulAdim()} günlük bantlar` : "hesaplanıyor") : "başlangıç için dokunun", gecis: "günlük yol", koridor: "yaya, yıl boyu"})[ulGor()]
         : m === "tehlike" && TH ? (thMod() === "birlesik" ? "en yüksek tehlike · renk türü, ton sınıfı" : TH.tehlikeler[thMod()].ad.toLocaleLowerCase("tr-TR") + " · çok düşükten çok yükseğe")
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
@@ -2691,8 +2724,10 @@ function baslat(J, resimler){
       if(g === "sure"){ const a = ulAdim();
         ic = ulSonuc && ulSonuc.d ? UL_SURE.map((c, k) => sat(`rgb(${c.join(",")})`, k < UL_SURE.length - 1 ? `${k*a}-${(k+1)*a} gün` : `${k*a}+ gün`)).join("") : "";
         ic += sat("#f6f1e7", "Yol: kara") + (ar === "su" ? sat("#3f8cff", "Yol: nehir") + sat("#5ad1ff", "Yol: deniz") : "");
-        not = (ulBas ? `Başlangıç ${virgul(Math.abs(ulBas.lat).toFixed(2))}°${ulBas.lat >= 0 ? "K" : "G"} ${virgul(Math.abs(ulBas.lon).toFixed(2))}°${ulBas.lon >= 0 ? "D" : "B"}. Haritaya dokununca oraya en hızlı yol ve süre; başlangıcı değiştirmek için ayrıntı kartında "Buradan başla". <button type="button" class="dugme" data-ulsifirla="1">Başlangıcı kaldır</button> `
-          : "Haritaya dokunun: o nokta başlangıç olur, her yere süre hesaplanır; sonraki dokunuşlar hedef. ")
+        const T = ulToplam(), yer = n => `${virgul(Math.abs(n.lat).toFixed(2))}°${n.lat >= 0 ? "K" : "G"} ${virgul(Math.abs(n.lon).toFixed(2))}°${n.lon >= 0 ? "D" : "B"}`;
+        not = (ulNok.length ? (ulNok.length === 1 ? `Başlangıç ${yer(ulNok[0])}. ` : `${ulNok.length} nokta` + (T ? `, toplam ${T.gun < Infinity ? ulGun(T.gun) + ", " + bin(Math.round(T.km/10)*10) + " km" : "ulaşılamaz"} (ayaklar: ${T.ayak.map(y => y.gun < Infinity ? ulGun(y.gun) : "yol yok").join(", ")}). ` : ", hesaplanıyor. "))
+            + `Her dokunuş yeni nokta; yol noktadan noktaya ayrı ayrı hesaplanır, renkli bantlar son noktadan süre. <button type="button" class="dugme" data-ulgeri="1">Son noktayı kaldır</button> <button type="button" class="dugme" data-ulsifirla="1">Noktaları kaldır</button> `
+          : "Haritaya dokunun: o nokta başlangıç olur; sonraki her dokunuş yeni nokta, yol noktadan noktaya hesaplanır. ")
           + `Günde ${K.kara.yaya.saat} saat yol (kara), yelkenli gece gündüz. ${ar === "su" ? `Karada yaya; denize ya da göle binmek ${K.binis} gün. Nehir teknesi akıntı yönünde ${K.nehir[0]}, karşı yönde ${K.nehir[1]} km/gün.` : ""}`
           + (ulSonuc && ulSonuc.t ? ` <span class="soluk">Hesap ${Math.round(ulSonuc.t)} ms.</span>` : ""); }
       else if(g === "gecis"){ const e = UL_HIZ_ESIK;
@@ -2826,7 +2861,8 @@ function baslat(J, resimler){
     if(ug){ ayar.ulasimGor = ug.dataset.ulgor; ayarYaz(); katmanSec("arazi"); }
     if(ua){ ayar.ulasimArac = ua.dataset.ularac; ayarYaz(); katmanSec("arazi"); }
     if(uy){ ayar.ulasimAy = +uy.dataset.ulay; ayarYaz(); katmanSec("arazi"); }
-    if(us){ ulBas = null; ulHedef = null; ulSonuc = null; ulCizilen = null; katmanSec("arazi"); }
+    if(us){ ulSifirla(); katmanSec("arazi"); }
+    if(e.target.closest("[data-ulgeri]")){ ulNok.pop(); ulCizilen = null; ulResim = null; if(ulNok.length) ulHesapla(); else ulSifirla(); katmanSec("arazi"); }
     const mm = e.target.closest("[data-madenmod]");
     if(mm){ ayar.madenMod = mm.dataset.madenmod; ayarYaz(); katmanSec("arazi"); }
     const ks = e.target.closest("[data-katsinif]");
@@ -3675,7 +3711,8 @@ function baslat(J, resimler){
     // ulaşım denetimi: aynı Dijkstra, dilimsiz; data/ulasim.json denetim süreleriyle karşılaştırılır
     ulasim: {hazir: () => !!UL, sonuc: () => ulSonuc && ulSonuc.d ? {imza: ulSonuc.imza, t: ulSonuc.t} : null,
       sure: (arac, ay, kaynak, hedefler) => { let r = null; const g = ulDijkstra(arac, ay, kaynak, d => { r = hedefler.map(h => d[h]); }); while(!g.next().done); return r; },
-      nokta: i => [UL.lon[i % UL.w], UL.lat[(i / UL.w) | 0]], sinif: (lon, lat) => { const i = ulHucre(lon, lat); return i < 0 ? -1 : UL.sinif[i]; }, cizgi: () => !ulCv.hidden}};
+      nokta: i => [UL.lon[i % UL.w], UL.lat[(i / UL.w) | 0]], sinif: (lon, lat) => { const i = ulHucre(lon, lat); return i < 0 ? -1 : UL.sinif[i]; }, cizgi: () => !ulCv.hidden, noktalar: () => ulNok.length, hucre: (lon, lat) => ulHucre(lon, lat), toplam: () => { const T = ulToplam(); return T && {gun: T.gun, km: T.km, ayak: T.ayak.map(y => y.gun)}; },
+      ayak: (arac, ay, a, b) => { let r = null; const g = ulDijkstra(arac, ay, a, (d, o) => { r = ulZincir(d, o, b, arac, ay); }, b); while(!g.next().done); return r && r.gun; }}};
 }
 
 /* Klimagram (2 Aralik, arayuz yenileme 2. asama; sahibi B'yi secti): iki panel,
