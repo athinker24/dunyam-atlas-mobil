@@ -1,0 +1,137 @@
+{
+ "deniz": {
+  "k": [
+   130.5597,
+   1.963,
+   -12.2104,
+   -1.5254,
+   0.898
+  ],
+  "w_ust": 9.0,
+  "hiz_alt": 24.0,
+  "verim": 0.85,
+  "buz_sst": -1.1
+ },
+ "sinama": {
+  "kutup": {
+   "r2": 0.879,
+   "gun": 246660,
+   "hucre": 105,
+   "ortanca_km_gun": 177,
+   "tablo": {
+    "W": [
+     0,
+     2,
+     4,
+     6,
+     8
+    ],
+    "aci": [
+     0,
+     45,
+     90,
+     135,
+     180
+    ],
+    "km_gun": [
+     [
+      131,
+      131,
+      131,
+      131,
+      131
+     ],
+     [
+      111,
+      121,
+      141,
+      155,
+      159
+     ],
+     [
+      98,
+      118,
+      159,
+      187,
+      196
+     ],
+     [
+      92,
+      123,
+      184,
+      226,
+      239
+     ],
+     [
+      94,
+      135,
+      216,
+      273,
+      289
+     ]
+    ]
+   }
+  },
+  "sefer": {
+   "ayar_parca": 400,
+   "sinama_parca": 400,
+   "gun_ortanca": 35.0,
+   "verim": 0.85,
+   "model_oran_ortanca": 1.037,
+   "model_log_hata_ortanca_mutlak": 0.226,
+   "model_spearman": 0.876,
+   "model_icinde_yuzde25": 0.522,
+   "kiyas_log_hata_ortanca_mutlak": 0.304,
+   "kiyas_spearman": 0.838,
+   "kiyas_icinde_yuzde25": 0.422
+  },
+  "orbis_acik_deniz": {
+   "ay01": {
+    "kenar": 89,
+    "oran_ortanca": 1.098,
+    "oran_p25_p75": [
+     0.934,
+     1.248
+    ]
+   },
+   "ay04": {
+    "kenar": 89,
+    "oran_ortanca": 1.138,
+    "oran_p25_p75": [
+     0.983,
+     1.277
+    ]
+   },
+   "ay07": {
+    "kenar": 89,
+    "oran_ortanca": 1.08,
+    "oran_p25_p75": [
+     0.987,
+     1.191
+    ]
+   },
+   "ay10": {
+    "kenar": 89,
+    "oran_ortanca": 1.175,
+    "oran_p25_p75": [
+     0.962,
+     1.28
+    ]
+   }
+  },
+  "deniz_buzu": {
+   "sst_esik": -1.1,
+   "hata_buz_alanina_oran": 0.233,
+   "ongorulen_gercek_alan": 0.957
+  },
+  "egim": {
+   "olcek": 2.57,
+   "blok": 90762,
+   "karo": 80,
+   "ince_ortalama_carpan": 0.932,
+   "kaba_olcekli_carpan": 0.944,
+   "kaba_olceksiz_carpan": 0.989
+  }
+ },
+ "egim_olcek": 2.57
+}
