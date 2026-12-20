@@ -97,6 +97,14 @@ Dünyam'da fay izi verisi yok; iki kaynaktan kurulur:
   içinde. Yani bölgesel yoğunluk Dünya'ya ayarlı, tek tek fay izleri değil; dağ önü fayı olmayan bir yerde fay çizilebilir,
   gerçek bir fayın yeri kaçabilir.
 
+**Birlikte ayar denendi, kullanılmıyor (20 Aralık).** Sahibi: "Levha sınırı kuralını fay terimiyle birlikte yeniden
+ayarla". `tehlike_ayar.py --fay --birlikte` levha sınırı teriminin 13 katsayısını (SUB ağırlığı ölçek, OCB sıfır) fay
+teriminin 4 katsayısıyla aynı Powell aramasında çözer (2.380 değerlendirme, ~40 dk). Sonuç: R² 0,613'ten yalnız 0,621'e;
+sınır menzilleri daralmadı, biraz genişledi (SUB 77 → 95 km, CTF 33 → 50 km, taban 7,8 → 31); fay menzili 73 km'den 226
+km'ye, h 15 → 46 km. GEM haritası (yumuşatılmış sismisiteyi de içerir) geniş kuşakları seviyor; 226 km ise hesabın 100
+km'lik fay kesmesini (`FAY_MENZIL`) aşar ve fayların çevresinde 100 km'de birden biten lekeler çizer. Dünyam haritası
+gözle neredeyse aynıydı. Sahibi görselle: "Öncekine dön". Varsayılan `--fay` levha sınırı terimini sabit tutar.
+
 Dünyam'da 1.110 sınır fayı noktası, 9.400 dağ önü fayı noktası. Payları (alan ağırlıklı, 1-5): %57, 21, 14, 7, 2 (fay
 teriminden önce %58, 11, 15, 13, 3: çok yüksek ve yüksek fayların çevresine daralır). `data/tehlike_deprem.png`'de
 palet 7 dağ önü fayı, 8 fay sayılan levha sınırı (CCB, CRB, CTF, SUB, OCB) çizgisi; lejantta "Dağ önü fayı (VARSAYIM)" ve

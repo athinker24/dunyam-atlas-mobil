@@ -544,9 +544,14 @@ def deprem_fay(J):
     P = pb2002()
     g25 = gem_oku(); m25 = ndimage.binary_dilation(np.isfinite(g25), iterations=2); i2, j2 = np.where(m25)
     C = KR.Ciftler(90 - (i2 + 0.5) * ADIM, -180 + (j2 + 0.5) * ADIM, P, KR.DEPREM_MENZIL)
-    b = KR.deprem_ham(C, J["deprem"]); del C
-    Bl = np.full((720, 1440), np.log(b.min()), np.float32); Bl[i2, j2] = np.log(b)
-    taban = np.exp(ndimage.map_coordinates(Bl, [(90 - lat) / ADIM - 0.5, (lon + 180) / ADIM - 0.5], order=1, mode="nearest"))
+    koor = [(90 - lat) / ADIM - 0.5, (lon + 180) / ADIM - 0.5]
+
+    def sinir_terimi(AD):
+        b = KR.deprem_ham(C, AD)
+        Bl = np.full((720, 1440), np.log(b.min()), np.float32); Bl[i2, j2] = np.log(b)
+        return np.exp(ndimage.map_coordinates(Bl, koor, order=1, mode="nearest"))
+    AD0 = J["deprem"]
+    taban = sinir_terimi(AD0); taban0 = taban.copy()
     F, med = gaf_noktalari()
     print("GAF noktası %d, ortanca kayma %.2f mm/yıl" % (len(F), med), flush=True)
     S = cKDTree(KR.xyz(lat, lon)).sparse_distance_matrix(cKDTree(KR.xyz(F[:, 1], F[:, 0])), KR.kiris(KR.FAY_MENZIL),
@@ -555,8 +560,11 @@ def deprem_fay(J):
     d = (2 * np.arcsin(np.clip(S.data / 2, 0, 1)) * KR.R_KM).astype(np.float32)
     L = F[p, 2].astype(np.float32); ls = np.log(F[p, 3]).astype(np.float32)
 
+    def fay(x):
+        return np.bincount(c, L * np.exp(x[0] + x[2] * ls - np.sqrt(d * d + x[3] ** 2) / np.exp(x[1])), minlength=n)
+
     def ham(x):
-        return taban + np.bincount(c, L * np.exp(x[0] + x[2] * ls - np.sqrt(d * d + x[3] ** 2) / np.exp(x[1])), minlength=n)
+        return taban + fay(x)
 
     def kalan(h):
         M = np.c_[np.ones(n), h] * np.sqrt(w)[:, None]
@@ -566,7 +574,28 @@ def deprem_fay(J):
     v0 = np.average((y - np.average(y, weights=w)) ** 2, weights=w)
     r = minimize(lambda x: kalan(np.log(ham(x))), [-4, np.log(20), 0.5, 10], method="Powell",
                  options=dict(maxiter=300, xtol=1e-2, ftol=1e-4))
-    x = r.x; m = ham(x)
+    x = r.x
+    R2_once = 1 - r.fun / v0
+    print("yalnız fay terimi: R² %.3f" % R2_once, flush=True)
+    # birlikte ayar (sahibi 20 Aralık: "Levha sınırı kuralını fay terimiyle birlikte yeniden ayarla"): levha sınırı
+    # teriminin ağırlıkları, menzilleri, hız üssü ve tabanı fay terimiyle aynı aramada; SUB ağırlığı ölçek (0), OCB
+    # ağırlığı ilk ayardaki gibi sıfır (e^-44) kalır
+    # yalnız --birlikte ile (sonuç README'de: bantlar daralmadı, fay menzili kesmeyi aştı; sahibi "Öncekine dön")
+    BIRLIKTE = "--birlikte" in sys.argv
+    SER = ["CCB", "CRB", "CTF", "OTF", "OSR"]; RS = ["SUB", "CCB", "CRB", "CTF", "OTF", "OSR"]
+
+    def AD_(u):
+        lw = dict(AD0["log_agirlik"]); lw.update(zip(SER, u[0:5]))
+        rr = dict(AD0["r_km"]); rr.update(zip(RS, np.exp(u[5:11])))
+        return dict(log_agirlik=lw, r_km=rr, b=float(u[11]), taban=float(np.exp(u[12])))
+    u0 = np.r_[[AD0["log_agirlik"][k] for k in SER], np.log([AD0["r_km"][k] for k in RS]), AD0["b"], np.log(AD0["taban"]), x]
+    if BIRLIKTE:
+        r2 = minimize(lambda u: kalan(np.log(sinir_terimi(AD_(u)) + fay(u[13:]))), u0, method="Powell",
+                      options=dict(maxiter=3000, xtol=1e-2, ftol=1e-5))
+        print("birlikte: R² %.3f (%d değerlendirme)" % (1 - r2.fun / v0, r2.nfev), flush=True)
+        AD = AD_(r2.x); x = r2.x[13:]
+        taban = sinir_terimi(AD)
+    m = taban + fay(x)
     oc = np.digitize(np.exp(y), KR.DEPREM_PGA_ESIK)
     pay = [float(np.average(oc == k, weights=w)) for k in range(5)]
     es = KR.esik_pay(m, w, pay)
@@ -602,9 +631,17 @@ def deprem_fay(J):
     J["deprem_fay"] = dict(a=round(float(x[0]), 4), r_km=round(float(np.exp(x[1])), 1), b=round(float(x[2]), 4),
                            h_km=round(float(x[3]), 2), esik=es, gozlem_pay=[round(v, 4) for v in pay],
                            uyum=KR.uyum(np.digitize(m, es), oc, w), spearman=round(float(spearmanr(m, y)[0]), 3),
-                           R2=round(1 - kalan(np.log(m)) / v0, 3), R2_yalniz_sinir=round(1 - kalan(np.log(taban)) / v0, 3),
-                           spearman_yalniz_sinir=round(float(spearmanr(taban, y)[0]), 3),
+                           R2=round(1 - kalan(np.log(m)) / v0, 3), R2_fay_sinir_sabit=round(R2_once, 3),
+                           R2_yalniz_sinir=round(1 - kalan(np.log(taban0)) / v0, 3),
+                           spearman_yalniz_sinir=round(float(spearmanr(taban0, y)[0]), 3),
+                           sinir_birlikte=BIRLIKTE,
                            gaf_ortanca_kayma=round(med, 2), yogunluk=yog, kenar=KEN)
+    # levha sınırı teriminin yeni katsayıları deprem bölümüne (eşik ve uyum yalnız-sınır ayarından kalır, Dünyam
+    # deprem_fay eşiğini kullanır)
+    if BIRLIKTE:
+        J["deprem"].update(log_agirlik={k: round(float(v), 4) for k, v in AD["log_agirlik"].items()},
+                           r_km={k: round(float(v), 1) for k, v in AD["r_km"].items()}, b=AD["b"], taban=AD["taban"],
+                           not_="20 Aralık: katsayılar deprem_fay ile birlikte ayarlı; esik, uyum, spearman, R2 eski yalnız-sınır ayarından")
     print("deprem_fay", json.dumps(J["deprem_fay"], ensure_ascii=False), flush=True)
 
 
