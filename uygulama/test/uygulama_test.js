@@ -230,6 +230,37 @@ const RENK = async () => { const A = window.__atlas, a = [];
         denetle("ayrinti kartinda Dogal tehlikeler bolumu", /Doğal tehlikeler/.test(tk), tk.slice(tk.indexOf("Doğal tehlikeler"), tk.indexOf("Doğal tehlikeler") + 80));
         await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(500);
       }
+      // Ulasim (20 Aralik): Python denetim sureleri ile tarayicidaki Dijkstra ayni; dokununca sure haritasi, ikinci dokunusta yol
+      if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Ulaşım"))) {
+        await p.keyboard.press("Escape"); await bekle(300);
+        await p.evaluate(() => { const k = document.querySelector("#cagri .c-kapat"); if (k && !document.querySelector("#cagri").hidden) k.click(); }); await bekle(300);
+        await kad("Ulaşım"); await p.waitForFunction(() => window.__atlas.ulasim.hazir(), null, { timeout: 20000 }).catch(() => {});
+        const den = await p.evaluate(() => fetch("data/ulasim.json").then(r => r.json()).then(J => J.denetim));
+        const gr = {}; for (const d of den) (gr[d.arac + "|" + d.ay + "|" + d.kaynak] ||= []).push(d);
+        let enFark = 0;
+        for (const [k, l] of Object.entries(gr)) { const [arac, ay, kaynak] = k.split("|");
+          const r = await p.evaluate(([a, y, s, h]) => window.__atlas.ulasim.sure(a, +y, +s, h), [arac, ay, kaynak, l.map(d => d.hedef)]);
+          l.forEach((d, j) => { enFark = Math.max(enFark, Math.abs(r[j] - d.gun) / Math.max(d.gun, 1e-9)); }); }
+        denetle("Ulasim: tarayici sureleri ureticinin denetim sureleriyle ayni", den.length >= 16 && enFark < 1e-4, `${den.length} sure, en buyuk goreli fark ${enFark.toExponential(1)}`);
+        // ekranda kalan iki kara noktasi (tehlike denetiminin noktasi ve dogusunda bir kara hucresi)
+        const ks = [[10, 40], ...[3, 5, 7, 9, 2, 4].flatMap(d => [[10 + d, 40], [10 + d, 38], [10 + d, 42], [10 - d, 40]])];
+        const kp = []; for (const [lo, la] of ks) if (kp.length < 2 && await p.evaluate(([lo, la]) => window.__atlas.ulasim.sinif(lo, la), [lo, la]) >= 2) kp.push(await ekr(lo, la));
+        const [n1, n2] = kp;
+        await p.mouse.click(n1.x, n1.y); await p.waitForFunction(() => window.__atlas.ulasim.sonuc(), null, { timeout: 30000 }).catch(() => {});
+        await p.mouse.click(n2.x, n2.y); await bekle(1200);
+        const us = await p.evaluate(() => ({ s: window.__atlas.ulasim.sonuc(), c: window.__atlas.ulasim.cizgi(), t: document.querySelector("#cagri").textContent, alt: document.querySelector("#hud-alt").textContent }));
+        denetle("Ulasim: dokunulan noktadan sure haritasi, ikinci dokunusta gun ve km", !!us.s && us.c && /\d+ gün/.test(us.t) && /km/.test(us.t) && /bantlar/.test(us.alt), JSON.stringify(us).slice(0, 160));
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
+        await p.evaluate(() => document.querySelector('[data-ulgor="koridor"]').click()); await bekle(800);
+        const kr = await p.evaluate(() => document.querySelector("#hud-alt").textContent);
+        await p.evaluate(() => document.querySelector('[data-ulgor="sure"]').click()); await bekle(300);
+        await p.keyboard.press("Escape"); await bekle(300);
+        denetle("Ulasim: dogal koridor gorunumu", /yıl boyu/.test(kr), kr);
+        await p.evaluate(() => { const k = document.querySelector("#cagri .c-kapat"); if (k) k.click(); }); await bekle(300);
+        await kad("Köppen"); await bekle(300);
+        // sonraki denetimler (10, 40) noktasinin secili kalmasini bekler
+        const ns = await ekr(10, 40); await p.mouse.click(ns.x, ns.y); await bekle(800);
+      }
       // Kaya (8 Aralik): GL dokusuyla cizilir; cagri kaya grubu ve il adi, ayrinti kartinin Yeryuzu bolumunde Kaya satiri
       if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Kaya"))) {
         await kad("Yükseklik"); await bekle(300);

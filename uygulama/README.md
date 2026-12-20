@@ -88,6 +88,7 @@ arkasında kalmasın; koyu mod".
 | Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*` | `uretim/bitki/` ... `uretim/hayvan/` |
 | Yeryüzü: Maden (İller, Yataklar, Damarlar) | `maden.json`, `maden.png`, `maden_genel.png`, `maden_veri.png` | `uretim/maden/` |
 | Yeryüzü: Tehlike (Birleşik; Yer, Su, Hava grupları) | `tehlike.json`, `tehlike_<ad>.png` (11), `tehlike_veri.png`, `tehlike_veri2.png` | `uretim/tehlike/` |
+| İnsan: Ulaşım (süre ve yol, geçilebilirlik, doğal koridorlar; araç ve ay) | `ulasim.json`, `ulasim_a.png`, `ulasim_b.png`, `ulasim_c.png`, `ulasim_koridor.png`; deniz için dolaşım verisi | `uretim/ulasim/` |
 | Su (kaplama) | `su.json` | `uretim/su/` |
 
 **Levhalar katmanı** (18 Aralık, `tektonik-son`): lejant panelinde üç görünüm (`ayar.levhaMod`): Levhalar (13 levha,
@@ -106,6 +107,6 @@ sağı bugün; Oynat düğmesi yaşları sırayla gösterir; dönem adı, özeti
 ## Test
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
-rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler: 72
+rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım: 75
 denetim. GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

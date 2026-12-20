@@ -45,8 +45,8 @@ svg{display:block}
 #harita{position:fixed;inset:0;touch-action:none}
 #gl,#gecis{position:absolute;inset:0;width:100%;height:100%}
 #gecis{pointer-events:none;will-change:opacity}
-#su,#tekt,#maden,#parcacik,#kaplama{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#su,#tekt,#maden,#kaplama{transform-origin:0 0;will-change:transform}
+#su,#tekt,#ulasim,#maden,#parcacik,#kaplama{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#su,#tekt,#ulasim,#maden,#kaplama{transform-origin:0 0;will-change:transform}
 #kaplama text{font:500 10px var(--sans);fill:rgba(255,255,255,.5)}
 .perde{position:fixed;left:0;right:0;z-index:2;pointer-events:none}
 .perde.ust{top:0;height:calc(var(--ust) + 122px);background:linear-gradient(to bottom,rgba(4,7,10,.86) 0%,rgba(4,7,10,.5) 48%,rgba(4,7,10,0) 100%)}
@@ -446,3 +446,8 @@ body.olcum #alt,body.olcum .perde.alt{display:none}
 #tg-metin{font-size:12.5px;color:var(--yazi-2);margin-top:6px}
 #tg-metin p{margin:4px 0}
 #tg-metin summary{cursor:pointer;color:var(--yazi)}
+
+/* ulaşım: ay seçici on iki kısa düğme, iki satır (20 Aralık) */
+.secim.ul-ay{flex-wrap:wrap}
+.secim.ul-ay button{flex:1 0 14%;min-width:0;padding-left:2px;padding-right:2px}
+button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:5px 10px;cursor:pointer}

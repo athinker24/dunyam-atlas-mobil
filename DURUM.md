@@ -1,12 +1,20 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 19 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 20 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Ulaşım araştırması (20 Aralık, dal `ulasim-arastirma`)
+## Ulaşım katmanı (20 Aralık, dal `ulasim`; main'e alınmadı)
 
-Sahibi: "yürüyüş hesaplama olayı ... Ona bakalım. Direkt yapma ama". Araştırma `belge/arastirma/ULASIM.md`; kararlar
-sahibine soruldu, kod yok.
+Sahibi: "yürüyüş hesaplama olayı ... Ona bakalım. Direkt yapma ama"; kararlar (araçlar hepsi, görünümler hepsi, aylık,
+yolsuz arazi), sonra "Başla". Araştırma `belge/arastirma/ULASIM.md` (dal `ulasim-arastirma`, `ulasim` onu içerir); yöntem,
+sayılar ve VARSAYIM listesi `uretim/ulasim/README.md`. Gerçek Dünya ayarı `gercek/uret/ulasim_ayar.py` ->
+`uretim/ulasim/ayar.json` (yelkenli hızı CLIWOC'a uydurulmuş R² 0,88; sefer sınamasında ortanca mutlak log hata 0,23,
+kıyas 0,30; eğim ölçeği SRTM karolarında 2,57; deniz buzu eşiği OISST'de -1,1 °C). Dünyam `uretim/ulasim/ulasim.py` ->
+`data/ulasim*.png`, `ulasim.json`. Uygulamada İnsan > Ulaşım: süre ve yol (telefonda anlık Dijkstra), geçilebilirlik,
+doğal koridorlar; araç ve ay seçicisi. Test 75/75 (üç yeni: tarayıcı süreleri üreticinin denetimiyle aynı, dokununca süre ve
+yol, koridor). Önizleme `ulasim-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`. Açık: telefonda hız ve görünüm gözle
+denenmedi (su kipi CPU 4 kat yavaşlatmada 6,6 s); kara hızlarının gözlem sınaması yok; CLIWOC gemileri 1750-1854'ün,
+sahibin çağından hızlı olabilir.
 
 ## main'de: doğal tehlikeler ve deprem fayları (20 Aralık, sahibi "Maine al"; `tehlike`, `tehlike-fay` dalları)
 

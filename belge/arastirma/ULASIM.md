@@ -65,7 +65,7 @@ ve yol yok: Dünyam'da insan altyapısı hiç tanımlı değil.
 - Mevsim: aylık.
 - Yol: yolsuz arazi; yol, sahibinin yerleşimleri olursa sonra.
 
-## 6.2 Önerilen aşamalar (henüz başlanmadı)
+## 6.2 Aşamalar (20 Aralık'ta üçü de yapıldı; yöntem, sayılar ve varsayımlar `uretim/ulasim/README.md`)
 
 1. Gerçek Dünya'da ayar: kara hızları (eğim, bitki örtüsü, sulak alan, kum, kar) ve nehir ve yelkenli hızları; ORBIS v2
    kenar süreleriyle (Akdeniz) ve CLIWOC gemi hızlarıyla karşılaştırma.

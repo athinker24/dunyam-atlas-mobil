@@ -499,6 +499,37 @@ pip install pyshp netCDF4
 for b in taskin yangin tropik heyelan cig firtina sel fay; do python -I gercek/uret/tehlike_ayar.py --$b; done
 ```
 
+## Ulaşım ayarı (20 Aralık)
+
+`uret/ulasim_ayar.py`, Dünyam'ın ulaşım kurallarını (`uretim/ulasim/kural.py`) gerçek Dünya'da ayarlar ve
+`uretim/ulasim/ayar.json`'u yazar: yelkenli hız kutbu (CLIWOC 2.1 jurnallerinden, `veri/ruzgar.png` ve `akinti.png`
+üzerinde), rota verimi (sefer parçalarının yarısında uydurulur, öbür yarısında sınanır), ORBIS v2 açık deniz kenarlarıyla
+karşılaştırma, deniz buzu eşiği (`veri/deniz.png`), eğim ölçeği (80 rastgele terrarium z8 karosu, tohum 7). Yöntem ve sayılar
+`uretim/ulasim/README.md`'de. Ek kütüphane yok (gpkg `sqlite3` ile okunur). Ham veri (indirme ~95 MB, açılmış gpkg 190 MB):
+
+```
+mkdir -p gercek/_ham/orbis gercek/_ham/cliwoc gercek/_ham/terrarium
+S=https://stacks.stanford.edu/file/druid:mn425tz9757
+curl -L -o gercek/_ham/orbis/orbis_edges_0514.csv $S/orbis_edges_0514.csv
+curl -L -o gercek/_ham/orbis/orbis_nodes_0514.csv $S/orbis_nodes_0514.csv
+curl -L -o gercek/_ham/cliwoc/cliwoc21-data.zip https://www.historicalclimatology.com/downloads/cliwoc21-data.zip
+(cd gercek/_ham/cliwoc && unzip -j cliwoc21-data.zip '*.gpkg')
+python3 -I - <<'P' > gercek/_ham/terrarium/karolar.txt
+import numpy as np, math
+from PIL import Image
+S=np.asarray(Image.open('gercek/veri/deniz.png'))[:360]; kara=S[...,2]==0
+rng=np.random.default_rng(7); out=[]
+while len(out)<80:
+    x=int(rng.integers(0,256)); y=int(rng.integers(0,256)); n=2**8
+    lon=(x+.5)/n*360-180; lat=math.degrees(math.atan(math.sinh(math.pi*(1-2*(y+.5)/n))))
+    if abs(lat)>60: continue
+    if kara[int((90-lat)/.5), int((lon+180)/.5)]: out.append((x,y))
+for x,y in out: print(x,y)
+P
+while read x y; do curl -sS -o gercek/_ham/terrarium/8_${x}_${y}.png https://s3.amazonaws.com/elevation-tiles-prod/terrarium/8/$x/$y.png; done < gercek/_ham/terrarium/karolar.txt
+python -I gercek/uret/ulasim_ayar.py
+```
+
 ## Toprak türleri (11 Aralık)
 
 Sahibi: "gerçek dünya kısmına eklemediğimiz şeyleri ekle". Dünyam'daki Toprak katmanının karşılığı, `uret/toprak_gozlem.py`.

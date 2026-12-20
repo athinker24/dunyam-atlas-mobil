@@ -16,7 +16,8 @@ Kurgusal bir gezegenin (Dünyam) atlası: telefona kurulan bir PWA ve onun veris
 GCM değil; katmanlı, belirlenimci bir hesap: girdi yükseklik haritası ve gezegen parametreleri, çıktı 12 aylık sıcaklık
 ve yağış ile Köppen-Geiger sınıfları. Üstüne kurulan katmanlar: levha tektoniği, buzul geçmişi, göl ve nehirler, kaya
 illeri, bitki örtüsü, toprak, tarım (16-17. yüzyıl ekinleri), hayvanlar, maden
-yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`). Yanında aynı arayüzle gerçek veriden bir
+yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`), doğal tehlikeler, ulaşım (araç ve aya göre yolculuk süresi;
+`uretim/ulasim/README.md`). Yanında aynı arayüzle gerçek veriden bir
 **Gerçek Dünya atlası** (`gercek/`): Dünyam'ın kurallarını gerçek Dünya'da sınamak için.
 
 ## 2. Dosya hiyerarşisi
@@ -38,7 +39,7 @@ yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`). Yanında aynı
 ├─ uretim/            üreticiler, katman başına bir klasör
 │  ├─ ortak/          yollar.py (TEK yol tablosu), ince.py (yaşam katmanlarının ince ızgarası), yasam.py, sade.py
 │  ├─ iklim/          uret.py, doku.py, ayrinti.py, kabartma_kaydet.py, mevsim_olc.py, tara*.py, motor/
-│  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/ maden/ tehlike/
+│  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/ maden/ tehlike/ ulasim/
 │  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
 ├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, uret/, veri/ (372 MB döşeme), kiyas/, README.md
 └─ belge/
@@ -84,15 +85,16 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            gorunum (yer şekli; toprak kalınlığı kayayı okur; görünüm türleri hepsinden sonra: gorunum.py)
            maden (kaya + iklim + buzul + su; başka katman okumaz)
            tehlike (tektonik + kaya + su + iklim; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json)
+           ulasim (kaya ızgarası + görünüm + su + iklim + kar + deniz sıcaklığı; ayar: uretim/ulasim/ayar.json)
            ortak/sade.py (uzak ölçeğin genel haritaları; sınıflı haritalardan biri değişince en son)
 ```
 
 | değişen | yeniden koşulacak | süre (4 çekirdek) |
 |---|---|---|
-| `girdi/dunyam.json`, akıntılar, `uretim/iklim/` | `uretim/iklim/uret.py` (GitHub'da veri.yml kendisi koşar), sonra buzul `iklim_kos.py --res 0.25 --cikti uretim/buzul/_iklim_bugun025.npz`, su zinciri, kaya, bitki, toprak, tarım, hayvan, maden | uret ~12 dk, iklim_kos ~16 dk, tarım ~18 dk; hepsi ~1 saat |
+| `girdi/dunyam.json`, akıntılar, `uretim/iklim/` | `uretim/iklim/uret.py` (GitHub'da veri.yml kendisi koşar), sonra buzul `iklim_kos.py --res 0.25 --cikti uretim/buzul/_iklim_bugun025.npz`, su zinciri, kaya, bitki, toprak, tarım, hayvan, maden, tehlike, ulaşım | uret ~12 dk, iklim_kos ~16 dk, tarım ~18 dk; hepsi ~1 saat |
 | arazi | yukarıdakilerin hepsi + `ayrinti.py`, tektonik `derinlik.py`, kabartma (`uretim/iklim/README.md`) | |
 | tektonik hikâye ya da levha modeli | tektonik zinciri, kaya, toprak, tarım, hayvan | |
-| kaya kuralları | kaya, bitki, toprak, tarım, hayvan, maden, `gorunum/toprak_kalinlik_dunyam.py`, `gorunum/gorunum.py`, `ortak/sade.py` | ~25 dk |
+| kaya kuralları | kaya, bitki, toprak, tarım, hayvan, maden, `gorunum/toprak_kalinlik_dunyam.py`, `gorunum/gorunum.py`, tehlike, ulaşım, `ortak/sade.py` | ~25 dk |
 | uygulama kodu | yalnız test | |
 
 Ayrıntılı komutlar katman README'lerinde (`uretim/su/README.md` su zincirinin sırası, `uretim/buzul/README.md` buzul).
@@ -133,7 +135,7 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 - **`main`'e push = telefona yayın** (Cloudflare her push'ta `sh yayinla.sh` + `npx wrangler deploy`). `main`'e YALNIZ
   sahibi "main'e al / birleştir" deyince girilir. İş önce bir dalda yapılır; her dalın Cloudflare önizleme adresi olur
   (`<dal>-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`), sahibi telefonda bakar.
-- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (72 denetim; zamanlamaya bağlı
+- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (75 denetim; zamanlamaya bağlı
   biri arada bir düşer, tekrarında geçerse sorun değil, bunu söyle).
 - Bulut oturumu GitHub'da dal SİLEMEZ (403); birleşmiş dalları sahibi GitHub → Branches'tan siler.
 - `sw.js` `AD` sürümü yalnız önbelleğe alınan dosya listesi değişince artırılır.
