@@ -366,3 +366,76 @@ def sel_ham(pmax_mm, egim_der, A):
     mp = 1.0 / (1.0 + (np.maximum(pmax_mm, 1e-3) / A["p_orta"]) ** (-A["p_yay"]))
     ms = 1.0 / (1.0 + (np.maximum(egim_der, 1e-3) / A["s_orta"]) ** (-A["s_yay"]))
     return mp * ms
+
+
+# ------------------------------------------------------------------ deprem fayları (20 Aralık)
+# Sahibi: "Depremleri gerçekçi fay hattı şeklinde yapmayı deneyelim"; görselle "D". Deprem göstergesi = levha sınırı
+# terimi (deprem_ham) + fay terimi Σ L · e^a · s^b · e^(-√(d² + h²) / r), s faylın kayma hızı (mm/yıl). Fay terimi
+# gerçek Dünya'da GEM küresel etkin fay veritabanıyla (GAF-DB) GEM tehlike haritasına ayarlı. Dünyam'da fay izi yok:
+# (1) kıtasal levha sınırları (CCB, CRB, CTF) fay sayılır; (2) deformasyon kuşağında dağ önü kenarları (kabartmanın
+# Canny kenarı) fay sayılır. Kayma, Dünya'daki "sınıra uzaklığa göre fay kayması yoğunluğu" tablosundan dağıtılır.
+FAY_MENZIL = 100.0        # km
+FAY_BIN_KM = [0, 25, 50, 100, 200, 300, 500, 800, 1200]
+
+
+def fay_terim(lat, lon, F, A):
+    """F: (boylam, enlem, uzunluk km, kayma mm/yıl) dizisi; her hücreye fay katkısı."""
+    S = cKDTree(xyz(lat, lon)).sparse_distance_matrix(cKDTree(xyz(F[:, 1], F[:, 0])), kiris(FAY_MENZIL),
+                                                      output_type="coo_matrix")
+    d = 2 * np.arcsin(np.clip(S.data / 2, 0, 1)) * R_KM
+    t = F[S.col, 2] * np.exp(A["a"] + A["b"] * np.log(np.maximum(F[S.col, 3], 1e-3)) - np.sqrt(d * d + A["h_km"] ** 2) / A["r_km"])
+    return np.bincount(S.row, t, minlength=len(lat))
+
+
+def fay_yogunluk(P, A, d_km, k):
+    """Sınıra d_km uzaklıkta, en yakın sınır noktası k olan yerde beklenen fay kayması yoğunluğu (mm/yıl·km / km²):
+    Dünya tablosu (sınıf, uzaklık) × sınırın hızı."""
+    merk = (np.array(FAY_BIN_KM[:-1]) + np.array(FAY_BIN_KM[1:])) / 2
+    r = np.zeros(d_km.shape)
+    for s, ad in enumerate(SINIF):
+        m = P[k, 4] == s
+        r[m] = np.interp(d_km[m], merk, A["yogunluk"][ad], right=0) * P[k[m], 3]
+    return r
+
+
+def sinir_faylari(P, A):
+    """Levha sınırı noktaları fay: kayma = hız × Dünya'da sınırın 25 km içindeki fayların payı (sınıfa göre)."""
+    pay = np.array([A["yogunluk"][s][0] * 2 * FAY_BIN_KM[1] for s in SINIF])
+    F = np.c_[P[:, 0], P[:, 1], P[:, 2], P[:, 3] * pay[P[:, 4].astype(int)]]
+    return F[F[:, 3] > 0]
+
+
+def kenar(z, kara, lat, sigma):
+    """Canny benzeri kenar: düzgünleştirilmiş yükseltinin eğim büyüklüğü ve eğim yönünde yerel en büyükler."""
+    from scipy import ndimage
+    zz = ndimage.gaussian_filter(np.where(kara, z, 0).astype(np.float32), sigma)
+    gy, gx = np.gradient(zz)
+    gx = gx / np.maximum(np.cos(np.radians(lat)), 0.1)[:, None]
+    g = np.hypot(gx, gy)
+    q = (((np.degrees(np.arctan2(gy, gx)) + 180) % 180 + 22.5) // 45).astype(int) % 4
+    nms = np.zeros(g.shape, bool)
+    for kk, (dy, dx) in {0: (0, 1), 1: (1, 1), 2: (1, 0), 3: (1, -1)}.items():
+        nms |= (q == kk) & (g >= np.roll(np.roll(g, dy, 0), dx, 1)) & (g >= np.roll(np.roll(g, -dy, 0), -dx, 1))
+    return g, nms
+
+
+def kenar_faylari(z, kara, lat, lon, P, A):
+    """Deformasyon kuşağında (sınırdan 25 km öte, beklenen kayma yoğunluğu > 0) güçlü ve uzun dağ önü kenarları.
+    z, kara, lat, lon: yaklaşık 1/15°'lik ızgara. Döner: F dizisi ve kenar maskesi."""
+    from scipy import ndimage
+    K = A["kenar"]
+    px = abs(lat[1] - lat[0]) * 111.2
+    g, nms = kenar(z, kara, lat, K["sigma"])
+    LA, LO = np.meshgrid(lat, lon, indexing="ij")
+    dd, kp = cKDTree(xyz(P[:, 1], P[:, 0])).query(xyz(LA.ravel(), LO.ravel()))
+    dd = (2 * np.arcsin(dd / 2) * R_KM).reshape(kara.shape); kp = kp.reshape(kara.shape)
+    rho = fay_yogunluk(P, A, dd, kp)
+    alan = kara & (rho > 0) & (dd > FAY_BIN_KM[1])
+    e = nms & alan & (g > np.percentile(g[alan], K["yuzdelik"]))
+    lab, _ = ndimage.label(e, np.ones((3, 3)))
+    e &= np.bincount(lab.ravel())[lab] * px >= K["en_kisa_km"]
+    # yerel kenar payı: kayma yoğunluğu yakındaki kenarlara paylaştırılır
+    fr = ndimage.gaussian_filter(e.astype(float), 10) / np.maximum(ndimage.gaussian_filter(alan.astype(float), 10), 1e-3)
+    ei, ej = np.where(e)
+    s = rho[ei, ej] * px / np.maximum(fr[ei, ej], 0.01)
+    return np.c_[LO[ei, ej], LA[ei, ej], np.full(len(ei), px), s], e

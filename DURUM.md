@@ -3,6 +3,14 @@
 Son güncelleme: 19 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
+## Dalda: `tehlike-fay` (20 Aralık; `tehlike` üstüne; main'e ALINMADI)
+
+Sahibi: "Depremleri gerçekçi fay hattı şeklinde yapmayı deneyelim"; görselle "D". Deprem göstergesine fay terimi
+eklendi (GEM etkin fay veritabanıyla gerçek Dünya'da ayarlı; Spearman 0,60 → 0,73); Dünyam'da faylar kıtasal levha
+sınırları ve deformasyon kuşağındaki dağ önleri (VARSAYIM: gerçek fayları rastgeleden ~2 kat iyi bulur). Fay izleri
+deprem haritasında çizgi. Önizleme `tehlike-fay-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`. Ayrıntı
+`uretim/tehlike/README.md` "Faylar".
+
 ## Dalda: `tehlike` (18-19 Aralık; `tehlike-arastirma` üstüne; main'e ALINMADI)
 
 Sahibi "Başla", "Devam et". On tehlike ve uygulama katmanı (Yeryüzü > Tehlike) hazır; önizleme

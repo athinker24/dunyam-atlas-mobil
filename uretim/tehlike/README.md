@@ -11,7 +11,7 @@ ve sıra `belge/arastirma/TEHLIKE.md`'de; bu belge yöntemi, sayıları ve varsa
 ```
 python -I gercek/uret/tehlike_ayar.py            # ~20 dk; deprem, volkan, tsunami -> uretim/tehlike/ayar.json (ham veri gerekir)
 python -I gercek/uret/tehlike_ayar.py --tsunami  # ~15 sn; yalnız bir bölüm; öbürleri: --taskin --yangin --tropik
-python -I gercek/uret/tehlike_ayar.py --heyelan  #   --heyelan --cig --firtina --sel (her biri 0,5-3 dk; ayar.json'un öbür
+python -I gercek/uret/tehlike_ayar.py --heyelan  #   --heyelan --cig --firtina --sel --fay (her biri 0,5-10 dk; ayar.json'un öbür
                                                  #   bölümleri korunur)
 python uretim/tehlike/tehlike.py                 # ~1 dk; Dünyam -> data/tehlike*.png, data/tehlike.json
 ```
@@ -72,7 +72,35 @@ Tibet, İran, Orta Asya ve Batı ABD'nin sınırdan uzak geniş deformasyonu dü
 levhası sınırı (Moğolistan-Çin) gözlemde olmayan bir kuşak çizer. Geçmiş deprem kataloğu (GEAR1'in öbür yarısı) Dünyam'da
 yok; kıta içi depremler gelmez.
 
-Dünyam payları (alan ağırlıklı, 1-5): %58, 11, 15, 13, 3.
+Bu levha sınırı terimi tek başına Dünyam'da sınırlara koşut geniş, düzgün bantlar çizer. 20 Aralık'tan beri üstüne fay
+terimi eklenir (aşağıda); Dünyam payları fay teriminden sonraki.
+
+### Faylar (20 Aralık)
+
+Sahibi: "Depremleri gerçekçi fay hattı şeklinde yapmayı deneyelim"; dört seçenek görselle sunuldu, seçim "D" (fayları
+izleyen tehlike ve fay izleri haritada çizgi). Kural (`kural.fay_terim`): gösterge = levha sınırı terimi + Σ L · e^a · s^b
+· e^(-√(d² + h²) / r); L fay parçasının uzunluğu (km), s kayma hızı (mm/yıl), d uzaklık. Gerçek Dünya ayarı
+(`tehlike_ayar.py --fay`): GEM Küresel Etkin Fay veritabanı (GAF-DB; sırt ve dalma arayüzü dışında 13.700 fay, ~203.000
+nokta; kayma hızı yoksa veritabanının ortancası 1 mm/yıl), GEM PGA'ya 0,1°'de (her dördüncü kara hücresi), levha sınırı
+terimi sabit. Sonuç: a 2,10, r 72,8 km, b 0,81, h 15,4 km. Uyum: R² 0,436'dan 0,613'e, Spearman 0,599'dan 0,733'e; sınıf
+tam tutma %65 (eskisi %56), bir sınıf farkla %94 (eskisi %86). Eşikler yeniden gözlem paylarına getirildi.
+
+Dünyam'da fay izi verisi yok; iki kaynaktan kurulur:
+- **Levha sınırı fayları** (`kural.sinir_faylari`): kıtasal sınırlar (CCB, CRB, CTF) fay sayılır. Kayma = sınır hızı × gerçek
+  Dünya'da o sınıf sınırın 25 km içindeki GAF faylarının toplam kayma payı (CTF 0,29, CCB 0,16, CRB 0,12).
+- **Dağ önü fayları** (`kural.kenar_faylari`, **VARSAYIM**): deformasyon kuşağında (sınırdan 25 km öte, beklenen fay
+  yoğunluğu sıfırdan büyük) kabartmanın Canny kenarları: ~1/15° ızgarada 3 hücre düzgünleştirme, kuşaktaki eğim
+  büyüklüğünün %85 yüzdeliği üstü, 60 km'den uzun çizgiler. Kayma, gerçek Dünya'nın "sınıf ve sınıra uzaklığa göre fay
+  kayması yoğunluğu" tablosundan (ayar.json `deprem_fay.yogunluk`, sınır hızıyla çarpılır; çarpışmada 1.200 km'ye
+  uzanır, dönüşüm fayında 500 km'de söner) yakındaki kenarlara paylaştırılır. Gerçek Dünya'da aynı kural: kenarların
+  %26'sı bir GAF fayına 10 km içinde (kuşakta rastgele hücrede %12,5, yani ~2 kat); GAF faylarının %14'ü bir kenara 10 km
+  içinde. Yani bölgesel yoğunluk Dünya'ya ayarlı, tek tek fay izleri değil; dağ önü fayı olmayan bir yerde fay çizilebilir,
+  gerçek bir fayın yeri kaçabilir.
+
+Dünyam'da 1.110 sınır fayı noktası, 9.400 dağ önü fayı noktası. Payları (alan ağırlıklı, 1-5): %57, 21, 14, 7, 2 (fay
+teriminden önce %58, 11, 15, 13, 3: çok yüksek ve yüksek fayların çevresine daralır). `data/tehlike_deprem.png`'de
+palet 7 dağ önü fayı, 8 fay sayılan levha sınırı (CCB, CRB, CTF, SUB, OCB) çizgisi; lejantta "Dağ önü fayı (VARSAYIM)" ve
+"Levha sınırı". Denizdeki sınır çizgisi uygulamada görünmez (katman yalnız karada çizilir).
 
 ## Volkan
 

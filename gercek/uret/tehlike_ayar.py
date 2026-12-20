@@ -9,6 +9,8 @@ Kurallar uretim/tehlike/kural.py'de, Dünyam ile ortak. Girdiler:
              (_ham/gem/v2023_1_pga_475_rock_3min.tif; Zenodo 10.5281/zenodo.8409647; CC BY-NC-SA 4.0). 0,25°'ye ortalanır;
              GEM'in kapsadığı kara (değeri olan, > 0) ayar alanıdır.
   volkan     Smithsonian GVP Holosen volkanları (veri/levha.json volkanlar)
+  faylar     --fay: GEM Küresel Etkin Fay veritabanı GAF-DB (_ham/gaf/gaf.geojson; github.com/GEMScienceTools/
+             gem-global-active-faults, geojson/gem_active_faults_harmonized.geojson; CC BY-SA 4.0). Deprem fay terimi.
 Deprem: kural.deprem_ham'ın günlük katsayıları, log(PGA) ile log(gösterge) arasındaki doğrusal bağın alan ağırlıklı
 kalanını en aza indiren Powell aramasıyla. Volkan: volkanlar bir Poisson nokta süreci sayılır; yay şekli (mu, sigma, hız
 üssü) ve üstel menziller ızgarada taranır, her şekilde katsayılar negatif olmayan EM ile (en büyük olabilirlik).
@@ -497,9 +499,118 @@ def tropik(J):
     print("tropik", json.dumps(J["tropik"], ensure_ascii=False), flush=True)
 
 
+
+def gaf_noktalari():
+    """GEM Küresel Etkin Fay veritabanı (GAF-DB, _ham/gaf/gaf.geojson): sırt ve dalma arayüzü dışındaki faylar ~5 km
+    noktalara; kayma hızı net_slip_rate'in ilk değeri, yoksa veritabanının ortancası."""
+    G = json.load(open(os.path.join(O.HAM, "gaf", "gaf.geojson"), encoding="utf-8"))["features"]
+    X = []
+    for f in G:
+        p = f["properties"]
+        if p.get("slip_type") in ("Spreading_Ridge", "Subduction_Thrust") or not f["geometry"]:
+            continue
+        try:
+            sr = float(str(p.get("net_slip_rate")).strip("()").split(",")[0])
+        except ValueError:
+            sr = np.nan
+        c = np.array(f["geometry"]["coordinates"])[:, :2]
+        for (x1, y1), (x2, y2) in zip(c[:-1], c[1:]):
+            if abs(x2 - x1) > 180:
+                continue
+            km = np.hypot((x2 - x1) * np.cos(np.radians((y1 + y2) / 2)) * 111.2, (y2 - y1) * 111.2)
+            m = max(1, int(np.ceil(km / 5))); t = (np.arange(m) + 0.5) / m
+            X.append(np.c_[x1 + t * (x2 - x1), y1 + t * (y2 - y1), np.full(m, km / m), np.full(m, sr)])
+    F = np.vstack(X)
+    med = float(np.nanmedian(F[:, 3]))
+    F[np.isnan(F[:, 3]) | (F[:, 3] <= 0), 3] = med
+    return F, med
+
+
+def deprem_fay(J):
+    """Deprem fay terimi (kural.fay_terim): GAF-DB fayları + mevcut levha sınırı terimi, GEM PGA'ya 0,1°'de (her 4.
+    hücre) ayarlı; Dünya'da sınırdan uzaklığa göre fay kayması yoğunluğu; dağ önü kenarı kuralının sınaması."""
+    import tifffile
+    from scipy import ndimage
+    from scipy.stats import spearmanr, rankdata
+    from scipy.spatial import cKDTree
+    a = tifffile.imread(os.path.join(O.HAM, "gem", "v2023_1_pga_475_rock_3min.tif"))[:3000, :7200]
+    ok = np.isfinite(a) & (a > 0)
+    g = np.where(ok, a, 0).reshape(1500, 2, 3600, 2).sum((1, 3)) / np.maximum(ok.reshape(1500, 2, 3600, 2).sum((1, 3)), 1)
+    g = np.where(ok.reshape(1500, 2, 3600, 2).sum((1, 3)) >= 3, g, np.nan)
+    ii, jj = np.where(np.isfinite(g)); ii, jj = ii[::4], jj[::4]
+    lat = 90 - (ii + 0.5) * 0.1; lon = -180 + (jj + 0.5) * 0.1
+    y = np.log(g[ii, jj]); w = np.cos(np.radians(lat)); n = len(y)
+    # levha sınırı terimi 0,25°'de (ayar.json deprem), 0,1°'ye büyütülür
+    P = pb2002()
+    g25 = gem_oku(); m25 = ndimage.binary_dilation(np.isfinite(g25), iterations=2); i2, j2 = np.where(m25)
+    C = KR.Ciftler(90 - (i2 + 0.5) * ADIM, -180 + (j2 + 0.5) * ADIM, P, KR.DEPREM_MENZIL)
+    b = KR.deprem_ham(C, J["deprem"]); del C
+    Bl = np.full((720, 1440), np.log(b.min()), np.float32); Bl[i2, j2] = np.log(b)
+    taban = np.exp(ndimage.map_coordinates(Bl, [(90 - lat) / ADIM - 0.5, (lon + 180) / ADIM - 0.5], order=1, mode="nearest"))
+    F, med = gaf_noktalari()
+    print("GAF noktası %d, ortanca kayma %.2f mm/yıl" % (len(F), med), flush=True)
+    S = cKDTree(KR.xyz(lat, lon)).sparse_distance_matrix(cKDTree(KR.xyz(F[:, 1], F[:, 0])), KR.kiris(KR.FAY_MENZIL),
+                                                         output_type="coo_matrix")
+    c, p = S.row, S.col
+    d = (2 * np.arcsin(np.clip(S.data / 2, 0, 1)) * KR.R_KM).astype(np.float32)
+    L = F[p, 2].astype(np.float32); ls = np.log(F[p, 3]).astype(np.float32)
+
+    def ham(x):
+        return taban + np.bincount(c, L * np.exp(x[0] + x[2] * ls - np.sqrt(d * d + x[3] ** 2) / np.exp(x[1])), minlength=n)
+
+    def kalan(h):
+        M = np.c_[np.ones(n), h] * np.sqrt(w)[:, None]
+        k = np.linalg.lstsq(M, y * np.sqrt(w), rcond=None)[0]
+        e = y - (k[0] + k[1] * h)
+        return float((w * e * e).sum() / w.sum())
+    v0 = np.average((y - np.average(y, weights=w)) ** 2, weights=w)
+    r = minimize(lambda x: kalan(np.log(ham(x))), [-4, np.log(20), 0.5, 10], method="Powell",
+                 options=dict(maxiter=300, xtol=1e-2, ftol=1e-4))
+    x = r.x; m = ham(x)
+    oc = np.digitize(np.exp(y), KR.DEPREM_PGA_ESIK)
+    pay = [float(np.average(oc == k, weights=w)) for k in range(5)]
+    es = KR.esik_pay(m, w, pay)
+    # fay kayması yoğunluğu: sınıf ve sınıra uzaklık dilimine göre Σ L·s / alan / sınır hızı
+    t = cKDTree(KR.xyz(P[:, 1], P[:, 0]))
+    df, kf = t.query(KR.xyz(F[:, 1], F[:, 0])); df = 2 * np.arcsin(df / 2) * KR.R_KM
+    ia, ja = np.where(np.isfinite(g)); la_, lo_ = 90 - (ia + 0.5) * 0.1, -180 + (ja + 0.5) * 0.1
+    dc, kc = t.query(KR.xyz(la_, lo_)); dc = 2 * np.arcsin(dc / 2) * KR.R_KM
+    al = (111.2 * 0.1) ** 2 * np.cos(np.radians(la_))
+    yog = {}
+    for s_, ad in enumerate(KR.SINIF):
+        sat = []
+        for a0, a1 in zip(KR.FAY_BIN_KM[:-1], KR.FAY_BIN_KM[1:]):
+            mf = (P[kf, 4] == s_) & (df >= a0) & (df < a1); mc = (P[kc, 4] == s_) & (dc >= a0) & (dc < a1)
+            A_ = al[mc].sum()
+            sat.append(0.0 if A_ < 5e4 else round(float((F[mf, 2] * F[mf, 3]).sum() / A_ / np.average(P[kc[mc], 3], weights=al[mc])), 6))
+        yog[ad] = sat
+    # dağ önü kenarı kuralı: 1/15°'de kenar, GAF fayına 10 km içinde olma payı (isabet) ve fayların yakalanma payı
+    z, kara, _, lat30 = dunya30(); z = z[::2, ::2].astype(np.float32); kara = kara[::2, ::2]; la15 = lat30[::2]
+    H, W = z.shape
+    fay = np.zeros((H, W), bool)
+    fay[((90 - F[:, 1]) * 15).astype(int).clip(0, H - 1), ((F[:, 0] + 180) * 15).astype(int).clip(0, W - 1)] = True
+    dfay = ndimage.distance_transform_edt(~fay) / 15 * 111
+    alan = kara & (dfay < 300) & (np.abs(la15)[:, None] < 70)
+    KEN = dict(sigma=3.0, yuzdelik=85, en_kisa_km=60)
+    gg, nms = KR.kenar(z, kara, la15, KEN["sigma"])
+    e = nms & alan & (gg > np.percentile(gg[alan], KEN["yuzdelik"]))
+    lab, _ = ndimage.label(e, np.ones((3, 3))); e &= np.bincount(lab.ravel())[lab] * 111 / 15 >= KEN["en_kisa_km"]
+    de = ndimage.distance_transform_edt(~e) / 15 * 111
+    KEN.update(isabet=round(float((dfay[e] <= 10).mean()), 3), rastgele=round(float((dfay[alan] <= 10).mean()), 3),
+               yakalama=round(float((de[fay & alan] <= 10).mean()), 3))
+    del z, gg, nms, dfay, de
+    J["deprem_fay"] = dict(a=round(float(x[0]), 4), r_km=round(float(np.exp(x[1])), 1), b=round(float(x[2]), 4),
+                           h_km=round(float(x[3]), 2), esik=es, gozlem_pay=[round(v, 4) for v in pay],
+                           uyum=KR.uyum(np.digitize(m, es), oc, w), spearman=round(float(spearmanr(m, y)[0]), 3),
+                           R2=round(1 - kalan(np.log(m)) / v0, 3), R2_yalniz_sinir=round(1 - kalan(np.log(taban)) / v0, 3),
+                           spearman_yalniz_sinir=round(float(spearmanr(taban, y)[0]), 3),
+                           gaf_ortanca_kayma=round(med, 2), yogunluk=yog, kenar=KEN)
+    print("deprem_fay", json.dumps(J["deprem_fay"], ensure_ascii=False), flush=True)
+
+
 def main():
     t0 = time.time()
-    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan), ("--cig", cig), ("--firtina", firtina), ("--sel", sel)):
+    for bolum, fn in (("--taskin", taskin), ("--yangin", yangin), ("--tropik", tropik), ("--heyelan", heyelan), ("--cig", cig), ("--firtina", firtina), ("--sel", sel), ("--fay", deprem_fay)):
         if bolum in sys.argv:            # yalnız bir bölüm: ayar.json'un öbür bölümleri korunur
             J = json.load(open(AYAR, encoding="utf-8")); fn(J)
             with open(AYAR, "w", encoding="utf-8") as fh:

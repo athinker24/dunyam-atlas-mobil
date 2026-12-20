@@ -206,10 +206,13 @@ SINIF_AD = ["yok", "çok düşük", "düşük", "orta", "yüksek", "çok yüksek
 # zemin); sınıflar açıktan koyuya, en koyu en yüksek (Schneider vd. 2023, IAVCEI). Birleşik yalnız yüksek ve çok yüksek.
 BOS = (176, 172, 164)
 BIRLESIK_ESIK = 4
+# deprem haritasındaki fay izleri (sahibi 20 Aralık, görselle "D"); fay sayılan levha sınırı sınıfları
+FAY_CIZ = ["CCB", "CRB", "CTF", "SUB", "OCB"]
+FAY_RENK = [("Dağ önü fayı (VARSAYIM)", (92, 40, 30)), ("Levha sınırı", (40, 12, 18))]
 # ad, kısa ad, renk (çok yüksek sınıfın tonu), ne ölçülür, kaynak / ayar, sınıf ölçütü
 TEHLIKE = {
     "deprem": ("Deprem", "Deprem", (178, 24, 43), "Yer sarsıntısı: 475 yılda bir (50 yılda %10 olasılıkla) aşılan en büyük yer ivmesi.",
-               "Levha sınırlarından uzaklık, sınır türü ve hızıyla; GEM küresel deprem tehlikesi haritasına ayarlı.",
+               "Levha sınırları ve faylar: kıtasal levha sınırları ve deformasyon kuşağındaki dağ önleri fay sayılır, kayma hızları gerçek Dünya'nın fay yoğunluğundan; GEM küresel deprem tehlikesi haritasına ve GEM etkin fay veritabanına ayarlı. Dağ önü fayları VARSAYIM: gerçek fayları rastgeleden yalnız iki kat iyi bulur.",
                "ivme 0,05 g, 0,1 g, 0,2 g, 0,4 g (VARSAYIM)"),
     "volkan": ("Volkan", "Volkan", (214, 72, 20), "Etkin volkana yakınlık: lav, kül ve volkanik çamur akıntısı tehlikesi.",
                "Dalma-batma yayının ve yarıkların volkan dağılımı (Smithsonian GVP volkanlarına ayarlı) ve sahibinin volkanları.",
@@ -266,7 +269,7 @@ def paletli(ind, renkler, yol):
     im.save(yol, optimize=True, transparency=0)
 
 
-def yaz(S, kara, flat, B, AY, kiyi_pay):
+def yaz(S, kara, flat, B, AY, kiyi_pay, fay_kenar, fay_sinir):
     """data/tehlike_<ad>.png (görünüm başına renkli harita), data/tehlike_birlesik.png, data/tehlike_veri.png ve
     data/tehlike_veri2.png (kart), data/tehlike.json."""
     w = np.cos(np.radians(flat))[:, None] * kara
@@ -277,10 +280,15 @@ def yaz(S, kara, flat, B, AY, kiyi_pay):
                   "B = sel·36 + tropik·6 + fırtına; tehlike_veri2.png R = yangın", tehlikeler={})
     for k, (ad, kisa, r, ne, kaynak, olcut) in TEHLIKE.items():
         t = tonlar(k)
-        paletli(np.where(kara, S[k] + 1, 0), t, os.path.join(_Y.DATA, "tehlike_%s.png" % k))
-        J["tehlikeler"][k] = dict(ad=ad, kisa=kisa, renk=list(r), tonlar=t, ne=ne, kaynak=kaynak, olcut=olcut, pay=pay(S[k]),
+        ind = np.where(kara, S[k] + 1, 0)
+        if k == "deprem":                 # fay izleri: 7 dağ önü fayı, 8 levha sınırı fayı (deniz dahil)
+            ind[fay_kenar] = 7; ind[fay_sinir] = 8
+            t = t + [list(c) for _, c in FAY_RENK]
+        paletli(ind, t, os.path.join(_Y.DATA, "tehlike_%s.png" % k))
+        J["tehlikeler"][k] = dict(ad=ad, kisa=kisa, renk=list(r), tonlar=t[:6], ne=ne, kaynak=kaynak, olcut=olcut, pay=pay(S[k]),
                                   **({"uyum": AY[k]["uyum"]} if k in AY and "uyum" in AY[k] else {}))
     J["tehlikeler"]["tsunami"]["kiyi_pay"] = [kiyi_pay[k] for k in range(6)]
+    J["tehlikeler"]["deprem"]["cizgi"] = [dict(ad=a_, renk=list(c_)) for a_, c_ in FAY_RENK]
     # birleşik: en yüksek sınıflı tehlike (yalnız yüksek ve çok yüksek), eşitlikte ESITLIK sırası
     en = np.zeros(kara.shape, np.uint8); hangi = np.full(kara.shape, -1, np.int8)
     for i, k in enumerate(ESITLIK):
@@ -347,7 +355,29 @@ def main():
         ci = ((klat[0] - flat) / KABA).astype(np.float32); cj = ((flon - klon[0]) / KABA).astype(np.float32)
         CI, CJ = np.meshgrid(ci, cj, indexing="ij")
         return np.exp(ndimage.map_coordinates(g, [CI, CJ], order=1, mode="nearest"))
-    dc = (np.digitize(ince(D), AY["deprem"]["esik"]) + 1).astype(np.uint8)
+    # deprem fayları (20 Aralık, sahibi görselle "D"): levha sınırı terimine kıtasal sınır fayları ve dağ önü fayları eklenir
+    _Y.ekle("maden")
+    import maden
+    z = maden.oku()[-1]
+    AF = AY["deprem_fay"]
+    Fs = KR.sinir_faylari(P, AF)
+    Fk, ek = KR.kenar_faylari(z[::2, ::2], kara[::2, ::2], flat[::2], flon[::2], P, AF)
+    print("sınır fayı noktası %d, dağ önü fayı noktası %d" % (len(Fs), len(Fk)), flush=True)
+    D = D + KR.fay_terim(lat, lon, Fs, AF) + KR.fay_terim(lat, lon, Fk, AF)
+    dc = (np.digitize(ince(D), AF["esik"]) + 1).astype(np.uint8)
+    # çizilecek fay izleri: dağ önü fayları (ince ızgarada) ve fay sayılan sınırlar (denizde de)
+    fay_kenar = np.zeros(kara.shape, bool)
+    ei, ej = np.where(ek)
+    fay_kenar[np.minimum(2 * ei, H - 1), np.minimum(2 * ej, W - 1)] = True
+    fay_kenar = ndimage.binary_dilation(fay_kenar, np.ones((2, 2), bool)) & kara
+    fay_sinir = np.zeros(kara.shape, bool)
+    q = P[np.isin(P[:, 4], [KR.SINIF.index(c_) for c_ in FAY_CIZ])]
+    for t_ in np.linspace(-0.5, 0.5, 5):        # sınır noktaları ~10 km arayla: aralarını doldur
+        qi = ((B[3] - (q[:, 1] + t_ * q[:, 6] * q[:, 2] / 111.2 / 111.2)) / (B[3] - B[1]) * H).astype(int)
+        qj = ((q[:, 0] + t_ * q[:, 5] * q[:, 2] / 111.2 / 111.2 / np.cos(np.radians(q[:, 1])) - B[0]) / (B[2] - B[0]) * W).astype(int)
+        ok = (qi >= 0) & (qi < H) & (qj >= 0) & (qj < W)
+        fay_sinir[qi[ok], qj[ok]] = True
+    fay_sinir = ndimage.binary_dilation(fay_sinir, np.ones((2, 2), bool))
     # volkan: modelin yayı ya da sahibin volkanları (gözlenen volkan gibi), hangisi yüksekse
     vc = np.maximum(np.digitize(ince(Vm), AY["volkan"]["esik"]),
                     np.digitize(ince(Ov + 1e-9), KR.VOLKAN_GOZLEM_ESIK)).astype(np.uint8)
@@ -372,9 +402,6 @@ def main():
     tk = np.zeros(kk.shape, np.uint8)
     tk[ti, tj] = np.digitize(KR.tsunami_ham(T, AY["tsunami"]), AY["tsunami"]["esik"])
     # ince ızgara: okyanusa komşu kara pikseli ve TSUNAMI_ICERI_KM içindeki alçak kara, en yakın kaba kıyı hücresinin sınıfı
-    _Y.ekle("maden")
-    import maden
-    z = maden.oku()[-1]
     okf = okyanus[ki][:, kj] & ~kara
     px_km = (B[3] - B[1]) / H * 111.2
     dkiyi = ndimage.distance_transform_edt(~okf) * px_km
@@ -400,7 +427,7 @@ def main():
     for a in S.values():
         a[~kara] = 0
     np.savez_compressed(os.path.join(BURASI, "_siniflar.npz"), **S)  # izlenmez
-    J = yaz(S, kara, flat, B, AY, kiyi_pay)
+    J = yaz(S, kara, flat, B, AY, kiyi_pay, fay_kenar, fay_sinir)
     print(json.dumps({k: v["pay"] for k, v in J["tehlikeler"].items()}, ensure_ascii=False))
     print("birleşik", json.dumps(J["birlesik"]["pay"], ensure_ascii=False))
     print("%.0f sn" % (time.time() - t0))

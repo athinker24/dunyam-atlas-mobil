@@ -2489,6 +2489,8 @@ function baslat(J, resimler){
         not = "Yalnız yüksek ve çok yüksek tehlike boyanır; renk tehlikeyi, koyuluk sınıfı (yüksek, çok yüksek) gösterir. Bir yerde birden çoğu varsa en yüksek sınıflı; eşit sınıfta deprem, tsunami, volkan, tropik fırtına, taşkın, sel, heyelan, çığ, yangın, fırtına sırası. Düşük ve orta tehlikeler tek tek görünümlerde (yukarıdaki gruplar) ve ayrıntı kartında. Paylar kara alanına göre.";
       } else { const t = TH.tehlikeler[ad];
         ic = [5, 4, 3, 2, 1, 0].filter(c => t.pay[c] > 0).map(c => sat(thRenk(ad, c), TH.sinif_ad[c].replace(/^./, h => h.toLocaleUpperCase("tr-TR")), t.pay[c])).join("");
+        // deprem: fay izleri (20 Aralık, sahibi görselle "D"); çizgi, alan payı yok
+        if(t.cizgi) ic += t.cizgi.map(c => `<span class="lj-s"><i style="background:rgb(${c.renk.join(",")});height:3px;align-self:center"></i>${c.ad}</span>`).join("");
         not = `${t.ne} ${t.kaynak} Sınıflar: ${t.olcut}.` + (ad === "tsunami" ? ` Okyanus kıyısının ${yuzde(1 - t.kiyi_pay[0])}'ı tsunami tehlikesinde.` : "");
       }
       el.innerHTML = araziSec + sec + `<div class="bk-not">${ic}</div><p class="soluk" style="margin:6px 0 0;font-size:12px">${not}</p>`;
