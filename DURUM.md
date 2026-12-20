@@ -3,7 +3,12 @@
 Son güncelleme: 19 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Dalda: `tehlike-fay` (20 Aralık; `tehlike` üstüne; main'e ALINMADI)
+## Ulaşım araştırması (20 Aralık, dal `ulasim-arastirma`)
+
+Sahibi: "yürüyüş hesaplama olayı ... Ona bakalım. Direkt yapma ama". Araştırma `belge/arastirma/ULASIM.md`; kararlar
+sahibine soruldu, kod yok.
+
+## main'de: doğal tehlikeler ve deprem fayları (20 Aralık, sahibi "Maine al"; `tehlike`, `tehlike-fay` dalları)
 
 Sahibi: "Depremleri gerçekçi fay hattı şeklinde yapmayı deneyelim"; görselle "D". Deprem göstergesine fay terimi
 eklendi (GEM etkin fay veritabanıyla gerçek Dünya'da ayarlı; Spearman 0,60 → 0,73); Dünyam'da faylar kıtasal levha
@@ -11,7 +16,7 @@ sınırları ve deformasyon kuşağındaki dağ önleri (VARSAYIM: gerçek fayla
 deprem haritasında çizgi. Önizleme `tehlike-fay-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`. Ayrıntı
 `uretim/tehlike/README.md` "Faylar".
 
-## Dalda: `tehlike` (18-19 Aralık; `tehlike-arastirma` üstüne; main'e ALINMADI)
+## main'de: `tehlike` (18-19 Aralık; 20 Aralık'ta main'e alındı)
 
 Sahibi "Başla", "Devam et". On tehlike ve uygulama katmanı (Yeryüzü > Tehlike) hazır; önizleme
 `tehlike-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`. Kurallar `uretim/tehlike/kural.py`, gerçek Dünya ayarı
@@ -22,7 +27,7 @@ VARSAYIM kural: çığ, ani sel. Sahibinin 19 Aralık kararları uygulandı (eş
 tehlike, gruplu iki satır). Görünüm görselle (sahibi "Görüntüler çok aşırı sade ve düz"): tek tehlikede çok düşük boyanmaz, gri kabartmalı zemin, açıktan koyuya; birleşikte yalnız yüksek ve çok yüksek (`belge/arastirma/TEHLIKE.md` §3.1). Test 72/72. Yapılmayan: Gerçek Dünya atlasında tehlike haritası; birleşik haritada lejant süzgeci
 ve uzak ölçek genel haritası. Ayrıntı ve bütün varsayımlar `uretim/tehlike/README.md`.
 
-## Dalda: `tehlike-arastirma` (18 Aralık; `main` üstüne; main'e ALINMADI)
+## main'de: `tehlike-arastirma` (18 Aralık; 20 Aralık'ta main'e alındı)
 
 Sahibi: yeni katman olarak doğal tehlikeler ("3 mantıklı"); bileşenler deprem, volkan, tsunami, tropik fırtına, taşkın,
 heyelan ve "Toprak kayması, sel, yangın, çığ, fırtına gibi şeyler de"; görünüm birleşik ve tek tek ("İkisi de"); Gerçek
