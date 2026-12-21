@@ -1553,7 +1553,7 @@ function baslat(J, resimler){
     const K = ULJ.kurallar, E = ne.a.length, asagi = new Float64Array(E).fill(Infinity), yukari = new Float64Array(E).fill(Infinity), akis = new Float64Array(E);
     const kmg = v => v*3.6*K.nehir_saat;
     for(let e = 0; e < E; e++){ const r = ne.rejim[ne.kol[e]], Qm = ne.q[e]*((r ? r[ay] : 100)/100);
-      const d = K.derin[0]*Math.pow(Qm, K.derin[1]), u = Math.pow(d, 2/3)*Math.sqrt(Math.max(ne.s[e], K.nehir_egim_alt))/K.nehir_n; akis[e] = u;
+      const Qx = Math.max(Qm, 1e-6), w = K.genis[0]*Math.pow(Qx, K.genis[1]), d = Math.pow(Qx*K.nehir_n/(w*Math.sqrt(Math.max(ne.s[e], K.nehir_egim_alt))), 0.6), u = Qx/(w*d); akis[e] = u;
       if(Qm < K.nehir_q || u > K.nehir_v_ust || !((UL.bit2[UL.nh[ne.a[e]]] >> ay) & 1) || !((UL.bit2[UL.nh[ne.b[e]]] >> ay) & 1)) continue;
       asagi[e] = ne.km[e]/kmg(ulTekne(u, -1, K.nehir_guc)); yukari[e] = ne.km[e]/kmg(ulTekne(u, 1, K.nehir_guc)); }
     return ne.sure[ay] = {asagi, yukari, akis}; }

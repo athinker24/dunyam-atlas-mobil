@@ -109,27 +109,33 @@ ISLAK = 2.0 / 3.0         # Pozzi ve Robinson: yağışlı mevsimde açık arazi
 KAR_ESIK_BAYT = 47        # kar_XX.png: sqrt(SWE/300 mm) x 255; 47 = 10 mm (doku.py ORTU_ESIK, karlı ay)
 # Nehir (21 Aralık; sahibi: "Her nehre akış yönüne göre ve akış hızına göre dönemin şartlarına uygun şekilde bir hız
 # yapalım. Aynı zamanda bunlar gerçekten nehir kolunu takip etsin"). Tekne yalnız su.json çizgisi boyunca, kolun hücre
-# sırasıyla gider (nehir düğümleri, kara hücrelerinden ayrı). Akış hızı Manning bağıntısıyla: v = R^(2/3) S^(1/2) / n,
-# derinlik debiden hidrolik geometriyle (R ~ d = 0,27 Q^0,39; Moody ve Troutman 2002, Andreadis vd. 2013'ün küresel
-# nehir derinliği veri setinde kullandığı bağıntı), S yatak eğimi (ince yükseklik, kolun akış yönünde azalan profili).
+# sırasıyla gider (nehir düğümleri, kara hücrelerinden ayrı). Akış hızı Manning bağıntısı ve süreklilikle: genişlik
+# debiden hidrolik geometriyle (w = 7,2 Q^0,5; Andreadis vd. 2013'ün küresel yatak genişliği veri setinin bağıntısı,
+# katsayılar tam metinden doğrulanmadı), derinlik Q = w·d·v ile v = d^(2/3) S^(1/2) / n birlikte çözülür:
+# d = (Q n / (w S^(1/2)))^(3/5), v = Q / (w d). S yatak eğimi (ince yükseklik, kolun akış yönünde azalan profili).
+# 22 Aralık (sahibi: "Ani yükseklik farkından dolayı olan bazı yerler çok bozuyor. Bunun elle yapılmış olduğunu unutma"):
+# önce derinlik yalnız debiden (d = 0,27 Q^0,39) alınıyordu, hız eğimin karekökünü izliyordu (v ~ S^0,5) ve elle çizilmiş
+# arazinin dik basamakları ovadaki büyük nehri çağlayan yapıyordu (Ağustos'ta 31.700 km çağlayan, 8.300 km'si 300 m
+# altında). Süreklilikle dik yatak sığlaşır, hız eğimin 0,3. kuvvetini izler (v ~ S^0,3): 5.300 km, 1.200 km'si 300 m altında.
 # Tekne yer hızı sabit güçle: insan ya da hayvan çekişi ve kürek suya göre karesel dirençle çalışır,
 # v (v ± u)^2 = K (u akış hızı; + akıntıya karşı, - akıntı yönünde). K, Ren'de çekme yolunda (treideln) akıntıya
 # karşı günde ~17 km'den (Kunow 1980: orta çağ ve erken modern çekme teknesi 15-17 km/gün; Ren'in akış hızı 0,7-2,9 m/s,
 # ortası 1,5 alındı) uyduruldu; durgun suda 4,4 km/sa (İngiliz kanal atı yüklü teknede ~3 km/sa), Ren'de akıntı yönünde
 # ~85 km/gün (Kunow: yalnız sürüklenerek 50-60, kürekle daha çok; ORBIS v2 65), durgun nehirde (0,3 m/s) 50/33 km/gün.
 NEHIR_N = 0.035           # Manning pürüzlülüğü, doğal ana yatak (Chow 1959 tablosunda temiz, kıvrımlı yatak 0,033-0,045)
-DERIN_K, DERIN_U = 0.27, 0.39
+GENIS_K, GENIS_U = 7.2, 0.5
 NEHIR_EGIM_ALT = 2e-5     # ince ızgarada düz görünen kesimlerde eğimin alt sınırı (büyük ovalık nehirler ~1e-5-1e-4)
 NEHIR_SAAT = 10.0         # teknede günlük yol saati (kara araçlarıyla aynı)
 NEHIR_TREIDEL = (1.5, 17.0)   # (akış m/s, akıntıya karşı km/gün): K'nin ayarı
 NEHIR_V_UST = 3.0         # VARSAYIM: akış hızı bunun üstünde (çağlayan, dar boğaz) tekneye kapalı
-NEHIR_Q = 100.0           # VARSAYIM: aylık debisi bundan az olan nehirde tekne yok (d = 0,27 Q^0,39 ile ~1,6 m)
+NEHIR_Q = 100.0           # VARSAYIM: aylık debisi bundan az olan nehirde tekne yok (genişlik ~72 m, derinlik eğime göre ~0,6-1,6 m)
 
 
 def akis_hizi(Q, S):
-    """Nehrin ortalama akış hızı, m/s (Manning; derinlik hidrolik geometriden)."""
-    d = DERIN_K * np.maximum(Q, 1e-6) ** DERIN_U
-    return d ** (2.0 / 3.0) * np.sqrt(np.maximum(S, NEHIR_EGIM_ALT)) / NEHIR_N
+    """Nehrin ortalama akış hızı, m/s (Manning ve süreklilik; genişlik hidrolik geometriden). JS: app.js ulNehirSure."""
+    Q = np.maximum(Q, 1e-6); w = GENIS_K * Q ** GENIS_U
+    d = (Q * NEHIR_N / (w * np.sqrt(np.maximum(S, NEHIR_EGIM_ALT)))) ** 0.6
+    return Q / (w * d)
 
 
 def _yer_hizi(u, isaret, K):
@@ -176,7 +182,7 @@ def tobler_cift(s):
 
 def kurallar_json(AY):
     return {"araclar": ARACLAR, "arac_ad": ARAC_AD, "sinif": SINIF, "sinif_ad": SINIF_AD, "ortu": ORTU, "kara": KARA,
-            "islak": ISLAK, "islak_mm": ISLAK_MM, "nehir_q": NEHIR_Q, "nehir_n": NEHIR_N, "derin": [DERIN_K, DERIN_U],
+            "islak": ISLAK, "islak_mm": ISLAK_MM, "nehir_q": NEHIR_Q, "nehir_n": NEHIR_N, "genis": [GENIS_K, GENIS_U],
             "nehir_egim_alt": NEHIR_EGIM_ALT, "nehir_saat": NEHIR_SAAT, "nehir_guc": nehir_guc(), "nehir_v_ust": NEHIR_V_UST,
             "don_c": DON_C, "binis": BINIS, "su_kara": SU_KARA, "deniz": AY["deniz"]}
 

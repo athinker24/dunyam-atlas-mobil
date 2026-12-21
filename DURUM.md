@@ -9,14 +9,17 @@ Sahibi: "Ulaşım sekmesinde tekne gemi olayının daha iyi çalışmasını sa�
 göre dönemin şartlarına uygun şekilde bir hız yapalım. Aynı zamanda bunlar gerçekten nehir kolunu takip etsin, göllerde
 vesaire de çalışsın, denizde okyanusta da". Nehir ağı `data/ulasim_nehir.json` (su.json kollarından, 23.475 kenar): tekne
 kolun hücre sırasıyla gider, rota çizgisi kolun eğrisini izler. Akış hızı aylık debi ve yatak eğiminden (Manning, ortanca
-~1 m/s); tekne hızı akış hızından (sabit güçlü çekme ya da kürek; Ren çekme teknesine ayarlı): akıntı yönünde ortanca 70,
-karşı 24 km/gün. Debi 100 m³/s altı, akış 3 m/s üstü (çağlayan) ve donuk ay kapalı. Göller ızgarada korunur (65 gölün
+~1,1 m/s); tekne hızı akış hızından (sabit güçlü çekme ya da kürek; Ren çekme teknesine ayarlı): akıntı yönünde ortanca 73,
+karşı 23 km/gün. Debi 100 m³/s altı, akış 3 m/s üstü (çağlayan) ve donuk ay kapalı. Göller ızgarada korunur (65 gölün
 hepsi), nehir ağzı ve göl çıkışı göle bağlı; nehirden denize geçiş gemi değişimi (1 gün). Deniz kuralı değişmedi (CLIWOC
 yelkenlisi). Tarayıcı ve üretici tekne rotalarında da aynı süre (46 denetim süresi, 14'ü kol boyunca).
 Sahibi rotanın "bazen karaya kaydığını" söyledi; nedenler (kapalı kesim, yürümenin çekilmekten hızlı olması) görselle
 sorulunca "C: Nehirde kal" ve "Evet, göster" seçti: tekne kipinde kara hızı yayanın üçte biri (rota nehirde kalır), kartta
 ayak başına karadaki yolun nedeni (nehir donuk, debi düşük, çağlayan, kestirme, nehre ya da kıyıya varış), haritada ayın
 kapalı kesimleri kesik gri. Bedeli: donuk aylarda tekne yolculuğu çok uzar (örnek 650 km: Ağustos 19, Nisan 192 gün). Test 79/79.
+22 Aralık, sahibi: "Ani yükseklik farkından dolayı olan bazı yerler çok bozuyor. Bunun elle yapılmış olduğunu unutma."
+Akış hızı artık süreklilikle (genişlik w = 7,2 Q^0,5, derinlik eğimden çözülür; dik yatak sığlaşır): yıllık çağlayan
+22.283 km'den 2.770 km'ye, Ağustos'ta ovada (300 m altı) 8.281 km'den 1.221 km'ye.
 Bilinen: büyük menderesi karadan kestirebilir;
 bazı büyük nehirlerin yayladan denize indiği son kesim çağlayan sayılıp kapalı. Ayrıntı `uretim/ulasim/README.md` "Nehir".
 

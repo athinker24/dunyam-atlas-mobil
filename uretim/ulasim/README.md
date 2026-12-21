@@ -63,14 +63,20 @@ ağzı çevresindeki (3 × 3) göl ve deniz hücrelerine, göl çıkışındaki 
 nehirden denize geçiş gemi değişimi (biniş 1 gün, VARSAYIM). Rota çizgisi nehir kesiminde kolun kendi eğrisini izler.
 23.475 kenar, 220.342 km kol.
 
-*Akış hızı.* Manning bağıntısı v = d^(2/3) S^(1/2) / n; derinlik ayın debisinden hidrolik geometriyle d = 0,27 Q^0,39
-(Moody ve Troutman 2002; Andreadis vd. 2013'ün küresel nehir derinliği veri seti bu bağıntıyı kullanır; katsayıları
-kaynağın tam metninde doğrulayamadım), n = 0,035 (Chow 1959, doğal ana yatak), S kolun yatak eğimi. Ayın debisi
+*Akış hızı.* Manning bağıntısı v = d^(2/3) S^(1/2) / n ve süreklilik Q = w d v; yatak genişliği ayın debisinden hidrolik
+geometriyle w = 7,2 Q^0,5 (Andreadis vd. 2013'ün küresel yatak genişliği veri setinin bağıntısı; katsayıları kaynağın tam
+metninde doğrulayamadım), ikisinden d = (Q n / (w S^(1/2)))^(3/5) ve v = Q / (w d); n = 0,035 (Chow 1959, doğal ana yatak),
+S kolun yatak eğimi. Dik yatak sığlaşır, hız eğimin 0,3. kuvvetini izler. 22 Aralık'a kadar derinlik yalnız debiden
+alınıyordu (d = 0,27 Q^0,39; Moody ve Troutman 2002) ve hız eğimin karekökünü izliyordu; sahibi: "Ani yükseklik farkından
+dolayı olan bazı yerler çok bozuyor. Bunun elle yapılmış olduğunu unutma. Arazi her ne kadar öyle gösterse de öyle
+olmayabilir." Elle çizilmiş arazinin dik basamakları ovadaki büyük nehirleri kesik kesik çağlayan yapıyordu: Ağustos'ta
+31.721 km çağlayan, 8.281 km'si 300 m altında; süreklilikle 5.322 ve 1.221 km. Eğim penceresini uzatmak (50, 100, 200 km)
+eski kuralla çağlayanı artırıyor, yenisiyle %8-23 azaltıyor; 20 km kaldı. Ayın debisi
 `su.json` rejiminden (yıllık debi × ayın yüzdesi). Eğim ince yükseklikten kolun boyunca 20 km pencerede; ince yükseklik
 nehir boyunca basamaklı olduğu için (900 m dolayında ~20 m adımlar) profil önce düzlenir: çukur ve tümsek kaldırılır
 (yukarıdan aşağı en düşük ile aşağıdan yukarı en yüksek yüksekliğin ortası), sonra her düz basamağın ortası düğüm sayılıp
 düğümler arası doğrusal. Ham profilde kenarların çoğu sıfır, basamakta bir kenar dik çıkıyordu (testere dişi). Düz
-basamakta eğim en az 2e-5. Gezilir kenarlarda km ağırlıklı akış hızı p10, ortanca, p90: 0,381, 0,967, 2,34 m/s; eğim 1,4e-05, 3,0e-04, 2,0e-03.
+basamakta eğim en az 2e-5. Gezilir kenarlarda km ağırlıklı akış hızı p10, ortanca, p90: 0,58, 1,07, 2,05 m/s; eğim 1,7e-05, 4,1e-04, 3,8e-03.
 
 *Tekne hızı.* Sabit güçle çekiş ya da kürek, suya göre karesel dirençle: v (v ± u)² = K (v yer hızı, u akış hızı; +
 akıntıya karşı, - akıntı yönünde). K, Ren'de çekme yolunda akıntıya karşı günde ~17 km'den uyduruldu (Kunow 1980:
@@ -78,11 +84,11 @@ orta çağ ve erken modern çekme teknesi 15-17 km/gün; Ren'in akış hızı ye
 günde 10 saat. Sonuç: durgun suda 44 km/gün (4,4 km/sa; İngiliz kanal atı yüklü teknede ~3 km/sa), 0,3 m/s'lik
 durgun nehirde akıntı yönünde 52, karşı 37 (Drennan: oyma kayıkla durgun nehirde 40 ve 20), 1 m/s'de 71 ve 24, Ren'de
 (1,5 m/s) 86 ve 17 (Kunow: Ren'de yalnız sürüklenerek 50-60, kürekle daha çok; ORBIS 65 ve 15), 2,5 m/s'de 117 ve 9.
-Dünyam'da km ağırlıklı akıntı yönünde 54, 70, 112, karşı yönde 10, 24, 36 km/gün (p10, ortanca, p90).
+Dünyam'da km ağırlıklı akıntı yönünde 59, 73, 103, karşı yönde 12, 23, 31 km/gün (p10, ortanca, p90).
 
-*Kapalı.* Ayın debisi 100 m³/s altı (VARSAYIM; bağıntıyla ~1,6 m derinlik), akış hızı 3 m/s üstü (VARSAYIM; çağlayan ve
+*Kapalı.* Ayın debisi 100 m³/s altı (VARSAYIM; ~72 m genişlik, eğime göre ~0,6-1,6 m derinlik), akış hızı 3 m/s üstü (VARSAYIM; çağlayan ve
 dar boğaz; Ren 2,9 m/s'ye kadar çekilirdi), kenarın iki ucunda aylık ortalama sıcaklık 0 °C altı (donuk, VARSAYIM).
-Yıllık debiyle çağlayan sayılan kol 22.283 km. Dünyam'ın kıtası Dünya'dan yüksek olduğu için bazı büyük nehirler yayladan
+Yıllık debiyle çağlayan sayılan kol 2.770 km (eski derinlik bağıntısıyla 22.283), gezilir 159.469 km. Dünyam'ın kıtası Dünya'dan yüksek olduğu için bazı büyük nehirler yayladan
 denize dik iner (örnek: en uzun kollardan biri 2.800 km'de 40 m düşüp son 300 km'de ~950 m iniyor); ağzın önündeki bu
 kesim tekneye kapalı, gemi oradan nehre giremez (Kongo'nun ağız çağlayanları gibi).
 
@@ -148,7 +154,7 @@ deniz kenarları bağımsız karşılaştırma. CLIWOC gemileri 1750-1854'ün ge
 Ó Gráda bakır kaplamanın gemileri yaklaşık üçte bir hızlandırdığını bulur; 16-17. yüzyıl gemisi bu modelden yavaş olabilir
 (düzeltilmedi). Kar, buz, yağışlı ay, nehir eşiği, donma, biniş ve koridor genişliği VARSAYIM. Nehir teknesinin gücü (K)
 tek bir kaynaktan (Ren çekme teknesi) ayarlı, akış hızının nehir nehir gerçek Dünya sınaması yok; Manning n'si ve
-derinlik bağıntısı her nehirde aynı; 3 m/s çağlayan eşiği VARSAYIM. Bulutta CPU 4 kat yavaşlatılınca en uzun kollardan
+genişlik bağıntısı her nehirde aynı; elle çizilmiş arazinin kalan dik basamakları birkaç kısa çağlayan bırakır; 3 m/s çağlayan eşiği VARSAYIM. Bulutta CPU 4 kat yavaşlatılınca en uzun kollardan
 biri boyunca 2.600 km'lik tekne rotası 0,25 s (eski kuralla 0,16 s); telefonda gözle doğrulanmadı.
 
 ## Kaynaklar
