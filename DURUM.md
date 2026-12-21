@@ -3,6 +3,19 @@
 Son güncelleme: 21 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
+## Tekne rotası (21 Aralık, dal `tekne-rota`; main'e alınmadı)
+
+Sahibi: "Ulaşım sekmesinde tekne gemi olayının daha iyi çalışmasını sağlayalım. Her nehre akış yönüne göre ve akış hızına
+göre dönemin şartlarına uygun şekilde bir hız yapalım. Aynı zamanda bunlar gerçekten nehir kolunu takip etsin, göllerde
+vesaire de çalışsın, denizde okyanusta da". Nehir ağı `data/ulasim_nehir.json` (su.json kollarından, 23.475 kenar): tekne
+kolun hücre sırasıyla gider, rota çizgisi kolun eğrisini izler. Akış hızı aylık debi ve yatak eğiminden (Manning, ortanca
+~1 m/s); tekne hızı akış hızından (sabit güçlü çekme ya da kürek; Ren çekme teknesine ayarlı): akıntı yönünde ortanca 70,
+karşı 24 km/gün. Debi 100 m³/s altı, akış 3 m/s üstü (çağlayan) ve donuk ay kapalı. Göller ızgarada korunur (65 gölün
+hepsi), nehir ağzı ve göl çıkışı göle bağlı; nehirden denize geçiş gemi değişimi (1 gün). Deniz kuralı değişmedi (CLIWOC
+yelkenlisi). Test 78/78; tarayıcı ve üretici tekne rotalarında da aynı süre (46 denetim süresi, 14'ü kol boyunca).
+Bilinen: akıntıya karşı yolculukta kıvrımlı nehir düz yürüyüşten yavaşsa rota yürür; büyük menderesi karadan kestirebilir;
+bazı büyük nehirlerin yayladan denize indiği son kesim çağlayan sayılıp kapalı. Ayrıntı `uretim/ulasim/README.md` "Nehir".
+
 ## Ulaşım düzeni (21 Aralık, dal `ulasim-gorunum`; 21 Aralık'ta main'e alındı)
 
 Sahibi: "görüntü olarak çok aklıma yatmadı, erişilebilirlik olarak da sıkıntılı kullanımı. Ay değiştirmek sorun oluyor,

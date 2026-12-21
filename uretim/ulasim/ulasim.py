@@ -11,10 +11,13 @@ uygulama testinde JS hesabıyla karşılaştırılır.
 Çıktılar (atlas bölgesi, satır kuzeyden, 1/8° hücre):
   data/ulasim_a.png  R = sınıf (kural.SINIF), G = eğim çarpanı x 255, B = nehir akış yönü (0 yok, 1-8: K, KD, D, ...)
   data/ulasim_b.png  24 bit: bit m (0-11) = ıslak ay (yağış >= ISLAK_MM), bit 12+m = karlı ay
-  data/ulasim_c.png  R, G 12 bit: kara hücresinde nehir teknesiyle geçilebilir ay; su hücresinde (deniz, göl) açık ay
-                     (buzsuz). B = nehir debisi sınıfı (0 yok; 1 >= 100, 2 >= 600, 3 >= 2000 m³/s yıllık)
+  data/ulasim_c.png  R, G 12 bit: kara hücresinde su donuk değil (aylık sıcaklık >= DON_C; nehir kenarı iki ucunda da
+                     açık olmalı); su hücresinde (deniz, göl) açık ay (buzsuz). B = nehir debisi sınıfı (0 yok; 1 >= 100,
+                     2 >= 600, 3 >= 2000 m³/s yıllık)
   data/ulasim_koridor.png  L, doğal koridor yoğunluğu (yaya, yılın her ayı)
-  data/ulasim.json   ızgara, kurallar, sınıf adları ve payları, denetim
+  data/ulasim.json   ızgara, kurallar, sınıf adları ve payları, nehir ağı özeti, denetim
+  data/ulasim_nehir.json  nehir ağı (nehir_ag): tekne kolun kendi hücre sırasıyla gider; akış hızı ve tekne hızı aylık,
+                     uygulamada ve kural.Hucreler.nehir_kenar'da aynı formülle
 """
 import json
 import os
@@ -109,7 +112,18 @@ def main():
             xy = np.cumsum(np.asarray(c, float).reshape(-1, 2), 0) / 100
             px = (xy[:, 0] - B[0]) / (B[2] - B[0]) * W * F; py = (B[3] - xy[:, 1]) / (B[3] - B[1]) * H * F
             dr.polygon(list(zip(px, py)), fill=255)
-    gol = (np.asarray(im).reshape(H, F, W, F).mean((1, 3)) >= 127.5).ravel()
+    ort = np.asarray(im).reshape(H, F, W, F).mean((1, 3))
+    gol = (ort >= 127.5).ravel()
+    # yarım hücreden küçük kalan göl de kaybolmasın (tekne göle girebilsin): en çok kapladığı hücre göl (21 Aralık; önce
+    # 65 gölden biri, 292 km², ızgarada yoktu)
+    for g in S["goller"]:
+        im1 = Image.new("L", (W * F, H * F), 0); d1 = ImageDraw.Draw(im1)
+        for c in g["c"]:
+            xy = np.cumsum(np.asarray(c, float).reshape(-1, 2), 0) / 100
+            d1.polygon(list(zip((xy[:, 0] - B[0]) / (B[2] - B[0]) * W * F, (B[3] - xy[:, 1]) / (B[3] - B[1]) * H * F)), fill=255)
+        o1 = np.asarray(im1).reshape(H, F, W, F).mean((1, 3)).ravel()
+        if o1.max() > 0 and not gol[o1 > 0].any():
+            gol[int(o1.argmax())] = True
     gol &= kara | ndimage_komsu(kara.reshape(H, W)).ravel()
     kara &= ~gol
     sinif[~kara] = 0
@@ -149,7 +163,7 @@ def main():
             yeni = c[qa > nQ[c]]
             nQ[yeni] = qa; nyon[yeni] = yon; nQay[:, yeni] = qa * r[:, None]
     nyon[~kara] = 0; nQ[~kara] = 0
-    gez = (nQay >= KR.NEHIR_Q) & (T >= KR.DON_C) & kara[None]
+    gez = (T >= KR.DON_C) & kara[None]       # karada bit: su donuk değil (nehir kenarı iki ucunda da açık olmalı)
     nsinif = np.digitize(nQ, [KR.NEHIR_Q, 600, 2000]).astype(np.uint8)
 
     # --- su: deniz buzu (motorun aylık deniz yüzeyi sıcaklığı), göl donması (hava sıcaklığı) ---
@@ -177,8 +191,17 @@ def main():
     c = np.stack([(bit2 >> 8) & 255, bit2 & 255, nsinif], -1).astype(np.uint8).reshape(H, W, 3)
     Image.fromarray(c).save(os.path.join(_Y.DATA, "ulasim_c.png"), optimize=True)
 
+    # --- nehir ağı: kolun kendi çizgisi boyunca hücreden hücreye ---
+    def zbul(la, lo):
+        i = np.clip(np.round((flat[0] - la) / (flat[0] - flat[1])).astype(int), 0, len(flat) - 1)
+        j = np.clip(np.round((lo - flon[0]) / (flon[1] - flon[0])).astype(int), 0, len(flon) - 1)
+        return z[i, j].astype(float)
+    NE = nehir_ag(S, B, H, W, lat, lon, zbul, sinif)
+    print("nehir ağı: %d düğüm, %d kenar, %d su bağı" % (len(NE["hucre"]), len(NE["a"]), len(NE["bag"])), flush=True)
+
     # --- Python hesabı (kural.Hucreler) aynı PNG'lerden: JS ile aynı girdi ---
     Hc = KR.Hucreler.oku(_Y.DATA, R)
+    Hc.nehir = NE
     w_ = np.cos(np.radians(lat))[:, None].repeat(W, 1).ravel()
     pay = {KR.SINIF[k]: round(float(w_[(sinif == k) & kara].sum() / w_[kara].sum()), 4) for k in range(2, len(KR.SINIF))}
     print("sınıf payları (alan)", pay, flush=True)
@@ -188,12 +211,106 @@ def main():
     J = {"ne": "Dünyam ulaşımı (uretim/ulasim/ulasim.py); yöntem uretim/ulasim/README.md",
          "izgara": {"w": W, "h": H, "bounds": B, "adim": KR.ADIM},
          "kodlar": "ulasim_a.png R sınıf, G eğim x 255, B nehir yönü (0 yok, 1-8 K'den saat yönünde 45°); ulasim_b.png 24 bit "
-                   "(bit m ıslak ay, 12+m karlı ay; R en anlamlı bayt); ulasim_c.png R, G 12 bit (karada nehir teknesi geçer, "
-                   "suda buzsuz), B nehir debi sınıfı; ulasim_koridor.png L koridor yoğunluğu",
-         "kurallar": KR.kurallar_json(AY), "sinif_pay": pay, "koridor": kor_bilgi, "denetim": den,
+                   "(bit m ıslak ay, 12+m karlı ay; R en anlamlı bayt); ulasim_c.png R, G 12 bit (karada su donuk değil, "
+                   "suda buzsuz), B nehir debi sınıfı; ulasim_koridor.png L koridor yoğunluğu. ulasim_nehir.json: kol kenarları akış "
+                   "yönünde a -> b (nehir düğümü; hucre[a] ızgara hücresi), km x100, q yıllık debi m³/s, s eğim x1e6, kol su.json "
+                   "sırası, u0 u1 çizgideki yer (köşe sırası x100), rejim kolun aylık debi yüzdesi; bag [düğüm, su hücresi, "
+                   "km x100, yön x1000]",
+         "kurallar": KR.kurallar_json(AY), "nehir_bilgi": nehir_bilgi(NE), "sinif_pay": pay, "koridor": kor_bilgi, "denetim": den,
          "kaynak": AY.get("sinama", {})}
     json.dump(J, open(os.path.join(_Y.DATA, "ulasim.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    # nehir ağı ayrı dosyada: uygulama yalnız ulaşım katmanı açılınca indirir (~1 MB, sıkıştırılmış ~0,4 MB)
+    json.dump(NE, open(os.path.join(_Y.DATA, "ulasim_nehir.json"), "w", encoding="utf-8"), separators=(",", ":"))
     print("bitti %.0f sn" % (time.time() - t0))
+
+
+def nehir_profil(yay, zz):
+    """Kolun akış yönünde azalan yükseklik profili. İnce yükseklik nehir boyunca basamaklıdır (900 m dolayında ~20 m
+    adımlar): ham profilden pencereyle eğim alınca kenarların çoğu sıfır, basamakta bir kenar dik çıkıyordu (örnek kol:
+    2.800 km'de 40 m düşen yayla nehri, 50 km pencerede 0 ile 4e-4 arası testere dişi). Önce çukur ve tümsek düzlenir
+    (yukarıdan aşağı en düşük ile aşağıdan yukarı en yüksek yüksekliğin ortası), sonra her düz basamağın ortası bir
+    düğüm sayılıp düğümler arası doğrusal: basamaklar eğime yayılır, gerçek düşüşler (yayladan ovaya iniş) kalır."""
+    zm = (np.minimum.accumulate(zz) + np.maximum.accumulate(zz[::-1])[::-1]) / 2
+    if len(zm) < 3:
+        return zm
+    deg = np.flatnonzero(np.diff(zm) != 0)
+    bas = np.r_[0, deg + 1]; son = np.r_[deg, len(zm) - 1]
+    return np.interp(yay, (yay[bas] + yay[son]) / 2, zm[bas])
+
+
+def nehir_ag(S, B, H, W, lat, lon, zbul, sinif, pencere_km=20.0):
+    """su.json kollarından nehir düğümleri ve kenarları. Kol 0,01° adımla örneklenir; örnek yeni bir 1/8° hücreye
+    girince önceki hücreden bu hücreye akış yönünde bir kenar. Kenarın km'si çizginin o hücredeki boyu (kıvrımlarıyla),
+    debisi kenarın ortasında köşe debilerinden (log doğrusal), eğimi kolun yükseklik profilinden pencere_km boyunca.
+    Profil (nehir_profil) ince arazinin çukurlarını ve basamaklarını düzler; düz basamakta eğim NEHIR_EGIM_ALT. Kolların ucu (ağız) çevresindeki göl ve deniz hücrelerine, başı (göl çıkışı) göle bağlanır.
+    Aynı hücre çifti iki kolda varsa debisi büyük olan kalır."""
+    dugum = {}; hucreler = []; kenar = {}; bag = {}
+    def dug(c):
+        if c not in dugum:
+            dugum[c] = len(hucreler); hucreler.append(int(c))
+        return dugum[c]
+    rejim = []
+    for k, n in enumerate(S["nehirler"]):
+        rejim.append(n.get("r"))
+        xy = np.cumsum(np.asarray(n["p"], float).reshape(-1, 2), 0) / 100
+        m = len(xy)
+        if m < 2:
+            continue
+        ql = np.asarray(n["q"], float) / 10.0
+        seg = np.hypot(np.diff(xy[:, 0]) * np.cos(np.radians((xy[1:, 1] + xy[:-1, 1]) / 2)), np.diff(xy[:, 1])) * 111.2
+        yay = np.r_[0.0, np.cumsum(seg)]
+        zm = nehir_profil(yay, zbul(xy[:, 1], xy[:, 0]))
+        us = np.concatenate([a + np.linspace(0, 1, max(2, int(np.hypot(*(xy[a + 1] - xy[a])) / 0.01) + 1), endpoint=False)
+                             for a in range(m - 1)] + [np.array([m - 1.0])])
+        x = np.interp(us, np.arange(m), xy[:, 0]); y = np.interp(us, np.arange(m), xy[:, 1])
+        ii, jj, ok = hucre(B, H, W, y, x)
+        us, c = us[ok], (ii * W + jj)[ok]
+        if len(c) == 0:
+            continue
+        yeni = np.r_[0, np.flatnonzero(c[1:] != c[:-1]) + 1]
+        for t in range(len(yeni) - 1):
+            A, Bc = int(c[yeni[t]]), int(c[yeni[t + 1]])
+            u0, u1 = us[yeni[t]], us[yeni[t + 1]]
+            y0, y1 = np.interp([u0, u1], np.arange(m), yay)
+            ym = (y0 + y1) / 2
+            lo_, hi_ = max(ym - pencere_km / 2, 0.0), min(ym + pencere_km / 2, yay[-1])
+            za, zb = np.interp([lo_, hi_], yay, zm)
+            sl = max(za - zb, 0.0) / (hi_ - lo_ + 1e-9) / 1000.0
+            Q = 10 ** np.interp((u0 + u1) / 2, np.arange(m), ql)
+            key = (dug(A), dug(Bc))
+            if key not in kenar or kenar[key][1] < Q:
+                kenar[key] = [y1 - y0, Q, sl, k, u0, u1]
+        # ağız: son hücrenin çevresindeki göl ve deniz; baş: yalnız göl (göl çıkışı)
+        for uc, sinir in ((int(c[-1]), (0, 1)), (int(c[0]), (1,))):
+            ui, uj = divmod(uc, W)
+            for di in (-1, 0, 1):
+                for dj in (-1, 0, 1):
+                    i2, j2 = ui + di, uj + dj
+                    if 0 <= i2 < H and 0 <= j2 < W and sinif[i2 * W + j2] in sinir:
+                        la = np.radians((lat[ui] + lat[i2]) / 2)
+                        ku = (lat[i2] - lat[ui]) * 111.2; do = (lon[j2] - lon[uj]) * 111.2 * np.cos(la)
+                        bag[(dug(uc), i2 * W + j2)] = (int(round(np.hypot(ku, do) * 100)),
+                                                         int(round((np.arctan2(do, ku) % (2 * np.pi)) * 1000)))
+    K = list(kenar.items())
+    return {"hucre": hucreler, "a": [k[0] for k, _ in K], "b": [k[1] for k, _ in K],
+            "km": [int(round(v[0] * 100)) for _, v in K], "q": [int(round(v[1])) for _, v in K],
+            "s": [int(round(v[2] * 1e6)) for _, v in K], "kol": [v[3] for _, v in K],
+            "u0": [int(round(v[4] * 100)) for _, v in K], "u1": [int(round(v[5] * 100)) for _, v in K],
+            "rejim": rejim, "bag": [[a, w_, km_, yn] for (a, w_), (km_, yn) in bag.items()]}
+
+
+def nehir_bilgi(NE):
+    """Kenarların km ağırlıklı akış hızı ve tekne hızı dağılımı (yıllık debiyle)."""
+    km = np.asarray(NE["km"]) / 100; Q = np.asarray(NE["q"], float); S_ = np.asarray(NE["s"]) / 1e6
+    gez = Q >= KR.NEHIR_Q
+    u = KR.akis_hizi(Q, S_)
+    p = lambda v, w: [float("%.3g" % x) for x in np.interp([0.1, 0.5, 0.9], np.cumsum(w[np.argsort(v)]) / w.sum(), np.sort(v))]
+    acik = gez & (u <= KR.NEHIR_V_UST)
+    return {"kenar": len(km), "km": round(float(km.sum())), "gezilir_km": round(float(km[acik].sum())),
+            "caglayan_km": round(float(km[gez & (u > KR.NEHIR_V_UST)].sum())),
+            "akis_ms_p10_50_90": p(u[acik], km[acik]), "egim_p10_50_90": p(S_[acik], km[acik]),
+            "asagi_kmgun_p10_50_90": p(KR.tekne_kmgun(u[acik], True), km[acik]),
+            "yukari_kmgun_p10_50_90": p(KR.tekne_kmgun(u[acik], False), km[acik])}
 
 
 def ndimage_komsu(m):
@@ -252,6 +369,17 @@ def denetim(Hc, kara):
             ok = np.flatnonzero(np.isfinite(d))
             for h in rng.choice(ok, 4, replace=False):
                 out.append({"arac": arac, "ay": ay, "kaynak": a, "hedef": int(h), "gun": round(float(d[h]), 4)})
+            if arac == "su" and Hc.nehir:
+                # en çok kenarlı kol boyunca: baştan aşağı ve ağza yakın yerden yukarı (tekne kenarları, biniş, göl bağı)
+                NE = Hc.nehir; kol = np.asarray(NE["kol"]); kk = np.bincount(kol).argmax()
+                e = np.flatnonzero(kol == kk); e = e[np.argsort(np.asarray(NE["u0"])[e])]
+                hc = np.asarray(NE["hucre"]); yol = [int(hc[NE["a"][x]]) for x in e]
+                yol = [c for c in yol if kara[c]]
+                for bas, hedef in ((yol[0], yol[len(yol) // 4::max(1, len(yol) // 4)][:4]), (yol[-1], yol[:3 * len(yol) // 4:max(1, len(yol) // 4)][:4])):
+                    d = dijkstra(G, directed=True, indices=bas)
+                    for h in hedef:
+                        if np.isfinite(d[h]):
+                            out.append({"arac": arac, "ay": ay, "kaynak": int(bas), "hedef": int(h), "gun": round(float(d[h]), 4)})
     return out
 
 

@@ -7,7 +7,7 @@ mevsim aylık; yolsuz arazi (yol, sahibinin yerleşimleri olursa sonra). Sonra "
 
 ```
 python -I gercek/uret/ulasim_ayar.py   # ~65 sn; gerçek Dünya ayarı -> uretim/ulasim/ayar.json (ham veri gerekir, gercek/README.md)
-python uretim/ulasim/ulasim.py         # ~55 sn; Dünyam -> data/ulasim_a.png, _b, _c, _koridor.png, data/ulasim.json
+python uretim/ulasim/ulasim.py         # ~65 sn; Dünyam -> data/ulasim_a.png, _b, _c, _koridor.png, data/ulasim.json, ulasim_nehir.json
 ```
 
 Dosyalar: `kural.py` (kurallar, komşuluk, deniz hızı, Dijkstra; ayar betiği ve üretici aynı kodu çağırır), `ayar.json`
@@ -50,9 +50,44 @@ blok ortalaması tutuyor (ortalama çarpan ince 0,932, kaba ölçekli 0,944, öl
 Yağışlı ay (çamur): ayın yağışı 100 mm ve üstü (VARSAYIM), hız 2/3. Karlı ay: kar dokusunda 10 mm su eşdeğeri (bayt 47)
 ve üstü (VARSAYIM).
 
-**Nehir** (yalnız "Nehir ve yelkenli"): ORBIS v2 sivil teknesi akıntı yönünde 65, akıntıya karşı 15 km/gün. Ayın debisi
-100 m³/s ve üstü (VARSAYIM) ve sıcaklık 0 °C üstü (VARSAYIM, donma) ise geçilir. Akış yönü 8 yöne nicelenir; kenarın
-yönüyle açı farkının kosinüsü sıfır ya da üstüyse akıntı yönü. Kenar süresi tekne ile yürüyüşün kısası.
+**Nehir** (yalnız "Tekne, gemi"; 21 Aralık, sahibi: "Her nehre akış yönüne göre ve akış hızına göre dönemin şartlarına
+uygun şekilde bir hız yapalım. Aynı zamanda bunlar gerçekten nehir kolunu takip etsin, göllerde vesaire de çalışsın,
+denizde okyanusta da"). Önce tekne sabit hızlıydı (ORBIS v2: akıntı yönünde 65, karşı 15 km/gün) ve yan yana iki nehir
+hücresi arasında her yöne geçebiliyordu: kol ile kolun yanındaki hücre ayrılmıyor, kollar arasında atlanabiliyordu.
+
+*Ağ.* `su.json`'daki her kol 0,01° adımla örneklenir; örnek yeni bir 1/8° hücreye girince önceki hücreden bu hücreye
+akış yönünde bir kenar (`ulasim.nehir_ag`). Nehir düğümleri kara hücrelerinden ayrıdır (düğüm n + k): tekne yalnız
+kolun hücre sırasıyla gider, kollar birleştiği hücrede birbirine bağlanır. Kenarın km'si çizginin o hücredeki boyu
+(kıvrımlarıyla). Kara hücresinden aynı hücrenin nehir düğümüne biniş 1 gün (denizdeki gibi, VARSAYIM), iniş 0. Kolun
+ağzı çevresindeki (3 × 3) göl ve deniz hücrelerine, göl çıkışındaki başı göle bağlanır; nehirden göle geçiş aynı tekne,
+nehirden denize geçiş gemi değişimi (biniş 1 gün, VARSAYIM). Rota çizgisi nehir kesiminde kolun kendi eğrisini izler.
+23.475 kenar, 220.342 km kol.
+
+*Akış hızı.* Manning bağıntısı v = d^(2/3) S^(1/2) / n; derinlik ayın debisinden hidrolik geometriyle d = 0,27 Q^0,39
+(Moody ve Troutman 2002; Andreadis vd. 2013'ün küresel nehir derinliği veri seti bu bağıntıyı kullanır; katsayıları
+kaynağın tam metninde doğrulayamadım), n = 0,035 (Chow 1959, doğal ana yatak), S kolun yatak eğimi. Ayın debisi
+`su.json` rejiminden (yıllık debi × ayın yüzdesi). Eğim ince yükseklikten kolun boyunca 20 km pencerede; ince yükseklik
+nehir boyunca basamaklı olduğu için (900 m dolayında ~20 m adımlar) profil önce düzlenir: çukur ve tümsek kaldırılır
+(yukarıdan aşağı en düşük ile aşağıdan yukarı en yüksek yüksekliğin ortası), sonra her düz basamağın ortası düğüm sayılıp
+düğümler arası doğrusal. Ham profilde kenarların çoğu sıfır, basamakta bir kenar dik çıkıyordu (testere dişi). Düz
+basamakta eğim en az 2e-5. Gezilir kenarlarda km ağırlıklı akış hızı p10, ortanca, p90: 0,381, 0,967, 2,34 m/s; eğim 1,4e-05, 3,0e-04, 2,0e-03.
+
+*Tekne hızı.* Sabit güçle çekiş ya da kürek, suya göre karesel dirençle: v (v ± u)² = K (v yer hızı, u akış hızı; +
+akıntıya karşı, - akıntı yönünde). K, Ren'de çekme yolunda akıntıya karşı günde ~17 km'den uyduruldu (Kunow 1980:
+orta çağ ve erken modern çekme teknesi 15-17 km/gün; Ren'in akış hızı yere ve debiye göre 0,7-2,9 m/s, 1,5 alındı),
+günde 10 saat. Sonuç: durgun suda 44 km/gün (4,4 km/sa; İngiliz kanal atı yüklü teknede ~3 km/sa), 0,3 m/s'lik
+durgun nehirde akıntı yönünde 52, karşı 37 (Drennan: oyma kayıkla durgun nehirde 40 ve 20), 1 m/s'de 71 ve 24, Ren'de
+(1,5 m/s) 86 ve 17 (Kunow: Ren'de yalnız sürüklenerek 50-60, kürekle daha çok; ORBIS 65 ve 15), 2,5 m/s'de 117 ve 9.
+Dünyam'da km ağırlıklı akıntı yönünde 54, 70, 112, karşı yönde 10, 24, 36 km/gün (p10, ortanca, p90).
+
+*Kapalı.* Ayın debisi 100 m³/s altı (VARSAYIM; bağıntıyla ~1,6 m derinlik), akış hızı 3 m/s üstü (VARSAYIM; çağlayan ve
+dar boğaz; Ren 2,9 m/s'ye kadar çekilirdi), kenarın iki ucunda aylık ortalama sıcaklık 0 °C altı (donuk, VARSAYIM).
+Yıllık debiyle çağlayan sayılan kol 22.283 km. Dünyam'ın kıtası Dünya'dan yüksek olduğu için bazı büyük nehirler yayladan
+denize dik iner (örnek: en uzun kollardan biri 2.800 km'de 40 m düşüp son 300 km'de ~950 m iniyor); ağzın önündeki bu
+kesim tekneye kapalı, gemi oradan nehre giremez (Kongo'nun ağız çağlayanları gibi).
+
+Tekne en hızlı yolu seçer: büyük bir menderes kıvrımını karadan kestirmek (iki gün yürüyüş, bir gün biniş) kıvrımı
+dolaşmaktan kısaysa öyle gider; akıntıya karşı yolculukta kıvrımlı nehir düz yürüyüşten yavaşsa yürür.
 
 **Deniz** (yalnız "Nehir ve yelkenli"; karada yaya). Yelkenli hızı rüzgâr hızı ve rüzgâra göre rota açısından:
 v = k0 + k1·W + k2·W·cosθ + k3·W·cos2θ + k4·W² (km/gün; θ = 0 rüzgâra karşı, W 9 m/s'de kırpılır), üstüne rota
@@ -87,8 +122,10 @@ Geçilebilirlikte kart yalnız araç seçer; doğal koridor yıl boyu yaya oldu�
 Bulutta CPU 4 kat yavaşlatılınca dört noktalı (üç ayaklı) bir rotanın yeniden hesabı yaya 1,3 s, nehir ve yelkenli 4,5 s;
 telefonda gözle doğrulanmadı.
 
-Veri: `ulasim_a.png` (R sınıf, G eğim çarpanı × 255, B nehir akış yönü 1-8), `ulasim_b.png` (24 bit: bit m yağışlı ay,
-bit 12+m karlı ay), `ulasim_c.png` (R, G 12 bit: karada nehir o ay geçilir, suda o ay açık; B debi sınıfı),
+Veri: `ulasim_a.png` (R sınıf, G eğim çarpanı × 255, B nehir akış yönü 1-8, yalnız işaret), `ulasim_b.png` (24 bit: bit m yağışlı ay,
+bit 12+m karlı ay), `ulasim_c.png` (R, G 12 bit: karada su o ay donuk değil, suda o ay açık; B debi sınıfı),
+`ulasim_nehir.json` (nehir ağı: düğüm hücreleri, kol kenarları, debi, eğim, kol eğrisindeki yer, rejim, göl ve deniz bağları;
+yalnız ulaşım katmanı açılınca indirilir, ~1,1 MB, sıkıştırılmış ~0,4 MB),
 `ulasim_koridor.png`, `ulasim.json` (ızgara, kodlar, kurallar, sınıf payları, koridor bilgisi, denetim süreleri, kaynak
 sınamaları).
 
@@ -98,7 +135,10 @@ Kara hızlarının sistematik bir gerçek Dünya gözlem sınaması yok; değerl
 ORBIS). ORBIS'in karayolu ve nehir süreleri sabit hızlardan hesaplandığı için onlar sınama değil, kaynaktır; yalnız açık
 deniz kenarları bağımsız karşılaştırma. CLIWOC gemileri 1750-1854'ün gemileridir; sahibin çağı 16-17. yüzyıl. Kelly ve
 Ó Gráda bakır kaplamanın gemileri yaklaşık üçte bir hızlandırdığını bulur; 16-17. yüzyıl gemisi bu modelden yavaş olabilir
-(düzeltilmedi). Kar, buz, yağışlı ay, nehir eşiği, donma, biniş ve koridor genişliği VARSAYIM.
+(düzeltilmedi). Kar, buz, yağışlı ay, nehir eşiği, donma, biniş ve koridor genişliği VARSAYIM. Nehir teknesinin gücü (K)
+tek bir kaynaktan (Ren çekme teknesi) ayarlı, akış hızının nehir nehir gerçek Dünya sınaması yok; Manning n'si ve
+derinlik bağıntısı her nehirde aynı; 3 m/s çağlayan eşiği VARSAYIM. Bulutta CPU 4 kat yavaşlatılınca en uzun kollardan
+biri boyunca 2.600 km'lik tekne rotası 0,25 s (eski kuralla 0,16 s); telefonda gözle doğrulanmadı.
 
 ## Kaynaklar
 
@@ -109,3 +149,8 @@ deniz kenarları bağımsız karşılaştırma. CLIWOC gemileri 1750-1854'ün ge
 - García-Herrera, R. vd. (2005). CLIWOC: a climatological database for the world's oceans 1750-1854. Climatic Change 73, 1-12; 2.1 sürümü historicalclimatology.com.
 - Pinto, N. ve Keitt, T. H. (2009). Beyond the least-cost path. Landscape Ecology 24, 253-266.
 - Kelly, M. ve Ó Gráda, C. (2019). Speed under sail during the early industrial revolution. Economic History Review 72, 459-480.
+- Manning, R. (1891); Chow, V. T. (1959). Open-Channel Hydraulics. McGraw-Hill (pürüzlülük tablosu).
+- Moody, J. A. ve Troutman, B. M. (2002). Characterization of the spatial variability of channel morphology. Earth Surface Processes and Landforms 27, 1251-1266.
+- Andreadis, K. M., Schumann, G. J.-P. ve Pavelsky, T. (2013). A simple global river bankfull width and depth database. Water Resources Research 49, 7164-7168.
+- Herzog, I. (2014). Least-cost paths: some methodological issues. Internet Archaeology 36 (§5.4 su yolu: Kunow 1980 çekme ve Ren hızları, Drennan oyma kayık hızları).
+- Leopold, L. B. ve Maddock, T. (1953). The hydraulic geometry of stream channels and some physiographic implications. USGS Professional Paper 252.

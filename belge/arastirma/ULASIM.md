@@ -74,6 +74,10 @@ ve yol yok: Dünyam'da insan altyapısı hiç tanımlı değil.
    arası yol), önceden üretilmiş doğal koridor haritası. 20-21 Aralık'ta sahibinin isteğiyle değişti: süre haritası
    kaldırıldı ("D: Bant yok"); rota sahibinin koyduğu noktalar arasında ayak ayak, ay cetvelde, araç alttaki kartta
    (`uretim/ulasim/README.md` "Uygulama").
+4. Nehir teknesi (21 Aralık, sahibi: "Her nehre akış yönüne göre ve akış hızına göre dönemin şartlarına uygun şekilde
+   bir hız yapalım. Aynı zamanda bunlar gerçekten nehir kolunu takip etsin, göllerde vesaire de çalışsın"): sabit ORBIS
+   hızları yerine debi ve yatak eğiminden akış hızı (Manning), akış hızından çekme ya da kürekle yer hızı; tekne
+   `su.json` kolunun kendi hücre sırasıyla gider, göl ve deniz bağları kolun ucunda (`uretim/ulasim/README.md` "Nehir").
 
 ## 7. Kaynaklar
 

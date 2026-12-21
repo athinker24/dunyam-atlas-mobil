@@ -107,9 +107,52 @@ KARA = {"yaya": {"kmh": 5.0, "saat": 10.0, "kar": 0.5, "buz": 0.3},
 ISLAK_MM = 100.0          # VARSAYIM: bu aylık yağışın üstünde yağışlı mevsim (çamur)
 ISLAK = 2.0 / 3.0         # Pozzi ve Robinson: yağışlı mevsimde açık arazi 3 -> 2 km/sa
 KAR_ESIK_BAYT = 47        # kar_XX.png: sqrt(SWE/300 mm) x 255; 47 = 10 mm (doku.py ORTU_ESIK, karlı ay)
-# Nehir: ORBIS v2 sivil nehir teknesi, akıntı yönünde 65, karşı yönde 15 km/gün (kenar tablosu ortancaları).
-NEHIR_ASAGI, NEHIR_YUKARI = 65.0, 15.0
-NEHIR_Q = 100.0           # VARSAYIM: aylık debisi bundan az olan nehirde tekne yok
+# Nehir (21 Aralık; sahibi: "Her nehre akış yönüne göre ve akış hızına göre dönemin şartlarına uygun şekilde bir hız
+# yapalım. Aynı zamanda bunlar gerçekten nehir kolunu takip etsin"). Tekne yalnız su.json çizgisi boyunca, kolun hücre
+# sırasıyla gider (nehir düğümleri, kara hücrelerinden ayrı). Akış hızı Manning bağıntısıyla: v = R^(2/3) S^(1/2) / n,
+# derinlik debiden hidrolik geometriyle (R ~ d = 0,27 Q^0,39; Moody ve Troutman 2002, Andreadis vd. 2013'ün küresel
+# nehir derinliği veri setinde kullandığı bağıntı), S yatak eğimi (ince yükseklik, kolun akış yönünde azalan profili).
+# Tekne yer hızı sabit güçle: insan ya da hayvan çekişi ve kürek suya göre karesel dirençle çalışır,
+# v (v ± u)^2 = K (u akış hızı; + akıntıya karşı, - akıntı yönünde). K, Ren'de çekme yolunda (treideln) akıntıya
+# karşı günde ~17 km'den (Kunow 1980: orta çağ ve erken modern çekme teknesi 15-17 km/gün; Ren'in akış hızı 0,7-2,9 m/s,
+# ortası 1,5 alındı) uyduruldu; durgun suda 4,4 km/sa (İngiliz kanal atı yüklü teknede ~3 km/sa), Ren'de akıntı yönünde
+# ~85 km/gün (Kunow: yalnız sürüklenerek 50-60, kürekle daha çok; ORBIS v2 65), durgun nehirde (0,3 m/s) 50/33 km/gün.
+NEHIR_N = 0.035           # Manning pürüzlülüğü, doğal ana yatak (Chow 1959 tablosunda temiz, kıvrımlı yatak 0,033-0,045)
+DERIN_K, DERIN_U = 0.27, 0.39
+NEHIR_EGIM_ALT = 2e-5     # ince ızgarada düz görünen kesimlerde eğimin alt sınırı (büyük ovalık nehirler ~1e-5-1e-4)
+NEHIR_SAAT = 10.0         # teknede günlük yol saati (kara araçlarıyla aynı)
+NEHIR_TREIDEL = (1.5, 17.0)   # (akış m/s, akıntıya karşı km/gün): K'nin ayarı
+NEHIR_V_UST = 3.0         # VARSAYIM: akış hızı bunun üstünde (çağlayan, dar boğaz) tekneye kapalı
+NEHIR_Q = 100.0           # VARSAYIM: aylık debisi bundan az olan nehirde tekne yok (d = 0,27 Q^0,39 ile ~1,6 m)
+
+
+def akis_hizi(Q, S):
+    """Nehrin ortalama akış hızı, m/s (Manning; derinlik hidrolik geometriden)."""
+    d = DERIN_K * np.maximum(Q, 1e-6) ** DERIN_U
+    return d ** (2.0 / 3.0) * np.sqrt(np.maximum(S, NEHIR_EGIM_ALT)) / NEHIR_N
+
+
+def _yer_hizi(u, isaret, K):
+    """v (v + isaret*u)^2 = K'nin kökü (m/s); ikiye bölme, JS (app.js ulTekne) ile aynı adımlar."""
+    u = np.asarray(u, float)
+    lo = np.where(isaret < 0, u, 0.0); hi = lo + 10.0
+    for _ in range(60):
+        m = (lo + hi) / 2
+        t = m + isaret * u
+        f = m * t * t - K
+        lo = np.where(f < 0, m, lo); hi = np.where(f < 0, hi, m)
+    return (lo + hi) / 2
+
+
+def nehir_guc():
+    u, km = NEHIR_TREIDEL
+    v = km / NEHIR_SAAT / 3.6
+    return v * (v + u) ** 2
+
+
+def tekne_kmgun(u, asagi):
+    """Tekne yer hızı km/gün; u akış hızı m/s, asagi True akıntı yönünde."""
+    return _yer_hizi(u, -1.0 if asagi else 1.0, nehir_guc()) * 3.6 * NEHIR_SAAT
 DON_C = 0.0               # VARSAYIM: aylık ortalama hava sıcaklığı bunun altında nehir ve göl donuk
 BINIS = 1.0               # VARSAYIM: karadan denize ya da göle geçişte gün (tekne bulma, yükleme; liman yok)
 KORIDOR_KAYNAK = 400      # koridor hesabında rastgele kara noktası
@@ -129,7 +172,8 @@ def tobler_cift(s):
 
 def kurallar_json(AY):
     return {"araclar": ARACLAR, "arac_ad": ARAC_AD, "sinif": SINIF, "sinif_ad": SINIF_AD, "ortu": ORTU, "kara": KARA,
-            "islak": ISLAK, "islak_mm": ISLAK_MM, "nehir": [NEHIR_ASAGI, NEHIR_YUKARI], "nehir_q": NEHIR_Q,
+            "islak": ISLAK, "islak_mm": ISLAK_MM, "nehir_q": NEHIR_Q, "nehir_n": NEHIR_N, "derin": [DERIN_K, DERIN_U],
+            "nehir_egim_alt": NEHIR_EGIM_ALT, "nehir_saat": NEHIR_SAAT, "nehir_guc": nehir_guc(), "nehir_v_ust": NEHIR_V_UST,
             "don_c": DON_C, "binis": BINIS, "deniz": AY["deniz"]}
 
 
@@ -167,6 +211,8 @@ class Hucreler:
         deniz = k[..., 2] > 0
         self.cu = np.where(deniz, (k[..., 0] - 128) / 127 * Dl["akinti_ust"], 0)[:, ai][:, :, aj].reshape(12, -1)
         self.cv = np.where(deniz, (k[..., 1] - 128) / 127 * Dl["akinti_ust"], 0)[:, ai][:, :, aj].reshape(12, -1)
+        yol = os.path.join(data, "ulasim_nehir.json")
+        self.nehir = json.load(open(yol, encoding="utf-8")) if os.path.exists(yol) else None
         return self
 
     def deniz_ayar(self):
@@ -185,6 +231,34 @@ class Hucreler:
         f = f * np.where(islak == 1, ISLAK, 1.0) * np.where(kar == 1, K["kar"], 1.0)
         return K["kmh"] * K["saat"] * f * self.egim
 
+    def nehir_kenar(self, ay):
+        """Ayın nehir kenarları (yalnız su aracı). Döner: kaynak, hedef (düğüm; nehir düğümü N + k), süre gün.
+        Her kol kenarı iki yönlü (akıntı yönü ve karşısı), kıyıdaki hücreden nehir düğümüne biniş, göl ve denizle bağ."""
+        NE = self.nehir; N = self.H * self.W
+        hc = np.asarray(NE["hucre"]); a = np.asarray(NE["a"]); b = np.asarray(NE["b"])
+        km = np.asarray(NE["km"]) / 100.0; Q = np.asarray(NE["q"], float); S = np.asarray(NE["s"]) / 1e6
+        r = np.array([(NE["rejim"][k] or [100] * 12)[ay] for k in NE["kol"]], float) / 100.0
+        Qm = Q * r
+        u = akis_hizi(Qm, S)
+        ac = ((self.bit2[hc[a]] >> ay) & 1) & ((self.bit2[hc[b]] >> ay) & 1)
+        ok = (Qm >= NEHIR_Q) & (u <= NEHIR_V_UST) & (ac == 1)
+        s_ = [N + a[ok], N + b[ok]]; t_ = [N + b[ok], N + a[ok]]
+        su_ = [km[ok] / tekne_kmgun(u[ok], True), km[ok] / tekne_kmgun(u[ok], False)]
+        # kara hücresi <-> aynı hücrenin nehir düğümü: binişte BINIS, inişte 0
+        kh = np.arange(len(hc)); kara = self.sinif[hc] >= 2
+        s_ += [hc[kara], N + kh[kara]]; t_ += [N + kh[kara], hc[kara]]
+        su_ += [np.full(kara.sum(), BINIS), np.zeros(kara.sum())]
+        # göl ve deniz bağı: nehir ucu (ağız; göl çıkışında baş) ile çevresindeki açık su hücresi
+        c = self.deniz_ayar(); uu, vv, cu, cv = self.u[ay], self.v[ay], self.cu[ay], self.cv[ay]
+        for k, w_, km_, yon_ in NE["bag"]:
+            if not ((self.bit2[w_] >> ay) & 1):
+                continue
+            t = deniz_sure(np.array([w_]), np.array([w_]), np.array([km_ / 100.0]), np.array([yon_ / 1000.0]), uu, vv, cu, cv, c)[0] if km_ else 0.0
+            ek = BINIS if self.sinif[w_] == SINIF_KOD["deniz"] else 0.0
+            s_ += [np.array([N + k]), np.array([w_])]; t_ += [np.array([w_]), np.array([N + k])]
+            su_ += [np.array([t + ek]), np.array([t + ek])]
+        return np.concatenate(s_), np.concatenate(t_), np.concatenate(su_)
+
     def graf(self, arac, ay):
         kara = self.sinif >= 2
         acik = ((self.bit2 >> ay) & 1) == 1
@@ -195,22 +269,25 @@ class Hucreler:
         sure = np.full(len(s), np.inf)
         kk = kara[s] & kara[t]
         sure[kk] = km[kk] / 2 * (1 / vk[s[kk]] + 1 / vk[t[kk]])
+        n = self.H * self.W
         if arac == "su":
             c = self.deniz_ayar()
             u, v, cu, cv = self.u[ay], self.v[ay], self.cu[ay], self.cv[ay]
             ss = su[s] & su[t]
             sure[ss] = deniz_sure(s[ss], t[ss], km[ss], yon[ss], u, v, cu, cv, c)
-            # nehir teknesi: iki uç da gezilebilir nehir; yön kaynağın akışına göre
-            nb = kk & (self.nyon[s] > 0) & (self.nyon[t] > 0) & acik[s] & acik[t]
-            akis = np.radians((self.nyon[s[nb]] - 1) * 45.0)
-            asagi = np.cos(yon[nb] - akis) >= 0
-            tekne = km[nb] / np.where(asagi, NEHIR_ASAGI, NEHIR_YUKARI)
-            sure[nb] = np.minimum(sure[nb], tekne)
             # kıyı: karadan suya biniş; yarı yol karada, yarı yol suda (su ucunun hızıyla)
             ks = kara[s] & su[t]
             sk = su[s] & kara[t]
             for m_, uc, kara_uc in ((ks, t, s), (sk, s, t)):
                 sd = deniz_sure(uc[m_], uc[m_], km[m_], yon[m_], u, v, cu, cv, c)
                 sure[m_] = sd / 2 + km[m_] / 2 / vk[kara_uc[m_]] + (BINIS if m_ is ks else 0.0)
+            ok = np.isfinite(sure)
+            ns, nt, nsu = self.nehir_kenar(ay)
+            n += len(self.nehir["hucre"])
+            s, t, sure = np.r_[s[ok], ns], np.r_[t[ok], nt], np.r_[sure[ok], nsu]
+            # aynı düğüm çiftinde en kısa kenar (csr_matrix yinelenenleri toplar)
+            o = np.lexsort((sure, t, s)); s, t, sure = s[o], t[o], sure[o]
+            ilk = np.r_[True, (s[1:] != s[:-1]) | (t[1:] != t[:-1])]
+            s, t, sure = s[ilk], t[ilk], sure[ilk]
         ok = np.isfinite(sure)
-        return graf(s[ok], t[ok], sure[ok], self.H * self.W)
+        return graf(s[ok], t[ok], sure[ok], n)

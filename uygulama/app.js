@@ -272,7 +272,7 @@ function suHazirla(S){
   // az ayrisiyordu): akarsu genisligi debinin ~0.5 kuvvetiyle artar (hidrolik geometri;
   // Britannica: us nehirden nehre degisir, yaklasik). 50 m3/s ~0.6 px, 2.000 ~1.3, 20.000 ~3 px
   const tabanK = q => Math.max(0.35, 0.25 + 1.7*Math.pow(Math.max(q, 0)/20000, 0.75));   // 3 Aralık: ince (sahibi: "nehirler çok kalın"); önce 0.45 + 2.6
-  const nehirler = S.nehirler.map(n => { const p = coz(n.p), m = p.length/2;
+  const nehirler = S.nehirler.map((n, i0) => { const p = coz(n.p), m = p.length/2;
     const q = Float32Array.from(n.q, v => Math.pow(10, v/10)), parcalar = [];
     const x = i => p[2*i], y = i => p[2*i+1];
     let yol = null, gen = -1;
@@ -281,7 +281,7 @@ function suHazirla(S){
       const i0 = Math.max(0, i-1), i3 = Math.min(m-1, i+2);
       yol.bezierCurveTo(x(i) + (x(i+1)-x(i0))/6, y(i) + (y(i+1)-y(i0))/6,
         x(i+1) - (x(i3)-x(i))/6, y(i+1) - (y(i3)-y(i))/6, x(i+1), y(i+1)); }
-    return {k:n.k, p, q, parcalar, kutu:kutu(p), Q:n.Q, L:n.L, r:n.r || null}; });
+    return {k:n.k, p, q, parcalar, kutu:kutu(p), Q:n.Q, L:n.L, r:n.r || null, i0}; });
   // kalın kollar üstte kalsın: önce küçük kademeler çizilir
   nehirler.sort((a, b) => b.k - a.k || a.Q - b.Q);
   const golYolu = a => { const n = a.length/2, yol = new Path2D();
@@ -301,7 +301,8 @@ function suHazirla(S){
       return yol; });
     const k = /^nehir/.test(d.tur) ? 1 : /^yay/.test(d.tur) ? 2 : 3;
     return {...d, c, k, yollar, g: tabanK(d.q / Math.pow(c.length, 0.8)), kutu: kutu(Float32Array.from(c.flatMap(a => [...a])))}; });   // c çözülmüş (nehirVeriKur okur)
-  return {nehirler, goller, deltalar};
+  const kol = []; for(const n of nehirler) kol[n.i0] = n;     // su.json sırasıyla (ulaşım nehir ağı kol numarası)
+  return {nehirler, goller, deltalar, kol};
 }
 
 /* Tektonik: data/tektonik.json ve data/levha.png (tektonik/uygulama.py).
@@ -1498,7 +1499,8 @@ function baslat(J, resimler){
   function ulDizi(im){ const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
     const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }
   function ulYukle(){ if(ulYuk || !ULJ) return; ulYuk = true;
-    Promise.all(["ulasim_a", "ulasim_b", "ulasim_c", "ulasim_koridor"].map(a => resimYukle(`data/${a}.png`))).then(([a, b, c, k]) => {
+    Promise.all([...["ulasim_a", "ulasim_b", "ulasim_c", "ulasim_koridor"].map(a => resimYukle(`data/${a}.png`)),
+      fetch("data/ulasim_nehir.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([a, b, c, k, NJ]) => {
       const Z = ULJ.izgara, w = Z.w, h = Z.h, n = w*h, pa = ulDizi(a), pb = ulDizi(b), pc = ulDizi(c), pk = ulDizi(k), Bz = Z.bounds;
       const U = {w, h, n, B: Bz, sinif: new Uint8Array(n), egim: new Float64Array(n), nyon: new Uint8Array(n), bit: new Uint32Array(n),
         bit2: new Uint16Array(n), nq: new Uint8Array(n), kor: new Uint8Array(n), lat: new Float64Array(h), lon: new Float64Array(w), hiz: {}};
@@ -1513,6 +1515,7 @@ function baslat(J, resimler){
         for(let x = 0; x < w; x++){ const bj = Math.min(Math.max(Math.floor((U.lon[x]-Bz[0])/((Bz[2]-Bz[0])/R.w*Dl.blok)), 0), Dl.w-1),
             aj = Math.min(Math.max(Math.floor((U.lon[x]-Bz[0])/((Bz[2]-Bz[0])/R.w*Dl.akinti_blok)), 0), Dl.akinti_w-1);
           U.rb[y*w + x] = bi*Dl.w + bj; U.ab[y*w + x] = ai*Dl.akinti_w + aj; } }
+      ulNehirKur(U, NJ);
       // 16 yönlü komşuluk; kenar boyu ve yönü satıra bağlı (kural.kenarlar)
       const Y0 = [[0,1],[1,0],[1,1],[1,-1],[1,2],[2,1],[1,-2],[2,-1]]; U.yon = [...Y0, ...Y0.map(([a, b]) => [-a, -b])];
       U.ara = U.yon.map(([di, dj]) => Math.abs(di) + Math.abs(dj) !== 3 ? null
@@ -1523,6 +1526,37 @@ function baslat(J, resimler){
         const ku = -di*dla*RK, dg = dj*dlo*RK*Math.cos(orta); U.km[y*16 + k] = Math.hypot(ku, dg);
         U.yn[y*16 + k] = ((Math.atan2(dg, ku) % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI); });
       UL = U; katmanSec(katman); }).catch(e => { console.error(e); ulYuk = false; }); }
+  // nehir ağı (data/ulasim_nehir.json, kural.Hucreler.nehir_kenar): nehir düğümü k, ızgara düğümlerinden sonra n + k.
+  // Kol kenarı e akış yönünde a -> b; komşuluk kodu 2e (aşağı) ya da 2e + 1 (yukarı, b -> a).
+  function ulNehirKur(U, NJ){ U.nR = 0; if(!NJ || !NJ.hucre) return;
+    const R = NJ.hucre.length, E = NJ.a.length; U.nR = R; U.nh = Int32Array.from(NJ.hucre); U.rn = new Int32Array(U.n).fill(-1);
+    for(let k = 0; k < R; k++) U.rn[U.nh[k]] = k;
+    const ne = U.ne = {a: Int32Array.from(NJ.a), b: Int32Array.from(NJ.b), km: Float64Array.from(NJ.km, v => v/100), q: Float64Array.from(NJ.q),
+      s: Float64Array.from(NJ.s, v => v/1e6), kol: Int32Array.from(NJ.kol), u0: Float64Array.from(NJ.u0, v => v/100), u1: Float64Array.from(NJ.u1, v => v/100), rejim: NJ.rejim, sure: {}};
+    const bas = new Int32Array(R + 1); for(let e = 0; e < E; e++){ bas[ne.a[e] + 1]++; bas[ne.b[e] + 1]++; }
+    for(let k = 0; k < R; k++) bas[k + 1] += bas[k];
+    const yer = bas.slice(0, R), adj = new Int32Array(2*E);
+    for(let e = 0; e < E; e++){ adj[yer[ne.a[e]]++] = 2*e; adj[yer[ne.b[e]]++] = 2*e + 1; }
+    U.nbas = bas; U.nadj = adj;
+    // hücrenin temsil kenarı (en büyük debili): ayrıntı kartında akış ve tekne hızı
+    U.nTem = new Int32Array(R).fill(-1); for(let e = 0; e < E; e++) for(const k of [ne.a[e], ne.b[e]]) if(U.nTem[k] < 0 || ne.q[e] > ne.q[U.nTem[k]]) U.nTem[k] = e;
+    // göl ve deniz bağları: nehir düğümünden ve su hücresinden
+    U.bagN = Array.from({length: R}, () => []); U.bagW = new Map();
+    for(const [k, w2, km, yn] of NJ.bag){ const b2 = [w2, km/100, yn/1000]; U.bagN[k].push(b2);
+      if(!U.bagW.has(w2)) U.bagW.set(w2, []); U.bagW.get(w2).push([k, km/100, yn/1000]); } }
+  // tekne yer hızı (m/s): v (v + işaret·u)² = K'nin kökü, ikiye bölmeyle (kural._yer_hizi ile aynı adımlar)
+  function ulTekne(u, isaret, K){ let lo = isaret < 0 ? u : 0, hi = lo + 10;
+    for(let k = 0; k < 60; k++){ const m = (lo + hi)/2, t = m + isaret*u, f = m*t*t - K; if(f < 0) lo = m; else hi = m; }
+    return (lo + hi)/2; }
+  // ayın nehir kenarı süreleri (gün): aşağı a -> b, yukarı b -> a; kapalıysa sonsuz. Akış hızı Manning, derinlik debiden.
+  function ulNehirSure(ay){ const ne = UL.ne; if(ne.sure[ay]) return ne.sure[ay];
+    const K = ULJ.kurallar, E = ne.a.length, asagi = new Float64Array(E).fill(Infinity), yukari = new Float64Array(E).fill(Infinity), akis = new Float64Array(E);
+    const kmg = v => v*3.6*K.nehir_saat;
+    for(let e = 0; e < E; e++){ const r = ne.rejim[ne.kol[e]], Qm = ne.q[e]*((r ? r[ay] : 100)/100);
+      const d = K.derin[0]*Math.pow(Qm, K.derin[1]), u = Math.pow(d, 2/3)*Math.sqrt(Math.max(ne.s[e], K.nehir_egim_alt))/K.nehir_n; akis[e] = u;
+      if(Qm < K.nehir_q || u > K.nehir_v_ust || !((UL.bit2[UL.nh[ne.a[e]]] >> ay) & 1) || !((UL.bit2[UL.nh[ne.b[e]]] >> ay) & 1)) continue;
+      asagi[e] = ne.km[e]/kmg(ulTekne(u, -1, K.nehir_guc)); yukari[e] = ne.km[e]/kmg(ulTekne(u, 1, K.nehir_guc)); }
+    return ne.sure[ay] = {asagi, yukari, akis}; }
   // kara hücresinin hızı, km/gün (kural.Hucreler.kara_hiz)
   function ulKaraHiz(arac, ay){ const ak = arac + "|" + ay; if(UL.hiz[ak]) return UL.hiz[ak];
     const K = ULJ.kurallar, k = K.kara[arac === "su" ? "yaya" : arac], O = K.ortu, S = K.sinif, f = new Float64Array(UL.n);
@@ -1544,19 +1578,34 @@ function baslat(J, resimler){
   // en hızlı yol (Dijkstra, ikili yığın); her ~40.000 düğümde bir yol verir (dilimli iş kuyruğu)
   function* ulDijkstra(arac, ay, kaynak, bitti, hedef = -1){
     const U = UL, n = U.n, w = U.w, h = U.h, K = ULJ.kurallar, vk = ulKaraHiz(arac, ay), su = arac === "su";
-    const [nA, nY] = K.nehir, binis = K.binis;
+    const binis = K.binis, nR = su ? U.nR : 0, NN = n + nR, ns = nR ? ulNehirSure(ay) : null, ne = U.ne;
     const kara = i => U.sinif[i] >= 2, acik = i => (U.bit2[i] >> ay) & 1;
     const gecer = i => U.sinif[i] >= 2 || (su && U.sinif[i] < 2 && ((U.bit2[i] >> ay) & 1));
-    const d = new Float64Array(n).fill(Infinity), o = new Int32Array(n).fill(-1), bitmis = new Uint8Array(n);
+    // oe: düğüme nehir kenarıyla gelindiyse kenar kodu (çizim kolun kendi eğrisini izler)
+    const d = new Float64Array(NN).fill(Infinity), o = new Int32Array(NN).fill(-1), oe = new Int32Array(NN).fill(-1), bitmis = new Uint8Array(NN);
     let hk = new Float64Array(1 << 16), hd = new Int32Array(1 << 16), hn = 0;
     const it = (k, v) => { if(hn >= hk.length){ const a = new Float64Array(hk.length*2), b = new Int32Array(hk.length*2); a.set(hk); b.set(hd); hk = a; hd = b; }
       let i = hn++; while(i > 0){ const p = (i - 1) >> 1; if(hk[p] <= k) break; hk[i] = hk[p]; hd[i] = hd[p]; i = p; } hk[i] = k; hd[i] = v; };
     const al = () => { const v = hd[0], sk = hk[--hn], sd = hd[hn]; let i = 0;
       while(true){ let c = 2*i + 1; if(c >= hn) break; if(c + 1 < hn && hk[c+1] < hk[c]) c++; if(hk[c] >= sk) break; hk[i] = hk[c]; hd[i] = hd[c]; i = c; }
       hk[i] = sk; hd[i] = sd; return v; };
+    const gev = (v, t, u, kod) => { if(t < d[v]){ d[v] = t; o[v] = u; oe[v] = kod; it(t, v); } };
+    // nehir düğümü ile göl ya da deniz hücresi arasında: kısa suda yol, denize geçişte gemi değişimi (biniş)
+    const bagS = (wc, km, yn) => (km ? ulDeniz(wc, wc, km, yn, ay) : 0) + (U.sinif[wc] === 0 ? binis : 0);
     d[kaynak] = 0; it(0, kaynak); let say = 0;
     while(hn){ const u = al(); if(bitmis[u]) continue; bitmis[u] = 1; if(u === hedef) break;
-      const y = (u / w) | 0, x = u - y*w, du = d[u], ku = kara(u);
+      const du = d[u];
+      if(u >= n){ const k = u - n, c = U.nh[k];
+        if(kara(c) && !bitmis[c]) gev(c, du, u, -1);       // iniş
+        for(let j = U.nbas[k]; j < U.nbas[k + 1]; j++){ const kod = U.nadj[j], e = kod >> 1, yuk = kod & 1, v = n + (yuk ? ne.a[e] : ne.b[e]);
+          if(!bitmis[v]){ const s = yuk ? ns.yukari[e] : ns.asagi[e]; if(s < Infinity) gev(v, du + s, u, kod); } }
+        for(const [wc, km, yn] of U.bagN[k]) if(!bitmis[wc] && acik(wc)) gev(wc, du + bagS(wc, km, yn), u, -1);
+        if(++say % 40000 === 0) yield;
+        continue; }
+      const y = (u / w) | 0, x = u - y*w, ku = kara(u);
+      if(nR){ const k = U.rn[u];
+        if(k >= 0 && ku && !bitmis[n + k]) gev(n + k, du + binis, u, -1);   // biniş
+        if(!ku && acik(u)){ const L = U.bagW.get(u); if(L) for(const [k2, km, yn] of L) if(!bitmis[n + k2]) gev(n + k2, du + bagS(u, km, yn), u, -1); } }
       for(let k = 0; k < 16; k++){ const [di, dj] = U.yon[k], y2 = y + di, x2 = x + dj;
         if(y2 < 0 || y2 >= h || x2 < 0 || x2 >= w) continue; const v = y2*w + x2;
         if(bitmis[v] || !gecer(v)) continue;
@@ -1564,27 +1613,35 @@ function baslat(J, resimler){
           for(const [a, b] of ar){ const ya = y + a, xa = x + b; if(ya < 0 || ya >= h || xa < 0 || xa >= w || !gecer(ya*w + xa)){ ok = false; break; } }
           if(!ok) continue; }
         const km = U.km[y*16 + k], yn = U.yn[y*16 + k], kv = kara(v); let s;
-        if(ku && kv){ s = km/2*(1/vk[u] + 1/vk[v]);
-          if(su && U.nyon[u] && U.nyon[v] && acik(u) && acik(v)){
-            const t = km/(Math.cos(yn - (U.nyon[u] - 1)*Math.PI/4) >= 0 ? nA : nY); if(t < s) s = t; } }
+        if(ku && kv) s = km/2*(1/vk[u] + 1/vk[v]);
         else if(!ku && !kv) s = ulDeniz(u, v, km, yn, ay);
         else if(ku) s = ulDeniz(v, v, km, yn, ay)/2 + km/2/vk[u] + binis;
         else s = ulDeniz(u, u, km, yn, ay)/2 + km/2/vk[v];
-        const t = du + s; if(t < d[v]){ d[v] = t; o[v] = u; it(t, v); } }
+        gev(v, du + s, u, -1); }
       if(++say % 40000 === 0) yield; }
-    bitti(d, o); }
+    bitti(d, o, oe); }
   const ulHucre = (lon, lat) => { if(!UL) return -1; const x = Math.floor((lon-UL.B[0])/(UL.B[2]-UL.B[0])*UL.w), y = Math.floor((UL.B[3]-lat)/(UL.B[3]-UL.B[1])*UL.h);
     return x < 0 || y < 0 || x >= UL.w || y >= UL.h ? -1 : y*UL.w + x; };
   const ulGecer = (i, arac, ay) => i >= 0 && (UL.sinif[i] >= 2 || (arac === "su" && UL.sinif[i] < 2 && ((UL.bit2[i] >> ay) & 1)));
   // süre haritası: başlangıç, araç ya da ay değişince yeniden
   const ulAyakAd = (a, b, arac, ay) => `${a}|${b}|${arac}|${ay}`;
-  // öncül zincirinden yol: p (lon, lat), tur (kara, nehir, deniz), km, gun
-  function ulZincir(d, o, hi, arac, ay){ if(!(d[hi] < Infinity)) return {p: [], tur: [], km: 0, gun: Infinity};
-    const nok = []; let x = hi, km = 0; while(x >= 0){ nok.push(x); x = o[x]; if(nok.length > UL.n) break; }
-    nok.reverse(); const p = nok.map(i => [UL.lon[i % UL.w], UL.lat[(i / UL.w) | 0]]);
-    const tur = nok.map((i, k) => UL.sinif[i] < 2 ? "deniz" : k && UL.nyon[i] && UL.nyon[nok[k-1]] && arac === "su" && ((UL.bit2[i] >> ay) & 1) ? "nehir" : "kara");
-    for(let k = 1; k < nok.length; k++){ const a = p[k-1], b = p[k], la = (a[1]+b[1])/2*Math.PI/180;
-      km += Math.hypot((b[1]-a[1])*Math.PI/180*6371, (b[0]-a[0])*Math.PI/180*6371*Math.cos(la)); }
+  // nehir kenarının eğrisi: su.json kolunun u0..u1 arası (köşe sırası, kesirli), yukarı giderken ters
+  function ulNehirEgri(kod){ const ne = UL.ne, e = kod >> 1, u0 = ne.u0[e], u1 = ne.u1[e], kol = SU && SU.kol ? SU.kol[ne.kol[e]] : null;
+    if(!kol) return null; const P = kol.p, m = P.length/2, at = u => { const a = Math.min(Math.floor(u), m - 2), t = u - a;
+      return [P[2*a] + t*(P[2*a+2] - P[2*a]), P[2*a+1] + t*(P[2*a+3] - P[2*a+1])]; };
+    const r = [at(u0)]; for(let a = Math.floor(u0) + 1; a < u1; a++) r.push([P[2*a], P[2*a+1]]); r.push(at(u1));
+    return kod & 1 ? r.reverse() : r; }
+  // öncül zincirinden yol: p (lon, lat), tur[k] p[k-1] -> p[k] parçasının türü (kara, nehir, deniz), km, gun
+  function ulZincir(d, o, hi, arac, ay, oe){ if(!(d[hi] < Infinity)) return {p: [], tur: [], km: 0, gun: Infinity};
+    const nok = []; let x = hi, km = 0; while(x >= 0){ nok.push(x); x = o[x]; if(nok.length > UL.n + (UL.nR || 0)) break; }
+    nok.reverse(); const n = UL.n, hcr = i => i < n ? i : UL.nh[i - n], yer = i => { const c = hcr(i); return [UL.lon[c % UL.w], UL.lat[(c / UL.w) | 0]]; };
+    const uz = (a, b) => { const la = (a[1]+b[1])/2*Math.PI/180; return Math.hypot((b[1]-a[1])*Math.PI/180*6371, (b[0]-a[0])*Math.PI/180*6371*Math.cos(la)); };
+    const p = [yer(nok[0])], tur = ["kara"];
+    for(let k = 1; k < nok.length; k++){ const a = nok[k-1], b = nok[k];
+      if(a >= n && b >= n && oe && oe[b] >= 0){ km += UL.ne.km[oe[b] >> 1];
+        const eg = ulNehirEgri(oe[b]) || [yer(b)]; for(const q of eg){ p.push(q); tur.push("nehir"); } continue; }
+      const q = yer(b), son = p[p.length - 1]; if(q[0] === son[0] && q[1] === son[1]) continue;     // biniş, iniş
+      km += uz(son, q); p.push(q); tur.push(UL.sinif[hcr(a)] < 2 || UL.sinif[hcr(b)] < 2 ? "deniz" : "kara"); }
     return {p, tur, km, gun: d[hi]}; }
   function ulTazele(){ ulResim = null; ulCizilen = null; secimYenile(); hudYaz(); ulKartYaz(); if(!katmanLevha.hidden) katmanLevhaYaz(); aciklamaYaz(); ciz(); }
   function ulHesapla(){ if(!UL || !ulNok.length || ulGor() !== "sure") return;
@@ -1594,7 +1651,7 @@ function baslat(J, resimler){
     const nok = ulNok.slice(); let g = null; g = (function*(){
       for(let k = 0; k + 1 < nok.length; k++){ const a = nok[k].i, b = nok[k+1].i, ad = ulAyakAd(a, b, arac, ay); if(ulAyak.has(ad)) continue;
         if(!ulGecer(a, arac, ay) || !ulGecer(b, arac, ay)){ ulAyak.set(ad, {p: [], tur: [], km: 0, gun: Infinity}); continue; }
-        let r = null; for(const it = ulDijkstra(arac, ay, a, (d, o) => { r = ulZincir(d, o, b, arac, ay); }, b); !it.next().done; ){ if(ulIs !== g) return; yield; }
+        let r = null; for(const it = ulDijkstra(arac, ay, a, (d, o, oe) => { r = ulZincir(d, o, b, arac, ay, oe); }, b); !it.next().done; ){ if(ulIs !== g) return; yield; }
         ulAyak.set(ad, r); }
       ulIs = null; ulTazele(); })();
     g.tum = tum; ulIs = g; isEkle(g, true); }
@@ -1643,9 +1700,9 @@ function baslat(J, resimler){
       const ayk = ulAyaklar().filter(y => y && y.p.length > 1);
       const ciz1 = (renk, gen, tur) => { ulC.strokeStyle = renk; ulC.lineWidth = gen; ulC.beginPath();
         for(const yol of ayk){ let acik2 = false;
-          for(let k = 0; k < yol.p.length; k++){ const X = ekranX(yol.p[k][0]), Y = ekranY(yol.p[k][1]);
-            if(tur && yol.tur[k] !== tur && (k === 0 || yol.tur[k-1] !== tur)){ acik2 = false; continue; }
-            if(!acik2){ ulC.moveTo(X, Y); acik2 = true; } else ulC.lineTo(X, Y); } } ulC.stroke(); };
+          for(let k = 1; k < yol.p.length; k++){ if(tur && yol.tur[k] !== tur){ acik2 = false; continue; }
+            if(!acik2){ ulC.moveTo(ekranX(yol.p[k-1][0]), ekranY(yol.p[k-1][1])); acik2 = true; }
+            ulC.lineTo(ekranX(yol.p[k][0]), ekranY(yol.p[k][1])); } } ulC.stroke(); };
       if(ayk.length){ ciz1("rgba(11,17,22,.8)", 5.5); ciz1("#f6f1e7", 2.8, "kara"); ciz1("#5ad1ff", 2.8, "deniz"); ciz1("#3f8cff", 2.8, "nehir"); }
       // noktalar sırayla numaralı; son nokta (bantların kaynağı) büyük
       ulC.textAlign = "center"; ulC.textBaseline = "middle"; ulC.font = "600 9px system-ui, sans-serif";
@@ -1703,12 +1760,19 @@ function baslat(J, resimler){
     const gun = a.reduce((t, y) => t + y.gun, 0), km = a.reduce((t, y) => t + y.km, 0), son = a[a.length - 1];
     if(!(gun < Infinity)) return {renk: "#888", bas: "Ulaşılamaz", alt: `${arac} · ${ay} · ${k + 1}. nokta` + (son.gun < Infinity ? "" : `, ${k}. noktadan yol yok`)};
     return {renk: "#f6f1e7", bas: ulGun(gun), alt: `${arac} · ${ay} · ${k + 1}. nokta · ${bin(Math.round(km/10)*10)} km` + (k > 1 ? ` · son ayak ${ulGun(son.gun)}` : "")}; }
+  // hücrede nehir varsa ayın akışı ve tekne hızı (en büyük debili kol kenarı)
+  function ulNehirSatir(i, ay){ const k = UL.nR ? UL.rn[i] : -1; if(k < 0) return ""; const e = UL.nTem[k]; if(e < 0) return "";
+    const S = ulNehirSure(ay), u = S.akis[e], km = UL.ne.km[e], r = UL.ne.rejim[UL.ne.kol[e]], Qm = UL.ne.q[e]*((r ? r[ay] : 100)/100);
+    const ak = `akış ~${virgul(u.toFixed(1))} m/s, debi ~${bin(Math.round(Qm))} m³/s`;
+    if(S.asagi[e] < Infinity) return `<p class="soluk">Nehir: ${ak}. Tekne akıntı yönünde ${bin(Math.round(km/S.asagi[e]))}, karşı yönde ${bin(Math.round(km/S.yukari[e]))} km/gün.</p>`;
+    const neden = Qm < ULJ.kurallar.nehir_q ? "debi düşük" : u > ULJ.kurallar.nehir_v_ust ? "akış çok hızlı (çağlayan)" : "donuk";
+    return `<p class="soluk">Nehir: ${ak}. Bu ay tekneye kapalı (${neden}).</p>`; }
   function ulasimSatirlari(lon, lat){ if(!ULJ || !UL) return "";
     const i = ulHucre(lon, lat); if(i < 0) return "";
     const s = UL.sinif[i], K = ULJ.kurallar, ay = ulAy(), satir = [];
     if(s >= 2){ const hz = K.araclar.filter(a => a !== "su").map(a => `${K.arac_ad[a].toLocaleLowerCase("tr-TR")} ${bin(Math.round(ulKaraHiz(a, ay)[i]))}`).join(", ");
       satir.push(kalem("Ulaşım", K.sinif_ad[s], `<p>${AYLAR[ay]} ayında günlük yol (km): ${hz}.</p>`
-        + (UL.nyon[i] ? `<p class="soluk">${(UL.bit2[i] >> ay) & 1 ? "Nehir bu ay tekneyle geçilir." : "Nehir bu ay tekneye kapalı (debi düşük ya da donuk)."}</p>` : "")
+        + ulNehirSatir(i, ay)
         + `<p class="soluk">Eğim çarpanı ${virgul(UL.egim[i].toFixed(2))}${(UL.bit[i] >> (12 + ay)) & 1 ? ", karlı ay" : ""}${(UL.bit[i] >> ay) & 1 ? ", yağışlı ay (çamur)" : ""}.</p>`
         + `<p><button type="button" class="dugme" data-ulbasla="1">Buradan başla</button></p>`, "#c9b98f")); }
     else satir.push(kalem("Ulaşım", s ? "Göl" : "Deniz", `<p>${(UL.bit2[i] >> ay) & 1 ? `${AYLAR[ay]} ayında açık su: yelkenli rüzgâr ve akıntıyla.` : `${AYLAR[ay]} ayında buzla kapalı.`}</p>`
@@ -2737,12 +2801,12 @@ function baslat(J, resimler){
       const sat = (renk, ad) => `<span class="lj-s"><i style="background:${renk}"></i>${ad}</span>`;
       let ic = "", not = "";
       if(g === "sure"){
-        ic = sat("#f6f1e7", "Yol: kara") + (ar === "su" ? sat("#3f8cff", "Yol: nehir") + sat("#5ad1ff", "Yol: deniz") : "");
+        ic = sat("#f6f1e7", "Yol: kara") + (ar === "su" ? sat("#3f8cff", "Yol: nehir") + sat("#5ad1ff", "Yol: deniz, göl") : "");
         const T = ulToplam(), yer = n => `${virgul(Math.abs(n.lat).toFixed(2))}°${n.lat >= 0 ? "K" : "G"} ${virgul(Math.abs(n.lon).toFixed(2))}°${n.lon >= 0 ? "D" : "B"}`;
         not = (ulNok.length ? (ulNok.length === 1 ? `Başlangıç ${yer(ulNok[0])}. ` : `${ulNok.length} nokta` + (T ? `, toplam ${T.gun < Infinity ? ulGun(T.gun) + ", " + bin(Math.round(T.km/10)*10) + " km" : "ulaşılamaz"} (ayaklar: ${T.ayak.map(y => y.gun < Infinity ? ulGun(y.gun) : "yol yok").join(", ")}). ` : ", hesaplanıyor. "))
             + `Her dokunuş yeni nokta; yol noktadan noktaya ayrı ayrı hesaplanır, noktaların yanında oraya varış süresi. Bir noktaya yeniden dokunmak onu kaldırır; geri al ve temizle alttaki kartta. `
           : "Haritaya dokunun: o nokta başlangıç olur; sonraki her dokunuş yeni nokta, yol noktadan noktaya hesaplanır. Araç alttaki kartta, ay cetvelde. ")
-          + `Günde ${K.kara.yaya.saat} saat yol (kara), yelkenli gece gündüz. ${ar === "su" ? `Karada yaya; denize ya da göle binmek ${K.binis} gün. Nehir teknesi akıntı yönünde ${K.nehir[0]}, karşı yönde ${K.nehir[1]} km/gün.` : ""}`
+          + `Günde ${K.kara.yaya.saat} saat yol (kara), yelkenli gece gündüz. ${ar === "su" ? `Karada yaya; tekneye ya da gemiye binmek ${K.binis} gün (nehirden denize geçişte gemi değişimi de). Tekne nehrin kendi kolunu izler; hızı akış hızından (debi ve yatak eğimi): akıntı yönünde hızlı, karşı yönde çekme yolunda yavaş, akışı ${virgul(K.nehir_v_ust.toFixed(0))} m/s'yi aşan kesim ve debisi ${K.nehir_q} m³/s altı ay kapalı. Göllerde de yelkenli.` : ""}`
 ; }
       else if(g === "gecis"){ const e = UL_HIZ_ESIK;
         ic = UL_HIZ.map((c, k) => sat(`rgb(${c.join(",")})`, k === 0 ? `${e[0]} km/gün altı` : k === UL_HIZ.length - 1 ? `${e[k-1]}+ km/gün` : `${e[k-1]}-${e[k]}`)).join("");
@@ -3733,7 +3797,8 @@ function baslat(J, resimler){
     ulasim: {hazir: () => !!UL,
       sure: (arac, ay, kaynak, hedefler) => { let r = null; const g = ulDijkstra(arac, ay, kaynak, d => { r = hedefler.map(h => d[h]); }); while(!g.next().done); return r; },
       nokta: i => [UL.lon[i % UL.w], UL.lat[(i / UL.w) | 0]], sinif: (lon, lat) => { const i = ulHucre(lon, lat); return i < 0 ? -1 : UL.sinif[i]; }, cizgi: () => !ulCv.hidden, noktalar: () => ulNok.length, hucre: (lon, lat) => ulHucre(lon, lat), toplam: () => { const T = ulToplam(); return T && {gun: T.gun, km: T.km, ayak: T.ayak.map(y => y.gun)}; },
-      ayak: (arac, ay, a, b) => { let r = null; const g = ulDijkstra(arac, ay, a, (d, o) => { r = ulZincir(d, o, b, arac, ay); }, b); while(!g.next().done); return r && r.gun; }}};
+      ayak: (arac, ay, a, b) => { let r = null; const g = ulDijkstra(arac, ay, a, (d, o, oe) => { r = ulZincir(d, o, b, arac, ay, oe); }, b); while(!g.next().done); return r && r.gun; },
+      rota: (arac, ay, a, b) => { let r = null; const g = ulDijkstra(arac, ay, a, (d, o, oe) => { r = ulZincir(d, o, b, arac, ay, oe); }, b); while(!g.next().done); return r; }}};
 }
 
 /* Klimagram (2 Aralik, arayuz yenileme 2. asama; sahibi B'yi secti): iki panel,
