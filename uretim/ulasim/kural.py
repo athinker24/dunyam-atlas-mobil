@@ -154,6 +154,10 @@ def tekne_kmgun(u, asagi):
     """Tekne yer hızı km/gün; u akış hızı m/s, asagi True akıntı yönünde."""
     return _yer_hizi(u, -1.0 if asagi else 1.0, nehir_guc()) * 3.6 * NEHIR_SAAT
 DON_C = 0.0               # VARSAYIM: aylık ortalama hava sıcaklığı bunun altında nehir ve göl donuk
+# Tekne ve gemi kipinde karada hız: yayanın üçte biri (21 Aralık; sahibi görselle sorulan üç seçenekten "C: Nehirde kal":
+# rota karaya yalnız nehre ulaşmak ya da kapalı kesimi aşmak için çıkar; tekne ve yük karadan taşınır). VARSAYIM; önce
+# yaya hızıydı ve akıntıya karşı rotalar çoğunlukla yürüyordu (büyük 12 kolda nehir payı %43, bununla %72).
+SU_KARA = 1.0 / 3.0
 BINIS = 1.0               # VARSAYIM: karadan denize ya da göle geçişte gün (tekne bulma, yükleme; liman yok)
 KORIDOR_KAYNAK = 400      # koridor hesabında rastgele kara noktası
 KORIDOR_PAY = 0.05        # VARSAYIM: en hızlı yoldan bu kadar uzun süren yollar da koridordadır
@@ -174,7 +178,7 @@ def kurallar_json(AY):
     return {"araclar": ARACLAR, "arac_ad": ARAC_AD, "sinif": SINIF, "sinif_ad": SINIF_AD, "ortu": ORTU, "kara": KARA,
             "islak": ISLAK, "islak_mm": ISLAK_MM, "nehir_q": NEHIR_Q, "nehir_n": NEHIR_N, "derin": [DERIN_K, DERIN_U],
             "nehir_egim_alt": NEHIR_EGIM_ALT, "nehir_saat": NEHIR_SAAT, "nehir_guc": nehir_guc(), "nehir_v_ust": NEHIR_V_UST,
-            "don_c": DON_C, "binis": BINIS, "deniz": AY["deniz"]}
+            "don_c": DON_C, "binis": BINIS, "su_kara": SU_KARA, "deniz": AY["deniz"]}
 
 
 class Hucreler:
@@ -221,15 +225,16 @@ class Hucreler:
         return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ayar.json"), encoding="utf-8"))["deniz"]
 
     def kara_hiz(self, arac, ay):
-        """Kara hücresinin hızı, km/gün (su aracında karada yaya)."""
+        """Kara hücresinin hızı, km/gün (su aracında karada yayanın SU_KARA katı)."""
         K = KARA["yaya" if arac == "su" else arac]
+        sk = SU_KARA if arac == "su" else 1.0
         f = np.zeros(len(self.sinif))
         for k, v in ORTU.items():
             f[self.sinif == SINIF_KOD[k]] = v
         f[self.sinif == SINIF_KOD["buz"]] = K["buz"]
         islak = (self.bit >> ay) & 1; kar = (self.bit >> (12 + ay)) & 1
         f = f * np.where(islak == 1, ISLAK, 1.0) * np.where(kar == 1, K["kar"], 1.0)
-        return K["kmh"] * K["saat"] * f * self.egim
+        return K["kmh"] * sk * K["saat"] * f * self.egim
 
     def nehir_kenar(self, ay):
         """Ayın nehir kenarları (yalnız su aracı). Döner: kaynak, hedef (düğüm; nehir düğümü N + k), süre gün.

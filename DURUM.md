@@ -12,8 +12,12 @@ kolun hücre sırasıyla gider, rota çizgisi kolun eğrisini izler. Akış hız
 ~1 m/s); tekne hızı akış hızından (sabit güçlü çekme ya da kürek; Ren çekme teknesine ayarlı): akıntı yönünde ortanca 70,
 karşı 24 km/gün. Debi 100 m³/s altı, akış 3 m/s üstü (çağlayan) ve donuk ay kapalı. Göller ızgarada korunur (65 gölün
 hepsi), nehir ağzı ve göl çıkışı göle bağlı; nehirden denize geçiş gemi değişimi (1 gün). Deniz kuralı değişmedi (CLIWOC
-yelkenlisi). Test 78/78; tarayıcı ve üretici tekne rotalarında da aynı süre (46 denetim süresi, 14'ü kol boyunca).
-Bilinen: akıntıya karşı yolculukta kıvrımlı nehir düz yürüyüşten yavaşsa rota yürür; büyük menderesi karadan kestirebilir;
+yelkenlisi). Tarayıcı ve üretici tekne rotalarında da aynı süre (46 denetim süresi, 14'ü kol boyunca).
+Sahibi rotanın "bazen karaya kaydığını" söyledi; nedenler (kapalı kesim, yürümenin çekilmekten hızlı olması) görselle
+sorulunca "C: Nehirde kal" ve "Evet, göster" seçti: tekne kipinde kara hızı yayanın üçte biri (rota nehirde kalır), kartta
+ayak başına karadaki yolun nedeni (nehir donuk, debi düşük, çağlayan, kestirme, nehre ya da kıyıya varış), haritada ayın
+kapalı kesimleri kesik gri. Bedeli: donuk aylarda tekne yolculuğu çok uzar (örnek 650 km: Ağustos 19, Nisan 192 gün). Test 79/79.
+Bilinen: büyük menderesi karadan kestirebilir;
 bazı büyük nehirlerin yayladan denize indiği son kesim çağlayan sayılıp kapalı. Ayrıntı `uretim/ulasim/README.md` "Nehir".
 
 ## Ulaşım düzeni (21 Aralık, dal `ulasim-gorunum`; 21 Aralık'ta main'e alındı)

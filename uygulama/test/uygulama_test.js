@@ -242,6 +242,10 @@ const RENK = async () => { const A = window.__atlas, a = [];
           const r = await p.evaluate(([a, y, s, h]) => window.__atlas.ulasim.sure(a, +y, +s, h), [arac, ay, kaynak, l.map(d => d.hedef)]);
           l.forEach((d, j) => { enFark = Math.max(enFark, Math.abs(r[j] - d.gun) / Math.max(d.gun, 1e-9)); }); }
         denetle("Ulasim: tarayici sureleri ureticinin denetim sureleriyle ayni", den.length >= 16 && enFark < 1e-4, `${den.length} sure, en buyuk goreli fark ${enFark.toExponential(1)}`);
+        // Tekne (21 Aralik, sahibi "C: Nehirde kal", "Evet, göster"): karadaki yolun nedeni ayakta yazar; kapali kesim sayisi aya gore
+        const tn = await p.evaluate(() => { const U = window.__atlas.ulasim, a = U.hucre(13.72, 53.28), b = U.hucre(11.6, 48.03), n = U.rota("su", 3, a, b), g = U.rota("su", 7, a, b);
+          return {nis: Math.round(n.gun), agu: Math.round(g.gun), donuk: Math.round(n.neden.donuk || 0), kNis: U.kapali(3), kAgu: U.kapali(7)}; });
+        denetle("Ulasim: tekne karada nedeni tutar, Nisan'da donuk nehir, kapali kesim Agustos'ta az", tn.donuk > 50 && tn.nis > tn.agu && tn.kNis > tn.kAgu && tn.kAgu > 0, JSON.stringify(tn));
         // Rota (21 Aralik, sahibi "D: Bant yok"): dokunus nokta koyar (balon ve kart acilmaz), yol noktadan noktaya; alttaki kartta
         // toplam, Geri al, Temizle; noktaya yeniden dokunmak kaldirir; ay cetveli ulasimin ayini secer
         const ks = [[10, 40], ...[3, 5, 7, 9, 2, 4, 11, 13].flatMap(d => [[10 + d, 40], [10 + d, 38], [10 + d, 42], [10 - d, 40]])];

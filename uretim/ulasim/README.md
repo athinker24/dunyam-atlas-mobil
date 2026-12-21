@@ -86,10 +86,21 @@ Yıllık debiyle çağlayan sayılan kol 22.283 km. Dünyam'ın kıtası Dünya'
 denize dik iner (örnek: en uzun kollardan biri 2.800 km'de 40 m düşüp son 300 km'de ~950 m iniyor); ağzın önündeki bu
 kesim tekneye kapalı, gemi oradan nehre giremez (Kongo'nun ağız çağlayanları gibi).
 
-Tekne en hızlı yolu seçer: büyük bir menderes kıvrımını karadan kestirmek (iki gün yürüyüş, bir gün biniş) kıvrımı
-dolaşmaktan kısaysa öyle gider; akıntıya karşı yolculukta kıvrımlı nehir düz yürüyüşten yavaşsa yürür.
+**Karada tekne** (21 Aralık, sahibi görselle sorulan üç seçenekten "C: Nehirde kal"). "Nehir ve yelkenli" aracında
+kara hızı yayanın üçte biri (`kural.SU_KARA`, VARSAYIM: tekne ve yük karadan taşınır). Önce yaya hızıydı ve akıntıya karşı
+yolculukta kıvrımlı nehirde çekilmek düz yürümekten yavaş kaldığı için rota sık sık karaya kayıyordu: 12 büyük kolda 24
+rotada nehirde geçen yol payı akıntı yönünde 0,72 ve karşı yönde 0,43 (Nisan); üçte birle 0,77 ve 0,72, Ağustos'ta 0,94
+ve 0,80. Rota artık karaya yalnız nehre ya da kıyıya varmak, kapalı kesimi aşmak ya da kısa bir kıvrımı kesmek için
+çıkar. Bedeli: nehirler donukken (kışın, kuzeyde ilkbaharda) kara yolu çok yavaşlar; örnek bir 650 km'lik yukarı yolculuk
+Ağustos'ta 19, Nisan'da 192, Ocak'ta 249 gün. Karada yolculuk için Yaya, Atlı ya da Kervan seçilir.
 
-**Deniz** (yalnız "Nehir ve yelkenli"; karada yaya). Yelkenli hızı rüzgâr hızı ve rüzgâra göre rota açısından:
+Kartta her ayağın karada geçen yolu nedenine göre yazılır: kara adımının iki ucu açık nehir hücresiyse "kestirme"
+(kıvrımı kesmek); değilse adımın çevresine (±3 hücre, ~40 km) bakılır: açık nehir varsa "nehre ya da kıyıya varış",
+çevredeki nehirlerin hepsi bu ay kapalıysa en çok görülen neden ("nehir donuk", "debi düşük", "çağlayan"), nehir yoksa
+varış. 5 km altındaki pay yazılmaz. Haritada ayın kapalı kesimleri koyu kılıf üstünde seyrek gri kesik çizgiyle çizilir
+(Nisan 12.543, Ağustos 9.712 kenar; Ağustos'takilerin çoğu debisi 100 m³/s altındaki küçük kollar).
+
+**Deniz** (yalnız "Nehir ve yelkenli"; karada yayanın üçte biri). Yelkenli hızı rüzgâr hızı ve rüzgâra göre rota açısından:
 v = k0 + k1·W + k2·W·cosθ + k3·W·cos2θ + k4·W² (km/gün; θ = 0 rüzgâra karşı, W 9 m/s'de kırpılır), üstüne rota
 yönündeki akıntı eklenir; alt sınır 24 km/gün (VARSAYIM, rüzgârsızlıkta kürek ve sürüklenme), süre = km / (v × 0,85).
 Katsayılar CLIWOC 2.1 gemi jurnallerinde (1750-1854; 246.660 ardışık gün çifti) NCEP aylık iklimsel rüzgârına uyduruldu:
