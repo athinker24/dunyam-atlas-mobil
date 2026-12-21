@@ -9,7 +9,7 @@ yağış Clausius-Clapeyron ile %7/K azalır) BAS yıl sürer, sonra buzul doru�
 iklimde ERIME yıl (buz çekiliyor mu).
 
     python uretim/buzul/kita_buzu.py            # bütün senaryolar, 4 süreç
-Çıktı: uretim/buzul/_kita_<ad>.npz (H doruk sonu, Hmax, H bugün), uretim/buzul/kita_buzu.png (karşılaştırma).
+Çıktı: uretim/buzul/_kita_<ad>.npz (H doruk sonu, Hmax, H bugün), uretim/buzul/gorsel/kita_buzu<ek>.png (karşılaştırma).
 """
 import os, sys
 import numpy as np
@@ -74,7 +74,6 @@ def bugun_sifirdan(ek, yil=15000):
 
 def ciz_liste(liste, cikti):
     """liste: [(npz adı, başlık), ...] -> karşılaştırma görseli."""
-    global SENARYO, EK
     from PIL import Image, ImageDraw, ImageFont
     paf = []
     f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 16)

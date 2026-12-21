@@ -71,7 +71,9 @@ ve yol yok: Dünyam'da insan altyapısı hiç tanımlı değil.
    kenar süreleriyle (Akdeniz) ve CLIWOC gemi hızlarıyla karşılaştırma.
 2. Dünyam'ın aylık sürtünme yüzeyleri (araç başına) ve deniz için aylık rüzgâr ve akıntı alanı: `uretim/ulasim/`.
 3. Uygulama: geçilebilirlik haritası (sabit), telefonda anlık en ucuz yol (dokunulan noktadan süre haritası; iki nokta
-   arası yol), önceden üretilmiş doğal koridor haritası.
+   arası yol), önceden üretilmiş doğal koridor haritası. 20-21 Aralık'ta sahibinin isteğiyle değişti: süre haritası
+   kaldırıldı ("D: Bant yok"); rota sahibinin koyduğu noktalar arasında ayak ayak, ay cetvelde, araç alttaki kartta
+   (`uretim/ulasim/README.md` "Uygulama").
 
 ## 7. Kaynaklar
 

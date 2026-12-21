@@ -142,7 +142,7 @@ python uretim/buzul/izler.py && (cd uretim/buzul && python izler_ciz.py)
 
 ## Kıta buzunun yayılımı (6 Aralık, deney)
 
-`uretim/buzul/kita_buzu.py` → `uretim/buzul/kita_buzu.png`. Buzul geçmişinin kütle dengesi ve sığ buz akışı (`uretim/buzul/buzul.py`; PDD,
+`uretim/buzul/kita_buzu.py` → `uretim/buzul/gorsel/kita_buzu.png`. Buzul geçmişinin kütle dengesi ve sığ buz akışı (`uretim/buzul/buzul.py`; PDD,
 Glen yasası) olduğu gibi; buzul doruğu iklimi -6 °C ve eğiklik 22° (`_iklim_6e22.npz`), deniz -120 m. Izgara hız için
 ~0,53° (0,18°'de 62 bin yıl 6 saati aşıyordu).
 

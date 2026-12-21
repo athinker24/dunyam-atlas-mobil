@@ -163,7 +163,7 @@ def main():
                 Image.fromarray(p).save(yol + ".png", optimize=True)
             O.dosemele(yk, z, "yuk", yaz_png)
         bilgi[z] = {"kara_payi": round(float(kara.mean()), 4)}
-        print("z%d: %dx%d kara %.3f abartma %.1f" % (z, W, H, kara.mean(), abart))
+        print("z%d: %dx%d kara %.3f abartma %.1f" % (z, W, H, kara.mean(), 2.0 * (2.0 ** ((4 - z) * 0.6))))
     with open(os.path.join(O.VERI, "zemin.json"), "w", encoding="utf-8") as f:
         json.dump({"zemin_ust": UST, "yuk_ust": YUK_UST, "yuk_ofset": 12000, "seviyeler": bilgi,
                    "kaynak": "ETOPO 2022 60s yüzey (NOAA NCEI); Natural Earth 10m kara ve göller"}, f, ensure_ascii=False)
