@@ -3,7 +3,7 @@
 Son güncelleme: 21 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Ulaşım düzeni (21 Aralık, dal `ulasim-gorunum`; main'e alınmadı)
+## Ulaşım düzeni (21 Aralık, dal `ulasim-gorunum`; 21 Aralık'ta main'e alındı)
 
 Sahibi: "görüntü olarak çok aklıma yatmadı, erişilebilirlik olarak da sıkıntılı kullanımı. Ay değiştirmek sorun oluyor,
 nokta koyduktan sonra kaldırmak sorun oluyor, ... gelen şey her yeri kaplıyor". Süre bantları kaldırıldı (görselle
