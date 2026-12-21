@@ -11,6 +11,11 @@ sorulan dört seçenekten "D: Bant yok"); haritanın altında kart (toplam, ayak
 ulaşımda; noktaya dokunmak kaldırır; dokunuş balon ya da iklim kartı açmaz. Test 78/78. Önizleme
 `ulasim-gorunum-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`. Ayrıntı `uretim/ulasim/README.md` "Uygulama".
 
+Açık (sahibi: "Buna sonra bakarız"): rota kıyı yerine dağdan geçiyor. Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
+10 km/gün (orman 0,3 × 2/3), açık yayla eğimle bile 20-30 km/gün (2-12°D, 33-41°K ölçüldü). Seçenekler: yağışlı ay
+cezasını kapalı örtüde uygulamamak (kıyı ormanı 15 km/gün) ya da orman çarpanını yükseltmek (kaynaksız VARSAYIM); ikisi
+de görselle sorulacak.
+
 ## main'de: ulaşım katmanı (20 Aralık, sahibi "Maine al"; dal `ulasim`)
 
 Sahibi: "yürüyüş hesaplama olayı ... Ona bakalım. Direkt yapma ama"; kararlar (araçlar hepsi, görünümler hepsi, aylık,
