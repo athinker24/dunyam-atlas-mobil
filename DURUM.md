@@ -3,7 +3,7 @@
 Son güncelleme: 21 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
-## Tekne rotası (21 Aralık, dal `tekne-rota`; main'e alınmadı)
+## Tekne rotası (21 Aralık, dal `tekne-rota`; 22 Aralık'ta main'e alındı)
 
 Sahibi: "Ulaşım sekmesinde tekne gemi olayının daha iyi çalışmasını sağlayalım. Her nehre akış yönüne göre ve akış hızına
 göre dönemin şartlarına uygun şekilde bir hız yapalım. Aynı zamanda bunlar gerçekten nehir kolunu takip etsin, göllerde
