@@ -78,6 +78,10 @@ ve yol yok: Dünyam'da insan altyapısı hiç tanımlı değil.
    bir hız yapalım. Aynı zamanda bunlar gerçekten nehir kolunu takip etsin, göllerde vesaire de çalışsın"): sabit ORBIS
    hızları yerine debi ve yatak eğiminden akış hızı (Manning), akış hızından çekme ya da kürekle yer hızı; tekne
    `su.json` kolunun kendi hücre sırasıyla gider, göl ve deniz bağları kolun ucunda (`uretim/ulasim/README.md` "Nehir").
+   Sonra (21-22 Aralık, sahibinin görselle seçtikleri): tekne kipinde kara hızı yayanın üçte biri ("C: Nehirde kal"),
+   kartta karaya çıkışın nedeni ve haritada kapalı kesimler ("Evet, göster"); akış hızı süreklilikle (genişlik debiden,
+   derinlik eğimden çözülür), çünkü elle çizilmiş arazinin basamakları ovadaki nehirleri çağlayan yapıyordu.
+5. Doğal koridor görünümü (22 Aralık, "A: Bant, karartılmış zemin"): veri aynı, kara karartılır, yoğunluk magma rampasıyla.
 
 ## 7. Kaynaklar
 
