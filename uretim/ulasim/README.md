@@ -122,6 +122,11 @@ birbirine 1200 km'den yakın 7652 çift; her çift için d_a(x) + d_b(x) ≤ 1,0
 1, 4, 7, 10. aylarının ortalaması. Görüntü sayının %99,5 değerine bölünür. Geniş bant = yolların sık geçtiği berzah, geçit,
 açık kuşak; tek bir yol değil.
 
+Uygulamada (22 Aralık, sahibi görselle sorulan seçeneklerden "A: Bant, karartılmış zemin") bütün kara karartılır ve
+yoğunluk magma rampasıyla çizilir (koyu mor, kırmızı, turuncu, açık sarı; değer^0,6); önceki sarı-turuncu bant aynı
+tonlardaki araziyle karışıyordu. Seçilmeyen seçenek: her çiftin tek en ucuz yolunu saymak (eşit yollar arasında seçim
+için maliyete σ = 0,25 log-normal gürültü) yol ağı gibi çizgiler veriyordu; sahibi bantı tuttu.
+
 ## Uygulama
 
 `Ulaşım` katmanı (kadranda İnsan grubunda) üç görünüm: rota, geçilebilirlik, doğal koridorlar. Rotada her dokunuş

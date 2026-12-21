@@ -1,7 +1,12 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 21 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
+
+## Doğal koridor görünümü (22 Aralık, dal `koridor-gorunum`; main'e alınmadı)
+
+Sahibi: "Doğal koridorlar görünümünü daha okunabilir hale getirelim". Görselle sorulan üç seçenekten "A: Bant,
+karartılmış zemin": veri aynı, kara karartılır, yoğunluk magma rampasıyla. Yalnız uygulama değişti; test 79/79.
 
 ## Tekne rotası (21 Aralık, dal `tekne-rota`; 22 Aralık'ta main'e alındı)
 
