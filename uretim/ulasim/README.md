@@ -72,17 +72,20 @@ açık kuşak; tek bir yol değil.
 
 ## Uygulama
 
-`Ulaşım` katmanı (kadranda İnsan grubunda) dört görünüm: süre ve yol, geçilebilirlik, doğal koridorlar. Süre ve yolda
-her dokunuş numaralı yeni bir nokta olur (sahibi, 20 Aralık: "Süre ve yol katmanındaki çizgiler benim koyduğum noktalardan
-teker teker hesaplansın"): yol ardışık iki nokta arasında ayrı ayrı en hızlı yoldur, toplam süre ve km ayakların
-toplamıdır, çağrıda noktaya kadarki toplam ve son ayak, katman levhasında ayakların listesi; renkli bantlar son noktadan
-her hücreye süre (yeni noktanın ayağı bir önceki noktanın bantlarından hemen çıkar; araç ya da ay değişince ayaklar
-hedefte duran aramalarla yeniden hesaplanır). Levhada "Son noktayı kaldır" ve "Noktaları kaldır"; yol çizgisi kara,
-nehir, deniz parçalarına göre renkli. Öbür görünümler:
-geçilebilirlik (seçili araç ve ayın günlük yolu), doğal koridorlar. Araç ve ay seçicisi katman levhasında; ayrıntı kartında
-"Buradan başla" (noktaları silip oradan başlar). Hesap dilimli iş kuyruğunda (her 40 bin düğümde bir), arayüz donmaz. Bulutta CPU 4 kat yavaşlatılınca bir
-süre haritası yaya 0,9 s, atlı 0,8 s, kervan 0,7 s, nehir ve yelkenli 6,6 s (bütün denizi tarıyor); telefonda gözle
-doğrulanmadı.
+`Ulaşım` katmanı (kadranda İnsan grubunda) üç görünüm: rota, geçilebilirlik, doğal koridorlar. Rotada her dokunuş
+numaralı yeni bir nokta olur (sahibi, 20 Aralık: "Süre ve yol katmanındaki çizgiler benim koyduğum noktalardan teker teker
+hesaplansın"): yol ardışık iki nokta arasında ayrı ayrı en hızlı yoldur (Dijkstra, hedefte durur), toplam süre ve km
+ayakların toplamıdır; noktaların yanında oraya varış süresi. Yol çizgisi kara, nehir, deniz parçalarına göre renkli.
+
+21 Aralık düzeni (sahibi: "görüntü olarak çok aklıma yatmadı, erişilebilirlik olarak da sıkıntılı kullanımı. Ay
+değiştirmek sorun oluyor, nokta koyduktan sonra kaldırmak sorun oluyor, ... gelen şey her yeri kaplıyor"): süre bantları
+kaldırıldı (görselle dört seçenek, sahibi "D: Bant yok"); dokunuş balon ve iklim kartı açmaz; haritanın altında kart
+(toplam süre ve km, ayaklar, "Geri al", "Temizle", araç seçici); ay, iklim katmanlarındaki ay cetvelinden (oynat ayları
+döndürür; "Yıl" yok); bir noktaya yeniden dokunmak onu kaldırır, çift dokunuş son eylemi geri alıp yakınlaşır.
+Geçilebilirlikte kart yalnız araç seçer; doğal koridor yıl boyu yaya olduğu için kartsız ve cetvelsiz. Ayrıntı kartında
+"Buradan başla" (noktaları silip oradan başlar). Hesap dilimli iş kuyruğunda (her 40 bin düğümde bir), arayüz donmaz.
+Bulutta CPU 4 kat yavaşlatılınca dört noktalı (üç ayaklı) bir rotanın yeniden hesabı yaya 1,3 s, nehir ve yelkenli 4,5 s;
+telefonda gözle doğrulanmadı.
 
 Veri: `ulasim_a.png` (R sınıf, G eğim çarpanı × 255, B nehir akış yönü 1-8), `ulasim_b.png` (24 bit: bit m yağışlı ay,
 bit 12+m karlı ay), `ulasim_c.png` (R, G 12 bit: karada nehir o ay geçilir, suda o ay açık; B debi sınıfı),

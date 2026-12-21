@@ -230,7 +230,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         denetle("ayrinti kartinda Dogal tehlikeler bolumu", /Doğal tehlikeler/.test(tk), tk.slice(tk.indexOf("Doğal tehlikeler"), tk.indexOf("Doğal tehlikeler") + 80));
         await p.goBack({ waitUntil: "commit" }).catch(() => {}); await bekle(500);
       }
-      // Ulasim (20 Aralik): Python denetim sureleri ile tarayicidaki Dijkstra ayni; dokununca sure haritasi, ikinci dokunusta yol
+      // Ulasim (20 Aralik): Python denetim sureleri ile tarayicidaki Dijkstra ayni
       if (await p.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Ulaşım"))) {
         await p.keyboard.press("Escape"); await bekle(300);
         await p.evaluate(() => { const k = document.querySelector("#cagri .c-kapat"); if (k && !document.querySelector("#cagri").hidden) k.click(); }); await bekle(300);
@@ -242,21 +242,38 @@ const RENK = async () => { const A = window.__atlas, a = [];
           const r = await p.evaluate(([a, y, s, h]) => window.__atlas.ulasim.sure(a, +y, +s, h), [arac, ay, kaynak, l.map(d => d.hedef)]);
           l.forEach((d, j) => { enFark = Math.max(enFark, Math.abs(r[j] - d.gun) / Math.max(d.gun, 1e-9)); }); }
         denetle("Ulasim: tarayici sureleri ureticinin denetim sureleriyle ayni", den.length >= 16 && enFark < 1e-4, `${den.length} sure, en buyuk goreli fark ${enFark.toExponential(1)}`);
-        // ekranda kalan iki kara noktasi (tehlike denetiminin noktasi ve dogusunda bir kara hucresi)
-        const ks = [[10, 40], ...[3, 5, 7, 9, 2, 4].flatMap(d => [[10 + d, 40], [10 + d, 38], [10 + d, 42], [10 - d, 40]])];
-        const kp = []; for (const [lo, la] of ks) if (kp.length < 2 && await p.evaluate(([lo, la]) => window.__atlas.ulasim.sinif(lo, la), [lo, la]) >= 2) kp.push(await ekr(lo, la));
-        const [n1, n2] = kp;
-        await p.mouse.click(n1.x, n1.y); await p.waitForFunction(() => window.__atlas.ulasim.sonuc(), null, { timeout: 30000 }).catch(() => {});
-        await p.mouse.click(n2.x, n2.y); await bekle(1200);
-        const us = await p.evaluate(() => ({ s: window.__atlas.ulasim.sonuc(), c: window.__atlas.ulasim.cizgi(), t: document.querySelector("#cagri").textContent, alt: document.querySelector("#hud-alt").textContent }));
-        denetle("Ulasim: dokunulan noktadan sure haritasi, ikinci dokunusta gun ve km", !!us.s && us.c && /\d+ gün/.test(us.t) && /km/.test(us.t) && /bantlar/.test(us.alt), JSON.stringify(us).slice(0, 160));
-        // ucuncu nokta: yol noktadan noktaya; toplam ayaklarin toplami, her ayak dogrudan aramayla ayni
-        const kp3 = []; for (const [lo, la] of ks) if (kp3.length < 3 && await p.evaluate(([lo, la]) => window.__atlas.ulasim.sinif(lo, la), [lo, la]) >= 2) kp3.push([lo, la]);
-        const n3 = await ekr(...kp3[2]); await p.mouse.click(n3.x, n3.y);
-        await p.waitForFunction(() => { const T = window.__atlas.ulasim.toplam(); return T && T.ayak.length === 2; }, null, { timeout: 30000 }).catch(() => {});
+        // Rota (21 Aralik, sahibi "D: Bant yok"): dokunus nokta koyar (balon ve kart acilmaz), yol noktadan noktaya; alttaki kartta
+        // toplam, Geri al, Temizle; noktaya yeniden dokunmak kaldirir; ay cetveli ulasimin ayini secer
+        const ks = [[10, 40], ...[3, 5, 7, 9, 2, 4, 11, 13].flatMap(d => [[10 + d, 40], [10 + d, 38], [10 + d, 42], [10 - d, 40]])];
+        const kp = []; for (const [lo, la] of ks) { if (kp.length >= 3) break; if (await p.evaluate(([lo, la]) => window.__atlas.ulasim.sinif(lo, la), [lo, la]) < 2) continue;
+          const e = await ekr(lo, la); if (kp.every(q => Math.hypot(q.e.x - e.x, q.e.y - e.y) > 60)) kp.push({ L: [lo, la], e }); }
+        const tik = async q => { await p.mouse.click(q.e.x, q.e.y); await bekle(450); };
+        const kart = () => p.evaluate(() => ({ g: !document.querySelector("#ul-kart").hidden, t: document.querySelector("#ul-kart").textContent.replace(/\s+/g, " "),
+          n: window.__atlas.ulasim.noktalar(), T: window.__atlas.ulasim.toplam(), cagri: !document.querySelector("#cagri").hidden, c: window.__atlas.ulasim.cizgi() }));
+        await tik(kp[0]); const k1 = await kart();
+        await tik(kp[1]); await p.waitForFunction(() => { const T = window.__atlas.ulasim.toplam(); return T && T.ayak.length === 1; }, null, { timeout: 30000 }).catch(() => {});
+        const k2 = await kart();
+        denetle("Ulasim: dokunus nokta koyar, balon acilmaz, kartta gun ve km", k1.g && k1.n === 1 && !k1.cagri && /Başlangıç/.test(k1.t) && k2.n === 2 && k2.c && /gün/.test(k2.t) && /km/.test(k2.t) && !k2.cagri,
+          JSON.stringify({ k1: k1.t.slice(0, 60), k2: k2.t.slice(0, 80) }));
+        await tik(kp[2]); await p.waitForFunction(() => { const T = window.__atlas.ulasim.toplam(); return T && T.ayak.length === 2; }, null, { timeout: 30000 }).catch(() => {});
         const T3 = await p.evaluate(() => ({ T: window.__atlas.ulasim.toplam(), n: window.__atlas.ulasim.noktalar() }));
-        const ayk = await p.evaluate(([a, b, c]) => { const U = window.__atlas.ulasim, h = (lo, la) => U.hucre(lo, la); return [U.ayak("yaya", 3, h(...a), h(...b)), U.ayak("yaya", 3, h(...b), h(...c))]; }, kp3);
+        const h = await p.evaluate(L => L.map(l => window.__atlas.ulasim.hucre(...l)), kp.map(q => q.L));
+        const ayk = await p.evaluate(h => { const U = window.__atlas.ulasim; return [U.ayak("yaya", 3, h[0], h[1]), U.ayak("yaya", 3, h[1], h[2]), U.ayak("yaya", 3, h[0], h[2])]; }, h);
         denetle("Ulasim: ucuncu dokunus yeni nokta, toplam sure ayaklarin toplami", T3.n === 3 && !!T3.T && Math.abs(T3.T.gun - ayk[0] - ayk[1]) < 1e-6 * Math.max(1, T3.T.gun), JSON.stringify({ T3, ayk }));
+        await tik(kp[1]); await p.waitForFunction(() => { const T = window.__atlas.ulasim.toplam(); return T && T.ayak.length === 1; }, null, { timeout: 30000 }).catch(() => {});
+        const kS = await kart();
+        await p.evaluate(() => document.querySelector("#ul-geri").click()); await bekle(300); const kG = await kart();
+        await p.evaluate(() => document.querySelector("#ul-temizle").click()); await bekle(300); const kT = await kart();
+        denetle("Ulasim: noktaya dokunmak kaldirir (ayak yeniden), Geri al ve Temizle", kS.n === 2 && kS.T && Math.abs(kS.T.gun - ayk[2]) < 1e-6 * Math.max(1, ayk[2]) && kG.n === 1 && kT.n === 0,
+          JSON.stringify({ s: kS.n, sT: kS.T && kS.T.gun, a: ayk[2], g: kG.n, t: kT.n }));
+        const cv = await p.evaluate(() => { const b = document.querySelector('#cetvel button[data-d="0"]'), r = b.getBoundingClientRect();
+          b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 7 }));
+          b.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 7 }));
+          return { z: !document.querySelector("#zaman").hidden, yil: getComputedStyle(document.querySelector('#cetvel button[data-d="-1"]')).display, alt: document.querySelector("#hud-alt").textContent }; });
+        await p.evaluate(() => { const b = document.querySelector('#cetvel button[data-d="3"]'), r = b.getBoundingClientRect();
+          b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 8 }));
+          b.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 8 })); });
+        denetle("Ulasim: ay cetveli ulasimin ayini secer, Yil yok", cv.z && cv.yil === "none" && /ocak/.test(cv.alt), JSON.stringify(cv));
         await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500);
         await p.evaluate(() => document.querySelector('[data-ulgor="koridor"]').click()); await bekle(800);
         const kr = await p.evaluate(() => document.querySelector("#hud-alt").textContent);

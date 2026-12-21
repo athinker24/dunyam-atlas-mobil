@@ -3,7 +3,7 @@
 
     python uretim/ulasim/ulasim.py        # ~3 dk; önce gercek/uret/ulasim_ayar.py (ayar.json), kaya, bitki, gorunum, su
 
-Uygulama dokunulan noktadan süre haritasını ve iki nokta arası yolu telefonda kendisi hesaplar (app.js, ulasim
+Uygulama konan noktalar arasındaki yolu telefonda kendisi hesaplar (app.js, ulasim
 bölümü); bu betik onun okuduğu hücre özelliklerini 1/8° ızgarada üretir, aynı kuralla doğal koridorları önceden
 hesaplar. Kurallar kural.py'de (Python) ve app.js'te (aynı formüller); data/ulasim.json'daki "denetim" süreleri
 uygulama testinde JS hesabıyla karşılaştırılır.

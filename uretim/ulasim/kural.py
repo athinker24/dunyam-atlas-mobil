@@ -84,7 +84,7 @@ def en_kisa(G, kaynak, hedef=None):
 # ---------------------------------------------------------------------------------------------------------------
 # Kara ve Dünyam hücreleri
 # ---------------------------------------------------------------------------------------------------------------
-ADIM = 0.125              # derece; uygulama dokunulan noktadan bu ızgarada en ucuz yolu hesaplar
+ADIM = 0.125              # derece; uygulama konan noktalar arasında bu ızgarada en ucuz yolu hesaplar
 ARACLAR = ["yaya", "atli", "kervan", "su"]
 ARAC_AD = {"yaya": "Yaya", "atli": "Atlı", "kervan": "Yük kervanı", "su": "Nehir ve yelkenli (karada yaya)"}
 SINIF = ["deniz", "gol", "acik", "kapali", "ciplak", "kum", "sulak", "buz"]

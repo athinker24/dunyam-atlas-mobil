@@ -451,3 +451,19 @@ body.olcum #alt,body.olcum .perde.alt{display:none}
 .secim.ul-ay{flex-wrap:wrap}
 .secim.ul-ay button{flex:1 0 14%;min-width:0;padding-left:2px;padding-right:2px}
 button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:5px 10px;cursor:pointer}
+
+/* ulaşım kartı (21 Aralık): araç, toplam süre, geri al ve temizle haritanın altında; ay cetveli altında */
+#ul-kart{margin:0 calc(var(--sag) + 10px) 8px calc(var(--sol) + 10px);max-width:520px;padding:10px 10px 6px 14px;
+  background:rgba(13,19,23,.94);border-radius:var(--kart);box-shadow:var(--golge),0 0 0 1px var(--cizgi-2);animation:yukari .3s var(--egri) both}
+@media (min-width:560px){#ul-kart{margin-left:auto;margin-right:auto}}
+.ul-ust{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ul-yazi{min-width:0}
+#ul-deger{display:block;font:650 20px/1.15 var(--sans);letter-spacing:-.01em}
+#ul-alt{display:block;margin-top:2px;font-size:12px;color:var(--yazi-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ul-dugmeler{display:flex;gap:6px;flex:none}
+.ul-dugmeler button{height:36px;padding:0 11px;font-size:12.5px;font-weight:600;color:var(--yazi);border-radius:9px;background:rgba(255,255,255,.09)}
+.ul-dugmeler button:disabled{opacity:.3}
+.ul-dugmeler[hidden]{display:none}
+#ul-arac{margin:8px 0 2px}
+#cetvel.ul{grid-template-columns:repeat(12,1fr)}
+#cetvel.ul button[data-d="-1"]{display:none}

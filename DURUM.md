@@ -3,6 +3,14 @@
 Son güncelleme: 20 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 17 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık).
 
+## Ulaşım düzeni (21 Aralık, dal `ulasim-gorunum`; main'e alınmadı)
+
+Sahibi: "görüntü olarak çok aklıma yatmadı, erişilebilirlik olarak da sıkıntılı kullanımı. Ay değiştirmek sorun oluyor,
+nokta koyduktan sonra kaldırmak sorun oluyor, ... gelen şey her yeri kaplıyor". Süre bantları kaldırıldı (görselle
+sorulan dört seçenekten "D: Bant yok"); haritanın altında kart (toplam, ayaklar, Geri al, Temizle, araç); ay cetveli
+ulaşımda; noktaya dokunmak kaldırır; dokunuş balon ya da iklim kartı açmaz. Test 78/78. Önizleme
+`ulasim-gorunum-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`. Ayrıntı `uretim/ulasim/README.md` "Uygulama".
+
 ## main'de: ulaşım katmanı (20 Aralık, sahibi "Maine al"; dal `ulasim`)
 
 Sahibi: "yürüyüş hesaplama olayı ... Ona bakalım. Direkt yapma ama"; kararlar (araçlar hepsi, görünümler hepsi, aylık,
