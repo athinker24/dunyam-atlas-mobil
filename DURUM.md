@@ -20,6 +20,21 @@ Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
 - `sw.js` `AD` v39; uygulama testi 79/79.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
+## Sıradaki iş: canlı yaşam (22 Aralık; başlamadı, yeni sohbette yapılacak)
+
+Sahibi: "kastım dünyama özgün hayvanlar. Göç ve evrim reposundan gibi". Kaynak sahibin kendi reposu
+`athinker24/goc-ve-evrim-simulasyonu` (herkese açık; önce oradaki `CLAUDE.md`). Aynı dünya (kıta biçimi gözle aynı), 16 bölge,
+~4 milyon yıl, 12 faz, 107 tür. Veri: `data/species.json` (ad, vücut şablonu, aile, kademe, kütle, köken bölge, ata),
+`data/phases/01..12.json` (faz ve bölge başına tür, göç, evrim, sönme; 12 = bugün), `data/world.json` (bölgeler, kapılar),
+`maps/region-mask-*.png` (bölge maskesi). Tür adları vücut şablonudur, tarih değil (o reponun 1. mutlak kuralı).
+
+Başlamadan bakılacak:
+- **Harita kaydı:** o repo 4096 karelik kendi tuvalinde (2,52 km/piksel), enlem ve boylam yok; atlasa oturtulması gerekir.
+- **İklim uyumu ölçülmedi:** o reponun bölge iklimleri elle yazılmış (`world.json` `iklim`, `yagis_mm`), atlasınki
+  hesaplanıyor. Bölge bölge karşılaştırılıp ayrışan yerler sahibine görselle sorulur.
+- **Tür nerede yaşar:** o repo türü bölgeye koyar, atlas hücreye. Bölge içindeki dağılım genel kuralla (biyom, arazi) çıkmalı.
+- Bugünkü hayvan katmanında kurgu tür yok, örnekler Dünya'dan (`uretim/hayvan/README.md`).
+
 ## Açık işler
 
 - **Rota kıyı yerine dağdan geçiyor** (21 Aralık; sahibi: "Buna sonra bakarız"). Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
