@@ -40,6 +40,17 @@ coğrafi ve iklimsel olarak çok daha gelişmiş bir seviyede. Ayrıca iklimler 
   ortam için tasarlanmış tür ne olacak?
 - Bugünkü hayvan katmanında kurgu tür yok, örnekler Dünya'dan (`uretim/hayvan/README.md`).
 
+**İklim ve ortam nereden okunur** (hepsi repoda, izlenir):
+- `data/atlas.json` (`data.regions.global`): 12 aylık sıcaklık ve yağış (`aylik`), Köppen, yükseklik; `bounds` ile enlem,
+  boylam. Yakın ölçek: `data/yagis_*.png`, `kar_*.png`, `yukseklik.png`. Rüzgâr ve deniz sıcaklığı `dolasim.png`.
+- Ortam: `bitki_veri.png` + `bitki.json` (biyom, örtü yapısı), `gorunum*` (yer şekli), `su.json` (göl, nehir, aylık rejim),
+  `hayvan_veri.png` + `hayvan.json` (bugünkü topluluklar). Kod çözümü her `.json`'un `kodlar` alanında ya da katman README'sinde.
+- **Yeni oturumda olmayan:** `_` ile başlayan önbellekler izlenmez. `hayvan.py` bunları ister; önce sırayla
+  `uretim/buzul/iklim_kos.py --res 0.25 --cikti uretim/buzul/_iklim_bugun025.npz` (~16 dk), su zinciri
+  (`uretim/su/README.md`), `uretim/bitki/bitki.py`. İlk eşleştirme için gerekmez, izlenen veri yeter.
+- Buzul çağı iklimi (evrim tarihi kurulacaksa) da önbellek: `iklim_kos.py --dT -6 --deniz -120 --egiklik 22`
+  (`uretim/buzul/README.md`).
+
 ## Açık işler
 
 - **Rota kıyı yerine dağdan geçiyor** (21 Aralık; sahibi: "Buna sonra bakarız"). Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
