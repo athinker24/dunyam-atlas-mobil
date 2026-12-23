@@ -219,10 +219,16 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const l0 = await p.evaluate(() => ({ g: document.querySelectorAll("[data-thgrup]").length, t: document.querySelectorAll("[data-thmod]").length, alt: document.querySelector("#hud-alt").textContent }));
         await p.evaluate(() => document.querySelector('[data-thgrup="su"]').click()); await bekle(500);
         const l1 = await p.evaluate(() => ({ t: [...document.querySelectorAll("[data-thmod]")].map(b => b.textContent).join(","), alt: document.querySelector("#hud-alt").textContent }));
+        // yatak değiştirme (23 Aralık): nehirler sınıf renginde; kapalı su katmanında da çizilir
+        await p.evaluate(() => document.querySelector('[data-thmod="yatak"]').click()); await bekle(1500);
+        const l2 = await p.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, not: document.querySelector(".bk-not").textContent,
+          y: window.__atlas.D.su.nehirler.filter(n => n.y && n.y.length === n.q.length).length, n: window.__atlas.D.su.nehirler.length,
+          ust: Math.max(...window.__atlas.D.su.nehirler.map(n => Math.max(...n.y)))  }));
+        denetle("Tehlike > Su > Yatak: her nehir noktasinin sinifi var, lejant dort sinif", l2.y === l2.n && l2.ust < 64 && l2.ust >= 48 && /yatak değiştirme/.test(l2.alt) && /Çok yüksek.*Yüksek.*Seyrek.*Kararlı/.test(l2.not), JSON.stringify(l2));
         await p.evaluate(() => document.querySelector('[data-thgrup="birlesik"]').click()); await bekle(300);
         await p.keyboard.press("Escape"); await bekle(300);
         const fark = Math.abs(tY[0] - tB[0]) + Math.abs(tY[1] - tB[1]) + Math.abs(tY[2] - tB[2]);
-        denetle("Tehlike: birlesik harita ciziliyor, dort grup, Su grubunda Taskin ve Sel", fark > 20 && l0.g === 4 && l0.t === 0 && /en yüksek/.test(l0.alt) && l1.t === "Taşkın,Sel" && /taşkını/.test(l1.alt),
+        denetle("Tehlike: birlesik harita ciziliyor, dort grup, Su grubunda Taskin ve Sel", fark > 20 && l0.g === 4 && l0.t === 0 && /en yüksek/.test(l0.alt) && l1.t === "Taşkın,Sel,Yatak" && /taşkını/.test(l1.alt),
           JSON.stringify({ fark, l0, l1 }));
         await p.mouse.click(nt.x, nt.y); await bekle(1500); await p.mouse.click(nt.x, nt.y); await bekle(1200);
         await p.tap("#cagri .c-yazi").catch(() => {}); await bekle(800);

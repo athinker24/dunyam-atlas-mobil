@@ -281,7 +281,7 @@ function suHazirla(S){
       const i0 = Math.max(0, i-1), i3 = Math.min(m-1, i+2);
       yol.bezierCurveTo(x(i) + (x(i+1)-x(i0))/6, y(i) + (y(i+1)-y(i0))/6,
         x(i+1) - (x(i3)-x(i))/6, y(i+1) - (y(i3)-y(i))/6, x(i+1), y(i+1)); }
-    return {k:n.k, p, q, parcalar, kutu:kutu(p), Q:n.Q, L:n.L, r:n.r || null, i0}; });
+    return {k:n.k, p, q, parcalar, kutu:kutu(p), Q:n.Q, L:n.L, r:n.r || null, y:n.y || null, i0}; });
   // kalın kollar üstte kalsın: önce küçük kademeler çizilir
   nehirler.sort((a, b) => b.k - a.k || a.Q - b.Q);
   const golYolu = a => { const n = a.length/2, yol = new Path2D();
@@ -952,13 +952,14 @@ function glKur(canvas){
   // Nehirler (10 Aralık, SU_TASARIMI.md 3. aşama; sahibi: kalınlık "Debiyle, sürekli"): haritayla aynı GL tuvalinde,
   // üçgen şeridi olarak. Kalınlık her noktada yerel debiden (√Q, hidrolik geometri), kenar bir cihaz pikselinde
   // yumuşatılır. Önce Canvas2D'de kademe başına sabit kalınlıktı; kaydırırken CSS ile taşınıp sonra yeniden çiziliyordu.
-  const NVS = `attribute vec2 aP; attribute vec2 aN; attribute float aW; attribute float aS;
+  const NVS = `attribute vec2 aP; attribute vec2 aN; attribute float aW; attribute float aS; attribute float aK;
+uniform mediump float uYat; varying mediump float vK;
 uniform vec2 uRes; uniform mediump float uDpr; uniform highp vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds; uniform float uKal;
 varying mediump float vD; varying mediump float vW; varying mediump float vA; varying vec2 vUV;
 void main(){
   vec2 c = vec2(uView.x + (aP.x - uBounds.x) / (uBounds.z - uBounds.x) * uGrid.x * uView.z,
                 uView.y + (uBounds.w - aP.y) / (uBounds.w - uBounds.y) * uGrid.y * uView.z);
-  float w = aW * uKal, wd = max(w, 0.5), pay = 1.0 / uDpr;
+  vK = aK; float w = aW * uKal * (uYat > 0.5 ? 1.6 + 0.15 * aK : 1.0), wd = max(w, 0.5), pay = 1.0 / uDpr;
   vD = aS * (wd + pay); vW = wd; vA = min(1.0, w / 0.5);
   vec2 q = c + aN * vD;
   vUV = vec2((aP.x - uBounds.x) / (uBounds.z - uBounds.x), (uBounds.w - aP.y) / (uBounds.w - uBounds.y));
@@ -967,6 +968,7 @@ void main(){
   // ağız (10 Aralık, SU_TASARIMI.md 5. aşama): çizgi haritanın kara maskesi (doku.png R) ve göl kıyısıyla (su_doku G)
   // kırpılır; nehir tam çizilen kıyıda biter (veride son nokta ilk su hücresinde, gölden çıkan kol göl hücresinde başlar)
   const NFS = `precision highp float; uniform vec3 uRenk; uniform mediump float uDpr; uniform highp vec3 uView; uniform float uOlcek; uniform vec2 uDokuBoy; uniform float uGolK; uniform sampler2D tDoku, tYatak;
+uniform mediump float uYat; uniform vec3 uYatR[4]; varying mediump float vK;   // yatak değiştirme görünümü: sınıf rengi
 varying mediump float vD; varying mediump float vW; varying mediump float vA; varying highp vec2 vUV;
 ${KIYI_GLSL}
 void main(){ float a = clamp((vW - abs(vD)) * uDpr + 0.5, 0.0, 1.0) * vA;
@@ -974,27 +976,29 @@ void main(){ float a = clamp((vW - abs(vD)) * uDpr + 0.5, 0.0, 1.0) * vA;
   if(sd < 1.3 && kp > 1.25) sd += kiyiEk(vUV * uDokuBoy, length(kiyiEgim(tDoku, vUV, 1.0 / uDokuBoy)), kp);
   a *= clamp(sd * max(kp, 1.0) + 0.5, 0.0, 1.0);
   if(uGolK > 0.5){ vec3 g = texture2D(tYatak, vUV).rgb; if(g.b > 0.002) a *= 1.0 - smoothstep(-0.25, 0.25, (g.g * 255.0 - 128.0) / 16.0); }
-  if(a <= 0.0) discard; gl_FragColor = vec4(uRenk, a); }`;
+  if(a <= 0.0) discard; vec3 c = uRenk;
+  if(uYat > 0.5) c = vK < 0.5 ? uYatR[0] : vK < 1.5 ? uYatR[1] : vK < 2.5 ? uYatR[2] : uYatR[3];
+  gl_FragColor = vec4(c, a); }`;
   let prN = null, nBuf = null, NU = {}, NA = {}, nSay = [0, 0, 0];
   try { prN = gl.createProgram(); gl.attachShader(prN, sh(gl.VERTEX_SHADER, NVS)); gl.attachShader(prN, sh(gl.FRAGMENT_SHADER, NFS)); gl.linkProgram(prN);
     if(!gl.getProgramParameter(prN, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prN));
-    for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","uKal","uRenk","uGolK","tDoku","tYatak","uOlcek","uDokuBoy"]) NU[ad] = gl.getUniformLocation(prN, ad);
+    for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","uKal","uRenk","uGolK","tDoku","tYatak","uOlcek","uDokuBoy","uYat","uYatR"]) NU[ad] = gl.getUniformLocation(prN, ad);
     gl.useProgram(prN); gl.uniform1i(NU.tDoku, birimler.tDoku); gl.uniform1i(NU.tYatak, birimler.tYatak); gl.useProgram(pr);
-    for(const ad of ["aP","aN","aW","aS"]) NA[ad] = gl.getAttribLocation(prN, ad); }
+    for(const ad of ["aP","aN","aW","aS","aK"]) NA[ad] = gl.getAttribLocation(prN, ad); }
   catch(e){ console.error(e); prN = null; }
-  // v: Float32Array, nokta başına 6 sayı (boylam, enlem, normal x, y, yarı kalınlık, yan ±1); say: [ana, ana+öteki, hepsi]
+  // v: Float32Array, nokta başına 7 sayı (boylam, enlem, normal x, y, yarı kalınlık, yan ±1, yatak değiştirme sınıfı 0-3); say: [ana, ana+öteki, hepsi]
   function nehirKur(v, say){ if(!prN) return false; nBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nBuf);
     gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, buf); nSay = say; return true; }
   function nehirCiz(k, ayarla){ if(!prN || !nBuf) return; const n = nSay[k]; if(!n) return;
     gl.useProgram(prN); ayarla(NU);
     gl.bindBuffer(gl.ARRAY_BUFFER, nBuf);
     gl.disableVertexAttribArray(loc);
-    const st = 24; [["aP", 2, 0], ["aN", 2, 8], ["aW", 1, 16], ["aS", 1, 20]].forEach(([a, b, o]) => { if(NA[a] < 0) return;
+    const st = 28; [["aP", 2, 0], ["aN", 2, 8], ["aW", 1, 16], ["aS", 1, 20], ["aK", 1, 24]].forEach(([a, b, o]) => { if(NA[a] < 0) return;
       gl.enableVertexAttribArray(NA[a]); gl.vertexAttribPointer(NA[a], b, gl.FLOAT, false, st, o); });
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, n);
     gl.disable(gl.BLEND);
-    ["aP","aN","aW","aS"].forEach(a => { if(NA[a] >= 0) gl.disableVertexAttribArray(NA[a]); });
+    ["aP","aN","aW","aS","aK"].forEach(a => { if(NA[a] >= 0) gl.disableVertexAttribArray(NA[a]); });
     gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     gl.useProgram(pr); }
   return {gl, U, kur, bagla, sil, var: a => !!doku[a], enBuyuk: gl.getParameter(gl.MAX_TEXTURE_SIZE), ayr: ayr && !!pr2, ayrSeritCiz, ayrBagla,
@@ -1005,6 +1009,13 @@ void main(){ float a = clamp((vW - abs(vD)) * uDpr + 0.5, 0.0, 1.0) * vA;
 function baslat(J, resimler){
   const D = veriHazirla(J), {W, H, N, B} = D;
   D.dol = dolasimHazirla(D, resimler.dolasim, resimler.akinti);
+  // yatak değiştirme (23 Aralık, sahibi: "Tehlike katmanında"; uretim/tehlike/yatak.py): alan değil nehir boyu; sınıf ve neden
+  // su.json noktalarına yazılır (n.y: sınıf·16 + neden biti). Birleşik haritaya girmez. Nehirler değişip bu veri eski kalırsa kullanılmaz.
+  { const Y = resimler.yatakJ, S = resimler.su;
+    if(Y && Y.tehlike && S && S.nehirler && Y.n.length === S.nehirler.length && Y.n.every((k, i) => k.length === S.nehirler[i].q.length)){
+      const sira = Object.fromEntries([...Y.kod].map((h, i) => [h, i]));
+      S.nehirler.forEach((n, i) => { n.y = Uint8Array.from(Y.n[i], h => sira[h]); });
+      (S.deltalar || []).forEach((d, i) => { d.y = sira[Y.delta[i]] || 0; }); D.yatakJ = Y; } }
   D.su = suHazirla(resimler.su);
   D.tk = tektHazirla(resimler.tekt, resimler.levha, resimler.blok, resimler.taban);
   // kabartma kaynaklari (kabartmaKur GL kurulurken cagrilir, once tanimli olmali)
@@ -1064,15 +1075,15 @@ function baslat(J, resimler){
     const yk = q => 0.5 * Math.max(0.4, Math.min(2.5, 0.3 + 2.2 * Math.sqrt(Math.max(q, 0) / 25000)));
     const px = lo => (lo - B[0]) / (B[2] - B[0]) * W, py = la => (B[3] - la) / (B[3] - B[1]) * H;
     const ana = [], oteki = [], delta = [];
-    for(const n of S.nehirler) (n.k === 1 && n.L >= 800 ? ana : oteki).push([n.p, n.q]);
+    for(const n of S.nehirler) (n.k === 1 && n.L >= 800 ? ana : oteki).push([n.p, n.q, n.y]);
     // kolun kalınlığı kendi debisinden (su.json qk: ana kolun çataldaki debisi / kol sayısı; eski veride delta debisinden)
     for(const d of S.deltalar || []) d.c.forEach((c, i) => { const m = c.length / 2, qq = d.qk ? d.qk[i] : d.q / Math.pow(d.c.length, 0.8);
-      delta.push([c, new Float32Array(m).fill(qq)]); });
+      delta.push([c, new Float32Array(m).fill(qq), d.y ? new Uint8Array(m).fill(d.y) : null]); });
     const v = []; const say = [];
     let son = null;
-    const ekle = (x, y, nx, ny, w, s_) => v.push(x, y, nx, ny, w, s_);
+    const ekle = (x, y, nx, ny, w, s_, k_) => v.push(x, y, nx, ny, w, s_, k_);
     for(const grup of [ana, oteki, delta]){
-      for(const [p, q] of grup){ const m = p.length / 2; if(m < 2) continue;
+      for(const [p, q, y] of grup){ const m = p.length / 2; if(m < 2) continue;
         // Catmull-Rom ile 3'e böl
         const L = [], Q = [];
         for(let i = 0; i < m - 1; i++){ const i0 = Math.max(0, i - 1), i3 = Math.min(m - 1, i + 2);
@@ -1080,7 +1091,7 @@ function baslat(J, resimler){
             const f = (a0, a1, a2, a3) => 0.5 * ((2 * a1) + (-a0 + a2) * u + (2 * a0 - 5 * a1 + 4 * a2 - a3) * u2 + (-a0 + 3 * a1 - 3 * a2 + a3) * u3);
             L.push(f(p[2*i0], p[2*i], p[2*i+2], p[2*i3]), f(p[2*i0+1], p[2*i+1], p[2*i+3], p[2*i3+1])); Q.push(q[i] + (q[i+1] - q[i]) * u); } }
         L.push(p[2*m-2], p[2*m-1]); Q.push(q[m-1]);
-        const k = L.length / 2, nx = new Float32Array(k), ny = new Float32Array(k);
+        const k = L.length / 2, sf = i => y ? y[Math.round(i / 3)] >> 4 : 0, nx = new Float32Array(k), ny = new Float32Array(k);
         // parça normalleri (piksel uzayı)
         const sn = [];
         for(let i = 0; i < k - 1; i++){ const dx = px(L[2*i+2]) - px(L[2*i]), dy = py(L[2*i+3]) - py(L[2*i+1]), l = Math.hypot(dx, dy) || 1;
@@ -1089,10 +1100,10 @@ function baslat(J, resimler){
           let mx = a[0] + b[0], my = a[1] + b[1]; const l = Math.hypot(mx, my) || 1; mx /= l; my /= l;
           const c = Math.max(0.5, mx * b[0] + my * b[1]); nx[i] = mx / c; ny[i] = my / c; }
         // şeritler arası bozuk üçgenler
-        if(son){ ekle(...son); ekle(L[0], L[1], nx[0], ny[0], yk(Q[0]), 1); }
-        for(let i = 0; i < k; i++){ const w = yk(Q[i]); ekle(L[2*i], L[2*i+1], nx[i], ny[i], w, 1); ekle(L[2*i], L[2*i+1], nx[i], ny[i], w, -1); }
-        son = [L[2*k-2], L[2*k-1], nx[k-1], ny[k-1], yk(Q[k-1]), -1]; }
-      say.push(v.length / 6); }
+        if(son){ ekle(...son); ekle(L[0], L[1], nx[0], ny[0], yk(Q[0]), 1, sf(0)); }
+        for(let i = 0; i < k; i++){ const w = yk(Q[i]); ekle(L[2*i], L[2*i+1], nx[i], ny[i], w, 1, sf(i)); ekle(L[2*i], L[2*i+1], nx[i], ny[i], w, -1, sf(i)); }
+        son = [L[2*k-2], L[2*k-1], nx[k-1], ny[k-1], yk(Q[k-1]), -1, sf(k-1)]; }
+      say.push(v.length / 7); }
     G.nehirKur(new Float32Array(v), say); }
   let ayrIstendi = false, ayrYuklu = false, ayrDokuBoy = [1, 1], yatakYuklu = false;
   // göller haritanın içinde (GL) çizilirken Canvas'taki göl dolgusu çizilmez
@@ -1224,8 +1235,10 @@ function baslat(J, resimler){
         gl.uniform1f(U.uZemin, dolZ()==="hiz" ? 1 : 0);
         const kk = katDoku(); gl.uniform1f(U.uKat, kk ? 1 : 0); if(kk){ gl.uniform4f(U.uKesit, kk[1][0], kk[1][1], kk[1][2], kk[1][3]); gl.uniform2f(U.uKatBoy, kk[2][0], kk[2][1]); }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        if(G.nehirVar() && ayar.su && katman !== "dolasim")
-          G.nehirCiz(ayar.suKol === "tum" ? 2 : 0, NU => { gl.uniform2f(NU.uRes, canvas.width, canvas.height); gl.uniform1f(NU.uDpr, dpr);
+        const yat = yatakGor();
+        if(G.nehirVar() && (ayar.su || yat) && katman !== "dolasim")
+          G.nehirCiz(yat || ayar.suKol === "tum" ? 2 : 0, NU => { gl.uniform1f(NU.uYat, yat ? 1 : 0); if(yat) gl.uniform3fv(NU.uYatR, TH.tehlikeler.yatak.tonlar.flat().map(v => v/255));
+            gl.uniform2f(NU.uRes, canvas.width, canvas.height); gl.uniform1f(NU.uDpr, dpr);
             gl.uniform3f(NU.uView, ox, oy, olcek); gl.uniform2f(NU.uGrid, W, H); gl.uniform4f(NU.uBounds, B[0], B[1], B[2], B[3]);
             gl.uniform1f(NU.uKal, Math.max(0.75, Math.min(1.5, 0.6 + 0.4 * Math.sqrt(olcek / sigOlcek))));
             gl.uniform1f(NU.uGolK, golGL() ? 1 : 0); gl.uniform1f(NU.uOlcek, D.doku ? D.doku.olcek : 1); gl.uniform2f(NU.uDokuBoy, dokuBoy[0], dokuBoy[1]);
@@ -1489,6 +1502,9 @@ function baslat(J, resimler){
      (data/tehlike_<ad>.png), ilk gerektiğinde yüklenir; hazırlanırken yükseklik görünür. Kart ve balon
      data/tehlike_veri.png (üçer tehlike bir kanalda: a·36 + b·6 + c) ve tehlike_veri2.png'den (yangın). */
   const TH = resimler.tehlikeJ && resimler.tehlikeJ.tehlikeler ? resimler.tehlikeJ : null;
+  const TH_SU = TH && TH.gruplar.find(x => x.k === "su");
+  if(TH && D.yatakJ && TH_SU){ TH.tehlikeler.yatak = D.yatakJ.tehlike; TH_SU.tehlikeler.push("yatak"); }
+  const yatakGor = () => katman === "arazi" && ayar.araziMod === "tehlike" && thMod() === "yatak";
   const thIm = {}, thSon = {};
   const TH_GRUP = TH ? Object.fromEntries(TH.gruplar.flatMap(g => g.tehlikeler.map(t => [t, g.k]))) : {};
   const thMod = () => TH && TH.tehlikeler[ayar.tehlikeMod] ? ayar.tehlikeMod : "birlesik";
@@ -2447,7 +2463,7 @@ function baslat(J, resimler){
     {g:"yeryuzu", t:"Görünüm", ad:"Görünüm", k:"arazi", am:"gorunum", var:!!GR, not:"Yer şekli, kaya, yüzey çökeli, kayalık, bitki yapısı, iklim ve suyun bileşimi: ~60 görünüm türü, her biri Dünya'dan bir örnekle."},
     {g:"yeryuzu", t:"Kaya", ad:"Kaya", k:"arazi", am:"kaya", var:!!KY, not:"Ana kaya: tektonik hikâyeden kaya illeri (koyu çizgi il sınırı) ve içlerindeki kaya grupları; Yüzey seçeneğinde ovaları ve havzaları örten gevşek çökel de. Taslak; hikâyeden kurallarla."},
     {g:"yeryuzu", t:"Maden", ad:"Maden yatakları", k:"arazi", am:"maden", var:!!MD, not:"Maden illeri, yataklar ve damarlar: kaya, tektonik, iklim ve sudan gezegen çapında kurallarla; bugün bilinen bütün yatak türleri. Yatakların ve damarların yeri varsayım."},
-    {g:"yeryuzu", t:"Tehlike", ad:"Doğal tehlikeler", k:"arazi", am:"tehlike", var:!!TH, not:"Deprem, volkan, tsunami, heyelan, çığ, nehir taşkını, ani sel, tropik fırtına, fırtına ve orman yangını: tektonik, iklim, kaya ve sudan gezegen çapında kurallarla, kurallar gerçek Dünya'da ayarlı. Birleşik haritada her yerin en yüksek tehlikesi."},
+    {g:"yeryuzu", t:"Tehlike", ad:"Doğal tehlikeler", k:"arazi", am:"tehlike", var:!!TH, not:"Deprem, volkan, tsunami, heyelan, çığ, nehir taşkını, ani sel, nehrin yatak değiştirmesi, tropik fırtına, fırtına ve orman yangını: tektonik, iklim, kaya ve sudan gezegen çapında kurallarla, kurallar gerçek Dünya'da ayarlı. Birleşik haritada her yerin en yüksek tehlikesi."},
     {g:"yasam", t:"Bitki", ad:"Bitki örtüsü", k:"arazi", am:"bitki", var:!!BI, not:"İklime göre beklenen doğal bitki örtüsü (BIOME1 eşikleri)."},
     {g:"yasam", t:"Toprak", ad:"Toprak", k:"arazi", am:"toprak", var:!!TP, not:"İklime ve araziye göre WRB toprak türleri."},
     {g:"yasam", t:"Tarım", ad:"Tarım", k:"arazi", am:"tarim", var:!!TR, not:"16-17. yüzyıl tarımıyla en uygun ekin (22 ekin) ya da verimlilik puanı; ısı, su, ıslaklık, toprak ve araziden."},
@@ -2623,7 +2639,7 @@ function baslat(J, resimler){
         : m === "maden" ? (madenIzole && MDJ ? "yalnız " + MDJ.aileler[madenIzole].ad.toLocaleLowerCase("tr-TR") + " · " : "") + ({il: "maden illeri", yatak: "yataklar", damar: "damar tipi yataklar"})[madenMod()]
         : m === "ulasim" && ULJ && ulGor() === "koridor" ? "yaya · yıl boyu · en ucuz yolların geçtiği bantlar"
         : m === "ulasim" && ULJ ? ULJ.kurallar.arac_ad[ulArac()].replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + AYLAR[ulAy()].toLocaleLowerCase("tr-TR") + " · " + ({sure: ulNok.length ? `${ulNok.length} nokta` : "başlangıç için dokunun", gecis: "günlük yol", koridor: "yaya, yıl boyu"})[ulGor()]
-        : m === "tehlike" && TH ? (thMod() === "birlesik" ? "en yüksek tehlike · renk türü, ton sınıfı" : TH.tehlikeler[thMod()].ad.toLocaleLowerCase("tr-TR") + " · çok düşükten çok yükseğe")
+        : m === "tehlike" && TH ? (thMod() === "birlesik" ? "en yüksek tehlike · renk türü, ton sınıfı" : TH.tehlikeler[thMod()].ad.toLocaleLowerCase("tr-TR") + (thMod() === "yatak" ? " · nehir boyunca" : " · çok düşükten çok yükseğe"))
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
         : m === "hayvan" ? (ayar.hayvanMod === "zengin" && resimler.hayvanZengin ? "tür zenginliği" : "topluluklar") : "metre"}[katman];
     { const iz = katIzAktif(); if(iz) $("#hud-alt").textContent = "yalnız " + (iz.t.kisa || iz.t.ad).replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + $("#hud-alt").textContent; }
@@ -2651,7 +2667,8 @@ function baslat(J, resimler){
       serit = dilim([...l.map(([k, v]) => [`rgb(${TH.tehlikeler[k].renk.join(",")})`, v/t]), [`rgb(${TH.bos.join(",")})`, TH.birlesik.yok/t]]);
       u0 = TH.tehlikeler[l[0][0]].kisa; u1 = yuzde(l[0][1]); }
     else if(katman === "arazi" && m === "tehlike" && TH){ const t = TH.tehlikeler[thMod()];
-      serit = kucukSerit(t.tonlar.slice(1).map(c => `rgb(${c.join(",")})`)); u0 = "çok düşük"; u1 = "çok yüksek"; }
+      serit = kucukSerit(t.tonlar.slice(1).map(c => `rgb(${c.join(",")})`)); u0 = "çok düşük"; u1 = "çok yüksek";
+      if(thMod() === "yatak"){ serit = kucukSerit(t.tonlar.map(c => `rgb(${c.join(",")})`)); u0 = "kararlı"; } }
     else if(katman === "arazi" && m === "gorunum" && GRJ){ const [s, b] = pay(gorunumTur() ? GRJ.turler : GRJ.dogal || GRJ.turler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "toprak" && TPJ){ const [s, b] = pay(TPJ.topraklar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ && !(ayar.hayvanMod === "zengin" && resimler.hayvanZengin)){ const [s, b] = pay(HYJ.topluluklar); serit = s; u0 = b.kisa || b.ad; u1 = "%" + Math.round(b.pay*100); }
@@ -2910,6 +2927,9 @@ function baslat(J, resimler){
         ic = l.map(k => sat(`rgb(${TH.tehlikeler[k].renk.join(",")})`, TH.tehlikeler[k].kisa, TH.birlesik.pay[k])).join("")
           + sat(`rgb(${TH.bos.join(",")})`, "Yüksek değil", TH.birlesik.yok);
         not = "Yalnız yüksek ve çok yüksek tehlike boyanır; renk tehlikeyi, koyuluk sınıfı (yüksek, çok yüksek) gösterir. Bir yerde birden çoğu varsa en yüksek sınıflı; eşit sınıfta deprem, tsunami, volkan, tropik fırtına, taşkın, sel, heyelan, çığ, yangın, fırtına sırası. Düşük ve orta tehlikeler tek tek görünümlerde (yukarıdaki gruplar) ve ayrıntı kartında. Paylar kara alanına göre.";
+      } else if(ad === "yatak"){ const t = TH.tehlikeler[ad];
+        ic = [3, 2, 1, 0].map(c => sat(thRenk(ad, c), t.sinif_ad[c], t.pay[c])).join("");
+        not = `${t.ne} ${t.kaynak} Paylar nehir boyuna göre. Sınıflar: ${t.olcut}. Birleşik haritaya girmez.`;
       } else { const t = TH.tehlikeler[ad];
         ic = [5, 4, 3, 2, 1, 0].filter(c => t.pay[c] > 0).map(c => sat(thRenk(ad, c), TH.sinif_ad[c].replace(/^./, h => h.toLocaleUpperCase("tr-TR")), t.pay[c])).join("");
         // deprem: fay izleri (20 Aralık, sahibi görselle "D"); çizgi, alan payı yok
@@ -3243,6 +3263,9 @@ function baslat(J, resimler){
       if(o) return {renk: `rgb(${o.g.renk.join(",")})`, bas: o.g.ad,
         alt: o.ortu && kayaYuzey() ? `altında ${o.ana.ad.toLocaleLowerCase("tr-TR")}` : o.il ? o.il.ad + (o.ortu ? " · üstü örtülü" : "") : iklim};
       const t = renkSinif(kayaPaylar(), katAyrinti()[2], kayaRes(), KYJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
+    if(yatakGor()){ const y = nehirBul(n.lon, n.lat);
+      return y && y.n.y ? {renk: thRenk("yatak", y.n.y[y.i] >> 4), bas: `Nehir yatağı: ${TH.tehlikeler.yatak.sinif_ad[y.n.y[y.i] >> 4].toLocaleLowerCase("tr-TR")}`, alt: yatakNeden(y.n.y[y.i])}
+                        : {renk: `rgb(${TH.bos.join(",")})`, bas: "Burada nehir yok", alt: iklim}; }
     if(m === "tehlike" && TH){ const o = thOku(n.lon, n.lat), ad = thMod();
       if(o && ad === "birlesik"){ const k = thEnYuksek(o);
         return k ? {renk: `rgb(${(TH.birlesik.tonlar ? TH.birlesik.tonlar[k][o[k] - TH.birlesik.esik] : TH.tehlikeler[k].renk).join(",")})`, bas: `${TH.tehlikeler[k].ad}: ${TH.sinif_ad[o[k]]}`, alt: "en yüksek tehlike"}
@@ -3352,6 +3375,19 @@ function baslat(J, resimler){
   // "Nehir: burada ~450 m³/s · ana kol, 2.690 km, ağızda 20.250 m³/s".
   // Nehir: noktaya en yakın kol (ekranda ~10 px ya da bir hücre içinde);
   // görünmeyen kademeler de sayılır, kart her zaman bilgi verir.
+  function nehirBul(lon, lat){ if(!SU) return null;
+    const sx = (B[2]-B[0])/W, tol = Math.max(0.6*sx, 10/olcek*sx), cz = Math.cos(lat*Math.PI/180);
+    let en = null, ed = tol*tol;
+    for(const n of SU.nehirler){ const k = n.kutu;
+      if(lon < k[0]-tol || lon > k[2]+tol || lat < k[1]-tol || lat > k[3]+tol) continue;
+      for(let i=0;i<n.p.length/2;i++){ const dx = (n.p[2*i]-lon)*cz, dy = n.p[2*i+1]-lat, d = dx*dx + dy*dy;
+        if(d < ed || (en && d === ed && n.Q > en.n.Q)){ ed = d; en = {n, i, q: n.q[i]}; } } }
+    return en; }
+  // yatak değiştirme: sınıfı belirleyen etkenler (yatak.py neden bitleri; kararlıda etkenin düşük olması)
+  function yatakNeden(y){ const c = y >> 4, ad = c ? ["çamuru çok", "geniş düz ovada", "dağ eteğinde, eğimi yüksek", "ağza yakın"] : ["çamuru az", "ovası dar", "dağ eteğinden uzak, eğimi az", "ağızdan uzak"];
+    return ad.filter((_, i) => y & (1 << i)).join(", ") || (c ? "etkenlerin hepsi orta düzeyde" : "belirgin bir etken yok"); }
+  function yatakSatiri(en){ if(!TH || !TH.tehlikeler.yatak || !en.n.y) return ""; const y = en.n.y[en.i], c = y >> 4;
+    return kalem("Yatak", TH.tehlikeler.yatak.sinif_ad[c].toLocaleLowerCase("tr-TR") + (c ? " değişme riski" : ""), `<p>${["Yatağını değiştirmesi beklenmez", "Yatağını seyrek değiştirir", "Taşkınlarda yatağını değiştirebilir", "Yatağını değiştirmeye çok yatkın"][c]}: ${yatakNeden(y)}.</p>`, thRenk("yatak", c)); }
   const KADEME_AD = ["", "büyük ana kol", "ana kol", "yan kol", "küçük kol"];
   function suSatiri(lon, lat){
     if(!SU || !ayar.su) return "";
@@ -3366,16 +3402,11 @@ function baslat(J, resimler){
       for(const d of SU.deltalar){ const km = Math.hypot((d.agiz[1]-lon)*Math.cos(lat*Math.PI/180), d.agiz[0]-lat)*111.2;
         if(km < d.r*1.1 && km < ed){ ed = km; en = d; } }
       if(en) delta = kalem("Delta", en.tur, `<p>${en.hedef === "göl" ? "Göle" : "Denize"} dökülür; yılda ~${bin(en.Qs)} milyon ton çökel taşır.</p>`, "#8c7f5a"); }
-    const sx = (B[2]-B[0])/W, tol = Math.max(0.6*sx, 10/olcek*sx), cz = Math.cos(lat*Math.PI/180);
-    let en = null, ed = tol*tol;
-    for(const n of SU.nehirler){ const k = n.kutu;
-      if(lon < k[0]-tol || lon > k[2]+tol || lat < k[1]-tol || lat > k[3]+tol) continue;
-      for(let i=0;i<n.p.length/2;i++){ const dx = (n.p[2*i]-lon)*cz, dy = n.p[2*i+1]-lat, d = dx*dx + dy*dy;
-        if(d < ed || (en && d === ed && n.Q > en.n.Q)){ ed = d; en = {n, q: n.q[i]}; } } }
+    const en = nehirBul(lon, lat);
     if(!en) return delta;
     const yuv = v => v >= 1000 ? Math.round(v/100)*100 : v >= 100 ? Math.round(v/10)*10 : Math.round(v);
     return kalem("Nehir", `~${bin(yuv(en.q))} m³/s`, `<p>${KADEME_AD[en.n.k][0].toLocaleUpperCase("tr-TR") + KADEME_AD[en.n.k].slice(1)}; ${bin(en.n.L)} km uzunluğunda`
-      + `${en.n.Q > en.q*1.05 ? `, aşağı ucundaki debisi ${bin(yuv(en.n.Q))} m³/s` : ""}.</p>` + rejimSatiri(en.n), "#2a5a78") + delta;
+      + `${en.n.Q > en.q*1.05 ? `, aşağı ucundaki debisi ${bin(yuv(en.n.Q))} m³/s` : ""}.</p>` + rejimSatiri(en.n), "#2a5a78") + yatakSatiri(en) + delta;
   }
 
   // aylık akış rejimi (su/rejim.py): kolun aşağı ucunda 12 ay, yıllık ortalamanın yüzdesi.
@@ -3993,7 +4024,7 @@ async function acilis(){
   let J, resimler;
   try {
     J = await veriCek();
-    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akintiRes, madenJ, maden, tehlikeJ, ulasimJ] = await Promise.all([
+    const [doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akintiRes, madenJ, maden, tehlikeJ, ulasimJ, yatakJ] = await Promise.all([
       ...["data/doku.png","data/yukseklik.png","data/kabartma.jpg"].map(resimYukle),
       resimYukle("data/kabartma_gri.jpg").catch(() => null),     // eski veride yok
       resimYukle("data/kabartma_bir.jpg").catch(() => null),
@@ -4049,8 +4080,9 @@ async function acilis(){
       // doğal tehlikeler (uretim/tehlike/tehlike.py, 19 Aralık); haritalar ve kart verisi ilk gerektiğinde
       fetch("data/tehlike.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       // ulaşım (uretim/ulasim/ulasim.py, 20 Aralık); hücre görselleri ilk gerektiğinde
-      fetch("data/ulasim.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)]);
-    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akinti: akintiRes, madenJ, maden, tehlikeJ, ulasimJ};
+      fetch("data/ulasim.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch("data/tehlike_yatak.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    resimler = {doku, yukseklik, kabartma, kabartmaGri, kabartmaBir, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanZengin, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akinti: akintiRes, madenJ, maden, tehlikeJ, ulasimJ, yatakJ};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekir; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi: "+tarih(J.uretim)), 600);

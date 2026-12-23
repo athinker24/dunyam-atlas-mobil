@@ -93,7 +93,7 @@ arkasında kalmasın; koyu mod".
 | Yeryüzü: Yükseklik, Levhalar, Kaya, Görünüm | `tektonik.json`, `levha.png`, `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json` (geç yüklenir), `derinlik.png`, `kaya*.png`, `kaya.json`, `gorunum*` | `uretim/tektonik/`, `uretim/kaya/`, `uretim/gorunum/` |
 | Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*` | `uretim/bitki/` ... `uretim/hayvan/` |
 | Yeryüzü: Maden (İller, Yataklar, Damarlar) | `maden.json`, `maden.png`, `maden_genel.png`, `maden_veri.png` | `uretim/maden/` |
-| Yeryüzü: Tehlike (Birleşik; Yer, Su, Hava grupları) | `tehlike.json`, `tehlike_<ad>.png` (11), `tehlike_veri.png`, `tehlike_veri2.png` | `uretim/tehlike/` |
+| Yeryüzü: Tehlike (Birleşik; Yer, Su, Hava grupları) | `tehlike.json`, `tehlike_<ad>.png` (11), `tehlike_veri.png`, `tehlike_veri2.png`; Su > Yatak: `tehlike_yatak.json` (nehir noktası başına sınıf ve neden, `n.y`; çizim `nehirCiz`, `uYat`), `tehlike_yatak.png` (boş zemin) | `uretim/tehlike/` |
 | İnsan: Ulaşım (rota, geçilebilirlik, doğal koridorlar; araç kartta, ay cetvelde) | `ulasim.json`, `ulasim_a.png`, `ulasim_b.png`, `ulasim_c.png`, `ulasim_koridor.png`, `ulasim_nehir.json` (tekne için nehir ağı); deniz için dolaşım verisi, nehir eğrileri için `su.json` | `uretim/ulasim/` |
 | Su (kaplama) | `su.json` | `uretim/su/` |
 

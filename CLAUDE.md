@@ -85,7 +85,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            bitki (kayayı da okur) → toprak (bitki + kaya + su + tektonik) → tarım (tarim.py, sonra sistem.py), hayvan
            gorunum (yer şekli; toprak kalınlığı kayayı okur; görünüm türleri hepsinden sonra: gorunum.py)
            maden (kaya + iklim + buzul + su; başka katman okumaz)
-           tehlike (tektonik + kaya + su + iklim; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json)
+           tehlike (tektonik + kaya + su + iklim; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json; yatak.py yalnız su + iklim)
            ulasim (kaya ızgarası + görünüm + su + iklim + kar + deniz sıcaklığı; ayar: uretim/ulasim/ayar.json)
            gok (uret.js; başka katman okumaz, kaynağı dunyam-aylar reposu)
            ortak/sade.py (uzak ölçeğin genel haritaları; sınıflı haritalardan biri değişince en son)
@@ -137,7 +137,7 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 - **`main`'e push = telefona yayın** (Cloudflare her push'ta `sh yayinla.sh` + `npx wrangler deploy`). `main`'e YALNIZ
   sahibi "main'e al / birleştir" deyince girilir. İş önce bir dalda yapılır; her dalın Cloudflare önizleme adresi olur
   (`<dal>-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`), sahibi telefonda bakar.
-- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (99 denetim; zamanlamaya bağlı
+- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (100 denetim; zamanlamaya bağlı
   biri arada bir düşer, tekrarında geçerse sorun değil, bunu söyle).
 - Bulut oturumu GitHub'da dal SİLEMEZ (403); birleşmiş dalları sahibi GitHub → Branches'tan siler.
 - `sw.js` `AD` sürümü yalnız önbelleğe alınan dosya listesi değişince artırılır.

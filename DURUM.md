@@ -26,7 +26,9 @@ Son güncelleme: 23 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
   büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok (`uretim/gok/README.md`). Denenmedi: gerçek telefon.
 - **Kıyı ve renk sınırları yakında** (23 Aralık, dal `kiyi-keskin`): kıyı 10 km'lik tuval yerine sahibin 16k
   haritasından, ince girinti üretilmiş; sınıf sınırları eğri. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefonda akıcılık.
-- `sw.js` `AD` v41; uygulama testi 99/99.
+- **Yatak değiştirme riski** (23 Aralık, dal `yatak-degistirme`, main'de DEĞİL): Tehlike > Su > Yatak, nehirler sınıf renginde, nehir
+  kartında cümle. Gerçek Dünya'da 174 olaya ayarlı. Yöntem `uretim/tehlike/README.md`.
+- `sw.js` `AD` v42; uygulama testi 100/100.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
 ## Sıradaki iş: canlı yaşam (22 Aralık; başlamadı, yeni sohbette yapılacak)

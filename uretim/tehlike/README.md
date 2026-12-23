@@ -14,6 +14,8 @@ python -I gercek/uret/tehlike_ayar.py --tsunami  # ~15 sn; yalnız bir bölüm; 
 python -I gercek/uret/tehlike_ayar.py --heyelan  #   --heyelan --cig --firtina --sel --fay (her biri 0,5-10 dk; ayar.json'un öbür
                                                  #   bölümleri korunur)
 python uretim/tehlike/tehlike.py                 # ~1 dk; Dünyam -> data/tehlike*.png, data/tehlike.json
+python gercek/uret/yatak_ayar.py                 # ~30 sn; yatak değiştirme ayarı -> ayar.json "yatak"
+python uretim/tehlike/yatak.py                   # ~1 dk; Dünyam -> data/tehlike_yatak.json, .png (nehir ağı değişince)
 ```
 
 Dosyalar: `kural.py` (kurallar; Dünyam ve gerçek Dünya aynı kodu çağırır), `ayar.json` (gerçek Dünya'da uydurulan
@@ -220,6 +222,24 @@ d = -0,80 (1.000 km başına). Sınıf eşikleri modelde gözlemin kara payları
 15, 40; gözlem payı %77 yok, 10, 5, 4, 2, 0,7. Uyum zayıf: kara Spearman 0,30 (bütün hücrelerde 0,48), %67 tam, %84 bir
 farkla. Kıyıları (İskandinav, Patagonya, Yeni Zelanda) bulur, iç yaylaları ve Büyük Ovaları bulamaz. Dünyam: %65 yok, 20, 7, 5,
 2, 0; iç denizin kuzey kıyısında ve doğu kıyısında, 35-45°K.
+
+## Yatak değiştirme (23 Aralık)
+
+Sahibi: hangi nehirler "stabil (en azından genellikle, nil gibi)", hangileri "tahmin edilemez (sarı nehir gibi)"; "Yatak
+değiştirme riski olayına bakalım"; yeri görselle: "Tehlike katmanında". Alan değil nehir boyu boyanır; birleşik haritaya girmez.
+
+Kural (`yatak_kural.py`, iki dünyada aynı kod): lojistik puan = çamur yoğunluğu (BQART akısı / debi) + ova payı (~15 km içinde
+yataktan en çok 10 m yüksek kara) + 25-100 km yukarının eğimi (dağ eteği) + ±25 km eğim + ağza yakınlık (e^(-km/60)); kol boyunca
+~±15 km düzlenir. Gözlem: Gearon vd. 2024 (Nature), Landsat'ta 174 yatak değişimi; 6 km içinde debisi 10 m³/s üstü nehir (HydroRIVERS)
+bulunan 120 ayrı kesim. Ayırma gücü (AUC) 0,92; 60° × 3 kuşaklık bölge dışarıda bırakılınca 0,88. Sınıf sınırları gerçek Dünya nehir
+boyunun %60, 85, 95'inde (**VARSAYIM**); olayların %57'si çok yüksek, %24'ü yüksek, %14'ü seyrek, %4'ü kararlıda. Sağlama: Sarı Nehir
+ovası yüksek, deltası çok yüksek, Kosi yüksek, Pilcomayo çok yüksek; Asvan altında Nil seyrek, deltası çok yüksek; Tuna ve Amazon kararlı.
+
+Dünyam (3 m³/s üstü; göllerin arkasındaki havzanın çamuru düşülür): nehir boyunun %49'u kararlı, %30 seyrek, %14 yüksek, %7 çok yüksek.
+
+Sınırlar: sınıf görelidir, yıl olarak sıklık vermez. Kayaç hesaba katılmaz: Sarı Nehir'in çamuru lös yüzünden ~30 kg/m³, burada 1,3 çıkar.
+Gözlem uydu çağıdır (1984 sonrası, setli nehirler eksik sayılır) ve 10 m³/s altı ayarın dışındadır. Yıldan yıla akış
+değişkenliği yok (motor tek ortalama yıl üretir). Nehir ağı değişip `yatak.py` koşulmazsa uygulama görünümü gizler.
 
 ## Birleşik harita ve uygulama
 
