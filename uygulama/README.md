@@ -99,7 +99,7 @@ sağı bugün; Oynat düğmesi yaşları sırayla gösterir; dönem adı, özeti
 
 ## Gök kipi (23 Aralık)
 
-`gok.js` (ekran), `gok_hesap.js` (yer ve zaman hesabı, üreticiyle ortak), `uzay.js` (uzay görünümü, ilk basışta yüklenir), `arazi.js` (3B zemin, gök açılınca arkadan), `gok.css`. İlk açılışta `gokAc` yükler; `app.js`'te yalnız
+`gok.js` (ekran), `gok_hesap.js` (yer ve zaman hesabı, üreticiyle ortak), `uzay.js` (uzay görünümü, ilk basışta yüklenir), `arazi.js` (3B zemin, gök açılınca arkadan), `tutulma.js` (tutulma yolu, harita üstünde), `gok.css`. İlk açılışta `gokAc` yükler; `app.js`'te yalnız
 giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_durum.bin` (`uretim/gok/README.md`).
 
 - **Giriş:** kartta "Buradan göğe bak" ya da haritadaki ay düğmesi (seçim yoksa ekranın ortası). Harita yatıp söner, gök açılır;
@@ -123,6 +123,12 @@ giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_dur
   altı VARSAYIM: tepecikler (genlik yer şekline göre 4 ile 380 m, 150 m ile 6 km arasında kademeli), tek tek bitki ve taşlar rastgele;
   ağaçlar boylarının 6 katından yakına konmaz, göğün önü açık kalsın diye. "Yüksel" bakışı 300 m yukarı alır. Dağın ardındaki ay
   gerçekten kapanır; doğuş ve batış saatleri düz ufka göredir. Sınama: 38,98°K 15,31°D'de kuzey ufku 4,7°, ham pikselden 4,6°.
+- **Tutulma yolu** (sahibi: "Tutulmayi yap"): karttaki "Tutulma yolları" ya da olay listesindeki "Haritada". Turuncu şerit büyük ayın tam
+  (halkalıda ters) gölgesinin yolu, en az 2,4 px çizilir (gölgenin çapı ilk 14 tutulmada en çok ~90 km); eğriler Güneş yüzeyinin örtülen payı,
+  kesikli çizgi görünme sınırı, kararma örtülmeyle artar; "Gölge" sürgüsü gölgeyi yürütür. Dokunuş bakılan yeri seçer, saatler o
+  boylamın güneş saati. "Önceki" ve "Sonraki" yalnız yolu atlastaki karadan geçen tutulmaları gezer. Küre, deniz seviyesi, dağ gölgesi
+  yok. Orta ve iç ayın Güneş önünden geçişleri küçük olduğundan (örtemezler) yok. Sınama: yol kenarının 2 km içi ve dışı 14
+  tutulmada tek nokta hesabıyla 144/144 aynı.
 - **Geri tuşu:** levha, sonra dürbün, sonra harita. Uzayda: levha, tüm görünüm, gök.
 - **Uydurulmayanlar:** ay yüzeyi (düz disk), hava (hep açık), yıldızlar (sabit tohumlu süs, kartta yazar).
 

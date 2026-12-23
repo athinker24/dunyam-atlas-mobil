@@ -404,7 +404,7 @@ dl#kunye dd{text-align:right}
 #olc circle.ilk{fill:#ffd65a}
 #olc text{font:600 11px var(--sans);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px;text-anchor:middle}
 body.olcum #alt,body.olcum .perde.alt{display:none}
-#olc-kart{position:fixed;z-index:6;left:calc(var(--sol) + 10px);right:calc(var(--sag) + 10px);bottom:calc(var(--alt) + 10px);max-width:520px;margin:0 auto;
+#olc-kart,#tut-kart{position:fixed;z-index:6;left:calc(var(--sol) + 10px);right:calc(var(--sag) + 10px);bottom:calc(var(--alt) + 10px);max-width:520px;margin:0 auto;
   padding:12px 12px 12px 16px;background:rgba(13,19,23,.97);border-radius:var(--kart);box-shadow:var(--golge),0 0 0 1px var(--cizgi-2);animation:yukari .3s var(--egri) both}
 .olc-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .olc-ust .ikon{width:36px;height:36px;margin:-4px -4px 0 0;color:var(--yazi-2)}

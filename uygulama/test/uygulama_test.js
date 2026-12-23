@@ -840,6 +840,25 @@ const RENK = async () => { const A = window.__atlas, a = [];
         await p.goBack(); await bekle(800);
         const son = await p.evaluate(() => ({ acik: window.Gok.acik(), gizli: document.getElementById("gok").hidden, harita: getComputedStyle(document.getElementById("harita")).opacity }));
         denetle("gok: geri tusu once durbunu, sonra karti, sonra gogu kapatir", d2.acik && d2.fov > 20 && d3.levha === "gok-ay" && d4.acik && !d4.levha && !son.acik && son.gizli && son.harita === "1", JSON.stringify({ d2, d3, d4, son })); } }
+        // tutulma yolu: olay listesinden haritaya; yol merkezi, kenari ve izgarasi tek nokta hesabiyla ayni; dokunus, sonraki, goge gecis, geri
+        await p.tap("#gok-ac"); await p.waitForFunction(() => window.Gok.acik()); await bekle(900); await p.evaluate(() => window.Gok._.git(20)); await p.tap("#gok-olay-ac"); await p.waitForSelector(".olay-h", { timeout: 10000 }); await p.locator(".olay-h").first().tap();
+        const ty = await p.waitForFunction(() => document.querySelector("#tut-golge path"), null, { timeout: 15000 }).then(() => true, () => false); await bekle(700);
+        const tb = await p.evaluate(() => ({ gok: window.Gok.acik(), sinif: document.body.className, ad: document.querySelector("#tut-ad").textContent, yaz: document.querySelector("#tut-tarih").textContent, sag: document.querySelector("#tut-yazi").childElementCount }));
+        denetle("tutulma: olay listesinden haritaya geciyor", ty && !tb.gok && /tutulma/.test(tb.sinif) && /tutulması/.test(tb.ad) && tb.sag > 2, JSON.stringify(tb));
+        const th = await p.evaluate(() => { const H = window.Gok.hesap(), h = window.Tutulma.hesap(H, window.__atlas.D.B), r = { n: 0, mer: 0, disi: 0, izg: 0, tur: [] }; let t = 0;
+          for (let k = 0; k < 4; k++) { const s = h.ara(t, 1), Y = h.yol(s), G = h.izgara(s, 6); t = s.en + 2; r.tur.push(Y.tur);
+            for (let i = 20; i < Y.cizgi.length - 20; i += 20) { const m = Y.cizgi[i], o = H.ortme(2, m.t, m), d = Y.cizgi[i + 1], dx = (d.lon - m.lon) * Math.cos(m.lat * Math.PI / 180), dy = d.lat - m.lat, L = Math.hypot(dx, dy), u = 400 / 111.2; r.n++;
+              if (o.d < 2e-5) r.mer++; const y = h.yerel(s, { lat: m.lat + dx / L * u, lon: m.lon - dy / L * u / Math.cos(m.lat * Math.PI / 180) }); if (!y || !y.sure) r.disi++; }
+            for (let i = 3; i < G.V.length; i += 41) { const y = h.yerel(s, { lat: G.y0 + Math.floor(i / G.nx) * 6, lon: G.x0 + i % G.nx * 6 }); r.izg = Math.max(r.izg, Math.abs(Math.max(0, G.V[i]) - (y ? y.pay : 0))); } } return r; });
+        denetle("tutulma: yol merkezi, disi ve ortulme izgarasi tek nokta hesabiyla ayni", th.n > 20 && th.mer === th.n && th.disi === th.n && th.izg < .02, JSON.stringify(th));
+        await p.tap("#tut-sonra"); await p.waitForFunction(a => document.querySelector("#tut-tarih").textContent !== a, tb.yaz, { timeout: 10000 }).catch(() => {});
+        const yb = await p.locator("#tut-yer b").textContent(); await p.touchscreen.tap(150, 330); await bekle(500); const ty2 = await p.evaluate(() => ({ yaz: document.querySelector("#tut-tarih").textContent, yer: document.querySelector("#tut-yer b").textContent, cagri: document.querySelector("#cagri").hidden }));
+        denetle("tutulma: sonraki tutulma ve dokunusla yer degisiyor, balon acilmiyor", ty2.yaz !== tb.yaz && ty2.yer !== yb && ty2.cagri, JSON.stringify(ty2));
+        for (let i = 0; i < 12 && await p.locator("#tut-gok").isDisabled(); i++) { await p.tap("#tut-sonra"); await bekle(900); }
+        await p.tap("#tut-gok"); await p.waitForFunction(() => window.Gok.acik()); await bekle(1300); const tg = await p.evaluate(() => ({ fov: window.Gok._.durum().fov }));
+        const tp = await p.evaluate(() => { const d = window.Gok._.durum(); return window.Gok.hesap().ortme(2, d.t, d.n).pay; }); await p.goBack(); await bekle(700); if (await p.evaluate(() => window.Gok.acik())) await p.goBack(); await bekle(800);
+        const t5 = await p.evaluate(() => ({ gok: window.Gok.acik(), tut: !document.querySelector("#tut-kart").hidden })); await p.goBack(); await bekle(500); const t6 = await p.evaluate(() => ({ tut: document.querySelector("#tut-kart").hidden, sinif: document.body.className }));
+        denetle("tutulma: buradan izle Gunes'e bakiyor, geri once haritaya, sonra kipten cikiyor", tg.fov < 3 && tp > 0 && !t5.gok && t5.tut && t6.tut && !/tutulma|olcum/.test(t6.sinif), JSON.stringify({ fov: tg.fov, tp, t5, t6 }));
 
     // cevrimdisi: service worker her seyi onbellege almis olmali
     await p.evaluate(() => navigator.serviceWorker.ready); await bekle(2500);

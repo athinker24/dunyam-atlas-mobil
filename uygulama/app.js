@@ -1212,7 +1212,7 @@ function baslat(J, resimler){
       if(TK) tektCiz();
       if(ULJ) ulasimCiz();
       madenCiz();
-      olcCiz();
+      olcCiz(); if(tut && tutAcik) tut.ciz();
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
       kaplamaCiz();
       cerceveDegisti();
@@ -3474,7 +3474,7 @@ function baslat(J, resimler){
   function dKonum(y, anim){ dY = y; detay.style.transition = anim ? "" : "none"; detay.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; }
   function detayYaz(){ const ust = detayIc.scrollTop;
     detayIc.innerHTML = D.land[sec] ? karaDetay() : denizDetay();
-    detayIc.querySelector(".d-bas").insertAdjacentHTML("afterend", `<button class="gok-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Buradan göğe bak<small>üç ay, gece ve gündüz</small></button>`);
+    detayIc.querySelector(".d-bas").insertAdjacentHTML("afterend", `<button class="gok-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Buradan göğe bak<small>üç ay, gece ve gündüz</small></button><button class="gok-buradan tut-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.6" cy="10.6" r="6"/></svg>Tutulma yolları<small>gölge haritada</small></button>`);
     detayIc.scrollTop = ust; }
   function detayDurak(d, anim = true){
     dDurak = d; detay.dataset.durak = d;
@@ -3591,6 +3591,7 @@ function baslat(J, resimler){
   const RKM = D.J.data.radius_km || 6371, RAD = Math.PI/180;
   const olcSvg = $("#olc"), olcKart = $("#olc-kart"), olcAc = $("#olc-ac");
   let olc = null, olcSur = null, olcHesapZ = 0;
+  let tut = null, tutAcik = false;   // tutulma yolu kipi (aşağıda)
   const vek = n => { const a = n.lat*RAD, b = n.lon*RAD; return [Math.cos(a)*Math.cos(b), Math.cos(a)*Math.sin(b), Math.sin(a)]; };
   const vNok = v => ({lat: Math.asin(Math.max(-1, Math.min(1, v[2])))/RAD, lon: Math.atan2(v[1], v[0])/RAD});
   const vIc = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
@@ -3690,7 +3691,7 @@ function baslat(J, resimler){
     clearTimeout(olcHesapZ);
     olcHesapZ = setTimeout(() => { if(!olc) return; ic.innerHTML = olc.kapali ? alanOzet(kureAlan(olc.n)) : yolOzet(); }, olcSur ? 400 : 60); }
 
-  function olcBasla(ilk){ if(sec !== null) secimKapat(); if(dDurak) detayKapat();
+  function olcBasla(ilk){ tutBitir(); if(sec !== null) secimKapat(); if(dDurak) detayKapat();
     const l = acikLevha(); if(l) levhaKapat(l);
     olc = {n: ilk ? [ilk] : [], kapali: false}; olcSur = null;
     document.body.classList.add("olcum"); olcAc.setAttribute("aria-pressed", "true"); olcKart.hidden = false;
@@ -3737,7 +3738,7 @@ function baslat(J, resimler){
     // halkaya dokunup sürükleme: seçimi ince ayarla (harita kaymaz)
     if(dokun && sec !== null && !dDurak){ const n = secN || hucreMerkez(sec), q = yerel(e);
       if(Math.hypot(q.x - ekranX(n.lon), q.y - ekranY(n.lat)) < 26){ ince = {tur: "halka", id: e.pointerId, dx: ekranX(n.lon) - q.x, dy: ekranY(n.lat) - q.y}; dokun = null; return; } }
-    if(dokun){ const q0 = {x: dokun.x, y: dokun.y}, id = e.pointerId;
+    if(dokun && !tutAcik){ const q0 = {x: dokun.x, y: dokun.y}, id = e.pointerId;
       uzunZ = setTimeout(() => { if(!dokun || ptr.size !== 1) return; dokun = null; ince = {tur: "uzun", id, dx: 0, dy: 0};
         if(navigator.vibrate) try{ navigator.vibrate(8); }catch(_){}
         inceGuncelle(q0.x, q0.y); }, 300); } });
@@ -3781,7 +3782,7 @@ function baslat(J, resimler){
         yakinlasGecis(q.x, q.y, 2); sonDokun = null; }
       else { sonDokun = {...q, t:now, once:{sec, secN}};
         const n = noktaAl(q.x, q.y), i = hucreAl(n);
-        if(i === null) secimKapat(); else { sec_(i, n); if(dDurak) noktayiGoster(); } } }
+        if(tutAcik) tut.nokta(n); else if(i === null) secimKapat(); else { sec_(i, n); if(dDurak) noktayiGoster(); } } }
     else if(tek && izler.length >= 2 && e.type === "pointerup"){
       // atalet: son ~90 ms'nin hızı
       const a = izler[0], b = izler[izler.length-1], dt = b.t - a.t;
@@ -3802,14 +3803,29 @@ function baslat(J, resimler){
     const k = 2*e.pay - 1, r = 8.5; gokDugme.querySelector("path").setAttribute("d", `M12 ${12-r}A${r} ${r} 0 0 1 12 ${12+r}A${(Math.abs(k)*r).toFixed(2)} ${r} 0 0 ${k > 0 ? 1 : 0} 12 ${12-r}Z`); gokDugme.querySelector("path").setAttribute("transform", e.buyuyor ? "" : "rotate(180 12 12)"); }
   // kart açılınca ya da düğmeye basılır basılmaz arkada hazırlanır
   const gokHazirla = () => { if(!gokYuk) gokYuk = betik("gok_hesap.js").then(() => betik("gok.js")).then(() => window.Gok.hazirla()); return gokYuk; };
-  async function gokAc(){ const g = gorunen(), m = secN || noktaAl(g.w/2, (g.ust + g.alt)/2), lat = Math.max(-89, Math.min(89, m.lat)), lon = ((m.lon + 540) % 360) - 180, i = hucreAl({lat, lon});
+  async function gokAc(an){ const g = gorunen(), m = an && an.t !== undefined ? an : secN || noktaAl(g.w/2, (g.ust + g.alt)/2), lat = Math.max(-89, Math.min(89, m.lat)), lon = ((m.lon + 540) % 360) - 180, i = hucreAl({lat, lon});
     try { await gokHazirla();
       const l = acikLevha(); if(l) levhaKapat(l); akis = null;
-      await window.Gok.ac({lat, lon, kara: i !== null && !!D.land[i], sinir: B, ust: D.doku && D.doku.yukseklik_ust}, e => { try{ localStorage.setItem("gok-evre", JSON.stringify(e)); }catch(_){} gokSimge(); ciz(); }); gecmisIt(); }
+      await window.Gok.ac({lat, lon, t: m.t, harita: (z, n) => { window.Gok.kapat(); tutAc(z, n); }, kara: i !== null && !!D.land[i], sinir: B, ust: D.doku && D.doku.yukseklik_ust}, e => { try{ localStorage.setItem("gok-evre", JSON.stringify(e)); }catch(_){} gokSimge(); ciz(); }); gecmisIt(); }
     catch(e){ console.error(e); gokYuk = null; bildir("Gök açılamadı: " + e.message); } }
-  gokSimge(); gokDugme.addEventListener("click", gokAc); gokDugme.addEventListener("pointerdown", () => gokHazirla().catch(() => { gokYuk = null; }));
+  gokSimge(); gokDugme.addEventListener("click", () => gokAc()); gokDugme.addEventListener("pointerdown", () => gokHazirla().catch(() => { gokYuk = null; }));
   new MutationObserver(() => { if(!gokYuk && detayIc.childElementCount) setTimeout(() => gokHazirla().catch(() => { gokYuk = null; }), 600); }).observe(detayIc, {childList: true});
-  detayIc.addEventListener("click", e => { if(e.target.closest(".gok-buradan")) gokAc(); });
+  detayIc.addEventListener("click", e => { const b = e.target.closest(".gok-buradan"); if(b) b.classList.contains("tut-buradan") ? tutAc() : gokAc(); });
+
+  /* --- tutulma yolu (23 Aralık): tutulma.js, ilk kullanımda yüklenir. Kipte dokunuş bakılan yeri değiştirir. --- */
+  const tutSvg = $("#tut"), tutKart = $("#tut-kart");
+  async function tutAc(t, n){ const p = n || secN || (sec !== null ? hucreMerkez(sec) : null), tamAn = t !== undefined;
+    try { await gokHazirla(); if(!tut){ await betik("tutulma.js");
+        tut = window.Tutulma.kur(window.Gok.hesap(), B, {svg: tutSvg, kart: tutKart, ciz, bildir, acik: () => tutAcik, gorunen: () => ({...gorunen(), alt: tutKart.offsetTop}), karaMi: n => { const i = hucreAl(n); return i !== null && !!D.land[i]; }, kapat: tutBitir,
+          donusum: () => { const a = W*olcek/(B[2]-B[0]), b = H*olcek/(B[3]-B[1]); return {a, b, e: ox - B[0]*a, f: oy + B[3]*b}; },
+          sigdir: () => { yer.alt = tutKart.getBoundingClientRect().top; yer.sag = 0; const g = {...gorunen(), w: canvas.clientWidth}, o1 = Math.max(sigOlcek*0.7, Math.min(g.w/KUTU.w, (g.alt - g.ust)/KUTU.h)*0.97);
+            gec(g.w/2 - (KUTU.x0 + KUTU.w/2)*o1, (g.ust + g.alt)/2 - (KUTU.y0 + KUTU.h/2)*o1, o1); },
+          goge: (q, z) => gokAc({...q, t: z})}); } }
+    catch(e){ console.error(e); gokYuk = null; bildir("Tutulma yolu açılamadı: " + e.message); return; }
+    if(olc) olcBitir(); if(sec !== null) secimKapat(); if(dDurak) detayKapat(); const l = acikLevha(); if(l) levhaKapat(l);
+    if(!tamAn){ t = 0; try{ t = +localStorage.getItem("gok-an") || 0; }catch(_){} }
+    tutAcik = true; document.body.classList.add("olcum", "tutulma"); tutKart.hidden = false; tutSvg.removeAttribute("hidden"); tut.ac(t, p, tamAn); gecmisIt(); }
+  function tutBitir(){ if(!tutAcik) return; tutAcik = false; tut.kapat(); tutSvg.setAttribute("hidden", ""); tutKart.hidden = true; document.body.classList.remove("olcum", "tutulma"); yerOlc(); ciz(); }
 
   /* --- geri tuşu: önce levha, sonra ayrıntı, sonra seçim kapanır --- */
   let itildi = false;
@@ -3817,13 +3833,13 @@ function baslat(J, resimler){
   addEventListener("popstate", () => { itildi = false;
     if(gokAcik()){ window.Gok.geri(); gecmisIt(); return; }
     const l = acikLevha();
-    if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(sec !== null) secimKapat();
-    if(acikLevha() || dDurak || olc || sec !== null) gecmisIt(); });
+    if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(tutAcik) tutBitir(); else if(olc) olcBitir(); else if(sec !== null) secimKapat();
+    if(acikLevha() || dDurak || tutAcik || olc || sec !== null) gecmisIt(); });
   addEventListener("keydown", e => {
     if(e.target.closest && e.target.closest("input, textarea")) return;
     if(gokAcik()){ if(e.key === "Escape") window.Gok.geri(); return; }
     const g = gorunen(), cx = g.w/2, cy = (g.ust + g.alt)/2, adim = 60;
-    if(e.key === "Escape"){ const l = acikLevha(); if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(sec !== null) secimKapat(); }
+    if(e.key === "Escape"){ const l = acikLevha(); if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(tutAcik) tutBitir(); else if(olc) olcBitir(); else if(sec !== null) secimKapat(); }
     else if(e.key === "+" || e.key === "=") yakinlasGecis(cx, cy, 1.4);
     else if(e.key === "-") yakinlasGecis(cx, cy, 1/1.4);
     else if(e.key === "0") kitayaDon();

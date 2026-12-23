@@ -19,9 +19,16 @@ Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
 - **Gerçek Dünya atlası** ayarlardan ("Gerçek Dünya atlası").
 - **Gök kipi** (23 Aralık, dal `claude/sharp-planck-w1fupv`; karttaki "Buradan göğe bak" ya da haritadaki ay düğmesi): üç ay, evreler,
   tutulmalar, zaman kadranı ve akış hızı, uzay görünümü (`uzay.js`), atlas verisinden 3B zemin (`arazi.js`). Yöntem
-  `uretim/gok/README.md`, arayüz ve sahibinin istekleri `uygulama/README.md`. Sonraya kalan: haritada tutulma yolu. Denenmedi: gerçek
+  `uretim/gok/README.md`, arayüz ve sahibinin istekleri `uygulama/README.md`. Denenmedi: gerçek
   telefonda dokunuş ve akıcılık. Sahibinin kararı: ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
 - `sw.js` `AD` v40; uygulama testi 93/93.
+
+## Dalda, sahibinin bakmasını bekleyen: tutulma yolu (23 Aralık, `claude/sharp-planck-w1fupv`)
+
+Sahibi: "Tutulmayi yap" (haritada tutulma yolu). `tutulma.js`: güneş tutulmasının yolu, örtülme eğrileri ve hareket eden gölge harita
+üstünde. Giriş: karttaki "Tutulma yolları" ya da göğün olay listesindeki "Haritada". Yalnız büyük ayın tutulmaları. `sw.js` `AD` v41;
+test 97/97. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefon.
+
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
 ## Sıradaki iş: canlı yaşam (22 Aralık; başlamadı, yeni sohbette yapılacak)

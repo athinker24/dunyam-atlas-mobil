@@ -89,3 +89,30 @@ body.olcum #gok-ac{display:none}
   #gok .levha{max-height:none}
 }
 @media (prefers-reduced-motion:reduce){#harita,#gok,#gok-alt{transition:none}}
+
+/* olay satırında haritaya geçiş; tutulma yolu kipi (tutulma.js) */
+.olay-s{display:flex;align-items:center;gap:8px}
+.olay-s .olay{flex:1;min-width:0}
+.olay-h{flex:none;height:44px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.09);font-size:13px;font-weight:600}
+.sayfa-d .gok-buradan:has(+ .tut-buradan){margin-bottom:8px}
+.sayfa-d .tut-buradan{margin-top:0}
+#tut{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#tut path{vector-effect:non-scaling-stroke}
+#tut .es{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1}
+#tut .dis{stroke-dasharray:4 4}
+#tut .yol{fill:#ffb35c;stroke:#ffb35c;stroke-width:2.4;stroke-linejoin:round}
+#tut .yari{fill:rgba(4,6,12,.28);stroke:rgba(255,255,255,.35);stroke-width:1}
+#tut .tamg{fill:#05070c;stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke}
+#tut text{font:600 11px var(--sans);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px;text-anchor:middle}
+#tut circle{fill:none;stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 0 2px #000)}
+#tut-ad{display:block;font:650 18px/1.2 var(--sans)}
+#tut-tarih{display:block;margin-top:3px;font-size:12.5px;color:var(--yazi-2)}
+#tut-yer{min-height:76px;margin-top:10px;font-size:14px}
+#tut-yer b{font-weight:600}
+#tut-yer p{margin:3px 0 0}
+#tut-yer .saat{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--yazi-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.tut-an{display:flex;align-items:center;gap:10px;height:44px;margin-top:4px;font-size:12.5px;color:var(--yazi-2)}
+.tut-an input{flex:1;min-width:0;height:44px;accent-color:#ffb35c}
+.tut-an b{min-width:40px;text-align:right;color:var(--yazi);font-variant-numeric:tabular-nums}
+#tut-kart .olc-dugmeler{margin-top:4px}
+#tut-kart.bekle{opacity:.75}
