@@ -3472,6 +3472,7 @@ function baslat(J, resimler){
   function dKonum(y, anim){ dY = y; detay.style.transition = anim ? "" : "none"; detay.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; }
   function detayYaz(){ const ust = detayIc.scrollTop;
     detayIc.innerHTML = D.land[sec] ? karaDetay() : denizDetay();
+    detayIc.querySelector(".d-bas").insertAdjacentHTML("afterend", `<button class="gok-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Buradan göğe bak<small>üç ay, gece ve gündüz</small></button>`);
     detayIc.scrollTop = ust; }
   function detayDurak(d, anim = true){
     dDurak = d; detay.dataset.durak = d;
@@ -3790,15 +3791,32 @@ function baslat(J, resimler){
     yakinlas(q.x, q.y, Math.exp(-e.deltaY*(e.deltaMode===1 ? 16 : e.deltaMode===2 ? 400 : 1)*0.0015));
     clearTimeout(harita.tekerSon); harita.tekerSon = setTimeout(ciz, 170); }, {passive:false});
 
+  /* --- gök kipi (23 Aralık): kendi dosyasında (gok.js), ilk açılışta yüklenir. Seçili noktadan, yoksa ekranın ortasından bakar. --- */
+  const gokAcik = () => !!(window.Gok && window.Gok.acik()), gokDugme = $("#gok-ac");
+  let gokYuk = null;
+  const betik = ad => new Promise((ok, hata) => { const e = document.createElement("script"); e.src = ad; e.onload = ok; e.onerror = () => hata(Error(ad)); document.head.appendChild(e); });
+  // düğmedeki ay: göğe son bakılan andaki büyük ay evresi
+  function gokSimge(){ let e = {pay: .3, buyuyor: true}; try{ e = JSON.parse(localStorage.getItem("gok-evre")) || e; }catch(_){}
+    const k = 2*e.pay - 1, r = 8.5; gokDugme.querySelector("path").setAttribute("d", `M12 ${12-r}A${r} ${r} 0 0 1 12 ${12+r}A${(Math.abs(k)*r).toFixed(2)} ${r} 0 0 ${k > 0 ? 1 : 0} 12 ${12-r}Z`); gokDugme.querySelector("path").setAttribute("transform", e.buyuyor ? "" : "rotate(180 12 12)"); }
+  async function gokAc(){ const g = gorunen(), m = secN || noktaAl(g.w/2, (g.ust + g.alt)/2), lat = Math.max(-89, Math.min(89, m.lat)), lon = ((m.lon + 540) % 360) - 180, i = hucreAl({lat, lon});
+    try { if(!gokYuk) gokYuk = betik("gok_hesap.js").then(() => betik("gok.js")); await gokYuk;
+      const l = acikLevha(); if(l) levhaKapat(l); akis = null;
+      await window.Gok.ac({lat, lon, kara: i !== null && !!D.land[i]}, e => { try{ localStorage.setItem("gok-evre", JSON.stringify(e)); }catch(_){} gokSimge(); ciz(); }); gecmisIt(); }
+    catch(e){ console.error(e); gokYuk = null; bildir("Gök açılamadı: " + e.message); } }
+  gokSimge(); gokDugme.addEventListener("click", gokAc);
+  detayIc.addEventListener("click", e => { if(e.target.closest(".gok-buradan")) gokAc(); });
+
   /* --- geri tuşu: önce levha, sonra ayrıntı, sonra seçim kapanır --- */
   let itildi = false;
   function gecmisIt(){ if(!itildi){ history.pushState({atlasUst: 1}, ""); itildi = true; } }
   addEventListener("popstate", () => { itildi = false;
+    if(gokAcik()){ window.Gok.geri(); gecmisIt(); return; }
     const l = acikLevha();
     if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(sec !== null) secimKapat();
     if(acikLevha() || dDurak || olc || sec !== null) gecmisIt(); });
   addEventListener("keydown", e => {
     if(e.target.closest && e.target.closest("input, textarea")) return;
+    if(gokAcik()){ if(e.key === "Escape") window.Gok.geri(); return; }
     const g = gorunen(), cx = g.w/2, cy = (g.ust + g.alt)/2, adim = 60;
     if(e.key === "Escape"){ const l = acikLevha(); if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(sec !== null) secimKapat(); }
     else if(e.key === "+" || e.key === "=") yakinlasGecis(cx, cy, 1.4);

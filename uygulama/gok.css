@@ -1,0 +1,75 @@
+/* Gök kipi (23 Aralık). Atlasın dili (style.css değişkenleri, kart köşeleri, yaylı levhalar) aynen; renk yalnız gökten ve
+   aylardan gelir. Harita yatıp ufka dönüşür (body.gokte), gök üstünde açılır; hareket yalnız transform ve opacity. */
+#harita{transition:transform .5s var(--egri),opacity .42s var(--egri);transform-origin:50% 62%}
+body.gokte #harita{transform:perspective(900px) translate3d(0,34%,0) rotateX(74deg) scale(1.25);opacity:0;pointer-events:none}
+#hud,#alt,#ortala,#gok-ac,.perde{transition:opacity .22s}
+body.gokte #hud,body.gokte #alt,body.gokte #ortala,body.gokte #gok-ac,body.gokte #halka,body.gokte #cagri,body.gokte>.perde,
+body.gokte #detay,body.gokte #olc-kart{opacity:0!important;pointer-events:none!important}
+body.gokte-tam #harita,body.gokte-tam #hud,body.gokte-tam #alt,body.gokte-tam #ortala,body.gokte-tam #gok-ac,body.gokte-tam #cagri,body.gokte-tam #detay{visibility:hidden}
+
+#gok{position:fixed;inset:0;z-index:10;opacity:0;transform:translate3d(0,-5%,0);transition:opacity .4s var(--egri),transform .5s var(--egri);background:transparent;pointer-events:none}
+#gok.acik{opacity:1;transform:none;pointer-events:auto}
+#gok-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+#gok .perde{position:absolute;z-index:1}
+#gok .perde.alt{height:calc(var(--alt) + 260px)}
+#gok-hud{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
+  padding:calc(var(--ust) + 12px) calc(var(--sag) + 6px) 0 calc(var(--sol) + 16px);pointer-events:none}
+#gok-hud>*{pointer-events:auto}
+#gok-an{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:4px 12px 8px 0;border-radius:10px}
+#gok-an b{font:650 26px/1.08 var(--sans);letter-spacing:-.022em;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+#gok-an b::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 5px 9px;border-right:2px solid var(--yazi-2);border-bottom:2px solid var(--yazi-2);border-radius:1px;transform:rotate(45deg)}
+#gok-an span{margin-top:4px;font-size:13px;color:rgba(238,242,244,.82);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+
+#gok-alt{position:absolute;z-index:2;left:0;right:0;bottom:0;padding-bottom:calc(var(--alt) + 8px);transition:transform .3s var(--egri),opacity .2s}
+#gok.levhali #gok-alt{transform:translateY(24px);opacity:0;pointer-events:none}
+#gok-aylar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:560px;margin:0 auto;padding:0 calc(var(--sag) + 10px) 8px calc(var(--sol) + 10px)}
+#gok-aylar button{display:flex;align-items:center;gap:8px;min-width:0;height:52px;padding:0 8px;text-align:left;border-radius:var(--kart);background:rgba(13,19,23,.72);box-shadow:0 0 0 1px var(--cizgi-2)}
+#gok-aylar button[aria-pressed="true"]{box-shadow:0 0 0 1.5px var(--yazi)}
+#gok-aylar canvas{flex:none;width:30px;height:30px}
+#gok-aylar span{min-width:0;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap}
+#gok-aylar small{display:block;margin-top:2px;font-size:11.5px;font-weight:400;color:var(--yazi-2)}
+#gok-aylar .batik canvas{opacity:.45}
+#gok-kadran{display:block;width:100%;height:66px;touch-action:none;cursor:grab;outline-offset:-3px}
+#gok-dizi{display:flex;align-items:center;gap:8px;max-width:560px;margin:0 auto;padding:8px calc(var(--sag) + 10px) 0 calc(var(--sol) + 10px)}
+#gok-oynat{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--zemin);background:var(--yazi)}
+#gok-oynat svg{width:18px;height:18px;fill:currentColor}
+#gok-oynat .du,#gok-oynat[aria-pressed="true"] .oy{display:none}
+#gok-oynat[aria-pressed="true"] .du{display:block}
+#gok-dizi .secim{flex:1;margin:0;background:rgba(13,19,23,.72)}
+#gok-dizi .secim button{height:38px}
+#gok-olay-ac{flex:none;height:44px;padding:0 16px;font-size:13.5px;font-weight:600;border-radius:12px;background:rgba(13,19,23,.72);box-shadow:0 0 0 1px var(--cizgi-2)}
+
+#gok .levha{position:absolute;max-height:min(62vh,540px)}
+#gok .g-cumle{margin:2px 0 12px;font-size:14.5px;line-height:1.45;color:var(--yazi)}
+#gok .g-dugme{display:flex;gap:8px;margin:0 0 12px}
+#gok .g-dugme button{flex:1;min-width:0;height:44px;font-size:13px;font-weight:600;border-radius:10px;background:rgba(255,255,255,.09)}
+#gok .g-dugme button.ana{color:var(--zemin);background:var(--yazi)}
+#gok dl{display:grid;grid-template-columns:auto 1fr;gap:0 14px;margin:0 0 10px;font-size:13.5px}
+#gok dt,#gok dd{margin:0;padding:8px 0;border-top:1px solid var(--cizgi)}
+#gok dt{color:var(--yazi-2)}
+#gok dd{text-align:right}
+#gok .olay{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;text-align:left;border-top:1px solid var(--cizgi)}
+#gok .olay>span:first-child{flex:1;min-width:0;font-size:14px;font-weight:600}
+#gok .olay small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;line-height:1.35;color:var(--yazi-2)}
+#gok .olay>span:last-child{flex:none;font-size:12.5px;color:var(--yazi-2);text-align:right}
+#gok .g-tarih{display:grid;grid-template-columns:1fr 1.5fr 1.2fr auto;gap:6px;margin:4px 0 12px}
+#gok .g-tarih label{display:block;font-size:11.5px;color:var(--yazi-2)}
+#gok .g-tarih input,#gok .g-tarih select{display:block;width:100%;height:42px;margin-top:3px;padding:0 8px;font:500 16px var(--sans);color:var(--yazi);background:var(--yuzey-3);border:1px solid var(--cizgi-2);border-radius:10px;user-select:text;-webkit-user-select:text}
+#gok .g-tarih button{align-self:end;height:42px;padding:0 14px;font-size:13.5px;font-weight:600;color:var(--zemin);background:var(--yazi);border-radius:10px}
+
+/* atlastan giriş */
+#gok-ac{position:fixed;z-index:5;right:calc(var(--sag) + 14px);bottom:calc(var(--alt-h) + 70px);width:46px;height:46px;border-radius:12px;background:rgba(13,19,23,.88);box-shadow:var(--golge),0 0 0 1px var(--cizgi-2);display:grid;place-items:center}
+#gok-ac svg{width:22px;height:22px;fill:currentColor}
+body.olcum #gok-ac{display:none}
+.sayfa-d .gok-buradan{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:10px 0 12px;padding:0 14px;font-size:14px;font-weight:600;text-align:left;border-radius:10px;background:rgba(255,255,255,.07)}
+.sayfa-d .gok-buradan svg{width:18px;height:18px;fill:currentColor}
+.sayfa-d .gok-buradan small{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--yazi-2)}
+
+@media (orientation:landscape) and (max-height:520px){
+  #gok .perde.alt{height:170px}
+  #gok-alt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+  #gok-kadran{grid-column:1 / span 2;height:52px;order:3}
+  #gok-aylar,#gok-dizi{max-width:none;width:100%;margin:0;padding-bottom:8px;padding-top:0}
+  #gok .levha{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){#harita,#gok,#gok-alt{transition:none}}

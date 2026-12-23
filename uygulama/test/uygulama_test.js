@@ -798,6 +798,30 @@ const RENK = async () => { const A = window.__atlas, a = [];
       denetle("gercek: sayfa hatasi yok", gh.length === 0, gh.join(" | "));
       await y.close(); }
 
+    // gok kipi (23 Aralik): noktadan giris, cizim, kadran, kart, olay, geri tusu; hesap sayfada denetlenir
+    { const g = () => p.evaluate(() => { const d = window.Gok._.durum(); return { t: d.t, lat: d.n && d.n.lat, fov: d.fov, levha: d.levha, acik: window.Gok.acik(), izle: d.izle }; });
+      await p.tap("#gok-ac"); const acildi = await p.waitForFunction(() => window.Gok && window.Gok.acik() && document.body.classList.contains("gokte-tam"), null, { timeout: 15000 }).then(() => true, () => false);
+      denetle("gok: dugmeyle aciliyor", acildi);
+      if (acildi) {
+        const h = await p.evaluate(async () => { const H = window.Gok._.hesap(), aci = (a, b) => window.GokHesap.aci(a, b) * 180 / Math.PI, durum = new Float32Array(await (await fetch("data/gok_durum.bin")).arrayBuffer());
+          let fark = 0; for (const k of [0, 777, 1998]) { const c = H.parca(k); for (let i = 0; i < 4; i++) fark = Math.max(fark, aci([0,1,2].map(q => c[24 * H.J.adim + 6 * i + q]), [0,1,2].map(q => durum[24 * (k + 1) + 6 * i + q]))); }
+          const y = { lat: 24, lon: -29 }, T = H.gunesTutulmasi(119.36, y), e = { lat: 0, lon: 0 }, a = H.dogusBatis(0, 0, e, 20), b = H.dogusBatis(0, a.dogus + .01, e, 20), o = H.gorunen(3, .5, { lat: 38, lon: 0 }).al;
+          return { fark, tut: T && T.tur, ust: b.batis - a.dogus, ogle: o, tarih: H.tarih(H.zaman(500, 1, 29 - (500 % 4 ? 1 : 0), 13.5, 40), 40) }; });
+        denetle("gok: telefonun hesabi ureticinin 1000 yillik kosusuyla ayni (< 0,1 derece)", h.fark < .1, h.fark.toFixed(3));
+        denetle("gok: bilinen tam tutulma, ic ayin 3,6 gunluk gecisi, ekinoks oglesi ve takvim", h.tut === "tam" && Math.abs(h.ust - 3.62) < .1 && Math.abs(h.ogle - 52) < 1 && h.tarih.yil === 500 && h.tarih.ay === 1 && Math.abs(h.tarih.saat - 13.5) < .01, JSON.stringify(h));
+        const renk = await p.evaluate(() => { const c = document.getElementById("gok-cv"), x = c.getContext("2d"), S = new Set(); for (let i = 0; i < 60; i++) S.add(x.getImageData(c.width * .5, c.height * i / 60, 1, 1).data.join()); return S.size; });
+        denetle("gok: cizildi", renk > 8, String(renk));
+        const k = await p.locator("#gok-kadran").boundingBox(), t0 = (await g()).t; await p.mouse.move(k.x + 250, k.y + 30); await p.mouse.down(); await p.mouse.move(k.x + 130, k.y + 30, { steps: 6 }); await bekle(120); await p.mouse.up(); await bekle(300);
+        const t1 = (await g()).t; denetle("gok: kadran zamani sariyor", t1 - t0 > .2 && t1 - t0 < .6, (t1 - t0).toFixed(3));
+        await p.tap('[data-olcek="gun"]'); await p.mouse.move(k.x + 250, k.y + 30); await p.mouse.down(); await p.mouse.move(k.x + 100, k.y + 30, { steps: 6 }); await bekle(120); await p.mouse.up(); await bekle(700);
+        const t2 = (await g()).t; denetle("gok: gun kadrani tam gun atliyor", Math.abs(t2 - t1 - 3) < 1e-6, (t2 - t1).toFixed(4)); await p.tap('[data-olcek="saat"]');
+        await p.tap("#gok-olay-ac"); await bekle(1500); const ol = await p.locator("#gok-liste .olay").count(); denetle("gok: olay listesi dolu", ol > 3, String(ol));
+        await p.locator("#gok-liste .olay").first().tap(); await bekle(900); const d1 = await g(); denetle("gok: olaya gidiyor", d1.t > t2 && d1.fov < 20 && !d1.levha, JSON.stringify(d1));
+        await p.goBack(); await bekle(700); const d2 = await g(); await p.tap('#gok-aylar [data-ay="2"]'); await bekle(700); if (!(await g()).levha) await p.tap('#gok-aylar [data-ay="2"]'); await bekle(400); const d3 = await g();
+        await p.goBack(); await bekle(400); const d4 = await g(); await p.goBack(); await bekle(800);
+        const son = await p.evaluate(() => ({ acik: window.Gok.acik(), gizli: document.getElementById("gok").hidden, harita: getComputedStyle(document.getElementById("harita")).opacity }));
+        denetle("gok: geri tusu once durbunu, sonra karti, sonra gogu kapatir", d2.acik && d2.fov > 20 && d3.levha === "gok-ay" && d4.acik && !d4.levha && !son.acik && son.gizli && son.harita === "1", JSON.stringify({ d2, d3, d4, son })); } }
+
     // cevrimdisi: service worker her seyi onbellege almis olmali
     await p.evaluate(() => navigator.serviceWorker.ready); await bekle(2500);
     // Gercek kesinti: tarayicinin cevrimdisi taklidi yeniden baslayan service

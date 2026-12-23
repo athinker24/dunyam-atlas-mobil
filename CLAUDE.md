@@ -40,6 +40,7 @@ yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`), doğal tehlike
 │  ├─ ortak/          yollar.py (TEK yol tablosu), ince.py (yaşam katmanlarının ince ızgarası), yasam.py, sade.py
 │  ├─ iklim/          uret.py, doku.py, ayrinti.py, kabartma_kaydet.py, mevsim_olc.py, tara*.py, motor/
 │  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/ maden/ tehlike/ ulasim/
+│  ├─ gok/            üç ayın yeri (Node; girdi `aylar.json`, `dunyam-aylar` reposundan)
 │  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
 ├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, uret/, veri/ (372 MB döşeme), kiyas/, README.md
 └─ belge/
@@ -86,6 +87,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            maden (kaya + iklim + buzul + su; başka katman okumaz)
            tehlike (tektonik + kaya + su + iklim; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json)
            ulasim (kaya ızgarası + görünüm + su + iklim + kar + deniz sıcaklığı; ayar: uretim/ulasim/ayar.json)
+           gok (uret.js; başka katman okumaz, kaynağı dunyam-aylar reposu)
            ortak/sade.py (uzak ölçeğin genel haritaları; sınıflı haritalardan biri değişince en son)
 ```
 
@@ -135,7 +137,7 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 - **`main`'e push = telefona yayın** (Cloudflare her push'ta `sh yayinla.sh` + `npx wrangler deploy`). `main`'e YALNIZ
   sahibi "main'e al / birleştir" deyince girilir. İş önce bir dalda yapılır; her dalın Cloudflare önizleme adresi olur
   (`<dal>-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`), sahibi telefonda bakar.
-- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (79 denetim; zamanlamaya bağlı
+- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (88 denetim; zamanlamaya bağlı
   biri arada bir düşer, tekrarında geçerse sorun değil, bunu söyle).
 - Bulut oturumu GitHub'da dal SİLEMEZ (403); birleşmiş dalları sahibi GitHub → Branches'tan siler.
 - `sw.js` `AD` sürümü yalnız önbelleğe alınan dosya listesi değişince artırılır.

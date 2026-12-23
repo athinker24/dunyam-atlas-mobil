@@ -97,6 +97,21 @@ ve Okyanus tabanı (yaş rampası, batık kıta ayrı renk). Kart iki satır ekl
 tabanı yaşı. Altında **Geçmiş**: `data/tektonik_gecmis.json` panel açılınca yüklenir; kaydırıcının solu en eski yaş,
 sağı bugün; Oynat düğmesi yaşları sırayla gösterir; dönem adı, özeti ve o yaşa en yakın olaylar metinde.
 
+## Gök kipi (23 Aralık)
+
+`gok.js` (ekran), `gok_hesap.js` (yer ve zaman hesabı, üreticiyle ortak), `gok.css`. İlk açılışta `gokAc` yükler; `app.js`'te yalnız
+giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_durum.bin` (`uretim/gok/README.md`).
+
+- **Giriş:** kartta "Buradan göğe bak" ya da haritadaki ay düğmesi (seçim yoksa ekranın ortası). Harita yatıp söner, gök açılır;
+  çıkışta tersi. Son bakılan an hatırlanır, düğmedeki ay o anki evreyi gösterir.
+- **Atlastan farkı:** parmak bakış yönünü çevirir, iki parmak dürbüne geçirir, alttaki kadran katman değil zaman sarar. "Saat saat":
+  gökyüzü rengi ve üç ayın yükseklik eğrisi; "Gün gün": saat sabit, büyük ayın evreleri (alttaki nokta: üçlü buluşma günü).
+- **Boyut:** izdüşüm stereografik. Geniş açıda Güneş ve üç ay aynı katsayıyla (en çok 4) büyütülür, 12 dereceden dar açıda gerçek
+  boyuttadır. Bu yüzden geniş açıda tutulma ve buluşma olduğundan sıkı görünür; olay listesi bu anlara dar açıyla gider.
+- **Geri tuşu:** levha, sonra dürbün, sonra harita.
+- **Uydurulmayanlar:** ay yüzeyi (düz disk), hava (hep açık), yıldızlar (sabit tohumlu süs, kartta yazar), arazi silueti (ufuk düz,
+  gözlemci deniz seviyesinde).
+
 ## Önbellek ve güncelleme
 
 - `sw.js` içindeki `AD` sürümü yalnız önbelleğe alınan dosya LİSTESİ değişince artırılır.

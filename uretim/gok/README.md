@@ -1,0 +1,36 @@
+# Gök: üç ayın ve Güneş'in yeri
+
+Gök kipinin verisi. Aylar `athinker24/dunyam-aylar` reposunda tasarlandı (köken, gelgit geçmişi, kararlılık sınamaları orada);
+buraya yalnız sonucu, `aylar.json` (o reponun `data/aylar.json`'u, olduğu gibi) alınır.
+
+```
+node uretim/gok/uret.js          # ~2 dk; data/gok.json, data/gok_durum.bin
+```
+
+## Yöntem
+
+- Beş cisim (gezegen, üç ay, Güneş), gezegenin basıklığı (J2) dahil; Blanes-Moan 4. derece simplektik birleştirici, adım 0,005 gün.
+  Birleştirici `uygulama/gok_hesap.js`'tedir: telefon ve üretici aynı kodu koşar.
+- `gok_durum.bin`: 1000 yıl boyunca her yarım yılın başında üç ayın ve Güneş'in gezegene göre konum ve hızı (Float32, 24 sayı).
+  Telefon yalnız bakılan yarım yılı 0,025 gün adımla birleştirir. Neden: orta ay zayıf kaotik, 1000 yılın telefonda baştan
+  hesaplanması farklı işlemcilerde farklı sonuç verebilirdi.
+- `gok.json`: cisimlerin özellikleri ve üç ayın gezegen merkezinden 5 dereceden dar alanda toplandığı anlar.
+- Tutulmalar, doğuş ve batışlar telefonda, seçilen yerden hesaplanır (gözlemcinin yeri ve kırılma dahil).
+
+## Sınama (23 Aralık)
+
+| Sınama | Sonuç |
+|---|---|
+| Buluşma listesi, `dunyam-aylar`'ın C çekirdeğiyle | 1.746 olayın 1.738'i aynı (en çok 0,007 gün, 0,05°); kalan 8'i 4,97 ile 5,00° arasında, eşikte |
+| Telefonun yarım yıl sonundaki yeri, üreticinin koşusuyla (21 parça) | iç ay en çok 0,04°, orta 0,002°, büyük 0,0005° |
+| Büyük ayın yeni ay anları, C listesindeki ilk 40 tutulmayla | en çok 0,005 gün |
+
+## Seçimler ve sınırlar
+
+- **Takvim (VARSAYIM):** hesabın başladığı gün 1. yılın 20 Mart'ı (ilkbahar ekinoksu) sayılır, yıl 365,25 gün, dört yılda bir artık gün.
+  Saat, bulunulan boylamın ortalama güneş saatidir; t = 0'da 0 boylamında gece yarısıdır.
+- Ortalama güneş günü tam 24 saat alınır; yıldız günü bundan 23,93447 saat çıkar (`dunyam.json`'daki 23,934 bunun yuvarlanmışı;
+  olduğu gibi kullanılsa saat yılda 10 dakika kayardı).
+- Eksen presesyonu yok sayılır (aylar reposunda da eksen sabit). Presesyon ~23.900 yıl; 1000 yıl sonunda yıldızlara göre 15° eder,
+  ayların ve Güneş'in birbirine göre yerini değiştirmez.
+- Ayların adları geçicidir (iç, orta, büyük).

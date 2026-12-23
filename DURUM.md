@@ -18,6 +18,14 @@ Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
   (CLIWOC yelkenlisi, SRTM eğimi, OISST deniz buzu). Ayrıntı `uretim/ulasim/README.md`, `belge/arastirma/ULASIM.md`.
 - **Gerçek Dünya atlası** ayarlardan ("Gerçek Dünya atlası").
 - `sw.js` `AD` v39; uygulama testi 79/79.
+
+## Dalda, sahibinin bakmasını bekleyen: gök kipi (23 Aralık, `claude/sharp-planck-w1fupv`)
+
+Sahibi: "Atlasın içine koyulacak şekilde yapıp ama açınca genel atlas arayüzünden farklı kendi işlevselliğine özel bir tasarımı
+olan ama yabancı da hissettirmeyen bir tarzda olsa?", sonra "Yap". Karttaki "Buradan göğe bak" ya da haritadaki ay düğmesi açar:
+üç ay, evreler, tutulmalar, zaman kadranı, ay kartı, olay listesi. Yöntem `uretim/gok/README.md`, arayüz `uygulama/README.md`.
+`sw.js` `AD` v40; test 88/88. **İkinci sürüme kalan:** yörünge görünümü, haritada tutulma yolu, dağ silueti. **Denenmedi:** gerçek
+telefonda dokunuş ve akıcılık. **Sahibinin kararı:** ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
 ## Sıradaki iş: canlı yaşam (22 Aralık; başlamadı, yeni sohbette yapılacak)

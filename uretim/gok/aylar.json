@@ -1,0 +1,203 @@
+{
+ "gezegen": {
+  "yaricap_km": 6371.0,
+  "yercekimi_ms2": 9.807,
+  "yildiz_gunu_saat": 23.934,
+  "eksen_egikligi_der": 23.44,
+  "yil_gun": 365.25,
+  "gunes_sabiti_wm2": 1361.0,
+  "J2": 0.0010826,
+  "gunes_kutlesi_kg": 1.98847e+30,
+  "gunes_yaricapi_km": 695700.0,
+  "yorunge_dismerkezlik": 0.0167,
+  "gunberi_boylami_der": 283.0
+ },
+ "aylar": [
+  {
+   "kod": "ic",
+   "yildiz_donemi_gun": 1.141,
+   "evre_donemi_gun": 1.145,
+   "dogustan_dogusa_saat": 189.97,
+   "yari_buyuk_eksen_km": 46103.0,
+   "uzaklik_km": [
+    45759.0,
+    46446.0
+   ],
+   "kutle_kg": 5.874e+16,
+   "kutle_ay": 8e-07,
+   "yogunluk_gcm3": 2.6,
+   "cap_km": 35.0,
+   "yuzey_cekimi_ms2": 0.013,
+   "gorunur_cap_der": [
+    0.043,
+    0.044
+   ],
+   "gorunur_cap_ort_der": 0.044,
+   "dismerkezlik": [
+    0.0064,
+    0.0075
+   ],
+   "tutuluma_egim_der": [
+    9.1,
+    16.7
+   ],
+   "ekvatora_egim_der": [
+    6.7,
+    14.3
+   ],
+   "yansiticilik": 0.2,
+   "dolunay_kadir": -7.9,
+   "gelgit_gucu_ay": 0.000464,
+   "yas_milyar_yil": 4.41
+  },
+  {
+   "kod": "orta",
+   "yildiz_donemi_gun": 7.64,
+   "evre_donemi_gun": 7.803,
+   "dogustan_dogusa_saat": 27.53,
+   "yari_buyuk_eksen_km": 163784.0,
+   "uzaklik_km": [
+    161387.0,
+    165893.0
+   ],
+   "kutle_kg": 1.667e+20,
+   "kutle_ay": 0.00227,
+   "yogunluk_gcm3": 3.0,
+   "cap_km": 473.0,
+   "yuzey_cekimi_ms2": 0.199,
+   "gorunur_cap_der": [
+    0.164,
+    0.168
+   ],
+   "gorunur_cap_ort_der": 0.166,
+   "dismerkezlik": [
+    0.0,
+    0.0165
+   ],
+   "tutuluma_egim_der": [
+    1.4,
+    3.1
+   ],
+   "ekvatora_egim_der": [
+    20.4,
+    26.5
+   ],
+   "yansiticilik": 0.15,
+   "dolunay_kadir": -10.5,
+   "gelgit_gucu_ay": 0.0293,
+   "yas_milyar_yil": 4.41
+  },
+  {
+   "kod": "buyuk",
+   "yildiz_donemi_gun": 27.5,
+   "evre_donemi_gun": 29.739,
+   "dogustan_dogusa_saat": 24.83,
+   "yari_buyuk_eksen_km": 386404.0,
+   "uzaklik_km": [
+    382931.0,
+    389154.0
+   ],
+   "kutle_kg": 8.076e+22,
+   "kutle_ay": 1.1,
+   "yogunluk_gcm3": 3.47,
+   "cap_km": 3542.0,
+   "yuzey_cekimi_ms2": 1.718,
+   "gorunur_cap_der": [
+    0.522,
+    0.53
+   ],
+   "gorunur_cap_ort_der": 0.526,
+   "dismerkezlik": [
+    0.0117,
+    0.0205
+   ],
+   "tutuluma_egim_der": [
+    0.2,
+    0.2
+   ],
+   "ekvatora_egim_der": [
+    23.2,
+    23.7
+   ],
+   "yansiticilik": 0.12,
+   "dolunay_kadir": -12.8,
+   "gelgit_gucu_ay": 1.08,
+   "yas_milyar_yil": 4.44
+  }
+ ],
+ "gelgit": {
+  "aylar_toplam_ay": 1.113,
+  "hizali_en_buyuk_dunyaya_oran": 1.077
+ },
+ "eksen_presesyonu_yil": 23920.0,
+ "baslangic_durumu": {
+  "birim": "km, gun, GM km3/gun2; tutulum duzlemi, x ekinoks; sira gezegen, aylar, Gunes",
+  "gm": [
+   2971521455823083.5,
+   29264261.961646076,
+   83037343316.17073,
+   40238360197263.36,
+   9.907230145545214e+20
+  ],
+  "x": [
+   [
+    -149000807.30728877,
+    746.606194241317,
+    20.13226514360765
+   ],
+   [
+    -149043566.9497786,
+    -15662.369891930908,
+    2060.632831533697
+   ],
+   [
+    -149005837.28552312,
+    165930.93859078398,
+    5823.8864538401795
+   ],
+   [
+    -148621581.18050647,
+    -55477.76599421205,
+    -1498.7469145040304
+   ],
+   [
+    452.95380786061287,
+    -2.2737367544323206e-13,
+    0.0
+   ]
+  ],
+  "v": [
+   [
+    -42047.09379729809,
+    -2584641.736682784,
+    0.021849173848136335
+   ],
+   [
+    50008.15419101766,
+    -2813286.6943712207,
+    66547.22346715964
+   ],
+   [
+    -175124.54437421123,
+    -2589246.6135621457,
+    -988.137557535485
+   ],
+   [
+    -29318.862048345196,
+    -2496340.030003136,
+    0.37724135059559344
+   ],
+   [
+    0.12731926367996493,
+    7.85384207079187,
+    0.0
+   ]
+  ],
+  "J2R2_km2": 43942.3453466,
+  "kutup": [
+   0.0,
+   0.39778850739794974,
+   0.9174771405229186
+  ]
+ }
+}
