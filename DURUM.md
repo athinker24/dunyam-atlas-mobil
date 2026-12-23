@@ -23,8 +23,9 @@ Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
   telefonda dokunuş ve akıcılık. Sahibinin kararı: ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
 - **Gök olayları haritada** (23 Aralık; `tutulma.js`; karttaki "Tutulma yolları" ya da olay listesindeki "Haritada"): güneş tutulmasının
   yolu, örtülme eğrileri, yürüyen gölge; ay tutulması ve üç ayın buluşması nereden görünür; "En iyi yere git", "Buradan izle". Yalnız
-  büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok (`uretim/gok/README.md`). Denenmedi: gerçek telefon.
-- `sw.js` `AD` v41; uygulama testi 99/99.
+  büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok, ortalama 4000 yılda bir; olay
+  listesinde sıklığı ve takvim dışı örneği ("Örneği izle", `gok_ornek.json`) var (`uretim/gok/README.md`). Denenmedi: gerçek telefon.
+- `sw.js` `AD` v42; uygulama testi 101/101.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
 ## Sıradaki iş: canlı yaşam (22 Aralık; başlamadı, yeni sohbette yapılacak)

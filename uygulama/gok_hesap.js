@@ -43,7 +43,7 @@ function tarihten(n){ let y = Math.floor(n/365.25)+1; while(yilBasi(y+1) <= n) y
 
 function kur(J, durum){
   const PAR = J.parca_gun, ADIM = J.adim, h = PAR/ADIM, son = (durum.length/24-1)*PAR, eps = Math.atan2(J.kutup[1], J.kutup[2]), ce = Math.cos(eps), se = Math.sin(eps);
-  const R = J.gezegen_yaricap_km, cap = [...J.aylar.map(a => a.cap_km/2), J.gunes_yaricap_km], bas = gunNo(1, J.baslangic[0], J.baslangic[1]);
+  const R = J.gezegen_yaricap_km, cap = [...J.aylar.map(a => a.cap_km/2), J.gunes_yaricap_km], bas = gunNo(1, J.baslangic[0], J.baslangic[1]), kay = J.gun_kay || 0;   // kay: takvim dışı örneğin (gok_ornek.json) gün kayması
   const bellek = new Map();
   // yarım yıl; hazirla() parça parça ilerletir, parca() kalanı bitirir (zaman akarken 50 ms'lik takılma olmasın)
   function basla(k){ const s = {x: new Float64Array(15), v: new Float64Array(15)}, c = new Float64Array((ADIM+1)*24); let t = 0;
@@ -61,7 +61,7 @@ function kur(J, durum){
     const a = 2*w3-3*w2+1, b = (w3-2*w2+w)*h, d = 3*w2-2*w3, e = (w3-w2)*h;
     return [a*c[p]+b*c[p+3]+d*c[q]+e*c[q+3], a*c[p+1]+b*c[p+4]+d*c[q+1]+e*c[q+4], a*c[p+2]+b*c[p+5]+d*c[q+2]+e*c[q+5]]; }
   // yıldız zamanı: ortalama güneş günü tam 1, yıl J.yil_gun; t = 0'da 0 boylamında gece yarısı
-  const yildiz = (t, lon) => Math.PI + IKI*((t*(1+1/J.yil_gun))%1) + lon*RAD;
+  const yildiz = (t, lon) => Math.PI + IKI*(((t+kay)*(1+1/J.yil_gun))%1) + lon*RAD;
   // yer = {lat, lon}; dönen vektör (doğu, kuzey, yukarı) km, gözlemciden
   function ufukta(X, t, n){ const th = yildiz(t, n.lon), c = Math.cos(th), s = Math.sin(th), cf = Math.cos(n.lat*RAD), sf = Math.sin(n.lat*RAD);
     const x = X[0], y = X[1]*ce-X[2]*se, z = X[1]*se+X[2]*ce, m = c*x+s*y;
@@ -104,8 +104,8 @@ function kur(J, durum){
   function yayilim(t, n){ const v = [0,1,2].map(i => n ? gozlem(i, t, n) : yer(i, t)); return Math.max(aci(v[0], v[1]), aci(v[0], v[2]), aci(v[1], v[2]))/RAD; }
   // üçlü buluşmanın n'den hali: ±3 saatte üç ay da ufkun üstündeyken en dar yayılım; karanlık an, 6° daha geniş olsa da yeğlenir
   function bulusma(tz, n){ let en = null; for(let q=-.125;q<=.1251;q+=.01){ const z = tz+q; if([0,1,2].some(i => ust(i, z, n) < 0)) continue; const y = yayilim(z, n), g = gorunen(3, z, n).al, p = y+(g < -12 ? 0 : 6); if(!en || p < en.p) en = {t: z, yayilim: y, gunes: g, p}; } return en; }
-  const tarih = (t, lon) => { const L = t+lon/360, g = Math.floor(L), s = L-g; return {...tarihten(bas+g), saat: s*24, gunNo: g}; };
-  const zaman = (y, a, g, saat, lon) => gunNo(y, a, g)-bas+saat/24-lon/360;
+  const tarih = (t, lon) => { const L = t+kay+lon/360, g = Math.floor(L), s = L-g; return {...tarihten(bas+g), saat: s*24, gunNo: g}; };
+  const zaman = (y, a, g, saat, lon) => gunNo(y, a, g)-bas-kay+saat/24-lon/360;
   return {J, son, R, cap, eps, yer, gozlem, gorunen, yon, evre, golge, ortme, dogusBatis, evreAnlari, gunesTutulmasi, yayilim, bulusma, tarih, zaman, ufukta, yildiz, sinir, parca, hazirla, AY_GUN, artik};
 }
 kok.GokHesap = {kur, ilerlet, gunNo, tarihten, ortulen, aci, boy};
