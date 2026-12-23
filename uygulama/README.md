@@ -65,9 +65,15 @@ arkasında kalmasın; koyu mod".
 - WebGL; WebGL yoksa Canvas2D. Paletli katmanlar (bitki, toprak, kaya, tarım, hayvan) ve kar ayları GPU dokusu: görseller
   açılışta dilimli iş kuyruğunda (`isEkle`, en çok ~10 ms) 8 bit indeks + palete çevrilir (`indeksle`, `katHazir`,
   `karHazirla`). İnce doku ve yükseklik diziye çıkarılır (`dokuKod`, `yukDizi`). Görünümler önbellekte (`gorAl`).
-- **Yakında** (doku pikseli > 1,25 cihaz pikseli, `uYumusak`): Köppen sınırı ve paletli katmanlar dört komşunun sınıf
-  ağırlığından seçilir (`sinifSec`, `katSec`; renk karıştırmak bulanık kare çiziyordu); `ayrinti.png`, kara maskesi ve
+- **Yakında** (doku pikseli > 1,25 cihaz pikseli, `uYumusak`): Köppen sınırı ve paletli katmanlar 16 komşunun sınıf
+  ağırlığından seçilir (`sinifSec`, `katSec`; renk karıştırmak bulanık kare çiziyordu); `ayrinti.png`, kıyı ve
   derinlik kübik B-spline ile (`kubik`).
+- **Kıyı ve sınıf sınırları** (23 Aralık, sahibi: "zoom yapınca kıyılar çok pikselleşiyor/kareleşiyor"; görselle "C: 16k + ince
+  girinti", sınırlar için "Evet, onları da"): kıyı `doku.png` R'deki işaretli uzaklıktan (`uretim/iklim/kiyi.py`), yakında
+  ~7 km'den küçük girinti gölgelendiricide eklenir (`KIYI_GLSL`; **üretilmiş görüntü, veri değil**; dar burun ve boğazda kısılır).
+  Nehir ağzı aynı kıyıda biter. Sınıflı katmanlar 16 komşu pikselin ağırlığıyla (`secGLSL`), sınıf uydurulmaz; katman haritasının
+  kendi kıyısı daha içerideyse değer ~2 piksel içeriden alınır (`katOku`). Dokunuştaki kart hâlâ veri pikselini okur: kıyıda ve
+  sınırda çizimle ~3 km ayrışabilir. Bedeli yazılımsal GPU'da kare başına %11-14.
 - **Arazi ayrıntısı** (ayarlarda): doku pikseli 1 → 3 cihaz pikseline büyürken gölge yükseklikten hesaplanır (`uAyrT`) ve
   dağlara Johansen'in aşınma süzgeci eklenir (`erozyon`, `#ifdef AYR`; `data/ayrinti.png`). Görünmeyen tampona şerit
   şerit hesaplanır (`ayrSerit`, ~8 ms'lik şeritler, her şeritten sonra tek piksel `readPixels`), bitince gösterilir;

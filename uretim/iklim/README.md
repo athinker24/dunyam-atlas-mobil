@@ -8,6 +8,7 @@ ile harita dokularını yazar (`doku.py`: `doku.png`, `yukseklik.png`, `kabartma
 |---|---|
 | `uret.py` | tek giriş noktası; `--res 1.0` kaba deneme (~1 dk), varsayılan 0,25° (~12-16 dk) |
 | `doku.py` | ~0,033° harita dokuları: ince yükseklik (tuval + sahibin 16k'sı, `_ince_metre`), ince iklim (`_ince_iklim`), ince yağış (`_yagis_carpan`) |
+| `kiyi.py` | çizilen kıyı: 16k haritadan işaretli uzaklık (`doku.png` R; 128 = kıyı, ≥ 128 kara). `doku.py` çağırır; tek başına koşunca iklimi hesaplamadan yalnız kıyıyı ve `surum`'u yeniler (~30 sn) |
 | `ayrinti.py` | uygulamanın arazi ayrıntısı girdisi `data/ayrinti.png`; arazi değişince elle |
 | `kabartma_kaydet.py` | sahibin editör görselini kabartma kaynağı yapar (`girdi/kabartma_kaynak.jpg`); görsel KONTURSUZ olmalı |
 | `mevsim_olc.py` | yağışın mevsimselliğini ve korunan istekleri ölçer; veri yazmaz (`--p` params denemesi, `--kod`/`--kiyas`) |

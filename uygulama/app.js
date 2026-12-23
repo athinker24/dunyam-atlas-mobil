@@ -575,6 +575,44 @@ function gunlukGorunum(D, donem, bant, a, lut){
 /* ================================================================ cizim */
 const VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 const vec3s = h => hex(h).map(v=>(v/255).toFixed(4)).join(",");
+// Kıyı (23 Aralık; sahibi: "zoom yapınca kıyılar çok pikselleşiyor/kareleşiyor", görselle "C: 16k + ince girinti"): doku.png R
+// kıyıya işaretli uzaklık (doku pikseli, 128 = kıyı; uretim/iklim/kiyi.py). ~7 km'den küçük girinti burada üretilir: görüntüdür,
+// veri değildir. Katlar ekranda birkaç pikseli bulunca belirir; dar burun ve boğazda (uzaklığın eğimi düşük) kısılır ki silinmesin.
+const KIYI_GLSL = `
+float ksOzet(vec2 p){ vec3 q = fract(vec3(mod(p, 1024.0).xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float ksGur(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(ksOzet(i), ksOzet(i + vec2(1.0, 0.0)), f.x), mix(ksOzet(i + vec2(0.0, 1.0)), ksOzet(i + vec2(1.0, 1.0)), f.x), f.y) * 2.0 - 1.0; }
+float kiyiCoz(float r){ return (r * 255.0 - 128.0) / 42.0; }
+// q: doku pikseli, eg: uzaklığın eğimi (0-1), kp: doku pikseli ekranda kaç cihaz pikseli
+float kiyiEk(vec2 q, float eg, float kp){ float s = 0.0, dl = 2.2, am = 0.42 * smoothstep(0.35, 0.85, eg);
+  for(int i = 0; i < 5; i++){ float g = smoothstep(2.0, 6.0, dl * kp); if(g <= 0.0) break;
+    s += ksGur(q / dl + float(i) * 17.3) * am * g; q = vec2(0.8 * q.x - 0.6 * q.y, 0.6 * q.x + 0.8 * q.y) + 300.0; dl *= 0.5; am *= 0.52; }
+  return s; }
+vec2 kiyiEgim(sampler2D t, vec2 uv, vec2 e){ return vec2(texture2D(t, uv + vec2(e.x, 0.0)).r - texture2D(t, uv - vec2(e.x, 0.0)).r,
+  texture2D(t, uv + vec2(0.0, e.y)).r - texture2D(t, uv - vec2(0.0, e.y)).r) * 255.0 / 84.0; }`;
+// Sınıflı doku (Köppen, yaşam katmanları) yakında: 16 komşu pikselin ağırlığı (yarısı çift doğrusal, yarısı kübik B-spline: tek
+// pikselli sınıf silinmez) dört yakın aday arasında toplanır, en ağır sınıf seçilir; okuma yeri pikselin ~üçte biri kadar gürültüyle
+// kayar ki uzun basamaklar düz çizgi kalmasın (23 Aralık, sahibi: "Evet, onları da"). Sınıf uydurulmaz. Çevresi tek sınıfsa 4 okuma.
+const secGLSL = (ad, doku, k) => `
+float ${ad}(vec2 p, vec2 boy){
+  vec2 d = 1.0 / boy, c = (floor(p + 0.5) + 0.5) * d;
+  vec4 y = vec4(texture2D(${doku}, c + vec2(-d.x, -d.y)).${k}, texture2D(${doku}, c + vec2(d.x, -d.y)).${k},
+                texture2D(${doku}, c + vec2(-d.x, d.y)).${k}, texture2D(${doku}, c + d).${k});
+  if(y.x > 0.001 && y.x == y.y && y.x == y.z && y.x == y.w && texture2D(${doku}, c).${k} == y.x) return floor(y.x * 255.0 + 0.5);
+  p += 0.36 * vec2(ksGur(p * 0.9), ksGur(p * 0.9 + 71.7)) + 0.16 * vec2(ksGur(p * 2.3 + 31.0), ksGur(p * 2.3 + 113.0));
+  vec2 f = fract(p), b = (floor(p) + 0.5) * d, f2 = f * f, f3 = f2 * f, g = 1.0 - f;
+  vec4 kn = floor(vec4(texture2D(${doku}, b).${k}, texture2D(${doku}, b + vec2(d.x, 0.0)).${k},
+                      texture2D(${doku}, b + vec2(0.0, d.y)).${k}, texture2D(${doku}, b + d).${k}) * 255.0 + 0.5);
+  vec2 w0 = g * g * g / 12.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 12.0 + 0.5 * g, w3 = f3 / 12.0, w2 = 1.0 - w0 - w1 - w3;
+  vec4 t = vec4(0.0);
+  for(int j = 0; j < 4; j++){ float wy = j == 0 ? w0.y : j == 1 ? w1.y : j == 2 ? w2.y : w3.y;
+    for(int i = 0; i < 4; i++){ float wx = i == 0 ? w0.x : i == 1 ? w1.x : i == 2 ? w2.x : w3.x;
+      float v = floor(texture2D(${doku}, b + vec2(float(i) - 1.0, float(j) - 1.0) * d).${k} * 255.0 + 0.5);
+      t += wx * wy * vec4(equal(kn, vec4(v))); } }
+  t -= vec4(lessThan(kn, vec4(0.5))) * 2.0;             // deniz (0) yalnız başka aday yoksa
+  float en = kn.x, ew = t.x;
+  if(t.y > ew){ en = kn.y; ew = t.y; } if(t.z > ew){ en = kn.z; ew = t.z; } if(t.w > ew){ en = kn.w; }
+  return en; }`;
 const FS = `
 #ifdef AYR
 #extension GL_OES_standard_derivatives : enable
@@ -608,19 +646,9 @@ vec4 kubik(sampler2D t, vec2 uv, vec2 boy){
   vec2 t0 = (p - 0.5 + w1 / s0) / boy, t1 = (p + 1.5 + w3 / s1) / boy;
   return s0.y * (s0.x * texture2D(t, t0) + s1.x * texture2D(t, vec2(t1.x, t0.y)))
        + s1.y * (s0.x * texture2D(t, vec2(t0.x, t1.y)) + s1.x * texture2D(t, t1)); }
-// Köppen sınıfı: dört komşu pikselin çift doğrusal ağırlıkları sınıf başına toplanır, en ağırı seçilir. En yakın
-// piksel sınırları kare kare çiziyordu; renk karıştırmak ise sınırı bulanıklaştırır (sınıf uydurulmaz)
-float sinifSec(vec2 uv){
-  vec2 p = uv * uDokuBoy - 0.5, f = fract(p), b = (floor(p) + 0.5) / uDokuBoy, d = 1.0 / uDokuBoy;
-  vec4 k = floor(vec4(texture2D(tDokuN, b).b, texture2D(tDokuN, b + vec2(d.x, 0.0)).b,
-                      texture2D(tDokuN, b + vec2(0.0, d.y)).b, texture2D(tDokuN, b + d).b) * 255.0 + 0.5);
-  vec4 w = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
-  vec4 t = vec4(dot(w, vec4(equal(k, vec4(k.x)))), dot(w, vec4(equal(k, vec4(k.y)))),
-                dot(w, vec4(equal(k, vec4(k.z)))), dot(w, vec4(equal(k, vec4(k.w)))));
-  t -= vec4(lessThan(k, vec4(0.5))) * 2.0;             // deniz (0) yalnız başka aday yoksa
-  float en = k.x, ew = t.x;
-  if(t.y > ew){ en = k.y; ew = t.y; } if(t.z > ew){ en = k.z; ew = t.z; } if(t.w > ew){ en = k.w; }
-  return en; }
+${KIYI_GLSL}
+${secGLSL("sinifSec", "tDokuN", "b")}
+${secGLSL("katKod", "tKat", "r")}
 vec3 denizRenk(vec2 uv, float px){
   // kübik yalnız kıyıya yakın denizde (merdiven orada görünüyordu); açık denizde tek okuma
   // (üçlü ifade değil if: derleyici üçlüyü iki kolu da hesaplayıp seçecek biçimde düzleştirebiliyor)
@@ -638,20 +666,17 @@ vec3 denizRenk(vec2 uv, float px){
 // (indeks karıştırılmaz); sınır yumuşak, sınıf uydurulmaz. Palet saydam = denizi gösterir.
 vec4 katPal(vec2 q){ float v = texture2D(tKat, q).r; return texture2D(tKatPal, vec2((v * 255.0 + 0.5) / 256.0, 0.5)); }
 // Yakında (uYumusak; 8 Aralık, sahibi: kaya katmanı "zoom yapınca çok kaba"): renk karıştırmak doku pikseli boyunda
-// bulanık kareler çiziyordu. Köppen'deki gibi dört komşu indeksin çift doğrusal ağırlıkları indeks başına toplanır, en
-// ağır indeksin rengi alınır: keskin, eğri sınır; sınıf uydurulmaz. Saydamlık (kıyı) yine çift doğrusal.
-vec4 katSec(vec2 bk, vec2 fk, vec2 d){
-  vec4 k = floor(vec4(texture2D(tKat, bk).r, texture2D(tKat, bk + vec2(d.x, 0.0)).r,
-                      texture2D(tKat, bk + vec2(0.0, d.y)).r, texture2D(tKat, bk + d).r) * 255.0 + 0.5);
-  vec4 w = vec4((1.0 - fk.x) * (1.0 - fk.y), fk.x * (1.0 - fk.y), (1.0 - fk.x) * fk.y, fk.x * fk.y);
-  vec4 t = vec4(dot(w, vec4(equal(k, vec4(k.x)))), dot(w, vec4(equal(k, vec4(k.y)))),
-                dot(w, vec4(equal(k, vec4(k.z)))), dot(w, vec4(equal(k, vec4(k.w)))));
-  float kara = dot(w, vec4(greaterThan(k, vec4(0.5))));
-  t -= vec4(lessThan(k, vec4(0.5))) * 2.0;
-  float en = k.x, ew = t.x;
-  if(t.y > ew){ en = k.y; ew = t.y; } if(t.z > ew){ en = k.z; ew = t.z; } if(t.w > ew){ en = k.w; }
-  vec4 c = texture2D(tKatPal, vec2((en + 0.5) / 256.0, 0.5));
+// bulanık kareler çiziyordu; en ağır sınıfın rengi alınır (katKod). Saydamlık (kıyı) çift doğrusal.
+vec4 katSec(vec2 pk, vec2 bk, vec2 fk, vec2 d){
+  vec4 k = vec4(texture2D(tKat, bk).r, texture2D(tKat, bk + vec2(d.x, 0.0)).r, texture2D(tKat, bk + vec2(0.0, d.y)).r, texture2D(tKat, bk + d).r);
+  float kara = dot(vec4((1.0 - fk.x) * (1.0 - fk.y), fk.x * (1.0 - fk.y), (1.0 - fk.x) * fk.y, fk.x * fk.y), vec4(greaterThan(k, vec4(0.002))));
+  if(kara <= 0.0) return vec4(0.0);
+  vec4 c = texture2D(tKatPal, vec2((katKod(pk, uKatBoy) + 0.5) / 256.0, 0.5));
   return vec4(c.rgb * kara, kara * step(0.5, c.a)); }
+vec4 katOku(vec2 kuv){
+  vec2 pk = kuv * uKatBoy - 0.5, fk = fract(pk), bk = (floor(pk) + 0.5) / uKatBoy, d = 1.0 / uKatBoy;
+  if(uYumusak > 0.5) return katSec(pk, bk, fk, d);
+  return mix(mix(katPal(bk), katPal(bk + vec2(d.x, 0.0)), fk.x), mix(katPal(bk + vec2(0.0, d.y)), katPal(bk + d), fk.x), fk.y); }
 // --- Yakın ölçekte arazi ayrıntısı (4 Aralık, deneme; sahibi: "zoom yapıldığında terrain detaylarını arttıracak bir şey").
 // Johansen'in aşınma süzgeci ("Advanced Terrain Erosion Filter", 2026; blog.runevision.com, Shadertoy wXcfWn), Mozilla
 // Public License 2.0; bevy_erosion_filter'ın WGSL portundan GLSL ES 1.0'a. Gürültü ve özet: Inigo Quilez (MIT).
@@ -735,7 +760,11 @@ void main(){
   // kübik örnekleme ve sınıf seçimi yalnız doku pikseli ekranda görünür boydayken (uYumusak): uzakta fark yok, bedeli
   // ana çizimi ~2 katına çıkarıyordu (yazılımsal GPU'da kaydırma 67-83 -> 133-150 ms)
   vec4 dk = texture2D(tDoku, uv);
-  if(uYumusak > 0.5 && dk.r > 0.01 && dk.r < 0.99) dk = kubik(tDoku, uv, uDokuBoy);   // yalnız kıyı şeridinde
+  float sdk = kiyiCoz(dk.r), kpk = uView.z / uOlcek; vec2 egim = vec2(0.0);   // kıyıya uzaklık (doku pikseli, kara +)
+  if(uYumusak > 0.5 && abs(sdk) < 2.6){ dk = kubik(tDoku, uv, uDokuBoy); sdk = kiyiCoz(dk.r);   // yalnız kıyı şeridinde
+    egim = kiyiEgim(tDoku, uv, 1.0 / uDokuBoy);
+    if(abs(sdk) < 1.3) sdk += kiyiEk(uv * uDokuBoy, length(egim), kpk * uDpr); }
+  dk.r = clamp(0.5 + sdk, 0.0, 1.0);
   // kutu dışı: derinlik dokusunun kenar pikseli dışa uzar (kutu sınırında dikiş olmasın)
   vec3 renk = uDerin > 0.5 ? denizRenk(clamp(uv, 0.0, 1.0), 99.0) : DERIN;
   float ayrS = 0.0;                                      // yükseklikten gölge (+ ayrıntı), -1..1
@@ -753,7 +782,8 @@ void main(){
 #endif
   if(icinde){
     // doku.png G = karekok(kiyiya uzaklik / 120 ince teksel); ince teksel ekranda uView.z/uOlcek px
-    float px = dk.g * dk.g * 120.0 * uView.z / uOlcek, v = 1.0 - smoothstep(0.0, 9.0, px);
+    // (kıyı şeridinde çizilen kıyının kendisinden: köpük girintiyi izlesin)
+    float px = mix(max(-sdk, 0.0), dk.g * dk.g * 120.0, smoothstep(1.5, 2.5, -sdk)) * kpk, v = 1.0 - smoothstep(0.0, 9.0, px);
     renk = uDerin > 0.5 ? denizRenk(uv, px) : mix(DERIN, KIYI_SERIT, v * v);
   }
   if(uMod == 3 && icinde){   // dolasim: okyanus deniz yuzeyi sicakligiyla
@@ -767,8 +797,9 @@ void main(){
   float a = 0.0, kod = 0.0;
   if(uPiksel > 0.5){ kod = texture2D(tKop, muv).r * 255.0; a = (icinde && kod > 0.5) ? 1.0 : 0.0; }
   else if(icinde){ a = smoothstep(0.5 - w, 0.5 + w, dk.r);
-    if(uMod == 0 && uYumusak > 0.5) kod = sinifSec(uv); else kod = texture2D(tDokuN, uv).b * 255.0;
-    if(kod < 0.5) kod = texture2D(tKop, muv).r * 255.0; }
+    if(a > 0.0){                                          // denizde sınıf aranmaz (16 okumanın bedeli)
+      if(uMod == 0 && uYumusak > 0.5) kod = sinifSec(uv * uDokuBoy - 0.5, uDokuBoy); else kod = texture2D(tDokuN, uv).b * 255.0;
+      if(kod < 0.5) kod = texture2D(tKop, muv).r * 255.0; } }
   if(a > 0.0){
     vec3 c;
     if(uMod == 0){
@@ -800,9 +831,13 @@ void main(){
       float lon = uBounds.x + uv.x * (uBounds.z - uBounds.x), lat = uBounds.w - uv.y * (uBounds.w - uBounds.y);
       vec2 kuv = vec2((lon - uKesit.x) / (uKesit.z - uKesit.x), (uKesit.w - lat) / (uKesit.w - uKesit.y));
       if(kuv.x >= 0.0 && kuv.y >= 0.0 && kuv.x <= 1.0 && kuv.y <= 1.0){
-        vec2 pk = kuv * uKatBoy - 0.5, fk = fract(pk), bk = (floor(pk) + 0.5) / uKatBoy, dk1 = 1.0 / uKatBoy;
-        vec4 kt; if(uYumusak > 0.5) kt = katSec(bk, fk, dk1);
-        else kt = mix(mix(katPal(bk), katPal(bk + vec2(dk1.x, 0.0)), fk.x), mix(katPal(bk + vec2(0.0, dk1.y)), katPal(bk + dk1), fk.x), fk.y);
+        vec4 kt = katOku(kuv);
+        // katman haritaları kendi (kaba) kıyısında biter: çizilen kıyı ondan dışarıdaysa değer ~2 piksel içeriden alınır
+        if(uYumusak > 0.5 && kt.a < 0.7 && sdk < 2.0 && length(egim) > 0.2){
+          vec2 ic = uv + normalize(egim) * (2.4 - sdk) / uDokuBoy;
+          vec4 k2 = katOku(vec2((uBounds.x + ic.x * (uBounds.z - uBounds.x) - uKesit.x) / (uKesit.z - uKesit.x),
+                                (uKesit.w - uBounds.w + ic.y * (uBounds.w - uBounds.y)) / (uKesit.w - uKesit.y)));
+          if(k2.a > kt.a) kt = k2; }
         if(kt.a > 0.01){ vec3 kc = clamp(kt.rgb / kt.a, 0.0, 1.0);
           if(uKabartma > 0.0){
             // katman kabartması (9 Aralık, KATMAN_TASARIMI §3.4; sahibi görselle "D: güçlü, ton koruyan"): gölge rengi kendi
@@ -918,7 +953,7 @@ function glKur(canvas){
   // üçgen şeridi olarak. Kalınlık her noktada yerel debiden (√Q, hidrolik geometri), kenar bir cihaz pikselinde
   // yumuşatılır. Önce Canvas2D'de kademe başına sabit kalınlıktı; kaydırırken CSS ile taşınıp sonra yeniden çiziliyordu.
   const NVS = `attribute vec2 aP; attribute vec2 aN; attribute float aW; attribute float aS;
-uniform vec2 uRes; uniform mediump float uDpr; uniform vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds; uniform float uKal;
+uniform vec2 uRes; uniform mediump float uDpr; uniform highp vec3 uView; uniform vec2 uGrid; uniform vec4 uBounds; uniform float uKal;
 varying mediump float vD; varying mediump float vW; varying mediump float vA; varying vec2 vUV;
 void main(){
   vec2 c = vec2(uView.x + (aP.x - uBounds.x) / (uBounds.z - uBounds.x) * uGrid.x * uView.z,
@@ -931,16 +966,19 @@ void main(){
 }`;
   // ağız (10 Aralık, SU_TASARIMI.md 5. aşama): çizgi haritanın kara maskesi (doku.png R) ve göl kıyısıyla (su_doku G)
   // kırpılır; nehir tam çizilen kıyıda biter (veride son nokta ilk su hücresinde, gölden çıkan kol göl hücresinde başlar)
-  const NFS = `precision mediump float; uniform vec3 uRenk; uniform float uDpr; uniform float uGolK; uniform sampler2D tDoku, tYatak;
-varying float vD; varying float vW; varying float vA; varying vec2 vUV;
+  const NFS = `precision highp float; uniform vec3 uRenk; uniform mediump float uDpr; uniform highp vec3 uView; uniform float uOlcek; uniform vec2 uDokuBoy; uniform float uGolK; uniform sampler2D tDoku, tYatak;
+varying mediump float vD; varying mediump float vW; varying mediump float vA; varying highp vec2 vUV;
+${KIYI_GLSL}
 void main(){ float a = clamp((vW - abs(vD)) * uDpr + 0.5, 0.0, 1.0) * vA;
-  a *= smoothstep(0.42, 0.58, texture2D(tDoku, vUV).r);
+  float sd = kiyiCoz(texture2D(tDoku, vUV).r), kp = uView.z / uOlcek * uDpr;
+  if(sd < 1.3 && kp > 1.25) sd += kiyiEk(vUV * uDokuBoy, length(kiyiEgim(tDoku, vUV, 1.0 / uDokuBoy)), kp);
+  a *= clamp(sd * max(kp, 1.0) + 0.5, 0.0, 1.0);
   if(uGolK > 0.5){ vec3 g = texture2D(tYatak, vUV).rgb; if(g.b > 0.002) a *= 1.0 - smoothstep(-0.25, 0.25, (g.g * 255.0 - 128.0) / 16.0); }
   if(a <= 0.0) discard; gl_FragColor = vec4(uRenk, a); }`;
   let prN = null, nBuf = null, NU = {}, NA = {}, nSay = [0, 0, 0];
   try { prN = gl.createProgram(); gl.attachShader(prN, sh(gl.VERTEX_SHADER, NVS)); gl.attachShader(prN, sh(gl.FRAGMENT_SHADER, NFS)); gl.linkProgram(prN);
     if(!gl.getProgramParameter(prN, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prN));
-    for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","uKal","uRenk","uGolK","tDoku","tYatak"]) NU[ad] = gl.getUniformLocation(prN, ad);
+    for(const ad of ["uRes","uDpr","uView","uGrid","uBounds","uKal","uRenk","uGolK","tDoku","tYatak","uOlcek","uDokuBoy"]) NU[ad] = gl.getUniformLocation(prN, ad);
     gl.useProgram(prN); gl.uniform1i(NU.tDoku, birimler.tDoku); gl.uniform1i(NU.tYatak, birimler.tYatak); gl.useProgram(pr);
     for(const ad of ["aP","aN","aW","aS"]) NA[ad] = gl.getAttribLocation(prN, ad); }
   catch(e){ console.error(e); prN = null; }
@@ -1190,7 +1228,7 @@ function baslat(J, resimler){
           G.nehirCiz(ayar.suKol === "tum" ? 2 : 0, NU => { gl.uniform2f(NU.uRes, canvas.width, canvas.height); gl.uniform1f(NU.uDpr, dpr);
             gl.uniform3f(NU.uView, ox, oy, olcek); gl.uniform2f(NU.uGrid, W, H); gl.uniform4f(NU.uBounds, B[0], B[1], B[2], B[3]);
             gl.uniform1f(NU.uKal, Math.max(0.75, Math.min(1.5, 0.6 + 0.4 * Math.sqrt(olcek / sigOlcek))));
-            gl.uniform1f(NU.uGolK, golGL() ? 1 : 0);
+            gl.uniform1f(NU.uGolK, golGL() ? 1 : 0); gl.uniform1f(NU.uOlcek, D.doku ? D.doku.olcek : 1); gl.uniform2f(NU.uDokuBoy, dokuBoy[0], dokuBoy[1]);
             if(katman === "iklim") gl.uniform3f(NU.uRenk, 0.11, 0.27, 0.35); else gl.uniform3f(NU.uRenk, 0.50, 0.71, 0.78); });
       } else {
         const c = yedek; c.setTransform(1,0,0,1,0,0); c.fillStyle = OKYANUS_DERIN; c.fillRect(0,0,canvas.width,canvas.height);

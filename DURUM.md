@@ -1,6 +1,6 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 23 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık).
 
 ## Yayında (main) özeti
@@ -24,6 +24,8 @@ Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
 - **Gök olayları haritada** (23 Aralık; `tutulma.js`; karttaki "Tutulma yolları" ya da olay listesindeki "Haritada"): güneş tutulmasının
   yolu, örtülme eğrileri, yürüyen gölge; ay tutulması ve üç ayın buluşması nereden görünür; "En iyi yere git", "Buradan izle". Yalnız
   büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok (`uretim/gok/README.md`). Denenmedi: gerçek telefon.
+- **Kıyı ve renk sınırları yakında** (23 Aralık, dal `kiyi-keskin`, main'de DEĞİL): kıyı 10 km'lik tuval yerine sahibin 16k
+  haritasından, ince girinti üretilmiş; sınıf sınırları eğri. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefonda akıcılık.
 - `sw.js` `AD` v41; uygulama testi 99/99.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 

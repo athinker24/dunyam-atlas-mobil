@@ -7,9 +7,8 @@ OLCEK kati cozunurlukte dokular yazar (uret.py ~0.033 derece ister; 2 Aralik'a
 kadar 0.066'ydi, sahibi telefonda "goruntu blurlu" dedi):
 
   data/doku.png       RGB, kayipsiz
-                      R = kara orani (0..255, kiyi yumusak) — yukseklik
-                          haritasi tuvalinden, modelin kara maskesiyle ayni
-                          kural (land_mask: kapali havza kara)
+                      R = kiyiya isaretli uzaklik, 128 = kiyi, >= 128 kara (sahibin
+                          16k haritasindan, ~3 km; kiyi.py)
                       G = okyanusta kiyiya uzaklik (sig/derin tonu icin)
                       B = yumusatilmis Koppen sinif kodu (0 = yok)
   data/yukseklik.png  L, kara yuksekligi, karekok olcekte 0..en yuksek
@@ -53,6 +52,7 @@ from scipy import ndimage
 import sys as _s; _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak")); import yollar as _Y  # noqa: E402
 
 from motor import grid as G
+import kiyi as _K
 
 OLCEK = 4
 ANA_16K = "girdi/dunyam_ana_16k.png"          # repo kökünden (uretim/ortak/yollar.py KOK)
@@ -389,11 +389,12 @@ def uret(w, bolge: dict, K: np.ndarray, pencere, cikti_dir: str, olcek: int = OL
     cx = (LON + 180.0) / 360.0 * CW - 0.5
 
     kara_hi = ndimage.map_coordinates(kara.astype(np.float32), [cy, cx], order=1, mode="nearest")
-    R = np.clip(np.round(kara_hi * 255), 0, 255).astype(np.uint8)
-
-    okyanus = kara_hi < 0.5
-    uzak = ndimage.distance_transform_edt(okyanus)
-    G_ = np.clip(np.round(np.sqrt(np.clip(uzak / (60.0 * olcek / 4), 0, 1)) * 255), 0, 255).astype(np.uint8)
+    # cizilen kiyi 16k'dan (kiyi.py); kara_hi (tuval) oteki dokularin kenar payi olarak kalir. 16k yoksa tuvalden.
+    sd = _K.uzaklik(B, H, W, CH, CW)
+    if sd is None:
+        k_ = kara_hi >= 0.5
+        sd = np.clip(np.where(k_, ndimage.distance_transform_edt(k_) - 0.5, 0.5 - ndimage.distance_transform_edt(~k_)), -_K.KESIM, _K.KESIM)
+    R, G_ = _K.kanallar(sd, olcek)
 
     m_hi, ince16 = _ince_metre(w, metre, cy, cx)
     Tf = Pf = None
@@ -415,6 +416,7 @@ def uret(w, bolge: dict, K: np.ndarray, pencere, cikti_dir: str, olcek: int = OL
         en[m] = p[m]
         sinif[m] = kod
     Bk = np.where(kara_hi > 0.02, sinif, 0).astype(np.uint8)
+    Bk = _K.sinif_doldur(R, Bk)
     Image.fromarray(np.dstack([R, G_, Bk])).save(os.path.join(cikti_dir, "doku.png"), optimize=True)
 
     if Tf is not None:

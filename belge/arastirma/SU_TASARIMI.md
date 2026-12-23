@@ -11,7 +11,7 @@ görselle sorulur.
 | su dengesi, göllerin yeri ve alanı | `akim.py`, `gol.py` (`uret_su.py`) | kaba, ~0,088° (~10 km) |
 | nehir çizgileri, debi, kademe | `ince_ag.py`: ince yükseklikte D8, çizgi Gauss σ 1,2 hücre ile düzlenir, sonra RDP sadeleştirmesi | ince, ~0,033° (~3,7 km) |
 | göl kıyısı | `ince_ag.gol_ince`: kaba gölden ince arazide su basmayla | ince |
-| deniz kıyısı | tuvalin kara maskesi (`doku.png`) | ince |
+| deniz kıyısı | sahibin 16k haritasından işaretli uzaklık (`doku.png` R, `uretim/iklim/kiyi.py`; 23 Aralık'a kadar tuvalin kara maskesi) | ince, ~3 km |
 | delta | türü kaba ağdan, kolları `ince_ag.deltalar_cizgiden` (10 Aralık) | ikisi |
 | taşkın ovası, alüvyon (kaya yüzeyi, görünüm) | `kaya_taslak.py` `alv`: kaba ağdan, 2 kat büyütülür | kaba |
 | sulak alan (hayvan, görünüm portresi) | çizilen nehirlerden + kaba eğim | ikisi |
