@@ -17,18 +17,11 @@ Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
   karaya çıkışın nedeni, haritada kapalı kesimler kesik gri. Gerçek Dünya ayarı `gercek/uret/ulasim_ayar.py`
   (CLIWOC yelkenlisi, SRTM eğimi, OISST deniz buzu). Ayrıntı `uretim/ulasim/README.md`, `belge/arastirma/ULASIM.md`.
 - **Gerçek Dünya atlası** ayarlardan ("Gerçek Dünya atlası").
-- `sw.js` `AD` v39; uygulama testi 79/79.
-
-## Dalda, sahibinin bakmasını bekleyen: gök kipi (23 Aralık, `claude/sharp-planck-w1fupv`)
-
-Sahibi: "Atlasın içine koyulacak şekilde yapıp ama açınca genel atlas arayüzünden farklı kendi işlevselliğine özel bir tasarımı
-olan ama yabancı da hissettirmeyen bir tarzda olsa?", sonra "Yap". Karttaki "Buradan göğe bak" ya da haritadaki ay düğmesi açar:
-üç ay, evreler, tutulmalar, zaman kadranı, ay kartı, olay listesi. Yöntem `uretim/gok/README.md`, arayüz `uygulama/README.md`.
-`sw.js` `AD` v40; test 93/93. Aynı gün ikinci istek: "1x 2x gibi olsun. Ayrıca uzay görünümü de
-olsun. Bir de takılmalar oluyor gibi": akış hızı, uzay görünümü (`uzay.js`), takılma giderildi. Üçüncü istek: "Araziye
-de ... basit 3D ortamı yansıtacak şeyler yapalım şuan çok boş", "Yükseklik verisi ile birlikte": 3B zemin (`arazi.js`). **Sonraya kalan:**
-haritada tutulma yolu. **Denenmedi:** gerçek
-telefonda dokunuş ve akıcılık. **Sahibinin kararı:** ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
+- **Gök kipi** (23 Aralık, dal `claude/sharp-planck-w1fupv`; karttaki "Buradan göğe bak" ya da haritadaki ay düğmesi): üç ay, evreler,
+  tutulmalar, zaman kadranı ve akış hızı, uzay görünümü (`uzay.js`), atlas verisinden 3B zemin (`arazi.js`). Yöntem
+  `uretim/gok/README.md`, arayüz ve sahibinin istekleri `uygulama/README.md`. Sonraya kalan: haritada tutulma yolu. Denenmedi: gerçek
+  telefonda dokunuş ve akıcılık. Sahibinin kararı: ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
+- `sw.js` `AD` v40; uygulama testi 93/93.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
 ## Sıradaki iş: canlı yaşam (22 Aralık; başlamadı, yeni sohbette yapılacak)
