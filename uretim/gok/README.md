@@ -25,6 +25,13 @@ node uretim/gok/uret.js          # ~2 dk; data/gok.json, data/gok_durum.bin
 | Telefonun yarım yıl sonundaki yeri, üreticinin koşusuyla (21 parça) | iç ay en çok 0,04°, orta 0,002°, büyük 0,0005° |
 | Büyük ayın yeni ay anları, C listesindeki ilk 40 tutulmayla | en çok 0,005 gün |
 
+## Üç ay birden Güneş'in önünde olabilir mi (sahibinin sorusu, 23 Aralık)
+
+Takvimin 1000 yılında yok: 12.282 yeni ayın her birinde ±3,8 saat, dakikada bir, üç yarı gölgenin gezegenin gündüz yüzünde ortak noktası
+arandı. İki ay birden mümkün: büyük ayla iç ayın yarı gölgesi 445, büyük ayla orta ayınki 120 yeni ayda kesişiyor. En yakın ıskalama
+hesabın 155.773,7. gününde: iç ve orta ayın yarı gölgeleri arasında ~910 km kalıyor. Yasak değil, seyrek: orta ay yörüngesinde rastgele
+kaydırılınca (her uygun yeni ay için 150 deneme) binyılda ~0,2 olay çıkıyor, yani kabaca 5000 yılda bir. Bu bir olasılık kestirimi, tarih değil.
+
 ## Seçimler ve sınırlar
 
 - **Takvim (VARSAYIM):** hesabın başladığı gün 1. yılın 20 Mart'ı (ilkbahar ekinoksu) sayılır, yıl 365,25 gün, dört yılda bir artık gün.

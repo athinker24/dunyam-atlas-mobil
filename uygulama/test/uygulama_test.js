@@ -827,7 +827,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const t1b = (await g()).t; await p.tap("#gok-birim"); await p.mouse.move(k.x + 250, k.y + 30); await p.mouse.down(); await p.mouse.move(k.x + 100, k.y + 30, { steps: 6 }); await bekle(120); await p.mouse.up(); await bekle(700);
         const t2 = (await g()).t; denetle("gok: gun kadrani tam gun atliyor", Math.abs(t2 - t1b - 3) < 1e-6, (t2 - t1b).toFixed(4));
         await p.tap("#gok-olay-ac"); await bekle(1500); const ol = await p.locator("#gok-liste .olay").count(); denetle("gok: olay listesi dolu", ol > 3, String(ol));
-        await p.locator("#gok-liste .olay").first().tap(); await bekle(900); const d1 = await g(); denetle("gok: olaya gidiyor", d1.t > t2 && d1.fov < 20 && !d1.levha, JSON.stringify(d1));
+        await p.locator("#gok-liste .olay-s:not(.yok) .olay").first().tap(); await bekle(900); const d1 = await g(); denetle("gok: olaya gidiyor", d1.t > t2 && d1.fov < 20 && !d1.levha, JSON.stringify(d1));
         await p.goBack(); await bekle(700); const d2 = await g(); await p.tap('#gok-aylar [data-ay="2"]'); await bekle(700); if (!(await g()).levha) await p.tap('#gok-aylar [data-ay="2"]'); await bekle(400); const d3 = await g();
         await p.goBack(); await bekle(400); const d4 = await g();
         // uzay gorunumu: acilir, ucu de ve gezegen ekranda, kureler cizili, yaklasir; geri once tume, sonra goge doner
@@ -841,7 +841,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const son = await p.evaluate(() => ({ acik: window.Gok.acik(), gizli: document.getElementById("gok").hidden, harita: getComputedStyle(document.getElementById("harita")).opacity }));
         denetle("gok: geri tusu once durbunu, sonra karti, sonra gogu kapatir", d2.acik && d2.fov > 20 && d3.levha === "gok-ay" && d4.acik && !d4.levha && !son.acik && son.gizli && son.harita === "1", JSON.stringify({ d2, d3, d4, son })); } }
         // tutulma yolu: olay listesinden haritaya; yol merkezi, kenari ve izgarasi tek nokta hesabiyla ayni; dokunus, sonraki, goge gecis, geri
-        await p.tap("#gok-ac"); await p.waitForFunction(() => window.Gok.acik()); await bekle(900); await p.evaluate(() => window.Gok._.git(20)); await p.tap("#gok-olay-ac"); await p.waitForSelector(".olay-h", { timeout: 10000 }); await p.locator(".olay-h").first().tap();
+        await p.tap("#gok-ac"); await p.waitForFunction(() => window.Gok.acik()); await bekle(900); await p.evaluate(() => window.Gok._.git(20)); await p.tap("#gok-olay-ac"); await p.waitForSelector(".olay-h", { timeout: 10000 }); await p.tap('#gok-olay [data-tur="gunes"]'); await p.locator(".olay-s:not(.yok) .olay-h").first().tap();
         const ty = await p.waitForFunction(() => document.querySelector("#tut-golge path"), null, { timeout: 15000 }).then(() => true, () => false); await bekle(700);
         const tb = await p.evaluate(() => ({ gok: window.Gok.acik(), sinif: document.body.className, ad: document.querySelector("#tut-ad").textContent, yaz: document.querySelector("#tut-tarih").textContent, sag: document.querySelector("#tut-yazi").childElementCount }));
         denetle("tutulma: olay listesinden haritaya geciyor", ty && !tb.gok && /tutulma/.test(tb.sinif) && /tutulması/.test(tb.ad) && tb.sag > 2, JSON.stringify(tb));
@@ -859,6 +859,20 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const tp = await p.evaluate(() => { const d = window.Gok._.durum(); return window.Gok.hesap().ortme(2, d.t, d.n).pay; }); await p.goBack(); await bekle(700); if (await p.evaluate(() => window.Gok.acik())) await p.goBack(); await bekle(800);
         const t5 = await p.evaluate(() => ({ gok: window.Gok.acik(), tut: !document.querySelector("#tut-kart").hidden })); await p.goBack(); await bekle(500); const t6 = await p.evaluate(() => ({ tut: document.querySelector("#tut-kart").hidden, sinif: document.body.className }));
         denetle("tutulma: buradan izle Gunes'e bakiyor, geri once haritaya, sonra kipten cikiyor", tg.fov < 3 && tp > 0 && !t5.gok && t5.tut && t6.tut && !/tutulma|olcum/.test(t6.sinif), JSON.stringify({ fov: tg.fov, tp, t5, t6 }));
+        // her olay icin yer: gorunurluk gogun kendi yukseklik hesabiyla ayni; buradan gorunmeyen olay en iyi gorundugu yere goturur
+        const olYer = await p.evaluate(() => { const H = window.Gok.hesap(), h = window.Tutulma.hesap(H, window.__atlas.D.B), r = { n: 0, ayni: 0, iyi: [] }; let t = 3;
+          for (const tur of ["ay", "ay", "ay", "bulus", "bulus", "bulus"]) { const s = h.araTur(tur, tur === "bulus" ? t * 60 : t, 1); t = tur === "ay" ? s.en + 2 : t + 9;
+            for (let la = -70; la <= 80; la += 15) for (let lo = -170; lo < 180; lo += 23) { const n = { lat: la, lon: lo }, o = h.olcu(s, n); let a = -99, b = 99; const K = tur === "ay" ? 12 : 24; let kb = -99; for (let k = 0; k <= K; k++) { const z = s.y0 + (s.y1 - s.y0) * k / K, q = i => H.yon(H.gozlem(i, z, n)).al + .57, v = tur === "ay" ? q(2) : Math.min(q(0), q(1), q(2), 3 * (8 - H.yayilim(z, n))); a = Math.max(a, v); b = Math.min(b, v); kb = Math.max(kb, Math.min(v, -12 - q(3))); }
+              if (tur === "bulus") b = kb;
+              r.n++; if (Math.abs(a - o[0]) < .01 && (Math.abs(b - o[1]) < .01 || (tur === "bulus" && b < 0 && o[1] < 0))) r.ayni++; }
+            const y = h.enIyi(s), g = tur === "ay" ? H.gorunen(2, s.en, y).al : (H.bulusma(s.en, y) || { gunes: 99 }).gunes; r.iyi.push([tur, y.kara, Math.round(g)]); } return r; });
+        denetle("olay yeri: gorunurluk gok hesabiyla ayni, en iyi yer olayi goruyor", olYer.n === olYer.ayni && olYer.iyi.every(q => q[1] && (q[0] === "ay" ? q[2] > 5 : q[2] < -11)), JSON.stringify(olYer));
+        const yk = [];
+        for (const tur of ["ay", "bulus"]) { await p.tap("#gok-ac"); await p.waitForFunction(() => window.Gok.acik()); await bekle(900); await p.evaluate(() => window.Gok._.git(20)); await p.tap("#gok-olay-ac"); await p.waitForSelector(".olay-h", { timeout: 10000 }); await p.tap(`#gok-olay [data-tur="${tur}"]`);
+          const yok = p.locator(".olay-s.yok .olay"), say = await yok.count(); if (say) await yok.first().tap(); else await p.locator(".olay-h").first().tap();
+          await p.waitForFunction(() => document.querySelector("#tut-golge path"), null, { timeout: 15000 }).catch(() => {}); await bekle(500); yk.push(await p.evaluate(() => ({ ad: document.querySelector("#tut-ad").textContent, izle: !document.querySelector("#tut-gok").disabled, gok: window.Gok.acik() })));
+          await p.tap("#tut-kapat"); await bekle(300); }
+        denetle("olay yeri: ay tutulmasi ve bulusma haritada, gorunen yere gidiyor", /ayın/.test(yk[0].ad) && /buluşması/.test(yk[1].ad) && yk.every(q => q.izle && !q.gok), JSON.stringify(yk));
 
     // cevrimdisi: service worker her seyi onbellege almis olmali
     await p.evaluate(() => navigator.serviceWorker.ready); await bekle(2500);

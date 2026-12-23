@@ -129,6 +129,10 @@ giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_dur
   boylamın güneş saati. "Önceki" ve "Sonraki" yalnız yolu atlastaki karadan geçen tutulmaları gezer. Küre, deniz seviyesi, dağ gölgesi
   yok. Orta ve iç ayın Güneş önünden geçişleri küçük olduğundan (örtemezler) yok. Sınama: yol kenarının 2 km içi ve dışı 14
   tutulmada tek nokta hesabıyla 144/144 aynı.
+- **Olayın yeri** (sahibi: "Her olay için aynı tutulmalarda olduğu gibi olayın olduğu yere gitme özelliği ekle"): olay listesindeki her
+  satırda "Haritada". Ay tutulmasında kesikli çizgi en az bir bölümünün, düz çizgi tümünün göründüğü yerin sınırı; buluşmada üç ayın
+  birden ufkun üstünde ve 8°'den dar alanda, "gece" ise üstelik Güneş'in 12°'den aşağıda olduğu yer (±3 saat). Görünmeyen yer kararır. Liste artık buradan
+  görünmeyenleri de soluk gösterir; dokununca harita en iyi göründüğü yere gider (önce atlastaki kara). Kartta "En iyi yere git".
 - **Geri tuşu:** levha, sonra dürbün, sonra harita. Uzayda: levha, tüm görünüm, gök.
 - **Uydurulmayanlar:** ay yüzeyi (düz disk), hava (hep açık), yıldızlar (sabit tohumlu süs, kartta yazar).
 

@@ -102,8 +102,8 @@ function kur(J, durum){
     if(!en) return null; const z = enAz(f, en.t-.01, en.t+.01), o = ortme(i, z, n); if(o.gunes > -.5 && o.d <= en.d) en = {...o, t: z};
     return {...en, tur: en.d < Math.abs(en.rm-en.rs) ? (en.rm >= en.rs ? "tam" : "halkali") : "parcali"}; }
   function yayilim(t, n){ const v = [0,1,2].map(i => n ? gozlem(i, t, n) : yer(i, t)); return Math.max(aci(v[0], v[1]), aci(v[0], v[2]), aci(v[1], v[2]))/RAD; }
-  // üçlü buluşmanın n'den hali: ±3 saatte üç ay da ufkun üstündeyken en dar yayılım
-  function bulusma(tz, n){ let en = null; for(let q=-.125;q<=.1251;q+=.01){ const z = tz+q; if([0,1,2].some(i => ust(i, z, n) < 0)) continue; const y = yayilim(z, n); if(!en || y < en.yayilim) en = {t: z, yayilim: y, gunes: gorunen(3, z, n).al}; } return en; }
+  // üçlü buluşmanın n'den hali: ±3 saatte üç ay da ufkun üstündeyken en dar yayılım; karanlık an, 6° daha geniş olsa da yeğlenir
+  function bulusma(tz, n){ let en = null; for(let q=-.125;q<=.1251;q+=.01){ const z = tz+q; if([0,1,2].some(i => ust(i, z, n) < 0)) continue; const y = yayilim(z, n), g = gorunen(3, z, n).al, p = y+(g < -12 ? 0 : 6); if(!en || p < en.p) en = {t: z, yayilim: y, gunes: g, p}; } return en; }
   const tarih = (t, lon) => { const L = t+lon/360, g = Math.floor(L), s = L-g; return {...tarihten(bas+g), saat: s*24, gunNo: g}; };
   const zaman = (y, a, g, saat, lon) => gunNo(y, a, g)-bas+saat/24-lon/360;
   return {J, son, R, cap, eps, yer, gozlem, gorunen, yon, evre, golge, ortme, dogusBatis, evreAnlari, gunesTutulmasi, yayilim, bulusma, tarih, zaman, ufukta, yildiz, sinir, parca, hazirla, AY_GUN, artik};

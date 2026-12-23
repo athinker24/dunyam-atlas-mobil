@@ -103,11 +103,15 @@ body.olcum #gok-ac{display:none}
 #tut .yol{fill:#ffb35c;stroke:#ffb35c;stroke-width:2.4;stroke-linejoin:round}
 #tut .yari{fill:rgba(4,6,12,.28);stroke:rgba(255,255,255,.35);stroke-width:1}
 #tut .tamg{fill:#05070c;stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke}
+#tut .tepe{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round}
+.olay-s.yok .olay{opacity:.62}
+.tut-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.tut-bas button{height:34px;padding:0 12px;border-radius:9px;background:rgba(255,179,92,.18);color:#ffc98a;font-size:13px;font-weight:600}
 #tut text{font:600 11px var(--sans);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px;text-anchor:middle}
 #tut circle{fill:none;stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 0 2px #000)}
 #tut-ad{display:block;font:650 18px/1.2 var(--sans)}
 #tut-tarih{display:block;margin-top:3px;font-size:12.5px;color:var(--yazi-2)}
-#tut-yer{min-height:76px;margin-top:10px;font-size:14px}
+#tut-yer{min-height:84px;margin-top:6px;font-size:14px}
 #tut-yer b{font-weight:600}
 #tut-yer p{margin:3px 0 0}
 #tut-yer .saat{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--yazi-2);font-size:12.5px;font-variant-numeric:tabular-nums}

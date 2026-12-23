@@ -26,8 +26,10 @@ Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
 ## Dalda, sahibinin bakmasını bekleyen: tutulma yolu (23 Aralık, `claude/sharp-planck-w1fupv`)
 
 Sahibi: "Tutulmayi yap" (haritada tutulma yolu). `tutulma.js`: güneş tutulmasının yolu, örtülme eğrileri ve hareket eden gölge harita
-üstünde. Giriş: karttaki "Tutulma yolları" ya da göğün olay listesindeki "Haritada". Yalnız büyük ayın tutulmaları. `sw.js` `AD` v41;
-test 97/97. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefon.
+üstünde. Giriş: karttaki "Tutulma yolları" ya da göğün olay listesindeki "Haritada". Yalnız büyük ayın tutulmaları. Sonra "Her olay için
+aynı ... olayın olduğu yere gitme özelliği ekle": ay tutulması ve üç ayın buluşması da haritada, "En iyi yere git", listede buradan
+görünmeyen olaylar da var. Aynı istekteki soru (üç ay birden Güneş'in önünde): 1000 yılda yok, `uretim/gok/README.md`. `sw.js` `AD` v41;
+test 99/99. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefon.
 
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
