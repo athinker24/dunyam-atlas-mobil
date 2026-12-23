@@ -3805,7 +3805,7 @@ function baslat(J, resimler){
   async function gokAc(){ const g = gorunen(), m = secN || noktaAl(g.w/2, (g.ust + g.alt)/2), lat = Math.max(-89, Math.min(89, m.lat)), lon = ((m.lon + 540) % 360) - 180, i = hucreAl({lat, lon});
     try { await gokHazirla();
       const l = acikLevha(); if(l) levhaKapat(l); akis = null;
-      await window.Gok.ac({lat, lon, kara: i !== null && !!D.land[i]}, e => { try{ localStorage.setItem("gok-evre", JSON.stringify(e)); }catch(_){} gokSimge(); ciz(); }); gecmisIt(); }
+      await window.Gok.ac({lat, lon, kara: i !== null && !!D.land[i], sinir: B, ust: D.doku && D.doku.yukseklik_ust}, e => { try{ localStorage.setItem("gok-evre", JSON.stringify(e)); }catch(_){} gokSimge(); ciz(); }); gecmisIt(); }
     catch(e){ console.error(e); gokYuk = null; bildir("Gök açılamadı: " + e.message); } }
   gokSimge(); gokDugme.addEventListener("click", gokAc); gokDugme.addEventListener("pointerdown", () => gokHazirla().catch(() => { gokYuk = null; }));
   new MutationObserver(() => { if(!gokYuk && detayIc.childElementCount) setTimeout(() => gokHazirla().catch(() => { gokYuk = null; }), 600); }).observe(detayIc, {childList: true});

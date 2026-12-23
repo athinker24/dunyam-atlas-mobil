@@ -11,6 +11,9 @@ body.gokte-tam #harita,body.gokte-tam #hud,body.gokte-tam #alt,body.gokte-tam #o
 #gok.acik{opacity:1;transform:none;pointer-events:auto}
 #gok-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0}
 #uzay-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#arazi-cv,#gok-yz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#arazi-cv{opacity:0}
+#arazi-cv.hazir{opacity:1;transition:opacity .5s}
 #gok.uzayda{background:#04070a}
 #gok .perde{position:absolute;z-index:1}
 #gok .perde.alt{height:calc(var(--alt) + 260px)}
@@ -19,10 +22,10 @@ body.gokte-tam #harita,body.gokte-tam #hud,body.gokte-tam #alt,body.gokte-tam #o
 #gok-hud>*{pointer-events:auto}
 #gok-gorunus{flex:none;width:122px;margin:3px 4px 0 auto;background:rgba(13,19,23,.72)}
 #gok-gorunus button{height:36px}
-#gok-an{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:4px 12px 8px 0;border-radius:10px}
+#gok-an{flex:0 0 150px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:4px 12px 8px 0;border-radius:10px}
 #gok-an b{font:650 26px/1.08 var(--sans);letter-spacing:-.022em;text-shadow:0 1px 12px rgba(0,0,0,.6)}
 #gok-an b::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 5px 9px;border-right:2px solid var(--yazi-2);border-bottom:2px solid var(--yazi-2);border-radius:1px;transform:rotate(45deg)}
-#gok-an span{margin-top:4px;font-size:13px;color:rgba(238,242,244,.82);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#gok-an span{white-space:nowrap;margin-top:4px;font-size:13px;color:rgba(238,242,244,.82);text-shadow:0 1px 6px rgba(0,0,0,.8)}
 
 #gok-alt{position:absolute;z-index:2;left:0;right:0;bottom:0;padding-bottom:calc(var(--alt) + 8px);transition:transform .3s var(--egri),opacity .2s}
 #gok.levhali #gok-alt{transform:translateY(24px);opacity:0;pointer-events:none}
@@ -46,6 +49,10 @@ body.gokte-tam #harita,body.gokte-tam #hud,body.gokte-tam #alt,body.gokte-tam #o
 #gok-dizi .secim button{height:38px;min-width:0;padding:0}
 #gok-olay-ac{flex:none;height:44px;padding:0 16px;font-size:13.5px;font-weight:600;border-radius:12px;background:rgba(13,19,23,.72);box-shadow:0 0 0 1px var(--cizgi-2)}
 
+#gok-yuksel{position:absolute;right:calc(var(--sag) + 10px);top:-54px;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 11px;font-size:13px;font-weight:600;border-radius:12px;background:rgba(13,19,23,.72);box-shadow:0 0 0 1px var(--cizgi-2)}
+#gok-yuksel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+#gok-yuksel[aria-pressed="true"] svg{transform:rotate(180deg)}
+#gok.uzayda #gok-yuksel{display:none}
 #gok .levha{position:absolute;max-height:min(62vh,540px)}
 #gok .g-cumle{margin:2px 0 12px;font-size:14.5px;line-height:1.45;color:var(--yazi)}
 #gok .g-dugme{display:flex;gap:8px;margin:0 0 12px}
