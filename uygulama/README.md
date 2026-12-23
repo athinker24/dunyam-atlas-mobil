@@ -99,16 +99,25 @@ sağı bugün; Oynat düğmesi yaşları sırayla gösterir; dönem adı, özeti
 
 ## Gök kipi (23 Aralık)
 
-`gok.js` (ekran), `gok_hesap.js` (yer ve zaman hesabı, üreticiyle ortak), `gok.css`. İlk açılışta `gokAc` yükler; `app.js`'te yalnız
+`gok.js` (ekran), `gok_hesap.js` (yer ve zaman hesabı, üreticiyle ortak), `uzay.js` (uzay görünümü, ilk basışta yüklenir), `gok.css`. İlk açılışta `gokAc` yükler; `app.js`'te yalnız
 giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_durum.bin` (`uretim/gok/README.md`).
 
 - **Giriş:** kartta "Buradan göğe bak" ya da haritadaki ay düğmesi (seçim yoksa ekranın ortası). Harita yatıp söner, gök açılır;
   çıkışta tersi. Son bakılan an hatırlanır, düğmedeki ay o anki evreyi gösterir.
-- **Atlastan farkı:** parmak bakış yönünü çevirir, iki parmak dürbüne geçirir, alttaki kadran katman değil zaman sarar. "Saat saat":
-  gökyüzü rengi ve üç ayın yükseklik eğrisi; "Gün gün": saat sabit, büyük ayın evreleri (alttaki nokta: üçlü buluşma günü).
+- **Atlastan farkı:** parmak bakış yönünü çevirir, iki parmak dürbüne geçirir, alttaki kadran katman değil zaman sarar. Birim
+  düğmesi (Dakika, Saat, Gün) kadranın ölçeğini ve akışın birimini seçer. Dakika ve Saat: gökyüzü rengi ve üç ayın yükseklik eğrisi;
+  Gün: gökte saat sabit, büyük ayın evreleri (alttaki nokta: üçlü buluşma günü).
+- **Akış hızı** (sahibi: "sadece günlük ve saatlik yapma, 1x 2x gibi olsun"): 1x, 2x, 5x, 10x, 30x. 1x = saniyede bir birim; akarken
+  üstte "1 saniyede 5 saat" yazar.
+- **Uzay:** gezegen, üç ay ve son turları dışarıdan. Uzaklık ve gölge gerçek ölçekte, uzaktan küreler en küçük nokta boyuna büyütülür.
+  Gezegenin yüzü `gorunum.png`; atlasın dışı düz deniz (VARSAYIM: orada kara olup olmadığı bilinmiyor). Güneş tutulmasında ayların
+  gölgesi gezegenin, ay tutulmasında gezegenin gölgesi ayın üstünde hesaplanır.
+- **Akıcılık:** tek çizim döngüsü `iste()` ile açılır; `kare()` içinden doğrudan `requestAnimationFrame` çağrılmaz (ilk sürümde zaman
+  akarken döngü her karede ikiye katlanıyordu). Gök açıkken atlasın çizimi ve arka plan işleri durur; kadran karolardan kayar;
+  çözünürlük en çok 2, kareler yavaşsa 1,5 ve 1,25'e iner.
 - **Boyut:** izdüşüm stereografik. Geniş açıda Güneş ve üç ay aynı katsayıyla (en çok 4) büyütülür, 12 dereceden dar açıda gerçek
   boyuttadır. Bu yüzden geniş açıda tutulma ve buluşma olduğundan sıkı görünür; olay listesi bu anlara dar açıyla gider.
-- **Geri tuşu:** levha, sonra dürbün, sonra harita.
+- **Geri tuşu:** levha, sonra dürbün, sonra harita. Uzayda: levha, tüm görünüm, gök.
 - **Uydurulmayanlar:** ay yüzeyi (düz disk), hava (hep açık), yıldızlar (sabit tohumlu süs, kartta yazar), arazi silueti (ufuk düz,
   gözlemci deniz seviyesinde).
 

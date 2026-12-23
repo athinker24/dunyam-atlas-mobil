@@ -813,12 +813,23 @@ const RENK = async () => { const A = window.__atlas, a = [];
         denetle("gok: cizildi", renk > 8, String(renk));
         const k = await p.locator("#gok-kadran").boundingBox(), t0 = (await g()).t; await p.mouse.move(k.x + 250, k.y + 30); await p.mouse.down(); await p.mouse.move(k.x + 130, k.y + 30, { steps: 6 }); await bekle(120); await p.mouse.up(); await bekle(300);
         const t1 = (await g()).t; denetle("gok: kadran zamani sariyor", t1 - t0 > .2 && t1 - t0 < .6, (t1 - t0).toFixed(3));
-        await p.tap('[data-olcek="gun"]'); await p.mouse.move(k.x + 250, k.y + 30); await p.mouse.down(); await p.mouse.move(k.x + 100, k.y + 30, { steps: 6 }); await bekle(120); await p.mouse.up(); await bekle(700);
-        const t2 = (await g()).t; denetle("gok: gun kadrani tam gun atliyor", Math.abs(t2 - t1 - 3) < 1e-6, (t2 - t1).toFixed(4)); await p.tap('[data-olcek="saat"]');
+        // surerken dongu ikiye katlanmamali (23 Aralik takilmasi): kare sayisi ekraninkini gecemez
+        const ak = await p.evaluate(async () => { const b = window.Gok._.durum(); document.querySelector('[data-hiz="2"]').click(); let n = 0; const z0 = performance.now(); while (performance.now() - z0 < 1500) { await new Promise(r => requestAnimationFrame(r)); n++; } const s = window.Gok._.durum(); document.getElementById("gok-oynat").click(); const dur = window.Gok._.durum().t; await new Promise(r => setTimeout(r, 300)); return { kare: s.kareSay - b.kareSay, ekran: n, gun: s.t - b.t, durdu: window.Gok._.durum().t === dur }; });
+        denetle("gok: 2x akis saniyede 2 saat, kare basina tek cizim, durunca duruyor", ak.kare <= ak.ekran + 3 && ak.gun > .02 && ak.gun < .14 && ak.durdu, JSON.stringify(ak));
+        const t1b = (await g()).t; await p.tap("#gok-birim"); await p.mouse.move(k.x + 250, k.y + 30); await p.mouse.down(); await p.mouse.move(k.x + 100, k.y + 30, { steps: 6 }); await bekle(120); await p.mouse.up(); await bekle(700);
+        const t2 = (await g()).t; denetle("gok: gun kadrani tam gun atliyor", Math.abs(t2 - t1b - 3) < 1e-6, (t2 - t1b).toFixed(4));
         await p.tap("#gok-olay-ac"); await bekle(1500); const ol = await p.locator("#gok-liste .olay").count(); denetle("gok: olay listesi dolu", ol > 3, String(ol));
         await p.locator("#gok-liste .olay").first().tap(); await bekle(900); const d1 = await g(); denetle("gok: olaya gidiyor", d1.t > t2 && d1.fov < 20 && !d1.levha, JSON.stringify(d1));
         await p.goBack(); await bekle(700); const d2 = await g(); await p.tap('#gok-aylar [data-ay="2"]'); await bekle(700); if (!(await g()).levha) await p.tap('#gok-aylar [data-ay="2"]'); await bekle(400); const d3 = await g();
-        await p.goBack(); await bekle(400); const d4 = await g(); await p.goBack(); await bekle(800);
+        await p.goBack(); await bekle(400); const d4 = await g();
+        // uzay gorunumu: acilir, ucu de ve gezegen ekranda, kureler cizili, yaklasir; geri once tume, sonra goge doner
+        await p.tap('[data-gorunus="uzay"]'); const uz = await p.waitForFunction(() => window.Gok._.durum().uzayda, null, { timeout: 10000 }).then(() => true, () => false); await bekle(1800);
+        const u1 = await p.evaluate(() => { const d = window.Gok._.durum(); return { D: d.kamera && d.kamera.D, c: (d.uzayAnlik || []).filter(o => o.x > 0 && o.x < innerWidth && o.y > 60 && o.y < innerHeight - 180).length, p: (d.uzayAnlik || []).find(o => o.i < 0) }; });
+        denetle("uzay: aciliyor, gezegen ve uc ay ekranda", uz && u1.c === 4, JSON.stringify(u1));
+        await p.touchscreen.tap(u1.p.x, u1.p.y); await bekle(1600); const u2 = await p.evaluate(() => { const d = window.Gok._.durum(); return { D: d.kamera.D, r: d.uzayAnlik.find(o => o.i < 0).r }; });
+        await p.goBack(); await bekle(1300); const u3 = await p.evaluate(() => window.Gok._.durum().kamera.D); await p.goBack(); await bekle(500); const u4 = await p.evaluate(() => ({ u: window.Gok._.durum().uzayda, a: window.Gok.acik() }));
+        denetle("uzay: gezegene yaklasiyor; geri once tume, sonra goge", u2.D < 4e4 && u2.r > 60 && u3 > 1e6 && !u4.u && u4.a, JSON.stringify({ u2, u3, u4 }));
+        await p.goBack(); await bekle(800);
         const son = await p.evaluate(() => ({ acik: window.Gok.acik(), gizli: document.getElementById("gok").hidden, harita: getComputedStyle(document.getElementById("harita")).opacity }));
         denetle("gok: geri tusu once durbunu, sonra karti, sonra gogu kapatir", d2.acik && d2.fov > 20 && d3.levha === "gok-ay" && d4.acik && !d4.levha && !son.acik && son.gizli && son.harita === "1", JSON.stringify({ d2, d3, d4, son })); } }
 

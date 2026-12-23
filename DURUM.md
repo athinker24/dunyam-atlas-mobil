@@ -24,7 +24,8 @@ Son güncelleme: 22 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
 Sahibi: "Atlasın içine koyulacak şekilde yapıp ama açınca genel atlas arayüzünden farklı kendi işlevselliğine özel bir tasarımı
 olan ama yabancı da hissettirmeyen bir tarzda olsa?", sonra "Yap". Karttaki "Buradan göğe bak" ya da haritadaki ay düğmesi açar:
 üç ay, evreler, tutulmalar, zaman kadranı, ay kartı, olay listesi. Yöntem `uretim/gok/README.md`, arayüz `uygulama/README.md`.
-`sw.js` `AD` v40; test 88/88. **İkinci sürüme kalan:** yörünge görünümü, haritada tutulma yolu, dağ silueti. **Denenmedi:** gerçek
+`sw.js` `AD` v40; test 91/91. Aynı gün ikinci istek: "1x 2x gibi olsun. Ayrıca uzay görünümü de
+olsun. Bir de takılmalar oluyor gibi": akış hızı, uzay görünümü (`uzay.js`), takılma giderildi. **Sonraya kalan:** haritada tutulma yolu, dağ silueti. **Denenmedi:** gerçek
 telefonda dokunuş ve akıcılık. **Sahibinin kararı:** ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 

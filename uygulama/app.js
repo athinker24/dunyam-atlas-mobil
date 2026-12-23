@@ -1198,6 +1198,7 @@ function baslat(J, resimler){
       }
   }
   function kare(){
+    if(document.body.classList.contains("gokte")){ requestAnimationFrame(kare); return; }   // harita görünmüyor
     akisAdim(performance.now());
     if(kirli){ kirli = false; sinirla();
       haritaCiz();
@@ -2435,7 +2436,8 @@ function baslat(J, resimler){
      tutar, sonra dokunmaya yol verir (setTimeout 0). Öncelikli iş başa eklenir. --- */
   const isler2 = []; let isZ = null;
   function isEkle(gen, on){ on ? isler2.unshift(gen) : isler2.push(gen); if(!isZ) isZ = setTimeout(isDon, 0); }
-  function isDon(){ isZ = null; const t0 = performance.now();
+  function isDon(){ isZ = null; if(document.body.classList.contains("gokte")){ isZ = setTimeout(isDon, 400); return; }   // gök açıkken bekler: takılma yapıyordu
+    const t0 = performance.now();
     while(isler2.length && performance.now() - t0 < 10){ let r; try{ r = isler2[0].next(); }catch(e){ console.error(e); r = {done: true}; } if(r.done) isler2.shift(); }
     if(isler2.length) isZ = setTimeout(isDon, 0); }
   // Görseli 8 bitlik diziye çevirir: tur "kat" = renk -> sınıf indeksi + palet (saydam 0), "kar" = R kanalı.
@@ -3798,12 +3800,15 @@ function baslat(J, resimler){
   // düğmedeki ay: göğe son bakılan andaki büyük ay evresi
   function gokSimge(){ let e = {pay: .3, buyuyor: true}; try{ e = JSON.parse(localStorage.getItem("gok-evre")) || e; }catch(_){}
     const k = 2*e.pay - 1, r = 8.5; gokDugme.querySelector("path").setAttribute("d", `M12 ${12-r}A${r} ${r} 0 0 1 12 ${12+r}A${(Math.abs(k)*r).toFixed(2)} ${r} 0 0 ${k > 0 ? 1 : 0} 12 ${12-r}Z`); gokDugme.querySelector("path").setAttribute("transform", e.buyuyor ? "" : "rotate(180 12 12)"); }
+  // kart açılınca ya da düğmeye basılır basılmaz arkada hazırlanır
+  const gokHazirla = () => { if(!gokYuk) gokYuk = betik("gok_hesap.js").then(() => betik("gok.js")).then(() => window.Gok.hazirla()); return gokYuk; };
   async function gokAc(){ const g = gorunen(), m = secN || noktaAl(g.w/2, (g.ust + g.alt)/2), lat = Math.max(-89, Math.min(89, m.lat)), lon = ((m.lon + 540) % 360) - 180, i = hucreAl({lat, lon});
-    try { if(!gokYuk) gokYuk = betik("gok_hesap.js").then(() => betik("gok.js")); await gokYuk;
+    try { await gokHazirla();
       const l = acikLevha(); if(l) levhaKapat(l); akis = null;
       await window.Gok.ac({lat, lon, kara: i !== null && !!D.land[i]}, e => { try{ localStorage.setItem("gok-evre", JSON.stringify(e)); }catch(_){} gokSimge(); ciz(); }); gecmisIt(); }
     catch(e){ console.error(e); gokYuk = null; bildir("Gök açılamadı: " + e.message); } }
-  gokSimge(); gokDugme.addEventListener("click", gokAc);
+  gokSimge(); gokDugme.addEventListener("click", gokAc); gokDugme.addEventListener("pointerdown", () => gokHazirla().catch(() => { gokYuk = null; }));
+  new MutationObserver(() => { if(!gokYuk && detayIc.childElementCount) setTimeout(() => gokHazirla().catch(() => { gokYuk = null; }), 600); }).observe(detayIc, {childList: true});
   detayIc.addEventListener("click", e => { if(e.target.closest(".gok-buradan")) gokAc(); });
 
   /* --- geri tuşu: önce levha, sonra ayrıntı, sonra seçim kapanır --- */

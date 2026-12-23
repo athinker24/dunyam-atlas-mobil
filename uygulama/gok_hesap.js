@@ -45,14 +45,16 @@ function kur(J, durum){
   const PAR = J.parca_gun, ADIM = J.adim, h = PAR/ADIM, son = (durum.length/24-1)*PAR, eps = Math.atan2(J.kutup[1], J.kutup[2]), ce = Math.cos(eps), se = Math.sin(eps);
   const R = J.gezegen_yaricap_km, cap = [...J.aylar.map(a => a.cap_km/2), J.gunes_yaricap_km], bas = gunNo(1, J.baslangic[0], J.baslangic[1]);
   const bellek = new Map();
-  function parca(k){
-    let c = bellek.get(k); if(c){ bellek.delete(k); bellek.set(k, c); return c; }
-    const s = {x: new Float64Array(15), v: new Float64Array(15)}; c = new Float64Array((ADIM+1)*24);
+  // yarım yıl; hazirla() parça parça ilerletir, parca() kalanı bitirir (zaman akarken 50 ms'lik takılma olmasın)
+  function basla(k){ const s = {x: new Float64Array(15), v: new Float64Array(15)}, c = new Float64Array((ADIM+1)*24); let t = 0;
     for(let i=0;i<4;i++) for(let q=0;q<3;q++){ s.x[3+3*i+q] = durum[24*k+6*i+q]; s.v[3+3*i+q] = durum[24*k+6*i+3+q]; }
-    for(let t=0;t<=ADIM;t++){ if(t) ilerlet(s, J.gm, J.J2R2, J.kutup, h, 1);
-      for(let i=0;i<4;i++) for(let q=0;q<3;q++){ c[24*t+6*i+q] = s.x[3+3*i+q]-s.x[q]; c[24*t+6*i+3+q] = s.v[3+3*i+q]-s.v[q]; } }
-    bellek.set(k, c); if(bellek.size > 8) bellek.delete(bellek.keys().next().value);
-    return c; }
+    return {c, ilerle(son){ for(;t<=Math.min(ADIM, son);t++){ if(t) ilerlet(s, J.gm, J.J2R2, J.kutup, h, 1);
+      for(let i=0;i<4;i++) for(let q=0;q<3;q++){ c[24*t+6*i+q] = s.x[3+3*i+q]-s.x[q]; c[24*t+6*i+3+q] = s.v[3+3*i+q]-s.v[q]; } } return t > ADIM; }, kac: () => t}; }
+  let yarim = null;
+  const sakla = (k, c) => { bellek.set(k, c); if(bellek.size > 8) bellek.delete(bellek.keys().next().value); return c; };
+  function parca(k){ let c = bellek.get(k); if(c){ bellek.delete(k); bellek.set(k, c); return c; }
+    const y = yarim && yarim.k === k ? yarim : basla(k); y.ilerle(ADIM); if(y === yarim) yarim = null; return sakla(k, y.c); }
+  function hazirla(t, n = 250){ const k = Math.floor(sinir(t)/PAR); if(bellek.has(k)) return true; if(!yarim || yarim.k !== k) yarim = Object.assign(basla(k), {k}); if(!yarim.ilerle(yarim.kac()+n)) return false; sakla(k, yarim.c); yarim = null; return true; }
   const sinir = t => Math.max(0, Math.min(son-1e-6, t));
   // cismin gezegen merkezli yeri, tutulum ekseninde (kübik Hermite)
   function yer(i, t){ t = sinir(t); const k = Math.floor(t/PAR), c = parca(k), u = (t-k*PAR)/h, j = Math.min(ADIM-1, Math.floor(u)), w = u-j, p = 24*j+6*i, q = p+24, w2 = w*w, w3 = w2*w;
@@ -104,7 +106,7 @@ function kur(J, durum){
   function bulusma(tz, n){ let en = null; for(let q=-.125;q<=.1251;q+=.01){ const z = tz+q; if([0,1,2].some(i => ust(i, z, n) < 0)) continue; const y = yayilim(z, n); if(!en || y < en.yayilim) en = {t: z, yayilim: y, gunes: gorunen(3, z, n).al}; } return en; }
   const tarih = (t, lon) => { const L = t+lon/360, g = Math.floor(L), s = L-g; return {...tarihten(bas+g), saat: s*24, gunNo: g}; };
   const zaman = (y, a, g, saat, lon) => gunNo(y, a, g)-bas+saat/24-lon/360;
-  return {J, son, R, cap, eps, yer, gozlem, gorunen, yon, evre, golge, ortme, dogusBatis, evreAnlari, gunesTutulmasi, yayilim, bulusma, tarih, zaman, ufukta, yildiz, sinir, parca, AY_GUN, artik};
+  return {J, son, R, cap, eps, yer, gozlem, gorunen, yon, evre, golge, ortme, dogusBatis, evreAnlari, gunesTutulmasi, yayilim, bulusma, tarih, zaman, ufukta, yildiz, sinir, parca, hazirla, AY_GUN, artik};
 }
 kok.GokHesap = {kur, ilerlet, gunNo, tarihten, ortulen, aci, boy};
 if(typeof module !== "undefined") module.exports = kok.GokHesap;
