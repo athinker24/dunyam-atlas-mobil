@@ -1,6 +1,6 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 23 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 24 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık).
 
 ## Yayında (main) özeti
@@ -31,36 +31,15 @@ Son güncelleme: 23 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
 - `sw.js` `AD` v42; uygulama testi 100/100.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
-## Sıradaki iş: canlı yaşam (22 Aralık; başlamadı, yeni sohbette yapılacak)
+## Dalda, main'e alınmadı: Dünyam'ın kendi hayvanları (24 Aralık, dal `hayvan-turleri`)
 
-Sahibi: "kastım dünyama özgün hayvanlar. Göç ve evrim reposundan gibi". Kaynak sahibin kendi reposu
-`athinker24/goc-ve-evrim-simulasyonu` (herkese açık; önce oradaki `CLAUDE.md`). Aynı dünyanın eski, varsayımlı hâli: 16 bölge,
-~4 milyon yıl, 12 faz, 107 tür. Veri: `data/species.json` (ad, vücut şablonu, aile, kademe, kütle, köken bölge, ata),
-`data/phases/01..12.json` (faz ve bölge başına tür, göç, evrim, sönme; 12 = bugün), `data/world.json` (bölgeler, kapılar). Tür adları vücut şablonudur, tarih değil (o reponun 1. mutlak kuralı).
-
-**Esas olan atlas** (22 Aralık, sahibi: "O repodaki harita eski ve varsayımlar üzerine kuruluydu. Şuanki harita topografik,
-coğrafi ve iklimsel olarak çok daha gelişmiş bir seviyede. Ayrıca iklimler de orada farazî idi."):
-- **Alınmaz:** o reponun haritası, bölge maskesi, bölge iklimleri ve yağışları, dağ yükseklikleri. Atlas onlara
-  uydurulmaz, iki iklim uzlaştırılmaz.
-- **Alınabilir:** tür kataloğu (vücut şablonu, aile, kademe, kütle, soy) ve kural kitapları (`kural-kitabi-01..06`: kim,
-  neden, nasıl göç eder, besin zinciri).
-- **Yeniden kurulur:** türün nerede yaşadığı atlasın iklim, biyom ve arazisinden, gezegen çapında kuralla. Türün
-  `koken_bolge`'si yalnız hangi ortam için tasarlandığına dair ipucudur.
-- **Sahibine sorulacak:** 12 fazlık göç ve evrim tarihi eski haritanın kapılarına ve farazi iklimine dayanıyor (kara köprüsü,
-  boğaz, çöl geçidi). Atlasla baştan mı kurulacak, yalnız bugünkü türler mi alınacak? Atlasta karşılığı olmayan
-  ortam için tasarlanmış tür ne olacak?
-- Bugünkü hayvan katmanında kurgu tür yok, örnekler Dünya'dan (`uretim/hayvan/README.md`).
-
-**İklim ve ortam nereden okunur** (hepsi repoda, izlenir):
-- `data/atlas.json` (`data.regions.global`): 12 aylık sıcaklık ve yağış (`aylik`), Köppen, yükseklik; `bounds` ile enlem,
-  boylam. Yakın ölçek: `data/yagis_*.png`, `kar_*.png`, `yukseklik.png`. Rüzgâr ve deniz sıcaklığı `dolasim.png`.
-- Ortam: `bitki_veri.png` + `bitki.json` (biyom, örtü yapısı), `gorunum*` (yer şekli), `su.json` (göl, nehir, aylık rejim),
-  `hayvan_veri.png` + `hayvan.json` (bugünkü topluluklar). Kod çözümü her `.json`'un `kodlar` alanında ya da katman README'sinde.
-- **Yeni oturumda olmayan:** `_` ile başlayan önbellekler izlenmez. `hayvan.py` bunları ister; önce sırayla
-  `uretim/buzul/iklim_kos.py --res 0.25 --cikti uretim/buzul/_iklim_bugun025.npz` (~16 dk), su zinciri
-  (`uretim/su/README.md`), `uretim/bitki/bitki.py`. İlk eşleştirme için gerekmez, izlenen veri yeter.
-- Buzul çağı iklimi (evrim tarihi kurulacaksa) da önbellek: `iklim_kos.py --dT -6 --deniz -120 --egiklik 22`
-  (`uretim/buzul/README.md`).
+Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118 yaşayan, 2 sönen tür. Yöntem ve varsayımlar
+`uretim/hayvan/README.md`, arayüz `uygulama/README.md`. Main'e yalnız sahibi "main'e al" deyince.
+- "Kaç tür" haritası "Tür zenginliği"nin yerine geçti; balonda üç resim; kartta türler üstte, iklim altta; hayvan sayfası; 12
+  dönemlik göç haritası; bütün hayvanlar listesi (arama, süzgeç).
+- `sw.js` `AD` v43: 120 küçük resim (~1 MB) uygulamayla iner; büyük resim ve dönem haritası açıldıkça iner, sonra çevrimdışı durur.
+- Denenmedi: gerçek telefonda dokunuş ve akıcılık.
+- **Sıradaki:** insan konusu, ayrı ve en sona (sahibinin kararı).
 
 ## Açık işler
 

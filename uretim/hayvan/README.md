@@ -1,13 +1,41 @@
 # Hayvanlar
 
-Yaşam bölümü → **Hayvanlar**. `uretim/hayvan/hayvan.py` üretir (`data/hayvan.png`, `hayvan_zengin.png`,
-`hayvan_veri.png`, `hayvan.json`); `veri.yml` ÜRETMEZ, elle koşulur (`python uretim/hayvan/hayvan.py`, ~1 dk;
+Yaşam bölümü → **Hayvanlar**. İki okuma: **Kaç tür** (Dünyam'ın kendi hayvanları, aşağıda) ve **Topluluklar** (§1).
+
+## Dünyam'ın kendi hayvanları (24 Aralık)
+
+Sahibi: "kastım dünyama özgün hayvanlar", örnek ekranlardan sonra "Onaylıyorum, atlasa eklemeye başla". 120 tür: 118 yaşayan,
+2 sönen (dev ada kemirgeni, Plesiogulo). Kaynak sahibin `athinker24/goc-ve-evrim-simulasyonu` reposu: türün bedeni, 4 milyon
+yıllık 12 dönemlik göç tarihi, resmi. Tür adı vücut şablonudur, gerçek fosilin tarihi ve yeri değildir. Türlerin nerede yaşadığı
+o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kuralla hesaplandı (`tools/atlas/faz_yayil.py`; dönemler
+`atlas-faz-01..12.md`); eski haritası ve iklimi kullanılmadı.
+
+| dosya | ne |
+|---|---|
+| `tur_al.py` | tür reposundan alır: metinler, tarih cümleleri (`OLAY`, dönem belgelerinden elle), yer maskeleri, resimler. Tür reposunun hesap çıktıları ister (`--yer`), yalnız tür değişince koşulur |
+| `tur/turler.json`, `tur/yerler.npz` | alınan veri (izlenir; ızgara 888 × 678, ~11 km). Bu ikisi repoda olduğu için `tur.py` tek başına koşar |
+| `tur.py` | `data/tur.json`, `hayvan_tur.png` (sayı haritası), `tur_bugun.bin`, `tur_kara.bin`, `tur/<id>.bin`; ~15 sn, sonra `ortak/sade.py` |
+| `data/tur/<id>.webp`, `<id>-k.webp` | resim (800 × 600) ve küçük resim (240 × 180) |
+
+- **Sayı** yalnız tasarlanan 118 türü sayar; ekranda böyle yazar. "Hiç" orada hayvan olmadığı anlamına gelmez. En çok 20,
+  karanın %3'ünde hiç, %22'sinde 1 ile 2, %8'inde 11 ve üstü.
+- **Dönem haritası** dönemin en soğuk anını gösterir (12: son buzul, 20 bin yıl önce), "Bugün" bugünkü iklimi. Ayrı tür olmadan
+  önceki dönemlerde atasının yeri çizilir, kartta "atası" yazar.
+- **VARSAYIM:** buzul dipleri (−50 ile −60 m, 0,9 milyon yıldan sonra −95 ile −119 m; atlasın kendi buzu yalnız ~8 m'yi
+  açıklıyor); açılan deniz tabanının iklimi en yakın karanınki; sekiz tür (Hexaprotodon, dev nehir timsahı, Euceratherium, pençeli
+  yüksek tarayıcı, Hyaenodon, Dorcatherium, doğu Sivatherium'u, doğu kolobini) soğuk dönemi hesabın göstermediği küçük bir
+  sığınakta atlattı (sahibinin kararı).
+- Açılan tabandaki yer, tek hücrelik çizgiler çıkardığı için 7 × 7 hücrenin çoğunluğuyla düzeltilir; alanlar ham maskeden.
+- Atlasın iklimi, biyomu ya da arazisi değişirse yerler ESKİR: tür reposundaki hesap yeniden koşulmalı.
+- Topluluğun "en belirgin türleri": toplulukta yaygın ve yurdunun çoğu orada olan dört tür (iki payın çarpımı).
+
+## Topluluk haritası
+
+`uretim/hayvan/hayvan.py` üretir (`data/hayvan.png`, `hayvan_veri.png`, `hayvan.json`); `veri.yml` ÜRETMEZ, elle koşulur (`python uretim/hayvan/hayvan.py`, ~1 dk;
 `uretim/bitki/_bitki.npz`, `uretim/su/_su.npz` ve `uretim/buzul/_iklim_bugun025.npz` hazır olmalı).
 
-Sahibi 2 Ekim'de iki okumayı birlikte istedi ("İkisi de, iki seçenek"). Kurgu tür yok: harita hangi
-**tür topluluğunun** ve ne kadar **çeşitliliğin** bu iklim ve araziyle uyuştuğunu gösterir; kartta
-Dünya'dan tipik hayvanlar örnek olarak verilir. Dünyam'ın kendi türleri tanımlanmadı. Yüzdeler alan
-ağırlıklı.
+Harita hangi **tür topluluğunun** bu iklim ve araziyle uyuştuğunu gösterir. Kartta 24 Aralık'a kadar Dünya'dan tipik
+hayvanlar vardı, yerlerine Dünyam'ın kendi türleri geçti. Yüzdeler alan ağırlıklı.
 
 ## 1. Topluluklar
 
@@ -32,7 +60,10 @@ Taban biyomdur (`uretim/bitki/bitki.py`, BIOME1). Üstüne iki yerel yaşam alan
 | Buz | buz ve kutup çölü, buzul | 2.0 | (kıyıda fok) |
 | Çöl | sıcak ve soğuk çöl | 0.4 | deve, çöl tilkisi, jerboa |
 
-## 2. Tür zenginliği
+## 2. Tür zenginliği (24 Aralık'tan beri Dünyam'da gösterilmiyor)
+
+Yerine "Kaç tür" haritası geçti; `hayvan_zengin.png` kalktı. Formül Gerçek Dünya atlasında kullanılıyor
+(`gercek/uret`), `hayvan.json`'daki sınıflar ve `hayvan_veri.png` G, B kanalları duruyor.
 
 Kaba ölçekte en iyi açıklayıcı su-enerji dengesi: gerçek buharlaşma (AET) ve birincil üretim; sıcak
 bölgelerde su, soğukta enerji sınırlar (Hawkins vd. 2003, Ecology). Dağlık, parçalı arazi türleşmeyi

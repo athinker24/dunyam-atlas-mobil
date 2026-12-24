@@ -6,7 +6,7 @@
   43.417556412825654,
   64.95964071428571
  ],
- "kodlar": "hayvan.png (topluluk), hayvan_zengin.png (zenginlik sınıfı); hayvan_veri.png R topluluk, G zenginlik sınıfı, B zenginlik × 250",
+ "kodlar": "hayvan.png (topluluk); hayvan_veri.png R topluluk, G zenginlik sınıfı, B zenginlik × 250",
  "topluluklar": {
   "1": {
    "ad": "Tropikal orman",

@@ -21,7 +21,7 @@ const { chromium } = require("playwright");
 
 const KOK = path.resolve(process.argv[2] || path.join(__dirname, ".."));
 const TUR = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
-  ".png": "image/png", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json" };
+  ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".webmanifest": "application/manifest+json" };
 
 function sunucu() {
   const s = http.createServer((q, r) => {
@@ -880,6 +880,51 @@ const RENK = async () => { const A = window.__atlas, a = [];
           await p.tap("#tut-kapat"); await bekle(300); }
         denetle("olay yeri: ay tutulmasi ve bulusma haritada, gorunen yere gidiyor", /ayın/.test(yk[0].ad) && /buluşması/.test(yk[1].ad) && yk.every(q => q.izle && !q.gok), JSON.stringify(yk));
 
+    // hayvanlar (24 Aralik): Dunyam'in kendi turleri. Sayi haritasi, balon, kart, hayvan sayfasi, goc haritasi, liste, geri tusu
+    if (await p.evaluate(() => !!window.Hayvan && [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Hayvan"))) {
+      const sayfa = () => p.evaluate(() => ({ bas: (document.querySelector("#detay:not([hidden]) .d-bas h3") || {}).textContent || "", goc: !document.querySelector("#goc-kart").hidden, alt: document.querySelector("#hud-alt").textContent, yazi: (document.querySelector("#goc-yazi") || {}).textContent || "" }));
+      const nokta = (lon, lat) => p.evaluate(([lon, lat]) => { const D = window.__atlas.D, s = window.__atlas.durum(), B = D.B; return [s.ox + (lon - B[0]) / (B[2] - B[0]) * D.W * s.olcek, s.oy + (B[3] - lat) / (B[3] - B[1]) * D.H * s.olcek]; }, [lon, lat]);
+      await p.evaluate(() => { for (const id of ["#cagri .c-kapat", "#detay-kapat"]) document.querySelector(id).click(); }); await bekle(400);
+      await p.keyboard.press("0"); await bekle(900);
+      await p.evaluate(() => [...document.querySelectorAll("#kadran button")].find(b => b.textContent === "Hayvan").click()); await bekle(3500);
+      // veri: her yasayan turun yeri kendi kodundan, bugunku toplu dosyadan ve alandan ayni cikar; metinlerde uzun cizgi yok
+      const hv = await p.evaluate(async () => { const J = await (await fetch("data/tur.json")).json(), H = window.Hayvan.kur(J, { kalem: () => "", kutular: () => "", tazele: () => {} }); await H.hazirla();
+        const K = J.kesit, r = { yas: J.turler.filter(t => !t.sondu).length, son: J.turler.filter(t => t.sondu).length, n: 0, ayni: 0, alan: 0, cizgi: /[\u2013\u2014]/.test(JSON.stringify(J.turler)) };
+        for (const id of ["mamut", "12-A", "ada-yilani", "leptomeryx-dogu"]) { const V = await H.goc(id), d = V.dizi(12); let a = 0, k = 0;
+          for (let i = 0; i < d.length; i++) if (d[i] === 2) { const la = K[3] - ((i / J.w | 0) + .5) * (K[3] - K[1]) / J.h; a += Math.cos(la * Math.PI / 180) * ((K[2] - K[0]) / J.w * 111.19) ** 2 / 1000;
+            if (k++ % 97 === 0) { r.n++; r.ayni += H.burada({ lat: la, lon: K[0] + (i % J.w + .5) * (K[2] - K[0]) / J.w }).some(t => t.id === id); } }
+          r.alan = Math.max(r.alan, Math.abs(a / H.ID[id].alanlar[12] - 1)); }
+        return r; });
+      denetle("hayvan: 118 yasayan, 2 sonen tur; noktadaki liste ve alanlar tur haritalariyla ayni", hv.yas === 118 && hv.son === 2 && hv.n > 20 && hv.n === hv.ayni && hv.alan < .03 && !hv.cizgi, JSON.stringify(hv));
+      const [hx, hy] = await nokta(10, 45); await p.touchscreen.tap(hx, hy); await bekle(1200);
+      const hb = await p.evaluate(() => ({ b: document.querySelector("#cagri b").textContent, alt: document.querySelector("#hud-alt").textContent, res: [...document.querySelectorAll("#hv-dizi img")].filter(i => i.naturalWidth > 0).length }));
+      denetle("hayvan: harita okumasi ve balonda tur sayisi, uc resim", /^\d+ hayvan$/.test(hb.b) && /kaç tür/.test(hb.alt) && hb.res === 3, JSON.stringify(hb));
+      await p.tap("#cagri"); await bekle(900);
+      const hk = await p.evaluate(() => { const k = document.querySelector("#detay-ic"), y = k.querySelector(".hv-yer"); return { cumle: y && y.querySelector(".d-cumle").textContent, n: y ? y.querySelectorAll("figure").length : 0, not: /yalnız bu dünya için tasarlanan 118/.test(y && y.textContent), iklim: !!(y && [...k.querySelectorAll(".d-bolum h4")].some(h => h.textContent === "İklim" && y.compareDocumentPosition(h) & 4)) }; });
+      denetle("hayvan: kartta tur listesi ustte, iklim altta, sayinin neyi saydigi yazili", hk.n > 0 && hk.cumle === `Burada ${hk.n} tür yaşıyor.` && hb.b === `${hk.n} hayvan` && hk.not && hk.iklim, JSON.stringify(hk));
+      await p.evaluate(() => document.querySelector('#detay-ic button[data-hv="*"]').click()); await bekle(500);
+      await p.fill("#hv-ara", "spiro"); const hs = await p.evaluate(() => { const g = () => [...document.querySelectorAll("#detay-ic figure")].filter(f => !f.hidden).map(f => f.dataset.hv), a = g(), i = document.querySelector("#hv-ara"); i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); const hep = g().length; document.querySelector('[data-hvsuz="son"]').click(); return { a, hep, son: g().sort() }; });
+      denetle("hayvan: butun hayvanlar 120, arama ve suzgec", hs.a.join() === "spirocerus" && hs.hep === 120 && hs.son.join() === "16-B,plesiogulo", JSON.stringify(hs));
+      await p.evaluate(() => document.querySelector('#detay-ic figure[data-hv="spirocerus"]').click()); await p.waitForFunction(() => { const i = document.querySelector(".hv-res"); return i && i.naturalWidth === 800; }, null, { timeout: 8000 }).catch(() => {});
+      const ht = await p.evaluate(() => ({ kutu: [...document.querySelectorAll(".hv-sayi em")].map(e => e.textContent), z: document.querySelectorAll(".hv-z li").length, res: (document.querySelector(".hv-res") || {}).naturalWidth }));
+      await p.evaluate(() => document.querySelector("[data-hvgoc]").click()); await p.waitForFunction(() => !document.querySelector("#goc-kart").hidden, null, { timeout: 8000 }).catch(() => {}); await bekle(1500);
+      // bugun ve son buzul: turun yeri turuncu; buzulda acilan taban denizin ustunde (deniz pikseli koyulasip grilesir)
+      const g0 = await sayfa(), turuncu = q => q[0] > 150 && q[0] > q[2] * 1.6, yer = await p.evaluate(async () => { const V = await window.Hayvan.kur(await (await fetch("data/tur.json")).json(), {}).goc("spirocerus"), d = V.dizi(12), e = V.dizi(11), K = V.kesit, bul = f => { for (let y = 6; y < V.h - 6; y += 3) for (let x = 6; x < V.w - 6; x += 3) { let t = true; for (let a = -4; a <= 4 && t; a += 2) for (let b = -4; b <= 4 && t; b += 2) t = f((y + a) * V.w + x + b); if (t) return [K[0] + (x + .5) * (K[2] - K[0]) / V.w, K[3] - (y + .5) * (K[3] - K[1]) / V.h]; } };
+        return [bul(i => d[i] === 2), bul(i => e[i] === 3)]; });
+      const oku = async n => { const [x, y] = await nokta(...n); return p.evaluate(([x, y]) => window.__atlas.piksel(x, y), [x, y]); };
+      const p0 = await oku(yer[0]), t0 = await oku(yer[1]); await p.tap('[data-gocf="11"]'); await bekle(900); const g1 = await sayfa(), t1 = await oku(yer[1]);
+      denetle("hayvan: sayfada dort sayi, tarih, 800 piksel resim; haritada goster turun yerini boyuyor", ht.kutu.length === 4 && ht.z >= 4 && ht.res === 800 && g0.goc && /bugün/.test(g0.alt) && turuncu(p0), JSON.stringify({ ht, g0, p0 }));
+      denetle("hayvan: son buzulda deniz 119 m alcak, acilan taban kara gibi ciziliyor", /119 m alçak/.test(g1.yazi) && /son buzul/.test(g1.alt) && Math.abs(t1[0] - 64) < 25 && Math.abs(t1[0] - t0[0]) > 15, JSON.stringify({ g1, t0, t1 }));
+      await p.tap("#goc-oynat"); await bekle(1800); const g2 = await sayfa();
+      await p.goBack(); await bekle(700); const g3 = await sayfa(); await p.goBack(); await bekle(400); const g4 = await sayfa(); await p.goBack(); await bekle(400); const g5 = await sayfa();
+      denetle("hayvan: oynat bugune variyor; geri tusu haritadan sayfaya, listeye, noktanin kartina", /bugün/.test(g2.alt) && !g3.goc && g3.bas === "Spirocerus" && g4.bas === "Bütün hayvanlar" && g5.bas && g5.bas !== "Bütün hayvanlar" && /kaç tür/.test(g5.alt), JSON.stringify([g2, g3, g4, g5].map(g => [g.bas, g.alt])));
+      await p.evaluate(() => { document.querySelector("#detay-kapat").click(); document.querySelector("#hud-katman").click(); }); await bekle(600);
+      await p.evaluate(() => document.querySelector('[data-hayvanoku="topluluk"]').click()); await bekle(1500);
+      const tp = await p.evaluate(() => ({ alt: document.querySelector("#hud-alt").textContent, b: document.querySelector("#cagri b").textContent }));
+      await p.evaluate(() => document.querySelector('[data-hayvanoku="sayi"]').click()); await bekle(500);
+      denetle("hayvan: Topluluklar okumasi kaliyor", tp.alt === "topluluklar" && tp.b.length > 2 && !/hayvan$/.test(tp.b), JSON.stringify(tp));
+    }
+
     // cevrimdisi: service worker her seyi onbellege almis olmali
     await p.evaluate(() => navigator.serviceWorker.ready); await bekle(2500);
     // Gercek kesinti: tarayicinin cevrimdisi taklidi yeniden baslayan service
@@ -893,6 +938,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
     const ag = await p.evaluate(async () => { try { await fetch("data/yok_" + Date.now() + ".json"); return "acik"; } catch (_) { return "kapali"; } }).catch(() => "?");
     if (ag !== "kapali") console.log("UYARI: cevrimdisi denetiminde ag hala " + ag);
     denetle("internetsiz aciliyor", cd);
+    if (cd) { const kr = await p.evaluate(async () => { const J = await (await fetch("data/tur.json")).json(), s = await Promise.all(J.turler.map(t => fetch(`data/tur/${t.id}-k.webp`).then(r => r.ok, () => false)));
+        return { kucuk: s.filter(Boolean).length, bakilan: await fetch("data/tur/spirocerus.webp").then(r => r.ok, () => false) }; });
+      denetle("internetsizken 120 kucuk hayvan resmi ve bakilan hayvanin buyuk resmi var", kr.kucuk === 120 && kr.bakilan, JSON.stringify(kr)); }
     // internetsizken "Guncellemeleri denetle" onbellekteki surumu "Guncel" diye
     // sunmamali (gece denetimi: service worker sessizce onbellege dusuyordu)
     if (cd) {

@@ -22,7 +22,7 @@ arkasında kalmasın; koyu mod".
   katmanların hepsine uygula"): iklim lejantındaki gibi bir sınıfa dokununca haritada yalnız o kalır, öbürleri koyu
   griye döner; "Hepsi" ya da aynı sınıfa yeniden dokunmak kaldırır. Sınıflı arazi haritalarının hepsinde: bitki (biyom,
   örtü yapısı), toprak, kaya (ana kaya, yüzey; il sınırının koyu tonu sınıfına bağlı), görünüm türleri, tarım (sistem,
-  en uygun ekin), hayvan (topluluk, zenginlik). Paletli dokunun yalnız renk tablosu değişir (`katPal`, `izMod`,
+  en uygun ekin), hayvan (kaç tür, topluluk). Paletli dokunun yalnız renk tablosu değişir (`katPal`, `izMod`,
   `katIz`), uzak ve yakın haritada aynı çalışır. Sürekli ölçekler (tarım verimliliği, görünümün doğal renk portresi)
   süzülmez. Maden kendi süzgecini kullanır (öbür aileler zemin rengine döner, nokta ve damarlar süzülür).
 - Köşeler orta (kart 14 px, balon ve düğmeler 10-12 px, seçimler 7 px; sahibi: "aşırı köşeli yapıyı değiştir", "tamamen
@@ -57,6 +57,11 @@ arkasında kalmasın; koyu mod".
   güneş ışınımı ve yıllık genlikten. Katsayılar 209 ABD istasyonunun 1991-2019 günlük verisinden (GHCN-D); dışarıda
   bırakılan istasyon hatası gündüz-gece farkı 1,9, tepe 1,7, dip 1,35 °C. Fark √(gün/24) ile ölçeklenir. Kalibrasyon
   25-48°K; tropikte ve çok yüksekte kaba.
+- **Dünyam'ın hayvanları** (24 Aralık; `hayvan.js`: veri okuma ve yazı; harita, levha ve geri tuşu `app.js`'te). Hayvan katmanı açıkken
+  balonda tür sayısı ve üç resim, kartta türler üstte (`HV.yer`), iklim altta; öbür katmanlarda tek satır (`HV.satir`). Hayvan sayfası ve
+  "Bütün hayvanlar" ayrıntı levhasında üst üste açılır (`hvYol`, `hvAc`, `hvGeri`). **Göç haritası** (`goc`, `gocAc`): dönem dokusu 5 sınıflı,
+  `uKat` 2 iken gölgelendirici açılan deniz tabanını da boyar; kipte dokunuş yer seçmez, kapatınca sayfaya dönülür. Geri tuşu: levha, hayvan
+  sayfaları, ayrıntı, göç haritası, ölçüm, seçim.
 - **Ölçüm** (`#olc-ac`, kartta "Buradan ölç"): küre üstünde mesafe (büyük daire) ve alan (küresel çokgen, Van Oosterom ve
   Strackee 1983). Kart (`#olc-kart`): yükseklik profili, Köppen şeridi, alan payları (~900 örnek, alan ağırlıklı).
 
@@ -91,7 +96,7 @@ arkasında kalmasın; koyu mod".
 | Sıcaklık, Yağış, Köppen, Kar | `atlas.json`, `doku.png`, `yukseklik.png`, `yagis_*.png`, `kar_*.png`, `kabartma*.jpg` | `uretim/iklim/` |
 | Dolaşım (rüzgâr, deniz sıcaklığı, akıntılar) | `dolasim.png`, `atlas.json` | `uretim/iklim/` |
 | Yeryüzü: Yükseklik, Levhalar, Kaya, Görünüm | `tektonik.json`, `levha.png`, `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json` (geç yüklenir), `derinlik.png`, `kaya*.png`, `kaya.json`, `gorunum*` | `uretim/tektonik/`, `uretim/kaya/`, `uretim/gorunum/` |
-| Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*` | `uretim/bitki/` ... `uretim/hayvan/` |
+| Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*`, `tur.json`, `tur_*.bin`, `tur/` | `uretim/bitki/` ... `uretim/hayvan/` |
 | Yeryüzü: Maden (İller, Yataklar, Damarlar) | `maden.json`, `maden.png`, `maden_genel.png`, `maden_veri.png` | `uretim/maden/` |
 | Yeryüzü: Tehlike (Birleşik; Yer, Su, Hava grupları) | `tehlike.json`, `tehlike_<ad>.png` (11), `tehlike_veri.png`, `tehlike_veri2.png`; Su > Yatak: `tehlike_yatak.json` (nehir noktası başına sınıf ve neden, `n.y`; çizim `nehirCiz`, `uYat`), `tehlike_yatak.png` (boş zemin) | `uretim/tehlike/` |
 | İnsan: Ulaşım (rota, geçilebilirlik, doğal koridorlar; araç kartta, ay cetvelde) | `ulasim.json`, `ulasim_a.png`, `ulasim_b.png`, `ulasim_c.png`, `ulasim_koridor.png`, `ulasim_nehir.json` (tekne için nehir ağı); deniz için dolaşım verisi, nehir eğrileri için `su.json` | `uretim/ulasim/` |

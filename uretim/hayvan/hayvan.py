@@ -167,20 +167,19 @@ def main():
         im.save(os.path.join(KOK, "data", ad), optimize=True, transparency=0)
         return k.shape
     sek = yaz(top, {c: v[4] for c, v in TOPLULUK.items()}, "hayvan.png")
-    yaz(zc, {c: v[1] for c, v in ZENGIN.items()}, "hayvan_zengin.png")
     # kart verisi (aynı ızgarada): R = topluluk, G = zenginlik sınıfı, B = zenginlik × 250
     v = np.stack([top, zc, np.clip(np.round(R * 250), 0, 250).astype(np.uint8)], -1)
     Image.fromarray(v.astype(np.uint8), "RGB").save(os.path.join(KOK, "data", "hayvan_veri.png"), optimize=True)
     kesit = Gz.kesit
     veri = dict(ne="Dünyam hayvan toplulukları ve tür zenginliği (hayvan/hayvan.py); yöntem HAYVAN.md",
-                kesit=kesit, kodlar="hayvan.png (topluluk), hayvan_zengin.png (zenginlik sınıfı); hayvan_veri.png R topluluk, G zenginlik sınıfı, B zenginlik × 250",
+                kesit=kesit, kodlar="hayvan.png (topluluk); hayvan_veri.png R topluluk, G zenginlik sınıfı, B zenginlik × 250",
                 topluluklar={str(c): dict(ad=a, kisa=KISA.get(c, a), ne=n, hayvanlar=h, ornek=o, renk=list(r), pay=round(pay_t[c], 4))
                              for c, (a, n, h, o, r) in TOPLULUK.items()},
                 zenginlik={str(c): dict(ad=a, renk=list(r), pay=round(pay_z[c], 4)) for c, (a, r) in ZENGIN.items()})
     with open(os.path.join(KOK, "data", "hayvan.json"), "w", encoding="utf-8") as fh:
         json.dump(veri, fh, ensure_ascii=False, indent=1)
-    print("hayvan.png %dx%d %.0f KB, hayvan_zengin.png %.0f KB, hayvan_veri.png %.0f KB" % (
-        sek[1], sek[0], *(os.path.getsize(os.path.join(KOK, "data", f)) / 1024 for f in ("hayvan.png", "hayvan_zengin.png", "hayvan_veri.png"))))
+    print("hayvan.png %dx%d %.0f KB, hayvan_veri.png %.0f KB" % (
+        sek[1], sek[0], *(os.path.getsize(os.path.join(KOK, "data", f)) / 1024 for f in ("hayvan.png", "hayvan_veri.png"))))
 
 
 if __name__ == "__main__":

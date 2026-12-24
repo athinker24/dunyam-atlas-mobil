@@ -32,7 +32,7 @@
 
 <div id="halka" aria-hidden="true" hidden><i></i></div>
 <div id="cagri" role="button" tabindex="0" aria-label="Ayrıntıyı aç" hidden>
-  <i></i>
+  <i></i><span id="hv-dizi" hidden></span>
   <div class="c-yazi"><b></b><span class="c-alt"></span></div>
   <svg class="c-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
   <button class="c-kapat" aria-label="Seçimi kaldır"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
@@ -77,6 +77,7 @@
   <div id="kadran" role="tablist" aria-label="Katman"></div>
 </nav>
 
+<section id="goc-kart" aria-label="Göç haritası" hidden></section>
 <section id="tut-kart" aria-label="Olayın yeri" hidden></section>
 <section id="olc-kart" aria-label="Ölçüm" hidden>
   <div class="olc-ust"><div><b id="olc-deger">Ölçüm</b><span id="olc-alt"></span></div>
@@ -139,6 +140,7 @@
 
 <div id="bildirim" role="status" hidden></div>
 <div id="yukleniyor"><span>Dünyam</span><i></i></div>
+<script src="hayvan.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
