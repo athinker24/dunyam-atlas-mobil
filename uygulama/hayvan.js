@@ -2,6 +2,7 @@
    Veri: uretim/hayvan/tur.py. Burada yalnız veri okuma ve yazı; harita çizimi, levha ve geri tuşu app.js'te.
    - burada(n): noktada yaşayan türler. Yerler ardışık uzunluk olarak gelir (tur_bugun.bin), açılmadan ikili aramayla okunur.
    - yer / tur / dizin: noktanın listesi, bir hayvanın sayfası, bütün hayvanlar. Kısayollar data-hv özniteliğiyle.
+   - boy / besin: insanla aynı ölçekte resim; besini, avları, düşmanları (çıkarım; tür sayfasında yazılı).
    - goc(id): bir türün 12 dönemi ve bugünü; dönemin haritası 7 sınıflı 8 bitlik dizi.
    - kucukHarita: "Tarihi" satırlarındaki küçük haritalar; satıra dokununca göç haritası o dönemde açılır. */
 "use strict";
@@ -41,8 +42,8 @@ function kur(J, K){
     const l = i === null ? [] : yer.filter(([, u]) => dolu(u, i)).map(([t]) => t).sort((a, b) => b.kg - a.kg); son = {i, l}; return l; }
 
   const res = (t, k) => `data/tur/${t.id}${k ? "-k" : ""}.webp`;
-  const oge = t => `<figure data-hv="${t.id}" role="button" tabindex="0"><img src="${res(t, 1)}" alt="" width="240" height="180" loading="lazy" decoding="async"><figcaption>${t.ad}<small>${t.sondu ? "söndü" : t.kisa}</small></figcaption></figure>`;
-  const kapak = l => `<div class="hv-g${l.length === 4 ? " iki" : ""}">${l.map(oge).join("")}</div>`;
+  const oge = (t, not) => `<figure data-hv="${t.id}" role="button" tabindex="0"><img src="${res(t, 1)}" alt="" width="240" height="180" loading="lazy" decoding="async"><figcaption>${t.ad}<small>${not || (t.sondu ? "söndü" : t.kisa)}</small></figcaption></figure>`;
+  const kapak = l => `<div class="hv-g${l.length === 4 ? " iki" : ""}">${l.map(t => oge(t)).join("")}</div>`;
   const gruplar = l => J.siniflar.map(([k, ad]) => { const g = l.filter(t => t.sinif === k); return g.length ? `<section class="d-bolum"><h4 class="hv-b">${ad}<span>${g.length}</span></h4>${kapak(g)}</section>` : ""; }).join("");
   const SAYAR = `Sayı yalnız bu dünya için tasarlanan ${YAS.length} türü sayar. Daha küçük ve sıradan hayvanlar ayrıca vardır, burada yazmaz.`;
   const HEPSI = `<button class="hv-dm ince" data-hv="*">Bütün hayvanlar</button>`;
@@ -58,6 +59,28 @@ function kur(J, K){
   const geri = `<button class="hv-geri" data-hvgeri aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
   const bas = (ad, alt) => `<header class="d-bas hv-bas">${geri}<div><h3>${ad}</h3><p>${alt}</p></div></header>`;
   const nerede = l => l.length > 2 ? l.slice(0, -1).join(", ") + " ve " + l[l.length-1] : l.join(" ve ");
+  /* boy: hayvan ve 170 cm'lik insan aynı ölçekte (birim cm). Küçük hayvanda çerçeve daralır, insanın yalnız alt bölümü görünür */
+  const INSAN = "M30 1C24.6 1 21.4 5 21.6 10.6C21.8 16 24 20.6 26.4 22.8C26.6 25.4 26.2 27 24.6 28C20.4 30 14.6 30.6 11.8 34C9.4 37 9.2 43 8.4 50C7.6 58 5.6 64 4.6 71C3.8 76.6 3.6 82 3.4 86.4C3.2 90 4 94 6.4 94.6C8.6 95 9.6 92 9.8 88C10 82.6 11 77.4 12.2 71.6C13.4 66 14.6 60.6 15.6 55.6C16.2 60 16.8 64.6 16.6 69C16.4 74 15.4 79 15.2 85C15 95 16.2 106 17 116C17.6 124 17.4 132 18 141C18.4 148 19.2 154 19 160C18.8 163.6 14.6 166 14 168.4C13.8 169.6 14.8 170 16.4 170L25.4 170C26.6 170 27 169 26.9 167.4C26.7 162 26.4 156 26.8 148C27.2 138 27.8 128 28.2 118C28.6 108 29.2 99 30 91C30.8 99 31.4 108 31.8 118C32.2 128 32.8 138 33.2 148C33.6 156 33.3 162 33.1 167.4C33 169 33.4 170 34.6 170L43.6 170C45.2 170 46.2 169.6 46 168.4C45.4 166 41.2 163.6 41 160C40.8 154 41.6 148 42 141C42.6 132 42.4 124 43 116C43.8 106 45 95 44.8 85C44.6 79 43.6 74 43.4 69C43.2 64.6 43.8 60 44.4 55.6C45.4 60.6 46.6 66 47.8 71.6C49 77.4 50 82.6 50.2 88C50.4 92 51.4 95 53.6 94.6C56 94 56.8 90 56.6 86.4C56.4 82 56.2 76.6 55.4 71C54.4 64 52.4 58 51.6 50C50.8 43 50.6 37 48.2 34C45.4 30.6 39.6 30 35.4 28C33.8 27 33.4 25.4 33.6 22.8C36 20.6 38.2 16 38.4 10.6C38.6 5 35.4 1 30 1Z";
+  const uzunluk = v => v >= 200 ? vir(+(v/100).toFixed(2)) + " m" : `${v} cm`;
+  const OLCU = {o: "Omzu", q: "Kalçası", b: "Burnundan kuyruk ucuna", g: "Başı ve gövdesi", d: "Ayakta boyu", k: "Kabuğu", a: "Kanat açıklığı"};
+  function boy(t){ const [k, cm, en, yuk, tah] = t.boy, yakin = Math.max(en*.6, yuk) < 45, ara = yakin ? 12 : 22;
+    const V = Math.max((yakin ? 68 : Math.max(170, yuk))*1.1, (60 + ara + en + (yakin ? 12 : 24))*.75), G = V/.75, x0 = (G - 60 - ara - en)/2, yer = V*.95, ad = V > 500 ? 200 : V > 120 ? 100 : 25, c = [], yz = [];
+    for(let y = ad; y < yer - V*.06; y += ad){ c.push(`<path class="cz" d="M0 ${yer - y}H${G}"/>`); yz.push(`<text x="${G*.985}" y="${yer - y - V*.012}" text-anchor="end" font-size="${V*.042}">${y >= 100 ? y/100 + " m" : y + " cm"}</text>`); }
+    return `<div class="hv-bb" hidden><svg class="hv-boy" viewBox="0 0 ${G.toFixed(1)} ${V.toFixed(1)}" role="img" aria-label="${t.ad} ve 170 cm boyunda bir insan, aynı ölçekte">${c.join("")}<path class="yr" d="M0 ${yer}H${G}"/>`
+      + `<path class="in" transform="translate(${x0.toFixed(1)} ${(yer - 170).toFixed(1)})" d="${INSAN}"/><image href="data/tur/${t.id}-s.webp" x="${(x0 + 60 + ara).toFixed(1)}" y="${(yer - yuk).toFixed(1)}" width="${en}" height="${yuk}"/>${yz.join("")}</svg>`
+      + `<p class="hv-yz">${k === "b" && t.sinif === "kus" ? "Gagasından kuyruk ucuna" : OLCU[k]} yaklaşık <b>${uzunluk(cm)}</b>, insan 170 cm${yakin ? "; çerçeveye yalnız alt bölümü sığıyor" : ""}.${tah ? " Hayvanın ölçüsü kütlesinden tahmin." : ""}</p></div>`; }
+  // sayfa resimle açılır; "Boyu" aynı yerde insanla karşılaştırmayı gösterir (sahibi: "Asıl görsel hayvanın görseli olsun")
+  function gorsel(b){ const k = b.closest(".hv-gor"), boyu = b.dataset.hvgor === "boy"; k.querySelector(".hv-res").hidden = boyu; k.querySelector(".hv-bb").hidden = !boyu;
+    for(const x of k.querySelectorAll("[data-hvgor]")) x.setAttribute("aria-checked", String(x === b)); }
+  // besin zinciri: bedeni ve yurdu tutan çiftler (uretim/hayvan/beslenme.py); yavru: yetişkini avcısına göre fazla iri
+  const cift = ([id, y]) => oge(ID[id], y ? "yavrusu" : "");
+  const sirali = l => `<div class="hv-g">${l.slice(0, 6).map(cift).join("")}</div>` + (l.length > 6 ? `<details class="hv-d"><summary>${l.length - 6} tür daha</summary><div class="hv-g">${l.slice(6).map(cift).join("")}</div></details>` : "");
+  function besin(t){ const et = t.av.length > 0;
+    const bol = (ad, n, ic) => `<section class="d-bolum"><h4 class="hv-b">${ad}${n ? `<span>${n}</span>` : ""}</h4>${ic}</section>`, dus = (t.dusman || []).map(([c, y]) => [c, 0, y]);
+    const yalniz = dus.length && dus.every(d => d[2]), kimi = dus.some(d => d[2]);
+    return `<section class="d-bolum"><h4>Besini</h4><p class="hv-yz">${t.besin}.</p></section>` + (et ? bol("Avları", t.av.length, sirali(t.av)) : "")
+      + (dus.length ? bol("Düşmanları", dus.length, (kimi ? `<p class="hv-yz">${yalniz ? "Yetişkini avlanamayacak kadar iri, yalnız yavrusu avlanır." : "Bir bölümü yalnız yavrusunu alabilir."}</p>` : "") + sirali(dus))
+        : t.dusman ? bol("Düşmanları", 0, `<p class="hv-yz">Listedeki yırtıcılardan hiçbirinin düzenli avı değil.</p>`) : ""); }
   function tur(id){ const t = ID[id], b = t.beden.split(", "), kg = / kg$/.test(t.kisa);
     const ilk = kg ? [vir(+t.kg.toFixed(t.kg < 10 ? 1 : 0)).replace(/,0$/, ""), b[0].replace(/ kg$/, "") === vir(t.kg) ? "kg" : "kg, " + b[0].replace(/ kg$/, "")] : [t.kisa.replace(/^(\S+ \S+) (\S+) /, "$1 $2 "), b[0] === t.kisa ? "boyu" : b[0]];
     const a = t.alanlar[BUGUN], s = t.sondu ? [ilk, ["Söndü", J.zaman[t.sondu-1]]]
@@ -65,10 +88,10 @@ function kur(J, K){
     const li = (f, z, m) => `<li role="button" tabindex="0" data-hvgoc="${id}" data-hvf="${f}"><div><b>${z}</b>${m}</div><canvas width="222" height="170" aria-hidden="true"></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></li>`;
     const olay = t.tarih.map(([f, m]) => li(f - 1, J.zaman[f-1], m)).join("") + (t.sondu ? "" : li(BUGUN, "Bugün", `${alanYaz(a)} yerde yaşıyor.`));
     return bas(t.ad, `${TEKIL[t.sinif]} · ${t.sondu ? "söndü" : t.karalar.length ? nerede(t.karalar) : t.yurt}`)
-      + `<img class="hv-res" src="${res(t)}" alt="${t.ad}" width="800" height="600">` + K.kutular(s).replace("d-sayilar", "d-sayilar hv-sayi" + (kg || /ton$/.test(t.kisa) ? "" : " uzun"))
-      + `<button class="hv-dm" data-hvgoc="${t.id}">Haritada göster</button><p class="d-cumle">${t.tarif}</p>`
+      + `<div class="hv-gor"><img class="hv-res" src="${res(t)}" alt="${t.ad}" width="800" height="600">${boy(t)}<div class="secim kucuk" role="radiogroup" aria-label="Görsel"><button role="radio" data-hvgor="resim" aria-checked="true">Resim</button><button role="radio" data-hvgor="boy" aria-checked="false">Boyu</button></div></div>` + K.kutular(s).replace("d-sayilar", "d-sayilar hv-sayi" + (kg || /ton$/.test(t.kisa) ? "" : " uzun"))
+      + `<button class="hv-dm" data-hvgoc="${t.id}">Haritada göster</button><p class="d-cumle">${t.tarif}</p>` + besin(t)
       + `<section class="d-bolum"><h4>Tarihi</h4><ul class="hv-z">${olay}</ul></section>`
-      + `<p class="hv-not">Yurdu ${t.yurt}. Nerede yaşadığı bu atlasın iklimi, bitki örtüsü ve arazisinden hesaplandı; kış ve yaz, yurdunun en soğuk ve en sıcak ayının ortalaması. Göç dönemlerinin deniz düzeyi varsayımdır.</p>`; }
+      + `<p class="hv-not">Yurdu ${t.yurt}. Nerede yaşadığı bu atlasın iklimi, bitki örtüsü ve arazisinden hesaplandı; kış ve yaz, yurdunun en soğuk ve en sıcak ayının ortalaması. Kimin kimi yediği gözlem değil çıkarım: aynı yerde yaşayan ve bedeni uyan türler eşleştirildi, yırtıcıların birbirini avlaması sayılmadı. Göç dönemlerinin deniz düzeyi varsayımdır.</p>`; }
   function dizin(){ return bas("Bütün hayvanlar", `${YAS.length} yaşayan, ${SON} sönen`)
       + `<label class="hv-a"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="hv-ara" placeholder="Ara: ad, yer, ortam" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>`
       + `<div class="hv-s" role="radiogroup" aria-label="Süzgeç">${[["", "Hepsi"], ...J.siniflar.map(([k]) => [k, SUZ[k]]), ["son", "Sönen"]].map(([k, a]) => `<button role="radio" data-hvsuz="${k}" aria-checked="${k === ""}">${a}</button>`).join("")}</div>`
@@ -109,7 +132,7 @@ function kur(J, K){
     for(const x of c){ if(!x.isConnected) return; const d = V.dizi(+x.parentElement.dataset.hvf), g = x.getContext("2d"), I = g.createImageData(x.width, x.height);
       for(let y = 0, k = 0; y < x.height; y++) for(let q = 0; q < x.width; q++, k += 4){ const p = PAL[d[Math.floor((y + .5)*h/x.height)*w + Math.floor((q + .5)*w/x.width)]]; I.data[k] = p[0]*1.25; I.data[k+1] = p[1]*1.25; I.data[k+2] = p[2]*1.25; I.data[k+3] = p[3]; }
       g.putImageData(I, 0, 0); await new Promise(ok => setTimeout(ok)); } }
-  return {J, ID, hazirla, burada, yer: yerYaz, satir, dizi, enYaygin, tur, dizin, suz, goc, gocKart, kucukHarita, res};
+  return {J, ID, gorsel, hazirla, burada, yer: yerYaz, satir, dizi, enYaygin, tur, dizin, suz, goc, gocKart, kucukHarita, res};
 }
 window.Hayvan = {kur};
 })();

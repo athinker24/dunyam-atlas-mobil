@@ -896,15 +896,15 @@ const RENK = async () => { const A = window.__atlas, a = [];
           r.alan = Math.max(r.alan, Math.abs(a / H.ID[id].alanlar[12] - 1)); }
         return r; });
       denetle("hayvan: 118 yasayan, 2 sonen tur; noktadaki liste ve alanlar tur haritalariyla ayni", hv.yas === 118 && hv.son === 2 && hv.n > 20 && hv.n === hv.ayni && hv.alan < .03 && !hv.cizgi, JSON.stringify(hv));
-      // haritada kucuk resimler: gorunen her resim turun yerinde, dokununca sayfasi; yakinda adli ve yenileri; panelden gizlenir
-      const resler = () => p.evaluate(async () => { const J = await (await fetch("data/tur.json")).json(), H = window.HvT || (window.HvT = window.Hayvan.kur(J, {})); await H.hazirla(); const D = window.__atlas.D, B = D.B, s = window.__atlas.durum();
-        return [...document.querySelectorAll("#hv-harita:not([hidden]) > .v")].map(e => { const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, ad = e.querySelector("span").textContent;
-          return { ad, x, y, yazi: e.querySelector("span").offsetHeight > 0, yerinde: H.burada({ lon: B[0] + (x - s.ox) / (D.W * s.olcek) * (B[2] - B[0]), lat: B[3] - (y - s.oy) / (D.H * s.olcek) * (B[3] - B[1]) }).some(t => t.ad === ad) }; }); });
-      const r1 = await resler(), r0 = r1[0]; if (r0) await p.touchscreen.tap(r0.x, r0.y); await bekle(700); const rs = await sayfa(); await p.goBack(); await bekle(700);
-      const [zx, zy] = await nokta(8, 44); await p.mouse.move(zx, zy); for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, -240); await bekle(60); } await bekle(900); const r2 = await resler();
-      await p.keyboard.press("0"); await bekle(900); await p.evaluate(() => { document.querySelector("#hud-katman").click(); document.querySelector("#hv-goster").click(); document.querySelector("#katman-levha [data-kapat]").click(); }); await bekle(600); const r3 = await resler();
-      denetle("hayvan: haritadaki resimler turun yerinde, dokununca sayfasi, yakinda adli ve yenileri, panelden gizleniyor", r1.length >= 6 && r1.length <= 16 && r1.every(r => r.yerinde && !r.yazi) && rs.bas === r0.ad && r2.length >= 4 && r2.every(r => r.yerinde && r.yazi) && r2.some(r => !r1.some(q => q.ad === r.ad)) && !r3.length,
-        JSON.stringify([r1.length, r1.filter(r => !r.yerinde), rs.bas, r2.map(r => r.ad), r3.length]));
+      // boy ve besin zinciri: 120 turun sayfasinda hayvan ve insan ayni olcekte, cercevenin icinde, resmi iniyor; av ile dusman listeleri karsilikli
+      const bz = await p.evaluate(async () => { const J = await (await fetch("data/tur.json")).json(), H = window.HvT = window.Hayvan.kur(J, { kutular: () => "" }), r = { resim: 0, tasan: [], tek: [], avsiz: [], harita: !!document.querySelector("#hv-harita, #hv-goster") };
+        await Promise.all(J.turler.map(async t => { const d = document.createElement("div"); d.innerHTML = H.tur(t.id); const s = d.querySelector(".hv-boy"), [, , G, V] = s.getAttribute("viewBox").split(" ").map(Number), i = s.querySelector("image"), a = k => +i.getAttribute(k);
+          if (a("x") < 60 || a("x") + a("width") > G || a("y") < 0 || a("y") + a("height") > V) r.tasan.push(t.id);
+          const g = new Image(); g.src = i.getAttribute("href"); await g.decode().then(() => { if (Math.abs(g.naturalWidth / g.naturalHeight / (a("width") / a("height")) - 1) < .04) r.resim++; }, () => {});
+          for (const [c, y] of t.av) if (!t.sondu && !H.ID[c].dusman.some(q => q[0] === t.id && q[1] === y)) r.tek.push(t.id + ">" + c);
+          for (const [c, y] of t.dusman || []) if (!t.sondu && !H.ID[c].av.some(q => q[0] === t.id && q[1] === y)) r.tek.push(t.id + "<" + c);
+          if (t.sinif === "yirtici" && !t.av.length) r.avsiz.push(t.id); })); return r; });
+      denetle("hayvan: 120 boy resmi olcekli ve cercevede; av ve dusman karsilikli, her buyuk yirticinin avi var; haritada resim yok", bz.resim === 120 && !bz.tasan.length && !bz.tek.length && !bz.avsiz.length && !bz.harita, JSON.stringify(bz));
       const [hx, hy] = await nokta(10, 45); await p.touchscreen.tap(hx, hy); await bekle(1200);
       const hb = await p.evaluate(() => ({ b: document.querySelector("#cagri b").textContent, alt: document.querySelector("#hud-alt").textContent, res: [...document.querySelectorAll("#hv-dizi img")].filter(i => i.naturalWidth > 0).length }));
       denetle("hayvan: harita okumasi ve balonda tur sayisi, uc resim", /^\d+ hayvan$/.test(hb.b) && /kaç tür/.test(hb.alt) && hb.res === 3, JSON.stringify(hb));
@@ -915,6 +915,15 @@ const RENK = async () => { const A = window.__atlas, a = [];
       await p.fill("#hv-ara", "spiro"); const hs = await p.evaluate(() => { const g = () => [...document.querySelectorAll("#detay-ic figure")].filter(f => !f.hidden).map(f => f.dataset.hv), a = g(), i = document.querySelector("#hv-ara"); i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); const hep = g().length; document.querySelector('[data-hvsuz="son"]').click(); return { a, hep, son: g().sort() }; });
       denetle("hayvan: butun hayvanlar 120, arama ve suzgec", hs.a.join() === "spirocerus" && hs.hep === 120 && hs.son.join() === "16-B,plesiogulo", JSON.stringify(hs));
       await p.evaluate(() => document.querySelector('#detay-ic figure[data-hv="spirocerus"]').click()); await p.waitForFunction(() => { const i = document.querySelector(".hv-res"); return i && i.naturalWidth === 800; }, null, { timeout: 8000 }).catch(() => {});
+      // sayfa hayvanin resmiyle acilir; "Boyu" ayni yerde, ayni boyutta karsilastirmayi gosterir, "Resim" geri getirir
+      const gb = await p.evaluate(() => { const g = () => ["hv-res", "hv-boy"].map(c => { const r = document.querySelector("#detay-ic ." + c).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; }), bas = b => document.querySelector(`#detay-ic [data-hvgor="${b}"]`).click(), a = g(), y = document.querySelector('[data-hvgor="boy"]').getBoundingClientRect(); bas("boy"); const b = g(); bas("resim"); return { a, b, c: g(), alt: Math.round(y.bottom), h: innerHeight }; });
+      denetle("hayvan: sayfa resimle aciliyor, Boyu dugmesi ilk ekranda ve karsilastirma ayni yerde", gb.a[0][1] > 150 && gb.a[1][1] === 0 && gb.b[0][1] === 0 && Math.abs(gb.b[1][0] - gb.a[0][0]) < 2 && Math.abs(gb.b[1][1] - gb.a[0][1]) < 3 && gb.c[1][1] === 0 && gb.alt < gb.h, JSON.stringify(gb));
+      // dusmanina dokununca onun sayfasi, orada avlari; geri tusu bu sayfaya
+      const av0 = await p.evaluate(() => { const b = [...document.querySelectorAll("#detay-ic .d-bolum")].find(x => /^Düşmanları/.test(x.querySelector("h4").textContent)), f = b && b.querySelector("figure"); if (f) f.click(); return f ? f.dataset.hv : ""; }); await bekle(500);
+      const av1 = await p.evaluate(() => { const b = [...document.querySelectorAll("#detay-ic .d-bolum")].find(x => /^Avları/.test(x.querySelector("h4").textContent)); return { bas: document.querySelector("#detay .d-bas h3").textContent, av: b ? [...b.querySelectorAll("figure")].map(f => f.dataset.hv) : [] }; });
+      await p.goBack(); await bekle(500); const av2 = await sayfa();
+      denetle("hayvan: dusmanina dokununca sayfasi ve avlari, geri donus", !!av0 && av1.bas !== "Spirocerus" && av1.av.includes("spirocerus") && av2.bas === "Spirocerus", JSON.stringify([av0, av1, av2.bas]));
+      await p.waitForFunction(() => { const i = document.querySelector(".hv-res"); return i && i.naturalWidth === 800; }, null, { timeout: 8000 }).catch(() => {});
       const ht = await p.evaluate(() => ({ kutu: [...document.querySelectorAll(".hv-sayi em")].map(e => e.textContent), z: document.querySelectorAll(".hv-z li").length, res: (document.querySelector(".hv-res") || {}).naturalWidth }));
       await p.evaluate(() => document.querySelector("[data-hvgoc]").click()); await p.waitForFunction(() => !document.querySelector("#goc-kart").hidden, null, { timeout: 8000 }).catch(() => {}); await bekle(1500);
       // bugun ve son buzul: turun yeri turuncu; buzulda acilan taban denizin ustunde (deniz pikseli koyulasip grilesir)

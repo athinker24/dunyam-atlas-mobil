@@ -15,7 +15,9 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
 | `tur_al.py` | tür reposundan alır: metinler, tarih cümleleri (`OLAY`, dönem belgelerinden elle), yer maskeleri, resimler. Tür reposunun hesap çıktıları ister (`--yer`), yalnız tür değişince koşulur |
 | `tur/turler.json`, `tur/yerler.npz` | alınan veri (izlenir; ızgara 888 × 678, ~11 km). Bu ikisi repoda olduğu için `tur.py` tek başına koşar |
 | `tur.py` | `data/tur.json`, `hayvan_tur.png` (sayı haritası), `tur_bugun.bin`, `tur_kara.bin`, `tur/<id>.bin`; ~15 sn, sonra `ortak/sade.py` |
-| `data/tur/<id>.webp`, `<id>-k.webp` | resim (800 × 600) ve küçük resim (240 × 180) |
+| `beslenme.py` | besin, av ve düşman kuralları (`tur.py` okur) |
+| `tur_kesim.mjs`, `tur_kesim.py` | boy karşılaştırmasının resimleri ve ölçüleri (`tur/boy.json`); yalnız resim değişince. İlki npm paketi ister, repo dışında koşulur |
+| `data/tur/<id>.webp`, `<id>-k.webp`, `<id>-s.webp` | resim (800 × 600), küçük resim (240 × 180), arka plansız hayvan (en çok 420 piksel) |
 
 - **Sayı** yalnız tasarlanan 118 türü sayar; ekranda böyle yazar. "Hiç" orada hayvan olmadığı anlamına gelmez. En çok 20,
   karanın %3'ünde hiç, %22'sinde 1 ile 2, %8'inde 11 ve üstü.
@@ -26,9 +28,15 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
   yüksek tarayıcı, Hyaenodon, Dorcatherium, doğu Sivatherium'u, doğu kolobini) soğuk dönemi hesabın göstermediği küçük bir
   sığınakta atlattı (sahibinin kararı).
 - Açılan tabandaki yer, tek hücrelik çizgiler çıkardığı için 7 × 7 hücrenin çoğunluğuyla düzeltilir; alanlar ham maskeden.
-- **Haritadaki küçük resimler** (`nokta`; sahibi örnek ekranlardan sonra "Onaylıyorum, dala ekle"): her tür bir kez, kendi yerinin
-  yoğun kısmında. Yurdu dar ve bedeni iri olan öne geçer: yöreyi ayırt ettiren tür, en kalabalık tür değil. 23 tür uzakta aday,
-  40 ve 36 tür yaklaştıkça; geri kalanların yeri başka resimlere fazla yakın, haritada resmi çıkmaz. Üs ve aralıklar görüntü seçimi.
+- **Boy** (sahibi: "4 ve 5 i de yap", "Asıl görsel hayvanın görseli olsun sonra kolay erişilebilir şekilde boyut seçeneği olsun"; resmin
+  altındaki "Resim / Boyu" düğmesi): hayvan, arka planından ayrılmış resmiyle 170 cm'lik insanın yanında, aynı ölçekte. Ölçü tür
+  künyesinden ya da resim tarifinden (aralığın ortası); beş türde yazılı değildi, kütleden TAHMİN edildi ve ekranda yazar (iki çöl
+  sıçrayıcısı, dev ada kemirgeni, kısa yüzlü dev sırtlan, kuzey kemik dişli kuşu). Resimdeki karşılığı gözle okundu (~%5 hata).
+- **Besin zinciri** (`beslenme.py`): GÖZLEM DEĞİL, ÇIKARIM; ekranda yazar. Besin ve erişilen yer (düz yer, yamaç, ağaç, su, yuva)
+  elle; av ile avcı bugün aynı yerde yaşıyorsa (birinin yerinin en az %8'i) ve beden uyuyorsa eşleşir. Beden sınırları VARSAYIM,
+  Owen-Smith ve Mills 2008 ile Carbone 1999'a yaslanır. Büyük etoburun alt sınırı kütlesinin onda biri; tür reposunun kural
+  kitabındaki %45 sınırı vaşağa dev tavşanı, Huracan'a hiçbir avı bırakmadığı için kullanılmadı. Yırtıcıların birbirini avlaması yok.
+- Haritadaki küçük hayvan resimleri 24 Aralık'ta sahibinin isteğiyle kaldırıldı ("Haritada kart çıkma işi kalksın"); geri konmaz.
 - **"Yeni vardığı yer"** (göç haritası, `hayvan.js` `YENI`): türün (ayrılmadan önce atasının) önceki dönemlerin hiçbirinde
   14 hücre (~150 km) yakınında yaşamadığı yer. Eşik görüntü seçimi. Olayı yazılmamış dönemin cümlesi ("Yeri daraldı" gibi)
   haritadaki alandan çıkar.

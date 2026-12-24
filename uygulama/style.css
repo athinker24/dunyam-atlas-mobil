@@ -535,12 +535,22 @@ button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,2
 .hv-c .o::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#f0b054}
 .hv-l{display:flex;flex-wrap:wrap;gap:4px 14px;margin:9px 2px 0;font-size:11px;color:var(--yazi-2)}
 .hv-l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-#hv-harita{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}
-#hv-harita>div{position:absolute;left:0;top:0;width:54px;border-radius:9px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 3px 10px rgba(0,0,0,.55)}
-#hv-harita>.v{opacity:1;visibility:visible}
-#hv-harita img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--yuzey-3)}
-#hv-harita span{display:none}
-#hv-harita.buyuk>div{width:80px}
-#hv-harita.buyuk span{display:block;padding:3px 2px;background:rgba(13,19,23,.94);color:var(--yazi);font-size:9.5px;line-height:1.2;text-align:center}
-#aciklama .anahtar{margin-top:6px}
+/* boy karşılaştırması ve besin zinciri */
+.hv-gor{display:flex;flex-direction:column;margin-bottom:12px}
+.hv-gor [hidden]{display:none}
+.hv-gor .secim{order:1;margin:10px 0 0}
+.hv-bb{display:contents}
+.hv-gor .hv-yz{order:2}
+.hv-boy{display:block;margin-top:12px;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;background:#e9e2d2}
+.hv-boy .cz{stroke:#b9ad94;stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}
+.hv-boy .yr{stroke:#7d715a;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.hv-boy text{fill:#6b604b;stroke:#e9e2d2;stroke-width:.32em;stroke-linejoin:round;paint-order:stroke;font-family:var(--sans)}
+.hv-boy .in{fill:#3b4750}
+.hv-yz{margin:8px 2px 0;font-size:13.5px;line-height:1.45;color:var(--yazi-2)}
+.hv-yz b{color:var(--yazi);font-weight:600}
+.hv-d.hv-d summary{display:flex;padding:0 2px;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:var(--yazi);cursor:pointer;list-style:none}
+.hv-d summary::-webkit-details-marker{display:none}
+.hv-d[open] summary{display:none}
+.hv-b+.hv-yz{margin-top:0}
+.hv-yz+.hv-g{margin-top:10px}
 body.goc #hud-olcek,body.goc #hud-ad::after{display:none}

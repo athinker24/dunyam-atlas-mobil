@@ -142,7 +142,7 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanOku:"sayi", hayvanHarita:true, kayaMod:"ana", madenMod:"il", tehlikeMod:"birlesik", ulasimGor:"sure", ulasimArac:"yaya", ulasimAy:3, levhaMod:"levha", bitkiMod:"biyom", gorunumMod:"dogal"},
+  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanOku:"sayi", kayaMod:"ana", madenMod:"il", tehlikeMod:"birlesik", ulasimGor:"sure", ulasimArac:"yaya", ulasimAy:3, levhaMod:"levha", bitkiMod:"biyom", gorunumMod:"dogal"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Dolasim: iki ayri gosterim (Gercek Dunya gibi): ruzgar ya da akinti. Akinti hep deniz sicakligi zemininde.
 const dolZ = () => ayar.akim === "akinti" ? "sst" : ayar.dolZemin;
@@ -2897,9 +2897,9 @@ function baslat(J, resimler){
     if(katman==="arazi" && HY && ayar.araziMod==="hayvan"){
       const zen = hayvanSayi(), sec = HV ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="Hayvan okuması">`
         + [["sayi","Kaç tür"],["topluluk","Topluluklar"]].map(([k, t]) =>
-          `<button role="radio" data-hayvanoku="${k}" aria-checked="${zen === (k === "sayi")}">${t}</button>`).join("") + `</div></div>` : "", hep = HV ? `<button class="hv-dm ince" data-hvdizin>Bütün hayvanlar</button>` : "", hh = HV ? `<label class="anahtar"><span>Haritada hayvanlar</span><input type="checkbox" id="hv-goster"${ayar.hayvanHarita ? " checked" : ""}><i></i></label>` : "";
+          `<button role="radio" data-hayvanoku="${k}" aria-checked="${zen === (k === "sayi")}">${t}</button>`).join("") + `</div></div>` : "", hep = HV ? `<button class="hv-dm ince" data-hvdizin>Bütün hayvanlar</button>` : "";
       el.innerHTML = araziSec + sec + (!zen ? lejantAile(HYJ.topluluklar, LEJ_AILE.hayvan) : `<div class="bk-not">` + Object.entries(HV.J.sayi).map(([k, c]) =>
-        `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("") + `</div>`) + hh + hep;
+        `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("") + `</div>`) + hep;
       return; }
     if(katman==="arazi" && ULJ && ayar.araziMod==="ulasim"){
       const K = ULJ.kurallar, g = ulGor(), ar = ulArac(), ay = ulAy();
@@ -3032,7 +3032,6 @@ function baslat(J, resimler){
   }
   addEventListener("resize", () => etiketCakismasi());
 
-  $("#aciklama").addEventListener("change", e => { if(e.target.id === "hv-goster"){ ayar.hayvanHarita = e.target.checked; ayarYaz(); ciz(); } });
   $("#aciklama").addEventListener("click", e => {
     const z = e.target.closest("[data-zemin]"), p = e.target.closest("#parcacik-ac"), sm = e.target.closest("[data-sicmod]"), am = e.target.closest("[data-arazimod]"), ts = e.target.closest("[data-tarimsu]"), hm = e.target.closest("[data-hayvanoku]");
     if(e.target.closest("[data-hvdizin]")) return hvAc("*");
@@ -3663,24 +3662,7 @@ function baslat(J, resimler){
     gec(ox + (g.w/2 - x), oy + ((g.ust + g.alt)/2 - y), olcek); }
   // her çizimden sonra: balon, kıtaya dön düğmesi
   const ortala = $("#ortala"); let ortalaGor = false;
-  /* --- haritada hayvanlar (24 Aralık; sahibi örnek ekranla onayladı): türlerin küçük resmi, her biri kendi yerinde. Hangisinin
-     görüneceği yalnız yakınlığa bağlı (kaydırınca değişmez); başlığa, düğmelere ve seçili noktaya binen gizlenir. Dokunuşu harita alır (hvVur). --- */
-  const hvKat = $("#hv-harita"); let hvN = null, hvKademe = null, hvBuyuk = false;
-  function hvHarita(){
-    const ac = !!HV && !!HV.J.nokta && ayar.hayvanHarita && katman === "arazi" && ayar.araziMod === "hayvan" && !goc && !olc && !tutAcik;
-    if(hvKat.hidden === ac) hvKat.hidden = !ac; if(!ac || dDurak === "tam") return;
-    const J = HV.J, K = J.kesit; hvN = hvN || J.nokta.map(([id, x, y, b]) => ({id, b, lon: K[0] + (x + .5)*(K[2] - K[0])/J.w, lat: K[3] - (y + .5)*(K[3] - K[1])/J.h, sec: false, gor: false, e: null}));
-    const kad = Math.round(Math.log(olcek/sigOlcek)/0.14), im = kad + "|" + sigOlcek.toFixed(3);
-    if(im !== hvKademe){ hvKademe = im; const o = Math.exp(kad*0.14), px = sigOlcek*o*W/(B[2] - B[0]), py = sigOlcek*o*H/(B[3] - B[1]), l = []; hvBuyuk = o > 1.6; hvKat.classList.toggle("buyuk", hvBuyuk);
-      for(const n of hvN){ const x = n.lon*px, y = -n.lat*py;
-        n.sec = n.b <= (hvBuyuk ? o > 2.4 ? 3 : 2 : 1) && !l.some(q => hvBuyuk ? Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 90 : Math.hypot((q[0] - x)*.85, q[1] - y) < 62);
-        if(n.sec){ l.push([x, y]); if(!n.e){ n.e = document.createElement("div"); n.e.innerHTML = `<img src="${HV.res(HV.ID[n.id], 1)}" alt="" width="240" height="180"><span>${HV.ID[n.id].ad}</span>`; hvKat.append(n.e); } } } }
-    const g = gorunen(), d = $("#gok-ac").getBoundingClientRect(), yw = hvBuyuk ? 40 : 27, yh = hvBuyuk ? 42 : 21, s = sec === null ? null : secN || hucreMerkez(sec), sx = s && ekranX(s.lon), sy = s && ekranY(s.lat);
-    for(const n of hvN) if(n.e){ const x = n.x = ekranX(n.lon), y = n.y = ekranY(n.lat);
-      const gor = n.sec && (hvBuyuk ? x > -yw && x < g.w + yw : x > yw && x < g.w - yw) && y > g.ust + 12 && y + yh < g.alt + 6 && !(d.width && x + yw > d.left - 6 && y + yh > d.top - 6 && y - yh < d.bottom + 66) && !(s && Math.abs(x - sx) < yw + 16 && Math.abs(y - sy) < yh + 16);
-      n.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`; if(gor !== n.gor){ n.gor = gor; n.e.classList.toggle("v", gor); } } }
-  const hvVur = q => { if(hvKat.hidden || !hvN) return null; const n = hvN.find(n => n.gor && Math.abs(n.x - q.x) < (hvBuyuk ? 40 : 28) && Math.abs(n.y - q.y) < (hvBuyuk ? 42 : 24)); return n ? n.id : null; };
-  function cerceveDegisti(){ cagriYerlestir(); hvHarita();
+  function cerceveDegisti(){ cagriYerlestir();
     const g = gorunen(), cx = ox + (KUTU.x0 + KUTU.w/2)*olcek, cy = oy + (KUTU.y0 + KUTU.h/2)*olcek;
     const uzak = Math.abs(Math.log(olcek/sigOlcek)) > 0.35 || Math.abs(cx - g.w/2) > g.w*0.3 || Math.abs(cy - (g.ust + g.alt)/2) > (g.alt - g.ust)*0.3;
     if(uzak !== ortalaGor){ ortalaGor = uzak; ortala.classList.toggle("gorunur", uzak); } }
@@ -3889,7 +3871,6 @@ function baslat(J, resimler){
         // çift dokunma: ilk dokunuşun seçimi geri alınır, nokta etrafında yakınlaşır
         const o = sonDokun.once; sec = o.sec; secN = o.secN; secimYenile(); if(sec === null) cagri.hidden = true;
         yakinlasGecis(q.x, q.y, 2); sonDokun = null; }
-      else if(!goc && !tutAcik && hvVur(q)){ sonDokun = null; hvAc(hvVur(q)); }
       else { sonDokun = {...q, t:now, once:{sec, secN}};
         const n = noktaAl(q.x, q.y), i = hucreAl(n);
         if(goc) ; else if(tutAcik) tut.nokta(n); else if(i === null) secimKapat(); else { sec_(i, n); if(dDurak) noktayiGoster(); } } }
@@ -3940,7 +3921,8 @@ function baslat(J, resimler){
   /* --- göç haritası (24 Aralık): bir hayvanın 12 dönemi ve bugünü. Dönem dokusu ilk gösterildiğinde kurulur, kip kapanınca
      silinir. Kipte dokunuş bir yer seçmez; kapatınca hayvanın sayfasına dönülür. --- */
   const gocKart = $("#goc-kart"); let gocZ = null;
-  detayIc.addEventListener("click", e => { if(!HV) return; const g = e.target.closest("[data-hvgoc]"), h = e.target.closest("[data-hv]"), z = e.target.closest("[data-hvsuz]");
+  detayIc.addEventListener("click", e => { if(!HV) return; const g = e.target.closest("[data-hvgoc]"), h = e.target.closest("[data-hv]"), z = e.target.closest("[data-hvsuz]"), r = e.target.closest("[data-hvgor]");
+    if(r) return HV.gorsel(r);
     if(g) gocAc(g.dataset.hvgoc, g.dataset.hvf); else if(h) hvAc(h.dataset.hv); else if(e.target.closest("[data-hvgeri]")) hvGeri();
     else if(z){ for(const b of detayIc.querySelectorAll("[data-hvsuz]")) b.setAttribute("aria-checked", String(b === z)); HV.suz(detayIc); } });
   detayIc.addEventListener("input", e => { if(e.target.id === "hv-ara") HV.suz(detayIc); });
