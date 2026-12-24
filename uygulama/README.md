@@ -63,7 +63,7 @@ arkasında kalmasın; koyu mod".
   `uKat` 2 iken gölgelendirici açılan deniz tabanını da boyar; kipte dokunuş yer seçmez, kapatınca sayfaya dönülür. Dönem değişince eski harita sönümlenir
   (`gocGit`, `fotoAl`); kartta dönemin cümlesi, renk açıklaması, olaylı dönemlerde nokta. "Tarihi" satırlarında küçük harita, dokununca
   göç haritası o dönemde. Hayvan sayfası resimle açılır; altındaki "Resim / Boyu" düğmesi (`gorsel`) aynı yerde boy karşılaştırmasını gösterir (`boy`, SVG, birim cm; küçük
-  hayvanda çerçeve daralır) , altta besin zinciri (`besin`; av ve düşman resmine dokununca onun sayfası). Geri tuşu: levha, hayvan
+  hayvanda çerçeve daralır). Altında künye (`kunye`: on satır, iki ölçek), kapalı "Görünüşü" ve besin zinciri (`besin`; av ve düşman resmine dokununca onun sayfası). Geri tuşu: levha, hayvan
   sayfaları, ayrıntı, göç haritası, ölçüm, seçim.
 - **Ölçüm** (`#olc-ac`, kartta "Buradan ölç"): küre üstünde mesafe (büyük daire) ve alan (küresel çokgen, Van Oosterom ve
   Strackee 1983). Kart (`#olc-kart`): yükseklik profili, Köppen şeridi, alan payları (~900 örnek, alan ağırlıklı).

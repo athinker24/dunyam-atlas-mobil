@@ -1,0 +1,122 @@
+# 120 hayvanın yaşayışı, elle yazıldı, tur.py okur. Çoğu TAHMİN (yaşayan benzer hayvanlardan); sesler tasarım.
+# kimlik | etkin | topluluk | yurt | A avlanma ya da K korunma | hız km/sa | ömür yıl | yavru | sesi | zayıf yanı | ürkeklik 1-5 | insana tehlike 1-5
+toplu-otlayici|Gündüz|Büyük sürü, 50 ile 300 baş|Geniş, otu izler|K Sürü sıkışır, boynuzlar dışa döner|55|20|Bir|Derin böğürtü|Buz tutan karın altındaki ota ulaşamaz|3|4
+step-ati-b5|Gündüz ve gece, aralıklı|Büyük sürü; içinde aygırlı aileler|Geniş, otu ve suyu izler|K Uzun koşar, aygır arkada kalır|65|22|Bir|Kişneme|Suya her gün inmek zorunda|4|2
+uc-parmakli-at|Gündüz|Sürü, 15 ile 30 baş|Irmak boyu|K Kıvrılarak koşar, çalıya dalar|60|20|Bir|İnce kişneme|Sert zeminde bozkır atından yavaş|5|2
+uc-parmakli-at-kuzeydogu|Gündüz|Küçük sürü, 5 ile 15 baş|Geniş ve kurak|K Uzaktan görür, erken kaçar|62|20|Bir|Kısa, tiz kişneme|Sayısı çok az|5|2
+dev-deve|Gündüz|Sürü, 6 ile 20 baş|Çok geniş|K Uzaktan görür; sıkışırsa tekme atar|60|40|Bir|Boğuk homurtu|Yavaş ürer|2|3
+elasmotherium|Gündüz|Yalnız; anne ve yavrusu birlikte|Geniş|K Kaçmaz, boynuzuyla saldırır|45|45|Bir|Soluma ve alçak homurtu|Gözü zayıf; çok yavaş ürer|1|5
+elasmotherium-kuzey|Gündüz; yazın gece de|Yalnız; anne ve yavrusu birlikte|Geniş|K Kaçmaz, boynuzuyla saldırır|40|45|Bir|Soluma ve alçak homurtu|Yazın çabuk ısınır|1|5
+spirocerus|Sabah ve akşam|Sürü, 10 ile 40 baş|Orta|K Toplu kaçar; erkek boynuzunu indirir|60|18|Bir|Kısa, tok havlama|Uzun boynuzu sık çalıya takılır|4|3
+synthetoceras|Sabah ve akşam|Yalnız|Orta, ormana bağlı|K Derin karda kaçar, ön ayağıyla vurur|50|16|Bir ile iki|Sonbaharda boğuk böğürtü|Yalnız gezer, uyaranı yok|4|3
+tarak-boynuzlu-geyik|Sabah ve akşam|Dişiler sürüde, 10 ile 30 baş; erkekler çoğu zaman ayrı|Orta, ırmak boyu|K Kaçar, gerekirse suya girer|60|17|Bir|Sonbaharda uzun böğürme|Kızışma sonunda erkek bitkin düşer|4|3
+bataklik-geyigi|Sabah ve akşam|Yalnız|Orta, bataklığa bağlı|K Bataklığa girer; ön ayağıyla vurur|50|18|Bir ile iki|Uzun, inleyen çağrı|Boynuzu sık ormanda geçit vermez|3|4
+mamut|Gece ve gündüz, aralıklı|Dişi ve yavrular 6 ile 20 baş, başta yaşlı dişi; erkekler yalnız|Çok geniş|K Kaçmaz; yavruları ortaya alıp çember kurar|25|60|Bir|Borazan; uzağa giden alçak gürleme|Sıcak yaz; çok yavaş ürer|1|5
+tossunnoria-b5|Gündüz|Sürü, 5 ile 20 baş|Yazın yukarı, kışın aşağı|K Dik kayaya tırmanır|45|14|Bir|Burundan kısa ıslık|Düzlükte kolay yakalanır|5|1
+tossunnoria|Sabah ve akşam|Sürü, 5 ile 15 baş|Küçük, yamacına bağlı|K Hareketsiz durur, sonra kayaya tırmanır|45|14|Bir|Burundan kısa ıslık|Düzlükte kolay yakalanır|5|1
+sivatherium|Sabah ve akşam|Küçük aile, 3 ile 8 baş|Geniş|K Kaçmaz; başını savurur, tekme atar|45|30|Bir|Alçak, derin inilti|Su içerken eğilir, savunmasız kalır|2|4
+boselaphin-b7|Gündüz|Sürü, 20 ile 50 baş|Orta|K Sürüyle koşar, erkekler geride kalır|55|18|Bir|Boğuk öksürük|Yavrusu yüksek otta yalnız bırakılır|4|3
+boselaphin-b7-dogu|Sabah ve akşam|Sürü, 10 ile 30 baş|Geniş, yağmuru izler|K Sürüyle koşar, erkekler geride kalır|55|18|Bir|Boğuk öksürük|Kurak yılda sürü küçülür|4|3
+toxodon|Gece; gündüz çamurda|Küçük grup, 3 ile 10 baş|Küçük, suya yakın|K Suya girer; sıkışırsa ısırır ve çarpar|30|35|Bir|Homurtu ve boru gibi soluma|Yavaş; kuraklıkta suya bağlı|2|4
+palaeolama|Sabah ve akşam|Aile, 4 ile 10 baş; tek erkek|Orta|K Tiz sesle uyarır, engebeye kaçar|50|18|Bir|Kişnemeye benzer tiz uyarı|Kısa bacağı açık düzlükte yetmez|4|1
+stegodon|Gece ve gündüz, aralıklı|Dişi ve yavrular 5 ile 15 baş; erkekler yalnız|Geniş, ırmak boyu|K Kaçmaz; dişleriyle saldırır|25|55|Bir|Borazan ve alçak gürleme|Hortumu yandan sarkar, yere zor yetişir|1|5
+11-B|Gece ve alacakaranlık|Küçük grup, 3 ile 8 baş|Geniş|K Siste kaybolur, uzun koşar|60|12|Bir|Burundan boğuk uğultu|Sis gelmeyen yıl susuz kalır|5|1
+12-B|Sabah, akşam ve gece|Yağmurda sürü, kurakta 2 ile 5 baş|Çok geniş, yağmuru izler|K Uzaktan görür, uzun koşar|75|10|Bir|Neredeyse sessiz; ayağını vurur|Yavrusu açıkta doğar|5|1
+13-B|Sabah ve akşam|Sürü, 5 ile 15 baş; yaşlı erkek yalnız|Küçük, yamacına bağlı|K Sarp kayaya çıkar; erkek ısırır|40|14|Bir|Diş takırtısı ve kısa meleme|Yaz kuraklığında aşağı inmek zorunda|4|2
+14-B|Gece ve alacakaranlık|Yalnız|Orta, aynı patikalar|K Kaçmaz, gövdesiyle yarıp geçer|35|40|Bir|İnce ıslık, bedeninden beklenmez|Çok yavaş ürer|2|4
+14-H|Gece ve alacakaranlık|Yalnız ya da çift|Küçük|K Donar, sonra çalıya dalar|35|14|Bir|Kısa, tok uyarı|Kaçarken hep aynı patikayı kullanır|5|1
+15-B|Sabah ve akşam|Sürü, 15 ile 25 baş|Küçük, su kıyısı|K Nöbetçi uyarır, hepsi suya dalar|30|11|Üç ile beş|Hiç susmaz: ıslık, gıcırtı, uyarı havlaması|Kuru mevsimde küçülen suya sıkışır|4|1
+15-C|Gündüz|Karma sürü, 30 ile 60 baş|Geniş, otu izler|K Koşar, yön değiştirir|70|14|Bir|Burundan borulu çağrı|Kaçışta geride kalan yavru|5|2
+15-D|Gündüz|Yalnız ya da 2 ile 4 baş|Orta|K Uzun bacağıyla tekme atar|45|28|Bir|Tokuşan başların uzaktan duyulan gümbürtüsü|Devrilir ya da çamura saplanırsa zor kalkar|2|4
+hexaprotodon-b7|Gece otlar, gündüz suda|Grup, 5 ile 20 baş|Küçük, ırmağına bağlı|K Suya girer; ağzını açıp saldırır|30|40|Bir|Suda ve havada taşınan gülme gibi homurtu|Derisi güneşte kurur|2|5
+euceratherium|Gündüz|Sürü, 10 ile 30 baş|Orta; kışın rüzgârlı sırtlarda|K Omuz omuza durur, boynuzlar dışa döner|50|20|Bir|Derin, titrek böğürtü|Kaçmadığı için yavrusunu sürü avcısına kaptırır|2|4
+13-C|Gündüz|Yalnız ya da çift|Orta|K Doğrulur, pençesiyle vurur|25|30|Bir|Uzun, kaba soluma|Yavaş yürür|2|4
+sivatherium-dogu|Sabah ve akşam|Küçük aile, 3 ile 6 baş|Geniş|K Kaçmaz; başını savurur, tekme atar|48|30|Bir|Alçak, derin inilti|Kurak yılda yüksek dal kalmaz|2|4
+16-A|Sabah ve akşam|Küçük grup, 3 ile 8 baş|Küçük, yamacına bağlı|K Kayadan kayaya sıçrar|35|13|Bir|Tiz genizden ses|Görmesi zayıf; düzde koşamaz|4|1
+16-C|Gündüz|Çift ve yavruları|Küçük|K Çalıya dalar; yuvayı nöbetleşe bekler|20|12|İki ile dört yumurta|Gece çiftin karşılıklı çığlığı|Uçamaz, yuvası yerde|2|1
+16-C-guney|Sabah ve akşam|Çift ve yavruları|Küçük|K Koşup çalıya dalar|25|12|İki ile üç yumurta|Çiftin karşılıklı çığlığı|Uçamaz, yuvası yerde|3|1
+ada-timsahi|Gündüz, ısınınca|Yalnız|Orta|A Çalının dibinde bekler, kısa atılır|25|50|15 ile 25 yumurta|Tıslama ve boğaz gürlemesi|Serin sabahta ağır kalır|2|5
+pachyrukhos-ada|Sabah ve akşam|Çift, 2 ile 4 baş|Küçük|K Taş arasına girer|40|9|Bir ile iki|Ayağını yere vurur|Uzun kaçışta çabuk yorulur|4|1
+12-A-ada|Gece|Yalnız|Küçük, yuvasına bağlı|K Kısa sıçrar, yuvaya girer|25|6|İki ile dört|Ayağıyla yeri tıkırdatır|Yılan yuvasına girebilir|5|1
+16-B|Gece|Çift|Küçük, ağacına bağlı|K Kaçmayı bilmezdi|10|10|Bir|Yumuşak mırıltı|Ormandan çıkamazdı; orman bitince söndü|1|1
+homotherium|Gündüz|Sürü, 4 ile 8 baş|Çok geniş, sürüyü izler|A Açıkta uzun kovalar, birlikte devirir|60|15|İki ile üç|Kısa, kaba kükreme|Leşini sırtlana kaptırır|3|5
+b5-step-kusu|Gündüz|Çift|Geniş|A Yürüyerek arar, avını tekmeler|30|18|Bir ile iki yumurta|Boğuk gaklama|Kar kalınlaşınca avını bulamaz|3|1
+palaeocastor|Sabah ve akşam|Koloni; her yuvada bir aile|Küçük, yuvasına bağlı|K Sarmal yuvasına dalar|15|8|Üç ile beş|Diş gıcırtısı|Yuvasına giren avcıdan kaçamaz|5|1
+palaeocastor-kuzeydogu|Gece ve alacakaranlık|Seyrek koloni; her yuvada bir aile|Küçük, yuvasına bağlı|K Daha derin yuvasına dalar|15|8|İki ile dört|Diş gıcırtısı|Yuvasına giren avcıdan kaçamaz|5|1
+pachyrukhos|Sabah ve akşam|Küçük grup, 3 ile 8 baş|Küçük|K Otta donar, uzun sıçrayışla kaçar|55|8|Bir ile üç|Ayağını yere vurur|Kısa ot onu gizlemez|5|1
+bathornis|Gündüz|Yalnız ya da çift|Orta|A Koşup yetişir, gagasıyla vurur|60|20|İki yumurta|Davul gibi tok çağrı|Uçamaz, yuvası yerde|3|2
+procapra|Sabah ve akşam|Sürü, 10 ile 50 baş; kışın daha kalabalık|Geniş|K Erken kaçar, zikzak koşar|70|9|Bir ile iki|Burundan kısa vızıltı|Derin karda saplanır|5|1
+gyps-melitensis|Gündüz|Koloni; leşte kalabalık|Çok geniş, süzülerek|A Avlanmaz; yüksekten leş arar|80|35|Bir yumurta|Tıslama ve hırıltı|Durgun, soğuk havada yükselemez|3|1
+chasmaporthetes|Gündüz ve alacakaranlık|Sürü, 5 ile 10 baş|Çok geniş|A Nöbetleşe uzun kovalar|65|14|İki ile üç|Uzun uluma|Çenesi büyük kemiği kıramaz|3|4
+pachycrocuta|Gece|Klan, 6 ile 15 baş|Geniş|A Avcıyı leşinden kovar; ağır avı bastırır|45|20|Bir ile iki|Gülme gibi haykırış|Uzun koşamaz|1|5
+vulpes-alopecoides|Gece ve alacakaranlık|Çift ve yavruları|Orta|A Kar altındaki sesi dinler, üstüne atlar|50|7|Dört ile altı|Kısa, boğuk havlama|İri avcılar yavrusunu öldürür|4|1
+dev-leporid|Gece ve alacakaranlık|Yalnız; kışın küçük grup|Küçük|K Donar, sonra zikzak koşar|65|7|Üç ile beş|Yakalanınca çığlık|Gündüz açıkta yatar|5|1
+leptomeryx|Sabah ve akşam|Yalnız ya da çift|Küçük|K Donar, sonra ani dönüşlerle kaçar|45|9|Bir|Çok ince ıslık|Kısa solukludur|5|1
+leptomeryx-dogu|Sabah ve akşam|Yalnız ya da çift|Çok küçük|K Donar, sonra ani dönüşlerle kaçar|42|9|Bir|Çok ince ıslık|Yaşadığı yer çok dar|5|1
+sarkastodon|Alacakaranlık|Yalnız|Geniş|A Orman kenarında bekler, ağırlığıyla devirir|45|25|İki|Boğazdan uzun gürleme|Kısa bacağıyla uzun kovalayamaz|1|5
+sarkastodon-guneydogu|Alacakaranlık|Yalnız|Orta|A Islak yamaçta üstten atılır|42|25|Bir ile iki|Boğazdan uzun gürleme|Düzlükte yavaş|2|5
+eomellivora|Gece ve gündüz, aralıklı|Yalnız|Geniş|A Kazar, tırmanır, leşe el koyar|35|15|İki|Hırıltı ve çatırtılı bağırış|Küçük avı az olunca uzun yol yürür|1|2
+zodiolestes|Gece|Yalnız|Küçük, yuva kümeleri|A Kemirgenin yuvasına girer|20|8|Üç ile dört|Tiz cıvıltı|Yuva kazan kemirgen azalırsa aç kalır|3|1
+lynx-issiodorensis|Alacakaranlık ve gece|Yalnız|Orta|A Sokulur, kısa atılır|55|14|İki ile üç|Kızışmada boğuk çığlık|Uzun kovalayamaz|4|2
+dev-kuzgun|Gündüz|Kalıcı çift; leşte kalabalık|Geniş|A Leş bulur, eti donmuş toprağa gömer|60|30|Üç ile beş yumurta|Derin gaklama; leşe çağırır|İri leşin derisini tek başına açamaz|2|1
+b1-kucuk-kus|Gündüz|Sürü, 10 ile 40 baş|Gezgin, kozalağı izler|K Ağacın tepesinde kalır, topluca uçar|45|5|Üç ile dört yumurta|Metalik cıvıltı|Kozalak tutmayan yıl aç kalır|3|1
+puma-pardoides|Alacakaranlık|Sürü, 3 ile 6 baş|Çok geniş|A Karda sokulur, birlikte kapatır|65|13|İki ile üç|Tiz ıslık ve çığlık|Karsız kışta beyaz postu ele verir|3|4
+panthera-blytheae|Alacakaranlık|Yalnız|Geniş, yamaç boyu|A Yukarıdan atılır|55|14|İki|Kısa puflama, kükremez|Avını sırtlanlardan koruyamaz|4|3
+pelagornis-b1|Gündüz|Koloni; denizde yalnız|Açık deniz|A Su yüzünden kapar, dalmaz|60|40|Bir yumurta|Gaga takırtısı|Rüzgârsız günde havalanamaz|2|1
+huracan|Gündüz|Aile sürüsü, 3 ile 6 baş|Geniş|A Kovalar, avı ısırarak yorar|60|14|İki ile üç|Tiz havlama|Sıcakta uzun koşamaz|3|3
+huracan-dogu|Alacakaranlık|Yalnız ya da çift|Orta|A Yamaçta saklanır, avına sarılır|45|14|İki|Boğuk hırlama|Avı kaçarsa yetişemez|4|3
+proailurus|Gece|Yalnız|Küçük|A Dalda sokulur, üstüne atlar|40|13|İki ile üç|İnce miyavlama|Yerde iri avcılara açık|5|1
+proailurus-dogu|Gece|Yalnız|Küçük|A Dalda sokulur, üstüne atlar|40|13|İki|İnce miyavlama|Yerde iri avcılara açık|5|1
+vishnuonyx|Gündüz ve alacakaranlık|Aile, 3 ile 7 baş|Irmak boyu|A Dalar, kabuğu dişiyle kırar|25|14|Bir ile üç|Islık ve cıyaklama|Karada yavaş; donan ırmakta aç kalır|3|2
+megantereon|Gece ve alacakaranlık|Yalnız|Orta|A Pusudan atılır, bastırıp tek ısırıkla öldürür|50|15|İki|Boğuk, hırıltılı kükreme|İnce dişi kemiğe gelirse kırılır|3|5
+kolobin-primat|Gündüz|Sürü, 15 ile 40 baş|Orta|K Uyarı sesiyle ağaca sıçrar|35|22|Bir|Çatırtılı uyarı|Yerde tohum ararken açıkta|4|1
+arctotherium|Gündüz ve alacakaranlık|Yalnız|Çok geniş|A Leş arar, avcıyı kovar; ara sıra kovalar|50|25|Bir ile iki|Soluma ve çene takırtısı|Çok yemesi gerekir|1|5
+protocyon|Sabah ve akşam|Sürü, 6 ile 12 baş|Geniş|A Sürüyle yorar, birlikte devirir|60|11|Dört ile altı|Kesik, tiz havlama|Tek kalırsa iri av alamaz|3|3
+protocyon-guneybati|Gece ve alacakaranlık|Sürü, 4 ile 8 baş|Çok geniş|A Sürüyle uzun kovalar|60|10|Üç ile beş|Kesik, tiz havlama|Av seyrek; sürü sık sık bölünür|3|3
+lycalopex|Gece ve alacakaranlık|Çift|Orta|A Eşeler, küçük avın üstüne atlar|50|8|Üç ile beş|Kısa, kısık havlama|Yağışsız yılda yavrulayamaz|4|1
+karakulak|Gece ve alacakaranlık|Yalnız|Geniş|A Sokulur, havalanan kuşa sıçrar|70|13|İki|Hırıltı ve tıslama|Çabuk yorulur|5|1
+leptoptilos|Gündüz|Koloni; suda dağınık|Orta, sulaklara bağlı|A Sığ suda bekler, gagasını saplar; leşe gelir|50|25|İki ile üç yumurta|Gaga takırtısı, ses teli yok|Sulak kuruyunca göçer|2|2
+dev-eagle-owl|Gece|Çift|Geniş, kayasına bağlı|A Sessiz süzülür, pençeyle tutar|60|25|İki yumurta|Derin, iki heceli ötüş|Gündüz öteki kuşlar rahatsız eder|4|1
+mangrov-chevrotain|Gece|Yalnız|Çok küçük|K Kök arasına girer, suda saklanır|25|10|Bir|Neredeyse sessiz|Mangrovdan çıkamaz|5|1
+dev-asya-civeti|Gece|Yalnız|Orta|A Koklayarak arar, dala da çıkar|35|15|İki ile üç|Kesik öksürük|Sırt yelesi blöftür, iri avcıyı durdurmaz|4|1
+paradolichopithecus|Gündüz|Kalabalık sürü, 30 ile 80 baş|Geniş|K Erkekler öne çıkar, dişini gösterir|45|28|Bir|Çift heceli havlama|Gece görmez; uyuyacak kaya ya da ağaç ister|3|3
+15-primat|Gündüz|Karma grup, 20 ile 40 baş|Orta|K Yerde çember kurar, sonra ağaca çıkar|25|22|Bir|Kilometrelerce giden uluma|Sesi yerini ele verir|3|1
+15-primat-bk|Gündüz|Karma grup, 20 ile 40 baş|Orta|K Yerde çember kurar, sonra ağaca çıkar|28|22|Bir|Uzaktan duyulan uluma|Ağaçsız düzde savunmasız|3|1
+15-primat-ara|Gündüz|Grup, 8 ile 20 baş|Küçük|K Dala ve kayaya kaçar|22|22|Bir|Daha tiz, uzaktan duyulan uluma|Adada başka yere gidemez|3|1
+pithecophaga|Gündüz|Çift|Geniş|A Ağaç arasında sokulur, daldan kapar|80|35|Bir yumurta, iki yılda bir|Uzun, ince ıslık|Çok yavaş ürer|3|1
+boynuzgaga|Gündüz|Çift; meyvede kalabalık|Geniş, meyveyi izler|K Tepe dalında kalır, topluca bağırır|45|35|Bir yumurta|Hızlanıp kahkahaya dönen ötüş|Yuvası için iri kovuk ister|4|1
+halic-timsahi|Gece; gündüz güneşlenir|Yalnız|Geniş, kıyı boyu|A Su altında bekler, kıyıdan kapar|25|70|40 ile 60 yumurta|Alçak gürleme; yavrular cıvıldar|Serin suda yaşayamaz|1|5
+ada-timsahi-dogu|Gündüz, ısınınca|Yalnız|Geniş|A Kısa kovalar, ısırıp bırakır|35|50|15 ile 25 yumurta|Tıslama ve boğaz gürlemesi|Serin sabahta ağır kalır|2|5
+11-A|Gece ve alacakaranlık|Kalıcı çift|Küçük|K Koşar, sağrısındaki lekeyle eşine yol gösterir|55|10|Bir ile üç|İnce ıslık|Sis gelmeyen yıl susuz kalır|5|1
+11-C|Gece|Yalnız|Küçük, kıyı şeridi|A Kaya aralarını yoklar|20|5|Dört ile altı|Tıslama|İç kesimde çok az yiyecek bulur|4|1
+11-D|Gece, gelgite göre|Yalnız ya da aile|Geniş, kıyı boyu|A Uzun yürür, ne bulursa yer|35|10|Üç ile dört|Hırıltı ve uzun esneme|İri leşi akbaba ve sürüye kaptırır|3|2
+11-E|Gündüz|Büyük koloni, yüzlerce kuş|Kıyı ve yakın deniz|K Suya kaçar; kolonide gagalar|25|18|İki yumurta|Kolonide eşek anırması gibi gürültü|Karada yavaş, uçamaz|2|1
+12-A|Gece|Yalnız|Küçük, yuvasına bağlı|K Tek sıçrayışta metreler aşar|50|6|İki ile dört|Ayağıyla yeri tıkırdatır|Yumuşak çamurda sıçrayamaz|5|1
+dev-varanid|Gündüz, ısınınca|Yalnız|Geniş|A Diliyle koklar, yavaş yaklaşır, leş yer|20|35|10 ile 25 yumurta|Yüksek tıslama|Serin havada durgunlaşır|2|4
+pelagornis-chilensis|Gündüz|Koloni; denizde yalnız|Açık deniz|A Su yüzünden kapar, dalmaz|60|40|Bir yumurta|Gaga takırtısı|Rüzgârsız günde havalanamaz|2|1
+13-A|Gündüz; yazın az|Koloni, 20 ile 50 baş|Küçük, kayasına bağlı|K Nöbetçi uyarır, hepsi kovuğa girer|20|10|İki ile üç|Keskin ıslık|Kayadan uzaklaşamaz|5|1
+13-D|Gece|Yalnız|Küçük|A Yerde ve çalıda arar|25|5|Dört ile altı|Tıslama ve cıyaklama|Yangından sonra saklanacak yer bulamaz|4|1
+13-E|Alacakaranlık|Yalnız|Geniş|A Çalıda sokulur, kısa kovalar|45|12|İki ile üç|Boğuk, kesik havlama|Sürüyle gelen avcıya yenilir|3|4
+13-F|Gündüz|Çift|Kıyı boyu|A Yüksekten süzülür, sudan ve kayadan kapar|80|25|Bir ile iki yumurta|İki tonlu çığlık|Fırtınada denizden av alamaz|3|1
+13-primat|Gündüz|Grup, 10 ile 30 baş|Orta|K Bağırıp ağaca çıkar, taş yuvarlar|25|35|Bir|Tiz ıslık ve gevezelik|Taş kırarken gürültüsü yerini belli eder|3|1
+14-A|Gece|Aile, 2 ile 5 baş|Çok küçük|K Kovuğa girer, dişini gösterir|10|11|Bir ile iki|Yükselen, çığlığa dönen çağrı|Yerde yavaş|4|1
+14-C|Gece|Yalnız|Küçük|A Dal üstünde sessizce ilerler|25|8|İki ile üç|Çok ince cıvıltı|Yerde iri avcılara açık|5|1
+14-D|Gece|Yalnız|Orta|A Alçak daldan atılır|40|13|Bir ile iki|Derin hırıltı|Kovalayamaz; ilk atılışı kaçarsa av gider|3|5
+14-E|Gündüz|Küçük grup, 5 ile 15 baş|Orta, meyveyi izler|K Yüksek dala çıkar, dal kırıp atar|35|30|Bir, üç yılda bir|Uzun, dalgalı haykırış|Çok yavaş ürer; yere inemez|3|1
+14-F|Gündüz|Çift; meyvede kalabalık|Orta|K Tepe dalında kalır|45|25|İki yumurta|Kurbağa gibi gıcırtı|Yuvası için iri kovuk ister|4|1
+14-F-dogu|Gündüz|Çift; meyvede kalabalık|Geniş, meyveyi izler|K Tepe dalında kalır|45|25|İki yumurta|Kalın, kesik gaklama|Kurak mevsimde meyve azalır|4|1
+14-G|Gündüz|Çift|Geniş|A Dalda bekler, yaprak arasından atılır|80|35|Bir yumurta, iki ile üç yılda bir|Tiz, alçalan ıslık|Çok yavaş ürer|3|1
+14-G-dogu|Gündüz|Çift|Orta|A Dalda bekler, dar yerden geçer|75|28|Bir ile iki yumurta|Kısa, art arda ıslık|Ağaç seyrelince pusu yeri kalmaz|3|1
+15-A|Gece|Çift|Küçük|K Koşmaz; kütüğün altına girer|15|10|Bir ile iki|Diş takırtısı ve homurtu|Yavaş|4|1
+15-E|Gece|Yalnız|Küçük|A Dalın altından da yürür, yuva yoklar|25|5|Dört ile altı|İnce tıslama|Yerde iri avcılara açık|4|1
+15-F|Gündüz|Yalnız ya da çift|Geniş|A Koşup yetişir, gagasını balta gibi indirir|60|25|İki yumurta|Kapanan gaganın tok sesi|Gece görmez; bacağı incinirse avlanamaz|2|5
+15-G|Gece|Yalnız|Orta|A Dal altında bekler, bastırıp tek vuruşla öldürür|45|14|Bir ile iki|Çok alçak hırıltı|Kısa baldırıyla kovalayamaz|2|5
+15-primat-gece|Gece|Kovukta 2 ile 5; ararken yalnız|Çok küçük|K Gövdeden gövdeye sıçrar|20|12|Bir ile iki|Tiz, kesik cıvıltı|Kurak mevsimde uykuda savunmasız|5|1
+15-primat-gece-ara|Gece|Kovukta 2 ile 4; ararken yalnız|Çok küçük|K Dar kovuğa girer|20|12|Bir ile iki|Tiz, kesik cıvıltı|Dar kovuk az bulunur|5|1
+ada-kaplumbagasi|Gündüz|Yalnız|Küçük|K Kabuğuna yaslanır, kuyruk topuzunu savurur|1|120|6 ile 15 yumurta|Tıslama; erkekte böğürtü|Başını içeri çekemez; geç erişkin olur|1|1
+ada-yilani|Gece|Yalnız|Küçük|A Kaya dibinde bekler, sarıp boğar|2|25|15 ile 30 yumurta|Tıslama|Avını yutarken ağır kalır|3|2
+plesiogulo|Gece ve alacakaranlık|Yalnız|Çok geniş|A Leş kapar, taş çevirir, kazar|45|13|İki ile üç|Hırıltı|Az üredi, geniş yer istedi|1|3
+dev-nehir-timsahi|Gece; gündüz güneşlenir|Yalnız; kıyıda birkaçı birlikte|Irmak boyu|A Başını yana savurup balık kapar|20|80|40 ile 60 yumurta|Alçak, suyu titreten gürleme|Karada gövdesini zor taşır|2|5
+hyaenodon|Alacakaranlık|Sürü, 4 ile 8 baş|Geniş|A Birlikte kovalar, uzun çenesiyle keser|50|13|Üç ile dört|Boğuk uluma|Sırtlana leş kaptırır|3|4
+dorcatherium|Gece ve alacakaranlık|Yalnız ya da çift|Küçük, ırmağına bağlı|K Irmağa dalar, dipte yürür|30|11|Bir|Kısa, tiz havlama|Suda timsah bekler|5|1
+kolobin-primat-dogu|Gündüz|Sürü, 10 ile 30 baş|Orta|K Uyarı sesiyle ağaca sıçrar|35|22|Bir|Çatırtılı uyarı|Ağaç aralarında açıkta yürür|4|1

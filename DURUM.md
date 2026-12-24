@@ -40,6 +40,8 @@ Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118
 - İkinci tur (sahibi: "Biraz daha geliştirilebilir gibi hissediyorum", örnek ekranlardan sonra "Onaylıyorum, dala ekle"): göç haritasında dönem cümlesi, renk açıklaması ve yeni varılan yer, tarih satırlarında küçük harita.
 - Üçüncü tur (sahibi: "Haritada kart çıkma işi kalksın, 4 ve 5 i de yap"): haritadaki hayvan resimleri kalktı; hayvan sayfasında
   resmin altındaki "Boyu" düğmesine insanla boy karşılaştırması (beş türde tahmin) ve besin zinciri (avları, düşmanları; çıkarım) geldi. 120 kesik resim ~3,5 MB, açıldıkça iner.
+- Dördüncü tur (sahibi: "Uzun uzun açıklamalar yerine daha kompakt şekilde daha çok bilgi", taslaktan sonra "Onaylıyorum, dala ekle"): uzun
+  tarifin yerine 120 türe yaşayış künyesi (`uretim/hayvan/tur/kunye.txt`, çoğu tahmin); tarif kapalı "Görünüşü"nde.
 - `sw.js` `AD` v43: 120 küçük resim (~1 MB) uygulamayla iner; büyük resim ve dönem haritası açıldıkça iner, sonra çevrimdışı durur.
 - Denenmedi: gerçek telefonda dokunuş ve akıcılık.
 - **Sıradaki:** insan konusu, ayrı ve en sona (sahibinin kararı).

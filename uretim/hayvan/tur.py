@@ -3,7 +3,7 @@
     python uretim/hayvan/tur.py && python uretim/ortak/sade.py
 
 - `data/tur.json`: 120 türün kartı (ad, sınıf, beden, yurt, tarif, dönem dönem alan, tarih), sayı haritasının sınıfları,
-  her hayvan topluluğunun en belirgin türleri, boy (`boy`, tur_kesim.py), besin, av ve düşmanlar (beslenme.py).
+  her hayvan topluluğunun en belirgin türleri, boy (`boy`, tur_kesim.py), besin, av ve düşmanlar (beslenme.py), yaşayış künyesi (tur/kunye.txt).
 - `data/hayvan_tur.png`: bugün aynı yerde kaç tür yaşıyor (paletli, `hayvan.png` ile aynı kesit ve kıyı).
 - `data/tur_bugun.bin`: 118 yaşayan türün bugünkü yeri; `data/tur/<id>.bin`: bir türün 12 dönemi ve bugünü;
   `data/tur_kara.bin`: aynı 13 anın karası.
@@ -22,6 +22,16 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 # sınıf: alt sınır (tür), ad, renk; sahibinin onayladığı örnek ekranla aynı
 SAYI = [(0, "Hiç", (20, 34, 42)), (1, "1 ile 2", (24, 62, 72)), (3, "3 ile 4", (31, 95, 98)), (5, "5 ile 7", (56, 134, 120)),
         (8, "8 ile 10", (116, 174, 135)), (11, "11 ile 13", (186, 210, 150)), (14, "14 ve üstü", (245, 240, 190))]
+
+
+def kunye():
+    """tur/kunye.txt: id -> [etkin, topluluk, yurt, avlanma/korunma, hız, ömür, yavru, sesi, zayıf yanı, ürkeklik 1-5, insana tehlike 1-5]"""
+    o = {}
+    for l in open(os.path.join(BURASI, "tur", "kunye.txt"), encoding="utf-8"):
+        if l[0] != "#" and l.strip():
+            i, *r = l.rstrip("\n").split("|"); assert len(r) == 11 and i not in o and r[3][:2] in ("A ", "K "), l
+            o[i] = r[:4] + [int(r[4]), int(r[5])] + r[6:9] + [int(r[9]), int(r[10])]; assert all(1 <= x <= 5 for x in o[i][9:]), l
+    return o
 
 
 def kodla(m):
@@ -97,12 +107,13 @@ def main():
         wc = alan * ((kt == int(c)) & kara[12]); s = float(wc.sum())
         p = sorted(((float((wc * M[t["id"]][12]).sum()) ** 2 / max(s, 1e-9) / float((alan * M[t["id"]][12]).sum()), t["id"]) for t in yas), reverse=True)[:4]
         topluluk[c] = [k for v, k in p if c != "11" and v >= 0.005]
+    KUN = kunye(); assert set(KUN) == {t["id"] for t in J["turler"]}
     T = []; BOY = json.load(open(os.path.join(BURASI, "tur", "boy.json")))
     ZIN = zincir([{**t, "kg": kutle(t)[0]} for t in J["turler"]], M, alan)
     for t in J["turler"]:
         kg, kisa = kutle(t); m = M[t["id"]]
         T.append({**{k: v for k, v in t.items() if k not in ("kutle", "alan", "alan_yazi")}, "kg": round(kg, 2), "kisa": kisa,
-                  "alanlar": ALAN[t["id"]], "boy": BOY[t["id"]], **dict(zip(("besin", "av", "dusman"), ZIN[t["id"]]))})
+                  "alanlar": ALAN[t["id"]], "boy": BOY[t["id"]], "kunye": KUN[t["id"]], **dict(zip(("besin", "av", "dusman"), ZIN[t["id"]]))})
         b = b"".join(kodla(q) for q in m); open(os.path.join(_Y.DATA, "tur", t["id"] + ".bin"), "wb").write(b)
     b = b"".join(kodla(M[t["id"]][12]) for t in yas); open(os.path.join(_Y.DATA, "tur_bugun.bin"), "wb").write(b)
     # denetim: kod geri çözülünce sayı haritası aynı çıkmalı

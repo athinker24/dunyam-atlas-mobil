@@ -78,9 +78,17 @@ function kur(J, K){
   function besin(t){ const et = t.av.length > 0;
     const bol = (ad, n, ic) => `<section class="d-bolum"><h4 class="hv-b">${ad}${n ? `<span>${n}</span>` : ""}</h4>${ic}</section>`, dus = (t.dusman || []).map(([c, y]) => [c, 0, y]);
     const yalniz = dus.length && dus.every(d => d[2]), kimi = dus.some(d => d[2]);
-    return `<section class="d-bolum"><h4>Besini</h4><p class="hv-yz">${t.besin}.</p></section>` + (et ? bol("Avları", t.av.length, sirali(t.av)) : "")
+    return (et ? bol("Avları", t.av.length, sirali(t.av)) : "")
       + (dus.length ? bol("Düşmanları", dus.length, (kimi ? `<p class="hv-yz">${yalniz ? "Yetişkini avlanamayacak kadar iri, yalnız yavrusu avlanır." : "Bir bölümü yalnız yavrusunu alabilir."}</p>` : "") + sirali(dus))
         : t.dusman ? bol("Düşmanları", 0, `<p class="hv-yz">Listedeki yırtıcılardan hiçbirinin düzenli avı değil.</p>`) : ""); }
+  // yaşayış künyesi: uzun paragraf yerine kısa satırlar; tarif "Görünüşü"nde kapalı durur (sahibi: "daha kompakt şekilde daha çok bilgi")
+  const URK = ["neredeyse hiç", "az", "orta", "çok", "aşırı"], TEH = ["yok", "az", "orta", "yüksek", "çok yüksek"];
+  function kunye(t){ const [etkin, top, yurt, av, hiz, omur, yavru, ses, zayif, urkek, tehlike] = t.kunye;
+    const s = (ad, d, g) => `<div${g ? ' class="g"' : ""}><dt>${ad}</dt><dd>${d}</dd></div>`;
+    const o = (ad, n, w) => `<div class="hv-olc"><span>${ad}</span><span aria-hidden="true">${w.map((_, k) => `<i${k < n ? ' class="d"' : ""}></i>`).join("")}</span><b>${w[n-1]}</b></div>`;
+    return `<section class="d-bolum hv-ky"><dl>${s("Ne yer", t.besin, t.besin.length > 26)}${s("Etkin", etkin, t.besin.length > 26)}${s("Topluluk", top, 1)}${s(av[0] === "A" ? "Avlanma" : "Korunma", av.slice(2), 1)}`
+      + `${s("Yurt", yurt)}${s("Yavru", yavru)}${s("Hız", hiz + " km/sa")}${s("Ömür", omur + " yıl")}${s("Sesi", ses, 1)}${s("Zayıf yanı", zayif, 1)}</dl>${o("Ürkeklik", urkek, URK)}${o("İnsana tehlike", tehlike, TEH)}</section>`
+      + `<details class="d-bolum hv-gr"><summary>Görünüşü</summary><p>${t.tarif}</p></details>`; }
   function tur(id){ const t = ID[id], b = t.beden.split(", "), kg = / kg$/.test(t.kisa);
     const ilk = kg ? [vir(+t.kg.toFixed(t.kg < 10 ? 1 : 0)).replace(/,0$/, ""), b[0].replace(/ kg$/, "") === vir(t.kg) ? "kg" : "kg, " + b[0].replace(/ kg$/, "")] : [t.kisa.replace(/^(\S+ \S+) (\S+) /, "$1 $2 "), b[0] === t.kisa ? "boyu" : b[0]];
     const a = t.alanlar[BUGUN], s = t.sondu ? [ilk, ["Söndü", J.zaman[t.sondu-1]]]
@@ -89,9 +97,9 @@ function kur(J, K){
     const olay = t.tarih.map(([f, m]) => li(f - 1, J.zaman[f-1], m)).join("") + (t.sondu ? "" : li(BUGUN, "Bugün", `${alanYaz(a)} yerde yaşıyor.`));
     return bas(t.ad, `${TEKIL[t.sinif]} · ${t.sondu ? "söndü" : t.karalar.length ? nerede(t.karalar) : t.yurt}`)
       + `<div class="hv-gor"><img class="hv-res" src="${res(t)}" alt="${t.ad}" width="800" height="600">${boy(t)}<div class="secim kucuk" role="radiogroup" aria-label="Görsel"><button role="radio" data-hvgor="resim" aria-checked="true">Resim</button><button role="radio" data-hvgor="boy" aria-checked="false">Boyu</button></div></div>` + K.kutular(s).replace("d-sayilar", "d-sayilar hv-sayi" + (kg || /ton$/.test(t.kisa) ? "" : " uzun"))
-      + `<button class="hv-dm" data-hvgoc="${t.id}">Haritada göster</button><p class="d-cumle">${t.tarif}</p>` + besin(t)
+      + `<button class="hv-dm" data-hvgoc="${t.id}">Haritada göster</button>` + kunye(t) + besin(t)
       + `<section class="d-bolum"><h4>Tarihi</h4><ul class="hv-z">${olay}</ul></section>`
-      + `<p class="hv-not">Yurdu ${t.yurt}. Nerede yaşadığı bu atlasın iklimi, bitki örtüsü ve arazisinden hesaplandı; kış ve yaz, yurdunun en soğuk ve en sıcak ayının ortalaması. Kimin kimi yediği gözlem değil çıkarım: aynı yerde yaşayan ve bedeni uyan türler eşleştirildi, yırtıcıların birbirini avlaması sayılmadı. Göç dönemlerinin deniz düzeyi varsayımdır.</p>`; }
+      + `<p class="hv-not">Yurdu ${t.yurt}. Nerede yaşadığı bu atlasın iklimi, bitki örtüsü ve arazisinden hesaplandı; kış ve yaz, yurdunun en soğuk ve en sıcak ayının ortalaması. Yaşayış bilgilerinin çoğu yaşayan benzer hayvanlara bakılarak yapılmış tahmin, sesler tasarımdır. Kimin kimi yediği gözlem değil çıkarım: aynı yerde yaşayan ve bedeni uyan türler eşleştirildi, yırtıcıların birbirini avlaması sayılmadı. Göç dönemlerinin deniz düzeyi varsayımdır.</p>`; }
   function dizin(){ return bas("Bütün hayvanlar", `${YAS.length} yaşayan, ${SON} sönen`)
       + `<label class="hv-a"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="hv-ara" placeholder="Ara: ad, yer, ortam" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>`
       + `<div class="hv-s" role="radiogroup" aria-label="Süzgeç">${[["", "Hepsi"], ...J.siniflar.map(([k]) => [k, SUZ[k]]), ["son", "Sönen"]].map(([k, a]) => `<button role="radio" data-hvsuz="${k}" aria-checked="${k === ""}">${a}</button>`).join("")}</div>`

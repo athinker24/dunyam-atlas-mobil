@@ -546,6 +546,20 @@ button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,2
 .hv-boy .yr{stroke:#7d715a;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .hv-boy text{fill:#6b604b;stroke:#e9e2d2;stroke-width:.32em;stroke-linejoin:round;paint-order:stroke;font-family:var(--sans)}
 .hv-boy .in{fill:#3b4750}
+.hv-ky.hv-ky{padding:4px 14px 13px}
+.hv-ky dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0}
+.hv-ky dl div{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.hv-ky .g{grid-column:1/-1}
+.hv-ky dt{font-size:11.5px;color:var(--soluk)}
+.hv-ky dd{margin:2px 0 0;font-size:14.5px;line-height:1.3;color:var(--yazi)}
+.hv-olc{display:grid;grid-template-columns:96px 84px 1fr;align-items:center;margin-top:11px;font-size:13px;color:var(--yazi-2)}
+.hv-olc i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hv-olc i.d{background:var(--yazi)}
+.hv-olc b{font-weight:500;color:var(--yazi)}
+.hv-gr.hv-gr{padding:0 14px}
+.hv-gr summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;font-size:14.5px;color:var(--yazi);cursor:pointer;list-style:none}
+.hv-gr summary::-webkit-details-marker{display:none}
+.hv-gr.hv-gr p{margin:0;padding-bottom:13px;font-size:14.5px;line-height:1.45;color:var(--yazi-2)}
 .hv-yz{margin:8px 2px 0;font-size:13.5px;line-height:1.45;color:var(--yazi-2)}
 .hv-yz b{color:var(--yazi);font-weight:600}
 .hv-d.hv-d summary{display:flex;padding:0 2px;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:var(--yazi);cursor:pointer;list-style:none}

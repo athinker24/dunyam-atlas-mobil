@@ -15,6 +15,7 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
 | `tur_al.py` | tür reposundan alır: metinler, tarih cümleleri (`OLAY`, dönem belgelerinden elle), yer maskeleri, resimler. Tür reposunun hesap çıktıları ister (`--yer`), yalnız tür değişince koşulur |
 | `tur/turler.json`, `tur/yerler.npz` | alınan veri (izlenir; ızgara 888 × 678, ~11 km). Bu ikisi repoda olduğu için `tur.py` tek başına koşar |
 | `tur.py` | `data/tur.json`, `hayvan_tur.png` (sayı haritası), `tur_bugun.bin`, `tur_kara.bin`, `tur/<id>.bin`; ~15 sn, sonra `ortak/sade.py` |
+| `tur/kunye.txt` | 120 hayvanın yaşayışı, elle (`tur.py` okur) |
 | `beslenme.py` | besin, av ve düşman kuralları (`tur.py` okur) |
 | `tur_kesim.mjs`, `tur_kesim.py` | boy karşılaştırmasının resimleri ve ölçüleri (`tur/boy.json`); yalnız resim değişince. İlki npm paketi ister, repo dışında koşulur |
 | `data/tur/<id>.webp`, `<id>-k.webp`, `<id>-s.webp` | resim (800 × 600), küçük resim (240 × 180), arka plansız hayvan (en çok 420 piksel) |
@@ -32,6 +33,10 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
   altındaki "Resim / Boyu" düğmesi): hayvan, arka planından ayrılmış resmiyle 170 cm'lik insanın yanında, aynı ölçekte. Ölçü tür
   künyesinden ya da resim tarifinden (aralığın ortası); beş türde yazılı değildi, kütleden TAHMİN edildi ve ekranda yazar (iki çöl
   sıçrayıcısı, dev ada kemirgeni, kısa yüzlü dev sırtlan, kuzey kemik dişli kuşu). Resimdeki karşılığı gözle okundu (~%5 hata).
+- **Künye** (`tur/kunye.txt`; sahibi: "Uzun uzun açıklamalar yerine daha kompakt şekilde daha çok bilgi veren şeyler", "Sesi ve zayıf yanı iyi
+  şeyler mesela bunlar hepsinde olsun"): etkin vakit, topluluk, yurt, avlanma ya da korunma, hız, ömür, yavru, ses, zayıf yan, ürkeklik ve insana
+  tehlike (1 ile 5). Tür reposunda yazılı olan korundu; kalanı yaşayan benzer hayvanlardan TAHMİN, sesler tasarım; ekranda yazar.
+  Homotherium sürü avcısı (eski faz belgeleri yalnız sayıyordu; tarif ve sahibinin onayı sürü).
 - **Besin zinciri** (`beslenme.py`): GÖZLEM DEĞİL, ÇIKARIM; ekranda yazar. Besin ve erişilen yer (düz yer, yamaç, ağaç, su, yuva)
   elle; av ile avcı bugün aynı yerde yaşıyorsa (birinin yerinin en az %8'i) ve beden uyuyorsa eşleşir. Beden sınırları VARSAYIM,
   Owen-Smith ve Mills 2008 ile Carbone 1999'a yaslanır. Büyük etoburun alt sınırı kütlesinin onda biri; tür reposunun kural
