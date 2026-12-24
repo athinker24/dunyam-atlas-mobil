@@ -525,4 +525,22 @@ button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,2
 .hv-c button{border-radius:7px;font-size:12px;color:var(--yazi-2)}
 .hv-c button[aria-checked="true"]{background:var(--yazi);color:var(--zemin);font-weight:700}
 .hv-n{display:flex;justify-content:space-between;margin:6px 4px 0 56px;font-size:11px;color:var(--yazi-2)}
+.hv-z li[data-hvf]{display:flex;align-items:center;gap:10px;min-height:60px;padding-bottom:12px;cursor:pointer}
+.hv-z li[data-hvf]::before{top:9px}
+.hv-z li>div{flex:1;min-width:0}
+.hv-z canvas{flex:none;width:74px;height:56.7px;border-radius:7px;background:#0a1117}
+.hv-z svg{flex:none;width:15px;height:15px;fill:none;stroke:var(--yazi-2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#goc-olay{margin:10px 2px 0;min-height:38px;display:flex;align-items:center;font-size:14px;line-height:1.35;color:var(--yazi)}
+.hv-c .o{position:relative}
+.hv-c .o::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#f0b054}
+.hv-l{display:flex;flex-wrap:wrap;gap:4px 14px;margin:9px 2px 0;font-size:11px;color:var(--yazi-2)}
+.hv-l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#hv-harita{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+#hv-harita>div{position:absolute;left:0;top:0;width:54px;border-radius:9px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 3px 10px rgba(0,0,0,.55)}
+#hv-harita>.v{opacity:1;visibility:visible}
+#hv-harita img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--yuzey-3)}
+#hv-harita span{display:none}
+#hv-harita.buyuk>div{width:80px}
+#hv-harita.buyuk span{display:block;padding:3px 2px;background:rgba(13,19,23,.94);color:var(--yazi);font-size:9.5px;line-height:1.2;text-align:center}
+#aciklama .anahtar{margin-top:6px}
 body.goc #hud-olcek,body.goc #hud-ad::after{display:none}

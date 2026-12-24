@@ -26,6 +26,12 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
   yüksek tarayıcı, Hyaenodon, Dorcatherium, doğu Sivatherium'u, doğu kolobini) soğuk dönemi hesabın göstermediği küçük bir
   sığınakta atlattı (sahibinin kararı).
 - Açılan tabandaki yer, tek hücrelik çizgiler çıkardığı için 7 × 7 hücrenin çoğunluğuyla düzeltilir; alanlar ham maskeden.
+- **Haritadaki küçük resimler** (`nokta`; sahibi örnek ekranlardan sonra "Onaylıyorum, dala ekle"): her tür bir kez, kendi yerinin
+  yoğun kısmında. Yurdu dar ve bedeni iri olan öne geçer: yöreyi ayırt ettiren tür, en kalabalık tür değil. 23 tür uzakta aday,
+  40 ve 36 tür yaklaştıkça; geri kalanların yeri başka resimlere fazla yakın, haritada resmi çıkmaz. Üs ve aralıklar görüntü seçimi.
+- **"Yeni vardığı yer"** (göç haritası, `hayvan.js` `YENI`): türün (ayrılmadan önce atasının) önceki dönemlerin hiçbirinde
+  14 hücre (~150 km) yakınında yaşamadığı yer. Eşik görüntü seçimi. Olayı yazılmamış dönemin cümlesi ("Yeri daraldı" gibi)
+  haritadaki alandan çıkar.
 - Atlasın iklimi, biyomu ya da arazisi değişirse yerler ESKİR: tür reposundaki hesap yeniden koşulmalı.
 - Topluluğun "en belirgin türleri": toplulukta yaygın ve yurdunun çoğu orada olan dört tür (iki payın çarpımı).
 

@@ -60,7 +60,10 @@ arkasında kalmasın; koyu mod".
 - **Dünyam'ın hayvanları** (24 Aralık; `hayvan.js`: veri okuma ve yazı; harita, levha ve geri tuşu `app.js`'te). Hayvan katmanı açıkken
   balonda tür sayısı ve üç resim, kartta türler üstte (`HV.yer`), iklim altta; öbür katmanlarda tek satır (`HV.satir`). Hayvan sayfası ve
   "Bütün hayvanlar" ayrıntı levhasında üst üste açılır (`hvYol`, `hvAc`, `hvGeri`). **Göç haritası** (`goc`, `gocAc`): dönem dokusu 5 sınıflı,
-  `uKat` 2 iken gölgelendirici açılan deniz tabanını da boyar; kipte dokunuş yer seçmez, kapatınca sayfaya dönülür. Geri tuşu: levha, hayvan
+  `uKat` 2 iken gölgelendirici açılan deniz tabanını da boyar; kipte dokunuş yer seçmez, kapatınca sayfaya dönülür. Dönem değişince eski harita sönümlenir
+  (`gocGit`, `fotoAl`); kartta dönemin cümlesi, renk açıklaması, olaylı dönemlerde nokta. "Tarihi" satırlarında küçük harita, dokununca
+  göç haritası o dönemde. **Haritada hayvanlar** (`#hv-harita`, `hvHarita`): küçük resimler DOM katmanı, hangisinin görüneceği yalnız
+  yakınlığa bağlı; dokunuşu harita alır (`hvVur`), hayvanın sayfası açılır; lejant panelinden gizlenir (`ayar.hayvanHarita`). Geri tuşu: levha, hayvan
   sayfaları, ayrıntı, göç haritası, ölçüm, seçim.
 - **Ölçüm** (`#olc-ac`, kartta "Buradan ölç"): küre üstünde mesafe (büyük daire) ve alan (küresel çokgen, Van Oosterom ve
   Strackee 1983). Kart (`#olc-kart`): yükseklik profili, Köppen şeridi, alan payları (~900 örnek, alan ağırlıklı).

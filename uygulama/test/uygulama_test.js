@@ -896,6 +896,15 @@ const RENK = async () => { const A = window.__atlas, a = [];
           r.alan = Math.max(r.alan, Math.abs(a / H.ID[id].alanlar[12] - 1)); }
         return r; });
       denetle("hayvan: 118 yasayan, 2 sonen tur; noktadaki liste ve alanlar tur haritalariyla ayni", hv.yas === 118 && hv.son === 2 && hv.n > 20 && hv.n === hv.ayni && hv.alan < .03 && !hv.cizgi, JSON.stringify(hv));
+      // haritada kucuk resimler: gorunen her resim turun yerinde, dokununca sayfasi; yakinda adli ve yenileri; panelden gizlenir
+      const resler = () => p.evaluate(async () => { const J = await (await fetch("data/tur.json")).json(), H = window.HvT || (window.HvT = window.Hayvan.kur(J, {})); await H.hazirla(); const D = window.__atlas.D, B = D.B, s = window.__atlas.durum();
+        return [...document.querySelectorAll("#hv-harita:not([hidden]) > .v")].map(e => { const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, ad = e.querySelector("span").textContent;
+          return { ad, x, y, yazi: e.querySelector("span").offsetHeight > 0, yerinde: H.burada({ lon: B[0] + (x - s.ox) / (D.W * s.olcek) * (B[2] - B[0]), lat: B[3] - (y - s.oy) / (D.H * s.olcek) * (B[3] - B[1]) }).some(t => t.ad === ad) }; }); });
+      const r1 = await resler(), r0 = r1[0]; if (r0) await p.touchscreen.tap(r0.x, r0.y); await bekle(700); const rs = await sayfa(); await p.goBack(); await bekle(700);
+      const [zx, zy] = await nokta(8, 44); await p.mouse.move(zx, zy); for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, -240); await bekle(60); } await bekle(900); const r2 = await resler();
+      await p.keyboard.press("0"); await bekle(900); await p.evaluate(() => { document.querySelector("#hud-katman").click(); document.querySelector("#hv-goster").click(); document.querySelector("#katman-levha [data-kapat]").click(); }); await bekle(600); const r3 = await resler();
+      denetle("hayvan: haritadaki resimler turun yerinde, dokununca sayfasi, yakinda adli ve yenileri, panelden gizleniyor", r1.length >= 6 && r1.length <= 16 && r1.every(r => r.yerinde && !r.yazi) && rs.bas === r0.ad && r2.length >= 4 && r2.every(r => r.yerinde && r.yazi) && r2.some(r => !r1.some(q => q.ad === r.ad)) && !r3.length,
+        JSON.stringify([r1.length, r1.filter(r => !r.yerinde), rs.bas, r2.map(r => r.ad), r3.length]));
       const [hx, hy] = await nokta(10, 45); await p.touchscreen.tap(hx, hy); await bekle(1200);
       const hb = await p.evaluate(() => ({ b: document.querySelector("#cagri b").textContent, alt: document.querySelector("#hud-alt").textContent, res: [...document.querySelectorAll("#hv-dizi img")].filter(i => i.naturalWidth > 0).length }));
       denetle("hayvan: harita okumasi ve balonda tur sayisi, uc resim", /^\d+ hayvan$/.test(hb.b) && /kaç tür/.test(hb.alt) && hb.res === 3, JSON.stringify(hb));
@@ -915,6 +924,13 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const p0 = await oku(yer[0]), t0 = await oku(yer[1]); await p.tap('[data-gocf="11"]'); await bekle(900); const g1 = await sayfa(), t1 = await oku(yer[1]);
       denetle("hayvan: sayfada dort sayi, tarih, 800 piksel resim; haritada goster turun yerini boyuyor", ht.kutu.length === 4 && ht.z >= 4 && ht.res === 800 && g0.goc && /bugün/.test(g0.alt) && turuncu(p0), JSON.stringify({ ht, g0, p0 }));
       denetle("hayvan: son buzulda deniz 119 m alcak, acilan taban kara gibi ciziliyor", /119 m alçak/.test(g1.yazi) && /son buzul/.test(g1.alt) && Math.abs(t1[0] - 64) < 25 && Math.abs(t1[0] - t0[0]) > 15, JSON.stringify({ g1, t0, t1 }));
+      // tarih satiri: kucuk harita dolu; dokununca harita o donemde, cumlesi yazili, yeni vardigi yer acik sari
+      await p.tap("#goc-kapat"); await bekle(900); const mini = await p.evaluate(() => [...document.querySelectorAll(".hv-z canvas")].map(c => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] > 200; return n; }));
+      await p.evaluate(() => document.querySelector('.hv-z li[data-hvf="4"]').click()); await p.waitForFunction(() => !document.querySelector("#goc-kart").hidden, null, { timeout: 8000 }).catch(() => {}); await bekle(1200);
+      const yn = await p.evaluate(async () => { const V = await window.HvT.goc("spirocerus"), d = V.dizi(4), K = V.kesit; let x = 0, y = 0, n = 0; for (let i = 0; i < d.length; i++) if (d[i] === 5) { n++; } let en = null; for (let i = 0; i < d.length && !en; i++) { let t = d[i] === 5; for (let a = -4; a <= 4 && t; a += 2) for (let b = -4; b <= 4 && t; b += 2) t = d[i + a * V.w + b] === 5; if (t) en = [K[0] + (i % V.w + .5) * (K[2] - K[0]) / V.w, K[3] - ((i / V.w | 0) + .5) * (K[3] - K[1]) / V.h]; } return { n, en, olay: document.querySelector("#goc-olay").textContent, f: document.querySelector('#goc-cubuk [aria-checked="true"]').dataset.gocf, nokta: document.querySelectorAll("#goc-cubuk .o").length }; });
+      const yp = yn.en ? await oku(yn.en) : [0, 0, 0];
+      denetle("hayvan: tarih satirinda kucuk harita; dokununca o donem, olay cumlesi, yeni vardigi yer acik sari", mini.length === 5 && mini.every(n => n > 50) && yn.f === "4" && /güneybatı kıtasına geçti/.test(yn.olay) && yn.nokta === 4 && yp[0] > 200 && yp[1] > 190 && yp[2] > 120, JSON.stringify({ mini, yn, yp }));
+      await p.tap('[data-gocf="11"]'); await bekle(900);
       await p.tap("#goc-oynat"); await bekle(1800); const g2 = await sayfa();
       await p.goBack(); await bekle(700); const g3 = await sayfa(); await p.goBack(); await bekle(400); const g4 = await sayfa(); await p.goBack(); await bekle(400); const g5 = await sayfa();
       denetle("hayvan: oynat bugune variyor; geri tusu haritadan sayfaya, listeye, noktanin kartina", /bugün/.test(g2.alt) && !g3.goc && g3.bas === "Spirocerus" && g4.bas === "Bütün hayvanlar" && g5.bas && g5.bas !== "Bütün hayvanlar" && /kaç tür/.test(g5.alt), JSON.stringify([g2, g3, g4, g5].map(g => [g.bas, g.alt])));

@@ -37,6 +37,9 @@ Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118
 `uretim/hayvan/README.md`, arayüz `uygulama/README.md`. Main'e yalnız sahibi "main'e al" deyince.
 - "Kaç tür" haritası "Tür zenginliği"nin yerine geçti; balonda üç resim; kartta türler üstte, iklim altta; hayvan sayfası; 12
   dönemlik göç haritası; bütün hayvanlar listesi (arama, süzgeç).
+- İkinci tur (sahibi: "Biraz daha geliştirilebilir gibi hissediyorum", örnek ekranlardan sonra "Onaylıyorum, dala ekle"): haritada
+  hayvan resimleri, göç haritasında dönem cümlesi, renk açıklaması ve yeni varılan yer, tarih satırlarında küçük harita.
+- Önerildi, karar verilmedi: insan siluetiyle boy karşılaştırması, kimin kimi yediği (ikisi de tahmine dayanır).
 - `sw.js` `AD` v43: 120 küçük resim (~1 MB) uygulamayla iner; büyük resim ve dönem haritası açıldıkça iner, sonra çevrimdışı durur.
 - Denenmedi: gerçek telefonda dokunuş ve akıcılık.
 - **Sıradaki:** insan konusu, ayrı ve en sona (sahibinin kararı).

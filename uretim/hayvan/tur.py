@@ -3,7 +3,7 @@
     python uretim/hayvan/tur.py && python uretim/ortak/sade.py
 
 - `data/tur.json`: 120 türün kartı (ad, sınıf, beden, yurt, tarif, dönem dönem alan, tarih), sayı haritasının sınıfları,
-  her hayvan topluluğunun en belirgin türleri.
+  her hayvan topluluğunun en belirgin türleri, küçük resimlerin haritadaki yeri (`nokta`).
 - `data/hayvan_tur.png`: bugün aynı yerde kaç tür yaşıyor (paletli, `hayvan.png` ile aynı kesit ve kıyı).
 - `data/tur_bugun.bin`: 118 yaşayan türün bugünkü yeri; `data/tur/<id>.bin`: bir türün 12 dönemi ve bugünü;
   `data/tur_kara.bin`: aynı 13 anın karası.
@@ -44,6 +44,27 @@ def coz(b, n):
                 break
         m[i:i + v] = dolu; i += v; dolu = not dolu
     return m, p
+
+
+def noktalar(yas, M, ALAN):
+    """haritada türün küçük resminin yeri: [tür, sütun, satır, basamak]. Her tür bir kez, kendi yerinin içinde ve yoğun olduğu yerde.
+    Yurdu dar ve bedeni iri olan öne geçer (yöreyi ayırt ettiren tür; en kalabalık tür değil). Basamak 1 uzakta, 2 ve 3 yaklaştıkça;
+    aralıklar hücre (~11 km). Uygulama aynı sırayla, ekranda çakışanı atlayarak gösterir. Üs ve aralıklar görüntü seçimi, veri değil."""
+    S = np.stack([ndimage.uniform_filter(M[t["id"]][12].astype(np.float32), 25)[::6, ::6] * M[t["id"]][12][::6, ::6] for t in yas])
+    yy, xx = np.mgrid[0:S.shape[1], 0:S.shape[2]] * 6
+    P = S * np.array([max(ALAN[t["id"]][12], 150) ** -.3 * max(kutle(t)[0], 1) ** .07 for t in yas])[:, None, None]
+    l = []
+    for b, ara in enumerate((120, 60, 30), 1):
+        uzak = np.ones(yy.shape, bool)
+        for _, x, y, _ in l:
+            uzak &= (yy - y) ** 2 + ((xx - x) * .8) ** 2 >= ara ** 2
+        while True:
+            Q = P * uzak; k, i, j = np.unravel_index(Q.argmax(), Q.shape)
+            if Q[k, i, j] <= 0:
+                break
+            y, x = int(yy[i, j]), int(xx[i, j]); l.append([yas[k]["id"], x, y, b]); P[k] = 0
+            uzak &= (yy - y) ** 2 + ((xx - x) * .8) ** 2 >= ara ** 2
+    return l
 
 
 def kutle(t):
@@ -110,7 +131,7 @@ def main():
     assert p == len(b) and (g.reshape(sh) == say).all()
     open(os.path.join(_Y.DATA, "tur_kara.bin"), "wb").write(b"".join(kodla(q) for q in kara))
     json.dump(dict(ne="Dünyam'ın kendi hayvanları (uretim/hayvan/tur.py)", w=sh[1], h=sh[0], kesit=kesit, siniflar=J["siniflar"], zaman=J["zaman"], deniz=J["deniz"],
-                   sayi={str(c): dict(ad=a, renk=list(r), pay=round(pay[c], 4)) for c, (_, a, r) in enumerate(SAYI, 1)}, topluluk=topluluk, turler=T),
+                   sayi={str(c): dict(ad=a, renk=list(r), pay=round(pay[c], 4)) for c, (_, a, r) in enumerate(SAYI, 1)}, topluluk=topluluk, nokta=noktalar(yas, M, ALAN), turler=T),
               open(os.path.join(_Y.DATA, "tur.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     kb = lambda *a: os.path.getsize(os.path.join(_Y.DATA, *a)) / 1024
     print("en çok %d tür; paylar %s" % (say.max(), " ".join("%s %%%.0f" % (SAYI[c - 1][1], 100 * v) for c, v in pay.items())))
