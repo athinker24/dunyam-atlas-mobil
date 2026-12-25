@@ -1,7 +1,7 @@
 # Uygulama (PWA)
 
 Telefona kurulan, koyu temalı atlas. Dosyalar: `index.html`, `app.js`, `hayvan.js`, gök kipi (`gok.js`, `gok_hesap.js`,
-`uzay.js`, `arazi.js`, `tutulma.js`, `gok.css`), `style.css`, `sw.js` (önbellek ve çevrimdışı),
+`uzay.js`, `arazi.js`, `arazi_tur.js`, `arazi_doku.js`, `tutulma.js`, `gok.css`), `style.css`, `sw.js` (önbellek ve çevrimdışı),
 `manifest.webmanifest`, `icons/`, tarayıcı testi `uygulama/test/uygulama_test.js`. Veriyi kökteki `data/`'dan okur; Cloudflare'e
 `yayinla.sh` ile `site/` kümesi olarak gider (kök `README.md`). Üçüncü taraf kodu ve lisansları: `UCUNCU_TARAF.md`.
 
@@ -115,7 +115,7 @@ sağı bugün; Oynat düğmesi yaşları sırayla gösterir; dönem adı, özeti
 
 ## Gök kipi (23 Aralık)
 
-`gok.js` (ekran), `gok_hesap.js` (yer ve zaman hesabı, üreticiyle ortak), `uzay.js` (uzay görünümü, ilk basışta yüklenir), `arazi.js` (3B zemin, gök açılınca arkadan), `tutulma.js` (tutulma yolu, harita üstünde), `gok.css`. İlk açılışta `gokAc` yükler; `app.js`'te yalnız
+`gok.js` (ekran), `gok_hesap.js` (yer ve zaman hesabı, üreticiyle ortak), `uzay.js` (uzay görünümü, ilk basışta yüklenir), `arazi_doku.js`, `arazi_tur.js`, `arazi.js` (3B zemin, gök açılınca arkadan), `tutulma.js` (tutulma yolu, harita üstünde), `gok.css`. İlk açılışta `gokAc` yükler; `app.js`'te yalnız
 giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_durum.bin` (`uretim/gok/README.md`). Olay listesinin ilk satırı üç ayın birden Güneş'in önünden
 geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sıklığını söyler, "Örneği izle" takvim dışı bir geçişi açar
 (`gok_ornek.json`; hesap nesnesi yerinde değişir, "Takvime dön" ya da geri tuşu eski yeri ve anı geri getirir).
@@ -135,12 +135,20 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
   çözünürlük en çok 2, kareler yavaşsa 1,5 ve 1,25'e iner.
 - **Boyut:** izdüşüm stereografik. Geniş açıda Güneş ve üç ay aynı katsayıyla (en çok 4) büyütülür, 12 dereceden dar açıda gerçek
   boyuttadır. Bu yüzden geniş açıda tutulma ve buluşma olduğundan sıkı görünür; olay listesi bu anlara dar açıyla gider.
-- **Arazi** (sahibi: "Araziye de böyle mümkünse basit 3D ortamı yansıtacak şeyler yapalım", "Yükseklik verisi ile birlikte"): bakılan yerin
-  210 km çevresi. Veriden: yükseklik (`yukseklik.png`, düşey abartma yok, eğrilik ve kırılma dahil), kıyı ve renk (`gorunum.png`), ağaç
-  türü, sıklığı ve taşlılık (`gorunum_veri.png`: doğal örtü, bitki yapısı, yer şekli), o ayın karı (`kar_*.png`). Pikselin (~3,7 km)
-  altı VARSAYIM: tepecikler (genlik yer şekline göre 4 ile 380 m, 150 m ile 6 km arasında kademeli), tek tek bitki ve taşlar rastgele;
-  ağaçlar boylarının 6 katından yakına konmaz, göğün önü açık kalsın diye. "Yüksel" bakışı 300 m yukarı alır. Dağın ardındaki ay
-  gerçekten kapanır; doğuş ve batış saatleri düz ufka göredir. Sınama: 38,98°K 15,31°D'de kuzey ufku 4,7°, ham pikselden 4,6°.
+- **Arazi** (sahibi: "Araziye de böyle mümkünse basit 3D ortamı yansıtacak şeyler yapalım", "Yükseklik verisi ile birlikte"; 25 Aralık'ta
+  baştan yazıldı: "daha güzel yapmak istiyorum.. şuanki çok basit ve ruhsuz ve bence ayırt edilemez", "Bunları görünüm katmanınin detaylı
+  kısmından ince yükseklik verisi ile birleştirerek çeksen daha iyi olur"): bakılan yerin 210 km çevresi. Üç dosya: `arazi.js` (zemin, ışık,
+  yerleşim), `arazi_tur.js` (70 görünüm türünün her biri için yer ve kaya rengi, bitki listesi, sıklık, yer biçimi), `arazi_doku.js` (39
+  bitki ve taş resmi, 4 bulut, gürültü; telefonda bir kez boyanır, hazır görsel yok).
+  **Veriden:** yükseklik (`yukseklik.png`, ~2,5 km; sahibin 16k haritası ~3,15 km olduğundan daha incesi yok; düşey abartma yok, eğrilik ve
+  kırılma dahil), kıyı, ayrıntılı tür, örtü ve bitki yapısı, yüzey çökeli (`gorunum_veri.png`), nehirlerin yeri ve debisi (`su.json`), göller
+  (`su_doku.png`), o ayın karı (`kar_*.png`). Yükseklik verisinin yerel engebesi tepeciklerin boyunu belirler; komşu türler birbirine
+  kayarak geçer.
+  **VARSAYIM:** pikselin altındaki her şey: mesa, kanyon, fiyort, volkan konisi, karst kulesi, obruk, basamak, moren, kumul, gölet gibi
+  biçimler türün tarifinden üretilir, gerçek yerleri yoktur; bitki türleri ve boyları; nehrin eni (4,5 √debi m); ılıman ormanın 32 derecenin
+  ötesinde yaprak dökmesi; bulutlar (yağışlı türde çok, çölde az). Bakılan nokta küçük bir tümseğin üstünde, kanyon ve fiyortta vadi
+  kenarındadır; kartta yazan rakım veridir. "Yüksel" bakışı 300 m yukarı alır. Dağın ardındaki ay gerçekten kapanır; doğuş ve batış
+  saatleri düz ufka göredir. Zemin eskisinden pahalı: yavaş telefonda çözünürlüğü kendiliğinden 1,5 → 1 → 0,75 iner (`olc`).
 - **Tutulma yolu** (sahibi: "Tutulmayi yap"): karttaki "Tutulma yolları" ya da olay listesindeki "Haritada". Turuncu şerit büyük ayın tam
   (halkalıda ters) gölgesinin yolu, en az 2,4 px çizilir (gölgenin çapı ilk 14 tutulmada en çok ~90 km); eğriler Güneş yüzeyinin örtülen payı,
   kesikli çizgi görünme sınırı, kararma örtülmeyle artar; "Gölge" sürgüsü gölgeyi yürütür. Dokunuş bakılan yeri seçer, saatler o

@@ -21,6 +21,9 @@ Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   tutulmalar, zaman kadranı ve akış hızı, uzay görünümü (`uzay.js`), atlas verisinden 3B zemin (`arazi.js`). Yöntem
   `uretim/gok/README.md`, arayüz ve sahibinin istekleri `uygulama/README.md`. Denenmedi: gerçek
   telefonda dokunuş ve akıcılık. Sahibinin kararı: ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
+- **Gök kipinin zemini yeniden** (25 Aralık, dal `claude/sharp-planck-w1fupv`, main'de değil): 70 görünüm türünün her biri kendi sahnesiyle
+  (`arazi_tur.js`), gerçek nehir ve göllerle, gölge, bulut, mevsim ve karla. Neyin veri neyin varsayım olduğu `uygulama/README.md` →
+  "Arazi". Denenmedi: gerçek telefonda akıcılık.
 - **Gök olayları haritada** (23 Aralık; `tutulma.js`; karttaki "Tutulma yolları" ya da olay listesindeki "Haritada"): güneş tutulmasının
   yolu, örtülme eğrileri, yürüyen gölge; ay tutulması ve üç ayın buluşması nereden görünür; "En iyi yere git", "Buradan izle". Yalnız
   büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok, ortalama 4000 yılda bir; olay
