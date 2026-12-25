@@ -214,7 +214,7 @@ function kur(cv, R, haber){
     gl.disable(gl.BLEND); gl.useProgram(U.p); gl.uniform1f(U.zaman, s.zaman); gl.uniform1i(U.gur, 0); gl.uniform1f(U.kis, yp[1]); gl.uniform1f(U.goz2, hazir.D.goz); gl.uniform2f(U.kose, hazir.kose[0], hazir.kose[1]); gl.bindVertexArray(hazir.vao);
     // yalnız görüş alanındaki yön dilimleri; ekranın altı ayak dibine yakınsa hepsi
     const dl = hazir.say/(NA/DIL), ac = DIL*360/NA; let bas = -1; for(let q=0;q<=NA/DIL;q++){ const f = Math.abs(((q+.5)*ac-s.az+540)%360-180), g = q < NA/DIL && f < s.yanAci+ac/2+3; if(g && bas < 0) bas = q; if(!g && bas >= 0){ gl.drawElements(gl.TRIANGLES, (q-bas)*dl, gl.UNSIGNED_INT, bas*dl*4); bas = -1; } }
-    gl.enable(gl.BLEND); gl.depthMask(false); if(hazir.bit.say){ gl.bindVertexArray(hazir.bit.vao); const gg = gun ? .62*g*ys(1, 8, s.GA) : .30*s.ayPay*ys(4, 14, s.ayAl)*ys(-2, -9, s.GA); if(gg > .02){ gl.useProgram(UG.p); gl.uniform1f(UG.golge, gg); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hazir.bit.say); }
+    gl.enable(gl.BLEND); gl.depthMask(false); if(hazir.bit.say){ gl.bindVertexArray(hazir.bit.vao); const gg = gun ? .62*g*ys(1, 8, s.GA) : .30*s.ayPay*ys(4, 14, s.ayAl)*ys(-2, -9, s.GA); if(gg > .02 && !s.hafif){ gl.useProgram(UG.p); gl.uniform1f(UG.golge, gg); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hazir.bit.say); }
       gl.useProgram(UB.p); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hazir.bit.say); } gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); return true; }
   return {kurYer, karAl, ciz, surum: () => sur, hazir: () => !!hazir, rakim: () => hazir ? hazir.rakim : null,
     // bakış yüksekliği değişince arazinin ufku yeniden bulunur

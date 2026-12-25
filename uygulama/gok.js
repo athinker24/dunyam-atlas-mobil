@@ -90,7 +90,7 @@ function ciz(){
   // kamera durgunken zemin saniyede en çok ~8 kez yenilenir: ışık yavaş değişir, tuval son halini korur
   const im = [az, al, fov, W, HH, cx, cy, dpr, yuk, arazi && arazi.surum()].join(), z = performance.now(), taze = arazi && arazi.hazir() && im === araziIm && z-araziZ < 120;
   if(taze){ clearTimeout(araziS); araziS = setTimeout(() => { if(acik && !uzayda) iste(); }, 140); } else { clearTimeout(araziS); araziIm = im; araziZ = z; }
-  if(!taze && (!arazi || !arazi.ciz({goz: yuk, az, yanAci: yanAci(alt), F, cx, cy, c0, r0, u0, W, HH, gunes: yv(3), ay: yv(2), ayAl: g[2].al, ayPay: ayIsik, GA, tepe, ufuk, pay, alt, zaman: (t*2000)%400}))) yerCiz(GA, pay);
+  if(!taze && (!arazi || !arazi.ciz({hafif: ADPR < .6, goz: yuk, az, yanAci: yanAci(alt), F, cx, cy, c0, r0, u0, W, HH, gunes: yv(3), ay: yv(2), ayAl: g[2].al, ayPay: ayIsik, GA, tepe, ufuk, pay, alt, zaman: (t*2000)%400}))) yerCiz(GA, pay);
   yonYaz(); etiketle(g, yerler); }
 // ekran kenarının bakış yönünden en çok kaç derece yana açıldığı (arazi dilimlerini ayıklamak için)
 function yanAci(alt){ if(alt < -62 || al > 60) return 180; let en = 0; for(const x of [0, W]) for(let j=0;j<=8;j++){ const X = (x-cx)/F/2, Y_ = (cy-HH*j/8)/F/2, q = X*X+Y_*Y_, d = [0,1,2].map(k => ((1-q)*c0[k]+2*X*r0[k]+2*Y_*u0[k])/(1+q)); if(d[2] > .35) continue; en = Math.max(en, Math.abs((Math.atan2(d[0], d[1])/RAD-az+900)%360-180)); } return en || 180; }
@@ -221,19 +221,21 @@ let yaziZ = 0, yaziS = 0;
 function altYazi(){ kadranCiz(); clearTimeout(yaziS); if(performance.now()-yaziZ > 95){ yaziZ = performance.now(); yaz(); } else yaziS = setTimeout(() => { if(acik){ yaziZ = performance.now(); yaz(); } }, 100); }
 // kareler uzun süre yavaşsa çözünürlük bir basamak iner (akıcılık netlikten önce)
 let kareSay = 0, ADPR = 1.5, DPR = 2, olcS = [], olcOn = 0;
-function olc(z){ const d = z-olcOn; olcOn = z; if(d <= 0 || d > 400){ olcS = []; return; } olcS.push(d); if(olcS.length < 24) return; const o = olcS.sort((a, b) => a-b)[12]; olcS = []; if(o > 27 && ADPR > .75 && !uzayda){ ADPR = ADPR > 1 ? 1 : .75; boyutla(); } else if(o > 27 && DPR > 1.25){ DPR = DPR > 1.6 ? 1.5 : 1.25; boyutla(); } }
+// olcOn yalnız ardışık akan karelerde dolu: kare ne kadar uzun sürerse sürsün sayılır (25 Aralık: 400 ms üstü atılıyordu, en yavaş cihaz hiç inmiyordu)
+function olc(z){ const d = olcOn ? z-olcOn : 0; olcOn = z; if(d <= 0) return; olcS.push(d); const cok = olcS.length === 4 && Math.min(...olcS) > 70; if(olcS.length < 24 && !cok) return; const o = olcS.sort((a, b) => a-b)[olcS.length>>1]; olcS = []; if(o <= 27) return;
+  const su = Math.min(dpr, ADPR), alt = uzayda ? 0 : [1, .75, .5].find(v => v < su-.01 && (v > .5 || o > 45)); if(alt){ ADPR = alt; boyutla(); } else if(DPR > 1.25){ DPR = DPR > 1.6 ? 1.5 : 1.25; boyutla(); } }
 function kare(z){ raf = 0; if(!acik) return; const dt = Math.max(0, Math.min(60, z-sonKare)); sonKare = z; let canli = false;
   if(gecis){ const w = Math.min(1, (z-gecis.b)/gecis.sure), e = 1-Math.pow(1-Math.max(0, w), 3); az = gecis.az0+gecis.daz*e; al = gecis.al0+(gecis.al1-gecis.al0)*e; fov = Math.exp(Math.log(gecis.f0)+(Math.log(gecis.f1)-Math.log(gecis.f0))*e); kirli = true; if(w >= 1){ const b = gecis.bitti; gecis = null; if(b) b(); } canli = true; }
   if(akis){ if(akis.tur === "zaman"){ kaydir(akis.v*dt); akis.v *= Math.exp(-dt/380); if(Math.abs(akis.v) < .012) akis = null; } else if(akis.tur === "yasla"){ const d = Math.round(gunKay)-gunKay; gunKay += d*Math.min(1, dt/70); if(Math.abs(d) < .01){ gunKay = Math.round(gunKay); gunKoy(); akis = null; } kirli = true; } else { bakis(akis.x*dt, akis.y*dt); const k = Math.exp(-dt/260); akis.x *= k; akis.y *= k; if(Math.hypot(akis.x, akis.y) < .02) akis = null; } if(!akis && olcek === "gun" && !oynar && gunKay%1) akis = {tur: "yasla"}; canli = true; }
   kareSay++;
   if(oynar){ const g = dt/1000*hiz*BIRIM[olcek]; if(olcek !== "gun") zamanAl(t+g); else if(uzayda) kaydir(-g*gunPx()); else { gunBas += g; const k = Math.floor(gunBas); if(k){ gunBas -= k; zamanAl(t+k); } } H.hazirla(t+91); if(t >= H.son-1.01) dur(); canli = true; }
   if(uzayda && uzay.adim(z)) kirli = canli = true;
-  if(uzayda){ if(kirli){ kirli = false; uzay.ciz(C, {t: an(), n, W, HH, cx, cy, dpr, secili, dar: HH < 520, notY: Math.max(HH*.17, 132), hizli: oynar && olcek === "gun" && hiz > 2}); altYazi(); } if(canli) olc(z); if(canli) iste(true); return; }
+  if(uzayda){ if(kirli){ kirli = false; uzay.ciz(C, {t: an(), n, W, HH, cx, cy, dpr, secili, dar: HH < 520, notY: Math.max(HH*.17, 132), hizli: oynar && olcek === "gun" && hiz > 2}); altYazi(); } if(canli) olc(z); else olcOn = 0; if(canli) iste(true); return; }
   if(yuk !== yukH && !uzayda){ const f = az_.matches ? 1 : 1-Math.exp(-dt/260); yuk += (yukH-yuk)*f; if(Math.abs(yukH-yuk) < 1) yuk = yukH; kirli = canli = true; }
   if(izle !== false && H.gorunen(izle, t, n).al < -.8){ const i = izle; izle = false; ayaGit(i, 60); canli = true; }
   if(izle !== false){ const q = H.gorunen(izle, t, n); az = q.az; al = sik(1, 88, q.al); }
   if(kirli){ kirli = false; ciz(); altYazi(); }
-  if(canli) olc(z);
+  if(canli) olc(z); else olcOn = 0;
   if(canli) iste(true); }
 function bakis(dx, dy){ if(uzayda){ uzay.cevir(dx, dy); kirli = true; return; } az = (az-dx/F/RAD/Math.max(.2, Math.cos(al*RAD))+360)%360; al = sik(1, 88, al+dy/F/RAD); kirli = true; }
 function kaydir(dx){ if(olcek !== "gun") zamanAl(t-dx/gunPx()); else { gunKay -= dx/gunPx(); if(Math.abs(gunKay) >= 1){ const k = Math.trunc(gunKay), z = sik(.001, H.son-1.001, t+k); if(z === t+k) gunKay -= k; else gunKay = 0; t = z; } } kirli = true; iste(); }
