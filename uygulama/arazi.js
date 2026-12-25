@@ -36,9 +36,9 @@ void main(){if(vz<-.9)discard;float d=length(P);vec3 n=normalize(N),v=-P/d,c;vec
   if(buz>.02){float ds=dot(q,vec2(.45,.89))+(b.r-.5)*14.;eg+=vec2(.45,.89)*(smoothstep(.3,.8,a.r*.4+b.r*.6)-.5)*.5*buz*wb;c=mix(c,vec3(.36,.58,.74),buz*smoothstep(.56,.80,e.r*.6+f.r*.4)*.55);}
   float or=T.a*smoothstep(140.,1000.,d);if(or>.01){float y1=texture(gur,q/mix(38.,61.,smoothstep(500.,1500.,d))).a,y2=e.a;c=mix(c,T.rgb*(.22+1.25*mix(y1,y2,smoothstep(2500.,12000.,d))+.5*(f.r-.5)),or);eg=mix(eg,(texture(gur,q/88.).gb-.5)*1.7*exp(-d/14000.)+(f.gb-.5)*.5,or);}
   c=mix(c,dot(c,vec3(.4,.5,.1))*vec3(1.42,1.12,.68),kis*.62*(1.-kum)*(1.-buz));
-  float kk=smoothstep(.30,.62,kaya+(e.r-.5)*.35+(f.r-.5)*.3);vec3 ky=W.rgb*(.62+.55*e.r+.40*f.r)*(.74+.52*texture(gur,vec2((q.x+q.y)/900.,P.z/75.)).r);
+  float kk=smoothstep(.30,.62,kaya+(e.r-.5)*.35+(f.r-.5)*.3);if(kk>.004){vec3 ky=W.rgb*(.62+.55*e.r+.40*f.r)*(.74+.52*texture(gur,vec2((q.x+q.y)/900.,P.z/75.)).r);
   if(W.a>.01){float zz=P.z+goz2+(e.r-.5)*7.,b1=texture(gur,vec2(.37,zz/310.)).r,b2=texture(gur,vec2(.71,zz/83.)).r;ky*=mix(vec3(1),mix(vec3(.62,.50,.48),vec3(1.42,1.40,1.34),smoothstep(.30,.70,b1*.55+b2*.45)),W.a);}
-  c=mix(c,ky,kk*(1.-kum*.7));
+  c=mix(c,ky,kk*(1.-kum*.7));}
   n=normalize(vec3(n.xy-eg*(1.+.8*kk),n.z));
   float sn=smoothstep(.36,.60,S+x*.55+(n.z-.86)*.7);c=mix(c,vec3(.80,.86,.93),sn*(1.-.85*smoothstep(.55,.95,kk*(1.35-n.z))));
   float g=max(dot(n,isikYon),0.);vec3 am=ortam*(.52+.48*n.z)*mix(vec3(1),vec3(1.0,.95,.88),1.-n.z)+isikRenk*.055;
@@ -46,12 +46,12 @@ void main(){if(vz<-.9)discard;float d=length(P);vec3 n=normalize(N),v=-P/d,c;vec
  cik=vec4(ton(c),1);}`;
 /* resim: y = yer (3) + boy, b = en oranı, hücre, tohum, tür; k = renk çarpanı, eğim (2) */
 const VBAS = `#version 300 es
-precision highp float;in vec2 p;in vec4 y;in vec4 b;in vec3 k;in vec2 eg;uniform vec2 yaprak;/* güz, çıplak */uniform float karli;
+precision highp float;in vec2 p;in vec4 y;in vec4 b;in vec3 k;in vec2 eg;uniform vec4 kutu[48];/* resmin dolu dikdörtgeni */uniform vec2 yaprak;/* güz, çıplak */uniform float karli;
 vec2 hucre(float h,vec2 u){return h>31.5&&h<39.5?vec2(((h-32.)*512.+3.+u.x*506.)/2048.,(1024.+3.+(1.-u.y)*250.)/1536.):vec2((mod(h,8.)*256.+3.+u.x*250.)/2048.,(floor(h/8.)*256.+3.+(1.-u.y)*250.)/1536.);}
 float hc(){return b.w>.5&&b.w<1.5&&fract(b.z*7.3)<yaprak.y?${NO.ciplak}.+step(.5,fract(b.z*31.7)):b.y;}`;
 const VB = VBAS+`out vec2 uv,st;out vec3 K,R,V;out float d,tur,guz;${ORTAK}
-void main(){vec3 P=y.xyz-vec3(0,0,goz),D=normalize(P);R=normalize(vec3(D.y,-D.x,0));vec3 U=normalize(vec3(0,0,1)-D*D.z*.85);float s=fract(b.z*3.7)<.5?-1.:1.;P+=R*(p.x-.5)*y.w*b.x+U*(p.y*1.0-.022)*y.w;
- uv=hucre(hc(),vec2(s>0.?p.x:1.-p.x,p.y));st=vec2(p.x*2.-1.,p.y);K=k*k;V=D;tur=b.w;guz=(b.w>.5&&b.w<1.5)?clamp(yaprak.x*1.5-fract(b.z*7.3)*.7,0.,1.)*(.6+.4*fract(b.z*17.)):0.;d=length(P);gl_Position=dot(normalize(y.xyz-vec3(0,0,goz)),c0)<-.35||(b.w>3.5&&fract(b.z*5.1)*.8<karli-.12)?vec4(2,2,2,1):izdus(P);}`;
+void main(){vec3 P=y.xyz-vec3(0,0,goz),D=normalize(P);R=normalize(vec3(D.y,-D.x,0));vec3 U=normalize(vec3(0,0,1)-D*D.z*.85);float s=fract(b.z*3.7)<.5?-1.:1.,h=hc();vec4 q=kutu[int(h+.5)];vec2 a=mix(q.xy,q.zw,p),m=vec2(s>0.?a.x:1.-a.x,a.y);P+=R*(m.x-.5)*y.w*b.x+U*(m.y-.022)*y.w;
+ uv=hucre(h,a);st=vec2(m.x*2.-1.,m.y);K=k*k;V=D;tur=b.w;guz=(b.w>.5&&b.w<1.5)?clamp(yaprak.x*1.5-fract(b.z*7.3)*.7,0.,1.)*(.6+.4*fract(b.z*17.)):0.;d=length(P);gl_Position=dot(normalize(y.xyz-vec3(0,0,goz)),c0)<-.35||(b.w>3.5&&fract(b.z*5.1)*.8<karli-.12)?vec4(2,2,2,1):izdus(P);}`;
 const FB = `#version 300 es
 precision highp float;in vec2 uv,st;in vec3 K,R,V;in float d,tur,guz;uniform sampler2D res;uniform float karli,gor,kis;${ISIK}
 void main(){if(vz<-.9)discard;vec4 t=texture(res,uv);float a=t.a;if(a<.02)discard;vec3 c=t.rgb/a;float l=dot(c,vec3(.33));c*=c;
@@ -63,8 +63,8 @@ void main(){if(vz<-.9)discard;vec4 t=texture(res,uv);float a=t.a;if(a<.02)discar
  c*=ortam*mix(.55,1.10,st.y)*(.85+.15*n.z)+isikRenk*(gi*.95+ar*.55*(.3+l));c=pus(c,d,V);
  a=clamp((a-.12)*(1.25+min(d/500.,1.)),0.,1.);cik=vec4(ton(c)*a,a);}`;
 const VG = VBAS+`out vec2 uv,st;out float guc;uniform vec3 isikYon;${ORTAK}
-void main(){vec2 S=-normalize(isikYon.xy+1e-5),Q=vec2(S.y,-S.x);float u=y.w*clamp(length(isikYon.xy)/max(isikYon.z,.05),.25,3.2);u=min(u,.42*length(y.xy));vec2 e=Q*(p.x-.5)*y.w*b.x+S*(p.y*1.06-.06)*u;vec3 P=y.xyz+vec3(e,clamp(dot(e,clamp(eg,-.35,.35)),-12.,1.6)+.03)-vec3(0,0,goz);float d=length(P);P*=1.-.004-min(.02,d*2e-5);
- uv=hucre(hc(),p);st=p;guc=b.w>2.5?0.:exp(-d/900.);gl_Position=guc<.05||dot(normalize(y.xyz-vec3(0,0,goz)),c0)<.1?vec4(2,2,2,1):izdus(P);}`;
+void main(){float h=hc();vec4 z=kutu[int(h+.5)];vec2 p1=p;{vec2 p=mix(z.xy,z.zw,p1);vec2 S=-normalize(isikYon.xy+1e-5),Q=vec2(S.y,-S.x);float u=y.w*clamp(length(isikYon.xy)/max(isikYon.z,.05),.25,3.2);u=min(u,.42*length(y.xy));vec2 e=Q*(p.x-.5)*y.w*b.x+S*(p.y*1.06-.06)*u;vec3 P=y.xyz+vec3(e,clamp(dot(e,clamp(eg,-.35,.35)),-12.,1.6)+.03)-vec3(0,0,goz);float d=length(P);P*=1.-.004-min(.02,d*2e-5);
+ uv=hucre(h,p);st=p;guc=b.w>2.5?0.:exp(-d/900.);gl_Position=guc<.05||dot(normalize(y.xyz-vec3(0,0,goz)),c0)<.1?vec4(2,2,2,1):izdus(P);}}`;
 const FG = `#version 300 es
 precision highp float;in vec2 uv,st;in float guc,vz;uniform sampler2D res;uniform float golge;out vec4 cik;
 void main(){if(vz<.36)discard;float a=texture(res,uv,1.5+2.*st.y).a*golge*guc*(1.-.35*st.y);cik=vec4(vec3(.02,.03,.06)*a,a);}`;
@@ -98,13 +98,17 @@ function kur(cv, R, haber){
   let sur = 0, U = {}, UB = {}, UG = {}, hazir = null, no = 0, kayip = false, temiz = false, kare = null, resim = null, gurT = null, doku = null; const dosya = {}, RM = R*1000;
   const prog = (v, f, u, a) => { const p = gl.createProgram(); for(const [t, k] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]){ const s = gl.createShader(t); gl.shaderSource(s, k); gl.compileShader(s); if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s) || "gölgelendirici"); gl.attachShader(p, s); } a.forEach((q, i) => gl.bindAttribLocation(p, i, q)); gl.linkProgram(p); if(!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || "bağlanamadı"); const O = {p}; for(const q of u) O[q] = gl.getUniformLocation(p, q); return O; };
   const GEN = ["c0","r0","u0","ekr","boy","isikYon","isikRenk","ortam","ufuk","tepe","sis","goz"];
-  function basla(){ U = prog(VS, FS, [...GEN, "zaman", "kose", "gur", "kis", "goz2"], ["p","n","r","kar","t","o","w"]); UB = prog(VB, FB, [...GEN, "res", "karli", "gor", "yaprak", "kis"], ["p","y","b","k","eg"]); UG = prog(VG, FG, [...GEN, "res", "golge", "yaprak"], ["p","y","b","k","eg"]); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); kare = tampon(new Float32Array([0,0, 1,0, 0,1, 1,1])); if(doku) dokuYukle(); }
+  // discard'lı gölgelendiricide ekran kartı örtülen parçayı boyamadan eleyemez: yalnız bakışın arkasına uzanan karelerde (UA) kullanılır
+  let U0 = null, UA = null; const zeminP = f => prog(VS, f, [...GEN, "zaman", "kose", "gur", "kis", "goz2"], ["p","n","r","kar","t","o","w"]);
+  function basla(){ UA = null; U0 = U = zeminP(FS.replace("if(vz<-.9)discard;", "")); UB = prog(VB, FB, [...GEN, "res", "karli", "gor", "yaprak", "kis", "kutu"], ["p","y","b","k","eg"]); UG = prog(VG, FG, [...GEN, "res", "golge", "yaprak", "kutu"], ["p","y","b","k","eg"]); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); kare = tampon(new Float32Array([0,0, 1,0, 0,1, 1,1])); if(doku) dokuYukle(); }
   function dokuYukle(){ const an = gl.getExtension("EXT_texture_filter_anisotropic"), T = (u, f) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0+u); gl.bindTexture(gl.TEXTURE_2D, t); f(); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
     gurT = T(0, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, doku.g.n, doku.g.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, doku.g.d)); if(an) gl.texParameteri(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(2, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-    resim = T(1, () => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, doku.cv); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 5); gl.activeTexture(gl.TEXTURE0); }
+    resim = T(1, () => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, doku.cv); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 5); gl.activeTexture(gl.TEXTURE0); for(const O of [UB, UG]){ gl.useProgram(O.p); gl.uniform4fv(O.kutu, doku.kutu); } }
   // üreteci 7 ms'lik dilimlerle koşturur
-  const kos = (g, gecerli) => new Promise(ok => { const f = () => { if(!gecerli()) return ok(null); const t0 = performance.now(); let r; do r = g.next(); while(!r.done && performance.now()-t0 < 7); if(r.done) ok(r.value); else setTimeout(f, 0); }; f(); });
-  let dokuIs = null; const dokuAl = () => dokuIs || (dokuIs = kos(D_.uret(), () => true).then(d => { doku = d; if(!kayip) dokuYukle(); }));
+  // dilimler arası MessageChannel: setTimeout 4 ms bekletiyordu, kurulumun üçte biri boş geçiyordu
+  const sira = [], kapi = new MessageChannel(); kapi.port1.onmessage = () => { const f = sira.shift(); if(f) f(); };
+  const kos = (g, gecerli) => new Promise(ok => { const f = () => { if(!gecerli()) return ok(null); const t0 = performance.now(); let r; do r = g.next(); while(!r.done && performance.now()-t0 < 7); if(r.done) ok(r.value); else { sira.push(f); kapi.port2.postMessage(0); } }; f(); });
+  let dokuIs = null; const dokuAl = () => dokuIs || (dokuIs = D_.oku().then(d => d || kos(D_.uret(), () => true).then(q => { setTimeout(() => D_.yaz(q), 3000); return q; })).then(d => { doku = d; if(!kayip) dokuYukle(); }));
   basla(); cv.addEventListener("webglcontextlost", e => { e.preventDefault(); kayip = true; }); cv.addEventListener("webglcontextrestored", () => { kayip = false; basla(); const h = hazir; hazir = null; if(h) kurYer(h.n, h.ay, h.sinir, h.ust); });
 
   /* --- veri: yalnız çevredeki pencere çözülür, ana iş parçacığının dışında --- */
@@ -142,8 +146,10 @@ function kur(cv, R, haber){
     // bir noktanın yüksekliği, suyu
     const C_ = {g, hs, kx, ky, a: 1, nehir: false, vadi: {}}, tk = new Int32Array(9), ta = new Float64Array(9);
     // en yakın gerçek nehir: yatağa uzaklık - yarı en
-    const nehir = (E, N) => { let en = 1e9; const e = E+90*g(E, N, 700, 81)+22*g(E, N, 160, 82), m = N+90*g(E, N, 700, 83)+22*g(E, N, 160, 84); for(const [x, y, dx, dy, w] of NH){ const t = kis_(0, 1, ((e-x)*dx+(m-y)*dy)/(dx*dx+dy*dy+1e-6)), d = Math.hypot(e-x-t*dx, m-y-t*dy)-w; if(d < en) en = d; } return en; };
+    const nehir = (E, N, L = NH) => { let en = 1e9; const e = E+90*g(E, N, 700, 81)+22*g(E, N, 160, 82), m = N+90*g(E, N, 700, 83)+22*g(E, N, 160, 84); for(const [x, y, dx, dy, w] of L){ const t = kis_(0, 1, ((e-x)*dx+(m-y)*dy)/(dx*dx+dy*dy+1e-6)), d = Math.hypot(e-x-t*dx, m-y-t*dy)-w; if(d < en) en = d; } return en; };
     C_.nehir = NH.length > 0 && nehir(0, 0) < 5000; if(suda || nehir(0, 0) < 12) NH = NH.filter(() => false);   // bakılan yer yatağın içindeyse nehir çizilmez
+    // 3 km'lik gözler: noktaya 900 m'den yakın olabilecek parçalar (kıvrım payı 112 m). Uzaktaki nokta hiç parça taramaz
+    const GOZ_ = 3000, gozler = new Map(), ga = (x, y) => (x+64)*128+y+64; for(const q of NH){ const [x, y, dx, dy, w] = q, m = 900+115+w, y0 = Math.floor((Math.min(y, y+dy)-m)/GOZ_), y1 = Math.floor((Math.max(y, y+dy)+m)/GOZ_), x1 = Math.floor((Math.max(x, x+dx)+m)/GOZ_); for(let i=Math.floor((Math.min(x, x+dx)-m)/GOZ_);i<=x1;i++) for(let j=y0;j<=y1;j++){ if(Math.abs(i) > 60 || Math.abs(j) > 60) continue; const k = ga(i, j), L = gozler.get(k); if(L) L.push(q); else gozler.set(k, [q]); } }
     const golG = SU.d, golde = (lo, la) => { const x = SU.x(lo), y = SU.y(la), i = Math.floor(x), j = Math.floor(y), u = x-i, v = y-j, f = (p, q) => golG[4*(kis_(0, SU.H-1, j+q)*SU.W+kis_(0, SU.W-1, i+p))+1]; return ((f(0, 0)*(1-u)+f(1, 0)*u)*(1-v)+(f(0, 1)*(1-u)+f(1, 1)*u)*v-128)/16; };
     function yer(E, N){ const r = Math.hypot(E, N), w = 1700*ys(300, 7000, r), [lo, la] = LL(E+w*g(E, N, 5200, 1), N+w*g(E, N, 5200, 2)), gx = G.x(lo), gy = G.y(la), a = duz(al_, G.W, G.H, gx, gy); let b = dik(h1, Y.W, Y.H, Y.x(lo), Y.y(la));
       if(a < .5) return {h: b < 45 ? 0 : b, su: 1, gx, gy, a, sig: 0, kaya: 0, bk: 0, orman: 0, col: 0};
@@ -152,7 +158,7 @@ function kur(cv, R, haber){
       // çevredeki 3 x 3 pikselin türleri, B-eğrisi ağırlığıyla: biçimler birbirine kayarak geçer
       const i = Math.round(gx), j = Math.round(gy), u = gx-i, v = gy-j; let ns = 0; for(let q=-1;q<=1;q++){ const wy = q ? .5*(.5+q*v)*(.5+q*v) : .75-v*v; for(let p=-1;p<=1;p++){ const I = kis_(0, G.H-1, j+q)*G.W+kis_(0, G.W-1, i+p); if(!al_[I]) continue; const w = wy*(p ? .5*(.5+p*u)*(.5+p*u) : .75-u*u), tt = V.d[4*I]; let k = 0; while(k < ns && tk[k] !== tt) k++; if(k === ns){ tk[k] = tt; ta[k] = 0; ns++; } ta[k] += w; } }
       for(let k=0;k<ns;k++){ const D = TURLER[tk[k]], w = ta[k]; if(!D || !D.b || w < .03) continue; const y = {h: 0, t: 0, sd: -1, sig: 0, kaya: 0, bk: 0, boya: null, orman: 0, col: 0}; for(const f of D.b) f(y, E, N, r, C_); x.h += w*(y.h+y.t); x.kaya += w*y.kaya; x.orman += w*y.orman; const z = y.sd-(1-ys(.45, .75, w)); if(z > x.sd){ x.sd = z; x.sig = y.sig; } if(y.bk*w > x.bk){ x.bk = y.bk*w; x.boya = y.boya; x.col = y.col*w; } }
-      if(NH.length && r < 5e4){ const d = nehir(E, N); if(d < 900){ x.h = x.h*ys(10, 260, d)-9*(1-ys(0, 420, d)); x.orman = Math.max(x.orman, (1-ys(60, 130, d))*.8); const z = -d/45; if(z > x.sd){ x.sd = Math.min(1, z); x.sig = 1; } } }
+      if(NH.length && r < 5e4){ const L = gozler.get(ga(Math.floor(E/GOZ_), Math.floor(N/GOZ_))), d = L ? nehir(E, N, L) : 1e9; if(d < 900){ x.h = x.h*ys(10, 260, d)-9*(1-ys(0, 420, d)); x.orman = Math.max(x.orman, (1-ys(60, 130, d))*.8); const z = -d/45; if(z > x.sd){ x.sd = Math.min(1, z); x.sig = 1; } } }
       const gl_ = golde(lo, la); if(gl_ > -.35){ const z = (gl_+.05*g(E, N, 700, 85))*2.4; if(r > 30 && z > x.sd){ x.sd = Math.min(1, z); x.sig = 0; } x.h *= ys(.0, -.3, gl_); }
       const su = x.sd > 0 ? 1 : 0, tm = tumsek ? tumsek*(1-ys(12, tumsek > 30 ? 330 : 560, r))*(1+.22*g(E, N, 90, 14))*c : 0;
       return {ham: b, h: Math.max(.8, b*(.25+.75*c))+tm+((su ? 0 : 1)*(.55*g(E, N, 31, 11)*ys(8, 60, r)+.10*g(E, N, 6, 12))+x.h+q*G0*s*.85*(sulak0 ? .3 : 1))*c, su, gx, gy, a: Math.min(a, .5-x.sd*.9), sig: su ? x.sig : 0, kaya: x.kaya, bk: x.bk, boya: x.boya, orman: x.orman, col: x.col}; }
@@ -209,6 +215,7 @@ function kur(cv, R, haber){
       , gun = s.GA > -1, g = ys(-1, 12, s.GA)*(1-s.pay), sari = ys(0, 24, s.GA), aci = gun ? s.gunes : s.ay;
     const isik = gun ? [1.75*g, 1.75*g*(.46+.48*sari), 1.75*g*(.18+.64*sari)] : [.042, .052, .072].map(q => q*1.3*s.ayPay*ys(0, 12, s.ayAl)*ys(-2, -9, s.GA)), uf = r(s.ufuk), tp = r(s.tepe), gk = .10+.90*ys(-10, 8, s.GA)*(1-.8*s.pay), ort = [0,1,2].map(i => (.55*uf[i]+.45*tp[i])*[1.05,.98,.90][i]*gk+[.0065, .0090, .0140][i]*(1+1.2*s.ayPay*ys(0, 12, s.ayAl)));
     const kat = ys(32, 44, Math.abs(hazir.n.lat)), ay = ((hazir.ay < 0 ? 5 : hazir.ay)+(hazir.n.lat < 0 ? 6 : 0))%12, yp = [GUZ[ay]*kat, CIP[ay]*kat];
+    { const e = Math.min(180, s.yanAci+DIL*180/NA+4+DIL*180/NA)*RAD, sn = s.c0[2], ca = Math.cos(e), k = Math.sqrt(Math.max(0, 1-sn*sn)); U = Math.max(Math.abs(sn), ca < 0 ? Math.hypot(sn, k*ca) : 0) < .88 ? U0 : UA || (UA = zeminP(FS)); }
     for(const O of [U, UB, UG]){ gl.useProgram(O.p); gl.uniform3fv(O.c0, s.c0); gl.uniform3fv(O.r0, s.r0); gl.uniform3fv(O.u0, s.u0); gl.uniform4f(O.ekr, s.F, s.cx, s.cy, 0); gl.uniform2f(O.boy, s.W, s.HH); gl.uniform3fv(O.isikYon, aci); gl.uniform3fv(O.isikRenk, isik); gl.uniform3fv(O.ortam, ort); gl.uniform3fv(O.ufuk, uf); gl.uniform3fv(O.tepe, tp); gl.uniform1f(O.sis, hazir.D.pus); gl.uniform1f(O.goz, s.goz); if(O.res) gl.uniform1i(O.res, 1); if(O.yaprak) gl.uniform2f(O.yaprak, ...yp); }
     gl.enable(gl.BLEND); gl.useProgram(UB.p); gl.uniform1f(UB.karli, hazir.karli); gl.uniform1f(UB.kis, yp[1]); gl.uniform1f(UB.gor, gor); if(gor > 0 && hazir.blt.say){ gl.disable(gl.DEPTH_TEST); gl.uniform1f(UB.goz, 0); gl.bindVertexArray(hazir.blt.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hazir.blt.say); gl.enable(gl.DEPTH_TEST); gl.uniform1f(UB.goz, s.goz); }
     gl.disable(gl.BLEND); gl.useProgram(U.p); gl.uniform1f(U.zaman, s.zaman); gl.uniform1i(U.gur, 0); gl.uniform1f(U.kis, yp[1]); gl.uniform1f(U.goz2, hazir.D.goz); gl.uniform2f(U.kose, hazir.kose[0], hazir.kose[1]); gl.bindVertexArray(hazir.vao);

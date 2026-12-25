@@ -1,7 +1,7 @@
 /* Zeminin resimleri: ağaç, çalı, ot, taş, bulut ve gürültü dokusu. Hazır görsel dosyası yok; hepsi telefonda bir kez boyanır
    (arazi.js ister, parça parça, kare düşürmeden). Türler temsilî: atlas "ilıman orman" der, hangi ağaç olduğunu söylemez (VARSAYIM). */
 "use strict";
-(function(){
+(function kap(){
 const S = 256, TABAN = 251, PI2 = Math.PI*2;
 let tohum = 7; const R = () => { tohum = tohum+0x6D2B79F5|0; let t = Math.imul(tohum^tohum>>>15, 1|tohum); t = t+Math.imul(t^t>>>7, 61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
 const ar = (a, b) => a+(b-a)*R(), kar = (a, b, t) => a.map((q, i) => q+(b[i]-q)*t), rk = (c, a = 1) => `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`, oyna = (c, m) => { const d = ar(-m, m); return c.map(q => Math.max(0, Math.min(255, q+d+ar(-m, m)*.35))); };
@@ -81,7 +81,16 @@ function* gurultu(){ const n = 256, f = new Float32Array(n*n), kaf = new Float32
 
 // yerleşim: 0-31 bitki ve taş, 32-35 bulut (512 x 256), 40-47 ikinci bitki sırası
 // willReadFrequently: tuval işlemcide boyanır. Ekran kartında on binlerce küçük şekil kuyruğa giriyor, ilk kareyi saniyelerce bekletiyordu.
+// kutu: her resmin dolu dikdörtgeni [x0, y0, x1, y1] (hücre payı, y yukarı): kartın boş kenarları hiç çizilmez. PAY: küçültülmüş dokunun taşması için piksel
+const PAY = 10;
 function* uret(){ tohum = 7; const cv = document.createElement("canvas"); cv.width = 8*S; cv.height = 6*S; const c = cv.getContext("2d", {willReadFrequently: true}), hepsi = [...AD.map((a, i) => [a, i]), ...AD2.map((a, i) => [a, i+40])]; for(const [ad, i] of hepsi){ c.save(); c.beginPath(); c.rect((i%8)*S+1, (i>>3)*S+1, S-2, S-2); c.clip(); c.translate((i%8)*S, (i>>3)*S); const o = OLCEK[ad]; if(o){ c.translate(128, TABAN); c.scale(o, o); c.translate(-128, -TABAN); } CIZ[ad](c); c.restore(); yield; }
-  for(let i=0;i<4;i++){ c.save(); c.beginPath(); c.rect(i*512+2, 4*S+2, 508, S-4); c.clip(); c.translate(i*512, 4*S); bulut(c, 512, S, i); c.restore(); yield; } const g = yield* gurultu(); return {cv, g}; }
-window.AraziDoku = {uret, NO, AD, S, W: 8*S, H: 6*S};
+  for(let i=0;i<4;i++){ c.save(); c.beginPath(); c.rect(i*512+2, 4*S+2, 508, S-4); c.clip(); c.translate(i*512, 4*S); bulut(c, 512, S, i); c.restore(); yield; } const g = yield* gurultu(), kutu = new Float32Array(192); yield;
+  for(let h=0;h<48;h++){ const b = h > 31 && h < 40, W = b ? 512 : S, x0 = b ? (h-32)*512 : (h%8)*S, y0 = b ? 4*S : (h>>3)*S; let a = W, u = -1, q = S, w = -1; if(!b || h < 36){ const p = c.getImageData(x0, y0, W, S).data; for(let y=0;y<S;y++) for(let x=0;x<W;x++) if(p[4*(y*W+x)+3] > 2){ if(x < a) a = x; if(x > u) u = x; if(y < q) q = y; if(y > w) w = y; } }
+    if(u < 0){ a = q = 0; u = W; w = S; } const k = PAY, X = v => Math.max(0, Math.min(1, (v-3)/(W-6))), Y = v => Math.max(0, Math.min(1, 1-(v-3)/(S-6))); kutu.set([X(a-k), Y(w+1+k), X(u+1+k), Y(q-k)], 4*h); if(h%8 === 7) yield; }
+  return {cv, g, kutu}; }
+// boyanan resimler cihazda saklanır (anahtar bu dosyanın özeti: çizim değişince kendiliğinden yenilenir); saklanamazsa her açılışta boyanır
+const AD_ = "arazi-resim", OZET = (() => { let h = 5381; for(const q of String(kap)) h = Math.imul(h, 33)^q.charCodeAt(0); return (h>>>0).toString(36); })(), YOL = ad => `/${AD_}/${OZET}/${ad}`;
+async function oku(){ try{ if(!window.caches) return null; const c = await caches.open(AD_), [r, b] = await Promise.all([c.match(YOL("resim.png")), c.match(YOL("sayi.bin"))]); if(!r || !b) return null; const [cv, B] = await Promise.all([r.blob().then(q => createImageBitmap(q, {premultiplyAlpha: "premultiply", colorSpaceConversion: "none"})), b.arrayBuffer()]), n = 256; if(cv.width !== 8*S || cv.height !== 6*S || B.byteLength !== 4*n*n+768) return null; return {cv, g: {n, d: new Uint8Array(B, 0, 4*n*n)}, kutu: new Float32Array(B, 4*n*n, 192)}; }catch(e){ return null; } }
+async function yaz(D){ try{ if(!window.caches) return; const b = await new Promise(o => D.cv.toBlob(o, "image/png")); if(!b) return; const c = await caches.open(AD_); for(const k of await c.keys()) if(!k.url.includes(`/${OZET}/`)) await c.delete(k); await c.put(YOL("resim.png"), new Response(b)); await c.put(YOL("sayi.bin"), new Response(new Blob([D.g.d, D.kutu]))); }catch(e){} }
+window.AraziDoku = {uret, oku, yaz, NO, AD, S, W: 8*S, H: 6*S};
 })();

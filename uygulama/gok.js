@@ -88,9 +88,11 @@ function ciz(){
       if(G) golgeCiz(i, G, p, r); } }
   Y.setTransform(dpr, 0, 0, dpr, 0, 0); Y.clearRect(0, 0, W, HH); const alt = al+2*Math.atan((cy-HH)/F/2)/RAD, yv = o => yonVek(g[o].az, g[o].al);
   // kamera durgunken zemin saniyede en çok ~8 kez yenilenir: ışık yavaş değişir, tuval son halini korur
-  const im = [az, al, fov, W, HH, cx, cy, dpr, yuk, arazi && arazi.surum()].join(), z = performance.now(), taze = arazi && arazi.hazir() && im === araziIm && z-araziZ < 120;
+  const kam = [az, al, fov, yuk].join(); if(kam !== kamera_){ kamera_ = kam; kimildadi(); }
+  const zd = zeminDpr(), im = [az, al, fov, W, HH, cx, cy, dpr, zd, yuk, arazi && arazi.surum()].join(), z = performance.now(), taze = arazi && arazi.hazir() && im === araziIm && z-araziZ < 120;
   if(taze){ clearTimeout(araziS); araziS = setTimeout(() => { if(acik && !uzayda) iste(); }, 140); } else { clearTimeout(araziS); araziIm = im; araziZ = z; }
-  if(!taze && (!arazi || !arazi.ciz({hafif: ADPR < .6, goz: yuk, az, yanAci: yanAci(alt), F, cx, cy, c0, r0, u0, W, HH, gunes: yv(3), ay: yv(2), ayAl: g[2].al, ayPay: ayIsik, GA, tepe, ufuk, pay, alt, zaman: (t*2000)%400}))) yerCiz(GA, pay);
+  if(!taze){ const c = $("#arazi-cv"), p = Math.round(W*zd), q = Math.round(HH*zd); if(c.width !== p || c.height !== q){ c.width = p; c.height = q; } }
+  if(!taze && (!arazi || !arazi.ciz({hafif: zd < .6, goz: yuk, az, yanAci: yanAci(alt), F, cx, cy, c0, r0, u0, W, HH, gunes: yv(3), ay: yv(2), ayAl: g[2].al, ayPay: ayIsik, GA, tepe, ufuk, pay, alt, zaman: (t*2000)%400}))) yerCiz(GA, pay);
   yonYaz(); etiketle(g, yerler); }
 // ekran kenarının bakış yönünden en çok kaç derece yana açıldığı (arazi dilimlerini ayıklamak için)
 function yanAci(alt){ if(alt < -62 || al > 60) return 180; let en = 0; for(const x of [0, W]) for(let j=0;j<=8;j++){ const X = (x-cx)/F/2, Y_ = (cy-HH*j/8)/F/2, q = X*X+Y_*Y_, d = [0,1,2].map(k => ((1-q)*c0[k]+2*X*r0[k]+2*Y_*u0[k])/(1+q)); if(d[2] > .35) continue; en = Math.max(en, Math.abs((Math.atan2(d[0], d[1])/RAD-az+900)%360-180)); } return en || 180; }
@@ -210,7 +212,7 @@ function levhaKapat(anim = true){ if(!levha) return; const L = levha; levha = nu
 /* --- hareket --- */
 const dur = () => { akis = null; if(oynar){ oynar = false; $("#gok-oynat").setAttribute("aria-pressed", "false"); } };
 // tek döngü: kare() içindeki zamanAl da iste() çağırır; ikinci bir istek açılırsa kareler her adımda ikiye katlanır
-function iste(yalniz){ if(yalniz !== true) kirli = true; if(!raf && acik) raf = requestAnimationFrame(kare); }
+function iste(yalniz){ if(yalniz !== true) kirli = true; if(!raf && acik){ istendi = performance.now(); raf = requestAnimationFrame(kare); } }
 function zamanAl(z){ t = sik(.001, H.son-1.001, z); iste(); }
 const devam = () => { if(oynar) return; akis = null; oynar = true; gunBas = 0; $("#gok-oynat").setAttribute("aria-pressed", "true"); iste(); };
 function gunKoy(){ const k = Math.round(gunKay); if(k){ const z = sik(.001, H.son-1.001, t+k); gunKay -= k; if(z !== t+k) gunKay = 0; t = z; } }
@@ -220,12 +222,17 @@ function ayaGit(i, f){ const q = H.gorunen(i, t, n); if(q.al < -.6 && f < 12) f 
 let yaziZ = 0, yaziS = 0;
 function altYazi(){ kadranCiz(); clearTimeout(yaziS); if(performance.now()-yaziZ > 95){ yaziZ = performance.now(); yaz(); } else yaziS = setTimeout(() => { if(acik){ yaziZ = performance.now(); yaz(); } }, 100); }
 // kareler uzun süre yavaşsa çözünürlük bir basamak iner (akıcılık netlikten önce)
-let kareSay = 0, ADPR = 1.5, DPR = 2, olcS = [], olcOn = 0;
+let kareSay = 0, ADPR = 1.5, DPR = 2, olcS = [], olcOn = 0, istendi = 0, olcSur = -1, atla = 0, dingin = true, dinS = 0, kamera_ = "", oynadi = false;
+// bakış dönerken zemin cihazın yetiştiği çözünürlükte (ADPR), durunca bir kez keskin çizilir
+const zeminDpr = () => Math.min(dpr, dingin && !oynar ? (ADPR < .6 ? 1 : 1.5) : ADPR);
+function kimildadi(){ oynadi = true; dingin = false; clearTimeout(dinS); dinS = setTimeout(() => { dingin = true; if(acik && !uzayda && zeminDpr() > ADPR) iste(); }, 220); }
 // olcOn yalnız ardışık akan karelerde dolu: kare ne kadar uzun sürerse sürsün sayılır (25 Aralık: 400 ms üstü atılıyordu, en yavaş cihaz hiç inmiyordu)
-function olc(z){ const d = olcOn ? z-olcOn : 0; olcOn = z; if(d <= 0) return; olcS.push(d); const cok = olcS.length === 4 && Math.min(...olcS) > 70; if(olcS.length < 24 && !cok) return; const o = olcS.sort((a, b) => a-b)[olcS.length>>1]; olcS = []; if(o <= 27) return;
-  const su = Math.min(dpr, ADPR), alt = uzayda ? 0 : [1, .75, .5].find(v => v < su-.01 && (v > .5 || o > 45)); if(alt){ ADPR = alt; boyutla(); } else if(DPR > 1.25){ DPR = DPR > 1.6 ? 1.5 : 1.25; boyutla(); } }
-function kare(z){ raf = 0; if(!acik) return;
-  if(!uzayda && arazi && arazi.mesgul()){ iste(true); return; }   // ekran kartı geride: yeni kare sıraya konmaz, yoksa ekran saniyelerce geriden gelir ve olc yavaşlığı göremez
+function olc(z, sure){ const d = sure || (olcOn ? z-olcOn : 0); olcOn = z; if(d <= 0) return;
+  if(arazi){ if(!arazi.hazir()){ olcS = []; return; } if(arazi.surum() !== olcSur){ olcSur = arazi.surum(); olcS = []; atla = 3; } if(atla){ atla--; return; } }   // yer kurulurken ve ilk karelerde yavaşlık geçicidir
+  olcS.push(d); const s4 = olcS.slice(-4).sort((a, b) => a-b), cok = s4.length === 4 && s4[1] > 70; if(olcS.length < 24 && !cok) return; const o = cok ? s4[1] : olcS.sort((a, b) => a-b)[olcS.length>>1]; olcS = []; if(o <= 27) return;
+  const su = Math.min(dpr, ADPR), alt = uzayda ? 0 : [1, .75, .5].find(v => v < su-.01 && (v > .5 || o > 45) && (v === .5 || o < 70 || v <= su*Math.sqrt(45/o))); if(alt){ ADPR = alt; boyutla(); } else if(DPR > 1.25){ DPR = DPR > 1.6 ? 1.5 : 1.25; boyutla(); } }
+function kare(z){ raf = 0; if(!acik) return; const ist = istendi;
+  if(!uzayda && arazi && arazi.mesgul()){ const q = istendi; iste(true); istendi = q; return; }   // ekran kartı geride: yeni kare sıraya konmaz, yoksa ekran saniyelerce geriden gelir ve olc yavaşlığı göremez
   const dt = Math.max(0, Math.min(60, z-sonKare)); sonKare = z; let canli = false;
   if(gecis){ const w = Math.min(1, (z-gecis.b)/gecis.sure), e = 1-Math.pow(1-Math.max(0, w), 3); az = gecis.az0+gecis.daz*e; al = gecis.al0+(gecis.al1-gecis.al0)*e; fov = Math.exp(Math.log(gecis.f0)+(Math.log(gecis.f1)-Math.log(gecis.f0))*e); kirli = true; if(w >= 1){ const b = gecis.bitti; gecis = null; if(b) b(); } canli = true; }
   if(akis){ if(akis.tur === "zaman"){ kaydir(akis.v*dt); akis.v *= Math.exp(-dt/380); if(Math.abs(akis.v) < .012) akis = null; } else if(akis.tur === "yasla"){ const d = Math.round(gunKay)-gunKay; gunKay += d*Math.min(1, dt/70); if(Math.abs(d) < .01){ gunKay = Math.round(gunKay); gunKoy(); akis = null; } kirli = true; } else { bakis(akis.x*dt, akis.y*dt); const k = Math.exp(-dt/260); akis.x *= k; akis.y *= k; if(Math.hypot(akis.x, akis.y) < .02) akis = null; } if(!akis && olcek === "gun" && !oynar && gunKay%1) akis = {tur: "yasla"}; canli = true; }
@@ -236,13 +243,14 @@ function kare(z){ raf = 0; if(!acik) return;
   if(yuk !== yukH && !uzayda){ const f = az_.matches ? 1 : 1-Math.exp(-dt/260); yuk += (yukH-yuk)*f; if(Math.abs(yukH-yuk) < 1) yuk = yukH; kirli = canli = true; }
   if(izle !== false && H.gorunen(izle, t, n).al < -.8){ const i = izle; izle = false; ayaGit(i, 60); canli = true; }
   if(izle !== false){ const q = H.gorunen(izle, t, n); az = q.az; al = sik(1, 88, q.al); }
-  if(kirli){ kirli = false; ciz(); altYazi(); }
-  if(canli) olc(z); else olcOn = 0;
+  oynadi = false; if(kirli){ kirli = false; ciz(); altYazi(); }
+  // parmakla çevirirken kare aralığı parmağın hızıdır; onun yerine karenin istenmesinden bitmesine geçen süre sayılır (8 ms: ekran yenilemesini bekleme payı)
+  if(canli) olc(z); else if(oynadi) olc(z, performance.now()-ist-8); else olcOn = 0;
   if(canli) iste(true); }
 function bakis(dx, dy){ if(uzayda){ uzay.cevir(dx, dy); kirli = true; return; } az = (az-dx/F/RAD/Math.max(.2, Math.cos(al*RAD))+360)%360; al = sik(1, 88, al+dy/F/RAD); kirli = true; }
 function kaydir(dx){ if(olcek !== "gun") zamanAl(t-dx/gunPx()); else { gunKay -= dx/gunPx(); if(Math.abs(gunKay) >= 1){ const k = Math.trunc(gunKay), z = sik(.001, H.son-1.001, t+k); if(z === t+k) gunKay -= k; else gunKay = 0; t = z; } } kirli = true; iste(); }
 
-function boyutla(){ W = innerWidth; HH = innerHeight; dpr = Math.min(DPR, devicePixelRatio || 1); for(const [c, h, dp = dpr] of [[cv, HH], [yz, HH], [$("#arazi-cv"), HH, Math.min(dpr, ADPR)], ...(uzayda ? [[$("#uzay-cv"), HH]] : []), [kcv, kcv.clientHeight || 66]]){ const p = Math.round(W*dp), q = Math.round(h*dp); if(c.width !== p || c.height !== q){ c.width = p; c.height = q; } }
+function boyutla(){ W = innerWidth; HH = innerHeight; dpr = Math.min(DPR, devicePixelRatio || 1); for(const [c, h] of [[cv, HH], [yz, HH], ...(uzayda ? [[$("#uzay-cv"), HH]] : []), [kcv, kcv.clientHeight || 66]]){ const p = Math.round(W*dpr), q = Math.round(h*dpr); if(c.width !== p || c.height !== q){ c.width = p; c.height = q; } }
   const alt = levha ? (levha.offsetWidth > W*.8 ? levha.offsetHeight : 0) : $("#gok-alt").offsetHeight; cx = levha && levha.offsetWidth < W*.8 ? (W-levha.offsetWidth)/2 : W/2; cy = Math.max(120, (HH-alt)/2+38); iste(); }
 
 function yukselt(h, ani){ yukH = h; if(ani) yuk = h; const d = $("#gok-yuksel"); d.setAttribute("aria-pressed", String(!!h)); d.lastElementChild.textContent = h ? "Yere in" : "Yüksel"; if(arazi) arazi.yuksel(h); iste(); }
@@ -305,7 +313,7 @@ function ilkAn(){ let z = 0; try{ z = +localStorage.getItem("gok-an"); }catch(_)
   for(let g=0;g<40;g++){ const q = H.zaman(1, 2, 20, 21, n.lon)+g; if(q > 0 && H.gorunen(2, q, n).al > 25 && H.gorunen(1, q, n).al > 8) return q; } return .9; }
 // zemin: gök açıldıktan sonra arkadan kurulur, hazır olunca belirir; kurulamazsa düz ufuk kalır
 let araziYuk = null, haritaya = null;
-async function araziKur(yer){ const e = $("#arazi-cv"); e.classList.remove("hazir"); $("#gok-yuksel").hidden = true; yukselt(0, true); if(!yer.sinir) return; try{ if(!araziYuk){ await new Promise(ok => setTimeout(ok, 350)); araziYuk = araziYuk || new Promise((ok, hata) => { const y = (ad, sonra) => { const b = document.createElement("script"); b.src = ad; b.onload = sonra; b.onerror = () => hata(Error(ad+" yüklenemedi")); document.head.appendChild(b); }; y("arazi_doku.js", () => y("arazi_tur.js", () => y("arazi.js", ok))); }); } await araziYuk;
+async function araziKur(yer){ const e = $("#arazi-cv"); ADPR = 1.5; e.classList.remove("hazir"); $("#gok-yuksel").hidden = true; yukselt(0, true); if(!yer.sinir) return; try{ if(!araziYuk){ await new Promise(ok => setTimeout(ok, 350)); araziYuk = araziYuk || new Promise((ok, hata) => { const y = (ad, sonra) => { const b = document.createElement("script"); b.src = ad; b.onload = sonra; b.onerror = () => hata(Error(ad+" yüklenemedi")); document.head.appendChild(b); }; y("arazi_doku.js", () => y("arazi_tur.js", () => y("arazi.js", ok))); }); } await araziYuk;
     if(!arazi) arazi = Arazi.kur(e, H.R, () => { if(arazi.hazir()){ e.classList.add("hazir"); $("#gok-yuksel").hidden = false; } if(acik) iste(); }); await arazi.kurYer(n, H.tarih(t, n.lon).ay, yer.sinir, yer.ust); }catch(h){ console.error("arazi", h); if(!arazi) araziYuk = null; } }
 async function ac(yer, bitti){ await yukle(); if(acik) return; n = {lat: yer.lat, lon: yer.lon}; kara = !!yer.kara; kapandi = bitti; t = yer.t !== undefined ? yer.t : ilkAn(); haritaya = yer.harita; yerBilgi = yer; fov = 75; izle = false; gunKay = 0; acik = true; kok.hidden = false;
   secili = 2; const q = H.gorunen(2, t, n); az = q.al > 0 ? q.az : H.gorunen(3, t, n).az; al = 26; boyutla(); if(q.al > 0) al = sik(16, 56, q.al*.66); araziKur(yer); cancelAnimationFrame(raf); raf = 0; kirli = true; kare(performance.now()); kok.getBoundingClientRect(); kok.classList.add("acik"); document.body.classList.add("gokte"); clearTimeout(ac.z); ac.z = setTimeout(() => { if(acik) document.body.classList.add("gokte-tam"); }, 520); cv.focus({preventScroll: true}); if(yer.t !== undefined){ secili = 2; birimSec(yer.tur === "bulus" ? "saat" : "dakika"); ayaGit(yer.tur && yer.tur !== "gunes" ? 2 : 3, yer.tur === "bulus" ? 14 : 1.6); } }

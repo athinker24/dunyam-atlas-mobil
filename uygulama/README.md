@@ -148,7 +148,10 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
   biçimler türün tarifinden üretilir, gerçek yerleri yoktur; bitki türleri ve boyları; nehrin eni (4,5 √debi m); ılıman ormanın 32 derecenin
   ötesinde yaprak dökmesi; bulutlar (yağışlı türde çok, çölde az). Bakılan nokta küçük bir tümseğin üstünde, kanyon ve fiyortta vadi
   kenarındadır; kartta yazan rakım veridir. "Yüksel" bakışı 300 m yukarı alır. Dağın ardındaki ay gerçekten kapanır; doğuş ve batış
-  saatleri düz ufka göredir. Zemin eskisinden pahalı: yavaş telefonda çözünürlüğü kendiliğinden 1,5 → 1 → 0,75 → 0,5 iner, en altta gölge çizilmez (`olc`).
+  saatleri düz ufka göredir. **Hız:** bakış dönerken zemin cihazın yetiştiği çözünürlükte (1,5 → 1 → 0,75 → 0,5; en altta gölgesiz,
+  `olc`), durunca bir kez keskin çizilir (`zeminDpr`). Resimler ilk açılışta boyanır, sonra cihazdan okunur (`arazi-resim` önbelleği;
+  anahtarı `arazi_doku.js`'in özeti). Kartın boş kenarları çizilmez (`kutu`), nehir yalnız yakınındaki parçalarda aranır (`gozler`),
+  `discard`'lı gölgelendirici yalnız dik bakışta kullanılır (`UA`).
 - **Tutulma yolu** (sahibi: "Tutulmayi yap"): karttaki "Tutulma yolları" ya da olay listesindeki "Haritada". Turuncu şerit büyük ayın tam
   (halkalıda ters) gölgesinin yolu, en az 2,4 px çizilir (gölgenin çapı ilk 14 tutulmada en çok ~90 km); eğriler Güneş yüzeyinin örtülen payı,
   kesikli çizgi görünme sınırı, kararma örtülmeyle artar; "Gölge" sürgüsü gölgeyi yürütür. Dokunuş bakılan yeri seçer, saatler o
