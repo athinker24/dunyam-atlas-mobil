@@ -823,6 +823,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
           for (let d = 8000; d < 2e5; d += 1500) u = Math.max(u, Math.atan2(m(n.lat + d / R * 180 / Math.PI, n.lon) - h0 - d * d * .87 / 2 / R, d) * 180 / Math.PI);
           const eski = localStorage.getItem("gok-an"), y0 = window.Gok._.durum().n; const A = window.Gok._.araziDene; await A(n, B, ust); const r = { agac: window.Gok._.durum().arazi.bit.reduce((s, b) => s + (/^(igne|yaprakli)/.test(b[0]) ? b[1] : 0), 0), rakim: window.Gok._.durum().arazi.rakim, veri: h0, ufuk: window.Gok._.durum().araziUfuk(0), veriUfuk: u }; await A(y0, B, ust); return r; });
         denetle("arazi: yukseklik ve kuzeydeki dagin ufuk acisi atlas verisiyle ayni, ormanda agac var", av.agac > 1000 && Math.abs(av.rakim - av.veri) < 60 && av.veriUfuk > 2 && Math.abs(av.ufuk - av.veriUfuk) < 1, JSON.stringify(av));
+        // zemin kurulunca ekran karti kuyrugunda birikmis is kalmamali (25 Aralik: bitki resimleri 9-22 sn bekletiyordu)
+        const kuy = await p.evaluate(() => { const t = performance.now(); document.getElementById("gok-cv").getContext("2d").getImageData(0, 0, 1, 1); return performance.now() - t; });
+        denetle("gok: zemin kurulunca ekran kartinda birikmis is yok (< 3 sn)", kuy < 3000, kuy.toFixed(0) + " ms");
         const renk = await p.evaluate(() => { const c = document.getElementById("gok-cv"), x = c.getContext("2d"), S = new Set(); for (let i = 0; i < 60; i++) S.add(x.getImageData(c.width * .5, c.height * i / 60, 1, 1).data.join()); return S.size; });
         denetle("gok: cizildi", renk > 8, String(renk));
         const k = await p.locator("#gok-kadran").boundingBox(), t0 = (await g()).t; await p.mouse.move(k.x + 250, k.y + 30); await p.mouse.down(); await p.mouse.move(k.x + 130, k.y + 30, { steps: 6 }); await bekle(120); await p.mouse.up(); await bekle(300);

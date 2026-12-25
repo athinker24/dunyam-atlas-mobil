@@ -24,7 +24,8 @@ Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **Gök kipinin zemini yeniden** (25 Aralık, main'de): 70 görünüm türünün her biri kendi sahnesiyle
   (`arazi_tur.js`), gerçek nehir ve göllerle, gölge, bulut, mevsim ve karla. Neyin veri neyin varsayım olduğu `uygulama/README.md` →
   "Arazi". Ekran kartı iki kareden fazla gerideyse yeni kare beklenir (`mesgul`).
-  Denenmedi: gerçek telefonda akıcılık. Açık: GitHub'ın ekran kartsız makinesinde yer kurulduktan sonraki ilk okuma hâlâ ~9 sn.
+  Denenmedi: gerçek telefonda akıcılık. Bitki resimleri işlemcide
+  boyanır (`willReadFrequently`): ekran kartında boyanınca ilk kare ekran kartsız makinede 9-22 sn bekliyordu.
 - **Gök olayları haritada** (23 Aralık; `tutulma.js`; karttaki "Tutulma yolları" ya da olay listesindeki "Haritada"): güneş tutulmasının
   yolu, örtülme eğrileri, yürüyen gölge; ay tutulması ve üç ayın buluşması nereden görünür; "En iyi yere git", "Buradan izle". Yalnız
   büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok, ortalama 4000 yılda bir; olay

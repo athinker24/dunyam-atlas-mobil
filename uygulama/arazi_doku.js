@@ -80,7 +80,8 @@ function* gurultu(){ const n = 256, f = new Float32Array(n*n), kaf = new Float32
   return {n, d: o}; }
 
 // yerleşim: 0-31 bitki ve taş, 32-35 bulut (512 x 256), 40-47 ikinci bitki sırası
-function* uret(){ tohum = 7; const cv = document.createElement("canvas"); cv.width = 8*S; cv.height = 6*S; const c = cv.getContext("2d"), hepsi = [...AD.map((a, i) => [a, i]), ...AD2.map((a, i) => [a, i+40])]; for(const [ad, i] of hepsi){ c.save(); c.beginPath(); c.rect((i%8)*S+1, (i>>3)*S+1, S-2, S-2); c.clip(); c.translate((i%8)*S, (i>>3)*S); const o = OLCEK[ad]; if(o){ c.translate(128, TABAN); c.scale(o, o); c.translate(-128, -TABAN); } CIZ[ad](c); c.restore(); yield; }
+// willReadFrequently: tuval işlemcide boyanır. Ekran kartında on binlerce küçük şekil kuyruğa giriyor, ilk kareyi saniyelerce bekletiyordu.
+function* uret(){ tohum = 7; const cv = document.createElement("canvas"); cv.width = 8*S; cv.height = 6*S; const c = cv.getContext("2d", {willReadFrequently: true}), hepsi = [...AD.map((a, i) => [a, i]), ...AD2.map((a, i) => [a, i+40])]; for(const [ad, i] of hepsi){ c.save(); c.beginPath(); c.rect((i%8)*S+1, (i>>3)*S+1, S-2, S-2); c.clip(); c.translate((i%8)*S, (i>>3)*S); const o = OLCEK[ad]; if(o){ c.translate(128, TABAN); c.scale(o, o); c.translate(-128, -TABAN); } CIZ[ad](c); c.restore(); yield; }
   for(let i=0;i<4;i++){ c.save(); c.beginPath(); c.rect(i*512+2, 4*S+2, 508, S-4); c.clip(); c.translate(i*512, 4*S); bulut(c, 512, S, i); c.restore(); yield; } const g = yield* gurultu(); return {cv, g}; }
 window.AraziDoku = {uret, NO, AD, S, W: 8*S, H: 6*S};
 })();
