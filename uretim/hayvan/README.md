@@ -15,6 +15,7 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
 | `tur_al.py` | tür reposundan alır: metinler, tarih cümleleri (`OLAY`, dönem belgelerinden elle), yer maskeleri, resimler. Tür reposunun hesap çıktıları ister (`--yer`), yalnız tür değişince koşulur |
 | `tur/turler.json`, `tur/yerler.npz` | alınan veri (izlenir; ızgara 888 × 678, ~11 km). Bu ikisi repoda olduğu için `tur.py` tek başına koşar |
 | `tur.py` | `data/tur.json`, `hayvan_tur.png` (sayı haritası), `tur_bugun.bin`, `tur_kara.bin`, `tur/<id>.bin`; ~15 sn, sonra `ortak/sade.py` |
+| `iz.py` | yerler güncel mi: atlasın parmak izi (`python uretim/hayvan/iz.py`) |
 | `tur/kunye.txt` | 120 hayvanın yaşayışı, elle (`tur.py` okur) |
 | `beslenme.py` | besin, av ve düşman kuralları (`tur.py` okur) |
 | `tur_kesim.mjs`, `tur_kesim.py` | boy karşılaştırmasının resimleri ve ölçüleri (`tur/boy.json`); yalnız resim değişince. İlki npm paketi ister, repo dışında koşulur |
@@ -45,7 +46,9 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
 - **"Yeni vardığı yer"** (göç haritası, `hayvan.js` `YENI`): türün (ayrılmadan önce atasının) önceki dönemlerin hiçbirinde
   14 hücre (~150 km) yakınında yaşamadığı yer. Eşik görüntü seçimi. Olayı yazılmamış dönemin cümlesi ("Yeri daraldı" gibi)
   haritadaki alandan çıkar.
-- Atlasın iklimi, biyomu ya da arazisi değişirse yerler ESKİR: tür reposundaki hesap yeniden koşulmalı.
+- Atlasın iklimi, biyomu ya da arazisi değişirse yerler ESKİR: tür reposundaki hesap yeniden koşulmalı. `iz.py` (25 Aralık) atlasın
+  parmak izini yerlerin alındığı günkü izle karşılaştırır; tutmuyorsa uygulama hayvan ekranlarında "yerleri eski" yazar, `tur.py`
+  uyarır. Hesap yenilenmeden `turler.json`'daki `iz` elle değiştirilmez.
 - Topluluğun "en belirgin türleri": toplulukta yaygın ve yurdunun çoğu orada olan dört tür (iki payın çarpımı).
 
 ## Topluluk haritası
@@ -103,7 +106,8 @@ eteği dünyanın sıcak noktaları, Avrupa tropiklerin çok gerisinde).
 
 - Topluluklar biyomdan türetildiği için biyom sınırları keskin; gerçekte geçiş kuşakları var.
 - Ada etkisi (izole adada az tür, endemizm) ve göç engelleri (Büyük Duvar gibi) yok.
-- Tür zenginliği bir göreli endeks, tür sayısı değil.
+- "Kaç tür" gerçek sayıdır ama yalnız tasarlanan 118 türü sayar. Göreli endeks olan eski "Tür zenginliği" artık yalnız Gerçek Dünya
+  atlasında (§2).
 - Okyanus ve kıyı faunası yok.
 
 ## İnce ızgara (2 Aralık)

@@ -21,6 +21,12 @@ function uclar(b, p, n){ const s = []; let i = 0;
 function dolu(u, i){ let a = 0, b = u.length - 1; while(a < b){ const m = (a + b) >> 1; if(u[m] > i) b = m; else a = m + 1; } return (a & 1) === 1; }
 function boya(u, f){ for(let k = 1; k < u.length; k += 2) for(let i = u[k-1]; i < u[k]; i++) f(i); }
 
+// atlasın parmak izi; uretim/hayvan/iz.py ile AYNI kalmalı (test karşılaştırır)
+function iz(g, b){ let h = 0x811C9DC5; const ek = s => { for(let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); };
+  for(const a of [g.elev, g.aylik.T, g.aylik.P]) ek(`${Math.round(a.lo*100)},${Math.round(a.hi*100)},${a.data};`);
+  for(const k of Object.keys(b).sort((x, y) => x - y)) ek(`${k}:${Math.round(b[k].pay*1e4)};`);
+  return (h >>> 0).toString(16).padStart(8, "0"); }
+
 function kur(J, K){
   const w = J.w, h = J.h, N = w*h, kes = J.kesit, T = J.turler, ID = Object.fromEntries(T.map(t => [t.id, t]));
   const YAS = T.filter(t => !t.sondu), SON = T.length - YAS.length;
@@ -52,10 +58,13 @@ function kur(J, K){
     for(const t of l) if(s.length < 3 && !s.includes(t)) s.push(t); return s.sort((a, b) => b.kg - a.kg).map(t => `<img src="${res(t, 1)}" alt="">`).join(""); };
   function yerYaz(n){ const l = burada(n);
     if(!l) return `<div class="hv-yer"><p class="d-cumle">Hayvanlar yükleniyor.</p></div>`;
-    return `<div class="hv-yer"><p class="d-cumle">${l.length ? `Burada ${l.length} tür yaşıyor.` : "Tasarlanan türlerden hiçbiri burada yaşamıyor."}</p>${gruplar(l)}<p class="hv-not">${SAYAR}</p>${HEPSI}</div>`; }
+    return `<div class="hv-yer"><p class="d-cumle">${l.length ? `Burada ${l.length} tür yaşıyor.` : "Tasarlanan türlerden hiçbiri burada yaşamıyor."}</p>${eskiNot()}${gruplar(l)}<p class="hv-not">${SAYAR}</p>${HEPSI}</div>`; }
   const satir = n => { const l = burada(n); return !l ? "" : l.length ? K.kalem("Hayvanlar", `${l.length} tür`, kapak(l) + HEPSI) : K.kalem("Hayvanlar", "tasarlanan tür yok", HEPSI); };
   const enYaygin = c => (J.topluluk[c] || []).map(id => ID[id].ad);
 
+  // yerler öbür repoda hesaplanıyor: atlas o günden beri değiştiyse söyle (ilk gerektiğinde bir kez bakılır)
+  let _eski = null; const eski = () => _eski ?? (_eski = !!J.iz && !!K.iz && K.iz() !== J.iz);
+  const eskiNot = () => eski() ? `<p class="hv-not hv-eski">Hayvanların yerleri eski: atlasın iklimi, bitki örtüsü ya da arazisi değişti, yerler henüz yeniden hesaplanmadı.</p>` : "";
   const geri = `<button class="hv-geri" data-hvgeri aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
   const bas = (ad, alt) => `<header class="d-bas hv-bas">${geri}<div><h3>${ad}</h3><p>${alt}</p></div></header>`;
   const nerede = l => l.length > 2 ? l.slice(0, -1).join(", ") + " ve " + l[l.length-1] : l.join(" ve ");
@@ -90,14 +99,14 @@ function kur(J, K){
       + `${s("Yurt", yurt)}${s("Yavru", yavru)}${s("Hız", hiz + " km/sa")}${s("Ömür", omur + " yıl")}${s("Sesi", ses, 1)}${s("Zayıf yanı", zayif, 1)}</dl>${o("Ürkeklik", urkek, URK)}${o("İnsana tehlike", tehlike, TEH)}</section>`
       + `<details class="d-bolum hv-gr"><summary>Görünüşü</summary><p>${t.tarif}</p></details>`; }
   function tur(id){ const t = ID[id], b = t.beden.split(", "), kg = / kg$/.test(t.kisa);
-    const ilk = kg ? [vir(+t.kg.toFixed(t.kg < 10 ? 1 : 0)).replace(/,0$/, ""), b[0].replace(/ kg$/, "") === vir(t.kg) ? "kg" : "kg, " + b[0].replace(/ kg$/, "")] : [t.kisa.replace(/^(\S+ \S+) (\S+) /, "$1 $2 "), b[0] === t.kisa ? "boyu" : b[0]];
+    const ilk = kg ? [vir(+t.kg.toFixed(t.kg < 10 ? 1 : 0)).replace(/,0$/, ""), / ile /.test(b[0]) ? "kg, " + b[0].replace(/ kg$/, "") : /^yaklaşık/.test(b[0]) ? "kg, yaklaşık" : "kg"] : [t.kisa.replace(/^(\S+ \S+) (\S+) /, "$1 $2 "), b[0] === t.kisa ? "boyu" : b[0]];
     const a = t.alanlar[BUGUN], s = t.sondu ? [ilk, ["Söndü", J.zaman[t.sondu-1]]]
       : [ilk, [`${t.kis_yaz[0]}°`.replace("-", "−"), "yurdunun kışı"], [`${t.kis_yaz[1]}°`.replace("-", "−"), "yurdunun yazı"], a >= 950 ? [vir((a/1000).toFixed(1)).replace(/,0$/, ""), "milyon km² yer"] : [bin(Math.max(1, a)), "bin km² yer"]];
     const li = (f, z, m) => `<li role="button" tabindex="0" data-hvgoc="${id}" data-hvf="${f}"><div><b>${z}</b>${m}</div><canvas width="222" height="170" aria-hidden="true"></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></li>`;
     const olay = t.tarih.map(([f, m]) => li(f - 1, J.zaman[f-1], m)).join("") + (t.sondu ? "" : li(BUGUN, "Bugün", `${alanYaz(a)} yerde yaşıyor.`));
     return bas(t.ad, `${TEKIL[t.sinif]} · ${t.sondu ? "söndü" : t.karalar.length ? nerede(t.karalar) : t.yurt}`)
       + `<div class="hv-gor"><img class="hv-res" src="${res(t)}" alt="${t.ad}" width="800" height="600">${boy(t)}<div class="secim kucuk" role="radiogroup" aria-label="Görsel"><button role="radio" data-hvgor="resim" aria-checked="true">Resim</button><button role="radio" data-hvgor="boy" aria-checked="false">Boyu</button></div></div>` + K.kutular(s).replace("d-sayilar", "d-sayilar hv-sayi" + (kg || /ton$/.test(t.kisa) ? "" : " uzun"))
-      + `<button class="hv-dm" data-hvgoc="${t.id}">Haritada göster</button>` + kunye(t) + besin(t)
+      + eskiNot() + `<button class="hv-dm" data-hvgoc="${t.id}">Haritada göster</button>` + kunye(t) + besin(t)
       + `<section class="d-bolum"><h4>Tarihi</h4><ul class="hv-z">${olay}</ul></section>`
       + `<p class="hv-not">Yurdu ${t.yurt}. Nerede yaşadığı bu atlasın iklimi, bitki örtüsü ve arazisinden hesaplandı; kış ve yaz, yurdunun en soğuk ve en sıcak ayının ortalaması. Yaşayış bilgilerinin çoğu yaşayan benzer hayvanlara bakılarak yapılmış tahmin, sesler tasarımdır. Kimin kimi yediği gözlem değil çıkarım: aynı yerde yaşayan ve bedeni uyan türler eşleştirildi, yırtıcıların birbirini avlaması sayılmadı. Göç dönemlerinin deniz düzeyi varsayımdır.</p>`; }
   function dizin(){ return bas("Bütün hayvanlar", `${YAS.length} yaşayan, ${SON} sönen`)
@@ -140,7 +149,7 @@ function kur(J, K){
     for(const x of c){ if(!x.isConnected) return; const d = V.dizi(+x.parentElement.dataset.hvf), g = x.getContext("2d"), I = g.createImageData(x.width, x.height);
       for(let y = 0, k = 0; y < x.height; y++) for(let q = 0; q < x.width; q++, k += 4){ const p = PAL[d[Math.floor((y + .5)*h/x.height)*w + Math.floor((q + .5)*w/x.width)]]; I.data[k] = p[0]*1.25; I.data[k+1] = p[1]*1.25; I.data[k+2] = p[2]*1.25; I.data[k+3] = p[3]; }
       g.putImageData(I, 0, 0); await new Promise(ok => setTimeout(ok)); } }
-  return {J, ID, gorsel, hazirla, burada, yer: yerYaz, satir, dizi, enYaygin, tur, dizin, suz, goc, gocKart, kucukHarita, res};
+  return {J, ID, eskiNot, gorsel, hazirla, burada, yer: yerYaz, satir, dizi, enYaygin, tur, dizin, suz, goc, gocKart, kucukHarita, res};
 }
-window.Hayvan = {kur};
+window.Hayvan = {kur, iz};
 })();

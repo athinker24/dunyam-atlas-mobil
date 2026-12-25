@@ -17,6 +17,7 @@ from scipy import ndimage
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak"))
 import yollar as _Y  # noqa: E402
 from beslenme import zincir  # noqa: E402
+from iz import iz  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 # sınıf: alt sınır (tür), ad, renk; sahibinin onayladığı örnek ekranla aynı
@@ -122,9 +123,11 @@ def main():
         q, u = coz(b[p:p + 200000], n); p += u; g += q
     assert p == len(b) and (g.reshape(sh) == say).all()
     open(os.path.join(_Y.DATA, "tur_kara.bin"), "wb").write(b"".join(kodla(q) for q in kara))
-    json.dump(dict(ne="Dünyam'ın kendi hayvanları (uretim/hayvan/tur.py)", w=sh[1], h=sh[0], kesit=kesit, siniflar=J["siniflar"], zaman=J["zaman"], deniz=J["deniz"],
+    json.dump(dict(ne="Dünyam'ın kendi hayvanları (uretim/hayvan/tur.py)", iz=J["iz"], w=sh[1], h=sh[0], kesit=kesit, siniflar=J["siniflar"], zaman=J["zaman"], deniz=J["deniz"],
                    sayi={str(c): dict(ad=a, renk=list(r), pay=round(pay[c], 4)) for c, (_, a, r) in enumerate(SAYI, 1)}, topluluk=topluluk, turler=T),
               open(os.path.join(_Y.DATA, "tur.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    if iz() != J["iz"]:
+        print("UYARI: hayvanların yeri ESKİ bir atlastan (uretim/hayvan/iz.py); uygulama bunu ekranda yazar")
     kb = lambda *a: os.path.getsize(os.path.join(_Y.DATA, *a)) / 1024
     print("en çok %d tür; paylar %s" % (say.max(), " ".join("%s %%%.0f" % (SAYI[c - 1][1], 100 * v) for c, v in pay.items())))
     print("tur.json %.0f KB, hayvan_tur.png %.0f KB, tur_bugun.bin %.0f KB, tur_kara.bin %.0f KB, tür dosyaları toplam %.0f, en büyük %.0f KB" % (

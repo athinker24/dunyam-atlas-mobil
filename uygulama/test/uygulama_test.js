@@ -927,6 +927,13 @@ const RENK = async () => { const A = window.__atlas, a = [];
       // dusmanina dokununca onun sayfasi, orada avlari; geri tusu bu sayfaya
       const av0 = await p.evaluate(() => { const b = [...document.querySelectorAll("#detay-ic .d-bolum")].find(x => /^Düşmanları/.test((x.querySelector("h4") || x).textContent.trim())), f = b && b.querySelector("figure"); if (f) f.click(); return f ? f.dataset.hv : ""; }); await bekle(500);
       const av1 = await p.evaluate(() => { const b = [...document.querySelectorAll("#detay-ic .d-bolum")].find(x => /^Avları/.test((x.querySelector("h4") || x).textContent.trim())); return { bas: document.querySelector("#detay .d-bas h3").textContent, av: b ? [...b.querySelectorAll("figure")].map(f => f.dataset.hv) : [] }; });
+      // yerler eskidi mi: iz iki kodda ayni; atlas degisince uyari cikar, degismeyince cikmaz. Kutuda agirlik iki kez yazmaz
+      const ez = await p.evaluate(async () => { const al = async a => (await fetch("data/" + a)).json(), J = await al("tur.json"), A = (await al("atlas.json")).data.regions.global, B = (await al("bitki.json")).biyomlar;
+        const iz = window.Hayvan.iz(A, B), H = z => window.Hayvan.kur({ ...J, iz: z }, { kutular: a => JSON.stringify(a), iz: () => iz }), P = { ...A, aylik: { ...A.aylik, P: { ...A.aylik.P, data: "B" + A.aylik.P.data.slice(1) } } };
+        const cift = J.turler.filter(t => { const m = /\[\["([^"]*)","([^"]*)"/.exec(H(J.iz).tur(t.id)); return m && m[2].split(" ").includes(m[1]) && !/ ile /.test(m[2]); }).map(t => t.id);
+        return { iz, veri: J.iz, ayni: H(iz).eskiNot(), eski: /yerleri eski/.test(H("0").tur("spirocerus")), yagis: window.Hayvan.iz(P, B) !== iz, cift, kutu: /\[\["[^\]]*\]/.exec(H(iz).tur("synthetoceras"))[0] }; });
+      const ip = require("child_process").spawnSync("python3", [path.join(__dirname, "../../uretim/hayvan/iz.py")], { encoding: "utf8" }).stdout || "";
+      denetle("hayvan: atlas degisince yerler eski uyarisi, iz iki kodda ayni; agirlik iki kez yazmaz", ez.ayni === "" && ez.eski && ez.yagis && !ez.cift.length && ip.includes("atlas " + ez.iz), JSON.stringify({ ...ez, ip: ip.trim(), durum: ez.iz === ez.veri ? "guncel" : "YERLER ESKI" }));
       await p.goBack(); await bekle(500); const av2 = await sayfa();
       denetle("hayvan: dusmanina dokununca sayfasi ve avlari, geri donus", !!av0 && av1.bas !== "Spirocerus" && av1.av.includes("spirocerus") && av2.bas === "Spirocerus", JSON.stringify([av0, av1, av2.bas]));
       await p.waitForFunction(() => { const i = document.querySelector(".hv-res"); return i && i.naturalWidth === 800; }, null, { timeout: 8000 }).catch(() => {});

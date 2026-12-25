@@ -493,6 +493,7 @@ button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,2
 .hv-dm{display:block;width:100%;height:46px;margin:10px 0 0;border-radius:10px;background:var(--yazi);color:var(--zemin);font-weight:650;font-size:14.5px}
 .hv-dm.ince{background:rgba(255,255,255,.09);color:var(--yazi);font-weight:600}
 .hv-not{margin:10px 2px 0;font-size:12px;line-height:1.45;color:var(--yazi-2)}
+.hv-eski{margin:10px 0;padding-left:10px;border-left:3px solid #e0a341;color:var(--yazi)}
 .kalem-ic .hv-dm{margin-bottom:8px}
 .hv-z{list-style:none;margin:0;padding:0 0 4px}
 .hv-z li{position:relative;padding:0 0 13px 22px;font-size:13.5px;line-height:1.45;color:var(--yazi-2)}

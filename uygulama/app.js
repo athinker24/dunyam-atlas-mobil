@@ -2052,7 +2052,7 @@ function baslat(J, resimler){
      24 Aralık; "Tür zenginliği" tahmininin yerine geçti) ve topluluk (hayvan.py: biyom + dağ + sulak alan). Kart ve
      hayvan sayfaları hayvan.js'te. Topluluğun kart verisi data/hayvan_veri.png'nin R kanalı. */
   const HYJ = resimler.hayvanJ, HY = HYJ && resimler.hayvan ? resimler.hayvan : null;
-  const HV = HY && resimler.turJ && resimler.hayvanTur && window.Hayvan ? window.Hayvan.kur(resimler.turJ, {kalem: (...a) => kalem(...a), kutular: a => kutular(a), tazele: () => secimYenile()}) : null;
+  const HV = HY && resimler.turJ && resimler.hayvanTur && window.Hayvan ? window.Hayvan.kur(resimler.turJ, {kalem: (...a) => kalem(...a), kutular: a => kutular(a), tazele: () => secimYenile(), iz: () => BJ ? window.Hayvan.iz(D.J.data.regions.global, BJ.biyomlar) : resimler.turJ.iz}) : null;
   const hayvanSayi = () => !!HV && ayar.hayvanOku !== "topluluk";
   const hayvanRes = () => hayvanSayi() ? resimler.hayvanTur : HY, hayvanAnahtar = () => hayvanSayi() ? "hayvan|s" : "hayvan|t";
   const hayvanSinif = () => hayvanSayi() ? HV.J.sayi : HYJ.topluluklar;
@@ -2899,7 +2899,7 @@ function baslat(J, resimler){
         + [["sayi","Kaç tür"],["topluluk","Topluluklar"]].map(([k, t]) =>
           `<button role="radio" data-hayvanoku="${k}" aria-checked="${zen === (k === "sayi")}">${t}</button>`).join("") + `</div></div>` : "", hep = HV ? `<button class="hv-dm ince" data-hvdizin>Bütün hayvanlar</button>` : "";
       el.innerHTML = araziSec + sec + (!zen ? lejantAile(HYJ.topluluklar, LEJ_AILE.hayvan) : `<div class="bk-not">` + Object.entries(HV.J.sayi).map(([k, c]) =>
-        `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("") + `</div>`) + hep;
+        `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("") + `</div>`) + (HV ? HV.eskiNot() : "") + hep;
       return; }
     if(katman==="arazi" && ULJ && ayar.araziMod==="ulasim"){
       const K = ULJ.kurallar, g = ulGor(), ar = ulArac(), ay = ulAy();

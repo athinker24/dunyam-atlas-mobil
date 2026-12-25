@@ -28,7 +28,7 @@ Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
   haritasından, ince girinti üretilmiş; sınıf sınırları eğri. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefonda akıcılık.
 - **Yatak değiştirme riski** (23 Aralık, dal `yatak-degistirme`): Tehlike > Su > Yatak, nehirler sınıf renginde, nehir
   kartında cümle. Gerçek Dünya'da 174 olaya ayarlı. Yöntem `uretim/tehlike/README.md`.
-- `sw.js` `AD` v43; uygulama testi 114/114.
+- `sw.js` `AD` v43; uygulama testi 115/115.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
 ## Dünyam'ın kendi hayvanları (main'e 25 Aralık'ta alındı, dal `hayvan-turleri`; sahibi: "main'e al")
@@ -44,6 +44,8 @@ Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118
   tarifin yerine 120 türe yaşayış künyesi (`uretim/hayvan/tur/kunye.txt`, çoğu tahmin); tarif kapalı "Görünüşü"nde.
 - `sw.js` `AD` v43: 120 küçük resim (~1 MB) uygulamayla iner; büyük resim ve dönem haritası açıldıkça iner, sonra çevrimdışı durur.
 - Denenmedi: gerçek telefonda dokunuş ve akıcılık.
+- Kusurlar (25 Aralık, dal `hayvan-kusur`, main'de DEĞİL; sahibi: "Bu kusurları düzelt"): kutuda ağırlık iki kez yazmıyor; atlas değişip yerler
+  yenilenmediyse hayvan ekranlarında uyarı (`uretim/hayvan/iz.py`).
 - **Sıradaki:** insan konusu, ayrı ve en sona (sahibinin kararı).
 
 ## Açık işler

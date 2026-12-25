@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak"))
 import yollar as _Y  # noqa: E402
+from iz import iz  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 ZAMAN = ["4 ile 3,7 milyon yıl önce", "3,7 ile 3,3 milyon yıl önce", "3,3 ile 3 milyon yıl önce", "3 ile 2,7 milyon yıl önce",
@@ -98,6 +99,7 @@ def km2(a):
     return ("%.1f milyon km²" % (a / 1000)).replace(".", ",").replace(",0 ", " ") if a >= 950 else "%d bin km²" % max(1, round(a))
 
 
+# iz: yerler o anki atlasla hesaplanmış sayılır; önce tür reposundaki hesap BU atlasla koşulmuş olmalı (iz.py)
 def main():
     p = argparse.ArgumentParser(); p.add_argument("--kaynak", required=True); p.add_argument("--yer", required=True)
     p.add_argument("--resimsiz", action="store_true"); a = p.parse_args()
@@ -170,7 +172,7 @@ def main():
         for q in KARA:
             v = [f for f in range(1, 13) if alan[M[k][f - 1] & (Z[f - 1]["gc"] == q)].sum() >= 5]
             if k not in kardes and q not in ilk and v and q in kb and v[0] not in tarih: print("UYARI anlatılmayan varış:", k, KARA[q], v[0])
-    json.dump(dict(ne="Dünyam'ın hayvanları (tur_al.py); kaynak goc-ve-evrim-simulasyonu", siniflar=SINIF, zaman=ZAMAN, deniz=DENIZ, turler=L),
+    json.dump(dict(ne="Dünyam'ın hayvanları (tur_al.py); kaynak goc-ve-evrim-simulasyonu", iz=iz(), siniflar=SINIF, zaman=ZAMAN, deniz=DENIZ, turler=L),
               open(os.path.join(BURASI, "tur", "turler.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     dx, dy = B["lon"][1] - B["lon"][0], B["lat"][0] - B["lat"][1]
     np.savez_compressed(os.path.join(BURASI, "tur", "yerler.npz"), kimlik=np.array([x["id"] for x in L]), kara=np.packbits(kara), sh=np.array(sh),
