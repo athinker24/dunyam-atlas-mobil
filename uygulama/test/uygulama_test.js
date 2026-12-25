@@ -827,8 +827,8 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const kuy = await p.evaluate(() => { const t = performance.now(); document.getElementById("gok-cv").getContext("2d").getImageData(0, 0, 1, 1); return performance.now() - t; });
         denetle("gok: zemin kurulunca ekran kartinda birikmis is yok (< 3 sn)", kuy < 3000, kuy.toFixed(0) + " ms");
         // boyanan resimler saklanir, sonraki acilista boyanmaz; saklanan kopya ayni olcude ve kutulari gecerli
-        const skl = await p.waitForFunction(async () => { const d = await window.AraziDoku.oku(); return d && { w: d.cv.width, k: d.kutu.length, dar: [...d.kutu].filter((v, i) => i % 4 === 2 && v > d.kutu[i - 2]).length }; }, null, { timeout: 15000, polling: 500 }).then(h => h.jsonValue(), () => null);
-        denetle("arazi: boyanan resimler cihazda saklaniyor", !!skl && skl.w === 2048 && skl.k === 192 && skl.dar === 48, JSON.stringify(skl));
+        const skl = await p.evaluate(async () => { for (const z0 = performance.now(); performance.now() - z0 < 15000; await new Promise(r => setTimeout(r, 300))) { const d = await window.AraziDoku.oku(); if (d) return { w: d.cv.width, k: d.kutu.length, dar: [...d.kutu].filter((v, i) => i % 4 === 2 && v > d.kutu[i - 2]).length, ms: Math.round(performance.now() - z0) }; } return { yok: (await caches.keys()).join() }; });
+        denetle("arazi: boyanan resimler cihazda saklaniyor", skl.w === 2048 && skl.k === 192 && skl.dar === 48, JSON.stringify(skl));
         const renk = await p.evaluate(() => { const c = document.getElementById("gok-cv"), x = c.getContext("2d"), S = new Set(); for (let i = 0; i < 60; i++) S.add(x.getImageData(c.width * .5, c.height * i / 60, 1, 1).data.join()); return S.size; });
         denetle("gok: cizildi", renk > 8, String(renk));
         const k = await p.locator("#gok-kadran").boundingBox(), t0 = (await g()).t; await p.mouse.move(k.x + 250, k.y + 30); await p.mouse.down(); await p.mouse.move(k.x + 130, k.y + 30, { steps: 6 }); await bekle(120); await p.mouse.up(); await bekle(300);
