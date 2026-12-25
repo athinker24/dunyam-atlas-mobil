@@ -1,4 +1,4 @@
-"""Dünyam'ın kendi hayvanları: atlasın okuduğu dosyalar (önce tur_al.py). ~40 sn, veri.yml ÜRETMEZ.
+"""Dünyam'ın kendi hayvanları: atlasın okuduğu dosyalar (önce tur_al.py). ~15 sn, veri.yml ÜRETMEZ.
 
     python uretim/hayvan/tur.py && python uretim/ortak/sade.py
 

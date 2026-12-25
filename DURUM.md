@@ -1,7 +1,7 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a kadarki ayrıntılı geçmiş
-`belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık).
+Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
+`belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık, §9 23-25 Aralık).
 
 ## Yayında (main) özeti
 
@@ -28,28 +28,16 @@ Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
   haritasından, ince girinti üretilmiş; sınıf sınırları eğri. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefonda akıcılık.
 - **Yatak değiştirme riski** (23 Aralık, dal `yatak-degistirme`): Tehlike > Su > Yatak, nehirler sınıf renginde, nehir
   kartında cümle. Gerçek Dünya'da 174 olaya ayarlı. Yöntem `uretim/tehlike/README.md`.
+- **Dünyam'ın kendi hayvanları** (25 Aralık, dallar `hayvan-turleri`, `hayvan-kusur`): 118 yaşayan, 2 sönen tür. "Kaç tür" haritası, yer
+  kartında türler, hayvan sayfası (resim, insanla boy, künye, besin zinciri), 12 dönemlik göç haritası, "Bütün hayvanlar" listesi.
+  Yerler `goc-ve-evrim-simulasyonu` reposunda bu atlastan hesaplandı; atlas değişirse uygulama "yerleri eski" yazar
+  (`uretim/hayvan/iz.py`). Yöntem ve varsayımlar `uretim/hayvan/README.md`, arayüz `uygulama/README.md`.
 - `sw.js` `AD` v43; uygulama testi 115/115.
-- 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
-
-## Dünyam'ın kendi hayvanları (main'e 25 Aralık'ta alındı, dal `hayvan-turleri`; sahibi: "main'e al")
-
-Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118 yaşayan, 2 sönen tür. Yöntem ve varsayımlar
-`uretim/hayvan/README.md`, arayüz `uygulama/README.md`.
-- "Kaç tür" haritası "Tür zenginliği"nin yerine geçti; balonda üç resim; kartta türler üstte, iklim altta; hayvan sayfası; 12
-  dönemlik göç haritası; bütün hayvanlar listesi (arama, süzgeç).
-- İkinci tur (sahibi: "Biraz daha geliştirilebilir gibi hissediyorum", örnek ekranlardan sonra "Onaylıyorum, dala ekle"): göç haritasında dönem cümlesi, renk açıklaması ve yeni varılan yer, tarih satırlarında küçük harita.
-- Üçüncü tur (sahibi: "Haritada kart çıkma işi kalksın, 4 ve 5 i de yap"): haritadaki hayvan resimleri kalktı; hayvan sayfasında
-  resmin altındaki "Boyu" düğmesine insanla boy karşılaştırması (beş türde tahmin) ve besin zinciri (avları, düşmanları; çıkarım) geldi. 120 kesik resim ~3,5 MB, açıldıkça iner.
-- Dördüncü tur (sahibi: "Uzun uzun açıklamalar yerine daha kompakt şekilde daha çok bilgi", taslaktan sonra "Onaylıyorum, dala ekle"): uzun
-  tarifin yerine 120 türe yaşayış künyesi (`uretim/hayvan/tur/kunye.txt`, çoğu tahmin); tarif kapalı "Görünüşü"nde.
-- `sw.js` `AD` v43: 120 küçük resim (~1 MB) uygulamayla iner; büyük resim ve dönem haritası açıldıkça iner, sonra çevrimdışı durur.
-- Denenmedi: gerçek telefonda dokunuş ve akıcılık.
-- Kusurlar (25 Aralık, dal `hayvan-kusur`; sahibi: "Bu kusurları düzelt"): kutuda ağırlık iki kez yazmıyor; atlas değişip yerler
-  yenilenmediyse hayvan ekranlarında uyarı (`uretim/hayvan/iz.py`).
-- **Sıradaki:** insan konusu, ayrı ve en sona (sahibinin kararı).
+- Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar).
 
 ## Açık işler
 
+- **Sıradaki:** canlı yaşamda insan konusu, ayrı ve en sona (sahibinin kararı).
 - **Rota kıyı yerine dağdan geçiyor** (21 Aralık; sahibi: "Buna sonra bakarız"). Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
   10 km/gün (orman 0,3 × 2/3), açık yayla eğimle bile 20-30 km/gün (2-12°D, 33-41°K ölçüldü). Seçenekler: yağışlı ay
   cezasını kapalı örtüde uygulamamak (kıyı ormanı 15 km/gün) ya da orman çarpanını yükseltmek (kaynaksız VARSAYIM); ikisi
@@ -61,16 +49,20 @@ Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118
 
 ## Sahibinin kararını bekleyen
 
-- **Birleşmiş eski dallar** GitHub'da duruyor (44 tane, artı 17-18 Aralık'ta birleşen `akinti-hareket`, `bitki-biome1`, `maden-arastirma`,
-  `tektonik-son`, `belge-18-aralik`, `karar-18-aralik`, `maden-gri`, `belge-18-aralik-2`, 18-22 Aralık'ta birleşen
-  `tehlike-arastirma`, `tehlike`, `tehlike-fay`, `ulasim-arastirma`, `ulasim`, `ulasim-gorunum`, `tekne-rota`,
-  `koridor-gorunum`; bulut oturumu silemez, 403).
-- **Birleşmemiş dallar** (silinirse işleri gider): `relief-16k` (birleştirilmesi önerilmiyor), `gercek-kaya`, `gercek-yasam`,
-  `gercek-dunya`, `bulut-kapali`, `bulut-kapali-k8`, `hayvanlar`. Silmek: GitHub → Branches.
+- **main'e girmemiş gök işi:** `claude/sharp-planck-w1fupv` dalında 23 Aralık'tan iki commit: üç ayın birden Güneş'in önünden
+  geçişinin sıklığı (dalın sayımı: ortalama 4000 yılda bir) ve olay listesinde "Örneği izle" (`gok_ornek.json`). main'le dört dosyada
+  çakışıyor (`CLAUDE.md`, `DURUM.md`, `sw.js`, `yayinla.sh`). Birleştirilsin mi, sahibine sorulacak; o zamana kadar dal silinmez.
+- **Dallar** (25 Aralık'ta tam geçmişle sayıldı; bulut oturumu silemez, 403; GitHub → Branches): 106 dalın 83'ü bütünüyle main'in içinde,
+  silinebilir. Kendine ait commit'i olan, silinirse o commit'leri giden 23 dal: `claude/sharp-planck-w1fupv`, `relief-16k`
+  (birleştirilmesi önerilmiyor), `gercek-yasam`, `bulut-kapali-k8`, `gorunum-arastirma`, `bozkir-hedef`, `deney-akdeniz-bati`,
+  `deney-bozkir`, `deney-dunya-k10`, `arazi-ana-4`, `arazi-ana-5-koprusuz`, `arazi-ana-10`, `arazi-tarih` ve `arazi-tarih-2` ... `-10`,
+  `chore/doc-exploration-15387891262814060215`. İçerikleri main'e başka yoldan girmiş olabilir; tek tek bakılmadı. Sığ klonda bu sayım
+  yanlış çıkar (`git rev-parse --is-shallow-repository`).
 
 ## Telefonda bakılacak
 
 - Tehlike katmanı (birleşik harita renkleri, iki satırlı seçici, karttaki bölüm).
+- Hayvanlar: göç haritası, uzun listede kaydırma. Gök kipi ve tutulma yolu: dokunuş, akıcılık. Yakında keskin kıyı: akıcılık.
 - Ulaşım: tekne rotası ve kapalı nehir kesimleri, doğal koridorların yeni renkleri.
 - Levhalar katmanının yeni görünümleri (Kabuk blokları, Okyanus tabanı) ve Geçmiş zaman çubuğu.
 - Paletli katmanlar ve Köppen yakında sınıf seçimiyle çiziliyor (`katSec`, `sinifSec`); yazılımsal GPU'da ana çizim

@@ -2054,3 +2054,24 @@ Sahibi: "Tektonik katmanı ekteki atlas_tektonik_son paketine göre yeniden kur�
   (zaman çubuğu, 91 yaş). Yeni veri `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json`; `sw.js` v36.
 - **Aşağı katmanlar:** kaya sınırları ve kuşağı paketin `anahtar`ıyla arar, bulunamazsa hata verir. Dördüncü turda kaya, bitki, toprak, tarım, hayvan, maden, görünüm, sade yeniden koşuldu (su zinciri gerekmedi; `derinlik.py` sahibin 16k haritasından, değişmedi). Kural kalkınca hendek kıyıdan biraz açıldı: Doğu Yay Dağları %1,42 → %1,15, Andosol %2,18 → %2,09, porfiri ve epitermal yataklar %1,63 → %1,39; Mor %1,97, Sarı %1,61, Güney omzu %0,44 değişmedi; biyom ve tarımda en çok 0,1 puan. Tuzak Çanağı bozkır biyomu %43,18, bozkır sürüleri %39,67 (değişmedi). Test 70/70.
 - **VARSAYIM (sahibine söylendi):** blok renkleri (önizlemeye gözle yakın).
+
+## 9. DURUM.md (23-25 Aralık 2026; 25 Aralık'ta arşive taşındı)
+
+Bölüm taşındığı gün olduğu gibi.
+
+### Dünyam'ın kendi hayvanları (main'e 25 Aralık'ta alındı, dal `hayvan-turleri`; sahibi: "main'e al")
+
+Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118 yaşayan, 2 sönen tür. Yöntem ve varsayımlar
+`uretim/hayvan/README.md`, arayüz `uygulama/README.md`.
+- "Kaç tür" haritası "Tür zenginliği"nin yerine geçti; balonda üç resim; kartta türler üstte, iklim altta; hayvan sayfası; 12
+  dönemlik göç haritası; bütün hayvanlar listesi (arama, süzgeç).
+- İkinci tur (sahibi: "Biraz daha geliştirilebilir gibi hissediyorum", örnek ekranlardan sonra "Onaylıyorum, dala ekle"): göç haritasında dönem cümlesi, renk açıklaması ve yeni varılan yer, tarih satırlarında küçük harita.
+- Üçüncü tur (sahibi: "Haritada kart çıkma işi kalksın, 4 ve 5 i de yap"): haritadaki hayvan resimleri kalktı; hayvan sayfasında
+  resmin altındaki "Boyu" düğmesine insanla boy karşılaştırması (beş türde tahmin) ve besin zinciri (avları, düşmanları; çıkarım) geldi. 120 kesik resim ~3,5 MB, açıldıkça iner.
+- Dördüncü tur (sahibi: "Uzun uzun açıklamalar yerine daha kompakt şekilde daha çok bilgi", taslaktan sonra "Onaylıyorum, dala ekle"): uzun
+  tarifin yerine 120 türe yaşayış künyesi (`uretim/hayvan/tur/kunye.txt`, çoğu tahmin); tarif kapalı "Görünüşü"nde.
+- `sw.js` `AD` v43: 120 küçük resim (~1 MB) uygulamayla iner; büyük resim ve dönem haritası açıldıkça iner, sonra çevrimdışı durur.
+- Denenmedi: gerçek telefonda dokunuş ve akıcılık.
+- Kusurlar (25 Aralık, dal `hayvan-kusur`; sahibi: "Bu kusurları düzelt"): kutuda ağırlık iki kez yazmıyor; atlas değişip yerler
+  yenilenmediyse hayvan ekranlarında uyarı (`uretim/hayvan/iz.py`).
+- **Sıradaki:** insan konusu, ayrı ve en sona (sahibinin kararı).

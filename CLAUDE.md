@@ -15,9 +15,9 @@ ve **neyin nerede, neden öyle durduğunu** yeniden keşfetmek zorunda kalmamak.
 Kurgusal bir gezegenin (Dünyam) atlası: telefona kurulan bir PWA ve onun verisini üreten hesap zinciri. İklim motoru bir
 GCM değil; katmanlı, belirlenimci bir hesap: girdi yükseklik haritası ve gezegen parametreleri, çıktı 12 aylık sıcaklık
 ve yağış ile Köppen-Geiger sınıfları. Üstüne kurulan katmanlar: levha tektoniği, buzul geçmişi, göl ve nehirler, kaya
-illeri, bitki örtüsü, toprak, tarım (16-17. yüzyıl ekinleri), hayvanlar, maden
+illeri, bitki örtüsü, toprak, tarım (16-17. yüzyıl ekinleri), hayvanlar (Dünyam'ın kendi türleri), maden
 yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`), doğal tehlikeler, ulaşım (araç ve aya göre yolculuk süresi;
-`uretim/ulasim/README.md`). Yanında aynı arayüzle gerçek veriden bir
+`uretim/ulasim/README.md`), üç aylı gökyüzü (`uretim/gok/README.md`). Yanında aynı arayüzle gerçek veriden bir
 **Gerçek Dünya atlası** (`gercek/`): Dünyam'ın kurallarını gerçek Dünya'da sınamak için.
 
 ## 2. Dosya hiyerarşisi
@@ -102,7 +102,8 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
 
 Ayrıntılı komutlar katman README'lerinde (`uretim/su/README.md` su zincirinin sırası, `uretim/buzul/README.md` buzul).
 **veri.yml yalnız atlası üretir**; iklim değişince aşağı katmanlar elle koşulup commit edilmezse uygulamada eski iklimin
-bitki, toprak ve tarımı kalır. Uzun koşuları arka plana al, o sırada bağımsız işi yap; çıktı dosyaya yönlendirilince
+bitki, toprak ve tarımı kalır. **Dünyam'ın kendi hayvanlarının yeri bu zincirde hesaplanmaz:** hesap sahibin
+`goc-ve-evrim-simulasyonu` reposunda; atlas değişince orada koşulur, `tur_al.py` ile alınır (`uretim/hayvan/README.md`). Uzun koşuları arka plana al, o sırada bağımsız işi yap; çıktı dosyaya yönlendirilince
 tamponlanır, koşu bitene kadar boş görünebilir.
 
 ## 4. Sahibinin kalıcı istekleri

@@ -1,6 +1,7 @@
 # Uygulama (PWA)
 
-Telefona kurulan, koyu temalı atlas. Dosyalar: `index.html`, `app.js`, `style.css`, `sw.js` (önbellek ve çevrimdışı),
+Telefona kurulan, koyu temalı atlas. Dosyalar: `index.html`, `app.js`, `hayvan.js`, gök kipi (`gok.js`, `gok_hesap.js`,
+`uzay.js`, `arazi.js`, `tutulma.js`, `gok.css`), `style.css`, `sw.js` (önbellek ve çevrimdışı),
 `manifest.webmanifest`, `icons/`, tarayıcı testi `uygulama/test/uygulama_test.js`. Veriyi kökteki `data/`'dan okur; Cloudflare'e
 `yayinla.sh` ile `site/` kümesi olarak gider (kök `README.md`). Üçüncü taraf kodu ve lisansları: `UCUNCU_TARAF.md`.
 
@@ -63,7 +64,8 @@ arkasında kalmasın; koyu mod".
   `uKat` 2 iken gölgelendirici açılan deniz tabanını da boyar; kipte dokunuş yer seçmez, kapatınca sayfaya dönülür. Dönem değişince eski harita sönümlenir
   (`gocGit`, `fotoAl`); kartta dönemin cümlesi, renk açıklaması, olaylı dönemlerde nokta. "Tarihi" satırlarında küçük harita, dokununca
   göç haritası o dönemde. Hayvan sayfası resimle açılır; altındaki "Resim / Boyu" düğmesi (`gorsel`) aynı yerde boy karşılaştırmasını gösterir (`boy`, SVG, birim cm; küçük
-  hayvanda çerçeve daralır). Altında künye (`kunye`: on satır, iki ölçek), kapalı "Görünüşü" ve besin zinciri (`besin`; av ve düşman resmine dokununca onun sayfası). Geri tuşu: levha, hayvan
+  hayvanda çerçeve daralır). Altında künye (`kunye`: on satır, iki ölçek), kapalı "Görünüşü" ve besin zinciri (`besin`; av ve düşman resmine dokununca onun sayfası). Atlas, yerlerin hesaplandığı
+  günden beri değiştiyse lejantta, kartta ve sayfada "yerleri eski" yazar (`iz`, `eskiNot`; `uretim/hayvan/iz.py` ile aynı kalmalı). Geri tuşu: levha, hayvan
   sayfaları, ayrıntı, göç haritası, ölçüm, seçim.
 - **Ölçüm** (`#olc-ac`, kartta "Buradan ölç"): küre üstünde mesafe (büyük daire) ve alan (küresel çokgen, Van Oosterom ve
   Strackee 1983). Kart (`#olc-kart`): yükseklik profili, Köppen şeridi, alan payları (~900 örnek, alan ağırlıklı).
@@ -160,6 +162,6 @@ giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_dur
 ## Test
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
-rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım: 78
-denetim. GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım, yatak değiştirme riski,
+gök kipi ve tutulma yolu, hayvanlar: 115 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.
