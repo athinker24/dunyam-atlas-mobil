@@ -44,7 +44,7 @@ Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118
   tarifin yerine 120 türe yaşayış künyesi (`uretim/hayvan/tur/kunye.txt`, çoğu tahmin); tarif kapalı "Görünüşü"nde.
 - `sw.js` `AD` v43: 120 küçük resim (~1 MB) uygulamayla iner; büyük resim ve dönem haritası açıldıkça iner, sonra çevrimdışı durur.
 - Denenmedi: gerçek telefonda dokunuş ve akıcılık.
-- Kusurlar (25 Aralık, dal `hayvan-kusur`, main'de DEĞİL; sahibi: "Bu kusurları düzelt"): kutuda ağırlık iki kez yazmıyor; atlas değişip yerler
+- Kusurlar (25 Aralık, dal `hayvan-kusur`; sahibi: "Bu kusurları düzelt"): kutuda ağırlık iki kez yazmıyor; atlas değişip yerler
   yenilenmediyse hayvan ekranlarında uyarı (`uretim/hayvan/iz.py`).
 - **Sıradaki:** insan konusu, ayrı ve en sona (sahibinin kararı).
 
