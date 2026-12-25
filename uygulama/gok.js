@@ -224,7 +224,9 @@ let kareSay = 0, ADPR = 1.5, DPR = 2, olcS = [], olcOn = 0;
 // olcOn yalnız ardışık akan karelerde dolu: kare ne kadar uzun sürerse sürsün sayılır (25 Aralık: 400 ms üstü atılıyordu, en yavaş cihaz hiç inmiyordu)
 function olc(z){ const d = olcOn ? z-olcOn : 0; olcOn = z; if(d <= 0) return; olcS.push(d); const cok = olcS.length === 4 && Math.min(...olcS) > 70; if(olcS.length < 24 && !cok) return; const o = olcS.sort((a, b) => a-b)[olcS.length>>1]; olcS = []; if(o <= 27) return;
   const su = Math.min(dpr, ADPR), alt = uzayda ? 0 : [1, .75, .5].find(v => v < su-.01 && (v > .5 || o > 45)); if(alt){ ADPR = alt; boyutla(); } else if(DPR > 1.25){ DPR = DPR > 1.6 ? 1.5 : 1.25; boyutla(); } }
-function kare(z){ raf = 0; if(!acik) return; const dt = Math.max(0, Math.min(60, z-sonKare)); sonKare = z; let canli = false;
+function kare(z){ raf = 0; if(!acik) return;
+  if(!uzayda && arazi && arazi.mesgul()){ iste(true); return; }   // ekran kartı geride: yeni kare sıraya konmaz, yoksa ekran saniyelerce geriden gelir ve olc yavaşlığı göremez
+  const dt = Math.max(0, Math.min(60, z-sonKare)); sonKare = z; let canli = false;
   if(gecis){ const w = Math.min(1, (z-gecis.b)/gecis.sure), e = 1-Math.pow(1-Math.max(0, w), 3); az = gecis.az0+gecis.daz*e; al = gecis.al0+(gecis.al1-gecis.al0)*e; fov = Math.exp(Math.log(gecis.f0)+(Math.log(gecis.f1)-Math.log(gecis.f0))*e); kirli = true; if(w >= 1){ const b = gecis.bitti; gecis = null; if(b) b(); } canli = true; }
   if(akis){ if(akis.tur === "zaman"){ kaydir(akis.v*dt); akis.v *= Math.exp(-dt/380); if(Math.abs(akis.v) < .012) akis = null; } else if(akis.tur === "yasla"){ const d = Math.round(gunKay)-gunKay; gunKay += d*Math.min(1, dt/70); if(Math.abs(d) < .01){ gunKay = Math.round(gunKay); gunKoy(); akis = null; } kirli = true; } else { bakis(akis.x*dt, akis.y*dt); const k = Math.exp(-dt/260); akis.x *= k; akis.y *= k; if(Math.hypot(akis.x, akis.y) < .02) akis = null; } if(!akis && olcek === "gun" && !oynar && gunKay%1) akis = {tur: "yasla"}; canli = true; }
   kareSay++;

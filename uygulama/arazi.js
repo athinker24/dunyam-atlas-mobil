@@ -215,8 +215,11 @@ function kur(cv, R, haber){
     // yalnız görüş alanındaki yön dilimleri; ekranın altı ayak dibine yakınsa hepsi
     const dl = hazir.say/(NA/DIL), ac = DIL*360/NA; let bas = -1; for(let q=0;q<=NA/DIL;q++){ const f = Math.abs(((q+.5)*ac-s.az+540)%360-180), g = q < NA/DIL && f < s.yanAci+ac/2+3; if(g && bas < 0) bas = q; if(!g && bas >= 0){ gl.drawElements(gl.TRIANGLES, (q-bas)*dl, gl.UNSIGNED_INT, bas*dl*4); bas = -1; } }
     gl.enable(gl.BLEND); gl.depthMask(false); if(hazir.bit.say){ gl.bindVertexArray(hazir.bit.vao); const gg = gun ? .62*g*ys(1, 8, s.GA) : .30*s.ayPay*ys(4, 14, s.ayAl)*ys(-2, -9, s.GA); if(gg > .02 && !s.hafif){ gl.useProgram(UG.p); gl.uniform1f(UG.golge, gg); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hazir.bit.say); }
-      gl.useProgram(UB.p); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hazir.bit.say); } gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); return true; }
-  return {kurYer, karAl, ciz, surum: () => sur, hazir: () => !!hazir, rakim: () => hazir ? hazir.rakim : null,
+      gl.useProgram(UB.p); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, hazir.bit.say); } gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if(f) cit.push([f, performance.now()]); gl.flush(); return true; }
+  // ekran kartı iki kareden fazla geride mi; 4 saniyede bitmeyen kare beklenmez (bağlam yitmiş olabilir)
+  const cit = [];
+  function mesgul(){ while(cit.length && (kayip || performance.now()-cit[0][1] > 4000 || gl.getSyncParameter(cit[0][0], gl.SYNC_STATUS) !== gl.UNSIGNALED)) gl.deleteSync(cit.shift()[0]); return cit.length > 1; }
+  return {kurYer, karAl, ciz, mesgul, surum: () => sur, hazir: () => !!hazir, rakim: () => hazir ? hazir.rakim : null,
     // bakış yüksekliği değişince arazinin ufku yeniden bulunur
     yuksel: h => { if(!hazir) return; if(!h){ hazir.prof = hazir.prof0; return; } const P = hazir.D.P, o = new Float32Array(NA).fill(-9); for(let j=0;j<NA*NR;j++){ const e = Math.atan2(P[3*j+2]-h, Math.hypot(P[3*j], P[3*j+1]))/RAD; if(e > o[j%NA]) o[j%NA] = e; } hazir.prof = o; },
     bilgi: () => hazir && {rakim: hazir.rakim, su: hazir.su, maks: hazir.maks, karli: hazir.karli, ay: hazir.ay, bit: Object.entries(hazir.D.say)},
