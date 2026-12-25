@@ -116,7 +116,9 @@ sağı bugün; Oynat düğmesi yaşları sırayla gösterir; dönem adı, özeti
 ## Gök kipi (23 Aralık)
 
 `gok.js` (ekran), `gok_hesap.js` (yer ve zaman hesabı, üreticiyle ortak), `uzay.js` (uzay görünümü, ilk basışta yüklenir), `arazi.js` (3B zemin, gök açılınca arkadan), `tutulma.js` (tutulma yolu, harita üstünde), `gok.css`. İlk açılışta `gokAc` yükler; `app.js`'te yalnız
-giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_durum.bin` (`uretim/gok/README.md`).
+giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_durum.bin` (`uretim/gok/README.md`). Olay listesinin ilk satırı üç ayın birden Güneş'in önünden
+geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sıklığını söyler, "Örneği izle" takvim dışı bir geçişi açar
+(`gok_ornek.json`; hesap nesnesi yerinde değişir, "Takvime dön" ya da geri tuşu eski yeri ve anı geri getirir).
 
 - **Giriş:** kartta "Buradan göğe bak" ya da haritadaki ay düğmesi (seçim yoksa ekranın ortası). Harita yatıp söner, gök açılır;
   çıkışta tersi. Son bakılan an hatırlanır, düğmedeki ay o anki evreyi gösterir.
@@ -163,5 +165,5 @@ giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_dur
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
 rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım, yatak değiştirme riski,
-gök kipi ve tutulma yolu, hayvanlar: 115 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+gök kipi ve tutulma yolu, hayvanlar: 117 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

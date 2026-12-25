@@ -29,8 +29,24 @@ node uretim/gok/uret.js          # ~2 dk; data/gok.json, data/gok_durum.bin
 
 Takvimin 1000 yılında yok: 12.282 yeni ayın her birinde ±3,8 saat, dakikada bir, üç yarı gölgenin gezegenin gündüz yüzünde ortak noktası
 arandı. İki ay birden mümkün: büyük ayla iç ayın yarı gölgesi 445, büyük ayla orta ayınki 120 yeni ayda kesişiyor. En yakın ıskalama
-hesabın 155.773,7. gününde: iç ve orta ayın yarı gölgeleri arasında ~910 km kalıyor. Yasak değil, seyrek: orta ay yörüngesinde rastgele
-kaydırılınca (her uygun yeni ay için 150 deneme) binyılda ~0,2 olay çıkıyor, yani kabaca 5000 yılda bir. Bu bir olasılık kestirimi, tarih değil.
+hesabın 155.773,7. gününde: iç ve orta ayın yarı gölgeleri arasında ~910 km kalıyor. Yasak değil, seyrek.
+
+Ne sıklıkta: aynı denklemler C'de dört ayrı kolda 50'şer bin yıl yürütüldü (kollar ayların hızında milyonda birkaç farkla başlar), toplam
+200.000 yılda 50 üçlü geçiş sayıldı: **ortalama 4000 yılda bir** (%95 aralık 3000 ile 5400; olaylar kümelendiği için gerçek belirsizlik
+biraz daha geniş). Üç karaltının Güneş üstünde ayrı ayrı seçildiği hâl 16 kez: ~12.500 yılda bir (7700 ile 22.000). 1000 yılda en az bir
+kez olma olasılığı ~%22. Sayım gezegenin herhangi bir yeri içindir. Doğrulama: ilk 1000 yılda 12.282 yeni ay, ikililer 432 ve 117, üçlü 0
+(ayrı yazılan telefon koduyla 445, 120, 0; oradaki ikili ölçütü biraz gevşek). Eksen presesyonu ve gelgit göçü bu koşuda yok.
+
+Uygulamadaki örnek (`data/gok_ornek.json`, "Örneği izle"): bu koşuda çıkan, üç karaltının ayrı seçildiği gerçek bir geçiş (kol 0, 9222. yıl).
+Dosya geçişten 60 gün önceki durumu taşır, telefon oradan kendi hesaplar. Gün Güneş'in yerinden bulunur. VARSAYIM: geçişin saati ve boylamı
+olay atlastaki karaya düşsün diye seçildi; o uzaklıkta gezegenin dönme açısı bilinemez. Yeniden üretmek:
+
+```
+K=/tmp/uclu; mkdir -p $K; node uretim/gok/ornek.js veri $K
+gcc -O3 -march=native -I$K -o $K/uclu uretim/gok/uclu.c -lm
+for k in 0 1 2 3; do $K/uclu $k 50001 0 > $K/k$k.txt & done; wait     # dört çekirdekte ~8 dk
+node uretim/gok/ornek.js sec $K/k*.txt
+```
 
 ## Seçimler ve sınırlar
 

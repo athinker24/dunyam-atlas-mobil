@@ -23,7 +23,8 @@ Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   telefonda dokunuş ve akıcılık. Sahibinin kararı: ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
 - **Gök olayları haritada** (23 Aralık; `tutulma.js`; karttaki "Tutulma yolları" ya da olay listesindeki "Haritada"): güneş tutulmasının
   yolu, örtülme eğrileri, yürüyen gölge; ay tutulması ve üç ayın buluşması nereden görünür; "En iyi yere git", "Buradan izle". Yalnız
-  büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok (`uretim/gok/README.md`). Denenmedi: gerçek telefon.
+  büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok, ortalama 4000 yılda bir; olay
+  listesinde sıklığı ve takvim dışı örneği ("Örneği izle", `gok_ornek.json`) var (`uretim/gok/README.md`; 25 Aralık'ta main'e alındı). Denenmedi: gerçek telefon.
 - **Kıyı ve renk sınırları yakında** (23 Aralık, dal `kiyi-keskin`): kıyı 10 km'lik tuval yerine sahibin 16k
   haritasından, ince girinti üretilmiş; sınıf sınırları eğri. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefonda akıcılık.
 - **Yatak değiştirme riski** (23 Aralık, dal `yatak-degistirme`): Tehlike > Su > Yatak, nehirler sınıf renginde, nehir
@@ -32,7 +33,7 @@ Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   kartında türler, hayvan sayfası (resim, insanla boy, künye, besin zinciri), 12 dönemlik göç haritası, "Bütün hayvanlar" listesi.
   Yerler `goc-ve-evrim-simulasyonu` reposunda bu atlastan hesaplandı; atlas değişirse uygulama "yerleri eski" yazar
   (`uretim/hayvan/iz.py`). Yöntem ve varsayımlar `uretim/hayvan/README.md`, arayüz `uygulama/README.md`.
-- `sw.js` `AD` v43; uygulama testi 115/115.
+- `sw.js` `AD` v44; uygulama testi 117/117.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar).
 
 ## Açık işler
@@ -49,11 +50,8 @@ Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 
 ## Sahibinin kararını bekleyen
 
-- **main'e girmemiş gök işi:** `claude/sharp-planck-w1fupv` dalında 23 Aralık'tan iki commit: üç ayın birden Güneş'in önünden
-  geçişinin sıklığı (dalın sayımı: ortalama 4000 yılda bir) ve olay listesinde "Örneği izle" (`gok_ornek.json`). main'le dört dosyada
-  çakışıyor (`CLAUDE.md`, `DURUM.md`, `sw.js`, `yayinla.sh`). Birleştirilsin mi, sahibine sorulacak; o zamana kadar dal silinmez.
-- **Dallar** (25 Aralık'ta tam geçmişle sayıldı; bulut oturumu silemez, 403; GitHub → Branches): 106 dalın 83'ü bütünüyle main'in içinde,
-  silinebilir. Kendine ait commit'i olan, silinirse o commit'leri giden 23 dal: `claude/sharp-planck-w1fupv`, `relief-16k`
+- **Dallar** (25 Aralık'ta tam geçmişle sayıldı; bulut oturumu silemez, 403; GitHub → Branches): 106 dalın 84'ü bütünüyle main'in içinde,
+  silinebilir. Kendine ait commit'i olan, silinirse o commit'leri giden 22 dal: `relief-16k`
   (birleştirilmesi önerilmiyor), `gercek-yasam`, `bulut-kapali-k8`, `gorunum-arastirma`, `bozkir-hedef`, `deney-akdeniz-bati`,
   `deney-bozkir`, `deney-dunya-k10`, `arazi-ana-4`, `arazi-ana-5-koprusuz`, `arazi-ana-10`, `arazi-tarih` ve `arazi-tarih-2` ... `-10`,
   `chore/doc-exploration-15387891262814060215`. İçerikleri main'e başka yoldan girmiş olabilir; tek tek bakılmadı. Sığ klonda bu sayım
