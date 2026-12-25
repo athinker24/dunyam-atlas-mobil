@@ -1,6 +1,6 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 24 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a kadarki ayrıntılı geçmiş
+Son güncelleme: 25 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a kadarki ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık).
 
 ## Yayında (main) özeti
@@ -28,13 +28,13 @@ Son güncelleme: 24 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; 22 Aralık'a
   haritasından, ince girinti üretilmiş; sınıf sınırları eğri. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefonda akıcılık.
 - **Yatak değiştirme riski** (23 Aralık, dal `yatak-degistirme`): Tehlike > Su > Yatak, nehirler sınıf renginde, nehir
   kartında cümle. Gerçek Dünya'da 174 olaya ayarlı. Yöntem `uretim/tehlike/README.md`.
-- `sw.js` `AD` v42; uygulama testi 100/100.
+- `sw.js` `AD` v43; uygulama testi 114/114.
 - 9-22 Aralık arasında main'e alınan dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8.
 
-## Dalda, main'e alınmadı: Dünyam'ın kendi hayvanları (24 Aralık, dal `hayvan-turleri`)
+## Dünyam'ın kendi hayvanları (main'e 25 Aralık'ta alındı, dal `hayvan-turleri`; sahibi: "main'e al")
 
 Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118 yaşayan, 2 sönen tür. Yöntem ve varsayımlar
-`uretim/hayvan/README.md`, arayüz `uygulama/README.md`. Main'e yalnız sahibi "main'e al" deyince.
+`uretim/hayvan/README.md`, arayüz `uygulama/README.md`.
 - "Kaç tür" haritası "Tür zenginliği"nin yerine geçti; balonda üç resim; kartta türler üstte, iklim altta; hayvan sayfası; 12
   dönemlik göç haritası; bütün hayvanlar listesi (arama, süzgeç).
 - İkinci tur (sahibi: "Biraz daha geliştirilebilir gibi hissediyorum", örnek ekranlardan sonra "Onaylıyorum, dala ekle"): göç haritasında dönem cümlesi, renk açıklaması ve yeni varılan yer, tarih satırlarında küçük harita.
