@@ -147,7 +147,12 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
   **VARSAYIM:** pikselin altındaki her şey: mesa, kanyon, fiyort, volkan konisi, karst kulesi, obruk, basamak, moren, kumul, gölet gibi
   biçimler türün tarifinden üretilir, gerçek yerleri yoktur; bitki türleri ve boyları; nehrin eni (4,5 √debi m); ılıman ormanın 32 derecenin
   ötesinde yaprak dökmesi; bulutlar (yağışlı türde çok, çölde az). Bakılan nokta küçük bir tümseğin üstünde, kanyon ve fiyortta vadi
-  kenarındadır; kartta yazan rakım veridir. "Yüksel" bakışı 300 m yukarı alır. Dağın ardındaki ay gerçekten kapanır; doğuş ve batış
+  kenarındadır; kartta yazan rakım veridir.
+  **Su düz durur** (26 Aralık): gürültüyle konan gölet yalnız düzlükte kalır (zemin eğimi 0,015'te azalmaya başlar, 0,05'te biter); buzul
+  gölleri (`tarn`) düzlüğe yakın yerlere, ortasının yüksekliğinde dümdüz konur; atlasın gerçek göllerinin yüzü tek yükseklikte
+  (`golSev`: altındaki yükseklik verisinin alt beşte biri); fiyort suyu deniz düzeyindedir (`fiyort`, duvarı ve omzu 620 m, VARSAYIM). Kum denizinde
+  135 m'lik kum sırtları (dalga boyu 1,5 km) üstünde 26 ve 4 m'lik kumullar (VARSAYIM). Bitki gölgesi bütünüyle çizilir ya da hiç çizilmez
+  (`VG`): bir köşesi elenen gölge göğe doğru ince çizgi bırakıyordu. "Yüksel" bakışı 300 m yukarı alır. Dağın ardındaki ay gerçekten kapanır; doğuş ve batış
   saatleri düz ufka göredir. **Hız:** bakış dönerken zemin cihazın yetiştiği çözünürlükte (1,5 → 1 → 0,75 → 0,5; en altta gölgesiz,
   `olc`), durunca bir kez keskin çizilir (`zeminDpr`). Resimler ilk açılışta boyanır, sonra cihazdan okunur (`arazi-resim` önbelleği;
   anahtarı `arazi_doku.js`'in özeti). Kartın boş kenarları çizilmez (`kutu`), nehir yalnız yakınındaki parçalarda aranır (`gozler`),
@@ -176,5 +181,5 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
 rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım, yatak değiştirme riski,
-gök kipi ve tutulma yolu, hayvanlar: 117 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+gök kipi ve tutulma yolu, hayvanlar: 120 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

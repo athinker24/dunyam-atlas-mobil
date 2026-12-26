@@ -139,7 +139,7 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 - **`main`'e push = telefona yayın** (Cloudflare her push'ta `sh yayinla.sh` + `npx wrangler deploy`). `main`'e YALNIZ
   sahibi "main'e al / birleştir" deyince girilir. İş önce bir dalda yapılır; her dalın Cloudflare önizleme adresi olur
   (`<dal>-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`), sahibi telefonda bakar.
-- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (117 denetim; zamanlamaya bağlı
+- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (120 denetim; zamanlamaya bağlı
   biri arada bir düşer, tekrarında geçerse sorun değil, bunu söyle).
 - Bulut oturumu GitHub'da dal SİLEMEZ (403); birleşmiş dalları sahibi GitHub → Branches'tan siler.
 - `sw.js` `AD` sürümü yalnız önbelleğe alınan dosya listesi değişince artırılır.

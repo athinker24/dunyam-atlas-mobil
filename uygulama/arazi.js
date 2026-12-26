@@ -22,7 +22,7 @@ uniform sampler2D gur;uniform float zaman,kis,goz2;uniform vec2 kose;
 void main(){if(vz<-.9)discard;float d=length(P);vec3 n=normalize(N),v=-P/d,c;vec2 q=P.xy+kose;
  if(K.a>.5){float z=zaman*.02;vec2 e=(texture(gur,q/7.+z).gb-.5)*.55*exp(-d/160.)+(texture(gur,q.yx/41.-z).gb-.5)*.50*exp(-d/1500.)+(texture(gur,q/330.+z*.2).gb-.5)*.30*exp(-d/9000.);
   n=normalize(vec3(e*mix(1.,.30,O.a),1.));float fr=.02+.98*pow(1.-max(dot(n,v),0.),5.);vec3 y=reflect(-v,n),g=mix(ufuk,tepe,1.-exp(-max(y.z,0.)*3.4));vec3 su=mix(vec3(.010,.050,.070),vec3(.045,.040,.020),O.a)*(ortam*1.5+isikRenk*max(isikYon.z,0.)*.8);
-  float s=max(dot(y,isikYon),0.);c=mix(su,g,clamp(fr,0.,.95))+isikRenk*(pow(s,700.)*14.+pow(s,60.)*.35);float kp=smoothstep(.62,.50,K.a)*(1.-O.a)*smoothstep(.35,.7,texture(gur,q/19.+z).r)*exp(-d/2500.);c=mix(c,vec3(.8)*(ortam+isikRenk*max(isikYon.z,0.)),kp);c=pus(c,d,-v);
+  float s=max(dot(y,isikYon),0.);c=mix(su,g,clamp(fr,0.,.95))+isikRenk*(pow(s,700.)*14.+pow(s,60.)*.35);float kp=smoothstep(.62,.50,K.a)*(1.-O.a)*smoothstep(.35,.7,texture(gur,q/19.+z).r)*smoothstep(.30,.62,texture(gur,q.yx/143.-z*.3).r)*exp(-d/900.);c=mix(c,vec3(.8)*(ortam+isikRenk*max(isikYon.z,0.)),kp);c=pus(c,d,-v);
  }else{vec4 a=texture(gur,q/2.7),b=texture(gur,vec2(.8*q.x-.6*q.y,.6*q.x+.8*q.y)/19.),e=texture(gur,q/173.),f=texture(gur,vec2(.6*q.x+.8*q.y,-.8*q.x+.6*q.y)/2300.);
   float wa=exp(-d/55.),wb=exp(-d/420.),we=exp(-d/6000.),kum=O.r,buz=O.g,tas=O.b;
   vec2 eg=(a.gb-.5)*.75*wa*(1.-kum*.8)*(1.-buz*.6)+(b.gb-.5)*.55*wb*(1.-kum*.7)+(e.gb-.5)*.55*we*(1.-kum*.6)+(f.gb-.5)*(.25+1.3*kaya)*smoothstep(300.,4000.,d);
@@ -64,7 +64,7 @@ void main(){if(vz<-.9)discard;vec4 t=texture(res,uv);float a=t.a;if(a<.02)discar
  a=clamp((a-.12)*(1.25+min(d/500.,1.)),0.,1.);cik=vec4(ton(c)*a,a);}`;
 const VG = VBAS+`out vec2 uv,st;out float guc;uniform vec3 isikYon;${ORTAK}
 void main(){float h=hc();vec4 z=kutu[int(h+.5)];vec2 p1=p;{vec2 p=mix(z.xy,z.zw,p1);vec2 S=-normalize(isikYon.xy+1e-5),Q=vec2(S.y,-S.x);float u=y.w*clamp(length(isikYon.xy)/max(isikYon.z,.05),.25,3.2);u=min(u,.42*length(y.xy));vec2 e=Q*(p.x-.5)*y.w*b.x+S*(p.y*1.06-.06)*u;vec3 P=y.xyz+vec3(e,clamp(dot(e,clamp(eg,-.35,.35)),-12.,1.6)+.03)-vec3(0,0,goz);float d=length(P);P*=1.-.004-min(.02,d*2e-5);
- uv=hucre(h,p);st=p;guc=b.w>2.5?0.:exp(-d/900.);gl_Position=guc<.05||dot(normalize(y.xyz-vec3(0,0,goz)),c0)<.1?vec4(2,2,2,1):izdus(P);}}`;
+ uv=hucre(h,p);st=p;guc=b.w>2.5?0.:exp(-length(y.xyz-vec3(0,0,goz))/900.);/* köşe başına değil resim başına: bir köşesi elenen gölge göğe doğru uzuyordu */gl_Position=guc<.05||dot(normalize(y.xyz-vec3(0,0,goz)),c0)<.1?vec4(2,2,2,1):izdus(P);}}`;
 const FG = `#version 300 es
 precision highp float;in vec2 uv,st;in float guc,vz;uniform sampler2D res;uniform float golge;out vec4 cik;
 void main(){if(vz<.36)discard;float a=texture(res,uv,1.5+2.*st.y).a*golge*guc*(1.-.35*st.y);cik=vec4(vec3(.02,.03,.06)*a,a);}`;
@@ -151,17 +151,34 @@ function kur(cv, R, haber){
     // 3 km'lik gözler: noktaya 900 m'den yakın olabilecek parçalar (kıvrım payı 112 m). Uzaktaki nokta hiç parça taramaz
     const GOZ_ = 3000, gozler = new Map(), ga = (x, y) => (x+64)*128+y+64; for(const q of NH){ const [x, y, dx, dy, w] = q, m = 900+115+w, y0 = Math.floor((Math.min(y, y+dy)-m)/GOZ_), y1 = Math.floor((Math.max(y, y+dy)+m)/GOZ_), x1 = Math.floor((Math.max(x, x+dx)+m)/GOZ_); for(let i=Math.floor((Math.min(x, x+dx)-m)/GOZ_);i<=x1;i++) for(let j=y0;j<=y1;j++){ if(Math.abs(i) > 60 || Math.abs(j) > 60) continue; const k = ga(i, j), L = gozler.get(k); if(L) L.push(q); else gozler.set(k, [q]); } }
     const golG = SU.d, golde = (lo, la) => { const x = SU.x(lo), y = SU.y(la), i = Math.floor(x), j = Math.floor(y), u = x-i, v = y-j, f = (p, q) => golG[4*(kis_(0, SU.H-1, j+q)*SU.W+kis_(0, SU.W-1, i+p))+1]; return ((f(0, 0)*(1-u)+f(1, 0)*u)*(1-v)+(f(0, 1)*(1-u)+f(1, 1)*u)*v-128)/16; };
-    function yer(E, N){ const r = Math.hypot(E, N), w = 1700*ys(300, 7000, r), [lo, la] = LL(E+w*g(E, N, 5200, 1), N+w*g(E, N, 5200, 2)), gx = G.x(lo), gy = G.y(la), a = duz(al_, G.W, G.H, gx, gy); let b = dik(h1, Y.W, Y.H, Y.x(lo), Y.y(la));
+    // gerçek göllerin düzeyi: göl pencerede tek parça olarak bulunur, yüzü altındaki yükseklik verisinin alt beşte birine oturur; kıyıdaki 3 piksele de yazılır
+    const golSev = new Float32Array(SU.W*SU.H).fill(-1); { const W = SU.W, H = SU.H, gor = new Uint8Array(W*H), dx = Y.W/W, dy = Y.H/H, kom = i => { const x = i%W, o = []; if(x) o.push(i-1); if(x < W-1) o.push(i+1); if(i >= W) o.push(i-W); if(i < W*(H-1)) o.push(i+W); return o; }; let uc = [];
+      for(let i=0;i<W*H;i++){ if(gor[i] || golG[4*i+1] <= 126) continue; const L = [i]; gor[i] = 1; for(let k=0;k<L.length;k++) for(const m of kom(L[k])) if(!gor[m] && golG[4*m+1] > 126){ gor[m] = 1; L.push(m); } const z = L.map(m => h1[kis_(0, Y.H-1, Math.round((((m/W)|0)+.5)*dy-.5))*Y.W+kis_(0, Y.W-1, Math.round((m%W+.5)*dx-.5))]).sort((a, b) => a-b)[Math.floor(L.length*.2)]; for(const m of L) golSev[m] = z; uc.push(...L); }
+      for(let t=0;t<3;t++){ const y = []; for(const i of uc) for(const m of kom(i)) if(golSev[m] < 0){ golSev[m] = golSev[i]; y.push(m); } uc = y; } } yield;
+    const golDuz = (lo, la) => golSev[kis_(0, SU.H-1, Math.round(SU.y(la)))*SU.W+kis_(0, SU.W-1, Math.round(SU.x(lo)))];
+    const tarnlar = new Map();
+    // kuru: göletsiz yükseklik (eğim ölçmek için)
+    function yer(E, N, kuru){ const r = Math.hypot(E, N), w = 1700*ys(300, 7000, r), [lo, la] = LL(E+w*g(E, N, 5200, 1), N+w*g(E, N, 5200, 2)), gx = G.x(lo), gy = G.y(la), a = duz(al_, G.W, G.H, gx, gy); let b = dik(h1, Y.W, Y.H, Y.x(lo), Y.y(la));
       if(a < .5) return {h: b < 45 ? 0 : b, su: 1, gx, gy, a, sig: 0, kaya: 0, bk: 0, orman: 0, col: 0};
       const c = ys(.5, .8, a), G0 = Math.min(150, duz(gen, G.W, G.H, gx, gy)*.45+.16*duz(eng, Y.W, Y.H, Y.x(lo), Y.y(la))), s = ys(90, 4500, r); let q = 0, t = 1, L = 6400; for(let k=0;k<6;k++){ const z = g(E, N, L, k+3); q += t*(G0 > 60 ? .55*z+.45*(1-2*Math.abs(z)) : z); t *= .50; L *= .46; }
-      const x = {h: 0, t: 0, sd: -1, sig: 0, kaya: 0, bk: 0, boya: null, orman: 0, col: 0}; C_.a = a;
+      const x = {h: 0, t: 0, den: 0, gol: 0, sd: -1, sig: 0, kaya: 0, bk: 0, boya: null, orman: 0, col: 0, fiy: false}; C_.a = a;
       // çevredeki 3 x 3 pikselin türleri, B-eğrisi ağırlığıyla: biçimler birbirine kayarak geçer
       const i = Math.round(gx), j = Math.round(gy), u = gx-i, v = gy-j; let ns = 0; for(let q=-1;q<=1;q++){ const wy = q ? .5*(.5+q*v)*(.5+q*v) : .75-v*v; for(let p=-1;p<=1;p++){ const I = kis_(0, G.H-1, j+q)*G.W+kis_(0, G.W-1, i+p); if(!al_[I]) continue; const w = wy*(p ? .5*(.5+p*u)*(.5+p*u) : .75-u*u), tt = V.d[4*I]; let k = 0; while(k < ns && tk[k] !== tt) k++; if(k === ns){ tk[k] = tt; ta[k] = 0; ns++; } ta[k] += w; } }
-      for(let k=0;k<ns;k++){ const D = TURLER[tk[k]], w = ta[k]; if(!D || !D.b || w < .03) continue; const y = {h: 0, t: 0, sd: -1, sig: 0, kaya: 0, bk: 0, boya: null, orman: 0, col: 0}; for(const f of D.b) f(y, E, N, r, C_); x.h += w*(y.h+y.t); x.kaya += w*y.kaya; x.orman += w*y.orman; const z = y.sd-(1-ys(.45, .75, w)); if(z > x.sd){ x.sd = z; x.sig = y.sig; } if(y.bk*w > x.bk){ x.bk = y.bk*w; x.boya = y.boya; x.col = y.col*w; } }
+      for(let k=0;k<ns;k++){ const D = TURLER[tk[k]], w = ta[k]; if(!D || !D.b || w < .03) continue; const y = {h: 0, t: 0, den: 0, gol: 0, sd: -1, sig: 0, kaya: 0, bk: 0, boya: null, orman: 0, col: 0}; for(const f of D.b) f(y, E, N, r, C_); x.h += w*(y.h+y.t); x.kaya += w*y.kaya; x.orman += w*y.orman; x.den += w*y.den; const z = y.sd-(1-ys(.45, .75, w)); if(z > x.sd){ x.sd = z; x.sig = y.sig; x.gol = y.gol; x.fiy = y.den > 0; } if(y.bk*w > x.bk){ x.bk = y.bk*w; x.boya = y.boya; x.col = y.col*w; } }
+      if(x.fiy && x.sd > 0) x.den = 1;   // tür sınırında da su deniz düzeyinde
+      if(kuru) return b*(.25+.75*c)+(x.h+x.t+q*G0*s*.85)*c*(1-x.den);
+      // gölet yalnız düzlükte durur: engebeli yerde zeminin eğimi ölçülür, dik yerde su çekilir
+      if(x.gol && x.sd > 0 && G0 > 8){ const d = Math.max(30, r*.03), h0 = yer(E, N, 1), eg = Math.max(Math.abs(yer(E+d, N, 1)-h0), Math.abs(yer(E-d, N, 1)-h0), Math.abs(yer(E, N+d, 1)-h0), Math.abs(yer(E, N-d, 1)-h0))/d; x.sd -= 1.5*ys(.015, .05, eg); }
+      // buzul gölü (tür alanı "tarn"): düzlüğe yakın yerlerde, yüzü ortasının yüksekliğinde dümdüz; çevresi ona bağlanır
+      let tk_ = 0, tz = 0; const TA = (TURLER[V.d[4*(kis_(0, G.H-1, j)*G.W+kis_(0, G.W-1, i))]] || {}).tarn; if(TA && r < 14e3){ const [L, R1, sk] = TA, m = Math.floor(E/L), q0 = Math.floor(N/L); for(let q=-1;q<=1;q++) for(let p=-1;p<=1;p++){ const a = m+p, e = q0+q, an = a+","+e; let G_ = tarnlar.get(an);
+          if(G_ === undefined){ G_ = null; const s = a+kx*3, t = e+ky*3; if(hs(s, t*5+101) < sk){ const X = (a+.2+.6*hs(s, t*5+102))*L, Z = (e+.2+.6*hs(s, t*5+103))*L, R2 = R1*(.55+.9*hs(s, t*5+104)); if(Math.hypot(X, Z) > R2*1.8+60){ const z = yer(X, Z, 1), k = [[1,0],[-1,0],[0,1],[0,-1]].map(w => yer(X+w[0]*R2, Z+w[1]*R2, 1)); if(Math.max(...k.map(w => Math.abs(w-z)))/R2 < .16) G_ = {X, Z, R: R2, h: Math.min(z, ...k)}; } } tarnlar.set(an, G_); }
+          if(!G_) continue; const w = Math.hypot(E-G_.X, N-G_.Z)/(G_.R*(1+.34*g(E, N, G_.R*1.1, 87)+.12*g(E, N, G_.R*.35, 88))); if(w < 2.1){ const k = 1-ys(1, 2.1, w); if(k > tk_){ tk_ = k; tz = G_.h; } const z = (1-w)*1.6; if(z > x.sd){ x.sd = Math.min(1, z); x.sig = 0; } } } }
       if(NH.length && r < 5e4){ const L = gozler.get(ga(Math.floor(E/GOZ_), Math.floor(N/GOZ_))), d = L ? nehir(E, N, L) : 1e9; if(d < 900){ x.h = x.h*ys(10, 260, d)-9*(1-ys(0, 420, d)); x.orman = Math.max(x.orman, (1-ys(60, 130, d))*.8); const z = -d/45; if(z > x.sd){ x.sd = Math.min(1, z); x.sig = 1; } } }
-      const gl_ = golde(lo, la); if(gl_ > -.35){ const z = (gl_+.05*g(E, N, 700, 85))*2.4; if(r > 30 && z > x.sd){ x.sd = Math.min(1, z); x.sig = 0; } x.h *= ys(.0, -.3, gl_); }
+      let gk = 0; const gl_ = golde(lo, la); if(gl_ > -.35){ const z = (gl_+.05*g(E, N, 700, 85))*2.4; if(r > 30 && z > x.sd){ x.sd = Math.min(1, z); x.sig = 0; } gk = golDuz(lo, la) < 0 ? 0 : ys(-.35, -.06, gl_); }
       const su = x.sd > 0 ? 1 : 0, tm = tumsek ? tumsek*(1-ys(12, tumsek > 30 ? 330 : 560, r))*(1+.22*g(E, N, 90, 14))*c : 0;
-      return {ham: b, h: Math.max(.8, b*(.25+.75*c))+tm+((su ? 0 : 1)*(.55*g(E, N, 31, 11)*ys(8, 60, r)+.10*g(E, N, 6, 12))+x.h+q*G0*s*.85*(sulak0 ? .3 : 1))*c, su, gx, gy, a: Math.min(a, .5-x.sd*.9), sig: su ? x.sig : 0, kaya: x.kaya, bk: x.bk, boya: x.boya, orman: x.orman, col: x.col}; }
+      const H_ = Math.max(.8, b*(.25+.75*c))+tm+((su ? 0 : 1)*(.55*g(E, N, 31, 11)*ys(8, 60, r)+.10*g(E, N, 6, 12))+x.h+q*G0*s*.85*(sulak0 ? .3 : 1))*c;
+      // den: fiyort suyu deniz düzeyindedir; gk: gölün yüzü düzdür, kıyısı ona iner
+      return {ham: b, h: Math.max(0, ((H_*(1-x.den))*(1-tk_)+tk_*tz)*(1-gk)+gk*(gk && golDuz(lo, la))), su, gx, gy, a: Math.min(a, .5-x.sd*.9), sig: su ? x.sig : 0, kaya: x.kaya, bk: x.bk, boya: x.boya, orman: x.orman, col: x.col}; }
     const o = yer(0, 0), goz = o.h+GOZ, top_ = NA*NR, P = new Float32Array(top_*3), N_ = new Int8Array(top_*4), K = new Uint8Array(top_*4), T = new Uint8Array(top_*4), M = new Uint8Array(top_*4), KY = new Uint8Array(top_*4), KA = new Float32Array(top_), prof = new Float32Array(NA).fill(-9), or = Math.pow(UZAK/R0, 1/(NR-1)), yat = new Float32Array(NR), dus = r => r*r*.87/(2*RM);
     for(let k=0;k<NR;k++) yat[k] = R0*Math.pow(or, k);
     for(let k=0;k<NR;k++){ const r = yat[k]; for(let i=0;i<NA;i++){ const th = 2*Math.PI*i/NA, s = Math.sin(th), c = Math.cos(th); let q = yer(r*s, r*c), h = q.h; if(r > 9000 && !q.su){ const z = yer(r*1.035*s, r*1.035*c); if(z.h > h) h = z.h; }
@@ -230,6 +247,8 @@ function kur(cv, R, haber){
     // bakış yüksekliği değişince arazinin ufku yeniden bulunur
     yuksel: h => { if(!hazir) return; if(!h){ hazir.prof = hazir.prof0; return; } const P = hazir.D.P, o = new Float32Array(NA).fill(-9); for(let j=0;j<NA*NR;j++){ const e = Math.atan2(P[3*j+2]-h, Math.hypot(P[3*j], P[3*j+1]))/RAD; if(e > o[j%NA]) o[j%NA] = e; } hazir.prof = o; },
     bilgi: () => hazir && {rakim: hazir.rakim, su: hazir.su, maks: hazir.maks, karli: hazir.karli, ay: hazir.ay, bit: Object.entries(hazir.D.say)},
+    // sınama: göl ve göletlerin yana eğimi (halkada komşu iki su köşesi; deniz dışında), yüzde 95'lik değer ve köşe sayısı; en alçak su (m)
+    suDenetim: () => { if(!hazir) return null; const P = hazir.D.P, K = hazir.D.K, e = []; let alt = 1e9; for(let k=30;k<NR;k++) for(let i=0;i<NA;i++){ const j = k*NA+i, m = k*NA+(i+1)%NA; if(K[4*j+3] < 128 || K[4*m+3] < 128) continue; const r = Math.hypot(P[3*j], P[3*j+1]), h = P[3*j+2]+hazir.D.goz+r*r*.87/(2*RM); if(h < alt) alt = h; if(h > .5 || h < -.5) e.push(Math.abs(P[3*j+2]-P[3*m+2])/(r*2*Math.PI/NA)); } e.sort((a, b) => a-b); return {say: e.length, egim: e.length ? +e[Math.floor(e.length*.95)].toFixed(3) : 0, alt: alt > 1e8 ? null : +alt.toFixed(1)}; },
     ufuk: az => { if(!hazir) return 0; const x = ((az%360)+360)%360/360*NA, i = Math.floor(x)%NA, w = x-Math.floor(x); return hazir.prof[i]*(1-w)+hazir.prof[(i+1)%NA]*w; }}; }
 window.Arazi = {kur};
 })();

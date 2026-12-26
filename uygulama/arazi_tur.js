@@ -2,7 +2,7 @@
    ve "Dünya'da" satırlarından; sayılar (boy, sıklık, derinlik, renk) VARSAYIM. Yükseklik verisinin pikseli ~2,5-3 km olduğundan
    mesa, koni, obruk, kanyon gibi ondan küçük biçimler burada üretilir; büyük dağ ve vadiler veriden gelir.
    Alanlar: z yer, k kaya rengi, kat yatay katman (0-1), tac uzaktan orman rengi, agac/cali/ot [resim, boy m, en, pay],
-   sik/csik/osik/tas sıklıklar (yoksa örtü yapısından), ada ağaçlar öbek öbek, b biçimler, pus görüş (m), bulut. */
+   sik/csik/osik/tas sıklıklar (yoksa örtü yapısından), ada ağaçlar öbek öbek, b biçimler, tarn buzul gölleri [göz m, yarıçap m, sıklık], pus görüş (m), bulut. */
 "use strict";
 (function(){
 const ys = (a, b, x) => { x = Math.max(0, Math.min(1, (x-a)/(b-a))); return x*x*(3-2*x); };
@@ -20,7 +20,7 @@ const tumsek = (L, H, esker) => (x, E, N, r, C) => { const n = C.g(E, N, L, 61),
 const basamak = (L, d, a = 260) => (x, E, N, r, C) => { const q = (1.5*C.g(E, N, L, 64)+.5*C.g(E, N, L*.3, 65))*3.2, f = q-Math.floor(q), s = ys(a, a*3, r); x.h += d*(Math.floor(q)+ys(.74, .96, f))*s; if(f > .74 && f < .97) x.kaya = Math.max(x.kaya, .85*s*(1-.7*ys(L*1.5, L*4, r))); };
 const yarinti = (L, D) => (x, E, N, r, C) => { const v = Math.abs(C.g(E, N, L, 66)), w = Math.abs(C.g(E, N, L*.4, 67)), k = 1-ys(.0, .20, v), m = 1-ys(.0, .16, w), s = ys(30, 170, r); x.h -= D*(k+.35*m)*s; const q = (C.g(E, N, L*1.7, 68)*2.5+9)%1; x.h += D*.22*ys(.7, 1, q)*s; x.kaya = Math.max(x.kaya, .8*k*(1-k)*4*s*.6); };
 const balina = (L, H) => (x, E, N, r, C) => { const p = E*.82+N*.57, q = (N*.82-E*.57)*2.4, n = C.g(p, q, L, 69)+.25*C.g(E, N, L*.2, 70), s = ys(10, 60, r); x.h += H*Math.pow(Math.max(0, n), .6)*s; x.kaya = Math.max(x.kaya, ys(.14, .30, n)*s*(1-.75*ys(L*3, L*7, r))); };
-const golet = (L, esik, sig = 1, yak = 40) => (x, E, N, r, C) => { const z = C.g(E, N, L, 41)+.45*C.g(E, N, L*.28, 42)-esik-.9*(1-ys(yak*.4, yak*1.6, r)); if(z > -.3){ x.h -= .7*ys(-.3, .05, z); if(z > x.sd){ x.sd = z; x.sig = sig; } } };
+const golet = (L, esik, sig = 1, yak = 40) => (x, E, N, r, C) => { const z = C.g(E, N, L, 41)+.45*C.g(E, N, L*.28, 42)-esik-.9*(1-ys(yak*.4, yak*1.6, r)); if(z > -.3){ x.h -= .7*ys(-.3, .05, z); if(z > x.sd){ x.sd = z; x.sig = sig; x.gol = 1; } } };
 /* vadi: gürültünün eş değer çizgisi kıvrılan bir yatak verir; c0 bakılan yerden uzaklığını, w yarı enini, D derinliği söyler (gürültü birimi ~ L/1,5 m) */
 const vadi = o => (x, E, N, r, C) => { if(o.su && C.nehir && !o.zorla) return; const L = o.L, t = o.t || 71, f0 = (a, b) => C.g(a, b, L, t)+.10*C.g(a, b, L*.22, t+1), an = t+"/"+L; let A = C.vadi[an];
   if(!A){ const m = f0(0, 0), d = Math.abs(o.c0)*L/1.5; let en = 0; for(let i=0;i<16;i++){ const z = f0(d*Math.sin(i*.3927), d*Math.cos(i*.3927))-m; if(Math.abs(z) > Math.abs(en)) en = z; } A = C.vadi[an] = [m+en, Math.abs(o.c0)/Math.max(.02, Math.abs(en))]; }   // yatak bakılan yerden tam c0 L/1,5 m ötede geçer
@@ -28,6 +28,9 @@ const vadi = o => (x, E, N, r, C) => { if(o.su && C.nehir && !o.zorla) return; c
   let k = kes(v); if(r < 40){ const k0 = kes(Math.abs(o.c0)); k = k0+(k-k0)*ys(4, 36, r); }   /* bakılan yer yamaçta küçük bir düzlük */
   x.h -= o.D*k; if(o.duvar && k > .08 && k < .92) x.kaya = Math.max(x.kaya, o.duvar);
   if(o.su){ const sd = (o.w-v)*Math.min(8, .35/o.w); if(sd > x.sd){ x.sd = sd; x.sig = o.sig ?? 1; } } if(o.galeri) x.orman = Math.max(x.orman, 1-ys(o.galeri*.75, o.galeri, v)); if(o.dis){ const d = ys(o.serit*.8, o.serit, v); x.bk = d; x.boya = o.dis; x.col = d; } };
+/* fiyort: vadi() gibi kıvrılan yatak, ama suyu deniz düzeyinde (x.den); iki yanında duvar, üstünde omuz H m yükselir. c0 bakılan yerin sudan uzaklığı */
+const fiyort = o => (x, E, N, r, C) => { const y = {h: 0, sd: -1, sig: 0, kaya: 0}; o.v = o.v || vadi({L: o.L, c0: o.c0, w: o.w, g: o.g, D: 1, su: 1, sig: 0, zorla: 1}); o.o = o.o || vadi({L: o.L, c0: o.c0, w: o.g*.8, g: o.g*.8+o.omuz, D: 1, zorla: 1}); o.v(y, E, N, r, C); const k = -y.h; y.h = 0; o.o(y, E, N, r, C); const u = 1+y.h, yk = ys(120, 900, r);
+  x.den = Math.max(x.den, k); x.h += o.H*u*yk*(.75+.35*C.g(E, N, 1500, 76)); if(y.sd > x.sd){ x.sd = y.sd > 0 ? Math.min(1, 5*y.sd) : y.sd; x.sig = 0; } if(k > .06 && k < .97) x.kaya = Math.max(x.kaya, .8); x.kaya = Math.max(x.kaya, .8*ys(.10, .35, u)*(1-ys(.55, .9, u))*yk); };
 const kumul = (A, L) => (x, E, N, r, C) => { const z = (E*.83+N*.55)/L+1.0*C.g(E, N, L*2.4, 15)+.30*C.g(E, N, L*.7, 16), f = z-Math.floor(z), S = f < .74 ? Math.pow(f/.74, 1.5) : 1-ys(.74, 1, f); x.h += A*(S-.27)*(.62+.38*C.g(E, N, L*3.4, 17))*ys(35, 300, r); };
 const lav = () => (x, E, N, r, C) => { const n = C.g(E, N, 700, 72)+.4*C.g(E, N, 90, 73), k = ys(.10, .42, n)*ys(30, 190, r); if(k > 0){ x.h += k*(3+2.5*C.g(E, N, 14, 74)); x.kaya = Math.max(x.kaya, k); } };
 const yar = H => (x, E, N, r, C) => { x.h += H*ys(.50, .60, C.a); };
@@ -35,8 +38,8 @@ const yar = H => (x, E, N, r, C) => { x.h += H*ys(.50, .60, C.a); };
 const T = {
   1: {z: [240,245,250], k: [112,110,114], b: [dalga(2600, 26, 300, 2500), kule(9000, 420, 420, .5)], pus: 60e3},
   2: {z: [84,72,56], k: [66,56,54], b: [koni(9500, 2300, 1500), lav(), tumsek(420, 12)], sik: .10, tas: .5, bulut: 6},
-  3: {z: [112,118,72], k: [132,134,140], tac: [44,62,44], agac: [["ladin2",12,.7,.5],["ladin",16,.8,.3],["cam",13,.85,.2]], cali: [["cuce",.7,1.6,.7],["cali",1.2,1.3,.3]], ot: [["cicek",.45,1.3,.35],["igneot",.4,1.4,.45],["cuce",.3,1.7,.2]], sik: .05, csik: .30, osik: .7, tas: .55, b: [sirt(3000, 760), golet(420, .52, 0, 60), tumsek(180, 7)], pus: 70e3},
-  4: {z: [84,102,56], k: [112,114,120], tac: [40,58,42], agac: [["ladin",20,.85,.6],["hus",12,.8,.25],["cam",17,.85,.15]], sik: .12, tas: .3, b: [vadi({L: 6200, c0: .275, w: .085, g: .34, D: 420, su: 1, sig: 0, duvar: .7, zorla: 1}), sirt(3400, 480, 2200, 6000)], pus: 40e3, bulut: 8},
+  3: {z: [112,118,72], k: [132,134,140], tac: [44,62,44], agac: [["ladin2",12,.7,.5],["ladin",16,.8,.3],["cam",13,.85,.2]], cali: [["cuce",.7,1.6,.7],["cali",1.2,1.3,.3]], ot: [["cicek",.45,1.3,.35],["igneot",.4,1.4,.45],["cuce",.3,1.7,.2]], sik: .05, csik: .30, osik: .7, tas: .55, b: [sirt(3000, 760), golet(420, .52, 0, 60), tumsek(180, 7)], tarn: [2100, 330, .75], pus: 70e3},
+  4: {z: [84,102,56], k: [112,114,120], tac: [40,58,42], agac: [["ladin",20,.85,.6],["hus",12,.8,.25],["cam",17,.85,.15]], sik: .12, tas: .3, b: [fiyort({L: 6200, c0: .19, w: .13, g: .18, omuz: .28, H: 620}), sirt(3400, 420, 1800, 5000)], pus: 40e3, bulut: 8},
   5: {z: [96,100,56], k: [172,158,150], tac: [46,64,44], agac: [["cam",12,.9,.55],["hus",9,.8,.25],["ladin2",11,.7,.20]], cali: [["cuce",.6,1.7,.6],["yosunkaya",1.4,1.4,.4]], sik: .035, csik: .4, tas: .35, b: [balina(260, 11), golet(300, .30, 0, 55)], pus: 50e3},
   6: {z: [104,118,58], k: [138,132,122], b: [tumsek(260, 17, 14), golet(360, .42, 0, 60)], tas: .28},
   7: {z: [92,112,50], k: [120,104,80], agac: [["sogut",12,1.15,.6],["kavak",18,.45,.4]], cali: [["saz",2.6,1,1]], ot: [["saz",1.5,1,.10],["ot",.8,1.2,.90]], sik: .035, csik: .22, osik: 1, tas: 0, b: [vadi({L: 520, c0: .20, w: .085, g: .15, D: 1.6, su: 1, zorla: 1}), vadi({L: 900, c0: -.30, w: .06, g: .12, D: 1.6, su: 1, t: 75, zorla: 1}), golet(120, .42)], pus: 28e3, bulut: 7},
@@ -46,7 +49,7 @@ const T = {
   11: {z: [90,110,46], agac: [["sogut",13,1.15,.5],["mese",13,1.1,.2],["palmiye",13,1,.2],["olu",9,.9,.1]], cali: [["saz",2.8,1,.8],["cali",2,1.2,.2]], ot: [["saz",1.6,1,.13],["ot",.8,1.2,.87]], sik: .06, csik: .35, osik: 1, tas: 0, b: [golet(170, -.05, 1, 30)], pus: 24e3, bulut: 7},
   12: {z: [98,124,50], k: [196,150,104], tac: [66,96,44], agac: [["palmiye",16,1,.75],["sogut",9,1.1,.25]], cali: [["saz",2.4,1,.5],["cali",1.8,1.2,.5]], ot: [["ot",.8,1.2,.8],["saz",1.4,1,.2]], sik: .16, csik: .4, osik: 1, tas: .05, b: [vadi({L: 2100, c0: .17, w: .045, g: .30, D: 9, su: 1, galeri: .24, serit: .30, dis: [212,172,120], zorla: 1}), mesa(3400, 620, 120, .7)], pus: 55e3, bulut: 1},
   13: {z: [108,128,56], tac: [70,98,44], agac: [["kavak",22,.45,.45],["sogut",13,1.15,.40],["mese",16,1.05,.15]], cali: [["saz",2.2,1,.5],["cali",1.8,1.2,.5]], ot: [["ot",.85,1.2,.72],["cicek",.6,1.2,.16],["otuzun",1,1,.12]], sik: .02, tas: 0, b: [vadi({L: 1700, c0: .19, w: .060, g: .14, D: 3, su: 1, galeri: .17}), golet(420, .62, 1, 90)], pus: 38e3},
-  14: {z: [226,184,120], k: [206,160,102], sik: 0, csik: .004, osik: .03, tas: 0, cali: [["kurucali",1,1.4,1]], b: [kumul(58, 420), kumul(5, 60)], bulut: 0, pus: 50e3},
+  14: {z: [226,184,120], k: [206,160,102], sik: 0, csik: .004, osik: .03, tas: 0, cali: [["kurucali",1,1.4,1]], b: [kumul(135, 1500), kumul(26, 310), kumul(4, 60)], bulut: 0, pus: 50e3},
   15: {z: [212,205,192], sik: 0, csik: 0, osik: 0, tas: 0, bulut: 1, pus: 65e3},
   16: {z: [204,180,122], k: [204,174,116], agac: [["mese",10,1.1,.5],["kavak",14,.45,.5]], ot: [["ottuy",.6,1.2,.7],["ot",.6,1.2,.3]], sik: .012, osik: .8, tas: 0, b: [yarinti(620, 26), basamak(500, 6, 120)], kat: .25, pus: 38e3},
   17: {z: [120,124,72], k: [206,204,196], agac: [["cam",13,.9,.45],["makilik",5,1.1,.35],["servi",13,.32,.20]], sik: .07, tas: .85, b: [kule(760, 170, 150, .85), obruk(300, 44, 16, .5, .1), balina(120, 5)], pus: 55e3},
