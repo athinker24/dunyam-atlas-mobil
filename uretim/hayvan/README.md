@@ -71,9 +71,16 @@ belgeleri orada (`atlas-deniz-faz-01..12.md`, `atlas-deniz-ek-tarih.md`).
 - Göç eden üç balinanın haritası **yazlığını** gösterir; kış sıcaklığı kışladığı yerdendir. Dört balık grubu (hamsi ve sardalya, ringa ve
   morina, orkinos, ırmağa giren balıklar) yalnız bugün için, yalnız kartta yazar.
 - Çizilen yer bugünkü karanın içine iki hücre taşar: ince kıyı ile ızgara kıyısı arasında boşluk kalmasın. Alanlar ham maskeden.
-- **Sınırlar:** hesap penceresi 52°B ile 54°D, 74°K ile 9°G; açık deniz türlerinin yeri pencerenin kenarında düz biter. "Kaç tür" haritası denizi
+- **Sınırlar:** hesap penceresi 52°B ile 54°D, 74°K ile 9°G; açık deniz türlerinin yeri dışarıda da sürer. Haritada
+  kenar solar, kartta ve sayfada yazar, alan "en az" diye verilir (`kenar`; sahibi: "Bu kusurları düzelt"). "Kaç tür" haritası denizi
   boyamaz, sayı denize dokununca çıkar. Dev deniz kaplumbağasının son buzul haritasındaki ekvator boşluğu eşik etkisidir (yaz suyu
   19,9 °C, sınır 20 °C). Deniz buzu hesapta yok.
+- **Dişli avcı balinanın avlanma payı** (`deniz.py`, `avlanma`; sahibi: "Bu kusurları düzelt"): tür reposu yerini yalnız 200 m'den derin suya
+  kuruyor, bu yüzden sekiz avının dördüyle (yunus ve üç küçük balina) haritada ortak yeri yoktu. Yeri 13 dönemin hepsinde deniz içinden
+  100 km kıyıya doğru genişler, 8 °C'den soğuk kış suyuna girmez. 100 km tür reposunun av denetimindeki pay (`deniz_ortusme.py`),
+  **VARSAYIM**. Bugün 34,3 yerine 37,3 milyon km²; yerinde bulunduğu pay yunusta %49, batı balinasında %27, doğuda %28, acı su
+  balinasında %52. Tür reposunun dönem belgelerindeki alanlar paysızdır. Yöntem sınaması: bugünkü derin su kuralı yeniden kurulunca 453.672
+  hücrenin 8'i farklı çıktı.
 - **Geçici resim:** Desmostylus ve dev deniz kaplumbağası; yeni resimleri gelince `deniz_al.py` yeniden koşulur.
 - Deniz sıcaklığı, derinliği ya da kıyı değişirse bu yerler de ESKİR. `iz.py` kara iklimini, araziyi ve biyomu izler; yalnız deniz sıcaklığını ya da
   akıntıyı değiştiren bir işi YAKALAMAZ, elle hatırlanmalı.

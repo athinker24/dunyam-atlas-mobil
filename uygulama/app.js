@@ -871,7 +871,8 @@ void main(){
     float lon = uBounds.x + uv.x * (uBounds.z - uBounds.x), lat = uBounds.w - uv.y * (uBounds.w - uBounds.y);
     vec2 kuv = vec2((lon - uKesit.x) / (uKesit.z - uKesit.x), (uKesit.w - lat) / (uKesit.w - uKesit.y));
     if(kuv.x >= 0.0 && kuv.y >= 0.0 && kuv.x <= 1.0 && kuv.y <= 1.0){ vec4 kt = katOku(kuv);
-      renk = mix(renk, kt.rgb / max(kt.a, 0.01), smoothstep(0.35, 0.65, kt.a) * (1.0 - a)); } }
+      renk = mix(renk, kt.rgb / max(kt.a, 0.01), smoothstep(0.35, 0.65, kt.a) * (1.0 - a)
+        * (uKat > 2.5 ? smoothstep(0.0, 7.0, min(min(lon - uKesit.x, uKesit.z - lon), min(lat - uKesit.y, uKesit.w - lat))) : 1.0)); } }   // hesap penceresinin kenarı düz kesilmez, solar
   if(uIzgara > 0.5){
     float lon = uBounds.x + hucre.x / uGrid.x * (uBounds.z - uBounds.x);
     float lat = uBounds.w - hucre.y / uGrid.y * (uBounds.w - uBounds.y);
