@@ -1,0 +1,2012 @@
+{
+ "ne": "Dünyam'ın deniz hayvanları (deniz_al.py); kaynak goc-ve-evrim-simulasyonu",
+ "iz": "cbc70d0d",
+ "balik": [
+  "hamsi ve sardalya",
+  "ringa ve morina",
+  "orkinos",
+  "ırmağa giren balıklar"
+ ],
+ "turler": [
+  {
+   "id": "avci-mors",
+   "ad": "Avcı mors",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "900 ile 1500 kg, 3 ile 3,5 m",
+   "yurt": "soğuk kuzey kıyıları",
+   "kis_yaz": [
+    2,
+    8
+   ],
+   "gocmen": 0,
+   "tarif": "Morsun eski kolundan bir balık ve kalamar avcısı; iri av yavrularını da kapar. Uzun dişleri yok; ağzında ayı gibi kalın köpek dişleri var. Başı uzun ve ağır, boynu kalın. Sık, kısa postu koyu kestane; göğsünde soluk altın bir yaka.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Soğuk kuzey kıyılarında yaşıyordu."
+    ],
+    [
+     6,
+     "Kuzey soğudu; batı ile doğu toplulukları kuzeyden buluşuyor."
+    ],
+    [
+     9,
+     "Ilık dönemlerdeki yeri 1,2 milyon km²'ye genişledi."
+    ],
+    [
+     11,
+     "En alçak denizde kıyı şeridi daraldı, soyu bölünmedi."
+    ]
+   ],
+   "kg": 1200.0,
+   "kisa": "1200 kg",
+   "alanlar": [
+    896.3,
+    930.7,
+    971.3,
+    862.7,
+    468.5,
+    462.0,
+    451.6,
+    444.9,
+    442.8,
+    350.6,
+    322.4,
+    322.4,
+    1134.0
+   ],
+   "boy": [
+    "b",
+    325,
+    289.2,
+    182.1,
+    0
+   ],
+   "yerde": 1,
+   "kunye": [
+    "Gündüz ve gece, gelgite göre",
+    "Kıyıda 10 ile 40 baş, avda yalnız",
+    "Geniş, buz kenarını izler",
+    "A Suda kovalar, kalın dişiyle yakalayıp sallar",
+    28,
+    35,
+    "Bir, iki yılda bir",
+    "Gırtlaktan havlama; suda çan sesi",
+    "Karada ağır; sıcak yaza dayanamaz",
+    2,
+    4
+   ],
+   "besin": "Ringa, morina, kalamar",
+   "av": [
+    [
+     "kiyi-ayisi",
+     0
+    ],
+    [
+     "desmostylus",
+     1
+    ],
+    [
+     "bati-balinasi",
+     1
+    ],
+    [
+     "kiyi-ahtapotu",
+     0
+    ]
+   ],
+   "dusman": [],
+   "dusNot": "Yetişkinin düşmanı yok."
+  },
+  {
+   "id": "kiyi-ayisi",
+   "ad": "Kıyı ayısı",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "80 ile 130 kg, 1,6 m",
+   "yurt": "kuzeybatının serin kıyısı",
+   "kis_yaz": [
+    9,
+    15
+   ],
+   "gocmen": 0,
+   "tarif": "Ayıya akraba, yarı deniz hayvanı. Kayadan midyeyi başını aşağı bastırıp alt çenesini kaldıraç gibi kullanarak söker, küt azılarıyla kırar. Burnu aşağı eğik, gözleri öne bakar, boynu çok kalın. 40 metreye dalar; ayakları geniş ve perdeli.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Kuzeybatının kayalık kıyısında yaşıyordu."
+    ],
+    [
+     5,
+     "İlk derin buzulda doğudaki küçük topluluğu söndü."
+    ],
+    [
+     8,
+     "Kapana kısıldı: güneyi çok sıcak, iç denizin yolu kara."
+    ],
+    [
+     11,
+     "40 metreye dalmayı öğrendi (tasarım kararı). Bu olmasa buzulda 700 hayvana inecekti."
+    ]
+   ],
+   "kg": 105.0,
+   "kisa": "105 kg",
+   "alanlar": [
+    224.0,
+    272.5,
+    298.8,
+    226.9,
+    70.8,
+    67.6,
+    58.4,
+    55.1,
+    57.9,
+    35.4,
+    37.0,
+    37.0,
+    386.1
+   ],
+   "boy": [
+    "b",
+    160,
+    159.5,
+    78.2,
+    0
+   ],
+   "yerde": 1,
+   "kunye": [
+    "Sular çekilince, gündüz ve gece",
+    "Yalnız; anne ve yavrusu birlikte",
+    "Küçük, kendi kayalığı",
+    "A Midyeyi başını kaldıraç gibi kullanıp söker, 40 m'ye dalar",
+    12,
+    22,
+    "Bir ile iki",
+    "Kabuk kırma çatırtısı; homurtu",
+    "Yalnız kayalık kıyıda yaşar, yayılamaz",
+    3,
+    3
+   ],
+   "besin": "Midye, deniz kestanesi, yengeç",
+   "av": [],
+   "dusman": [
+    [
+     "avci-mors",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "desmostylus",
+   "ad": "Desmostylus",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "1000 ile 1300 kg, 2,7 m",
+   "yurt": "kuzeybatının serin kıyısı",
+   "kis_yaz": [
+    11,
+    17
+   ],
+   "gocmen": 0,
+   "tarif": "Yaşayan akrabası olmayan bir deniz otoburu. Gövdesi fıçı gibi ama alçak, başı at başı kadar uzun ve dar, ağzı kürek gibi; çenelerinden öne doğru kısa fildişleri çıkar. Azıları birbirine yapışmış sütun demetleri gibidir, kumlu deniz bitkisini öğütür. Kalın bacakları dışa açık, ayakları geniş.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Kuzeybatının sığ kıyısında yaşıyordu."
+    ],
+    [
+     4,
+     "Deniz yükselince sığlıkları inceldi, alçalınca genişledi."
+    ],
+    [
+     5,
+     "Buzulda deniz çekildi, sığ kıyısı üçte birine indi."
+    ],
+    [
+     11,
+     "En dar yeri: buzulda kabaca 6 bin hayvan kaldı."
+    ]
+   ],
+   "kg": 1150.0,
+   "kisa": "1150 kg",
+   "alanlar": [
+    379.4,
+    410.6,
+    432.6,
+    303.0,
+    93.3,
+    91.6,
+    90.0,
+    83.4,
+    78.6,
+    40.4,
+    22.9,
+    22.9,
+    428.3
+   ],
+   "boy": [
+    "b",
+    270,
+    270.0,
+    133.7,
+    0
+   ],
+   "yerde": 1,
+   "kunye": [
+    "Gündüz",
+    "Küçük sürü, 5 ile 20 baş",
+    "Kıyı boyu, deniz bitkisini izler",
+    "K Suya girer; sürü yavruyu ortaya alır",
+    15,
+    40,
+    "Bir",
+    "Uzun, titrek böğürtü",
+    "Yavaş; buzulda sığ kıyısı kaybolur",
+    2,
+    2
+   ],
+   "besin": "Deniz çayırı ve yosun",
+   "av": [],
+   "dusman": [
+    [
+     "avci-mors",
+     1
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "uzun-boyunlu-fok",
+   "ad": "Uzun boyunlu fok",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "120 ile 180 kg, 2 m",
+   "yurt": "güneybatının besinli kıyısı",
+   "kis_yaz": [
+    22,
+    24
+   ],
+   "gocmen": 0,
+   "tarif": "Kuğu boyunlu fok. Boynu ve başı gövdesinin üçte birinden uzun; başını hızla uzatıp dipteki balığı kapar. Burnu dar, dişleri sivri. Ön yüzgeçleri küçük, kıyıda tırtıl gibi ilerler. Sırtı gümüş gri, karnı krem; boynunda koyu halkalar.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Güneybatının besinli kıyısında yaşıyordu."
+    ],
+    [
+     5,
+     "Buzulda sığ deniz daraldı, yeri yarıya indi."
+    ]
+   ],
+   "kg": 150.0,
+   "kisa": "150 kg",
+   "alanlar": [
+    281.7,
+    282.0,
+    281.9,
+    250.2,
+    121.9,
+    119.5,
+    115.8,
+    108.9,
+    107.1,
+    83.2,
+    74.4,
+    74.4,
+    290.5
+   ],
+   "boy": [
+    "b",
+    200,
+    184.9,
+    108.6,
+    0
+   ],
+   "yerde": 1,
+   "kunye": [
+    "Gündüz",
+    "Kıyıda koloni, 50 ile 200 baş; avda yalnız",
+    "Kıyı boyu",
+    "A Boynunu birden uzatıp dipteki balığı kapar",
+    25,
+    28,
+    "Bir",
+    "Tiz, iki heceli çağrı",
+    "Karada sürünür; uzun boynu ısırığa açık",
+    4,
+    1
+   ],
+   "besin": "Dip balığı, hamsi, kalamar",
+   "av": [],
+   "dusman": [
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "deniz-tembeli",
+   "ad": "Deniz tembel hayvanı",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "150 ile 250 kg, kuyruğuyla 2,5 m",
+   "yurt": "güneybatının besinli kıyısı",
+   "kis_yaz": [
+    22,
+    24
+   ],
+   "gocmen": 0,
+   "tarif": "Denize dönmüş yer tembel hayvanı. Ağır kemikleriyle dipte yürür, 35 metreye kadar iner; kalın kıvrık pençeleriyle deniz çayırının kökünü söker ve dalgada kayaya tutunur. Dudakları kaslı, burnu geniş, kuyruğu kunduzunki gibi yassı ve uzun.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Güneybatının deniz çayırlarında yaşıyordu."
+    ],
+    [
+     2,
+     "Deniz ineği kıyısına yerleşti: o yaprağı otladı, tembel hayvan köke döndü."
+    ],
+    [
+     3,
+     "Kemikleri ağırlaştı, 35 metreye inmeye başladı."
+    ],
+    [
+     5,
+     "Buzulda yeri üçte birine indi."
+    ],
+    [
+     11,
+     "En dar yeri: 15 bin km², kabaca 13 bin hayvan."
+    ]
+   ],
+   "kg": 200.0,
+   "kisa": "200 kg",
+   "alanlar": [
+    87.2,
+    102.1,
+    146.3,
+    123.5,
+    41.8,
+    41.2,
+    38.9,
+    33.1,
+    26.1,
+    18.3,
+    14.9,
+    14.9,
+    111.3
+   ],
+   "boy": [
+    "b",
+    250,
+    250.4,
+    122.3,
+    0
+   ],
+   "yerde": 1,
+   "kunye": [
+    "Gündüz",
+    "Yalnız ya da 2 ile 6 baş, aynı çayırda",
+    "Küçük, çayırına bağlı",
+    "K Dibe yapışır, pençesiyle vurur",
+    6,
+    35,
+    "Bir",
+    "Suda sessiz; karada uzun iç çekiş",
+    "Çok yavaş; 20 dakikada bir soluğa çıkmalı",
+    2,
+    2
+   ],
+   "besin": "Deniz çayırının kökü ve yaprağı",
+   "av": [],
+   "dusman": [
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "deniz-inegi",
+   "ad": "Deniz ineği",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "400 ile 700 kg, 3 ile 3,5 m",
+   "yurt": "ılık güney ve doğu kıyıları, iç deniz",
+   "kis_yaz": [
+    22,
+    27
+   ],
+   "gocmen": 0,
+   "tarif": "Manati soyunun azılı kolu. Sığda deniz çayırının yaprağını otlar. Burnu aşağı kıvrık ve kıllı; ağzının iki yanından bıçak gibi yassı iki kısa azı çıkar. Kuyruğu yunusunki gibi çatallı. Derisi zeytin gri, sırtında soluk benekler.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Doğu ve güney kıyılarından güneybatıya ulaştı."
+    ],
+    [
+     4,
+     "Köprü Kıstağı su üstüne çıktı; iç denize yalnız güney ağzından girebiliyor."
+    ],
+    [
+     5,
+     "Buzulda sığ kıyısı dörtte birine indi. İç denizdekiler acı suya dayandı."
+    ]
+   ],
+   "kg": 550.0,
+   "kisa": "550 kg",
+   "alanlar": [
+    1227.6,
+    1571.6,
+    1645.4,
+    1135.7,
+    298.1,
+    285.3,
+    274.3,
+    257.3,
+    242.2,
+    175.4,
+    149.1,
+    149.1,
+    454.5
+   ],
+   "boy": [
+    "b",
+    325,
+    325.0,
+    118.0,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece, aralıklı",
+    "Sürü, 10 ile 60 baş",
+    "Geniş, çayırdan çayıra",
+    "K Sığa sığınır, sürüyle kaçar",
+    22,
+    60,
+    "Bir, üç ile beş yılda bir",
+    "Suda cıvıltı ve ince ıslık",
+    "Soğuk kışta ölür; çok yavaş ürer",
+    3,
+    1
+   ],
+   "besin": "Deniz çayırının yaprağı",
+   "av": [],
+   "dusman": [
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "bati-balinasi",
+   "ad": "Batı balinası",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "4 ile 6 ton, 6,5 ile 7,5 m",
+   "yurt": "kuzeybatının serin sahanlığı, kışın daha güney",
+   "kis_yaz": [
+    22,
+    14
+   ],
+   "gocmen": 1,
+   "tarif": "Üç küçük balinanın atasına en yakın olanı. Yavaş yüzer, küçük kabuklu sürülerini ağzı açık süzer. Sırtı kurşun rengi, karnı beyaz; başının önü soluk. Kışın yavrulamak için ılık suya iner.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": "küçük süzgeçli balina",
+   "ayrildi": 7,
+   "tarih": [
+    [
+     1,
+     "Üç balinanın ortak atası batı kıyısındaydı."
+    ],
+    [
+     2,
+     "Atası kışın ılık suya göçmeye başladı, kıstaktan iç denize girdi."
+    ],
+    [
+     6,
+     "Batıdakiler ile doğudakiler buluşamaz oldu."
+    ],
+    [
+     7,
+     "Ayrı tür oldu (1,8 milyon yıl önce). Kabukluyla beslenmeyi sürdürdü."
+    ]
+   ],
+   "kg": 5000.0,
+   "kisa": "5 ton",
+   "alanlar": [
+    1229.0,
+    1328.5,
+    1284.4,
+    849.4,
+    326.8,
+    315.2,
+    263.0,
+    250.2,
+    252.0,
+    182.3,
+    160.5,
+    160.5,
+    714.7
+   ],
+   "boy": [
+    "b",
+    700,
+    701.1,
+    202.8,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece",
+    "Yalnız ya da 2 ile 5 baş",
+    "Göçmen: yazın serin, kışın ılık su",
+    "A Kabuklu sürüsünü ağzı açık süzer",
+    20,
+    60,
+    "Bir, iki yılda bir",
+    "Alçak, uzun inilti",
+    "Yavaş yüzer; doğum suyunda avcı çoktur",
+    3,
+    1
+   ],
+   "besin": "Küçük kabuklular, küçük balık",
+   "av": [],
+   "dusman": [
+    [
+     "avci-mors",
+     1
+    ],
+    [
+     "disli-avci-balina",
+     0
+    ],
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "dogu-balinasi",
+   "ad": "Doğu balinası",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "4,5 ile 6,5 ton, 7,5 ile 8,5 m",
+   "yurt": "kuzeydoğunun serin sahanlığı, kışın daha güney",
+   "kis_yaz": [
+    21,
+    12
+   ],
+   "gocmen": 1,
+   "tarif": "Denizin en nadir hayvanı. Ringa sürüsünü kovalamak için uzamış ve incelmiş; boğazındaki kıvrımlar açılır, ağzı bir kerede bütün sürüyü alır. Sırtı mavi siyah; yanından geriye açık gri bir şerit akar.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": "küçük süzgeçli balina",
+   "ayrildi": 7,
+   "tarih": [
+    [
+     2,
+     "Atası kışın ılık suya göçmeye başladı."
+    ],
+    [
+     6,
+     "Batıdakiler ile doğudakiler buluşamaz oldu."
+    ],
+    [
+     7,
+     "Ayrı tür oldu (1,8 milyon yıl önce). Ringa sürüsü avlamaya uzmanlaştı."
+    ],
+    [
+     9,
+     "En azaldığı dönem: buzulda kabaca 330 ile 960 hayvan."
+    ]
+   ],
+   "kg": 5500.0,
+   "kisa": "5,5 ton",
+   "alanlar": [
+    1229.0,
+    1328.5,
+    1284.4,
+    849.4,
+    326.8,
+    315.2,
+    39.3,
+    35.5,
+    32.7,
+    50.5,
+    46.6,
+    46.6,
+    89.0
+   ],
+   "boy": [
+    "b",
+    800,
+    801.2,
+    208.1,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece",
+    "Ringa peşinde 3 ile 10 baş",
+    "Göçmen: yazın serin, kışın ılık su",
+    "A Ringayı yüzeye sıkıştırır, topluca yutar",
+    32,
+    60,
+    "Bir, iki yılda bir",
+    "Yükselen kısa çağrılar; av öncesi tek uzun ses",
+    "Çok az sayıda; ringa gelmezse aç kalır",
+    3,
+    1
+   ],
+   "besin": "Ringa, küçük kabuklular",
+   "av": [],
+   "dusman": [
+    [
+     "disli-avci-balina",
+     0
+    ],
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "aci-su-balinasi",
+   "ad": "Acı su balinası",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "3,4 ile 5,1 ton, 6 ile 7 m",
+   "yurt": "yalnız iç deniz",
+   "kis_yaz": [
+    21,
+    17
+   ],
+   "gocmen": 1,
+   "tarif": "Yalnız Dünyam'ın iç denizinde yaşayan balina. Buzul çağlarında denizi defalarca tatlı suya döndü, o buna dayandı. Bulanık suda dipten kabuklu eler; başı geniş, sırt yüzgeci alçak. Rengi çay gibi kahverengi, karnı bal rengi.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": "küçük süzgeçli balina",
+   "ayrildi": 5,
+   "tarih": [
+    [
+     2,
+     "Atası kıstaktan geçip iç denize yerleşti."
+    ],
+    [
+     4,
+     "Kıstak kapandı, iç denizdekiler içeride kaldı. Yüzde 15 küçüldüler."
+    ],
+    [
+     5,
+     "İç deniz okyanustan kopup acı suya döndü. Buna dayandı ve ayrı tür oldu (2,45 milyon yıl önce)."
+    ],
+    [
+     10,
+     "İç deniz tam tatlı su oldu, ona da dayandı (tasarım kararı)."
+    ]
+   ],
+   "kg": 4250.0,
+   "kisa": "4,2 ton",
+   "alanlar": [
+    1229.0,
+    1328.5,
+    1284.4,
+    849.4,
+    197.7,
+    236.9,
+    272.1,
+    289.2,
+    337.4,
+    433.3,
+    455.8,
+    455.8,
+    683.9
+   ],
+   "boy": [
+    "b",
+    650,
+    651.0,
+    185.3,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece",
+    "Yalnız ya da anne ile yavru; kışın 10 baş",
+    "İç denizden hiç çıkmaz",
+    "A Dibi eler: çamurdan kabuklu süzer",
+    18,
+    55,
+    "Bir, iki yılda bir",
+    "Boğuk, suyun dibinden gelen gürleme",
+    "Kaçacak başka denizi yok",
+    2,
+    1
+   ],
+   "besin": "Dip kabukluları, küçük balık",
+   "av": [],
+   "dusman": [
+    [
+     "disli-avci-balina",
+     0
+    ],
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "mors-disli-yunus",
+   "ad": "Mors dişli yunus",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "800 ile 1000 kg, 3 ile 4 m",
+   "yurt": "ılık güney kıyıları",
+   "kis_yaz": [
+    22,
+    25
+   ],
+   "gocmen": 0,
+   "tarif": "Morsun işini yapan yunus. Gagası yok; küt yüzü ve kaslı üst dudağıyla kumdaki midyenin etini emer. İki dişi geriye bakar: erkekte biri bir metreyi aşar, öbürü kısadır. Boynu çok oynaktır, yüzerken başını eğer.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Ilık güney kıyılarında yaşıyordu."
+    ],
+    [
+     4,
+     "Güney ağzı serinledi, iç denize yerleşti."
+    ],
+    [
+     5,
+     "Buzulda iç deniz tatlılaşınca oradan silindi, deniz açılınca geri döndü."
+    ],
+    [
+     11,
+     "En alçak denizde kumlukları küçüldü."
+    ]
+   ],
+   "kg": 900.0,
+   "kisa": "900 kg",
+   "alanlar": [
+    1798.5,
+    1689.4,
+    1706.5,
+    1286.4,
+    371.0,
+    351.4,
+    331.4,
+    304.8,
+    283.0,
+    168.9,
+    140.6,
+    140.6,
+    1857.3
+   ],
+   "boy": [
+    "b",
+    350,
+    350.5,
+    133.5,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz",
+    "Sürü, 5 ile 20 baş",
+    "Orta, kumluk sığlar",
+    "A Midyeyi dudağıyla emer, kabuğunu bırakır",
+    20,
+    45,
+    "Bir, üç yılda bir",
+    "Tıkırtı; erkeklerin tokuşan dişlerinin tınısı",
+    "Yalnız yumuşak dipte beslenir",
+    3,
+    2
+   ],
+   "besin": "Midye, kum istiridyesi, deniz solucanı",
+   "av": [],
+   "dusman": [
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "uzun-burunlu-yunus",
+   "ad": "Uzun burunlu yunus",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "150 ile 250 kg, 2,5 ile 3 m",
+   "yurt": "serin ve ılık bütün kıyılar, iç deniz",
+   "kis_yaz": [
+    19,
+    25
+   ],
+   "gocmen": 0,
+   "tarif": "Üst çenesi alt çenesinden çok uzun, kılıç gibi bir yunus. Burnunu balık sürüsünün içinde yana savurur, sersemleyeni yutar. İç denizde daha küçük ve küçük gözlü bir alt türü yaşar; bulanık suda yankıyla avlanır.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "İç denizden çıktı, kıstak üzerinden bütün kıyılara yayıldı."
+    ],
+    [
+     5,
+     "İç denizdekiler acı suya dayandı."
+    ],
+    [
+     10,
+     "İç denizdekiler alt tür oldu: küçüldü, bulanık suda yankıyla avlanıyor."
+    ]
+   ],
+   "kg": 200.0,
+   "kisa": "200 kg",
+   "alanlar": [
+    5464.5,
+    5363.5,
+    5410.0,
+    4082.7,
+    1843.1,
+    1794.4,
+    1752.8,
+    1659.5,
+    1575.6,
+    1531.7,
+    1405.2,
+    1405.2,
+    5713.4
+   ],
+   "boy": [
+    "b",
+    275,
+    275.4,
+    91.3,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece",
+    "Sürü, 10 ile 80 baş; iç denizde 3 ile 8",
+    "Geniş, kıyı boyu",
+    "A Uzun burnunu sürünün içinde savurur",
+    40,
+    30,
+    "Bir, iki yılda bir",
+    "Hızlı tıkırtı ve ıslık",
+    "Burnu kırılırsa avlanamaz",
+    3,
+    1
+   ],
+   "besin": "Hamsi, ringa, küçük dip balığı",
+   "av": [
+    [
+     "kiyi-ahtapotu",
+     0
+    ]
+   ],
+   "dusman": [
+    [
+     "disli-avci-balina",
+     0
+    ],
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "dev-mersin",
+   "ad": "Dev mersin balığı",
+   "sinif": "deniz",
+   "cins": "Balık",
+   "beden": "500 ile 1200 kg, 4 ile 6 m",
+   "yurt": "iç denizin kuzeyi ve oraya dökülen ırmaklar",
+   "kis_yaz": [
+    8,
+    15
+   ],
+   "gocmen": 0,
+   "tarif": "İç denizin en iri balığı. Gövdesinde beş sıra kemik levha var; burnunun altındaki dört bıyıkla çamurda yem arar, ağzını hortum gibi uzatıp çeker. Yumurtlamak için ırmaklara çıkar. Yüz yılı aşkın yaşar.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "İç denizin kuzeyinde ve ırmaklarında yaşıyordu."
+    ],
+    [
+     5,
+     "İç deniz acı suya döndü. Tatlı suya zaten alışıktı."
+    ],
+    [
+     10,
+     "İç deniz tam tatlı su oldu, yerini korudu."
+    ]
+   ],
+   "kg": 850.0,
+   "kisa": "850 kg",
+   "alanlar": [
+    62.2,
+    61.8,
+    63.1,
+    38.7,
+    36.1,
+    37.2,
+    34.1,
+    36.5,
+    33.0,
+    36.9,
+    36.9,
+    36.9,
+    58.3
+   ],
+   "boy": [
+    "b",
+    500,
+    500.7,
+    191.5,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gece ve alacakaranlık",
+    "Yalnız; yumurtlarken yüzlercesi bir arada",
+    "İç deniz ile ırmak arasında göçer",
+    "A Bıyığıyla arar, ağzını uzatıp çeker",
+    20,
+    110,
+    "Milyonlarca yumurta, birkaç yılda bir",
+    "Sessiz; ırmakta sıçrayınca top gibi patlar",
+    "15 yaşından önce üreyemez; ırmak yolu kesilirse biter",
+    4,
+    1
+   ],
+   "besin": "Midye, solucan, göçmen balıklar",
+   "av": [
+    [
+     "deniz-akrebi",
+     1
+    ]
+   ],
+   "dusman": [
+    [
+     "deniz-akrebi",
+     1
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "disli-avci-balina",
+   "ad": "Dişli avcı balina",
+   "sinif": "deniz",
+   "cins": "Deniz memelisi",
+   "beden": "35 ile 50 ton, 13 ile 16 m",
+   "yurt": "açık ve derin okyanus",
+   "kis_yaz": [
+    21,
+    24
+   ],
+   "gocmen": 0,
+   "tarif": "Denizin en iri dişlisi, ispermeçet balinasının avcı kolu. İki çenesinde de insan kolu kalınlığında dişler var. Temel besini orkinos ve kalamar; balina ile yunus yan avı. Başı küt ve geniş, sırtı kömür rengi, çenesi beyaz.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Bütün derin okyanusta yaşıyordu."
+    ],
+    [
+     2,
+     "Orkinos ve kalamara döndü; balina ile yunus yan av oldu."
+    ],
+    [
+     5,
+     "Buzulda iç denizden silindi, deniz açılınca geri döndü."
+    ]
+   ],
+   "kg": 42500.0,
+   "kisa": "43 ton",
+   "alanlar": [
+    34719.3,
+    34513.7,
+    34414.6,
+    34173.6,
+    31770.3,
+    31670.3,
+    31553.5,
+    31435.6,
+    31061.3,
+    30490.9,
+    30235.4,
+    30235.4,
+    34257.3
+   ],
+   "boy": [
+    "b",
+    1450,
+    1452.2,
+    492.0,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece",
+    "Aile, 3 ile 8 baş; yaşlı erkek yalnız",
+    "Çok geniş, bütün açık okyanus",
+    "A Derine dalar, sürüyü yarıp büyük lokmayla yutar",
+    35,
+    75,
+    "Bir, dört ile altı yılda bir",
+    "Uzaktan duyulan ağır, düzenli vuruşlar",
+    "Çok yer; orkinos azalırsa aç kalır",
+    1,
+    5
+   ],
+   "besin": "Orkinos ve iri kalamar; yan av balina ve yunus",
+   "av": [
+    [
+     "uzun-burunlu-yunus",
+     0
+    ],
+    [
+     "bati-balinasi",
+     0
+    ],
+    [
+     "dogu-balinasi",
+     0
+    ],
+    [
+     "aci-su-balinasi",
+     0
+    ],
+    [
+     "dev-kaplumbaga",
+     0
+    ],
+    [
+     "dev-ahtapot",
+     0
+    ],
+    [
+     "suzgecli-zirhli",
+     0
+    ],
+    [
+     "duz-kabuklu",
+     0
+    ]
+   ],
+   "dusman": [],
+   "dusNot": "Yetişkinin düşmanı yok."
+  },
+  {
+   "id": "dev-kopekbaligi",
+   "ad": "Dev köpekbalığı",
+   "sinif": "deniz",
+   "cins": "Balık",
+   "beden": "20 ile 35 ton, 12 ile 14 m",
+   "yurt": "ılık açık deniz ve kıyı",
+   "kis_yaz": [
+    22,
+    24
+   ],
+   "gocmen": 0,
+   "tarif": "Denizin en iri köpekbalığı. Beyaz köpekbalığından uzun ve ince yapılı; yavrularını ılık sığ kıyıda büyütür. İki milyon yıl kadar önce dörtte bir hafifledi. Dişleri el ayası genişliğinde üçgendir. Sırtı bronz gri, karnı krem.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Ilık okyanusta ve kıyıda yaşıyordu."
+    ],
+    [
+     5,
+     "Buzulda yavru büyüttüğü ılık sığ kıyının yüzde 87'si kayboldu."
+    ],
+    [
+     6,
+     "Dörtte bir hafifledi (tasarım kararı). Küçük gövdeye daha az av yetiyor."
+    ]
+   ],
+   "kg": 27500.0,
+   "kisa": "28 ton",
+   "alanlar": [
+    35442.5,
+    34952.7,
+    34685.7,
+    34093.4,
+    30871.6,
+    30757.2,
+    30645.4,
+    30529.7,
+    30173.8,
+    29514.9,
+    29122.4,
+    29122.4,
+    34671.8
+   ],
+   "boy": [
+    "b",
+    1300,
+    1301.9,
+    536.6,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece",
+    "Yalnız; yavrular sığda dağınık",
+    "Çok geniş; yavrusu ılık sığ kıyıda",
+    "A Alttan hızla vurur, geri çekilip bekler",
+    30,
+    80,
+    "Birkaç iri yavru, canlı doğurur",
+    "Sessiz",
+    "Yavrusu ılık sığ kıyı ister, buzulda bu kıyı azalır",
+    1,
+    5
+   ],
+   "besin": "Deniz memelileri, iri balık",
+   "av": [
+    [
+     "uzun-burunlu-yunus",
+     0
+    ],
+    [
+     "mors-disli-yunus",
+     0
+    ],
+    [
+     "deniz-inegi",
+     0
+    ],
+    [
+     "dev-kaplumbaga",
+     0
+    ],
+    [
+     "bati-balinasi",
+     0
+    ],
+    [
+     "dogu-balinasi",
+     0
+    ],
+    [
+     "aci-su-balinasi",
+     0
+    ],
+    [
+     "uzun-boyunlu-fok",
+     0
+    ],
+    [
+     "deniz-tembeli",
+     0
+    ],
+    [
+     "sarmal-kabuklu",
+     0
+    ]
+   ],
+   "dusman": [],
+   "dusNot": "Yetişkinin düşmanı yok. Yavrusunu iri köpekbalıkları yer."
+  },
+  {
+   "id": "kiyi-ahtapotu",
+   "ad": "Kıyı ahtapotu",
+   "sinif": "deniz",
+   "cins": "Ahtapot",
+   "beden": "3 ile 6 kg, kollarıyla 1,2 m",
+   "yurt": "batının kayalık kıyısı",
+   "kis_yaz": [
+    14,
+    20
+   ],
+   "gocmen": 0,
+   "tarif": "Sular çekilince denizden çıkıp kaya havuzları arasında yürüyen ahtapot. Buzullarda daralan kıyıda karada kalmayı öğrendi: derisi kalın ve sümüksü, nemi tutar. Dört kalın ön koluyla yürür, ince arka kollarını toplar. Rengi ıslak kaya gibi, vantuzları turuncu.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Batı kıyısında yaşıyordu."
+    ],
+    [
+     5,
+     "Buzulda kıyı şeridi daraldı. Karada kalmayı öğrendi, havuzdan havuza yürüyor."
+    ],
+    [
+     9,
+     "En dar yeri: buzulda 48 bin km²."
+    ]
+   ],
+   "kg": 4.5,
+   "kisa": "4,5 kg",
+   "alanlar": [
+    736,
+    708,
+    705,
+    437,
+    117,
+    96,
+    80,
+    61,
+    48,
+    58,
+    95,
+    95,
+    563
+   ],
+   "boy": [
+    "c",
+    120,
+    120.2,
+    67.6,
+    0
+   ],
+   "yerde": 1,
+   "kunye": [
+    "Sular çekilince, gündüz ve gece",
+    "Yalnız",
+    "Küçük, birkaç kaya havuzu",
+    "A Havuzdan havuza yürür, yengecin üstüne kapanır",
+    4,
+    2,
+    "Binlerce yumurta, tek sefer; anne sonra ölür",
+    "Sessiz; ıslak vantuz şapırtısı",
+    "Sıcak günde derisi kurur, suya dönmek zorunda",
+    5,
+    2
+   ],
+   "besin": "Yengeç, midye, küçük balık",
+   "av": [],
+   "dusman": [
+    [
+     "avci-mors",
+     0
+    ],
+    [
+     "uzun-burunlu-yunus",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "dev-ahtapot",
+   "ad": "Dev avcı ahtapot",
+   "sinif": "deniz",
+   "cins": "Ahtapot",
+   "beden": "250 ile 400 kg, kollarıyla 7 m",
+   "yurt": "batının derin ve serin yamaçları",
+   "kis_yaz": [
+    10,
+    15
+   ],
+   "gocmen": 0,
+   "tarif": "Omurgasızların en irisi. Gövdesinin iki yanında yüzgeç var, kolları perdeyle birleşik; avının üstüne şemsiye gibi iner. Gagası kabuğu ve kemiği kırar. Rengi koyu bordo, kollarının içi soluk.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Batının derin yamaçlarında yaşıyordu."
+    ],
+    [
+     5,
+     "Soğuma ona yaradı, yeri genişledi."
+    ]
+   ],
+   "kg": 325.0,
+   "kisa": "325 kg",
+   "alanlar": [
+    871,
+    888,
+    910,
+    1102,
+    1248,
+    1285,
+    1305,
+    1305,
+    1253,
+    1236,
+    1226,
+    1226,
+    973
+   ],
+   "boy": [
+    "c",
+    700,
+    701.1,
+    498.3,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gece; gündüz yarıkta",
+    "Yalnız",
+    "Orta, dik yamaç",
+    "A Şemsiye gibi üstüne iner, gagasıyla kırar",
+    20,
+    6,
+    "On binlerce yumurta, tek sefer; anne sonra ölür",
+    "Sessiz",
+    "Ömrü kısa; sığ ve ılık suya çıkamaz",
+    3,
+    4
+   ],
+   "besin": "Kabuklular, iri balık, kalamar",
+   "av": [
+    [
+     "duz-kabuklu",
+     0
+    ],
+    [
+     "suzgecli-zirhli",
+     0
+    ]
+   ],
+   "dusman": [
+    [
+     "disli-avci-balina",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "yelkenli-ahtapot",
+   "ad": "Yelkenli ahtapot",
+   "sinif": "deniz",
+   "cins": "Ahtapot",
+   "beden": "1 ile 2 kg, kabuğu 30 cm",
+   "yurt": "ılık açık okyanus",
+   "kis_yaz": [
+    22,
+    24
+   ],
+   "gocmen": 0,
+   "tarif": "Dişisi kâğıt inceliğinde beyaz bir kabuk örer, yumurtalarını içinde taşır. İki kolunun ucu geniş birer zardır, onları yelken gibi yukarı açar. Erkeği avuç içi kadardır ve kabuğu yoktur. Kabuk sedef beyazı, gövde mercan pembesi.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Ilık okyanusta ve iç denizde sürükleniyordu."
+    ],
+    [
+     5,
+     "İç deniz tatlılaşınca oradan silindi; her açılışta güney ağzından yeniden giriyor."
+    ]
+   ],
+   "kg": 1.5,
+   "kisa": "1,5 kg",
+   "alanlar": [
+    31398,
+    31138,
+    30951,
+    30521,
+    28381,
+    28044,
+    27687,
+    27310,
+    26135,
+    24395,
+    23192,
+    23192,
+    30104
+   ],
+   "boy": [
+    "k",
+    30,
+    51.4,
+    37.8,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gece ve gündüz",
+    "Yalnız; bazen yüzlercesi bir arada sürüklenir",
+    "Akıntı nereye götürürse",
+    "A Zarını ağ gibi açar, değen yemi toplar",
+    3,
+    2,
+    "Binlerce yumurta, kabuğun içinde taşır",
+    "Sessiz",
+    "Kabuğu ince, fırtına onu kıyıya atar",
+    4,
+    1
+   ],
+   "besin": "Yüzen küçük canlılar, denizanası",
+   "av": [],
+   "dusman": [
+    [
+     "dev-kaplumbaga",
+     0
+    ]
+   ],
+   "dusNot": "Listede olmayan avcısı: orkinos."
+  },
+  {
+   "id": "duz-kabuklu",
+   "ad": "Düz kabuklu",
+   "sinif": "deniz",
+   "cins": "Kabuklu kafadan bacaklı",
+   "beden": "15 ile 25 kg, kabuğu 2,5 m",
+   "yurt": "batının serin sahanlığı",
+   "kis_yaz": [
+    10,
+    16
+   ],
+   "gocmen": 0,
+   "tarif": "Mızrak gibi düz kabuklu bir avcı. Kabuğunun içi gaz odacıklarıyla dolu, suda yatay durur. Geri geri hızlı kaçar, öne doğru sinsice süzülür. Buzullarda yeri daraldıkça kabuğu 3 m'den 2,5 m'ye kısaldı. Kabuğu krem üstüne pas rengi zikzaklı.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Batı kıyısında yaşıyordu."
+    ],
+    [
+     10,
+     "Buzulda yeri 105 bin km²'ye indi. Kabuğu 3 metreden 2,5 metreye kısaldı."
+    ]
+   ],
+   "kg": 20.0,
+   "kisa": "20 kg",
+   "alanlar": [
+    339,
+    325,
+    320,
+    297,
+    216,
+    210,
+    204,
+    196,
+    173,
+    105,
+    101,
+    101,
+    319
+   ],
+   "boy": [
+    "k",
+    250,
+    363.4,
+    121.0,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gece ve alacakaranlık",
+    "Yalnız ya da 3 ile 10 baş",
+    "Orta, sahanlık kenarı",
+    "A Yatay süzülür, kollarını birden uzatır",
+    15,
+    25,
+    "Yılda 10 ile 20 iri yumurta",
+    "Sessiz",
+    "Uzun kabuğuyla çabuk dönemez",
+    4,
+    1
+   ],
+   "besin": "Balık, yengeç",
+   "av": [],
+   "dusman": [
+    [
+     "disli-avci-balina",
+     0
+    ],
+    [
+     "dev-ahtapot",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "sarmal-kabuklu",
+   "ad": "Sarmal kabuklu",
+   "sinif": "deniz",
+   "cins": "Kabuklu kafadan bacaklı",
+   "beden": "200 ile 300 kg, kabuğu 1 m",
+   "yurt": "ılık güney ve doğu kıyıları",
+   "kis_yaz": [
+    23,
+    26
+   ],
+   "gocmen": 0,
+   "tarif": "Tekerlek gibi sarılı kabuğuyla ağır ağır süzülen hayvan. Kabuğunda kalın kaburgalar ve dış kenarında küt dikenler var; dikenler kaplumbağa ısırığına karşı. Yavaş büyür, dibe yakın leş ve küçük kabuklu toplar. Kabuğu bal rengi, içi sedefli.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Ilık kıyıları ve iç denizi dolduruyordu."
+    ],
+    [
+     4,
+     "Kıstak kapandı, batı koyundakiler öbürlerinden koptu."
+    ],
+    [
+     5,
+     "Kopan topluluk söndü. Deniz çekildi, yeri üçte birine indi."
+    ]
+   ],
+   "kg": 250.0,
+   "kisa": "250 kg",
+   "alanlar": [
+    2714,
+    2319,
+    2172,
+    1822,
+    645,
+    623,
+    610,
+    594,
+    579,
+    503,
+    465,
+    465,
+    2087
+   ],
+   "boy": [
+    "k",
+    100,
+    142.1,
+    125.1,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gece yükselir, gündüz dibe iner",
+    "Gevşek sürü, 10 ile 50 baş",
+    "Orta",
+    "K Kabuğuna çekilir; dış kenarı dikenli",
+    3,
+    40,
+    "Yılda 10 ile 20 iri yumurta",
+    "Sessiz; kabuklar çarpışınca tok bir ses",
+    "Çok yavaş; geç ürer",
+    2,
+    1
+   ],
+   "besin": "Leş, küçük kabuklular",
+   "av": [],
+   "dusman": [
+    [
+     "dev-kopekbaligi",
+     0
+    ],
+    [
+     "dev-kaplumbaga",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "dev-kaplumbaga",
+   "ad": "Dev deniz kaplumbağası",
+   "sinif": "deniz",
+   "cins": "Deniz sürüngeni",
+   "beden": "1500 ile 2000 kg, 3,5 m",
+   "yurt": "ılık açık denizler, iç deniz",
+   "kis_yaz": [
+    22,
+    25
+   ],
+   "gocmen": 0,
+   "tarif": "Dünyam'ın en ağır sürüngeni. Sırtında sert kabuk yok; kaburgalarının üstünü kalın, sırtlı bir deri örter. Kanca gagasıyla denizanası toplar, sarmal kabukluyu kırar. Ön yüzgeçlerinin açıklığı dört metre. Sırtı koyu petrol mavisi, beneksiz; boğazı şeftali rengi.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Bütün ılık denizlerde ve iç denizde yaşıyordu."
+    ],
+    [
+     5,
+     "İç deniz tatlılaşınca oradan silindi, deniz açılınca geri döndü."
+    ],
+    [
+     11,
+     "Derin buzulda ılık su güneye çekildi, yeri yarıya indi."
+    ]
+   ],
+   "kg": 1750.0,
+   "kisa": "1750 kg",
+   "alanlar": [
+    17776,
+    17260,
+    17060,
+    16063,
+    11620,
+    11492,
+    11364,
+    11233,
+    10697,
+    9533,
+    8055,
+    8055,
+    16598
+   ],
+   "boy": [
+    "b",
+    350,
+    350.5,
+    195.5,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece",
+    "Yalnız; yumurtlarken yüzlercesi bir kumsalda",
+    "Çok geniş, bütün ılık deniz",
+    "A Denizanasını yutar, kabuğu gagasıyla kırar",
+    25,
+    90,
+    "80 ile 100 yumurta, birkaç yılda bir",
+    "Suda sessiz; kumsalda derin iç çekiş",
+    "Kumsalda savunmasız; soğuk buzulda yeri yarıya iner",
+    2,
+    2
+   ],
+   "besin": "Denizanası, kabuklular",
+   "av": [
+    [
+     "sarmal-kabuklu",
+     0
+    ],
+    [
+     "yelkenli-ahtapot",
+     0
+    ]
+   ],
+   "dusman": [
+    [
+     "disli-avci-balina",
+     0
+    ],
+    [
+     "dev-kopekbaligi",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "kutuk-zambagi",
+   "ad": "Kütük zambağı",
+   "sinif": "deniz",
+   "cins": "Denizyıldızı akrabası",
+   "beden": "sapları 4 ile 8 m, kolonide 30 ile 200 hayvan",
+   "yurt": "kuzey dışında bütün denizler",
+   "kis_yaz": [
+    20,
+    24
+   ],
+   "gocmen": 0,
+   "tarif": "Çiçeğe benzer, ama hayvandır; denizyıldızının akrabası. Irmakların denize taşıdığı kütüklere yavruyken tutunur, sapıyla aşağı sarkar ve tüylü kollarıyla sudan yem süzer. Kütük batınca bütün koloni ölür. Sapları mor, kolları kehribar sarısı.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Kuzey dışındaki kıyıların açığında sürükleniyordu."
+    ],
+    [
+     5,
+     "İç denizdeki topluluğu tatlı suda söndü. Soğuyan güneyde yeri genişledi."
+    ],
+    [
+     9,
+     "Güney kıyısına kalıcı yerleşti, bugünkü yeri iki katına çıktı."
+    ]
+   ],
+   "kg": 0.5,
+   "kisa": "sapı 6 m",
+   "alanlar": [
+    4254,
+    4392,
+    4568,
+    6086,
+    14771,
+    14804,
+    14717,
+    14629,
+    14350,
+    14027,
+    13859,
+    13859,
+    16324
+   ],
+   "boy": [
+    "s",
+    600,
+    1093.5,
+    766.5,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gece ve gündüz",
+    "Koloni, 30 ile 200 hayvan",
+    "Kütüğü neredeyse orası",
+    "A Kollarını açar, akıntının getirdiğini süzer",
+    2,
+    15,
+    "Suya bırakılan binlerce yumurta",
+    "Sessiz; kütük gıcırdar",
+    "Kütük batınca bütün koloni ölür",
+    1,
+    1
+   ],
+   "besin": "Suda yüzen küçük canlılar",
+   "av": [],
+   "dusman": [],
+   "dusNot": "Avcısı yazılmadı. Tutunduğu kütüğü odun delen kurtlar çürütür."
+  },
+  {
+   "id": "suzgecli-zirhli",
+   "ad": "Süzgeçli zırhlı",
+   "sinif": "deniz",
+   "cins": "Eklem bacaklı",
+   "beden": "60 ile 100 kg, 2 m",
+   "yurt": "soğuk kuzey denizleri",
+   "kis_yaz": [
+    1,
+    5
+   ],
+   "gocmen": 0,
+   "tarif": "Balinanın işini yapan eklem bacaklı. Ağzının önündeki iki uzantı tarak gibidir, sudaki küçük canlıları süzer. Gövdesinin iki yanında üst üste iki sıra yaprak yüzgeç dalgalanır. Başını uzun, sivri bir kalkan örter. Rengi mavi gri, kalkanı kızıl.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Soğuk kuzey denizlerinde yaşıyordu."
+    ],
+    [
+     10,
+     "Buzullardan yararlandı, yeri genişledi."
+    ]
+   ],
+   "kg": 80.0,
+   "kisa": "80 kg",
+   "alanlar": [
+    10350,
+    10471,
+    10596,
+    10823,
+    10986,
+    11086,
+    11182,
+    11277,
+    11624,
+    12107,
+    12397,
+    12397,
+    11103
+   ],
+   "boy": [
+    "b",
+    200,
+    200.3,
+    92.4,
+    0
+   ],
+   "yerde": 0,
+   "kunye": [
+    "Gündüz ve gece; yemi derinliğe göre izler",
+    "Sürü, 20 ile 200 baş",
+    "Çok geniş, buz kenarı boyunca",
+    "A Tarak gibi uzantılarıyla suyu süzer",
+    8,
+    20,
+    "Binlerce yumurta",
+    "Sessiz; yüzgeçlerin hafif hışırtısı",
+    "Kabuk değiştirirken yumuşak ve savunmasız",
+    3,
+    1
+   ],
+   "besin": "Suda yüzen küçük kabuklular",
+   "av": [],
+   "dusman": [
+    [
+     "disli-avci-balina",
+     0
+    ],
+    [
+     "dev-ahtapot",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "deniz-akrebi",
+   "ad": "Deniz akrebi",
+   "sinif": "deniz",
+   "cins": "Eklem bacaklı",
+   "beden": "15 ile 25 kg, 1,5 m",
+   "yurt": "yalnız iç denizin kuzeyindeki ırmak ağızları",
+   "kis_yaz": [
+    8,
+    15
+   ],
+   "gocmen": 0,
+   "tarif": "Kıskaçlı bir pusucu. İç deniz defalarca tatlı suya döndü, o buna dayandı; bütün yaşamını tatlı suda da geçirebilir. Uzun, dişli kıskaçlarıyla balık kapar, arka ayakları kürektir. Kuyruğu iğneli değil, yassı bir levhadır. Zırhı çamur kahvesi, kenarları sarı.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "İç denizin kuzeyindeki ırmak ağızlarında yaşıyordu."
+    ],
+    [
+     4,
+     "Deniz alçalınca yeri 11 bin km²'ye indi."
+    ],
+    [
+     5,
+     "İç deniz tatlılaştı. Bütün yaşamını tatlı suda geçirebiliyor."
+    ]
+   ],
+   "kg": 20.0,
+   "kisa": "20 kg",
+   "alanlar": [
+    44,
+    44,
+    46,
+    11,
+    20,
+    19,
+    19,
+    19,
+    16,
+    20,
+    20,
+    20,
+    53
+   ],
+   "boy": [
+    "b",
+    150,
+    150.2,
+    45.5,
+    0
+   ],
+   "yerde": 1,
+   "kunye": [
+    "Gece",
+    "Yalnız; çiftleşirken sığda toplanır",
+    "Küçük, bir ırmak ağzı",
+    "A Çamura yatar, kıskacını birden uzatır",
+    12,
+    20,
+    "Yüzlerce yumurta, karnının altında taşır",
+    "Tıslamaya benzer zırh sürtünmesi",
+    "Dünyada tek yerde yaşar; kabuk değiştirirken yumuşak",
+    3,
+    4
+   ],
+   "besin": "Irmağa giren balıklar, kabuklular",
+   "av": [
+    [
+     "dev-mersin",
+     1
+    ]
+   ],
+   "dusman": [
+    [
+     "dev-mersin",
+     1
+    ]
+   ],
+   "dusNot": null
+  }
+ ]
+}

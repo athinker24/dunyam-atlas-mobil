@@ -39,9 +39,14 @@ Son güncelleme: 26 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   kartında türler, hayvan sayfası (resim, insanla boy, künye, besin zinciri), 12 dönemlik göç haritası, "Bütün hayvanlar" listesi.
   Yerler `goc-ve-evrim-simulasyonu` reposunda bu atlastan hesaplandı; atlas değişirse uygulama "yerleri eski" yazar
   (`uretim/hayvan/iz.py`). Yöntem ve varsayımlar `uretim/hayvan/README.md`, arayüz `uygulama/README.md`.
+- **Deniz hayvanları** (26 Aralık, dal `hayvan-turleri`, main'de; sahibi: "Onaylıyorum, dala ekle"): 23 tür. Denize dokununca balon ve
+  kart, "Deniz" süzgeci, hayvan sayfası, denizi boyayan göç haritası. Yöntem, varsayım ve sınırlar `uretim/hayvan/README.md` → "Deniz hayvanları".
+  Bekleyen: Desmostylus ve dev deniz kaplumbağasının yeni resimleri (eskileri geçici). Denenmedi: gerçek telefon.
+- **Göl hayvanları** (26 Aralık, dal `hayvan-turleri`, main'de; sahibi: "Ekle"): 6 tür. Göle ya da semenderin ırmağına dokununca liste, "Göl" süzgeci,
+  hayvan sayfası, göle yaklaşan göç haritası. Yöntem ve varsayımlar `uretim/hayvan/README.md` → "Göl hayvanları". Denenmedi: gerçek telefon.
 - **Zemin kusurları** (26 Aralık, dal `zemin-kusur`, main'de; sahibi: "Bu kusurları düzelt"): yamaca yapışık göletler, gökteki
   çapraz çizgiler, fiyort, kum denizi (sırtlar yumuşak, keskin sırtlı kumul yok). Ne değişti: `uygulama/README.md` → "Arazi", "Su düz durur". Denenmedi: gerçek telefon.
-- `sw.js` `AD` v47; uygulama testi 120/120.
+- `sw.js` `AD` v47 (dal `hayvan-turleri` v48); uygulama testi 120/120 (dalda 123).
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar).
 
 ## Açık işler
@@ -49,7 +54,7 @@ Son güncelleme: 26 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık, dal `gercek-bakis`, main'de DEĞİL; sahibi: "Bunun bir benzerini gerçek dünya atlasına da
   uygulamak istiyorum. Gerçek görüntülerle"): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yörenin fotoğrafları. Yöntem
   `gercek/README.md` → "Buradan bak". Sahibi telefonda baktı: "daha yüksek çözünürlüklü ve okunabilir olsun… fotolar çok alakasız": Esri
-  anahtarıyla ~1 m görüntü, yer adları, fotoğraf seçimi yeniden yazıldı. Test 124. Sahibi kendi anahtarını girdi, "Tamam oldu"; anahtar main'in
+  anahtarıyla ~1 m görüntü, yer adları, fotoğraf seçimi yeniden yazıldı. Test 130. Sahibi kendi anahtarını girdi, "Tamam oldu"; anahtar main'in
   adresinde bir kez daha girilecek. Fotoğraflar artık en yakından uzağa dizilir.
 - **Sıradaki:** canlı yaşamda insan konusu, ayrı ve en sona (sahibinin kararı).
 - **Rota kıyı yerine dağdan geçiyor** (21 Aralık; sahibi: "Buna sonra bakarız"). Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
