@@ -13,6 +13,9 @@ on:
       - 'gercek/index.html'
       - 'gercek/app.js'
       - 'gercek/gercek.css'
+      - 'gercek/bak*'
+      - 'gercek/veri/gok.json'
+      - 'gercek/veri/saat.*'
       - 'yayinla.sh'
       - '.github/workflows/uygulama.yml'
   workflow_dispatch:

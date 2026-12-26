@@ -42,12 +42,17 @@ Son güncelleme: 26 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **Deniz hayvanları** (26 Aralık, dal `hayvan-turleri`, main'de; sahibi: "Onaylıyorum, dala ekle"): 23 tür. Denize dokununca balon ve
   kart, "Deniz" süzgeci, hayvan sayfası, denizi boyayan göç haritası. Yöntem, varsayım ve sınırlar `uretim/hayvan/README.md` → "Deniz hayvanları".
   Bekleyen: Desmostylus ve dev deniz kaplumbağasının yeni resimleri (eskileri geçici). Denenmedi: gerçek telefon.
-  Dal `deniz-kusur` (main'de DEĞİL; sahibi: "Bu kusurları düzelt"): avcı balinanın yerine 100 km avlanma payı, haritanın kenarı solar. Test 127.
+  Dal `deniz-kusur` (main'de; sahibi: "Bu kusurları düzelt"): avcı balinanın yerine 100 km avlanma payı, haritanın kenarı solar.
 - **Göl hayvanları** (26 Aralık, dal `hayvan-turleri`, main'de; sahibi: "Ekle"): 6 tür. Göle ya da semenderin ırmağına dokununca liste, "Göl" süzgeci,
   hayvan sayfası, göle yaklaşan göç haritası. Yöntem ve varsayımlar `uretim/hayvan/README.md` → "Göl hayvanları". Denenmedi: gerçek telefon.
 - **Zemin kusurları** (26 Aralık, dal `zemin-kusur`, main'de; sahibi: "Bu kusurları düzelt"): yamaca yapışık göletler, gökteki
   çapraz çizgiler, fiyort, kum denizi (sırtlar yumuşak, keskin sırtlı kumul yok). Ne değişti: `uygulama/README.md` → "Arazi", "Su düz durur". Denenmedi: gerçek telefon.
-- `sw.js` `AD` v47 (dal `hayvan-turleri` v48); uygulama testi 120/120 (dalda 123).
+- **Gerçek Dünya'da "Buradan bak"** (26 Aralık, dal `gercek-bakis`, main'de; sahibi: "Bunun bir benzerini gerçek dünya atlasına da
+  uygulamak istiyorum. Gerçek görüntülerle"): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yörenin fotoğrafları. Yöntem
+  `gercek/README.md` → "Buradan bak". Sahibi telefonda baktı: "daha yüksek çözünürlüklü ve okunabilir olsun… fotolar çok alakasız": Esri
+  anahtarıyla ~1 m görüntü, yer adları, fotoğraf seçimi yeniden yazıldı. Sahibi kendi anahtarını girdi, "Tamam oldu"; anahtar main'in
+  adresinde bir kez daha girilecek. Fotoğraflar artık en yakından uzağa dizilir.
+- `sw.js` `AD` v49; uygulama testi 131/131.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar).
 
 ## Açık işler
