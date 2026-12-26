@@ -48,7 +48,8 @@ Son güncelleme: 26 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık, dal `gercek-bakis`, main'de DEĞİL; sahibi: "Bunun bir benzerini gerçek dünya atlasına da
   uygulamak istiyorum. Gerçek görüntülerle"): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yörenin fotoğrafları. Yöntem
-  `gercek/README.md` → "Buradan bak". Test 123. Denenmedi: gerçek telefon; Commons'tan fotoğraf alma gerçek tarayıcıdan (bulutun adresi hız sınırına takılıyor).
+  `gercek/README.md` → "Buradan bak". Sahibi telefonda baktı: "daha yüksek çözünürlüklü ve okunabilir olsun… fotolar çok alakasız": Esri
+  anahtarıyla ~1 m görüntü, yer adları, fotoğraf seçimi yeniden yazıldı. Test 124. Bekleyen: sahibin ücretsiz ArcGIS anahtarı (gerçek anahtarla denenmedi).
 - **Sıradaki:** canlı yaşamda insan konusu, ayrı ve en sona (sahibinin kararı).
 - **Rota kıyı yerine dağdan geçiyor** (21 Aralık; sahibi: "Buna sonra bakarız"). Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
   10 km/gün (orman 0,3 × 2/3), açık yayla eğimle bile 20-30 km/gün (2-12°D, 33-41°K ölçüldü). Seçenekler: yağışlı ay

@@ -1500,7 +1500,7 @@ function detayYaz(){ if(!secO) return; const ust = detayIc.scrollTop; detayIc.in
 // Buradan bak (bak.js): ilk basışta yüklenir
 let bakSoz = null; const betik = a => new Promise((r, j) => { const s = document.createElement("script"); s.src = a; s.onload = r; s.onerror = () => { s.remove(); j(Error(a)); }; document.head.appendChild(s); });
 async function bakAc(){ const o = secO; if(!o) return; try { await (bakSoz || (bakSoz = betik("bak_hesap.js").then(() => betik("bak.js")))); }catch(e){ bakSoz = null; return; }
-  gecmisIt(); window.Bak.ac({lat: o.lat, lon: o.lon, ad: o.yer && o.yer.length ? o.yer[0] : "", dizin: D.dizin.yuk, ofset: D.zemin.yuk_ofset}); }
+  gecmisIt(); window.Bak.ac({lat: o.lat, lon: o.lon, ad: o.yer && o.yer.length ? o.yer[0] : "", dizin: D.dizin.yuk, ofset: D.zemin.yuk_ofset, yerler: yerYukle}); }
 detayIc.addEventListener("click", e => { if(e.target.closest(".bak-buradan")) bakAc(); });
 function detayDurak(d, anim = true){ dDurak = d; detay.dataset.durak = d;
   if(yanEkran()){ detay.style.transform = ""; yerOlc(); return; }
@@ -1764,7 +1764,7 @@ function kaynaklarYaz(){ const k = [
   ["Köppen-Geiger sınıfları", "Beck vd. 2023, Scientific Data 10, 724; 1991-2020, 1 km", "https://www.nature.com/articles/s41597-023-02549-6"],
   ["Yükseklik ve deniz tabanı", "ETOPO 2022, 60 yay saniyesi, yüzey yüksekliği (NOAA NCEI)", "https://www.ncei.noaa.gov/products/etopo-global-relief-model"],
   ["Yakın ölçekte kabartma", "Mapzen Terrain Tiles, AWS Open Data (internetten, yakınlaşınca): SRTM, GMTED2010 ve 3DEP (USGS), ETOPO1 (NOAA), ArcticDEM (DigitalGlobe, NSF), EU-DEM (Produced using Copernicus data), Kanada CDEM, Avusturya DGM, Birleşik Krallık Environment Agency ve diğerleri", "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"],
-  ["Buradan bak: uydu görüntüsü", "Sentinel-2 cloudless 2024, EOX IT Services GmbH (değiştirilmiş Copernicus Sentinel verisi 2024 içerir), 10 m, CC BY-NC-SA 4.0; yer seçilince internetten. Yükseklik: Mapzen Terrain Tiles", "https://cloudless.eox.at"],
+  ["Buradan bak: uydu görüntüsü", "Sentinel-2 cloudless 2024, EOX IT Services GmbH (değiştirilmiş Copernicus Sentinel verisi 2024 içerir), 10 m, CC BY-NC-SA 4.0; yer seçilince internetten. Kendi anahtarını girersen Esri World Imagery (Esri, Vantor, Earthstar Geographics, GIS User Community). Yükseklik: Mapzen Terrain Tiles", "https://cloudless.eox.at"],
   ["Buradan bak: fotoğraflar", "Wikimedia Commons; her fotoğrafın çekeni ve lisansı altında yazar", "https://commons.wikimedia.org/"],
   ["Buradan bak: gök ve saat", "Güneş ve Ay: Meeus, Astronomical Algorithms; yıldızlar: HYG Database (CC BY-SA 4.0); takımyıldız çizgileri: d3-celestial (BSD 3); saat dilimleri: timezone-boundary-builder, © OpenStreetMap katkıcıları (ODbL)", "https://github.com/astronexus/HYG-Database"],
   ["Aylık sıcaklık ve yağış", "WorldClim 2.1, 1970-2000, 2,5 yay dakikası (Fick ve Hijmans 2017)", "https://www.worldclim.org/data/worldclim21.html"],

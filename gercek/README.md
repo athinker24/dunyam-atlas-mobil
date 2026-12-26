@@ -556,20 +556,26 @@ arazi ve gerçek fotoğraflar birlikte, üstünde gerçek Güneş, Ay ve yıldı
 - **Arazi:** bakılan yerin 200 km çevresi, 900 yön × 480 halka. Yükseklik Mapzen Terrarium (z12, z10, z8; yüksek enlemde bir ya da birkaç seviye
   kaba), altında atlasın kendi ETOPO'su (`veri/yuk`, z4): internet yoksa arazi ondan kurulur. Kaba seviyelerde deniz tabanı da var; atlasın kara
   maskesine göre deniz 0 m'ye çekilir. Eğrilik ve kırılma dahil, düşey abartma yok.
-- **Görüntü:** Sentinel-2 cloudless 2024 (EOX), z14, z12, z10, z8. Piksel 10 m: 2 m yükseklikten bakınca yakın zemin tek renk leke oluyordu
+- **Keskin görüntü (sahibi: "Görüntü daha yüksek çözünürlüklü ve okunabilir olsun"):** Esri World Imagery, z17, z16, z14, z12, z9 (Türkiye'de z17 pikseli
+  0,9 m; kaynak çoğu karada 0,3-1,2 m). Sahibin kendi ArcGIS Location Platform anahtarıyla (yalnız Basemaps yetkisi, ayda 2 milyon döşeme ücretsiz); anahtar
+  `localStorage`'da durur, repoya YAZILMAZ, her adreste (önizleme, yayın) ayrı girilir ve en çok bir yıl geçerlidir. Geçersizse silinir, Sentinel-2'ye
+  dönülür. Anahtarsız eski adres (`services.arcgisonline.com`) teknik olarak açık ama Esri uygulamaların ondan geçmesini istiyor; yayında kullanılmaz.
+- **Anahtarsız görüntü:** Sentinel-2 cloudless 2024 (EOX), z14, z13, z12, z10, z8; açılış yüksekliği 1 km (anahtarla 300 m). Piksel 10 m: 2 m yükseklikten bakınca yakın zemin tek renk leke oluyordu
   (taslakta görüldü), bu yüzden bakış 300 m, 1 km ya da 3 km yukarıdan. Görüntü bulutsuz bir yıllık birleşimdir: karı ve bitkisi seçilen tarihe göre
   değişmez; ışık (Güneş'in yönü, gece) değişir.
-- **Veri miktarı:** yer başına 48 yükseklik ve 152 görüntü döşemesi, dağlık yerde ~9 MB. "Buraya git" komşu yere geçince inmiş döşemeler yeniden istenmez.
+- **Veri miktarı:** yer başına 48 yükseklik ve 216 görüntü döşemesi, dağlık yerde ~10 MB; anahtarla 400 görüntü döşemesi, ~14 MB. "Buraya git" komşu yere geçince inmiş döşemeler yeniden istenmez.
 - **Gök:** Güneş ve Ay Meeus'un formülleriyle; `ephem` 4.2 ile 1980-2060 arası 600 rastgele yer ve anda karşılaştırıldı: en büyük fark Güneş'te 0,009°,
   Ay'da 0,030° (Ay'ın çapı 0,5°). Güneş ve Ay tutulması bu konumlardan çıkar; Ay'ın hatası yerde ~70 km (0,01°), en kötü ~200 km kaymaya karşılık gelir, tam tutulma şeridinin
   kenarına yakın yerde "tam mı, parçalı mı" sorusuna güvenilmez. Yıldızlar HYG
   (kadir ≤ 5, 1.637 yıldız), takımyıldız çizgileri d3-celestial. Gezegenler yok. Geniş açıda Güneş ve Ay en çok 4 kat büyütülür, yakınlaşınca gerçek boyuttadır.
 - **Saat:** yerin kendi saat dilimi (`veri/saat.png`, 0,1°; yaz saatini tarayıcı hesaplar). 2026-2028'de aynı kurallı dilimler birleşik, eski
   tarihlerde saat kayabilir. Açılışta orası karanlıksa öğle gösterilir; "Şimdi" o anı açar.
-- **Fotoğraflar:** Wikimedia Commons; önce 12 km, sonra 60 km içindeki seçkin (Quality ya da Featured) fotoğraflar, 8'den azsa 25 km içindeki bütün
-  fotoğraflar. Adında müze, iç mekân, harita gibi sözcük geçenler elenir (`ELE`). Çekeni ve lisansı altında yazar. Issız yerde olmayabilir.
+- **Yer adları:** atlasın çevrimdışı dizininden 150 km içindeki şehir, doruk, göl; arada arazi varsa yazılmaz. Dizinde köy yok.
+- **Fotoğraflar:** Wikimedia Commons. İlk sürüm "seçkin ve yakın" diye seçiyordu, Refahiye'de kelebekler geldi (sahibi: "fotolar çok alakasız"). Şimdi 10,
+  yetmezse 30, yetmezse 70 km içinde, metninde manzara, dağ, vadi, göl, köy, kale gibi sözcük geçenler aranır (`MSOZ`); başlık ve kategorilere göre
+  canlı, eşya, insan, taşıt, iç mekân elenir (`ELE`, `canli`), manzara yapıdan, yakın uzaktan önce gelir. Kategorisi yanlış ya da eksik fotoğraf yine kaçabilir. Çekeni ve lisansı altında yazar. Issız yerde olmayabilir.
   Commons gerçek tarayıcıya dakikada 200 istek tanır, burada yer başına en çok 3 arama; 429 gelirse beklenip yeniden denenir.
-- **Gizlilik:** bakılan yerin konumu EOX, AWS ve Wikimedia'ya gider (yalnız "Buradan bak"a basınca).
+- **Gizlilik:** bakılan yerin konumu EOX ya da Esri, AWS ve Wikimedia'ya gider (yalnız "Buradan bak"a basınca).
 - **Lisans:** EOX görüntüsü CC BY-NC-SA 4.0: ticari kullanılamaz. Ticari gerekirse 2016 sürümü CC BY 4.0.
 
 Veri: `python3 gercek/uret/gok.py` (`timezonefinder` ister; ham dosyalar betiğin başında).
