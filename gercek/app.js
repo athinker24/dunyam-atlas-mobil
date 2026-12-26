@@ -1495,7 +1495,13 @@ let dDurak = null, dY = 0;
 const yanEkran = () => matchMedia("(orientation:landscape) and (max-height:520px)").matches;
 const dYari = () => Math.round(innerHeight*0.56);
 function dKonum(y, anim){ dY = y; detay.style.transition = anim ? "" : "none"; detay.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; }
-function detayYaz(){ if(!secO) return; const ust = detayIc.scrollTop; detayIc.innerHTML = secO.kara && secO.T ? karaDetay(secO) : denizDetay(secO); detayIc.scrollTop = ust; }
+function detayYaz(){ if(!secO) return; const ust = detayIc.scrollTop; detayIc.innerHTML = secO.kara && secO.T ? karaDetay(secO) : denizDetay(secO);
+  detayIc.querySelector(".d-bas").insertAdjacentHTML("afterend", `<button class="bak-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l6-10 4 6 2.5-3.5L21 18z"/><circle cx="17" cy="6" r="1.8"/></svg>Buradan bak<small>uydu görüntüsü, gök, fotoğraf</small></button>`); detayIc.scrollTop = ust; }
+// Buradan bak (bak.js): ilk basışta yüklenir
+let bakSoz = null; const betik = a => new Promise((r, j) => { const s = document.createElement("script"); s.src = a; s.onload = r; s.onerror = () => { s.remove(); j(Error(a)); }; document.head.appendChild(s); });
+async function bakAc(){ const o = secO; if(!o) return; try { await (bakSoz || (bakSoz = betik("bak_hesap.js").then(() => betik("bak.js")))); }catch(e){ bakSoz = null; return; }
+  gecmisIt(); window.Bak.ac({lat: o.lat, lon: o.lon, ad: o.yer && o.yer.length ? o.yer[0] : "", dizin: D.dizin.yuk, ofset: D.zemin.yuk_ofset}); }
+detayIc.addEventListener("click", e => { if(e.target.closest(".bak-buradan")) bakAc(); });
 function detayDurak(d, anim = true){ dDurak = d; detay.dataset.durak = d;
   if(yanEkran()){ detay.style.transform = ""; yerOlc(); return; }
   dKonum(d === "tam" ? 0 : detay.offsetHeight - dYari(), anim); if(d !== "tam") detayIc.scrollTop = 0; yerOlc(); }
@@ -1758,6 +1764,9 @@ function kaynaklarYaz(){ const k = [
   ["Köppen-Geiger sınıfları", "Beck vd. 2023, Scientific Data 10, 724; 1991-2020, 1 km", "https://www.nature.com/articles/s41597-023-02549-6"],
   ["Yükseklik ve deniz tabanı", "ETOPO 2022, 60 yay saniyesi, yüzey yüksekliği (NOAA NCEI)", "https://www.ncei.noaa.gov/products/etopo-global-relief-model"],
   ["Yakın ölçekte kabartma", "Mapzen Terrain Tiles, AWS Open Data (internetten, yakınlaşınca): SRTM, GMTED2010 ve 3DEP (USGS), ETOPO1 (NOAA), ArcticDEM (DigitalGlobe, NSF), EU-DEM (Produced using Copernicus data), Kanada CDEM, Avusturya DGM, Birleşik Krallık Environment Agency ve diğerleri", "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"],
+  ["Buradan bak: uydu görüntüsü", "Sentinel-2 cloudless 2024, EOX IT Services GmbH (değiştirilmiş Copernicus Sentinel verisi 2024 içerir), 10 m, CC BY-NC-SA 4.0; yer seçilince internetten. Yükseklik: Mapzen Terrain Tiles", "https://cloudless.eox.at"],
+  ["Buradan bak: fotoğraflar", "Wikimedia Commons; her fotoğrafın çekeni ve lisansı altında yazar", "https://commons.wikimedia.org/"],
+  ["Buradan bak: gök ve saat", "Güneş ve Ay: Meeus, Astronomical Algorithms; yıldızlar: HYG Database (CC BY-SA 4.0); takımyıldız çizgileri: d3-celestial (BSD 3); saat dilimleri: timezone-boundary-builder, © OpenStreetMap katkıcıları (ODbL)", "https://github.com/astronexus/HYG-Database"],
   ["Aylık sıcaklık ve yağış", "WorldClim 2.1, 1970-2000, 2,5 yay dakikası (Fick ve Hijmans 2017)", "https://www.worldclim.org/data/worldclim21.html"],
   ["Tarım", "Isı ve su: WorldClim 2.1 (Oudin vd. 2005 potansiyel buharlaşması, toprak kovası); arazi: ETOPO 2022; nehir ve göl: Natural Earth. Dünyam'daki Tarım katmanıyla aynı dört etken ve birleşim", null],
   ["GAEZ uygunluk", "FAO ve IIASA, GAEZ v4 ekin uygunluk indeksi (Fischer vd. 2021), 15 ekinden en uygunu, 1981-2010, yüksek girdi, 5 yay dakikası", "https://gaez.fao.org/"],
@@ -1786,7 +1795,7 @@ $("#ortala").onclick = dunyayaDon;
 /* ---- geri tuşu ve klavye ---- */
 let itildi = false;
 function gecmisIt(){ if(!itildi){ history.pushState({atlasUst: 1}, ""); itildi = true; } }
-addEventListener("popstate", () => { itildi = false; const l = acikLevha();
+addEventListener("popstate", () => { itildi = false; if(window.Bak && window.Bak.geri()){ gecmisIt(); return; } const l = acikLevha();
   if(l) levhaKapat(l); else if(dDurak) detayKapat(); else if(olc) olcBitir(); else if(isaret) secimKapat();
   if(acikLevha() || dDurak || olc || isaret) gecmisIt(); });
 addEventListener("keydown", e => { if(e.target.closest && e.target.closest("input, textarea")) return;

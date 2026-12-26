@@ -42,7 +42,7 @@ yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`), doğal tehlike
 │  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/ maden/ tehlike/ ulasim/
 │  ├─ gok/            üç ayın yeri (Node; girdi `aylar.json`, `dunyam-aylar` reposundan)
 │  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
-├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, uret/, veri/ (372 MB döşeme), kiyas/, README.md
+├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, bak*.js (Buradan bak), uret/, veri/ (372 MB döşeme), kiyas/, README.md
 └─ belge/
    ├─ arastirma/      araştırma belgeleri: GORUNUM, KATMAN_TASARIMI, TARIM_ETKENLER, TARIM_GERCEK_EKSIKLER, IKLIM_DENEYLERI, MADEN, SU_TASARIMI, TEHLIKE, ULASIM
    └─ gecmis/         GUNLUK.md: arşiv (eski DURUM, geçersiz hikâye, eski modeller); güncel değildir
@@ -139,7 +139,7 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 - **`main`'e push = telefona yayın** (Cloudflare her push'ta `sh yayinla.sh` + `npx wrangler deploy`). `main`'e YALNIZ
   sahibi "main'e al / birleştir" deyince girilir. İş önce bir dalda yapılır; her dalın Cloudflare önizleme adresi olur
   (`<dal>-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`), sahibi telefonda bakar.
-- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (120 denetim; zamanlamaya bağlı
+- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (123 denetim; zamanlamaya bağlı
   biri arada bir düşer, tekrarında geçerse sorun değil, bunu söyle).
 - Bulut oturumu GitHub'da dal SİLEMEZ (403); birleşmiş dalları sahibi GitHub → Branches'tan siler.
 - `sw.js` `AD` sürümü yalnız önbelleğe alınan dosya listesi değişince artırılır.
