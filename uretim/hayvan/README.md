@@ -18,7 +18,7 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
 | `iz.py` | yerler güncel mi: atlasın parmak izi (`python uretim/hayvan/iz.py`) |
 | `deniz_al.py` | 23 deniz hayvanını tür reposundan alır: künye, tarih, besin zinciri, ölçü, yer maskeleri, resimler; yalnız tür ya da resim değişince |
 | `tur/deniz.json`, `tur/deniz_yerler.npz` | alınan deniz verisi (izlenir; ızgara 1325 × 1038, 0,08°) |
-| `deniz.py` | `data/deniz_bugun.bin`, `deniz_kara.bin` ve deniz türlerinin `tur/<id>.bin` dosyaları; `tur.py` çağırır |
+| `deniz.py` | `data/deniz_bugun.bin`, `deniz_kara.bin` ve deniz türlerinin `tur/<id>.bin` dosyaları, avcı balinanın avlanma payı (`data/dolasim.png`'yi okur); `tur.py` çağırır |
 | `gol_al.py` | 6 göl hayvanını tür reposundan alır (künye, tarih, geçmişteki göller, resimler); yalnız tür ya da resim değişince |
 | `tur/gol.json`, `tur/gol_yerler.npz` | alınan göl verisi (izlenir) |
 | `gol.py` | göl türlerinin bugünkü yeri (`data/su.json`'dan) ve `tur/<id>.bin` dosyaları; `tur.py` çağırır |

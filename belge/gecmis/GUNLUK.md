@@ -2075,3 +2075,43 @@ Sahibi: "Onaylıyorum, atlasa eklemeye başla" (beş örnek ekrandan sonra). 118
 - Kusurlar (25 Aralık, dal `hayvan-kusur`; sahibi: "Bu kusurları düzelt"): kutuda ağırlık iki kez yazmıyor; atlas değişip yerler
   yenilenmediyse hayvan ekranlarında uyarı (`uretim/hayvan/iz.py`).
 - **Sıradaki:** insan konusu, ayrı ve en sona (sahibinin kararı).
+
+## 10. DURUM.md (23-26 Aralık 2026; 26 Aralık'ta arşive taşındı)
+
+Maddeler taşındığı gün olduğu gibi; hepsi main'de.
+
+- **Gök kipi** (23 Aralık, dal `claude/sharp-planck-w1fupv`; karttaki "Buradan göğe bak" ya da haritadaki ay düğmesi): üç ay, evreler,
+  tutulmalar, zaman kadranı ve akış hızı, uzay görünümü (`uzay.js`), atlas verisinden 3B zemin (`arazi.js`). Yöntem
+  `uretim/gok/README.md`, arayüz ve sahibinin istekleri `uygulama/README.md`. Denenmedi: gerçek
+  telefonda dokunuş ve akıcılık. Sahibinin kararı: ayların adları (şimdilik iç, orta, büyük), takvimin başlangıcı.
+- **Gök kipinin zemini yeniden** (25 Aralık, main'de): 70 görünüm türünün her biri kendi sahnesiyle
+  (`arazi_tur.js`), gerçek nehir ve göllerle, gölge, bulut, mevsim ve karla. Neyin veri neyin varsayım olduğu `uygulama/README.md` →
+  "Arazi". Ekran kartı iki kareden fazla gerideyse yeni kare beklenir (`mesgul`).
+  Hız turu (25 Aralık, dal `claude/sharp-planck-w1fupv`): `uygulama/README.md` → "Arazi", "Hız".
+  Denenmedi: gerçek telefonda akıcılık. Bitki resimleri işlemcide
+  boyanır (`willReadFrequently`): ekran kartında boyanınca ilk kare ekran kartsız makinede 9-22 sn bekliyordu.
+- **Gök olayları haritada** (23 Aralık; `tutulma.js`; karttaki "Tutulma yolları" ya da olay listesindeki "Haritada"): güneş tutulmasının
+  yolu, örtülme eğrileri, yürüyen gölge; ay tutulması ve üç ayın buluşması nereden görünür; "En iyi yere git", "Buradan izle". Yalnız
+  büyük ayın tutulmaları. Üç ayın birden Güneş'in önünden geçişi 1000 yılda yok, ortalama 4000 yılda bir; olay
+  listesinde sıklığı ve takvim dışı örneği ("Örneği izle", `gok_ornek.json`) var (`uretim/gok/README.md`; 25 Aralık'ta main'e alındı). Denenmedi: gerçek telefon.
+- **Kıyı ve renk sınırları yakında** (23 Aralık, dal `kiyi-keskin`): kıyı 10 km'lik tuval yerine sahibin 16k
+  haritasından, ince girinti üretilmiş; sınıf sınırları eğri. Ayrıntı `uygulama/README.md`. Denenmedi: gerçek telefonda akıcılık.
+- **Yatak değiştirme riski** (23 Aralık, dal `yatak-degistirme`): Tehlike > Su > Yatak, nehirler sınıf renginde, nehir
+  kartında cümle. Gerçek Dünya'da 174 olaya ayarlı. Yöntem `uretim/tehlike/README.md`.
+- **Dünyam'ın kendi hayvanları** (25 Aralık, dallar `hayvan-turleri`, `hayvan-kusur`): 118 yaşayan, 2 sönen tür. "Kaç tür" haritası, yer
+  kartında türler, hayvan sayfası (resim, insanla boy, künye, besin zinciri), 12 dönemlik göç haritası, "Bütün hayvanlar" listesi.
+  Yerler `goc-ve-evrim-simulasyonu` reposunda bu atlastan hesaplandı; atlas değişirse uygulama "yerleri eski" yazar
+  (`uretim/hayvan/iz.py`). Yöntem ve varsayımlar `uretim/hayvan/README.md`, arayüz `uygulama/README.md`.
+- **Deniz hayvanları** (26 Aralık, dal `hayvan-turleri`, main'de; sahibi: "Onaylıyorum, dala ekle"): 23 tür. Denize dokununca balon ve
+  kart, "Deniz" süzgeci, hayvan sayfası, denizi boyayan göç haritası. Yöntem, varsayım ve sınırlar `uretim/hayvan/README.md` → "Deniz hayvanları".
+  Bekleyen: Desmostylus ve dev deniz kaplumbağasının yeni resimleri (eskileri geçici). Denenmedi: gerçek telefon.
+  Dal `deniz-kusur` (main'de; sahibi: "Bu kusurları düzelt"): avcı balinanın yerine 100 km avlanma payı, haritanın kenarı solar.
+- **Göl hayvanları** (26 Aralık, dal `hayvan-turleri`, main'de; sahibi: "Ekle"): 6 tür. Göle ya da semenderin ırmağına dokununca liste, "Göl" süzgeci,
+  hayvan sayfası, göle yaklaşan göç haritası. Yöntem ve varsayımlar `uretim/hayvan/README.md` → "Göl hayvanları". Denenmedi: gerçek telefon.
+- **Zemin kusurları** (26 Aralık, dal `zemin-kusur`, main'de; sahibi: "Bu kusurları düzelt"): yamaca yapışık göletler, gökteki
+  çapraz çizgiler, fiyort, kum denizi (sırtlar yumuşak, keskin sırtlı kumul yok). Ne değişti: `uygulama/README.md` → "Arazi", "Su düz durur". Denenmedi: gerçek telefon.
+- **Gerçek Dünya'da "Buradan bak"** (26 Aralık, dal `gercek-bakis`, main'de; sahibi: "Bunun bir benzerini gerçek dünya atlasına da
+  uygulamak istiyorum. Gerçek görüntülerle"): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yörenin fotoğrafları. Yöntem
+  `gercek/README.md` → "Buradan bak". Sahibi telefonda baktı: "daha yüksek çözünürlüklü ve okunabilir olsun… fotolar çok alakasız": Esri
+  anahtarıyla ~1 m görüntü, yer adları, fotoğraf seçimi yeniden yazıldı. Sahibi kendi anahtarını girdi, "Tamam oldu"; anahtar main'in
+  adresinde bir kez daha girilecek. Fotoğraflar artık en yakından uzağa dizilir.

@@ -103,7 +103,8 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
 Ayrıntılı komutlar katman README'lerinde (`uretim/su/README.md` su zincirinin sırası, `uretim/buzul/README.md` buzul).
 **veri.yml yalnız atlası üretir**; iklim değişince aşağı katmanlar elle koşulup commit edilmezse uygulamada eski iklimin
 bitki, toprak ve tarımı kalır. **Dünyam'ın kendi hayvanlarının yeri bu zincirde hesaplanmaz:** hesap sahibin
-`goc-ve-evrim-simulasyonu` reposunda; atlas değişince orada koşulur, `tur_al.py` ile alınır (`uretim/hayvan/README.md`). Uzun koşuları arka plana al, o sırada bağımsız işi yap; çıktı dosyaya yönlendirilince
+`goc-ve-evrim-simulasyonu` reposunda; atlas değişince orada koşulur, `tur_al.py`, `deniz_al.py`, `gol_al.py` ile alınır. Burada
+hesaplanan yalnız göl türlerinin bugünkü yeri (`gol.py`) ve avcı balinanın avlanma payı (`deniz.py`) (`uretim/hayvan/README.md`). Uzun koşuları arka plana al, o sırada bağımsız işi yap; çıktı dosyaya yönlendirilince
 tamponlanır, koşu bitene kadar boş görünebilir.
 
 ## 4. Sahibinin kalıcı istekleri

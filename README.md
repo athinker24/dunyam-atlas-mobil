@@ -1,8 +1,9 @@
 # Dünyam Atlası
 
 Kurgusal bir gezegenin (Dünyam) telefona kurulan atlası ve onu üreten hesap zinciri: iklim (12 aylık sıcaklık ve yağış,
-Köppen), levha tektoniği, buzul geçmişi, göl ve nehirler, kaya, bitki örtüsü, toprak, tarım, hayvanlar (dünyanın kendi türleri), maden
-yatakları, doğal tehlikeler, ulaşım, üç aylı gökyüzü. Yanında aynı arayüzle gerçek veriden bir Gerçek Dünya atlası.
+Köppen), levha tektoniği, buzul geçmişi, göl ve nehirler, kaya, bitki örtüsü, toprak, tarım, hayvanlar (dünyanın kendi kara, deniz ve göl türleri), maden
+yatakları, doğal tehlikeler, ulaşım, üç aylı gökyüzü. Yanında aynı arayüzle gerçek veriden bir Gerçek Dünya atlası; orada bir noktadan uydu
+görüntülü 3B arazi, gök ve fotoğraflarla çevreye bakılabilir ("Buradan bak").
 
 ## Nereye bakılır
 

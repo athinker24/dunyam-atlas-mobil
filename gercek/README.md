@@ -6,7 +6,7 @@ cetveli (oynat), dokununca halka ve açık katmanın değerini veren çağrı ba
 kartı (kısa özet, dört sayı, klimagram, tek satırlık konular), katman, arama ve ayarlar alttan
 açılan levhalarda; görünüm Dünyam'ın `style.css`'inden (yayında `site/style.css`; repoda `uygulama/style.css`, `yayinla.sh` kopyalar), farklar `gercek.css`'te. Açmak: `gercek/`
 (yayında `.../gercek/`, Dünyam'ın ayarlarında "Gerçek Dünya atlası").
-Uygulama `gercek/index.html`, `app.js`, `gercek.css`. Veri `gercek/veri/`, önceden üretilmiş döşemeler.
+Uygulama `gercek/index.html`, `app.js`, `gercek.css`; 3B bakış `bak.js`, `bak_hesap.js`, `bak.css` ("Buradan bak"). Veri `gercek/veri/`, önceden üretilmiş döşemeler.
 
 ## Çözünürlük
 

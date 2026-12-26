@@ -67,17 +67,18 @@ arkasında kalmasın; koyu mod".
   hayvanda çerçeve daralır). Altında künye (`kunye`: on satır, iki ölçek), kapalı "Görünüşü" ve besin zinciri (`besin`; av ve düşman resmine dokununca onun sayfası). Atlas, yerlerin hesaplandığı
   günden beri değiştiyse lejantta, kartta ve sayfada "yerleri eski" yazar (`iz`, `eskiNot`; `uretim/hayvan/iz.py` ile aynı kalmalı). Geri tuşu: levha, hayvan
   sayfaları, ayrıntı, göç haritası, ölçüm, seçim.
+- **Deniz hayvanları** (26 Aralık; `hayvan.js` `denizde`, `denizYaz`, `denizSatir`, `denizGoc`): ayrı ızgara (`tur.json` `denizler`). Hayvan
+  katmanında denize dokununca balonda sayı ve üç resim, kartta türler ve balık sürüleri; öbür katmanlarda deniz kartında tek satır. Listede "Deniz"
+  süzgeci. Göç haritasında gölgelendirici `uKat` 3: kara koyu zemin, deniz sınıfları boyanır, hesap
+  penceresinin son 7 derecesi solar; yeri orada bitmeyen türde (`kenar`) kart bunu yazar, alan "en az" diye verilir.
+- **Göl hayvanları** (26 Aralık; `hayvan.js` `golde`, `golYaz`; `app.js` `golBul`): yer ızgaradan değil dokunulan gölden bulunur. `golBul` çokgenin içine,
+  yoksa 8 piksel (en çok yarım derece) yakınındaki kıyıya bakar; göl kutu merkeziyle türün `goller` listesine eşlenir. Irmakta yaşayan için `irmak`
+  çizgisi. Kartta önce gölün, sonra kıyısının türleri. Göç haritası türün `kutu`suna yaklaşır, su orada %30 opaktır (`uGol`).
 - **Ölçüm** (`#olc-ac`, kartta "Buradan ölç"): küre üstünde mesafe (büyük daire) ve alan (küresel çokgen, Van Oosterom ve
   Strackee 1983). Kart (`#olc-kart`): yükseklik profili, Köppen şeridi, alan payları (~900 örnek, alan ağırlıklı).
 
 ## Harita çizimi
 
-- **Deniz hayvanları** (26 Aralık; `hayvan.js` `denizde`, `denizYaz`, `denizSatir`, `denizGoc`): ayrı ızgara (`tur.json` `denizler`). Hayvan
-  katmanında denize dokununca balonda sayı ve üç resim, kartta türler ve balık sürüleri; öbür katmanlarda deniz kartında tek satır. Listede "Deniz"
-  süzgeci. Göç haritasında gölgelendirici `uKat` 3: kara koyu zemin, deniz sınıfları boyanır.
-- **Göl hayvanları** (26 Aralık; `hayvan.js` `golde`, `golYaz`; `app.js` `golBul`): yer ızgaradan değil dokunulan gölden bulunur. `golBul` çokgenin içine,
-  yoksa 8 piksel (en çok yarım derece) yakınındaki kıyıya bakar; göl kutu merkeziyle türün `goller` listesine eşlenir. Irmakta yaşayan için `irmak`
-  çizgisi. Kartta önce gölün, sonra kıyısının türleri. Göç haritası türün `kutu`suna yaklaşır, su orada %30 opaktır (`uGol`).
 - WebGL; WebGL yoksa Canvas2D. Paletli katmanlar (bitki, toprak, kaya, tarım, hayvan) ve kar ayları GPU dokusu: görseller
   açılışta dilimli iş kuyruğunda (`isEkle`, en çok ~10 ms) 8 bit indeks + palete çevrilir (`indeksle`, `katHazir`,
   `karHazirla`). İnce doku ve yükseklik diziye çıkarılır (`dokuKod`, `yukDizi`). Görünümler önbellekte (`gorAl`).
