@@ -571,10 +571,11 @@ arazi ve gerçek fotoğraflar birlikte, üstünde gerçek Güneş, Ay ve yıldı
 - **Saat:** yerin kendi saat dilimi (`veri/saat.png`, 0,1°; yaz saatini tarayıcı hesaplar). 2026-2028'de aynı kurallı dilimler birleşik, eski
   tarihlerde saat kayabilir. Açılışta orası karanlıksa öğle gösterilir; "Şimdi" o anı açar.
 - **Yer adları:** atlasın çevrimdışı dizininden 150 km içindeki şehir, doruk, göl; arada arazi varsa yazılmaz. Dizinde köy yok.
-- **Fotoğraflar:** Wikimedia Commons. İlk sürüm "seçkin ve yakın" diye seçiyordu, Refahiye'de kelebekler geldi (sahibi: "fotolar çok alakasız"). Şimdi 10,
-  yetmezse 30, yetmezse 70 km içinde, metninde manzara, dağ, vadi, göl, köy, kale gibi sözcük geçenler aranır (`MSOZ`); başlık ve kategorilere göre
-  canlı, eşya, insan, taşıt, iç mekân elenir (`ELE`, `canli`), manzara yapıdan, yakın uzaktan önce gelir. Kategorisi yanlış ya da eksik fotoğraf yine kaçabilir. Çekeni ve lisansı altında yazar. Issız yerde olmayabilir.
-  Commons gerçek tarayıcıya dakikada 200 istek tanır, burada yer başına en çok 3 arama; 429 gelirse beklenip yeniden denenir.
+- **Fotoğraflar:** Wikimedia Commons. İlk sürüm "seçkin ve yakın" diye seçiyordu, Refahiye'de kelebekler geldi (sahibi: "fotolar çok alakasız"). Şimdi 2 km
+  içindeki bütün fotoğraflar, 12'den azı uygunsa 8, 30, 70 km içinde metninde manzara, dağ, vadi, göl, köy, kale gibi sözcük geçenler aranır (`MSOZ`); başlık ve kategorilere göre
+  canlı, eşya, insan, taşıt, iç mekân elenir (`ELE`, `canli`); kalanın manzara, yapı ya da yerin adını taşıması gerekir (`secili`; yer adı en az 3 fotoğrafın ortak kategorisinden bulunur).
+  Sıra en yakından uzağa (sahibi: "En başta o noktaya en yakın olanlar gözüksün"); aynı yerin seri çekiminden tek fotoğraf kalır. Kategorisi yanlış ya da eksik fotoğraf yine kaçabilir. Çekeni ve lisansı altında yazar. Issız yerde olmayabilir.
+  Commons gerçek tarayıcıya dakikada 200 istek tanır, burada yer başına en çok 4 arama; 429 gelirse beklenip yeniden denenir.
 - **Gizlilik:** bakılan yerin konumu EOX ya da Esri, AWS ve Wikimedia'ya gider (yalnız "Buradan bak"a basınca).
 - **Lisans:** EOX görüntüsü CC BY-NC-SA 4.0: ticari kullanılamaz. Ticari gerekirse 2016 sürümü CC BY 4.0.
 
