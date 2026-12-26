@@ -83,7 +83,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            su (akim, uret_su, rejim, delta, ince_ag → data/su.json) ──────────────┤
            kaya (kaya_taslak: tektonik + Köppen + buzul + su) ────────────────────┤
            bitki (kayayı da okur) → toprak (bitki + kaya + su + tektonik) → tarım (tarim.py, sonra sistem.py), hayvan
-           hayvan/tur.py (Dünyam'ın kendi türleri; girdisi uretim/hayvan/tur/, tür reposundan tur_al.py ve deniz_al.py ile; iklim, bitki ya da arazi değişince eskir, uygulama bunu yazar: iz.py)
+           hayvan/tur.py (Dünyam'ın kendi türleri; girdisi uretim/hayvan/tur/, tür reposundan tur_al.py, deniz_al.py ve gol_al.py ile; iklim, bitki ya da arazi değişince eskir, uygulama bunu yazar: iz.py)
            gorunum (yer şekli; toprak kalınlığı kayayı okur; görünüm türleri hepsinden sonra: gorunum.py)
            maden (kaya + iklim + buzul + su; başka katman okumaz)
            tehlike (tektonik + kaya + su + iklim; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json; yatak.py yalnız su + iklim)

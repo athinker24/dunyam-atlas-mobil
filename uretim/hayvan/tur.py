@@ -20,6 +20,7 @@ import yollar as _Y  # noqa: E402
 from beslenme import zincir  # noqa: E402
 from iz import iz  # noqa: E402
 from deniz import deniz  # noqa: E402
+from gol import gol  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 # sınıf: alt sınır (tür), ad, renk; sahibinin onayladığı örnek ekranla aynı
@@ -125,11 +126,14 @@ def main():
         q, u = coz(b[p:p + 200000], n); p += u; g += q
     assert p == len(b) and (g.reshape(sh) == say).all()
     open(os.path.join(_Y.DATA, "tur_kara.bin"), "wb").write(b"".join(kodla(q) for q in kara))
-    DT, DB, diz = deniz(kodla, _Y.DATA)
-    if diz != J["iz"]:
-        print("UYARI: kara ve deniz türlerinin yeri ayrı atlaslardan; uygulama yerleri eski sayar")
-    json.dump(dict(ne="Dünyam'ın kendi hayvanları (uretim/hayvan/tur.py)", iz=J["iz"] if diz == J["iz"] else "farklı", w=sh[1], h=sh[0], kesit=kesit, siniflar=J["siniflar"] + [["deniz", "Deniz hayvanları"]], zaman=J["zaman"], deniz=J["deniz"],
-                   sayi={str(c): dict(ad=a, renk=list(r), pay=round(pay[c], 4)) for c, (_, a, r) in enumerate(SAYI, 1)}, topluluk=topluluk, denizler=DB, turler=T + DT),
+    DT, DB, diz = deniz(kodla, _Y.DATA); GT, gav, giz = gol(kodla, _Y.DATA, sh, kesit)
+    for t in T:                                  # göl hayvanını avlayan kara türleri (karşılıklı)
+        t["av"] = t["av"] + gav.pop(t["id"], [])
+    assert not gav, gav
+    if {diz, giz} != {J["iz"]}:
+        print("UYARI: kara, deniz ve göl türlerinin yeri ayrı atlaslardan; uygulama yerleri eski sayar")
+    json.dump(dict(ne="Dünyam'ın kendi hayvanları (uretim/hayvan/tur.py)", iz=J["iz"] if {diz, giz} == {J["iz"]} else "farklı", w=sh[1], h=sh[0], kesit=kesit, siniflar=J["siniflar"] + [["deniz", "Deniz hayvanları"], ["gol", "Göl hayvanları"]], zaman=J["zaman"], deniz=J["deniz"],
+                   sayi={str(c): dict(ad=a, renk=list(r), pay=round(pay[c], 4)) for c, (_, a, r) in enumerate(SAYI, 1)}, topluluk=topluluk, denizler=DB, turler=T + DT + GT),
               open(os.path.join(_Y.DATA, "tur.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     if iz() != J["iz"]:
         print("UYARI: hayvanların yeri ESKİ bir atlastan (uretim/hayvan/iz.py); uygulama bunu ekranda yazar")

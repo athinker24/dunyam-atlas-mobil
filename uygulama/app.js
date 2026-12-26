@@ -1237,7 +1237,7 @@ function baslat(J, resimler){
         gl.uniform1f(U.uIzgara, ayar.izgara ? 1 : 0);
         gl.uniform1f(U.uYakin, Math.min(1, Math.max(0, (olcek/sigOlcek - 1.5)/3)));
         gl.uniform1f(U.uYatak, yatakYuklu && ayar.kabartma && katman !== "dolasim" ? 1 : 0);
-        gl.uniform1f(U.uGol, golGL() ? 1 : 0);
+        gl.uniform1f(U.uGol, golGL() ? goc && goc.V.kutu ? .3 : 1 : 0);   // göl hayvanının göçünde su, türün yerini örtmez
         gl.uniform1f(U.uIzole, izole ? kodNo[izole] : 0);
         gl.uniform1f(U.uOlcek, D.doku.olcek);
         gl.uniform1f(U.uZemin, dolZ()==="hiz" ? 1 : 0);
@@ -2053,7 +2053,7 @@ function baslat(J, resimler){
      24 Aralık; "Tür zenginliği" tahmininin yerine geçti) ve topluluk (hayvan.py: biyom + dağ + sulak alan). Kart ve
      hayvan sayfaları hayvan.js'te. Topluluğun kart verisi data/hayvan_veri.png'nin R kanalı. */
   const HYJ = resimler.hayvanJ, HY = HYJ && resimler.hayvan ? resimler.hayvan : null;
-  const HV = HY && resimler.turJ && resimler.hayvanTur && window.Hayvan ? window.Hayvan.kur(resimler.turJ, {kalem: (...a) => kalem(...a), kutular: a => kutular(a), tazele: () => secimYenile(), iz: () => BJ ? window.Hayvan.iz(D.J.data.regions.global, BJ.biyomlar) : resimler.turJ.iz}) : null;
+  const HV = HY && resimler.turJ && resimler.hayvanTur && window.Hayvan ? window.Hayvan.kur(resimler.turJ, {kalem: (...a) => kalem(...a), kutular: a => kutular(a), tazele: () => secimYenile(), golde: (lon, lat) => golBul(lon, lat), tol: () => Math.max(.06, Math.min(.5, 8/olcek*(B[2]-B[0])/W)), iz: () => BJ ? window.Hayvan.iz(D.J.data.regions.global, BJ.biyomlar) : resimler.turJ.iz}) : null;
   const hayvanSayi = () => !!HV && ayar.hayvanOku !== "topluluk";
   const hayvanRes = () => hayvanSayi() ? resimler.hayvanTur : HY, hayvanAnahtar = () => hayvanSayi() ? "hayvan|s" : "hayvan|t";
   const hayvanSinif = () => hayvanSayi() ? HV.J.sayi : HYJ.topluluklar;
@@ -3295,7 +3295,8 @@ function baslat(J, resimler){
     if(m === "gorunum" && GR){ const t = gorunumOku(n.lon, n.lat); if(t) return {renk: gorunumRenk(n.lon, n.lat) || `rgb(${t.renk.join(",")})`,
       bas: t._d && !gorunumTur() ? t._d.ad : t.ad, alt: t._d && !gorunumTur() ? t.ad : t.ornek.split(",")[0] + " gibi"}; }
     if(m === "toprak" && TP){ const t = renkSinif(TPJ.topraklar, "toprak", TP, TPJ.kesit, n); if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: iklim}; }
-    if(m === "hayvan" && HY){ const l = HV && HV.burada(n), t = renkSinif(hayvanSinif(), hayvanAnahtar(), hayvanRes(), HYJ.kesit, n);
+    if(m === "hayvan" && HY){ const su = HV && HV.golde(n); if(su && hayvanSayi() && (su.l.length || su.g)) return {renk: "#2a5a78", bas: su.l.length ? `${su.l.length} hayvan` : "Hayvan yok", alt: su.l.length === 1 ? su.l[0].ad : su.l.length ? "bu gölde yaşıyor" : "bu gölde tasarlanan türlerden", dizi: HV.dizi(su.l)};
+      const l = HV && HV.burada(n), t = renkSinif(hayvanSinif(), hayvanAnahtar(), hayvanRes(), HYJ.kesit, n);
       if(hayvanSayi()) return {renk: t ? `rgb(${t.renk.join(",")})` : "#888", bas: !l ? "Hayvanlar" : l.length ? `${l.length} hayvan` : "Hayvan yok", alt: !l ? "yükleniyor" : l.length > 1 ? "aynı yerde yaşıyor" : l.length ? l[0].ad : "tasarlanan türlerden", dizi: l && HV.dizi(l)};
       if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: l && l.length ? `${l.length} tür yaşıyor` : iklim}; }
     if(m === "tarim" && TR && trSis()){ const t = renkSinif(TRJ.sistemler, katAyrinti()[2], tarimRes()[0], TRJ.kesit, n);
@@ -3389,6 +3390,12 @@ function baslat(J, resimler){
   // "Nehir: burada ~450 m³/s · ana kol, 2.690 km, ağızda 20.250 m³/s".
   // Nehir: noktaya en yakın kol (ekranda ~10 px ya da bir hücre içinde);
   // görünmeyen kademeler de sayılır, kart her zaman bilgi verir.
+  // dokunulan göl: çokgenin içi, yoksa parmak payı (8 piksel, en çok yarım derece) içindeki en yakın kıyı. m: kutu merkezi (hayvan.js gölü bununla tanır)
+  function golBul(lon, lat){ if(!SU) return null; suC.setTransform(1,0,0,1,0,0); const t = Math.min(.5, 8/olcek*(B[2]-B[0])/W), cz = Math.cos(lat*Math.PI/180); let en = null, ed = t*t;
+    for(const L of SU.goller){ const k = L.kutu; if(lon < k[0]-t/cz || lon > k[2]+t/cz || lat < k[1]-t || lat > k[3]+t) continue;
+      if(suC.isPointInPath(L.yol, lon, lat, "evenodd")){ en = L; break; }
+      for(const p of L.c) for(let i = 0; i < p.length; i += 2){ const dx = (p[i]-lon)*cz, dy = p[i+1]-lat, d = dx*dx + dy*dy; if(d < ed){ ed = d; en = L; } } }
+    return en && {L: en, m: [(en.kutu[0] + en.kutu[2])/2, (en.kutu[1] + en.kutu[3])/2]}; }
   function nehirBul(lon, lat){ if(!SU) return null;
     const sx = (B[2]-B[0])/W, tol = Math.max(0.6*sx, 10/olcek*sx), cz = Math.cos(lat*Math.PI/180);
     let en = null, ed = tol*tol;
@@ -3936,8 +3943,10 @@ function baslat(J, resimler){
     if(olc) olcBitir(); tutBitir(); oynatDur(); if(sec !== null) secimKapat(); if(dDurak) detayKapat();
     goc = {V, f: f === undefined ? V.ilk : +f, once}; ayar.araziMod = "hayvan"; katmanSec("arazi");
     gocKart.innerHTML = HV.gocKart(V.t); gocKart.hidden = false; document.body.classList.add("olcum", "goc"); gocYaz(); gecmisIt();
-    yer.alt = gocKart.getBoundingClientRect().top; yer.sag = 0; const g = {...gorunen(), w: canvas.clientWidth}, o1 = Math.max(sigOlcek*0.7, Math.min(g.w/KUTU.w, (g.alt - g.ust)/KUTU.h)*0.97);
-    gec(g.w/2 - (KUTU.x0 + KUTU.w/2)*o1, (g.ust + g.alt)/2 - (KUTU.y0 + KUTU.h/2)*o1, o1); }
+    yer.alt = gocKart.getBoundingClientRect().top; yer.sag = 0; const g = {...gorunen(), w: canvas.clientWidth};
+    // göl türünün yeri ülke ölçeğinde nokta kalır: harita türün göllerine yaklaşır (en az 8 derece)
+    const kp = V.kutu ? (k => { const px = W/(B[2]-B[0]), py = H/(B[3]-B[1]), w = Math.max((k[2]-k[0])*1.15, 8)*px, h = Math.max((k[3]-k[1])*1.15, 8)*py; return {w, h, x0: ((k[0]+k[2])/2 - B[0])*px - w/2, y0: (B[3] - (k[1]+k[3])/2)*py - h/2}; })(V.kutu) : KUTU;
+    const o1 = Math.max(sigOlcek*0.7, Math.min(g.w/kp.w, (g.alt - g.ust)/kp.h)*0.97); gec(g.w/2 - (kp.x0 + kp.w/2)*o1, (g.ust + g.alt)/2 - (kp.y0 + kp.h/2)*o1, o1); }
   function gocYaz(){ for(const b of gocKart.querySelectorAll("[data-gocf]")) b.setAttribute("aria-checked", String(+b.dataset.gocf === goc.f));
     $("#goc-yazi").textContent = goc.V.yazi(goc.f); $("#goc-olay").textContent = goc.V.olay(goc.f); hudYaz(); ciz(); }
   // dönem değişince eski harita yenisinin üstünde sönümlenir

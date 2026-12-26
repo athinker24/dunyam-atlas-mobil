@@ -1,0 +1,671 @@
+{
+ "ne": "Dünyam'ın göl hayvanları (gol_al.py); kaynak goc-ve-evrim-simulasyonu",
+ "iz": "cbc70d0d",
+ "yazlik": [
+  [
+   56.92,
+   28.97
+  ],
+  [
+   55.2,
+   24.72
+  ],
+  [
+   54.57,
+   28.5
+  ],
+  [
+   51.19,
+   24.37
+  ],
+  [
+   55.34,
+   7.94
+  ],
+  [
+   41.86,
+   32.94
+  ],
+  [
+   37.57,
+   18.07
+  ],
+  [
+   37.57,
+   20.01
+  ],
+  [
+   39.24,
+   25.08
+  ],
+  [
+   41.7,
+   17.86
+  ],
+  [
+   40.31,
+   37.88
+  ],
+  [
+   49.71,
+   20.92
+  ],
+  [
+   51.17,
+   8.39
+  ],
+  [
+   51.55,
+   16.71
+  ],
+  [
+   37.57,
+   33.9
+  ],
+  [
+   35.79,
+   25.84
+  ],
+  [
+   35.86,
+   27.64
+  ],
+  [
+   36.12,
+   24.3
+  ],
+  [
+   36.21,
+   30.06
+  ],
+  [
+   36.21,
+   23.27
+  ],
+  [
+   51.11,
+   6.32
+  ],
+  [
+   38.3,
+   17.58
+  ],
+  [
+   38.5,
+   26.26
+  ],
+  [
+   38.76,
+   16.26
+  ],
+  [
+   38.76,
+   15.12
+  ],
+  [
+   38.76,
+   23.16
+  ],
+  [
+   38.85,
+   12.57
+  ],
+  [
+   39.64,
+   21.67
+  ],
+  [
+   39.81,
+   36.47
+  ],
+  [
+   40.12,
+   30.67
+  ],
+  [
+   40.17,
+   31.79
+  ],
+  [
+   40.61,
+   20.35
+  ],
+  [
+   41.11,
+   12.28
+  ],
+  [
+   41.22,
+   14.7
+  ],
+  [
+   43.0,
+   34.8
+  ],
+  [
+   43.07,
+   37.95
+  ],
+  [
+   44.03,
+   -5.91
+  ],
+  [
+   44.67,
+   -3.45
+  ],
+  [
+   45.94,
+   -2.9
+  ],
+  [
+   47.64,
+   29.73
+  ],
+  [
+   48.47,
+   -3.78
+  ],
+  [
+   49.15,
+   -3.12
+  ],
+  [
+   49.31,
+   0.59
+  ],
+  [
+   49.99,
+   -1.25
+  ],
+  [
+   50.01,
+   2.64
+  ],
+  [
+   50.01,
+   -2.46
+  ],
+  [
+   51.42,
+   19.2
+  ],
+  [
+   52.73,
+   6.02
+  ],
+  [
+   53.53,
+   8.22
+  ],
+  [
+   56.4,
+   1.93
+  ],
+  [
+   56.73,
+   33.82
+  ],
+  [
+   61.0,
+   20.3
+  ],
+  [
+   61.44,
+   2.11
+  ]
+ ],
+ "turler": [
+  {
+   "id": "yuzen-flamingo",
+   "ad": "Yüzen flamingo",
+   "sinif": "gol",
+   "cins": "Göl kuşu",
+   "kural": "tuz",
+   "beden": "3 ile 4 kg, 1,2 m boy",
+   "yurt": "yalnız tropik tuz gölü (18 bin km²)",
+   "gocmen": 0,
+   "tarif": "Bacakları flamingodan kısa ve kalın, parmakları loplu: suda yürümez, yüzer. Gagası düze yakın, yalnız ucu eğik; kenarındaki taraklarla tuz karidesini süzer. Karidesin rengi tüylerine geçer: boynu ve karnı pas turuncusu, sırtı kül grisi. Yuvasını yırtıcının geçemediği sulu tuz düzlüğüne kurar.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Tropik tuz gölünde yaşıyordu."
+    ],
+    [
+     10,
+     "Buzulda göl 15 bin km²'ye çekildi, yuva yaptığı tuz düzlüğü genişledi."
+    ]
+   ],
+   "bugun": "Göl yeniden yükseldi: 18 bin km².",
+   "kg": 3.5,
+   "kisa": "3,5 kg",
+   "alanlar": [
+    23.1,
+    22.4,
+    21.5,
+    20.0,
+    20.2,
+    19.5,
+    18.9,
+    18.3,
+    16.3,
+    14.8,
+    14.5,
+    14.5
+   ],
+   "boy": [
+    "b",
+    75,
+    75.2,
+    58.7,
+    1
+   ],
+   "su": 0.74,
+   "kunye": [
+    "Gündüz ve gece",
+    "Sürü, binlerce kuş bir arada",
+    "Tek göl, bütün yıl",
+    "K Sürü açığa yüzer; yuvası sulu tuz düzlüğünde",
+    60,
+    35,
+    "Bir yumurta, tuz çamurundan yuvada",
+    "Binlerce kuşun kaz gibi uğultusu",
+    "Bütün yuvalar tek gölde; bol yağış gölü tatlılaştırırsa besini biter",
+    4,
+    1
+   ],
+   "besin": "Tuz karidesi ve su yosunu",
+   "dusman": [
+    [
+     "dev-asya-civeti",
+     1
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "keseli-su-avcisi",
+   "ad": "Keseli su avcısı",
+   "sinif": "gol",
+   "cins": "Keseli",
+   "kural": "tatli",
+   "beden": "12 ile 18 kg, kuyruğuyla 1,4 m",
+   "yurt": "tropik tatlı göl (13,6 bin km²) ve kıyısı",
+   "gocmen": 0,
+   "tarif": "Güneybatı kıtasının keseli soyundan, su samurunun işini gören bir avcı. Arka ayakları perdeli, ön ayakları çıplak ve parmaklı: balığı eliyle tutar. Dalarken kesesinin ağzını kasla sıkıca kapatır. Kuyruğu kalın ve pullu. Postu mürekkep siyahı, iki yanında krem rengi dört çapraz şerit var.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Tropik tatlı gölde yaşıyordu."
+    ]
+   ],
+   "bugun": "Göl hiç kurumadı, evi değişmedi.",
+   "kg": 15.0,
+   "kisa": "15 kg",
+   "alanlar": [
+    12.5,
+    12.5,
+    12.5,
+    12.7,
+    13.0,
+    13.2,
+    13.2,
+    13.3,
+    13.6,
+    13.7,
+    13.7,
+    13.7
+   ],
+   "boy": [
+    "b",
+    140,
+    125.6,
+    65.0,
+    0
+   ],
+   "su": 0,
+   "kunye": [
+    "Alacakaranlık ve gece",
+    "Yalnız; anne yavrusunu kesesinde taşır",
+    "Orta, 5 ile 10 km kıyı",
+    "A Dalar, bıyığıyla bulur, ön pençesiyle tutar",
+    12,
+    9,
+    "İki ile dört, kesede",
+    "Suya dalmadan önce kısa bir hırıltı; tiz ıslık",
+    "Kesesinde yavru varken uzun dalamaz",
+    4,
+    2
+   ],
+   "besin": "Balık, yengeç, su salyangozu",
+   "dusman": [
+    [
+     "15-G",
+     0
+    ],
+    [
+     "pachycrocuta",
+     0
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "ucamayan-dalgic",
+   "ad": "Uçamayan dalgıç kuş",
+   "sinif": "gol",
+   "cins": "Göl kuşu",
+   "kural": "tatli",
+   "beden": "3 ile 4 kg, 75 cm",
+   "yurt": "yalnız tropik tatlı göl (13,6 bin km²)",
+   "gocmen": 0,
+   "tarif": "Göl hiç kurumadığı için uçmayı bırakmış bir dalgıç. Kanatları uçamayacak kadar küçülmüş, suda onları kullanmaz; geriye alınmış loplu ayaklarıyla iter. Suda alçak durur, yavrusunu sırtında taşır. Boynu kestane, sırtı yeşilimsi siyah; başında iki yana açılan altın rengi bir yelpaze var.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Tropik tatlı gölde yaşıyordu."
+    ]
+   ],
+   "bugun": "Göl hiç kurumadığı için uçmadan yaşayabiliyor.",
+   "kg": 3.5,
+   "kisa": "3,5 kg",
+   "alanlar": [
+    12.5,
+    12.5,
+    12.5,
+    12.7,
+    13.0,
+    13.2,
+    13.2,
+    13.3,
+    13.6,
+    13.7,
+    13.7,
+    13.7
+   ],
+   "boy": [
+    "b",
+    75,
+    75.4,
+    43.0,
+    0
+   ],
+   "su": 0.88,
+   "kunye": [
+    "Gündüz",
+    "Çift; üreme dışında 10 ile 30 kuş",
+    "Küçük, sazlık kıyı",
+    "A Ayaklarıyla iter, balığı su altında kovalar",
+    9,
+    14,
+    "İki yumurta, yüzen saz yuvada; yavru sırtta taşınır",
+    "Çiftin birlikte söylediği, gittikçe hızlanan kıkırtı",
+    "Uçamaz: gölü bozulursa gidecek yeri yok",
+    3,
+    1
+   ],
+   "besin": "Küçük balık, su böceği",
+   "dusman": [
+    [
+     "keseli-su-avcisi",
+     1
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "boynuz-kaplumbaga",
+   "ad": "Boynuz kabuklu kaplumbağa",
+   "sinif": "gol",
+   "cins": "Göl sürüngeni",
+   "kural": "tatli",
+   "beden": "700 ile 900 kg, kabuğu 2,1 m",
+   "yurt": "yalnız tropik tatlı göl (13,6 bin km²)",
+   "gocmen": 0,
+   "tarif": "Gölün devi. Erkeğin kabuğunun önünde, boynunun iki yanında ileri bakan birer kalın boynuz var; erkekler bunlarla itişir. Başını içeri çekmez, yana kıvırır. Yumurtasını kıyıya yığdığı çürüyen sazın içine gömer, çürüme yuvayı ısıtır. Kabuğu yosunlu kahverengi, boynuzları kemik rengi.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Tropik tatlı gölde yaşıyordu."
+    ],
+    [
+     10,
+     "Buzulda en sıcak ay 17 °C'ye indi. Yumurtasını çürüyen saz yığınına gömmeye başladı (tasarım kararı)."
+    ]
+   ],
+   "bugun": "Havalar ısındı, yeri değişmedi.",
+   "kg": 800.0,
+   "kisa": "800 kg",
+   "alanlar": [
+    12.5,
+    12.5,
+    12.5,
+    12.7,
+    13.0,
+    13.2,
+    13.2,
+    13.3,
+    13.6,
+    13.7,
+    13.7,
+    13.7
+   ],
+   "boy": [
+    "k",
+    210,
+    324.4,
+    162.0,
+    0
+   ],
+   "su": 0,
+   "kunye": [
+    "Gündüz; öğleden önce güneşlenir",
+    "Yalnız; kıyıda 5 ile 15 baş güneşlenir",
+    "Bütün göl",
+    "K Kabuğu yeter; erkek boynuzlarıyla iter",
+    8,
+    110,
+    "40 ile 60 yumurta, çürüyen saz yığınında",
+    "Derin, ağır soluk; erkekten alçak gürleme",
+    "Serin yazda yumurtadan yavru çıkmaz; geç ürer",
+    2,
+    3
+   ],
+   "besin": "Su bitkisi, düşen meyve, salyangoz",
+   "dusman": [
+    [
+     "dev-asya-civeti",
+     1
+    ],
+    [
+     "keseli-su-avcisi",
+     1
+    ]
+   ],
+   "dusNot": null
+  },
+  {
+   "id": "dev-semender",
+   "ad": "Dev solungaçlı semender",
+   "sinif": "gol",
+   "cins": "Semender",
+   "kural": "dogu",
+   "beden": "35 ile 50 kg, 1,7 m",
+   "yurt": "Doğu gölü ve denize inen 1.420 km'lik ırmağı",
+   "gocmen": 0,
+   "tarif": "Hiç büyümeyi bitirmeyen bir semender: insan boyunda, ama yavru gibi dış solungaçlı. Sudan çıkmaz, kışın buzun altında da avlanır. Başı kürek gibi yassı, ağzı geniş; avını emerek yutar. Derisi yanlarda kıvrım kıvrım. Sırtı zeytin siyahı, üstünde toprak sarısı lekeler; solungaçları kan kırmızısı.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Doğudaki ırmakta yaşıyordu, göl henüz yoktu."
+    ],
+    [
+     12,
+     "Son buzul gölün çukurunu oydu. Irmağın aşağısı buzsuz kaldı."
+    ]
+   ],
+   "bugun": "Buz çekildi, ırmaktan göle girdi.",
+   "kg": 42.5,
+   "kisa": "43 kg",
+   "alanlar": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "boy": [
+    "b",
+    170,
+    170.2,
+    60.8,
+    0
+   ],
+   "su": 1,
+   "kunye": [
+    "Gece; kışın buz altında da",
+    "Yalnız; erkek yuvayı bekler",
+    "Küçük, bir ırmak dirseği ya da göl koyu",
+    "A Dipte bekler, ağzını birden açıp avı içine çeker",
+    5,
+    60,
+    "200 ile 400 yumurta, kaya altında",
+    "Sudan çıkarılınca çocuk ağlamasına benzer ses",
+    "Solungacı ılık ve kirli suya dayanamaz; karada ölür",
+    3,
+    2
+   ],
+   "besin": "Balık, tatlı su yengeci, kurbağa",
+   "dusman": [],
+   "dusNot": "Yetişkinin düşmanı yok. İrisi küçüğünü yer."
+  },
+  {
+   "id": "dev-kugu",
+   "ad": "Dev kuğu",
+   "sinif": "gol",
+   "cins": "Göl kuşu",
+   "kural": "kugu",
+   "beden": "14 ile 18 kg, kanat açıklığı 3 m",
+   "yurt": "yazın kuzeyin 53 gölü, kışın adadaki göl",
+   "gocmen": 1,
+   "tarif": "Uçabilen kuşların en ağırlarından. Yavrusu büyüsün diye beş ay buzsuz su arar, göl donmadan güneye, adadaki göle geçer. Buzul çağlarında göçü bırakıp yıl boyu o adada kaldı. Gövdesi gümüş grisi, kanat tüyleri koyu kenarlı; başı ve boynunun üstü, demirli suda beslenmekten pas rengi.",
+   "karalar": [],
+   "sondu": null,
+   "ata": null,
+   "ataAd": null,
+   "ayrildi": null,
+   "tarih": [
+    [
+     1,
+     "Yazı kuzeyin beş büyük gölünde, kışı adadaki gölde geçiriyordu."
+    ],
+    [
+     5,
+     "Buzulda kuzeyde üç gölü kaldı."
+    ],
+    [
+     7,
+     "Buzulda kuzeyde tek gölü kaldı."
+    ],
+    [
+     9,
+     "Buzulda göçü bıraktı, yıl boyu adadaki gölde yaşadı (tasarım kararı)."
+    ]
+   ],
+   "bugun": "Buzun oyduğu göller açıldı, yazın hepsine dağılıyor.",
+   "kg": 16.0,
+   "kisa": "16 kg",
+   "alanlar": [
+    124.7,
+    125.9,
+    126.7,
+    128.2,
+    122.7,
+    84.1,
+    81.5,
+    81.9,
+    26.1,
+    26.0,
+    25.2,
+    25.2
+   ],
+   "boy": [
+    "d",
+    135,
+    136.6,
+    135.0,
+    1
+   ],
+   "su": 0,
+   "kunye": [
+    "Gündüz",
+    "Yazın çift, kışın sürü, 50 ile 300 kuş",
+    "Göçmen: yazın kuzey gölleri, kışın adadaki göl",
+    "K Kanadıyla vurur, yavruyu suyun ortasına götürür",
+    80,
+    30,
+    "Dört ile altı yumurta, tek yuva",
+    "Borazan gibi iki heceli çağrı",
+    "Yavrusuna beş ay buzsuz göl gerek; ağır, kalkışı uzun",
+    3,
+    3
+   ],
+   "besin": "Su bitkisi ve kökü, kıyı otu",
+   "dusman": [
+    [
+     "chasmaporthetes",
+     0
+    ],
+    [
+     "puma-pardoides",
+     0
+    ],
+    [
+     "ada-timsahi",
+     0
+    ],
+    [
+     "dev-semender",
+     1
+    ],
+    [
+     "vishnuonyx",
+     1
+    ]
+   ],
+   "dusNot": null
+  }
+ ]
+}

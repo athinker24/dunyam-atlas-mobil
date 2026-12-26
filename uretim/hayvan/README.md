@@ -19,6 +19,9 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
 | `deniz_al.py` | 23 deniz hayvanını tür reposundan alır: künye, tarih, besin zinciri, ölçü, yer maskeleri, resimler; yalnız tür ya da resim değişince |
 | `tur/deniz.json`, `tur/deniz_yerler.npz` | alınan deniz verisi (izlenir; ızgara 1325 × 1038, 0,08°) |
 | `deniz.py` | `data/deniz_bugun.bin`, `deniz_kara.bin` ve deniz türlerinin `tur/<id>.bin` dosyaları; `tur.py` çağırır |
+| `gol_al.py` | 6 göl hayvanını tür reposundan alır (künye, tarih, geçmişteki göller, resimler); yalnız tür ya da resim değişince |
+| `tur/gol.json`, `tur/gol_yerler.npz` | alınan göl verisi (izlenir) |
+| `gol.py` | göl türlerinin bugünkü yeri (`data/su.json`'dan) ve `tur/<id>.bin` dosyaları; `tur.py` çağırır |
 | `tur/kunye.txt` | 120 hayvanın yaşayışı, elle (`tur.py` okur) |
 | `beslenme.py` | besin, av ve düşman kuralları (`tur.py` okur) |
 | `tur_kesim.mjs`, `tur_kesim.py` | boy karşılaştırmasının resimleri ve ölçüleri (`tur/boy.json`); yalnız resim değişince. İlki npm paketi ister, repo dışında koşulur |
@@ -74,6 +77,18 @@ belgeleri orada (`atlas-deniz-faz-01..12.md`, `atlas-deniz-ek-tarih.md`).
 - **Geçici resim:** Desmostylus ve dev deniz kaplumbağası; yeni resimleri gelince `deniz_al.py` yeniden koşulur.
 - Deniz sıcaklığı, derinliği ya da kıyı değişirse bu yerler de ESKİR. `iz.py` kara iklimini, araziyi ve biyomu izler; yalnız deniz sıcaklığını ya da
   akıntıyı değiştiren bir işi YAKALAMAZ, elle hatırlanmalı.
+
+### Göl hayvanları (26 Aralık)
+
+Sahibi: "Nehir değil de göller için birşeyler yapılabilir", örnek ekranlardan sonra "Ekle". 6 tür: yüzen flamingo (tropik tuz gölü), keseli su avcısı,
+uçamayan dalgıç kuş, boynuz kabuklu kaplumbağa (tropik tatlı göl), dev solungaçlı semender (Doğu gölü ve denize inen 1.420 km ırmağı), dev kuğu (yazın
+kuzeyin 53 gölü, kışın adadaki göl). Geçmişteki göller tür reposunda bu atlasın su hesabıyla çözüldü (`atlas-gol-tarih.md`).
+
+- Bugünkü yer her koşuda `data/su.json`'dan kurulur: göl ya da ırmak değişirse `tur.py` yeniden koşulur. Dört gölün yeri `gol.py` `YER`'de; kuğunun
+  gölleri `gol.json` `yazlik` (kışın donan, en çok yedi ayı 0 °C altında).
+- **VARSAYIM:** semenderin ırmağı 12 dönemde de bugünkü yatağında. Geçmiş göl alanları yaklaşık.
+- **Tasarım kararı:** kaplumbağanın yumurtasını çürüyen saza gömmesi, kuğunun buzulda göçü bırakması, besin zinciri. Flamingonun ve kuğunun boyu kütleden tahmin.
+- Kış ve yaz havanın sıcaklığıdır, suyun değil. "Kaç tür" haritası gölleri saymaz, sayı göle dokununca çıkar.
 
 ## Topluluk haritası
 
