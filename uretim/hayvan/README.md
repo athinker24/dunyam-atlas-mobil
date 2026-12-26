@@ -16,6 +16,9 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
 | `tur/turler.json`, `tur/yerler.npz` | alınan veri (izlenir; ızgara 888 × 678, ~11 km). Bu ikisi repoda olduğu için `tur.py` tek başına koşar |
 | `tur.py` | `data/tur.json`, `hayvan_tur.png` (sayı haritası), `tur_bugun.bin`, `tur_kara.bin`, `tur/<id>.bin`; ~15 sn, sonra `ortak/sade.py` |
 | `iz.py` | yerler güncel mi: atlasın parmak izi (`python uretim/hayvan/iz.py`) |
+| `deniz_al.py` | 23 deniz hayvanını tür reposundan alır: künye, tarih, besin zinciri, ölçü, yer maskeleri, resimler; yalnız tür ya da resim değişince |
+| `tur/deniz.json`, `tur/deniz_yerler.npz` | alınan deniz verisi (izlenir; ızgara 1325 × 1038, 0,08°) |
+| `deniz.py` | `data/deniz_bugun.bin`, `deniz_kara.bin` ve deniz türlerinin `tur/<id>.bin` dosyaları; `tur.py` çağırır |
 | `tur/kunye.txt` | 120 hayvanın yaşayışı, elle (`tur.py` okur) |
 | `beslenme.py` | besin, av ve düşman kuralları (`tur.py` okur) |
 | `tur_kesim.mjs`, `tur_kesim.py` | boy karşılaştırmasının resimleri ve ölçüleri (`tur/boy.json`); yalnız resim değişince. İlki npm paketi ister, repo dışında koşulur |
@@ -50,6 +53,27 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
   parmak izini yerlerin alındığı günkü izle karşılaştırır; tutmuyorsa uygulama hayvan ekranlarında "yerleri eski" yazar, `tur.py`
   uyarır. Hesap yenilenmeden `turler.json`'daki `iz` elle değiştirilmez.
 - Topluluğun "en belirgin türleri": toplulukta yaygın ve yurdunun çoğu orada olan dört tür (iki payın çarpımı).
+
+### Deniz hayvanları (26 Aralık)
+
+Sahibi: "Denizcilik önemli olacak evet. O zaman fazlardan deniz için d birşeyler yapalım", "Başka türler de ekleyelim ya. Deniz gibi bir
+yere. Ahtapotumsular mesela", örnek ekranlardan sonra "Onaylıyorum, dala ekle". 23 tür: 12 memeli, 2 balık, 3 ahtapot, 2 kabuklu kafadan bacaklı, 1 sürüngen, 1
+denizyıldızı akrabası, 2 eklem bacaklı. Yerleri tür reposunda bu atlasın deniz sıcaklığı, derinliği ve kıyısından hesaplandı; dönem
+belgeleri orada (`atlas-deniz-faz-01..12.md`, `atlas-deniz-ek-tarih.md`).
+
+- **VARSAYIM:** bütün sıcaklık ve derinlik sınırları; dar kıyı payı (dibe bağlı dört türde, 0,08° hücre türün dalış derinliğinden derinse
+  onda biri sayılır, kıyı ayısında 11. dönemden sonra beşte biri); buzul dipleri (yukarıda).
+- **Tasarım kararı** (hesaptan çıkmadı): kıyı ayısının 40 m'ye dalması, acı su balinasının tatlı suya dayanması, dev köpekbalığının
+  küçülmesi, besin zinciri. Künyelerin çoğu yaşayan benzer hayvanlardan tahmin, sesler tasarım; ekranda yazar.
+- Göç eden üç balinanın haritası **yazlığını** gösterir; kış sıcaklığı kışladığı yerdendir. Dört balık grubu (hamsi ve sardalya, ringa ve
+  morina, orkinos, ırmağa giren balıklar) yalnız bugün için, yalnız kartta yazar.
+- Çizilen yer bugünkü karanın içine iki hücre taşar: ince kıyı ile ızgara kıyısı arasında boşluk kalmasın. Alanlar ham maskeden.
+- **Sınırlar:** hesap penceresi 52°B ile 54°D, 74°K ile 9°G; açık deniz türlerinin yeri pencerenin kenarında düz biter. "Kaç tür" haritası denizi
+  boyamaz, sayı denize dokununca çıkar. Dev deniz kaplumbağasının son buzul haritasındaki ekvator boşluğu eşik etkisidir (yaz suyu
+  19,9 °C, sınır 20 °C). Deniz buzu hesapta yok.
+- **Geçici resim:** Desmostylus ve dev deniz kaplumbağası; yeni resimleri gelince `deniz_al.py` yeniden koşulur.
+- Deniz sıcaklığı, derinliği ya da kıyı değişirse bu yerler de ESKİR. `iz.py` kara iklimini, araziyi ve biyomu izler; yalnız deniz sıcaklığını ya da
+  akıntıyı değiştiren bir işi YAKALAMAZ, elle hatırlanmalı.
 
 ## Topluluk haritası
 
@@ -108,7 +132,7 @@ eteği dünyanın sıcak noktaları, Avrupa tropiklerin çok gerisinde).
 - Ada etkisi (izole adada az tür, endemizm) ve göç engelleri (Büyük Duvar gibi) yok.
 - "Kaç tür" gerçek sayıdır ama yalnız tasarlanan 118 türü sayar. Göreli endeks olan eski "Tür zenginliği" artık yalnız Gerçek Dünya
   atlasında (§2).
-- Okyanus ve kıyı faunası yok.
+- Topluluk haritasında deniz yok; denizin kendi türleri "Deniz hayvanları" bölümünde.
 
 ## İnce ızgara (2 Aralık)
 

@@ -2,9 +2,10 @@
 
     python uretim/hayvan/tur.py && python uretim/ortak/sade.py
 
-- `data/tur.json`: 120 türün kartı (ad, sınıf, beden, yurt, tarif, dönem dönem alan, tarih), sayı haritasının sınıfları,
+- `data/tur.json`: 120 kara, 23 deniz türünün kartı (ad, sınıf, beden, yurt, tarif, dönem dönem alan, tarih), sayı haritasının sınıfları,
   her hayvan topluluğunun en belirgin türleri, boy (`boy`, tur_kesim.py), besin, av ve düşmanlar (beslenme.py), yaşayış künyesi (tur/kunye.txt).
 - `data/hayvan_tur.png`: bugün aynı yerde kaç tür yaşıyor (paletli, `hayvan.png` ile aynı kesit ve kıyı).
+- `data/deniz_bugun.bin`, `deniz_kara.bin`: deniz türleri (deniz.py). Aşağıdakiler kara türleri:
 - `data/tur_bugun.bin`: 118 yaşayan türün bugünkü yeri; `data/tur/<id>.bin`: bir türün 12 dönemi ve bugünü;
   `data/tur_kara.bin`: aynı 13 anın karası.
 
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import yollar as _Y  # noqa: E402
 from beslenme import zincir  # noqa: E402
 from iz import iz  # noqa: E402
+from deniz import deniz  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 # sınıf: alt sınır (tür), ad, renk; sahibinin onayladığı örnek ekranla aynı
@@ -123,8 +125,11 @@ def main():
         q, u = coz(b[p:p + 200000], n); p += u; g += q
     assert p == len(b) and (g.reshape(sh) == say).all()
     open(os.path.join(_Y.DATA, "tur_kara.bin"), "wb").write(b"".join(kodla(q) for q in kara))
-    json.dump(dict(ne="Dünyam'ın kendi hayvanları (uretim/hayvan/tur.py)", iz=J["iz"], w=sh[1], h=sh[0], kesit=kesit, siniflar=J["siniflar"], zaman=J["zaman"], deniz=J["deniz"],
-                   sayi={str(c): dict(ad=a, renk=list(r), pay=round(pay[c], 4)) for c, (_, a, r) in enumerate(SAYI, 1)}, topluluk=topluluk, turler=T),
+    DT, DB, diz = deniz(kodla, _Y.DATA)
+    if diz != J["iz"]:
+        print("UYARI: kara ve deniz türlerinin yeri ayrı atlaslardan; uygulama yerleri eski sayar")
+    json.dump(dict(ne="Dünyam'ın kendi hayvanları (uretim/hayvan/tur.py)", iz=J["iz"] if diz == J["iz"] else "farklı", w=sh[1], h=sh[0], kesit=kesit, siniflar=J["siniflar"] + [["deniz", "Deniz hayvanları"]], zaman=J["zaman"], deniz=J["deniz"],
+                   sayi={str(c): dict(ad=a, renk=list(r), pay=round(pay[c], 4)) for c, (_, a, r) in enumerate(SAYI, 1)}, topluluk=topluluk, denizler=DB, turler=T + DT),
               open(os.path.join(_Y.DATA, "tur.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     if iz() != J["iz"]:
         print("UYARI: hayvanların yeri ESKİ bir atlastan (uretim/hayvan/iz.py); uygulama bunu ekranda yazar")

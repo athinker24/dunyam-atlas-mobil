@@ -839,6 +839,7 @@ void main(){
                                 (uKesit.w - uBounds.w + ic.y * (uBounds.w - uBounds.y)) / (uKesit.w - uKesit.y)));
           if(k2.a > kt.a) kt = k2; }
         if(uKat > 1.5) kt = kt.a > 0.01 ? vec4(kt.rgb / kt.a, 1.0) : vec4(0.149, 0.196, 0.227, 1.0);   // göç haritası: kara hep koyu zemin
+        if(uKat > 2.5) kt = vec4(0.149, 0.196, 0.227, 1.0);   // deniz hayvanında kara yalnız zemin
         if(kt.a > 0.01){ vec3 kc = clamp(kt.rgb / kt.a, 0.0, 1.0);
           if(uKabartma > 0.0){
             // katman kabartması (9 Aralık, KATMAN_TASARIMI §3.4; sahibi görselle "D: güçlü, ton koruyan"): gölge rengi kendi
@@ -1240,7 +1241,7 @@ function baslat(J, resimler){
         gl.uniform1f(U.uIzole, izole ? kodNo[izole] : 0);
         gl.uniform1f(U.uOlcek, D.doku.olcek);
         gl.uniform1f(U.uZemin, dolZ()==="hiz" ? 1 : 0);
-        const kk = katDoku(); gl.uniform1f(U.uKat, kk ? goc ? 2 : 1 : 0); if(kk){ gl.uniform4f(U.uKesit, kk[1][0], kk[1][1], kk[1][2], kk[1][3]); gl.uniform2f(U.uKatBoy, kk[2][0], kk[2][1]); }
+        const kk = katDoku(); gl.uniform1f(U.uKat, kk ? goc ? goc.V.deniz ? 3 : 2 : 1 : 0); if(kk){ gl.uniform4f(U.uKesit, kk[1][0], kk[1][1], kk[1][2], kk[1][3]); gl.uniform2f(U.uKatBoy, kk[2][0], kk[2][1]); }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         const yat = yatakGor();
         if(G.nehirVar() && (ayar.su || yat) && katman !== "dolasim" && !goc)
@@ -3240,6 +3241,8 @@ function baslat(J, resimler){
     const i = sec, n = secN || hucreMerkez(i);
     if(ulasimModu()){ const u = ulasimOzet(n); if(u) return u; }
     if(!D.land[i]){ let alt = "";
+      if(HV && katman === "arazi" && ayar.araziMod === "hayvan" && hayvanSayi()){ const o = HV.denizde(n), l = o && o.l;
+        return {renk: "#1d3544", bas: !l ? "Hayvanlar" : l.length ? `${l.length} hayvan` : "Hayvan yok", alt: !l ? "yükleniyor" : l.length > 1 ? "aynı yerde yaşıyor" : l.length ? l[0].ad : "tasarlanan türlerden", dizi: l && HV.dizi(l)}; }
       if(D.dol){ const x = i%W, y = (i/W)|0, m = donem < 0 ? 12 : donem, T = dolOrnek(D, D.dol.sst[m], x, y), hz = dolOrnek(D, D.dol.hiz[m], x, y);
         alt = `su ${r1(T)}° · rüzgâr ${r1(hz)} m/s (${beaufort(hz)} bofor)`; }
       return {renk: "#1d3544", bas: "Deniz", alt: alt || (donem < 0 ? "yıllık" : AYLAR[donem])}; }
@@ -3494,7 +3497,7 @@ function baslat(J, resimler){
     const kmYaz = v => (v < 200 ? Math.round(v/10)*10 : Math.round(v/50)*50).toLocaleString("tr-TR");
     const karaYon = YONDE[Math.round(((Math.atan2(Math.sin(klon-lo1)*Math.cos(klat), Math.cos(la1)*Math.sin(klat) - Math.sin(la1)*Math.cos(klat)*Math.cos(klon-lo1))/rad) + 360) % 360 / 45) % 8];
     const karaSinif = D.KCODE[String(D.kop[k])], kiyi = km < 30 ? "Kıyıya yakın" : `Kıyıya ~${kmYaz(km)} km`;
-    const satirlar = [];
+    const satirlar = [], hvN = secN || {lon, lat}, hvK = HV && ayar.araziMod === "hayvan" && katman === "arazi";
     let sayilar = null, serit = "";
     if(D.dol){
       const m = donem<0 ? 12 : donem;
@@ -3536,8 +3539,8 @@ function baslat(J, resimler){
     if(D.pyil.a[i]) satirlar.push(kalem("Yağış", `${Math.round(kodCoz(D.pyil, D.pyil.a[i])).toLocaleString("tr-TR")} mm/yıl`));
     satirlar.push(kalem("En yakın kara", km < 30 ? "hemen yanında" : `~${kmYaz(km)} km ${karaYon}`, `<p>İklimi: ${D.KNAME[karaSinif] || karaSinif} (${karaSinif}).</p>`, KPAL[karaSinif]));
     return `<header class="d-bas"><i style="background:#1d3544"></i><div><h3>Deniz</h3><p>${kiyi} · ${konum}</p></div></header>`
-      + (sayilar ? kutular(sayilar) : "")
-      + bol("Deniz", satirlar.join(""))
+      + (hvK ? HV.denizYer(hvN) : "") + (sayilar ? kutular(sayilar) : "")
+      + bol("Deniz", satirlar.join("")) + (HV && !hvK ? bol("Yaşam", HV.denizSatir(hvN)) : "")
       + bol("Yeryüzü", tektSatiri(lon, lat))
       + `<p class="d-not">Derinlik, gelgit ve dalga verisi yok.</p>`;
   }
@@ -3986,7 +3989,7 @@ function baslat(J, resimler){
     const isler = [() => karAl(D), () => gunlukAl(D), () => gorAl("sicaklik", -1), () => gorAl("yagis", -1), () => gorAl("arazi", -1),
       () => gorAl("kar", -1), () => D.dol && gorAl("dolasim", -1), () => karHazirla(-1, false),
       isle("bitki", BI), isle("bitki|y", resimler.bitkiYapi), isle("toprak", TP), isle("gorunum", GR), isle("gorunum|t", resimler.gorunumTur), isle("kaya|a", KY), isle("kaya|y", resimler.kayaYuzey), isle("maden", MD), isle("tarim|tarim_veri", TR), isle("hayvan|t", HY),
-      isle("tarim|tarim_yagmur_veri", resimler.tarimYagmur), isle("hayvan|s", HV && resimler.hayvanTur), () => HV && HV.hazirla().catch(() => {}),
+      isle("tarim|tarim_yagmur_veri", resimler.tarimYagmur), isle("hayvan|s", HV && resimler.hayvanTur), () => HV && HV.hazirla().catch(() => {}), () => HV && HV.dHazirla().catch(() => {}),
       isle("tarim|tarim_veri|s", resimler.tarimSistem), isle("tarim|tarim_veri|e", resimler.tarimEkin), isle("tarim|tarim_yagmur_veri|e", resimler.tarimYagmurEkin),
 
       ...[0,1,2,3,4,5,6,7,8,9,10,11].flatMap(m => [() => gorAl("sicaklik", m), () => gorAl("yagis", m)]),

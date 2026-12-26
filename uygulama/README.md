@@ -72,6 +72,9 @@ arkasında kalmasın; koyu mod".
 
 ## Harita çizimi
 
+- **Deniz hayvanları** (26 Aralık; `hayvan.js` `denizde`, `denizYaz`, `denizSatir`, `denizGoc`): ayrı ızgara (`tur.json` `denizler`). Hayvan
+  katmanında denize dokununca balonda sayı ve üç resim, kartta türler ve balık sürüleri; öbür katmanlarda deniz kartında tek satır. Listede "Deniz"
+  süzgeci. Göç haritasında gölgelendirici `uKat` 3: kara koyu zemin, deniz sınıfları boyanır.
 - WebGL; WebGL yoksa Canvas2D. Paletli katmanlar (bitki, toprak, kaya, tarım, hayvan) ve kar ayları GPU dokusu: görseller
   açılışta dilimli iş kuyruğunda (`isEkle`, en çok ~10 ms) 8 bit indeks + palete çevrilir (`indeksle`, `katHazir`,
   `karHazirla`). İnce doku ve yükseklik diziye çıkarılır (`dokuKod`, `yukDizi`). Görünümler önbellekte (`gorAl`).
@@ -101,7 +104,7 @@ arkasında kalmasın; koyu mod".
 | Sıcaklık, Yağış, Köppen, Kar | `atlas.json`, `doku.png`, `yukseklik.png`, `yagis_*.png`, `kar_*.png`, `kabartma*.jpg` | `uretim/iklim/` |
 | Dolaşım (rüzgâr, deniz sıcaklığı, akıntılar) | `dolasim.png`, `atlas.json` | `uretim/iklim/` |
 | Yeryüzü: Yükseklik, Levhalar, Kaya, Görünüm | `tektonik.json`, `levha.png`, `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json` (geç yüklenir), `derinlik.png`, `kaya*.png`, `kaya.json`, `gorunum*` | `uretim/tektonik/`, `uretim/kaya/`, `uretim/gorunum/` |
-| Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*`, `tur.json`, `tur_*.bin`, `tur/` | `uretim/bitki/` ... `uretim/hayvan/` |
+| Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*`, `tur.json`, `tur_*.bin`, `deniz_*.bin`, `tur/` | `uretim/bitki/` ... `uretim/hayvan/` |
 | Yeryüzü: Maden (İller, Yataklar, Damarlar) | `maden.json`, `maden.png`, `maden_genel.png`, `maden_veri.png` | `uretim/maden/` |
 | Yeryüzü: Tehlike (Birleşik; Yer, Su, Hava grupları) | `tehlike.json`, `tehlike_<ad>.png` (11), `tehlike_veri.png`, `tehlike_veri2.png`; Su > Yatak: `tehlike_yatak.json` (nehir noktası başına sınıf ve neden, `n.y`; çizim `nehirCiz`, `uYat`), `tehlike_yatak.png` (boş zemin) | `uretim/tehlike/` |
 | İnsan: Ulaşım (rota, geçilebilirlik, doğal koridorlar; araç kartta, ay cetvelde) | `ulasim.json`, `ulasim_a.png`, `ulasim_b.png`, `ulasim_c.png`, `ulasim_koridor.png`, `ulasim_nehir.json` (tekne için nehir ağı); deniz için dolaşım verisi, nehir eğrileri için `su.json` | `uretim/ulasim/` |
@@ -181,5 +184,5 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
 rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım, yatak değiştirme riski,
-gök kipi ve tutulma yolu, hayvanlar: 120 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+gök kipi ve tutulma yolu, hayvanlar: 123 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

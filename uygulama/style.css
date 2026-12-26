@@ -547,6 +547,8 @@ button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,2
 .hv-boy .yr{stroke:#7d715a;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .hv-boy text{fill:#6b604b;stroke:#e9e2d2;stroke-width:.32em;stroke-linejoin:round;paint-order:stroke;font-family:var(--sans)}
 .hv-boy .in{fill:#3b4750}
+/* deniz hayvanında zemin su */
+.hv-boy.su{background:#c9dbe0}.hv-boy.su .cz{stroke:#93b0b8}.hv-boy.su .yr{stroke:#5b7a83}.hv-boy.su text{fill:#3f5d66;stroke:#c9dbe0}
 .hv-ky.hv-ky{padding:4px 14px 13px}
 .hv-ky dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0}
 .hv-ky dl div{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}
