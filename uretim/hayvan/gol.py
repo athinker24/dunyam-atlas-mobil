@@ -1,11 +1,12 @@
 """Göl hayvanlarının atlasın okuduğu dosyaları; `tur.py` çağırır, tek başına koşulmaz (veri: gol_al.py).
 
 Bugünkü yer atlasın yayımladığı göl ve ırmaklardan (`data/su.json`) kurulur: tropik tuz gölü, onun yanındaki tatlı göl, Doğu gölü ile denize inen
-ırmağı, kuğu için kışın donan ama en çok yedi ayı 0 °C'nin altında kalan göller (`yazlik`: tür reposunun ince ızgarasından) ile adadaki göl. `data/tur/<id>.bin`: 13 an, kara ızgarasında.
+ırmağı, kuğu için kışın donan ama en çok yedi ayı 0 °C'nin altında kalan göller (`yazlik`: tür reposunun ince ızgarasından) ile adadaki göl. `data/tur/<id>.bin`: 18 an (donem.py), kara ızgarasında.
 """
 import base64, json, os
 import numpy as np
 from PIL import Image, ImageDraw
+from donem import N as DON
 
 BURASI = os.path.dirname(os.path.abspath(__file__)); LAPSE = 5.2
 YER = {"tuz": (10.53, -20.75), "tatli": (9.64, -18.75), "dogu": (41.87, 32.95), "ada": (32.07, -9.51)}
@@ -44,7 +45,7 @@ def gol(kodla, data, sh, kesit):
             t["yurt"] = "yazın kuzeyin %d gölü, kışın adadaki göl" % len(yaz)
         else:
             l = [en(k)]; kis, sic = l[0]["T"].min(), l[0]["T"].max()
-        M = np.unpackbits(y)[:12 * h * w].reshape(12, h, w).astype(bool)
+        M = np.unpackbits(y)[:DON * h * w].reshape(DON, h, w).astype(bool)
         if k == "dogu":                          # gölden çıkan en uzun ırmak, denize kadar; geçmişte de aynı yatakta (varsayım)
             r = max((n for n in N if np.hypot(*(n["p"][0] - l[0]["m"])) < 1.2), key=lambda n: n["L"]); irmak = r["p"]
             km = np.hypot(np.diff(irmak[:, 0]) * np.cos(np.radians(irmak[1:, 1])), np.diff(irmak[:, 1])).sum() * 111.2

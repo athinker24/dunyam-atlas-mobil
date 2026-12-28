@@ -6,15 +6,21 @@ Yaşam bölümü → **Hayvanlar**. İki okuma: **Kaç tür** (Dünyam'ın kendi
 
 Sahibi: "kastım dünyama özgün hayvanlar", örnek ekranlardan sonra "Onaylıyorum, atlasa eklemeye başla". 120 tür: 118 yaşayan,
 2 sönen (dev ada kemirgeni, Plesiogulo). Kaynak sahibin `athinker24/goc-ve-evrim-simulasyonu` reposu: türün bedeni, 4 milyon
-yıllık 12 dönemlik göç tarihi, resmi. Tür adı vücut şablonudur, gerçek fosilin tarihi ve yeri değildir. Türlerin nerede yaşadığı
+yıllık (bugün 5,65; aşağıda) göç tarihi, resmi. Tür adı vücut şablonudur, gerçek fosilin tarihi ve yeri değildir. Türlerin nerede yaşadığı
 o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kuralla hesaplandı (`tools/atlas/faz_yayil.py`; dönemler
-`atlas-faz-01..12.md`); eski haritası ve iklimi kullanılmadı.
+`atlas-faz-01..12.md`, `atlas-faz-13.md`, `-14`, `-15-17`); eski haritası ve iklimi kullanılmadı.
+
+**17 dönem (28 Aralık; `donem.py`).** Sahibi atlasın bugününü insanın çağı yaptı: "Onaylıyorum, tarihleri kaydır ve insanı haritaya koy". Tür
+reposunun "bugün"ü 12. dönemin sonuydu; burada 1,65 milyon yıl önce. Oradaki her tarih burada 1,65 milyon yıl eskir. 13-17. dönemlerde yeni ve
+sönen tür yok; sahibinin varsayımıyla insan da kimseyi söndürmedi. Bugünkü yerler, sayı haritası ve besin zinciri değişmedi (bit bit denetlendi).
+13-16. dönemin yerleri 12.'ninkiyle aynı ya da çok yakın, 17.'nin son buzulu daha sığ (−99 m).
 
 | dosya | ne |
 |---|---|
 | `tur_al.py` | tür reposundan alır: metinler, tarih cümleleri (`OLAY`, dönem belgelerinden elle), yer maskeleri, resimler. Tür reposunun hesap çıktıları ister (`--yer`), yalnız tür değişince koşulur |
 | `tur/turler.json`, `tur/yerler.npz` | alınan veri (izlenir; ızgara 888 × 678, ~11 km). Bu ikisi repoda olduğu için `tur.py` tek başına koşar |
 | `tur.py` | `data/tur.json`, `hayvan_tur.png` (sayı haritası), `tur_bugun.bin`, `tur_kara.bin`, `tur/<id>.bin`; ~15 sn, sonra `ortak/sade.py` |
+| `donem.py` | 17 dönemin adı, deniz düzeyi, hangi iklim koşusundan geldiği; bütün hayvan üreticileri okur |
 | `iz.py` | yerler güncel mi: atlasın parmak izi (`python uretim/hayvan/iz.py`) |
 | `deniz_al.py` | 23 deniz hayvanını tür reposundan alır: künye, tarih, besin zinciri, ölçü, yer maskeleri, resimler; yalnız tür ya da resim değişince |
 | `tur/deniz.json`, `tur/deniz_yerler.npz` | alınan deniz verisi (izlenir; ızgara 1325 × 1038, 0,08°) |
@@ -29,9 +35,9 @@ o repoda **bu atlasın** iklim, biyom ve arazisinden, bütün türlere aynı kur
 
 - **Sayı** yalnız tasarlanan 118 türü sayar; ekranda böyle yazar. "Hiç" orada hayvan olmadığı anlamına gelmez. En çok 20,
   karanın %3'ünde hiç, %22'sinde 1 ile 2, %8'inde 11 ve üstü.
-- **Dönem haritası** dönemin en soğuk anını gösterir (12: son buzul, 20 bin yıl önce), "Bugün" bugünkü iklimi. Ayrı tür olmadan
+- **Dönem haritası** dönemin en soğuk anını gösterir (17: son buzul, 20 bin yıl önce), "Bugün" bugünkü iklimi. Ayrı tür olmadan
   önceki dönemlerde atasının yeri çizilir, kartta "atası" yazar.
-- **VARSAYIM:** buzul dipleri (−50 ile −60 m, 0,9 milyon yıldan sonra −95 ile −119 m; atlasın kendi buzu yalnız ~8 m'yi
+- **VARSAYIM:** buzul dipleri (−50 ile −60 m, 2,55 milyon yıldan sonra −95 ile −119 m; atlasın kendi buzu yalnız ~8 m'yi
   açıklıyor); açılan deniz tabanının iklimi en yakın karanınki; sekiz tür (Hexaprotodon, dev nehir timsahı, Euceratherium, pençeli
   yüksek tarayıcı, Hyaenodon, Dorcatherium, doğu Sivatherium'u, doğu kolobini) soğuk dönemi hesabın göstermediği küçük bir
   sığınakta atlattı (sahibinin kararı).

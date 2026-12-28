@@ -1,7 +1,7 @@
-"""Dünyam'ın kendi hayvanlarını tür reposundan alır: 120 tür (118 yaşayan, 2 sönen), 12 dönemlik göç tarihi, resimler.
+"""Dünyam'ın kendi hayvanlarını tür reposundan alır: 120 tür (118 yaşayan, 2 sönen), 17 dönemlik göç tarihi, resimler.
 
 Kaynak: sahibin `athinker24/goc-ve-evrim-simulasyonu` reposu. Türlerin yeri orada atlasın iklim, biyom ve arazisinden
-hesaplandı (`tools/atlas/faz_yayil.py`; varsayımlar `atlas-varsayimlar.md`, dönemler `atlas-faz-01..12.md`). Burada yer
+hesaplandı (`tools/atlas/faz_yayil.py`; varsayımlar `atlas-varsayimlar.md`, dönemler `atlas-faz-01..12.md`, `atlas-faz-13.md`, `-14`, `-15-17`). Burada yer
 hesabı YOK, yalnız paketleme var. Bir kez koşulur; tür reposu değişince yeniden:
 
     python uretim/hayvan/tur_al.py --kaynak ../goc-ve-evrim-simulasyonu --yer <faz çıktılarının klasörü>
@@ -16,12 +16,9 @@ from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak"))
 import yollar as _Y  # noqa: E402
 from iz import iz  # noqa: E402
+from donem import DENIZ, N, ZAMAN  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
-ZAMAN = ["4 ile 3,7 milyon yıl önce", "3,7 ile 3,3 milyon yıl önce", "3,3 ile 3 milyon yıl önce", "3 ile 2,7 milyon yıl önce",
-         "2,7 ile 2,4 milyon yıl önce", "2,4 ile 2 milyon yıl önce", "2 ile 1,7 milyon yıl önce", "1,7 ile 1,4 milyon yıl önce",
-         "1,4 ile 1 milyon yıl önce", "1 milyon ile 700 bin yıl önce", "700 ile 370 bin yıl önce", "Son 370 bin yıl"]
-DENIZ = [-8, -13, -16, -21, -51, -53, -55, -58, -59, -95, -119, -119]     # her dönemin soğuk ucunda deniz (m), kilitli takvim
 KARA = {1: "büyük kıta", 2: "güneybatı kıtası", 3: "ada", 5: "ara ada"}
 KARADA = {1: "büyük kıtada", 2: "güneybatı kıtasında", 3: "adada", 5: "ara adada"}
 SINIF = [("otobur", "İri otoburlar"), ("yirtici", "Büyük yırtıcılar"), ("kucuk", "Küçük memeliler"), ("primat", "Primatlar"),
@@ -86,7 +83,7 @@ OLAY = {
 # tarif metinleri resim için yazılmıştı; resme ve faz numarasına değinen cümleler kartta olmaz
 METIN = [(r"(ugünkü .{3,40}?) ayrılsın diye ", r"\1 farklı olarak "), (r" O tüneyen hâliyle çizildi, bu süzülürken\.", ""),
          (r" Kovuğun ağzından bakarken çizildi\.", ""), (r"Faz 1'de adaya ulaşan kardeşi\.", "Güneybatıdaki gece primatının adaya ulaşan kardeşi."),
-         (r"Batıdaki kardeşinden Faz 1 ile 4 arasında koptu, Faz 10.da ayrı tür sayıldı\.", "Batıdaki kardeşinden 4 ile 2,7 milyon yıl önce koptu."),
+         (r"Batıdaki kardeşinden Faz 1 ile 4 arasında koptu, Faz 10.da ayrı tür sayıldı\.", "Batıdaki kardeşinden 5,65 ile 4,3 milyon yıl önce koptu."),
          (r"^Adadaki kardeşinin anakaradaki atası\.", "Ada Pachyrukhos'unun anakaradaki atası.")]
 
 
@@ -103,12 +100,12 @@ def km2(a):
 def main():
     p = argparse.ArgumentParser(); p.add_argument("--kaynak", required=True); p.add_argument("--yer", required=True)
     p.add_argument("--resimsiz", action="store_true"); a = p.parse_args()
-    G = [t for f in sorted(glob.glob(os.path.join(a.kaynak, "data/gorsel/*.json"))) for t in json.load(open(f, encoding="utf-8"))["turler"]]
+    G = [t for f in sorted(glob.glob(os.path.join(a.kaynak, "data/gorsel/*.json"))) if not re.search(r"-(deniz|deniz-ek|gol)\.json$", f) for t in json.load(open(f, encoding="utf-8"))["turler"]]
     SP = json.load(open(os.path.join(a.kaynak, "data/species.json"), encoding="utf-8"))
     ad = {t["id"]: re.sub(r" \(söndü\)", "", t["ad"]) for t in G}
     B = np.load(os.path.join(a.yer, "f12_bugun/maske3.npz")); alan = B["A"] * 1000; sh = alan.shape; n = alan.size
     O = np.load(os.path.join(a.yer, "f12_bugun/ortam.npz"))
-    Z = [np.load(os.path.join(a.yer, "f%d_yayilim.npz" % f)) for f in range(1, 13)]
+    Z = [np.load(os.path.join(a.yer, "f%d_yayilim.npz" % f)) for f in range(1, N + 1)]
     gn = Z[11]["gn"]
     ac = lambda z, k: np.unpackbits(z[k])[:n].reshape(sh).astype(bool) if k in z.files else None
     # kardeş türler: ayrıldığı dönem ve atası
@@ -119,8 +116,8 @@ def main():
     kardes.update(ATA_EK)
     ata = {k: k.split("@")[0] for k in kardes}
 
-    def ham(k, f):              # dönemin soğuk ucu; f = 13 bugün
-        z = Z[min(f, 12) - 1]; u = "n" if f == 13 else "c"
+    def ham(k, f):              # dönemin soğuk ucu; f = N + 1 bugün (12. dönemin ılık ucu, donem.py)
+        z = Z[11 if f > N else f - 1]; u = "n" if f > N else "c"
         m = ac(z, "%s_%s" % (u, k)); m = ac(z, "k%s_%s" % (u, k)) if m is None else m
         for ek in {"stegodon": ("stegodon@ara", "stegodon@gb"), "step-ati-b5": ("soguk-step-ati",), "11-A": ("prodolichotis",)}.get(k, ()):
             e = ac(z, "%s_%s" % (u, ek)) if u + "_" + ek in z.files else None
@@ -138,12 +135,12 @@ def main():
         for x, fx in kardes.items():
             if ata[x] == k and f >= fx and x not in ATA_EK: m &= ~ham(x, f)
         return m
-    M = {t["id"]: np.stack([yer(t["id"], f) for f in range(1, 14)]) for t in G}
-    kara = np.stack([np.load(os.path.join(a.yer, "f%d_serin/maske3.npz" % f))["kara"] for f in range(1, 13)] + [B["kara"]])
+    M = {t["id"]: np.stack([yer(t["id"], f) for f in range(1, N + 2)]) for t in G}
+    kara = np.stack([np.load(os.path.join(a.yer, "f%d_serin/maske3.npz" % f))["kara"] for f in range(1, N + 1)] + [B["kara"]])
     Tay = O["T"][:, 1:3 * sh[0]:3, 1:3 * sh[1]:3]          # aylık sıcaklık (°C); yer ızgarası iklim ızgarasının üçte biri
     L = []
     for t in G:
-        k = t["id"]; b = k.split("@")[0]; m = M[k][12]; w = alan * m; top = float(w.sum())
+        k = t["id"]; b = k.split("@")[0]; m = M[k][N]; w = alan * m; top = float(w.sum())
         kun = t["kunye"].split(" · "); ks = re.search(r"kışı (-?\d+), yazı (-?\d+)", t["kunye"]); ks = [int(ks[1]), int(ks[2])] if ks else None
         if ks is None and top:          # künyede sıcaklığı yazmayan türler: aynı hesap, yurdunun ortalaması
             s = [float((x * w).sum() / top) for x in Tay]; ks = [round(min(s)), round(max(s))]
@@ -170,7 +167,7 @@ def main():
                       tarih=[[f, " ".join(tarih[f])] for f in sorted(tarih)]))
         # yeni karaya varış olay listesinde anlatılmış mı
         for q in KARA:
-            v = [f for f in range(1, 13) if alan[M[k][f - 1] & (Z[f - 1]["gc"] == q)].sum() >= 5]
+            v = [f for f in range(1, N + 1) if alan[M[k][f - 1] & (Z[f - 1]["gc"] == q)].sum() >= 5]
             if k not in kardes and q not in ilk and v and q in kb and v[0] not in tarih: print("UYARI anlatılmayan varış:", k, KARA[q], v[0])
     json.dump(dict(ne="Dünyam'ın hayvanları (tur_al.py); kaynak goc-ve-evrim-simulasyonu", iz=iz(), siniflar=SINIF, zaman=ZAMAN, deniz=DENIZ, turler=L),
               open(os.path.join(BURASI, "tur", "turler.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

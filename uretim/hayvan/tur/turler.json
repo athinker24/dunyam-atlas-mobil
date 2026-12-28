@@ -28,18 +28,23 @@
   ]
  ],
  "zaman": [
+  "5,65 ile 5,3 milyon yıl önce",
+  "5,3 ile 5 milyon yıl önce",
+  "5 ile 4,7 milyon yıl önce",
+  "4,7 ile 4,3 milyon yıl önce",
+  "4,3 ile 4 milyon yıl önce",
   "4 ile 3,7 milyon yıl önce",
   "3,7 ile 3,3 milyon yıl önce",
   "3,3 ile 3 milyon yıl önce",
   "3 ile 2,7 milyon yıl önce",
-  "2,7 ile 2,4 milyon yıl önce",
-  "2,4 ile 2 milyon yıl önce",
-  "2 ile 1,7 milyon yıl önce",
-  "1,7 ile 1,4 milyon yıl önce",
-  "1,4 ile 1 milyon yıl önce",
-  "1 milyon ile 700 bin yıl önce",
-  "700 ile 370 bin yıl önce",
-  "Son 370 bin yıl"
+  "2,7 ile 2,35 milyon yıl önce",
+  "2,35 ile 2 milyon yıl önce",
+  "2 ile 1,65 milyon yıl önce",
+  "1,65 ile 1,3 milyon yıl önce",
+  "1,3 ile 1 milyon yıl önce",
+  "1 milyon ile 660 bin yıl önce",
+  "660 ile 330 bin yıl önce",
+  "Son 330 bin yıl"
  ],
  "deniz": [
   -8,
@@ -53,7 +58,12 @@
   -59,
   -95,
   -119,
-  -119
+  -119,
+  -119,
+  -116,
+  -119,
+  -119,
+  -99
  ],
  "turler": [
   {
@@ -3226,7 +3236,7 @@
     21,
     24
    ],
-   "tarif": "Batıdaki kardeşinden 4 ile 2,7 milyon yıl önce koptu. Gagası yüzde 10 kalın, sert tohum kırar. Miğferi alçak ve oluklu, altın sarısı. Göğsü pas kahvesi, boğazı turuncu.",
+   "tarif": "Batıdaki kardeşinden 5,65 ile 4,3 milyon yıl önce koptu. Gagası yüzde 10 kalın, sert tohum kırar. Miğferi alçak ve oluklu, altın sarısı. Göğsü pas kahvesi, boğazı turuncu.",
    "alan": 296.4,
    "alan_yazi": "296 bin km²",
    "karalar": [

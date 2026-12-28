@@ -1,4 +1,4 @@
-"""Dünyam'ın 6 göl hayvanını tür reposundan alır: künye, 12 dönemlik tarih, geçmişteki yer maskeleri, resimler (26 Aralık).
+"""Dünyam'ın 6 göl hayvanını tür reposundan alır: künye, 17 dönemlik tarih, geçmişteki yer maskeleri, resimler (26 Aralık).
 
 Kaynak: sahibin `athinker24/goc-ve-evrim-simulasyonu` reposu. Göllerin geçmişi orada bu atlasın su hesabıyla çözüldü (`tools/atlas/gol_tarih.py`,
 `atlas-gol-tarih.md`). Bugünkü yer burada YOK: onu gol.py atlasın kendi göl ve ırmaklarından her koşuda kurar. Yalnız tür ya da resim değişince:
@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import yollar as _Y  # noqa: E402
 from iz import iz  # noqa: E402
 from tur import kutle  # noqa: E402
+from donem import IKLIM, N  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 YER = {"tuz": (10.5, -20.8), "tatli": (9.6, -18.75), "ada": (32.4, -10.8)}                 # geçmişteki göllerin merkezi (enlem, boylam)
@@ -32,7 +33,7 @@ TARIH = {
  "keseli-su-avcisi": ({1: "Tropik tatlı gölde yaşıyordu."}, "Göl hiç kurumadı, evi değişmedi."),
  "ucamayan-dalgic": ({1: "Tropik tatlı gölde yaşıyordu."}, "Göl hiç kurumadığı için uçmadan yaşayabiliyor."),
  "boynuz-kaplumbaga": ({1: "Tropik tatlı gölde yaşıyordu.", 10: "Buzulda en sıcak ay 17 °C'ye indi. Yumurtasını çürüyen saz yığınına gömmeye başladı (tasarım kararı)."}, "Havalar ısındı, yeri değişmedi."),
- "dev-semender": ({1: "Doğudaki ırmakta yaşıyordu, göl henüz yoktu.", 12: "Son buzul gölün çukurunu oydu. Irmağın aşağısı buzsuz kaldı."}, "Buz çekildi, ırmaktan göle girdi."),
+ "dev-semender": ({1: "Doğudaki ırmakta yaşıyordu, göl henüz yoktu.", 12: "Buzul gölün çukurunu oydu. Irmağın aşağısı buzsuz kaldı.", 17: "Son buzulda göl yine buz altında kaldı, ırmağın buzsuz aşağısına çekildi."}, "Buz çekildi, ırmaktan göle girdi."),
  "dev-kugu": ({1: "Yazı kuzeyin beş büyük gölünde, kışı adadaki gölde geçiriyordu.", 5: "Buzulda kuzeyde üç gölü kaldı.", 7: "Buzulda kuzeyde tek gölü kaldı.", 9: "Buzulda göçü bıraktı, yıl boyu adadaki gölde yaşadı (tasarım kararı)."}, "Buzun oyduğu göller açıldı, yazın hepsine dağılıyor.")}
 
 
@@ -43,13 +44,13 @@ def main():
     a = p.parse_args(); K = lambda *x: os.path.join(a.kaynak, *x)
     Z = np.load(os.path.join(BURASI, "tur", "yerler.npz")); sh = tuple(int(x) for x in Z["sh"]); k = Z["kesit"]
     lat = k[3] - (np.arange(sh[0]) + .5) * (k[3] - k[1]) / sh[0]; lon = k[0] + (np.arange(sh[1]) + .5) * (k[2] - k[0]) / sh[1]
-    G = [np.load(os.path.join(a.yer, "f%d_serin.npz" % min(f, 11))) for f in range(1, 13)]
+    G = [np.load(os.path.join(a.yer, "f%d_serin.npz" % min(IKLIM[f], 11))) for f in range(1, N + 1)]
     z = np.load(os.path.join(a.yer, "f12_ilik.npz")); yazlik = [[g["y"], g["x"]] for g in json.loads(str(z["L"])) if 0 < g["donuk"] <= 7]   # bugün kuğunun yavru büyütebildiği göller
     md = open(K("atlas-gorsel-16-gol.md"), encoding="utf-8").read(); L, YR = [], []
     kunye = {s.split("|")[0]: s.rstrip("\n").split("|")[1:] for s in open(K("data", "gol-kunye.txt"), encoding="utf-8") if s[0] != "#" and s.strip()}
     for i, (cins, kural, (tur, cm, px, tah), su) in T.items():
         ad, kun, tarif = re.search(r"## (.+)\n\n`%s` · (.+)\n\n(.+)\n" % re.escape(i), md).groups(); beden, yurt = kun.split(" · ")
-        m, al = np.zeros((12,) + sh, bool), []
+        m, al = np.zeros((N,) + sh, bool), []
         for f, z in enumerate(G):
             ii = np.abs(z["lat"][:, None] - lat).argmin(0); jj = np.abs(z["lon"][:, None] - lon).argmin(0); t = 0
             for n, g in enumerate(json.loads(str(z["L"])), 1):

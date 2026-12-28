@@ -6,8 +6,8 @@
   her hayvan topluluğunun en belirgin türleri, boy (`boy`, tur_kesim.py), besin, av ve düşmanlar (beslenme.py), yaşayış künyesi (tur/kunye.txt).
 - `data/hayvan_tur.png`: bugün aynı yerde kaç tür yaşıyor (paletli, `hayvan.png` ile aynı kesit ve kıyı).
 - `data/deniz_bugun.bin`, `deniz_kara.bin`: deniz türleri (deniz.py). Aşağıdakiler kara türleri:
-- `data/tur_bugun.bin`: 118 yaşayan türün bugünkü yeri; `data/tur/<id>.bin`: bir türün 12 dönemi ve bugünü;
-  `data/tur_kara.bin`: aynı 13 anın karası.
+- `data/tur_bugun.bin`: 118 yaşayan türün bugünkü yeri; `data/tur/<id>.bin`: bir türün 17 dönemi ve bugünü (donem.py);
+  `data/tur_kara.bin`: aynı 18 anın karası.
 
 Maske kodu: satır satır, 0'dan başlayan ardışık uzunluklar; her uzunluk 7 bitlik parçalar (küçük parça önce, 128 = devamı var).
 """
@@ -21,6 +21,7 @@ from beslenme import zincir  # noqa: E402
 from iz import iz  # noqa: E402
 from deniz import deniz  # noqa: E402
 from gol import gol  # noqa: E402
+from donem import N  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 # sınıf: alt sınır (tür), ad, renk; sahibinin onayladığı örnek ekranla aynı
@@ -74,14 +75,14 @@ def kutle(t):
 def main():
     J = json.load(open(os.path.join(BURASI, "tur", "turler.json"), encoding="utf-8"))
     Z = np.load(os.path.join(BURASI, "tur", "yerler.npz")); sh = tuple(int(x) for x in Z["sh"]); n = sh[0] * sh[1]
-    ac = lambda b: np.unpackbits(b)[:13 * n].reshape((13,) + sh).astype(bool)
+    ac = lambda b: np.unpackbits(b)[:(N + 1) * n].reshape((N + 1,) + sh).astype(bool)
     alan = Z["alan"][:, None]; kara = ac(Z["kara"]); kesit = [round(float(x), 4) for x in Z["kesit"]]
     M = {str(k): ac(b) for k, b in zip(Z["kimlik"], Z["yer"])}
     # açılan deniz tabanının iklimi en yakın karadan kopyalandığı için türün yeri orada tek hücrelik çizgilerle bitiyor:
     # yalnız o tabanda 7 × 7 hücrenin çoğunluğu alınır. Alanlar ham maskeden.
     ALAN = {k: [round(float((alan * q).sum()), 1) for q in m] for k, m in M.items()}
-    for f in range(12):
-        taban = kara[f] & ~kara[12]
+    for f in range(N):
+        taban = kara[f] & ~kara[N]
         pk = np.maximum(ndimage.uniform_filter(kara[f].astype(np.float32), 7), 1e-6)
         for m in M.values():
             if (m[f] & taban).any():
@@ -93,8 +94,8 @@ def main():
     lon = K[0] + (np.arange(W2) + .5) * (K[2] - K[0]) / W2; lat = K[3] - (np.arange(H2) + .5) * (K[3] - K[1]) / H2
     x = (lon - kesit[0]) / (kesit[2] - kesit[0]) * sh[1] - .5; y = (kesit[3] - lat) / (kesit[3] - kesit[1]) * sh[0] - .5
     # sayı haritası: ara değer alınır, sonra sınıflanır; kıyı ince haritanın kıyısı, denize en yakın kara hücresi taşar
-    say = np.sum([M[t["id"]][12] for t in yas], 0).astype(np.float32)
-    _, (ii, jj) = ndimage.distance_transform_edt(~kara[12], return_indices=True)
+    say = np.sum([M[t["id"]][N] for t in yas], 0).astype(np.float32)
+    _, (ii, jj) = ndimage.distance_transform_edt(~kara[N], return_indices=True)
     yy, xx = np.meshgrid(y, x, indexing="ij")
     ince = ndimage.map_coordinates(say[ii, jj], [yy, xx], order=1, mode="nearest")
     sinif = (np.digitize(np.round(ince), [a for a, _, _ in SAYI[1:]]) + 1).astype(np.uint8); sinif[top == 0] = 0
@@ -108,8 +109,8 @@ def main():
     kt = top[np.clip(np.round((np.arange(sh[0]) + .5) / sh[0] * H2 - .5).astype(int), 0, H2 - 1)][:, np.clip(np.round((np.arange(sh[1]) + .5) / sh[1] * W2 - .5).astype(int), 0, W2 - 1)]
     topluluk = {}
     for c in HJ["topluluklar"]:
-        wc = alan * ((kt == int(c)) & kara[12]); s = float(wc.sum())
-        p = sorted(((float((wc * M[t["id"]][12]).sum()) ** 2 / max(s, 1e-9) / float((alan * M[t["id"]][12]).sum()), t["id"]) for t in yas), reverse=True)[:4]
+        wc = alan * ((kt == int(c)) & kara[N]); s = float(wc.sum())
+        p = sorted(((float((wc * M[t["id"]][N]).sum()) ** 2 / max(s, 1e-9) / float((alan * M[t["id"]][N]).sum()), t["id"]) for t in yas), reverse=True)[:4]
         topluluk[c] = [k for v, k in p if c != "11" and v >= 0.005]
     KUN = kunye(); assert set(KUN) == {t["id"] for t in J["turler"]}
     T = []; BOY = json.load(open(os.path.join(BURASI, "tur", "boy.json")))
@@ -119,7 +120,7 @@ def main():
         T.append({**{k: v for k, v in t.items() if k not in ("kutle", "alan", "alan_yazi")}, "kg": round(kg, 2), "kisa": kisa,
                   "alanlar": ALAN[t["id"]], "boy": BOY[t["id"]], "kunye": KUN[t["id"]], **dict(zip(("besin", "av", "dusman"), ZIN[t["id"]]))})
         b = b"".join(kodla(q) for q in m); open(os.path.join(_Y.DATA, "tur", t["id"] + ".bin"), "wb").write(b)
-    b = b"".join(kodla(M[t["id"]][12]) for t in yas); open(os.path.join(_Y.DATA, "tur_bugun.bin"), "wb").write(b)
+    b = b"".join(kodla(M[t["id"]][N]) for t in yas); open(os.path.join(_Y.DATA, "tur_bugun.bin"), "wb").write(b)
     # denetim: kod geri çözülünce sayı haritası aynı çıkmalı
     p = 0; g = np.zeros(n, int)
     for _ in yas:

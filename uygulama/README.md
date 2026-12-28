@@ -1,6 +1,6 @@
 # Uygulama (PWA)
 
-Telefona kurulan, koyu temalı atlas. Dosyalar: `index.html`, `app.js`, `hayvan.js`, gök kipi (`gok.js`, `gok_hesap.js`,
+Telefona kurulan, koyu temalı atlas. Dosyalar: `index.html`, `app.js`, `hayvan.js`, `insan.js`, gök kipi (`gok.js`, `gok_hesap.js`,
 `uzay.js`, `arazi.js`, `arazi_tur.js`, `arazi_doku.js`, `tutulma.js`, `gok.css`), `style.css`, `sw.js` (önbellek ve çevrimdışı),
 `manifest.webmanifest`, `icons/`, tarayıcı testi `uygulama/test/uygulama_test.js`. Veriyi kökteki `data/`'dan okur; Cloudflare'e
 `yayinla.sh` ile `site/` kümesi olarak gider (kök `README.md`). Üçüncü taraf kodu ve lisansları: `UCUNCU_TARAF.md`.
@@ -67,6 +67,9 @@ arkasında kalmasın; koyu mod".
   hayvanda çerçeve daralır). Altında künye (`kunye`: on satır, iki ölçek), kapalı "Görünüşü" ve besin zinciri (`besin`; av ve düşman resmine dokununca onun sayfası). Atlas, yerlerin hesaplandığı
   günden beri değiştiyse lejantta, kartta ve sayfada "yerleri eski" yazar (`iz`, `eskiNot`; `uretim/hayvan/iz.py` ile aynı kalmalı). Geri tuşu: levha, hayvan
   sayfaları, ayrıntı, göç haritası, ölçüm, seçim.
+- **İnsan** (28 Aralık; `insan.js`): kadranda Ulaşım'dan önce. Paletli harita (`insan.png`), lejant süzgeci; balonda 100 km²'ye düşen kişi ya da boşluğun
+  nedeni, öbür katmanların kartında "Yaşam" altında tek satır. Sayfası hayvan sayfalarının levhasında (`hvAc("insan")`): silüet, dört sayı, künye, geçmişi.
+- **Dönem çubuğu** 17 dönem ve bugün için iki satır (10 sütun). Dönem sayısı `hayvan.js` `BUGUN`, `tur.json` `zaman` ile aynı olmalı.
 - **Deniz hayvanları** (26 Aralık; `hayvan.js` `denizde`, `denizYaz`, `denizSatir`, `denizGoc`): ayrı ızgara (`tur.json` `denizler`). Hayvan
   katmanında denize dokununca balonda sayı ve üç resim, kartta türler ve balık sürüleri; öbür katmanlarda deniz kartında tek satır. Listede "Deniz"
   süzgeci. Göç haritasında gölgelendirici `uKat` 3: kara koyu zemin, deniz sınıfları boyanır, hesap
@@ -109,6 +112,7 @@ arkasında kalmasın; koyu mod".
 | Dolaşım (rüzgâr, deniz sıcaklığı, akıntılar) | `dolasim.png`, `atlas.json` | `uretim/iklim/` |
 | Yeryüzü: Yükseklik, Levhalar, Kaya, Görünüm | `tektonik.json`, `levha.png`, `blok.png`, `taban_yasi.png`, `tektonik_gecmis.json` (geç yüklenir), `derinlik.png`, `kaya*.png`, `kaya.json`, `gorunum*` | `uretim/tektonik/`, `uretim/kaya/`, `uretim/gorunum/` |
 | Yaşam: Bitki, Toprak, Tarım, Hayvanlar | `bitki*`, `toprak*`, `tarim*`, `hayvan*`, `tur.json`, `tur_*.bin`, `deniz_*.bin`, `tur/` | `uretim/bitki/` ... `uretim/hayvan/` |
+| İnsan | `insan.json`, `insan.png`, `insan_veri.png` | `uretim/insan/` |
 | Yeryüzü: Maden (İller, Yataklar, Damarlar) | `maden.json`, `maden.png`, `maden_genel.png`, `maden_veri.png` | `uretim/maden/` |
 | Yeryüzü: Tehlike (Birleşik; Yer, Su, Hava grupları) | `tehlike.json`, `tehlike_<ad>.png` (11), `tehlike_veri.png`, `tehlike_veri2.png`; Su > Yatak: `tehlike_yatak.json` (nehir noktası başına sınıf ve neden, `n.y`; çizim `nehirCiz`, `uYat`), `tehlike_yatak.png` (boş zemin) | `uretim/tehlike/` |
 | İnsan: Ulaşım (rota, geçilebilirlik, doğal koridorlar; araç kartta, ay cetvelde) | `ulasim.json`, `ulasim_a.png`, `ulasim_b.png`, `ulasim_c.png`, `ulasim_koridor.png`, `ulasim_nehir.json` (tekne için nehir ağı); deniz için dolaşım verisi, nehir eğrileri için `su.json` | `uretim/ulasim/` |
@@ -188,5 +192,5 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
 rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım, yatak değiştirme riski,
-gök kipi ve tutulma yolu, hayvanlar: 131 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+gök kipi ve tutulma yolu, hayvanlar, insan: 135 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

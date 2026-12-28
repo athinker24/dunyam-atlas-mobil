@@ -1,7 +1,7 @@
 # Dünyam Atlası
 
 Kurgusal bir gezegenin (Dünyam) telefona kurulan atlası ve onu üreten hesap zinciri: iklim (12 aylık sıcaklık ve yağış,
-Köppen), levha tektoniği, buzul geçmişi, göl ve nehirler, kaya, bitki örtüsü, toprak, tarım, hayvanlar (dünyanın kendi kara, deniz ve göl türleri), maden
+Köppen), levha tektoniği, buzul geçmişi, göl ve nehirler, kaya, bitki örtüsü, toprak, tarım, hayvanlar (dünyanın kendi kara, deniz ve göl türleri), insan, maden
 yatakları, doğal tehlikeler, ulaşım, üç aylı gökyüzü. Yanında aynı arayüzle gerçek veriden bir Gerçek Dünya atlası; orada bir noktadan uydu
 görüntülü 3B arazi, gök ve fotoğraflarla çevreye bakılabilir ("Buradan bak").
 
@@ -12,7 +12,7 @@ görüntülü 3B arazi, gök ve fotoğraflarla çevreye bakılabilir ("Buradan b
 | `uygulama/` | telefona kurulan uygulama (PWA) | `uygulama/README.md` |
 | `data/` | uygulamanın okuduğu veri; yalnız üreticiler yazar | |
 | `girdi/` | sahibin girdileri: dünya parametreleri, akıntılar, arazi, tektonik paket | `girdi/tektonik/PAKET.md`, `tarih.json` |
-| `uretim/<katman>/` | üreticiler: `iklim`, `tektonik`, `buzul`, `su`, `kaya`, `bitki`, `toprak`, `tarim`, `hayvan`, `maden`, `tehlike`, `ulasim`, `gok`, `gorunum`, `ortak` | her klasörün `README.md`'si |
+| `uretim/<katman>/` | üreticiler: `iklim`, `tektonik`, `buzul`, `su`, `kaya`, `bitki`, `toprak`, `tarim`, `hayvan`, `insan`, `maden`, `tehlike`, `ulasim`, `gok`, `gorunum`, `ortak` | her klasörün `README.md`'si |
 | `gercek/` | Gerçek Dünya atlası | `gercek/README.md` |
 | `belge/` | araştırma belgeleri ve geçmiş arşivi | |
 

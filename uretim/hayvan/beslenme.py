@@ -8,6 +8,8 @@ yaşıyor (bugünün maskeleri), beden ölçüsü uyuyor mu. Ölçü sınırlar�
   https://www.nature.com/articles/46266
 Yırtıcıların birbirini öldürmesi ve leş paylaşımı hesapta yok. Yetişkini fazla iri olan avın yalnız yavrusu yazılır.
 """
+from donem import N
+
 # avcı biçimi: yetişkin avın alt ve üst sınırı, yavrusu alınan avın üst sınırı (avcının kütlesinin katı)
 BICIM = dict(tek=(.1, 2, 8), suru=(.1, 4, 12), kucuk=(.05, .45, 1.2), kartal=(.1, 1, 3.5), kosucu=(.05, 1, 3), timsah=(.05, 1, 2), varan=(.01, .3, 1.5), yilan=(.02, .25, .25))
 # avın bulunduğu yer ve avcının eriştiği yer: k düz yer, d dik yamaç, a ağaç, s su, y yuva ve kovuk, h uçan kuş, m kıyı kolonisi, z zırhlı, n mangrov kökleri (timsah giremez)
@@ -51,10 +53,10 @@ EN_AZ = .08      # ortak yer, avcının ya da avın yerinin en az bu payı (VARS
 
 
 def zincir(T, M, alan):
-    """T: turler.json kayıtları + kg, M: id -> 13 maske, alan: hücre alanı. id -> [besin, avlar, düşmanlar (avcıda None)]; av [kimlik, yavrusu mu], en çok karşılaşılan önce"""
-    son = {t["id"]: t["sondu"] - 2 if t["sondu"] else 12 for t in T}; KG = {t["id"]: t["kg"] for t in T}; o = {i: [BESIN[i], [], []] for i in KG}
+    """T: turler.json kayıtları + kg, M: id -> 18 maske (donem.py), alan: hücre alanı. id -> [besin, avlar, düşmanlar (avcıda None)]; av [kimlik, yavrusu mu], en çok karşılaşılan önce"""
+    son = {t["id"]: t["sondu"] - 2 if t["sondu"] else N for t in T}; KG = {t["id"]: t["kg"] for t in T}; o = {i: [BESIN[i], [], []] for i in KG}
     av, dus = {i: [] for i in KG}, {i: [] for i in KG}
-    A = {(i, f): float((alan * M[i][f]).sum()) for i in KG for f in {12, *son.values()}}
+    A = {(i, f): float((alan * M[i][f]).sum()) for i in KG for f in {N, *son.values()}}
     for c, (b, er) in AVCI.items():
         alt, ust, yavru = (x * KG[c] for x in BICIM[b])
         for p in KG:
