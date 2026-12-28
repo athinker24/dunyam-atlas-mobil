@@ -1,6 +1,6 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 26 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
+Son güncelleme: 28 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık, §9 23-25 Aralık, §10 23-26 Aralık).
 
 ## Yayında (main) özeti
@@ -30,6 +30,7 @@ Son güncelleme: 26 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   fotoğraflar. Keskin görüntü sahibin kendi Esri anahtarıyla; anahtar telefonda durur, her adreste ayrı girilir, en çok bir yıl geçerli.
   `gercek/README.md` → "Buradan bak".
 - `sw.js` `AD` v49; uygulama testi 131/131.
+- **Dalda, yayında değil** (`kart-gecis`, 28 Aralık): balondan ayrıntı kartına takılmasız geçiş, iki atlasta; test 132/132.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler

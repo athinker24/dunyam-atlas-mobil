@@ -2506,7 +2506,7 @@ function baslat(J, resimler){
   const isler2 = []; let isZ = null;
   function isEkle(gen, on){ on ? isler2.unshift(gen) : isler2.push(gen); if(!isZ) isZ = setTimeout(isDon, 0); }
   function isDon(){ isZ = null; if(document.body.classList.contains("gokte")){ isZ = setTimeout(isDon, 400); return; }   // gök açıkken bekler: takılma yapıyordu
-    const t0 = performance.now();
+    const t0 = performance.now(); if(t0 < sakin){ isZ = setTimeout(isDon, sakin - t0); return; }   // ayrıntı levhası kayarken bekler
     while(isler2.length && performance.now() - t0 < 10){ let r; try{ r = isler2[0].next(); }catch(e){ console.error(e); r = {done: true}; } if(r.done) isler2.shift(); }
     if(isler2.length) isZ = setTimeout(isDon, 0); }
   // Görseli 8 bitlik diziye çevirir: tur "kat" = renk -> sınıf indeksi + palet (saydam 0), "kar" = R kanalı.
@@ -3323,7 +3323,7 @@ function baslat(J, resimler){
     halka.hidden = false; halka.classList.toggle("ince", !!ince);
     const v = noktaOzet(); cagriI.style.background = v.renk || "#888"; cagriB.textContent = v.bas; cagriS.textContent = v.alt;
     cagriI.hidden = !!v.dizi; { const z = $("#hv-dizi"); if(z.innerHTML !== (v.dizi || "")) z.innerHTML = v.dizi || ""; z.hidden = !v.dizi; }
-    cagri.hidden = false; cagriBoy = [cagri.offsetWidth, cagri.offsetHeight]; cagriYerlestir(); }
+    cagri.hidden = false; cagriBoy = [cagri.offsetWidth, cagri.offsetHeight]; cagriYerlestir(); hazirla(); }
   // her çizimde: balon noktaya oturur (yalnız transform; düzen hesabı yok)
   function cagriYerlestir(){
     if(sec === null) return;
@@ -3341,7 +3341,9 @@ function baslat(J, resimler){
 
   /* --- seçim --- */
   function sec_(i, n){ sec = i; secN = n; cagriYaz(true); if(dDurak){ hvYol = []; detayYaz(); detayIc.classList.remove("tazele"); void detayIc.offsetWidth; detayIc.classList.add("tazele"); } gecmisIt(); ciz(); }
-  function secimYenile(){ if(sec === null) return; cagriYaz(); if(dDurak && !hvYol.length) detayYaz(); }
+  function secimYenile(){ if(sec === null) return; cagriYaz(); if(!dDurak || hvYol.length) return;
+    const kalan = sakin - performance.now(); clearTimeout(yenileZ);   // levha kayarken yeniden yazılmaz, sonuna bırakılır
+    if(kalan > 0) yenileZ = setTimeout(secimYenile, kalan + 20); else detayYaz(); }
   function secimKapat(){ sec = null; secN = null; cagri.hidden = true; halka.hidden = true; if(dDurak) detayKapat(); ciz(); }
 
   /* Ozet cumlesi: kartin sayilarindan kurallarla, sinif basina elle yazilmaz
@@ -3560,21 +3562,33 @@ function baslat(J, resimler){
      Yatay kısa ekranda sağda yan panel. --- */
   const detay = $("#detay"), detayIc = $("#detay-ic");
   let dDurak = null, dY = 0;
+  /* Takılmasız açılış (28 Aralık): içerik balona basılınca değil, balon göründükten sonra boşta yazılır; levha
+     ekranın altında düzenlenmiş ve boyanmış bekler (.hazir). Basınca kalan iş yalnız kaymadır. Ölçü (CPU x4):
+     basıştan ilk kareye 90-170 ms donma vardı, kayma sırasında görsel çözümü 270 ms daha ekliyordu.
+     sakin: kayma bitene kadar iş kuyruğu ve kart yenilemesi bekler. */
+  const KAYMA = 420; let sakin = 0, yenileZ = 0, hazirZ = 0, hazirK = null;
+  const hazirAnahtar = () => [sec, secN && secN.lon, secN && secN.lat, katman, donem, JSON.stringify(ayar)].join("|");
+  function hazirla(){ hazirK = null; clearTimeout(hazirZ); if(dDurak) return; hazirZ = setTimeout(hazirYaz, 160); }
+  function hazirYaz(){ if(sec === null || dDurak) return;
+    if(ptr.size || performance.now() < sakin || harekette()){ hazirZ = setTimeout(hazirYaz, 120); return; }
+    hvYol = []; detayYaz(); detay.inert = true; detay.classList.add("hazir"); }
+  function detayGoster(){ clearTimeout(hazirZ); detay.hidden = false; detay.inert = false; }
+  function detayGizle(){ detay.hidden = true; detay.inert = true; }
   const yanEkran = () => matchMedia("(orientation:landscape) and (max-height:520px)").matches;
   const dYari = () => Math.round(innerHeight*0.56);
   function dKonum(y, anim){ dY = y; detay.style.transition = anim ? "" : "none"; detay.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; }
   // hayvan sayfaları (hayvan.js) ayrıntı levhasında üst üste açılır: "*" bütün hayvanlar, yoksa türün kimliği
   let hvYol = [];
-  function hvYaz(){ const s = hvYol[hvYol.length-1]; $("#detay-olc").hidden = !!s; if(!s) return false; detayIc.innerHTML = s.ad === "*" ? HV.dizin() : HV.tur(s.ad);
+  function hvYaz(){ const s = hvYol[hvYol.length-1]; $("#detay-olc").hidden = !!s; if(!s) return false; hazirK = null; detayIc.innerHTML = s.ad === "*" ? HV.dizin() : HV.tur(s.ad);
     if(s.ara || s.suz){ $("#hv-ara").value = s.ara || ""; if(s.suz) for(const b of detayIc.querySelectorAll("[data-hvsuz]")) b.setAttribute("aria-checked", String(b.dataset.hvsuz === s.suz)); HV.suz(detayIc); }
     if(s.ad !== "*") HV.kucukHarita(detayIc, s.ad); detayIc.scrollTop = s.ust || 0; return true; }
   let hvUst = 0;
   const hvSakla = () => { const s = hvYol[hvYol.length-1], a = $("#hv-ara"); if(!s) hvUst = detayIc.scrollTop; else { s.ust = detayIc.scrollTop; if(a){ s.ara = a.value; s.suz = detayIc.querySelector('[data-hvsuz][aria-checked="true"]').dataset.hvsuz; } } };
   function hvAc(ad){ const l = acikLevha(); if(l) levhaKapat(l, false);
-    if(dDurak) hvSakla(); hvYol.push({ad}); if(!dDurak){ detay.hidden = false; if(!yanEkran()) dKonum(detay.offsetHeight + 40, false); detay.getBoundingClientRect(); }
-    hvYaz(); detayDurak("tam"); cagriYerlestir(); gecmisIt(); }
+    if(dDurak) hvSakla(); hvYol.push({ad}); const yeni = !dDurak; if(yeni){ detayGoster(); if(!yanEkran()) dKonum(detay.offsetHeight + 40, false); }
+    hvYaz(); if(yeni){ detay.getBoundingClientRect(); sakin = performance.now() + KAYMA; } detayDurak("tam"); cagriYerlestir(); gecmisIt(); }
   function hvGeri(){ hvYol.pop(); if(hvYol.length) hvYaz(); else if(sec === null) detayKapat(); else { detayYaz(); detayIc.scrollTop = hvUst; } }
-  function detayYaz(){ if(hvYaz()) return; const ust = detayIc.scrollTop;
+  function detayYaz(){ if(hvYaz()) return; hazirK = hazirAnahtar(); const ust = detayIc.scrollTop;
     detayIc.innerHTML = D.land[sec] ? karaDetay() : denizDetay();
     (detayIc.querySelector(".hv-yer") || detayIc.querySelector(".d-bas")).insertAdjacentHTML("afterend", `<button class="gok-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Buradan göğe bak<small>üç ay, gece ve gündüz</small></button><button class="gok-buradan tut-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.6" cy="10.6" r="6"/></svg>Tutulma yolları<small>gölge haritada</small></button>`);
     detayIc.scrollTop = ust; }
@@ -3586,14 +3600,14 @@ function baslat(J, resimler){
     yerOlc(); }
   function detayAc(){ if(sec === null) return; hvYol = [];
     for(const l of levhalar) if(!l.hidden) levhaKapat(l, false);
-    const yeni = !dDurak; detay.hidden = false;
+    const yeni = !dDurak; detayGoster();
     if(yeni && !yanEkran()) dKonum(detay.offsetHeight + 40, false);
-    detayYaz(); detay.getBoundingClientRect();
-    if(yeni){ detay.classList.remove("giris"); void detay.offsetWidth; detay.classList.add("giris"); }
-    detayDurak("yari"); cagriYerlestir(); noktayiGoster(); gecmisIt(); }
+    if(!yeni || hazirK !== hazirAnahtar()) detayYaz();
+    if(yeni){ $("#detay-olc").hidden = false; detay.getBoundingClientRect(); sakin = performance.now() + KAYMA; }
+    detayDurak("yari"); cagriYerlestir(); noktayiGoster(yeni ? KAYMA : 220); gecmisIt(); }
   function detayKapat(anim = true){ if(!dDurak) return; dDurak = null; hvYol = []; delete detay.dataset.durak;
-    if(yanEkran() || !anim){ detay.hidden = true; } else { dKonum(detay.offsetHeight + 40, true); setTimeout(() => { if(!dDurak) detay.hidden = true; }, 260); }
-    yerOlc(); cagriYerlestir(); }
+    if(yanEkran() || !anim) detayGizle(); else { dKonum(detay.offsetHeight + 40, true); sakin = performance.now() + KAYMA; setTimeout(() => { if(!dDurak) detayGizle(); }, KAYMA); }
+    yerOlc(); cagriYerlestir(); hazirla(); }
   $("#detay-kapat").addEventListener("click", () => detayKapat());
   { let bas = null, tasindi = false, sonY = 0, sonT = 0, hiz = 0;
     detay.addEventListener("pointerdown", e => { if(yanEkran() || e.target.closest("button, .klim-svg, summary")) return;
@@ -3668,9 +3682,9 @@ function baslat(J, resimler){
   function yakinlasGecis(px, py, f){ const o1 = Math.max(sigOlcek*0.7, Math.min(sigOlcek*48, olcek*f)); gec(0, 0, o1, {x: px, y: py}); }
   function kitayaDon(){ const k = {ox, oy, olcek}; sigdir(); const h = {ox, oy, olcek}; ox = k.ox; oy = k.oy; olcek = k.olcek; gec(h.ox, h.oy, h.olcek); }
   // seçili nokta serbest alanın dışında kaldıysa ortasına kaydır
-  function noktayiGoster(){ if(sec === null) return; const n = secN || hucreMerkez(sec), g = gorunen(), x = ekranX(n.lon), y = ekranY(n.lat);
+  function noktayiGoster(sure){ if(sec === null) return; const n = secN || hucreMerkez(sec), g = gorunen(), x = ekranX(n.lon), y = ekranY(n.lat);
     const pay = 40; if(x > pay && x < g.w - pay && y > g.ust + pay + cagriBoy[1] && y < g.alt - pay) return;
-    gec(ox + (g.w/2 - x), oy + ((g.ust + g.alt)/2 - y), olcek); }
+    gec(ox + (g.w/2 - x), oy + ((g.ust + g.alt)/2 - y), olcek, null, sure); }
   // her çizimden sonra: balon, kıtaya dön düğmesi
   const ortala = $("#ortala"); let ortalaGor = false;
   function cerceveDegisti(){ cagriYerlestir();
@@ -4003,7 +4017,7 @@ function baslat(J, resimler){
       isle("tarim|tarim_veri|s", resimler.tarimSistem), isle("tarim|tarim_veri|e", resimler.tarimEkin), isle("tarim|tarim_yagmur_veri|e", resimler.tarimYagmurEkin),
 
       ...[0,1,2,3,4,5,6,7,8,9,10,11].flatMap(m => [() => gorAl("sicaklik", m), () => gorAl("yagis", m)]),
-      () => veriGorsel("bitki_veri"), () => veriGorsel("toprak_veri"), () => GR && veriGorsel("gorunum_veri"), () => KY && veriGorsel("kaya_veri"), () => MD && veriGorsel("maden_veri"), () => TR && veriGorsel(tarimRes()[1]), () => veriGorsel("hayvan_veri")];
+      () => veriGorsel("bitki_veri"), () => veriGorsel("toprak_veri"), () => GR && veriGorsel("gorunum_veri"), () => KY && veriGorsel("kaya_veri"), () => MD && veriGorsel("maden_veri"), () => TH && veriGorsel("tehlike_veri"), () => TH && veriGorsel("tehlike_veri2"), () => TR && veriGorsel(tarimRes()[1]), () => veriGorsel("hayvan_veri")];
     const bosta = window.requestIdleCallback || (f => setTimeout(() => f({timeRemaining: () => 8}), 60));
     const adim = dl => { while(isler.length && dl.timeRemaining() > 4){ try{ isler.shift()(); }catch(_){} } if(isler.length) bosta(adim); };
     setTimeout(() => bosta(adim), 600); }

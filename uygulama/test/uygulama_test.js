@@ -120,7 +120,11 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const cg = await p.evaluate(() => ({ acik: !document.querySelector("#cagri").hidden, halka: !document.querySelector("#halka").hidden,
           t: document.querySelector("#cagri").textContent, sec: window.__atlas.durum().sec }));
         denetle("karaya dokununca halka ve cagri, acik katmanin degeri", cg.acik && cg.halka && /°C/.test(cg.t) && cg.sec !== null, cg.t.trim().slice(0, 60));
+        // takilmasiz acilis (28 Aralik): icerik basmadan once hazir, basinca yeniden yazilmaz
+        const hz = await p.waitForFunction(() => { const d = document.querySelector("#detay"), b = document.querySelector("#detay-ic .d-bas"); return d.hidden && d.inert && d.classList.contains("hazir") && b && (b.dataset.iz = "1"); }, null, { timeout: 4000 }).then(() => true, () => false);
         await p.tap("#cagri .c-yazi"); await bekle(600);
+        const iz = await p.evaluate(() => { const d = document.querySelector("#detay"); return { ayni: document.querySelector("#detay-ic .d-bas").dataset.iz === "1", acik: !d.hidden && !d.inert }; });
+        denetle("ayrinti balona basmadan once hazir, basinca yeniden kurulmuyor", hz && iz.ayni && iz.acik, `${hz} ${JSON.stringify(iz)}`);
         const dt = await p.evaluate(() => ({ d: window.__atlas.durum().detay, ic: document.querySelector("#detay-ic").textContent, klim: !!document.querySelector("#detay .klimagram"),
           ust: document.querySelector("#detay").getBoundingClientRect().top, h: innerHeight }));
         denetle("cagriya dokununca ayrinti yarida, klimagram ve bolumler", dt.d === "yari" && dt.klim && /İklim/.test(dt.ic) && /Yaşam/.test(dt.ic) && dt.ust > dt.h * 0.3, `${dt.d} ust ${Math.round(dt.ust)}`);
