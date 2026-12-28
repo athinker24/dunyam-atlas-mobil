@@ -1063,6 +1063,29 @@ const RENK = async () => { const A = window.__atlas, a = [];
       { const [x, y] = await nokta(10, 48); await p.touchscreen.tap(x, y); await bekle(900); await p.evaluate(() => document.querySelector("#cagri").querySelector("button, #cagri-ac, div").click()); await bekle(900); }
       const ik = await p.evaluate(() => { const k = [...document.querySelectorAll("#detay-ic .kalem")].find(e => /^İnsan/.test(e.textContent.trim())); return k ? k.textContent.trim() : ""; });
       denetle("insan: baska katmandaki kartin Yasam bolumunde satiri var", /100 km²'de 3 kişi/.test(ik), ik);
+      {
+      // On halk (28 Aralik): numaralar haritayla kayar, dokununca sayfa; numaranin ustunden kaydirma sayfa acmaz; baska katmanda gizli
+      const hg = await p.evaluate(() => document.querySelector("#halklar").hidden);
+      await p.evaluate(() => { const k = document.querySelector("#detay-kapat"); if(window.__atlas.durum().detay) k.click(); }); await bekle(500);
+      await p.evaluate(() => [...document.querySelectorAll("#kadran button")].find(b => b.textContent === "İnsan").click()); await bekle(700); await p.keyboard.press("0"); await bekle(1200);
+      const HM = await p.evaluate(async () => (await (await fetch("data/insan.json")).json()).halklar.map(h => [h.n, h.m]));
+      const uzak = async () => { const y = await p.evaluate(() => [...document.querySelectorAll("#halklar b")].map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width/2, r.y + r.height/2]; })); let e = 0; for (let i = 0; i < HM.length; i++) { const n = await nokta(...HM[i][1]); e = Math.max(e, Math.hypot(n[0] - y[i][0], n[1] - y[i][1])); } return [y.length, +e.toFixed(1)]; };
+      const u1 = await uzak(), hs = [];
+      { const [x, y] = await nokta(...HM[1][1]); await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + 30, y - 20, { steps: 4 }); await bekle(120); await p.mouse.move(x + 60, y - 40, { steps: 4 }); await bekle(120); await p.mouse.up(); await bekle(900); }
+      const u2 = await uzak(), ka = await p.evaluate(() => !!window.__atlas.durum().detay); await p.keyboard.press("0"); await bekle(1200);
+      for (const [n, m] of HM) { const [x, y] = await nokta(...m); await p.touchscreen.tap(x, y); await bekle(450);
+        hs.push(await p.evaluate(async n => { const k = document.querySelector("#detay-ic"), r = k.querySelector(".hv-res"); if(r) await r.decode().catch(() => {}); const y = [...k.querySelectorAll(".hv-g img")]; for (const i of y) { i.loading = "eager"; await i.decode().catch(() => {}); }
+          return !!r && r.src.endsWith(`/halk/${n}.webp`) && r.naturalWidth === 864 && new RegExp(` ${n} numara`).test(k.textContent) && y.every(i => i.naturalWidth === 240) && !/undefined|NaN|null|[\u2013\u2014]/.test(k.textContent); }, n));
+        if (n < 10) { await p.evaluate(() => document.querySelector(".hv-geri").click()); await bekle(380); } }
+      await p.evaluate(() => document.querySelector("[data-insanharita]").click()); await bekle(900);
+      const hh = await p.evaluate(m => { const r = document.querySelectorAll("#halklar b")[9].getBoundingClientRect(); return { x: Math.abs(r.x + r.width/2 - innerWidth/2), kapali: !window.__atlas.durum().detay }; });
+      denetle("halklar: on numara merkezinde ve haritayla kayar, ustunden kaydirma sayfa acmaz, baska katmanda gizli", hg && u1[0] === 10 && u1[1] < 1.5 && u2[1] < 1.5 && !ka, JSON.stringify([hg, u1, u2, ka]));
+      denetle("halklar: dokununca on sayfa da resmi ve komsulariyla acilir, haritada goster numarayi ortalar", hs.length === 10 && hs.every(Boolean) && hh.x < 3 && hh.kapali, JSON.stringify([hs, hh]));
+      await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500); await p.evaluate(() => document.querySelector("#katman-levha [data-hv=insan]").click()); await bekle(600);
+      const hl = await p.evaluate(() => { const f = [...document.querySelectorAll('#detay-ic figure[data-hv^="halk-"]')]; f[8] && f[8].click(); return f.length; }); await bekle(500);
+      const h9 = await p.evaluate(() => { const b = document.querySelector("#detay-ic h3").textContent; document.querySelector(".hv-geri").click(); return b; }); await bekle(400);
+      denetle("halklar: insan sayfasinda on kucuk resim, sayfasi acilir, geri insana doner", hl === 10 && h9 === "Uzak kuzey" && await p.evaluate(() => document.querySelector("#detay-ic h3").textContent) === "İnsan", JSON.stringify([hl, h9]));
+      }
     }
 
     // cevrimdisi: service worker her seyi onbellege almis olmali

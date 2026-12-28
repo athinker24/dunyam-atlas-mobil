@@ -6,6 +6,7 @@ haritaya koy"). 1,65 milyon kişi, 22,2 milyon km², karanın %68'i.
 | dosya | ne |
 |---|---|
 | `insan.py` | `data/insan.png` (sınıflı harita), `insan_veri.png` (kartın okuduğu yoğunluk ve boşluğun nedeni), `insan.json` (sayılar, künye, geçmiş). ~5 sn, sonra `ortak/sade.py` |
+| `halk.py` | on halkın görünüşü, merkezi ve yurdu; `insan.py` okur. `halk.py <tür reposu>` resimleri yeniler: `data/halk/<no>.webp`, `<no>-k.webp` |
 | `kaynak.npz`, `kaynak.json` | tür reposundan alınan yer, nüfus ve atlasın izi (izlenir). `insan.py --kaynak <repo>` yeniler, yalnız oradaki hesap değişince |
 
 Hesap sahibin `goc-ve-evrim-simulasyonu` reposunda, bu atlasın iklimi, suyu, bitkisi ve hayvanlarıyla yapıldı: `insan-03..49` belgeleri,
@@ -19,4 +20,8 @@ Hesap sahibin `goc-ve-evrim-simulasyonu` reposunda, bu atlasın iklimi, suyu, bi
   100 km'lik adım. Balık, deniz ürünü ve tarım hesapta yok: kıyılar olduğundan seyrek.
 - **Eskime:** atlasın iklimi, bitkisi ya da arazisi değişirse uygulama "yeri eski" yazar (`uretim/hayvan/iz.py` ile aynı iz).
   `kaynak.json`'daki `iz` elle değiştirilmez.
-- Haritada kart açılmaz; insanın resmi yok, silüet kullanılır.
+- **On halk** (28 Aralık; kararlar tür reposunda `insan-51-halklar.md`): haritada numara, dokununca sayfası. Hepsi tek tür, sınır yok, yazılanlar
+  ortalama; görünüşten zekâ ya da karakter farkı çıkarılmaz. Tenin sırası morötesinden, bedenin yönü sıcaklıktan; tonlar, sayılar, saç, yüz,
+  göz oranları, kıl ve 60 bin yıllık ayrılık VARSAYIM. Nüfus: herkes en yakın merkeze sayılır, bu yüzden yaklaşık. Çizimlerdeki sade örtü
+  karşılaştırma içindir, gerçek giysi değil. Adlar geçici. "Boyu" görünümü bilerek yok: tek silüet beden farkını göstermiyor.
+- Haritada kart açılmaz; insanın genel sayfasında silüet, halkların sayfasında çizim var.

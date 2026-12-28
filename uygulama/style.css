@@ -580,3 +580,12 @@ button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,2
 .hv-b+.hv-yz{margin-top:0}
 .hv-yz+.hv-g{margin-top:10px}
 body.goc #hud-olcek,body.goc #hud-ad::after{display:none}
+/* insanın on halkı (insan.js, 28 Aralık): haritadaki numaralar (app.js halkCiz) ve sayfaları */
+#halklar{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#halklar b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#0c1822;font:700 14px var(--sans);box-shadow:0 0 0 2px #0c1822,0 3px 10px rgba(0,0,0,.4);will-change:transform}
+.hv-res.hl{aspect-ratio:3/4}
+.hl-n{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;margin-right:6px;border-radius:10px;background:var(--yazi);color:var(--zemin);font:700 11px var(--sans)}
+.hl-t{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:7px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.hl-s{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:4px 0 8px;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+.hl-a{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:13px;color:var(--yazi)}
+.hl-a i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}

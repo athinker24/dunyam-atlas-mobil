@@ -35,9 +35,10 @@ Son güncelleme: 28 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 ## Açık işler
 
 - **`insan-cagi` dalı, yayına girmedi** (28 Aralık; sahibi: "Onaylıyorum, tarihleri kaydır ve insanı haritaya koy"): hayvan tarihi 17 dönem oldu,
-  5,65 milyon yıl önceden başlar, bugün insanın çağı; İnsan katmanı ve sayfası (`uretim/insan/README.md`). `sw.js` `AD` v50, test 135. Sahibi
+  5,65 milyon yıl önceden başlar, bugün insanın çağı; İnsan katmanı ve sayfası (`uretim/insan/README.md`). On halk
+  haritada numarayla, her birinin çizimi ve sayfası (sahibi: "Onaylıyorum, dala ekle"). `sw.js` `AD` v51, test 138. Sahibi
   "main'e al" deyince girer; o zaman yukarıdaki özet ("12 dönemlik", v49, 131) güncellenir.
-- **İstenirse:** insanın resmi, bölgelere göre dış görünüş, atasının ve orman insansısının haritası.
+- **İstenirse:** halk adlarının kesinleşmesi (şimdikiler geçici), gerçek giyim, insanın atasının ve orman insansısının haritası.
 - **Rota kıyı yerine dağdan geçiyor** (21 Aralık; sahibi: "Buna sonra bakarız"). Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
   10 km/gün (orman 0,3 × 2/3), açık yayla eğimle bile 20-30 km/gün (2-12°D, 33-41°K ölçüldü). Seçenekler: yağışlı ay
   cezasını kapalı örtüde uygulamamak (kıyı ormanı 15 km/gün) ya da orman çarpanını yükseltmek (kaynaksız VARSAYIM); ikisi

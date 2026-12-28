@@ -1275,11 +1275,20 @@ function baslat(J, resimler){
       olcCiz(); if(tut && tutAcik) tut.ciz();
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
       kaplamaCiz();
-      cerceveDegisti();
+      cerceveDegisti(); halkCiz();
     } else if(ayrSeritGerek()){ if(ayrSerit()){ haritaCiz(); if(ince && secN) buyutecCiz(secN); } }
     parcacik.adim();
     requestAnimationFrame(kare);
   }
+
+  /* insanın on halkı: İnsan haritasında numaralar. Dokunuşu harita yakalar (birak → halkAl), kaydırma ve yakınlaştırma
+     numaranın üstünden de başlar; numaraya dokununca halkın sayfası açılır. */
+  const halkEl = $("#halklar"), halkVar = () => insanMod() && IN.HL.length > 0 && !olc && !tutAcik && !goc;
+  function halkCiz(){ const v = halkVar(); halkEl.hidden = !v; if(!v) return;
+    if(!halkEl.firstChild) halkEl.innerHTML = IN.HL.map(h => `<b>${h.n}</b>`).join("");
+    IN.HL.forEach((h, i) => { halkEl.children[i].style.transform = `translate3d(${ekranX(h.m[0]).toFixed(1)}px,${ekranY(h.m[1]).toFixed(1)}px,0)`; }); }
+  function halkAl(q){ if(!halkVar()) return null; let en = null, ed = 22;
+    for(const h of IN.HL){ const d = Math.hypot(ekranX(h.m[0]) - q.x, ekranY(h.m[1]) - q.y); if(d < ed){ ed = d; en = h; } } return en; }
 
   // Dolasim kaplamasi (akis cizgileri) her karede bastan kurulup boyaniyordu;
   // Dolasim'da surukleme Iklim'in ~5 kati surdu (yazilim GPU'lu test
@@ -3580,9 +3589,9 @@ function baslat(J, resimler){
   function dKonum(y, anim){ dY = y; detay.style.transition = anim ? "" : "none"; detay.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; }
   // hayvan sayfaları (hayvan.js) ayrıntı levhasında üst üste açılır: "*" bütün hayvanlar, yoksa türün kimliği
   let hvYol = [];
-  function hvYaz(){ const s = hvYol[hvYol.length-1]; $("#detay-olc").hidden = !!s; if(!s) return false; detayIc.innerHTML = s.ad === "*" ? HV.dizin() : s.ad === "insan" ? IN.sayfa() : HV.tur(s.ad);
+  function hvYaz(){ const s = hvYol[hvYol.length-1]; $("#detay-olc").hidden = !!s; if(!s) return false; detayIc.innerHTML = s.ad === "*" ? HV.dizin() : s.ad === "insan" ? IN.sayfa() : /^halk-/.test(s.ad) ? IN.halk(+s.ad.slice(5)) : HV.tur(s.ad);
     if(s.ara || s.suz){ $("#hv-ara").value = s.ara || ""; if(s.suz) for(const b of detayIc.querySelectorAll("[data-hvsuz]")) b.setAttribute("aria-checked", String(b.dataset.hvsuz === s.suz)); HV.suz(detayIc); }
-    if(s.ad !== "*" && s.ad !== "insan") HV.kucukHarita(detayIc, s.ad); detayIc.scrollTop = s.ust || 0; return true; }
+    if(s.ad !== "*" && s.ad !== "insan" && !/^halk-/.test(s.ad)) HV.kucukHarita(detayIc, s.ad); detayIc.scrollTop = s.ust || 0; return true; }
   let hvUst = 0;
   const hvSakla = () => { const s = hvYol[hvYol.length-1], a = $("#hv-ara"); if(!s) hvUst = detayIc.scrollTop; else { s.ust = detayIc.scrollTop; if(a){ s.ara = a.value; s.suz = detayIc.querySelector('[data-hvsuz][aria-checked="true"]').dataset.hvsuz; } } };
   function hvAc(ad){ const l = acikLevha(); if(l) levhaKapat(l, false);
@@ -3897,6 +3906,7 @@ function baslat(J, resimler){
         // çift dokunma: ilk dokunuşun seçimi geri alınır, nokta etrafında yakınlaşır
         const o = sonDokun.once; sec = o.sec; secN = o.secN; secimYenile(); if(sec === null) cagri.hidden = true;
         yakinlasGecis(q.x, q.y, 2); sonDokun = null; }
+      else if(halkAl(q)){ const h = halkAl(q); sonDokun = null; if(!dDurak && sec !== null) secimKapat(); hvAc("halk-" + h.n); }   // kart kapalıysa seçim kalkar: geri haritaya döner
       else { sonDokun = {...q, t:now, once:{sec, secN}};
         const n = noktaAl(q.x, q.y), i = hucreAl(n);
         if(goc) ; else if(tutAcik) tut.nokta(n); else if(i === null) secimKapat(); else { sec_(i, n); if(dDurak) noktayiGoster(); } } }
@@ -3949,7 +3959,11 @@ function baslat(J, resimler){
   const gocKart = $("#goc-kart"); let gocZ = null;
   detayIc.addEventListener("click", e => { if(!HV) return; const g = e.target.closest("[data-hvgoc]"), h = e.target.closest("[data-hv]"), z = e.target.closest("[data-hvsuz]"), r = e.target.closest("[data-hvgor]");
     if(r) return HV.gorsel(r);
-    if(e.target.closest("[data-insanharita]")){ ayar.araziMod = "insan"; if(sec !== null) secimKapat(); if(dDurak) detayKapat(); return katmanSec("arazi"); }
+    const ih = e.target.closest("[data-insanharita]");
+    if(ih){ ayar.araziMod = "insan"; if(sec !== null) secimKapat(); if(dDurak) detayKapat(); katmanSec("arazi");
+      // bir halkın sayfasından: numarası görünen alanın ortasına gelir
+      const h = IN.HL.find(x => String(x.n) === ih.dataset.insanharita); if(h){ const g = gorunen(), o = Math.max(olcek, sigOlcek*2); gec(g.w/2 - (h.m[0]-B[0])/(B[2]-B[0])*W*o, (g.ust + g.alt)/2 - (B[3]-h.m[1])/(B[3]-B[1])*H*o, o); }
+      return; }
     if(g) gocAc(g.dataset.hvgoc, g.dataset.hvf); else if(h) hvAc(h.dataset.hv); else if(e.target.closest("[data-hvgeri]")) hvGeri();
     else if(z){ for(const b of detayIc.querySelectorAll("[data-hvsuz]")) b.setAttribute("aria-checked", String(b === z)); HV.suz(detayIc); } });
   detayIc.addEventListener("input", e => { if(e.target.id === "hv-ara") HV.suz(detayIc); });
