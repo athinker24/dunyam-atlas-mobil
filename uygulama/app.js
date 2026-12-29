@@ -1309,9 +1309,10 @@ function baslat(J, resimler){
         c.imageSmoothingEnabled = false; c.setTransform(dpr*olcek,0,0,dpr*olcek,dpr*ox,dpr*oy); c.drawImage(yedekTuval, 0, 0);
       }
   }
-  function kare(){
+  let kareZ = 0;
+  function kare(z){
     if(document.body.classList.contains("gokte")){ requestAnimationFrame(kare); return; }   // harita görünmüyor
-    akisAdim(performance.now());
+    akisAdim(z, kareZ ? z - kareZ : 16.7); kareZ = z;
     if(kirli){ kirli = false; sinirla();
       haritaCiz();
       // tampon korunmuyor: büyüteç ve piksel istekleri çizimle aynı karede
@@ -1320,10 +1321,10 @@ function baslat(J, resimler){
         if(G) G.gl.readPixels(Math.round(q.x*dpr), canvas.height - 1 - Math.round(q.y*dpr), 1, 1, G.gl.RGBA, G.gl.UNSIGNED_BYTE, px);
         else px.set(yedek.getImageData(Math.round(q.x*dpr), Math.round(q.y*dpr), 1, 1).data);
         q.ok([...px]); }
-      suCiz();
-      if(TK) tektCiz();
-      if(ULJ) ulasimCiz();
-      madenCiz();
+      ustCiz(suCiz, () => suCizilen);
+      if(TK) ustCiz(tektCiz, () => tkCizilen);
+      if(ULJ) ustCiz(ulasimCiz, () => ulCizilen);
+      ustCiz(madenCiz, () => mdCizilen);
       olcCiz(); if(tut && tutAcik) tut.ciz();
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
       kaplamaCiz();
@@ -1395,12 +1396,16 @@ function baslat(J, resimler){
   // cizilir. "Butun kollar"da boyama kare basina ~250 ms tutuyordu (bulut
   // makinesi, yazilim GPU, CPU x4); bekleyen hesap degil boyamaydi.
   let suCizilen = null, suSayac = {kollar: 0, kademe: []};
+  /* Üst tuvaller hareket sürerken CSS ile kayar; tuval ekran kadar olduğundan yeni açılan kenar boş kalıyor, parmak durunca
+     doluyordu (29 Aralık). Kenar açıldıysa hareket içinde de yeniden çizilir; aralık son çizimin süresinin 6 katı (en çok
+     120 ms), yavaş çizilen katman kareyi tutmaz. true: kaydırmak yetti. */
+  function ustKay(cv, c){ const k = olcek/c.olcek, dx = ox - c.ox*k, dy = oy - c.oy*k, r = kutuAl();
+    if(dx > 1 || dy > 1 || dx + r.width*k < r.width - 1 || dy + r.height*k < r.height - 1){ if(kareZ - c.z >= Math.min(120, (c.sure || 0)*6)) return false; ciz(); }   // sırası gelmediyse sonraki karede yine bakılır
+    cv.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${k.toFixed(5)})`; return true; }
+  function ustCiz(ciz_, al){ const t = performance.now(), once = al(); ciz_(); const c = al(); if(c && c !== once){ c.z = kareZ; c.sure = performance.now() - t; } }
   function suCiz(){
     const imza = `${ayar.su}|${ayar.suKol}|${katman}`;
-    if(suCizilen && suCizilen.imza === imza && harekette()){
-      const k = olcek/suCizilen.olcek;
-      suCv.style.transform = `translate(${(ox - suCizilen.ox*k).toFixed(2)}px,${(oy - suCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
-      return; }
+    if(suCizilen && suCizilen.imza === imza && harekette() && ustKay(suCv, suCizilen)) return;
     suCv.style.transform = ""; suCizilen = {ox, oy, olcek, imza};
     const w = Math.round(kutuAl().width*dpr), h = Math.round(kutuAl().height*dpr);
     if(suCv.width !== w || suCv.height !== h){ suCv.width = w; suCv.height = h; }
@@ -1818,10 +1823,7 @@ function baslat(J, resimler){
     return UL_MAGMA[a].map((c, j) => Math.round(c + f*(UL_MAGMA[a+1][j] - c))); };
   function ulasimCiz(){
     const acik = ulasimModu() && !!UL, imza = `${acik}|${ulGor()}|${ulArac()}|${ulAy()}|${ulNok.map(n => n.i).join(",")}|${ulAyaklar().filter(Boolean).length}`;
-    if(ulCizilen && ulCizilen.imza === imza && harekette()){
-      const k = olcek/ulCizilen.olcek;
-      ulCv.style.transform = `translate(${(ox - ulCizilen.ox*k).toFixed(2)}px,${(oy - ulCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
-      return; }
+    if(ulCizilen && ulCizilen.imza === imza && harekette() && ustKay(ulCv, ulCizilen)) return;
     ulCv.style.transform = ""; ulCizilen = {ox, oy, olcek, imza};
     if(!acik){ if(!ulCv.hidden){ ulCv.width = ulCv.width; ulCv.hidden = true; } return; }
     ulCv.hidden = false;
@@ -1970,10 +1972,7 @@ function baslat(J, resimler){
   let mdCizilen = null;
   function madenCiz(){
     const mod = madenMod(), ac = !!MD && katman === "arazi" && ayar.araziMod === "maden" && mod !== "il", imza = `${ac}|${mod}|${madenIzole}`;
-    if(mdCizilen && mdCizilen.imza === imza && harekette()){
-      const k = olcek/mdCizilen.olcek;
-      mdCv.style.transform = `translate(${(ox - mdCizilen.ox*k).toFixed(2)}px,${(oy - mdCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
-      return; }
+    if(mdCizilen && mdCizilen.imza === imza && harekette() && ustKay(mdCv, mdCizilen)) return;
     mdCv.style.transform = ""; mdCizilen = {ox, oy, olcek, imza};
     if(!ac){ if(!mdCv.hidden){ mdCv.width = mdCv.width; mdCv.hidden = true; } return; }
     mdCv.hidden = false;
@@ -2238,10 +2237,7 @@ function baslat(J, resimler){
       kalan = t - L; } }
   function tektCiz(){
     const imza = `${levhaModu()}|${katman}|${levhaMod()}`;
-    if(tkCizilen && tkCizilen.imza === imza && harekette()){
-      const k = olcek/tkCizilen.olcek;
-      tkCv.style.transform = `translate(${(ox - tkCizilen.ox*k).toFixed(2)}px,${(oy - tkCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
-      return; }
+    if(tkCizilen && tkCizilen.imza === imza && harekette() && ustKay(tkCv, tkCizilen)) return;
     tkCv.style.transform = ""; tkCizilen = {ox, oy, olcek, imza};
     // Kapalıyken tuval sıfırlanıp gizlenir (boyut yeniden atanır): tam tuval
     // clearRect, headless Chromium'da (GitHub testi) sonraki okumada eski
@@ -3730,17 +3726,20 @@ function baslat(J, resimler){
   /* --- atalet ve geçiş: kaydırma parmak kalkınca yavaşlayarak sürer (zaman sabiti 325 ms);
      çift dokunma, kıtaya dönme ve noktayı gösterme kısa bir geçişle (220 ms, yavaşlayan). --- */
   let akis = null;
-  function akisAdim(t){
+  // Süre ekranın kare saatinden (z) alınır, o anki saatten değil: kare içindeki gecikme adımı kısaltıp uzatıyor, harita
+  // sekiyordu; bırakınca ilk adım da yarım kalıyordu (29 Aralık, sahibi: "geride kalıyor sonra geliyor gibi")
+  function akisAdim(z, dz){
     if(!akis) return;
-    if(akis.tur === "atalet"){ const dt = Math.min(40, t - akis.t); akis.t = t;
+    if(akis.tur === "atalet"){ const dt = Math.min(40, dz);
       const k = Math.exp(-dt/325); ox += akis.vx*dt; oy += akis.vy*dt; akis.vx *= k; akis.vy *= k;
       const ox0 = ox, oy0 = oy; sinirla(); if(Math.abs(ox - ox0) > 0.5) akis.vx = 0; if(Math.abs(oy - oy0) > 0.5) akis.vy = 0;
       if(Math.hypot(akis.vx, akis.vy) < 0.02) akis = null; ciz(); return; }
-    const u = Math.min(1, (t - akis.t0)/akis.sure), e = 1 - Math.pow(1 - u, 3);
+    if(akis.t0 === null) akis.t0 = z - Math.min(40, dz);
+    const u = Math.min(1, (z - akis.t0)/akis.sure), e = 1 - Math.pow(1 - u, 3);
     olcek = akis.o0*Math.pow(akis.o1/akis.o0, e); ox = akis.x0 + (akis.x1 - akis.x0)*e; oy = akis.y0 + (akis.y1 - akis.y0)*e;
     if(akis.p){ const k = olcek/akis.o0; ox = akis.p.x - (akis.p.x - akis.x0)*k; oy = akis.p.y - (akis.p.y - akis.y0)*k; }
     if(u >= 1) akis = null; ciz(); }
-  function gec(x1, y1, o1, p, sure = 220){ akis = {tur: "gecis", t0: performance.now(), sure, x0: ox, y0: oy, o0: olcek, x1, y1, o1, p}; ciz(); }
+  function gec(x1, y1, o1, p, sure = 220){ akis = {tur: "gecis", t0: null, sure, x0: ox, y0: oy, o0: olcek, x1, y1, o1, p}; ciz(); }
   function yakinlasGecis(px, py, f){ const o1 = Math.max(sigOlcek*0.7, Math.min(sigOlcek*48, olcek*f)); gec(0, 0, o1, {x: px, y: py}); }
   function kitayaDon(){ const k = {ox, oy, olcek}; sigdir(); const h = {ox, oy, olcek}; ox = k.ox; oy = k.oy; olcek = k.olcek; gec(h.ox, h.oy, h.olcek); }
   // seçili nokta serbest alanın dışında kaldıysa ortasına kaydır
@@ -3902,7 +3901,7 @@ function baslat(J, resimler){
   function yakinlas(px, py, f){ const once = olcek; olcek *= f; sinirla(); const k = olcek/once;
     ox = px-(px-ox)*k; oy = py-(py-oy)*k; ciz(); }
   harita.addEventListener("pointerdown", e => { try{ harita.setPointerCapture(e.pointerId); }catch(_){}
-    akis = null; ptr.set(e.pointerId, yerel(e)); hareketBasla(); izler = [{...yerel(e), t: performance.now()}];
+    akis = null; ptr.set(e.pointerId, yerel(e)); hareketBasla(); izler = [{...yerel(e), t: e.timeStamp}];
     dokun = ptr.size===1 ? {...yerel(e), t:performance.now()} : null;
     clearTimeout(uzunZ); if(ince && ince.tur === "uzun"){ ince = null; buyEl.hidden = true; }
     // ölçüm: köşeye dokunup sürükleme (harita kaymaz, büyüteç); uzun basış parmağın altına köşe koyar
@@ -3927,7 +3926,9 @@ function baslat(J, resimler){
     const p = [...ptr.values()];
     if(dokun && Math.hypot(p[0].x-dokun.x, p[0].y-dokun.y) > 8){ dokun = null; clearTimeout(uzunZ); }
     if(p.length===1 && g0.p.length===1){ ox = g0.ox+(p[0].x-g0.p[0].x); oy = g0.oy+(p[0].y-g0.p[0].y); ciz();
-      const t = performance.now(); izler.push({...q, t}); while(izler.length > 2 && t - izler[0].t > 90) izler.shift(); }
+      // sınıra dayanınca fazlası unutulur: geri çekince harita hemen gelir
+      const x0 = ox, y0 = oy; sinirla(); g0.ox += ox - x0; g0.oy += oy - y0;
+      const t = e.timeStamp; izler.push({...q, t}); while(izler.length > 2 && t - izler[0].t > 70) izler.shift(); }
     else if(p.length>=2 && g0.orta){ const orta = {x:(p[0].x+p[1].x)/2, y:(p[0].y+p[1].y)/2}, d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
       olcek = g0.olcek*d/g0.d; sinirla(); const k = olcek/g0.olcek;
       ox = orta.x-(g0.orta.x-g0.ox)*k; oy = orta.y-(g0.orta.y-g0.oy)*k; ciz(); izler = []; } });
@@ -3964,8 +3965,8 @@ function baslat(J, resimler){
     else if(tek && izler.length >= 2 && e.type === "pointerup"){
       // atalet: son ~90 ms'nin hızı
       const a = izler[0], b = izler[izler.length-1], dt = b.t - a.t;
-      if(dt > 10 && performance.now() - b.t < 60){ const vx = (b.x - a.x)/dt, vy = (b.y - a.y)/dt;
-        if(Math.hypot(vx, vy) > 0.15) akis = {tur: "atalet", vx, vy, t: performance.now()}; } }
+      if(dt > 10 && e.timeStamp - b.t < 60){ const vx = (b.x - a.x)/dt, vy = (b.y - a.y)/dt;
+        if(Math.hypot(vx, vy) > 0.15) akis = {tur: "atalet", vx, vy}; } }
     dokun = null; izler = []; hareketBasla(); }
   harita.addEventListener("pointerup", birak); harita.addEventListener("pointercancel", birak);
   harita.addEventListener("wheel", e => { e.preventDefault(); akis = null; sonTeker = performance.now(); const q = yerel(e);

@@ -729,22 +729,23 @@ function parcacikAdim(){ const g = px; g.setTransform(1,0,0,1,0,0);
    dokun = nokta seç (beklemeden; çift dokunma seçimi geri alıp yakınlaştırır), halkayı sürükle = noktayı taşı ---- */
 const dokunus = new Map(); let surukle = null, isaret = null, tiklama = null, akis = null, izler = [], halkaTut = null;
 const azHareket = matchMedia("(prefers-reduced-motion: reduce)");
-function hareketDongu(){ if(!akis) return; const t = performance.now();
-  if(akis.tur === "atalet"){ const dt = Math.min(40, t - akis.t); akis.t = t; const k = Math.exp(-dt/325);
+// süre ekranın kare saatinden: o anki saat adımı kısaltıp uzatıyor, harita sekiyordu (29 Aralık)
+function hareketDongu(z){ if(!akis) return; const dz = akis.z ? z - akis.z : 16.7; akis.z = z;
+  if(akis.tur === "atalet"){ const dt = Math.min(40, dz), k = Math.exp(-dt/325);
     V.ox += akis.vx*dt; V.oy += akis.vy*dt; akis.vx *= k; akis.vy *= k; const o = [V.ox, V.oy]; sinirla();
     if(Math.abs(V.ox - o[0]) > 0.5) akis.vx = 0; if(Math.abs(V.oy - o[1]) > 0.5) akis.vy = 0;
     if(Math.hypot(akis.vx, akis.vy) < 0.02) akis = null; }
-  else { const u = Math.min(1, (t - akis.t0)/akis.sure), e = 1 - Math.pow(1 - u, 3);
+  else { if(akis.t0 === null) akis.t0 = z - dz; const u = Math.min(1, (z - akis.t0)/akis.sure), e = 1 - Math.pow(1 - u, 3);
     V.k = akis.k0*Math.pow(akis.k1/akis.k0, e);
     if(akis.p){ const r = V.k/akis.k0; V.ox = akis.p.x - (akis.p.x - akis.x0)*r; V.oy = akis.p.y - (akis.p.y - akis.y0)*r; }
     else { V.ox = akis.x0 + (akis.x1 - akis.x0)*e; V.oy = akis.y0 + (akis.y1 - akis.y0)*e; }
     sinirla(); if(u >= 1) akis = null; }
   cizIste(); parcSifirla(); if(akis) requestAnimationFrame(hareketDongu); }
-function gec(hedef, p, sure = 220){ akis = {tur: "gecis", t0: performance.now(), sure, k0: V.k, x0: V.ox, y0: V.oy, k1: hedef.k ?? V.k, x1: hedef.ox ?? V.ox, y1: hedef.oy ?? V.oy, p};
+function gec(hedef, p, sure = 220){ akis = {tur: "gecis", t0: null, sure, k0: V.k, x0: V.ox, y0: V.oy, k1: hedef.k ?? V.k, x1: hedef.ox ?? V.ox, y1: hedef.oy ?? V.oy, p};
   if(azHareket.matches) akis.sure = 1; requestAnimationFrame(hareketDongu); }
 function dunyayaDon(){ const h = sigdirDegerleri(); gec(h); }
 zc.addEventListener("pointerdown", e => { try{ zc.setPointerCapture(e.pointerId); }catch(_){} akis = null; dokunus.set(e.pointerId, [e.clientX, e.clientY]);
-  if(dokunus.size === 1){ surukle = {x: e.clientX, y: e.clientY, ox: V.ox, oy: V.oy, t: performance.now()}; izler = [{x: e.clientX, y: e.clientY, t: performance.now()}];
+  if(dokunus.size === 1){ surukle = {x: e.clientX, y: e.clientY, ox: V.ox, oy: V.oy, t: performance.now()}; izler = [{x: e.clientX, y: e.clientY, t: e.timeStamp}];
     // ölçüm: köşeyi sürükle (büyüteç), uzun basış parmağın altına köşe koyar
     if(olc){ const i = olcKose(e.clientX, e.clientY), [a, b] = i >= 0 ? ekranA(olc.n[i].lon, olc.n[i].lat) : [0, 0];
       if(i >= 0){ olcSur = {i, id: e.pointerId, dx: a - e.clientX, dy: b - e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), oynadi: false}; surukle = null; return; }
@@ -767,8 +768,9 @@ zc.addEventListener("pointermove", e => { if(!dokunus.has(e.pointerId)) return; 
     const d0 = Math.hypot(eski[0][0]-eski[1][0], eski[0][1]-eski[1][1]), d1 = Math.hypot(a[0]-b[0], a[1]-b[1]);
     const mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2, mx0 = (eski[0][0]+eski[1][0])/2, my0 = (eski[0][1]+eski[1][1])/2;
     if(d0 > 0) yakinlas(d1/d0, mx0, my0, mx - mx0, my - my0); izler = []; return; }
-  if(surukle){ V.ox = surukle.ox + e.clientX - surukle.x; V.oy = surukle.oy + e.clientY - surukle.y; sinirla(); cizIste(); parcSifirla();
-    const t = performance.now(); izler.push({x: e.clientX, y: e.clientY, t}); while(izler.length > 2 && t - izler[0].t > 90) izler.shift(); } });
+  if(surukle){ V.ox = surukle.ox + e.clientX - surukle.x; V.oy = surukle.oy + e.clientY - surukle.y;
+    const x0 = V.ox, y0 = V.oy; sinirla(); surukle.ox += V.ox - x0; surukle.oy += V.oy - y0; cizIste(); parcSifirla();
+    const t = e.timeStamp; izler.push({x: e.clientX, y: e.clientY, t}); while(izler.length > 2 && t - izler[0].t > 70) izler.shift(); } });
 const birak = e => { if(!dokunus.has(e.pointerId)) return; dokunus.delete(e.pointerId); clearTimeout(olcUzun);
   if(olcSur && olcSur.id === e.pointerId){ const o = olcSur; olcSur = null; buyEl.hidden = true;
     if(!o.oynadi && e.type === "pointerup" && performance.now() - o.t < 350 && o.i === 0 && olc && olc.n.length > 2 && !olc.kapali) olc.kapali = true;
@@ -791,8 +793,8 @@ const birak = e => { if(!dokunus.has(e.pointerId)) return; dokunus.delete(e.poin
         const [lon, lat] = ekranDen(e.clientX, e.clientY);
         if(lat > 90 || lat < -90) secimKapat(); else noktaSec(lon, lat); } }
     else if(izler.length >= 2 && e.type === "pointerup"){ const a = izler[0], b = izler[izler.length-1], dt = b.t - a.t;
-      if(dt > 10 && simdi - b.t < 60){ const vx = (b.x - a.x)/dt, vy = (b.y - a.y)/dt;
-        if(Math.hypot(vx, vy) > 0.15 && !azHareket.matches){ akis = {tur: "atalet", vx, vy, t: simdi}; requestAnimationFrame(hareketDongu); } } } }
+      if(dt > 10 && e.timeStamp - b.t < 60){ const vx = (b.x - a.x)/dt, vy = (b.y - a.y)/dt;
+        if(Math.hypot(vx, vy) > 0.15 && !azHareket.matches){ akis = {tur: "atalet", vx, vy}; requestAnimationFrame(hareketDongu); } } } }
   surukle = null; izler = []; };
 zc.addEventListener("pointerup", birak); zc.addEventListener("pointercancel", birak);
 zc.addEventListener("wheel", e => { e.preventDefault(); akis = null; yakinlas(Math.exp(-e.deltaY*0.0015), e.clientX, e.clientY, 0, 0); }, {passive:false});

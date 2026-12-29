@@ -43,7 +43,10 @@ arkasında kalmasın; koyu mod".
   (`dizile`) ve kartın veri görselini (`veriGorsel` → `karoResim`, 16 piksellik karolar, dokuz görsel ~55 MB) hazırlar; işçi yoksa
   eski yol (`indeksle`, `pikselOku`) koşar. Parmak ekrandayken önceliksiz hazırlık bekler (`mesgul`). Çizimde ekran kutusu
   `kutuAl`'dan okunur; kare içinde `getBoundingClientRect` çağırma (düzeni her karede yeniden kurdurur). Ölçü (CPU x4, açılışın
-  ilk saniyeleri): sürüklerken en uzun kare 342'den 85 ms'ye, yakınlaşırken 213'ten 41 ms'ye. `gercek/app.js`'te nokta okuması
+  ilk saniyeleri): sürüklerken en uzun kare 342'den 85 ms'ye, yakınlaşırken 213'ten 41 ms'ye. Kayma ve geçişin süresi
+  `requestAnimationFrame`'in verdiği saatten (`akisAdim`), parmak hızı olayın kendi saatinden (`e.timeStamp`) alınır; `performance.now()`
+  kullanılınca bırakışta duraksama ve sekme oluyordu. Üst tuvaller (`ustKay`) CSS ile kayar, yeni açılan kenar için hareket
+  içinde de çizilir. `gercek/app.js`'te nokta okuması
   `sirayla`, çokgen çizimi `yolCiz`.
 - Balona dokununca ayrıntı kartı (`#detay`, yarı / tam): bölümler İklim / Yeryüzü / Yaşam / Su (`karaDetay`,
   `denizDetay`); harita noktayı kartın üstünde tutar (`noktayiGoster`). Geri tuşu önce levhayı, sonra ayrıntıyı, sonra
@@ -199,5 +202,5 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
 rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım, yatak değiştirme riski,
-gök kipi ve tutulma yolu, hayvanlar: 133 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+gök kipi ve tutulma yolu, hayvanlar: 134 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

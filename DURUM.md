@@ -31,10 +31,10 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   `gercek/README.md` → "Buradan bak".
 - `sw.js` `AD` v49; uygulama testi 131/131.
 - **Dalda, yayında değil** (`kart-gecis`, 28-29 Aralık): balondan ayrıntı kartına takılmasız geçiş; sürükleme, yakınlaşma ve uzağa basmada
-  takılma giderildi (büyük görseller işçide çözülür); Kar katmanında karsız yere basınca çıkan hata düzeldi. İki atlasta; test 133/133.
-  Telefondaki akıcılık sahibin gözüyle doğrulanacak.
-  GitHub'daki "uygulama testi" 29 Aralık'ta gök kipinde düşüyor: aynı saatte koşulan yayındaki sürüm de aynı yerde düştü (oradaki
-  makine 1,5 sn'de 2 kare çiziyor, önceki günlerde 31-40); yerelde 133/133.
+  takılma giderildi (büyük görseller işçide çözülür); Kar katmanında karsız yere basınca çıkan hata düzeldi. İki atlasta; test 134/134.
+  Hızlı savurmada sekme giderildi (kayma adımı ekranın kare saatinden, üst tuvallerin kenarı hareket içinde doluyor).
+  Telefondaki akıcılık sahibin gözüyle doğrulanacak. GitHub testi 29 Aralık'ta bazı koşularda gök kipinde düştü (yayındaki sürüm de);
+  sonra geçti: oradaki makinenin yavaşlığı.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler

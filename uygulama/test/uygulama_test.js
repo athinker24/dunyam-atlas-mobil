@@ -538,6 +538,21 @@ const RENK = async () => { const A = window.__atlas, a = [];
         if (gx >= 0 && gy >= 0 && gx < D.W && gy < D.H && D.land[gy * D.W + gx]) kara++; }
       return kara; });
     denetle("yakinken surukleyince kara ekranda kaliyor", pan > 0, `${pan} kara ornegi`);
+    // savurma (29 Aralik: "geride kaliyor sonra geliyor gibi"): birakinca hiz duraksamadan azalir; levha tuvali kayarken kenarlari dolu kalir
+    { const kt = t => p.evaluate(t => [...document.querySelectorAll("#kadran button")].find(b => b.textContent === t).click(), t);
+      const once = await p.evaluate(() => { const s = window.__atlas.durum(); return { k: s.katman, ad: document.querySelector('#kadran button[aria-selected="true"]').textContent }; });
+      await p.evaluate(() => document.querySelector("#ortala").click()); await bekle(800); await p.mouse.move(195, 420); for (let i = 0; i < 3; i++) await p.mouse.wheel(0, -400); await kt("Levhalar"); await bekle(1200);
+      await p.mouse.move(320, 420); await p.mouse.down(); for (let i = 1; i <= 6; i++) { await p.mouse.move(320 - i * 35, 420); await bekle(12); }
+      const ac = await p.waitForFunction(() => { const c = document.querySelector("#tekt"), m = new DOMMatrix(getComputedStyle(c).transform); return Math.abs(m.e) < 2 && Math.abs(m.f) < 2 && Math.abs(m.a - 1) < .01; }, null, { timeout: 5000 }).then(() => true, () => false);
+      await p.mouse.up(); await bekle(1200);
+      await p.evaluate(() => { window.__iz = []; const f = z => { window.__iz.push([z, window.__atlas.durum().ox]); if (window.__iz.length < 600) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      await p.evaluate(() => addEventListener("pointerup", () => { window.__birak = window.__iz.length; }, { once: true, capture: true }));
+      // olay saatleri gercek dokunmatikteki gibi 16 ms arayla (yavas makinede fare olaylari arasi 60 ms'yi asip 'parmak durdu' sayiliyordu)
+      { const c = await ctx.newCDPSession(p), t0 = Date.now() / 1000, tt = (type, i) => c.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 60 + i * 20, y: 420 }], timestamp: t0 + i * .016 });
+        await tt("touchStart", 0); for (let i = 1; i <= 7; i++) await tt("touchMove", i); await tt("touchEnd", 8); await bekle(1200); await c.detach(); }
+      const sv = await p.evaluate(() => { const v = [], I = window.__iz; for (let i = window.__birak + 1; i < I.length && v.length < 20; i++) { const dt = Math.min(40, I[i][0] - I[i-1][0]); if (dt > 0) v.push(Math.abs(I[i][1] - I[i-1][1]) / dt); } return v; });
+      denetle("savurma: birakinca hiz duraksamadan azaliyor, kayarken levha tuvalinin kenari dolu", ac && sv.length > 4 && sv[0] > .1 && sv.every((v, i) => !i || v <= sv[i-1] * 1.03 + .005), JSON.stringify({ ac, v: sv.slice(0, 8).map(v => +v.toFixed(2)) }));
+      await kt(once.ad); await bekle(800); await p.evaluate(() => document.querySelector("#ortala").click()); await bekle(500); }
     await p.keyboard.press("0"); await bekle(400);
 
     // WebGL yoksa Canvas2D yedegi: telefonda GPU surucusu reddederse tek yol
