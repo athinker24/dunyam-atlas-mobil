@@ -1339,19 +1339,12 @@ function baslat(J, resimler){
   // ortami, gece denetimi). Maliyet JS degil buyuk SVG'nin boyanmasi. Hareket
   // surerken son cizim oldugu gibi kaydirilip olceklenir; hareket bitince
   // (parmak kalkinca / tekerlek durunca) bir kez yeniden kurulur.
-  let cizilen = null, sonTeker = 0;
+  let sonTeker = 0;
   const harekette = () => ptr.size > 0 || performance.now() - sonTeker < 150 || akis !== null;
+  const enlemSvg = $("#enlem"), ruzgarKap = $("#ruzgar"); let enlemYazi = "", kirpma = "";
   function kaplamaCiz(){
-    const r = kutuAl(), vb = `0 0 ${r.width} ${r.height}`; if(kaplama.getAttribute("viewBox") !== vb) kaplama.setAttribute("viewBox", vb);
-    // Donusum SVG'nin icine degil ogenin kendisine (CSS) verilir: tarayici onu
-    // katman olarak kaydirir, yeniden boyamaz. SVG donusumu de her karede
-    // boyatiyordu: maliyet JS degil boyamaydi (kaplamasiz 3.7 s, olculdu).
-    if(katman==="dolasim" && D.dol && !(ayar.akim !== "akinti" && ayar.parcacik) && cizilen && cizilen.katman === katman && cizilen.donem === donem && harekette()){
-      const k = olcek/cizilen.olcek;
-      kaplama.style.transform = `translate(${(ox - cizilen.ox*k).toFixed(2)}px,${(oy - cizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
-      return; }
-    kaplama.style.transform = "";
-    cizilen = {ox, oy, olcek, katman, donem};
+    // enlem etiketleri ekranın soluna bağlı, yalnız dikeyde kayar: rüzgâr çizgileriyle aynı öğede durunca haritayla sağa
+    // gidip durunca geri sıçrıyordu (29 Aralık)
     let s = "";
     if(ayar.izgara){ const g = gorunen();
       // etiket adimi cizgiyle ayni (shader: dpp < 0.03 ise 10°); yakinken
@@ -1360,23 +1353,12 @@ function baslat(J, resimler){
       for(let la = Math.ceil(B[1]/adim)*adim; la <= B[3]; la += adim) enler.push(la);
       for(const la of enler){ const y = oy + (B[3]-la)/(B[3]-B[1])*H*olcek;
         if(y > g.ust + 10 && y < g.alt - 4) s += `<text x="10" y="${(y-4).toFixed(1)}">${la===0 ? "EKVATOR" : Math.abs(la)+"°"+(la>0?"K":"G")}</text>`; } }
-    if(katman==="dolasim" && D.dol) s += dolasimCiz();
-    // secim: hucre karesi yerine dokunulan noktada halka; tutamak gorunurse ona ince bir cizgi
+    if(s !== enlemYazi) enlemSvg.innerHTML = enlemYazi = s;
+    ruzgarKaydir();
     // seçim halkası SVG değil DOM öğesi (#halka): CSS ile dalga ve büyüme animasyonu (C)
-    kaplama.innerHTML = s;
   }
 
-  /* --- dolasim kaplamasi: akinti yollari ve ruzgar oklari (SVG) --- */
   const ekranX = lon => ox + (lon-B[0])/(B[2]-B[0])*W*olcek, ekranY = lat => oy + (B[3]-lat)/(B[3]-B[1])*H*olcek;
-  function dolasimCiz(){
-    const r = kutuAl(), g = gorunen(), km = olcek/((B[2]-B[0])/W*KM_DERECE);   // ekran px / km
-    let s = "";
-    // akintilar ayri gosterimde parcaciklarla (akinti alani); ruzgar gosteriminde yalniz ruzgar
-    const akimR = ayar.akim !== "akinti";
-    if(akimR && !(ayar.parcacik && parcacik.calisiyor)) s += ruzgarCiz(r, g);
-    return `<defs>${["s","k"].map(t=>`<marker id="ak-${t}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${t==="s"?"#e39a63":"#86b9d8"}"/></marker>`).join("")}</defs>` + s;
-  }
-
   /* --- su katmani: goller ve nehirler (Canvas2D) ---
      "Ana kollar": yalnız 1. kademe (büyük ve uzun ana kollar), her ölçekte;
      "Bütün kollar": dört kademenin hepsi (3 Aralık, sahibi). Çizgi noktalardan geçen
@@ -1396,19 +1378,27 @@ function baslat(J, resimler){
   // cizilir. "Butun kollar"da boyama kare basina ~250 ms tutuyordu (bulut
   // makinesi, yazilim GPU, CPU x4); bekleyen hesap degil boyamaydi.
   let suCizilen = null, suSayac = {kollar: 0, kademe: []};
-  /* Üst tuvaller hareket sürerken CSS ile kayar; tuval ekran kadar olduğundan yeni açılan kenar boş kalıyor, parmak durunca
-     doluyordu (29 Aralık). Kenar açıldıysa hareket içinde de yeniden çizilir; aralık son çizimin süresinin 6 katı (en çok
-     120 ms), yavaş çizilen katman kareyi tutmaz. true: kaydırmak yetti. */
+  /* Üst tuvaller hareket sürerken CSS ile kayar. Tuval ekrandan her yanda PX, PY kadar büyüktür: kaydırınca açılan kenar
+     zaten çizilidir (29 Aralık, sahibi: "soldan sağa çekince sol tarafta o hareket oluyor"). Payın yarısı bitince hareket
+     içinde yeniden çizilir; aralık son çizimin süresinin 4 katı (en çok 120 ms), yavaş çizilen katman kareyi tutmaz.
+     ustKay true: kaydırmak yetti. Çizim boyunca ox, oy tuvalin köşesine göredir (ustBoy kaydırır, ustCiz geri alır). */
+  let PX = 0, PY = 0, ustKaydi = false;
   function ustKay(cv, c){ const k = olcek/c.olcek, dx = ox - c.ox*k, dy = oy - c.oy*k, r = kutuAl();
-    if(dx > 1 || dy > 1 || dx + r.width*k < r.width - 1 || dy + r.height*k < r.height - 1){ if(kareZ - c.z >= Math.min(120, (c.sure || 0)*6)) return false; ciz(); }   // sırası gelmediyse sonraki karede yine bakılır
+    if(Math.min(PX*k - dx, dx + (r.width + PX)*k - r.width) < PX/2 || Math.min(PY*k - dy, dy + (r.height + PY)*k - r.height) < PY/2){
+      if(kareZ - c.z >= Math.min(120, (c.sure || 0)*4)) return false; ciz(); }   // sırası gelmediyse sonraki karede yine bakılır
     cv.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${k.toFixed(5)})`; return true; }
-  function ustCiz(ciz_, al){ const t = performance.now(), once = al(); ciz_(); const c = al(); if(c && c !== once){ c.z = kareZ; c.sure = performance.now() - t; } }
+  function ustBoy(cv){ const r = kutuAl(); PX = Math.min(200, Math.round(r.width*0.35)); PY = Math.min(140, Math.round(r.height*0.14));
+    const w = Math.round((r.width + 2*PX)*dpr), h = Math.round((r.height + 2*PY)*dpr);
+    if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; Object.assign(cv.style, {left: -PX + "px", top: -PY + "px", width: r.width + 2*PX + "px", height: r.height + 2*PY + "px", transformOrigin: `${PX}px ${PY}px`}); }
+    ox += PX; oy += PY; ustKaydi = true; return [w, h]; }
+  function ustCiz(ciz_, al){ const t = performance.now(), once = al(), x = ox, y = oy;
+    try{ ciz_(); } finally{ if(ustKaydi){ ox = x; oy = y; ustKaydi = false; } }
+    const c = al(); if(c && c !== once){ c.z = kareZ; c.sure = performance.now() - t; } }
   function suCiz(){
     const imza = `${ayar.su}|${ayar.suKol}|${katman}`;
     if(suCizilen && suCizilen.imza === imza && harekette() && ustKay(suCv, suCizilen)) return;
     suCv.style.transform = ""; suCizilen = {ox, oy, olcek, imza};
-    const w = Math.round(kutuAl().width*dpr), h = Math.round(kutuAl().height*dpr);
-    if(suCv.width !== w || suCv.height !== h){ suCv.width = w; suCv.height = h; }
+    const [w, h] = ustBoy(suCv);
     suC.setTransform(1,0,0,1,0,0); suC.clearRect(0, 0, w, h);
     // Dolasim'da su cizilmez: ruzgar ve akinti okunurlugu; o sekmede
     // ayrica boyama maliyeti (yazilim GPU'da ~0.5 s) katmanin gecikmesine yol aciyordu
@@ -1416,7 +1406,7 @@ function baslat(J, resimler){
     suC.setTransform(dpr,0,0,dpr,0,0);
     const g = gorunen(), sx = (B[2]-B[0])/W, sy = (B[3]-B[1])/H;
     // gorunen alanin enlem/boylam kutusu (payli)
-    const lo0 = B[0] + (-ox/olcek - 4)*sx, lo1 = B[0] + ((g.w - ox)/olcek + 4)*sx;
+    const lo0 = B[0] + (-ox/olcek - 4)*sx, lo1 = B[0] + ((w/dpr - ox)/olcek + 4)*sx;
     const la1 = B[3] - (-oy/olcek - 4)*sy, la0 = B[3] - ((h/dpr - oy)/olcek + 4)*sy;
     const icinde = k => !(k[2] < lo0 || k[0] > lo1 || k[3] < la0 || k[1] > la1);
     const zf = Math.max(1, Math.min(3.2, Math.sqrt(olcek/sigOlcek)));
@@ -1827,8 +1817,7 @@ function baslat(J, resimler){
     ulCv.style.transform = ""; ulCizilen = {ox, oy, olcek, imza};
     if(!acik){ if(!ulCv.hidden){ ulCv.width = ulCv.width; ulCv.hidden = true; } return; }
     ulCv.hidden = false;
-    const r = kutuAl(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
-    if(ulCv.width !== w || ulCv.height !== h){ ulCv.width = w; ulCv.height = h; }
+    const [w, h] = ustBoy(ulCv);
     ulC.setTransform(1,0,0,1,0,0); ulC.clearRect(0, 0, w, h);
     const sx = (B[2]-B[0])/W, sy = (B[3]-B[1])/H, kx = olcek/sx, ky = olcek/sy;
     ulC.setTransform(dpr*kx, 0, 0, dpr*ky, dpr*(ox - B[0]*kx), dpr*(oy + B[3]*ky));
@@ -1976,8 +1965,7 @@ function baslat(J, resimler){
     mdCv.style.transform = ""; mdCizilen = {ox, oy, olcek, imza};
     if(!ac){ if(!mdCv.hidden){ mdCv.width = mdCv.width; mdCv.hidden = true; } return; }
     mdCv.hidden = false;
-    const r = kutuAl(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
-    if(mdCv.width !== w || mdCv.height !== h){ mdCv.width = w; mdCv.height = h; }
+    const [w, h] = ustBoy(mdCv);
     mdC.setTransform(dpr, 0, 0, dpr, 0, 0); mdC.clearRect(0, 0, w, h);
     const g = gorunen(), sx = (B[2]-B[0])/W, sy = (B[3]-B[1])/H, z = olcek/sigOlcek;   // z: açılış ölçeğine göre yakınlık
     const ekran = (lo, la) => [ox + (lo-B[0])/sx*olcek, oy + (B[3]-la)/sy*olcek];
@@ -1987,7 +1975,7 @@ function baslat(J, resimler){
       const enAz = z < 2.5 ? 3 : z < 5 ? 2 : 1, b = Math.min(1.8, Math.max(0.8, Math.sqrt(z/2.5)));
       for(let boy = enAz; boy <= 4; boy++) for(const y of MDJ.yataklar){ if(y[3] !== boy) continue;
         const t = MDJ.turler[y[2]]; if(!madenGorunur(t.aile)) continue;
-        const [X, Y] = ekran(y[0], y[1]); if(X < -10 || Y < -10 || X > g.w + 10 || Y > h/dpr + 10) continue;
+        const [X, Y] = ekran(y[0], y[1]); if(X < -10 || Y < -10 || X > w/dpr + 10 || Y > h/dpr + 10) continue;
         mdC.beginPath(); mdC.arc(X, Y, (1.2 + 0.85*boy)*b, 0, 2*Math.PI);
         mdC.fillStyle = renk(t.aile); mdC.fill(); mdC.lineWidth = 0.9; mdC.strokeStyle = "rgba(11,17,22,.8)"; mdC.stroke(); }
       return; }
@@ -1996,7 +1984,7 @@ function baslat(J, resimler){
     const yollar = {};
     for(const d of MDJ.damarlar){ if(d[6] < enAz) continue; const t = MDJ.turler[d[5]]; if(!madenGorunur(t.aile)) continue;
       const [X, Y] = ekran(d[0], d[1]), L = Math.max(d[3]*pxKm, 2 + 1.5*d[6]);
-      if(X < -L || Y < -L || X > g.w + L || Y > h/dpr + L) continue;
+      if(X < -L || Y < -L || X > w/dpr + L || Y > h/dpr + L) continue;
       const a = d[2]*Math.PI/180, ex = Math.cos(a), ey = -Math.sin(a), k = (yollar[t.aile + "|" + d[6]] ||= new Path2D());
       // hafif yay (kıvrım) ve üstünde küçük dalga: damar düz çizgi gibi durmasın; dalganın evresi damarın yerinden
       const ev = ((d[0]*97.13 + d[1]*41.7) % 1 + 1) % 1, fr = 1.5 + 2*ev, n = L < 12 ? 3 : 8;
@@ -2244,11 +2232,10 @@ function baslat(J, resimler){
     // pikselleri döndürüyordu; gizli tuval birleştirmeye de girmez.
     if(!levhaModu()){ if(!tkCv.hidden){ tkCv.width = tkCv.width; tkCv.hidden = true; } return; }
     tkCv.hidden = false;
-    const r = kutuAl(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
-    if(tkCv.width !== w || tkCv.height !== h){ tkCv.width = w; tkCv.height = h; }
+    const [w, h] = ustBoy(tkCv);
     tkC.setTransform(1,0,0,1,0,0); tkC.clearRect(0, 0, w, h);
     const g = gorunen(), sx = (B[2]-B[0])/W, sy = (B[3]-B[1])/H;
-    const lo0 = B[0] + (-ox/olcek - 4)*sx, lo1 = B[0] + ((g.w - ox)/olcek + 4)*sx;
+    const lo0 = B[0] + (-ox/olcek - 4)*sx, lo1 = B[0] + ((w/dpr - ox)/olcek + 4)*sx;
     const la1 = B[3] - (-oy/olcek - 4)*sy, la0 = B[3] - ((h/dpr - oy)/olcek + 4)*sy;
     const icinde = k => !(k[2] < lo0 || k[0] > lo1 || k[3] < la0 || k[1] > la1);
     const kx = olcek/sx, ky = olcek/sy, birim = 1/Math.sqrt(kx*ky);
@@ -2291,7 +2278,7 @@ function baslat(J, resimler){
     tkC.font = `600 11px system-ui, sans-serif`; tkC.textAlign = "center"; tkC.textBaseline = "middle";
     for(const L of Object.values(TK.levhalar)){ const [la, lo] = L.tohum;
       const X = ox + (lo-B[0])/sx*olcek, Y = oy + (B[3]-la)/sy*olcek;
-      if(X < 30 || X > g.w - 30 || Y < g.ust + 20 || Y > g.alt - 20 || la > B[3] - 1 || la < B[1] + 1 || lo < B[0] + 1 || lo > B[2] - 1) continue;
+      if(X < -60 || X > w/dpr + 60 || Y - PY < g.ust + 20 || Y - PY > g.alt - 20 || la > B[3] - 1 || la < B[1] + 1 || lo < B[0] + 1 || lo > B[2] - 1) continue;
       const hiz = L.hiz ? `${virgul(L.hiz.toFixed(1))} cm/yıl` : "sabit";
       tkC.lineWidth = 3; tkC.strokeStyle = "rgba(11,17,22,.8)"; tkC.fillStyle = "#f1ece2";
       tkC.strokeText(L.ad, X, Y - 7); tkC.fillText(L.ad, X, Y - 7);
@@ -2390,7 +2377,7 @@ function baslat(J, resimler){
 
   const parcacik = (() => {
     const cv = $("#parcacik"), c = cv.getContext("2d");
-    let P = null, sayi = 0, calisiyor = false, son = null, sonZaman = 0;
+    let P = null, sayi = 0, calisiyor = false, son = null, yer0 = null, sonZaman = 0;
     const ac = () => katman==="dolasim" && D.dol && (akintiKip() || (ayar.akim !== "akinti" && ayar.parcacik));
     // yalniz gorunen haritada dogar (yatay duzende dokun altina harcanmasin)
     // akinti kipinde yalniz denizde dogar (karada akinti yok, parcacik bosa gider)
@@ -2406,15 +2393,26 @@ function baslat(J, resimler){
       // dikeyde sayi eskisi gibi; yatayda yan dokun kapladigi pay dusulur
       sayi = Math.min(2000, Math.round(gorunen().w*r.height/300)); P = new Float32Array(sayi*4);
       for(let i=0;i<sayi;i++){ dogur(i); P[i*4+2] = Math.random()*P[i*4+3]; } c.clearRect(0, 0, cv.width, cv.height); }
+    // Harita kayınca izler onunla kayar (29 Aralık); önceden her harekette silinip baştan doğuyordu. Ekrandan çıkan parçacık
+    // karşı kenardan girer: yeni açılan yer hemen dolar.
+    function kaydir(){ const k = olcek/yer0.olcek, dx = Math.round((ox - yer0.ox*k)*dpr), dy = Math.round((oy - yer0.oy*k)*dpr);
+      c.globalCompositeOperation = "copy"; c.drawImage(cv, dx, dy, cv.width*k, cv.height*k); c.globalCompositeOperation = "source-over";
+      yer0 = {ox: yer0.ox*k + dx/dpr, oy: yer0.oy*k + dy/dpr, olcek};   // yuvarlama artığı sonraki kareye kalır
+      const g = gorunen(), h = g.alt - g.ust, ak = akintiKip(), sar = (v, n) => ((v % n) + n) % n;
+      for(let i=0;i<sayi;i++){ const j = i*4, sx = ox + (P[j]+0.5)*olcek, sy = oy + (P[j+1]+0.5)*olcek;
+        if(sx >= 0 && sx <= g.w && sy >= g.ust && sy <= g.alt) continue;
+        P[j] = (sar(sx, g.w) - ox)/olcek - 0.5; P[j+1] = (g.ust + sar(sy - g.ust, h) - oy)/olcek - 0.5;
+        if(ak && !denizMi(P[j], P[j+1])) dogur(i); } }
     return {
       get calisiyor(){ return calisiyor; },
       gorunumDegisti(){ const g = ac();
         if(!g){ if(calisiyor){ calisiyor = false; c.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; } return; }
-        const imza = `${ox.toFixed(1)},${oy.toFixed(1)},${olcek.toFixed(4)},${canvas.width},${donem},${ayar.akim}`;
+        const imza = `${canvas.width},${canvas.height},${donem},${ayar.akim}`;
         if(!calisiyor){ calisiyor = true; cv.hidden = false; sonZaman = 0; kur(); }
-        else if(imza !== son){ if(cv.width !== canvas.width) kur(); else c.clearRect(0, 0, cv.width, cv.height);
+        else if(imza !== son){ if(cv.width !== canvas.width || cv.height !== canvas.height) kur(); else c.clearRect(0, 0, cv.width, cv.height);
           for(let i=0;i<sayi;i++) dogur(i); }
-        son = imza; },
+        else if(yer0.ox !== ox || yer0.oy !== oy || yer0.olcek !== olcek){ kaydir(); return; }
+        son = imza; yer0 = {ox, oy, olcek}; },
       adim(){ if(!calisiyor) return;
         // Hiz ve iz uzunlugu 60 Hz'lik kareye gore tanimli; 90/120 Hz ekranda
         // parcaciklar 1.5-2 kat hizli akip izleri kisaliyordu (gece denetimi).
@@ -2452,62 +2450,76 @@ function baslat(J, resimler){
     };
   })();
 
-  /* Ruzgar: akis cizgileri. Ekranda esit aralikli tohumlardan akis yonunde
-     ileri-geri izlenir; bir cizgi baskasina ~d px yaklasinca durur (Jobard-
-     Lefer'in sade hali), boylece cizgiler ust uste binmez ve alani esit
-     doldurur. Hiz, cizginin kalinligi ve parlakligiyla okunur; yon, ucundaki
-     kucuk okla. */
-  function ruzgarCiz(r, g){
-    const bicim = window.__ruzgarBicim || "cizgi";
-    const m = donem<0 ? 12 : donem, U = D.dol.u[m], V = D.dol.v[m], ust = D.dol.ruzgar_ust;
-    const hiz = (x, y) => { const hx = (x-ox)/olcek - 0.5, hy = (y-oy)/olcek - 0.5;
-      if(hx < 0 || hy < 0 || hx > W-1 || hy > H-1 || y < g.ust || y > g.alt || x < 0 || x > r.width) return null;
+  /* Ruzgar: akis cizgileri. Esit aralikli tohumlardan akis yonunde ileri-geri izlenir; bir cizgi baskasina ~d px
+     yaklasinca durur (Jobard-Lefer'in sade hali), boylece cizgiler ust uste binmez ve alani esit doldurur. Hiz, cizginin
+     kalinligi ve parlakligiyla okunur; yon, ucundaki kucuk okla.
+     Çizgiler haritaya bağlıdır (29 Aralık): bir ölçekte bir kez izlenir, kaydırırken öğe CSS ile taşınır ve yalnız yeni
+     açılan alana çizgi eklenir; duranlar yerinde kalır. Önceden ekranın köşesinden dizilip parmak durunca baştan
+     kuruluyordu: açılan kenar boş kalıyor, sonra bütün çizgiler yer değiştiriyordu. */
+  let rz = null;   // {anahtar, ox, oy: kuruluş anı; cizgiler: [{p: noktalar, k: kademe, d: yol, x0, y0, x1, y1}], kap: dolu alan, grup}
+  function ruzgarKaydir(){
+    if(!(katman === "dolasim" && D.dol && ayar.akim !== "akinti" && !ayar.parcacik)){ if(rz){ rz = null; kaplama.innerHTML = ""; } return; }
+    const r = kutuAl(), g = gorunen(), vb = `0 0 ${r.width} ${r.height}`; if(kaplama.getAttribute("viewBox") !== vb) kaplama.setAttribute("viewBox", vb);
+    const kr = `inset(${Math.round(g.ust)}px 0 ${Math.max(0, Math.round(r.height - g.alt))}px)`; if(kr !== kirpma) ruzgarKap.style.clipPath = kirpma = kr;
+    if(!rz || rz.donem !== donem || rz.olcek !== olcek && !harekette()){ rz = {donem, olcek, ox, oy, cizgiler: [], kap: null, grup: 0}; kaplama.innerHTML = ""; }
+    const k = olcek/rz.olcek, dx = ox - rz.ox*k, dy = oy - rz.oy*k;
+    kaplama.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${k.toFixed(5)})`;
+    if(k !== 1) return;   // yakınlaşırken ölçeklenir, durunca yeni ölçekte kurulur
+    // ekran, çizgilerin kendi düzleminde; payın üçte ikisi bitince yeni alan doldurulur
+    const e = [-dx, g.ust - dy, r.width - dx, g.alt - dy], K = rz.kap, m = 50;
+    if(K && e[0] - m >= K[0] && e[1] - m >= K[1] && e[2] + m <= K[2] && e[3] + m <= K[3]) return;
+    const P = 150, Q = 100;
+    if(rz.grup > 12){   // uzun kaydırma: ekrandan uzak çizgiler bırakılır, kalanlar tek öğede toplanır (görünen değişmez)
+      rz.cizgiler = rz.cizgiler.filter(c => c.x1 > e[0] - 2*P && c.x0 < e[2] + 2*P && c.y1 > e[1] - 2*Q && c.y0 < e[3] + 2*Q);
+      kaplama.innerHTML = ruzgarYol(rz.cizgiler); rz.grup = 1; }
+    rz.kap = [e[0] - P, e[1] - Q, e[2] + P, e[3] + Q];
+    const yeni = ruzgarIzle(rz.kap, K); if(!yeni.length) return;
+    rz.cizgiler.push(...yeni); rz.grup++; kaplama.insertAdjacentHTML("beforeend", ruzgarYol(yeni)); }
+  // [x0, y0, x1, y1] alanında boş kalan yerlere yeni çizgiler; E: zaten dolu alan, orada tohum denenmez
+  function ruzgarIzle(A, E){
+    const m = donem<0 ? 12 : donem, U = D.dol.u[m], V = D.dol.v[m], ust = D.dol.ruzgar_ust, ROX = rz.ox, ROY = rz.oy;
+    const hiz = (x, y) => { const hx = (x-ROX)/olcek - 0.5, hy = (y-ROY)/olcek - 0.5;
+      if(hx < 0 || hy < 0 || hx > W-1 || hy > H-1) return null;
       return [dolOrnek(D, U, hx, hy), -dolOrnek(D, V, hx, hy)]; };   // ekranda y asagi
-    if(bicim === "ok"){
-      const adim = 34; let ok = "";
-      for(let y=g.ust+adim/2; y<g.alt; y+=adim) for(let x=adim/2; x<r.width; x+=adim){
-        const w = hiz(x, y); if(!w) continue; const h = Math.hypot(w[0], w[1]); if(h < 0.3) continue;
-        const L = Math.min(1, 0.35 + h/ust*1.3)*adim*0.78, dx = w[0]/h*L/2, dy = w[1]/h*L/2;
-        const x2 = x+dx, y2 = y+dy, bx = -dx/L*2*5, by = -dy/L*2*5;
-        ok += `M${(x-dx).toFixed(1)},${(y-dy).toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}`
-          + `M${(x2+bx-by*0.6).toFixed(1)},${(y2+by+bx*0.6).toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}L${(x2+bx+by*0.6).toFixed(1)},${(y2+by-bx*0.6).toFixed(1)}`;
-      }
-      return `<path d="${ok}" fill="none" stroke="#0b1116" stroke-opacity=".6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`
-        + `<path class="ruzgar" d="${ok}" fill="none" stroke="#ebe6dc" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    }
-    const d = 15, ADIM = 2.5, EN = 90, gw = Math.ceil(r.width/d)+1, gh = Math.ceil(r.height/d)+1;
-    const dolu = new Uint8Array(gw*gh), hucre = (x, y) => ((y/d)|0)*gw + ((x/d)|0);
-    const bos = (x, y, sahip) => { const cx = (x/d)|0, cy = (y/d)|0;
+    // doluluk ızgarası çizginin boyu kadar geniş: çizgi alanın kenarında kesilmez
+    const d = 15, ADIM = 2.5, EN = 90, x0 = A[0] - EN - d, y0 = A[1] - EN - d, gw = Math.ceil((A[2]-A[0]+2*(EN+d))/d)+1, gh = Math.ceil((A[3]-A[1]+2*(EN+d))/d)+1;
+    const dolu = new Uint32Array(gw*gh);
+    const bos = (x, y, sahip) => { const cx = Math.floor((x-x0)/d), cy = Math.floor((y-y0)/d);
       for(let j=-1;j<=1;j++) for(let i=-1;i<=1;i++){ const k = (cy+j)*gw + cx+i;
         if(cy+j<0 || cx+i<0 || cy+j>=gh || cx+i>=gw) continue;
-        if(dolu[k] && dolu[k] !== sahip){ const dx = (cx+i+0.5)*d - x, dy = (cy+j+0.5)*d - y; if(dx*dx+dy*dy < d*d*0.55) return false; } }
+        if(dolu[k] && dolu[k] !== sahip){ const dx = x0 + (cx+i+0.5)*d - x, dy = y0 + (cy+j+0.5)*d - y; if(dx*dx+dy*dy < d*d*0.55) return false; } }
       return true; };
-    const kademe = [[], [], [], []];   // hiza gore 4 kalinlik
-    let no = 1;
-    for(let sy = g.ust + d/2; sy < g.alt; sy += d*1.3) for(let sx = d/2 + ((sy/d)|0)%2*d*0.6; sx < r.width; sx += d*1.3){
+    const isle = (yol, sahip) => { for(const [x, y] of yol){ const cx = Math.floor((x-x0)/d), cy = Math.floor((y-y0)/d); if(cx >= 0 && cy >= 0 && cx < gw && cy < gh) dolu[cy*gw + cx] = sahip; } };
+    let no = 1; for(const c of rz.cizgiler) if(c.x1 > x0 && c.x0 < x0 + gw*d && c.y1 > y0 && c.y0 < y0 + gh*d) isle(c.p, ++no);
+    const yeni = [], a13 = d*1.3;
+    // tohumlar rz düzleminin sabit ızgarasında: alan nereden açılırsa açılsın aynı yerler denenir
+    for(let j = Math.ceil(A[1]/a13); j*a13 < A[3]; j++) for(let i = Math.ceil(A[0]/a13) - 1; i*a13 < A[2]; i++){
+      const sx = (i + (j & 1)*0.46)*a13, sy = j*a13;
+      if(E && sx > E[0] && sx < E[2] && sy > E[1] && sy < E[3]) continue;
       if(!bos(sx, sy, 0) || !hiz(sx, sy)) continue;
-      const sahip = (no = no % 250 + 1), iz = (yon) => { const p = []; let x = sx, y = sy;
+      const sahip = ++no, iz = yon => { const p = []; let x = sx, y = sy;
         for(let k=0;k<EN/ADIM;k++){ const w = hiz(x, y); if(!w) break; const h = Math.hypot(w[0], w[1]); if(h < 0.2) break;
           const nx = x + yon*w[0]/h*ADIM, ny = y + yon*w[1]/h*ADIM;
           if(!bos(nx, ny, sahip)) break; p.push([nx, ny, h]); x = nx; y = ny; }
         return p; };
       const geri = iz(-1).reverse(), ileri = iz(1), yol = [...geri, [sx, sy, 0], ...ileri];
       if(yol.length*ADIM < 14) continue;
-      for(const [x, y] of yol) dolu[hucre(x, y)] = sahip;
+      isle(yol, sahip);
       let hs = 0, n = 0; for(const q of yol) if(q[2]){ hs += q[2]; n++; } const hh = n ? hs/n : 0;
       let dd = `M${yol[0][0].toFixed(1)},${yol[0][1].toFixed(1)}`; for(let k=1;k<yol.length;k+=2) dd += `L${yol[k][0].toFixed(1)},${yol[k][1].toFixed(1)}`;
       // ucta ok: son iki noktanin yonunde
       const a = yol[yol.length-1], b = yol[Math.max(0, yol.length-3)], ax = a[0]-b[0], ay = a[1]-b[1], al = Math.hypot(ax, ay) || 1;
       const ux = ax/al*4.5, uy = ay/al*4.5;
       dd += `M${(a[0]-ux-uy*0.7).toFixed(1)},${(a[1]-uy+ux*0.7).toFixed(1)}L${a[0].toFixed(1)},${a[1].toFixed(1)}L${(a[0]-ux+uy*0.7).toFixed(1)},${(a[1]-uy-ux*0.7).toFixed(1)}`;
-      kademe[Math.min(3, Math.floor(hh/ust*5))].push(dd);
+      const X = yol.map(q => q[0]), Y = yol.map(q => q[1]);
+      yeni.push({p: yol, k: Math.min(3, Math.floor(hh/ust*5)), d: dd, x0: Math.min(...X), x1: Math.max(...X), y0: Math.min(...Y), y1: Math.max(...Y)});
     }
-    let out = "";
-    kademe.forEach((yollar, k) => { if(!yollar.length) return; const dd = yollar.join("");
+    return yeni; }
+  function ruzgarYol(cizgiler){ let out = "";
+    for(let k=0;k<4;k++){ const dd = cizgiler.filter(c => c.k === k).map(c => c.d).join(""); if(!dd) continue;   // hiza gore 4 kalinlik
       out += `<path d="${dd}" fill="none" stroke="#0b1116" stroke-opacity=".45" stroke-width="${(2.6+k*0.5).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`
-        + `<path class="ruzgar" d="${dd}" fill="none" stroke="#ebe6dc" stroke-opacity="${(0.55+k*0.13).toFixed(2)}" stroke-width="${(0.9+k*0.35).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`; });
-    return out;
-  }
+        + `<path class="ruzgar" d="${dd}" fill="none" stroke="#ebe6dc" stroke-opacity="${(0.55+k*0.13).toFixed(2)}" stroke-width="${(0.9+k*0.35).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    return out; }
 
   /* ================================================================ C arayüzü
      Yerleşim: harita bütün ekran. Üstte başlık (katman adı, alt satır, küçük lejant şeridi),

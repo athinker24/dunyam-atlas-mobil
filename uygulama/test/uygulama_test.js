@@ -549,9 +549,26 @@ const RENK = async () => { const A = window.__atlas, a = [];
       await p.evaluate(() => addEventListener("pointerup", () => { window.__birak = window.__iz.length; }, { once: true, capture: true }));
       // olay saatleri gercek dokunmatikteki gibi 16 ms arayla (yavas makinede fare olaylari arasi 60 ms'yi asip 'parmak durdu' sayiliyordu)
       { const c = await ctx.newCDPSession(p), t0 = Date.now() / 1000, tt = (type, i) => c.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 60 + i * 20, y: 420 }], timestamp: t0 + i * .016 });
-        await tt("touchStart", 0); for (let i = 1; i <= 7; i++) await tt("touchMove", i); await tt("touchEnd", 8); await bekle(1200); await c.detach(); }
+        await tt("touchStart", 0); for (let i = 1; i <= 7; i++) await tt("touchMove", i); await tt("touchEnd", 8);
+        await p.waitForFunction(() => window.__iz.length > window.__birak + 12, null, { timeout: 20000 }).catch(() => {}); await c.detach(); }
       const sv = await p.evaluate(() => { const v = [], I = window.__iz; for (let i = window.__birak + 1; i < I.length && v.length < 20; i++) { const dt = Math.min(40, I[i][0] - I[i-1][0]); if (dt > 0) v.push(Math.abs(I[i][1] - I[i-1][1]) / dt); } return v; });
       denetle("savurma: birakinca hiz duraksamadan azaliyor, kayarken levha tuvalinin kenari dolu", ac && sv.length > 4 && sv[0] > .1 && sv.every((v, i) => !i || v <= sv[i-1] * 1.03 + .005), JSON.stringify({ ac, v: sv.slice(0, 8).map(v => +v.toFixed(2)) }));
+      // saga cekince solda acilan kenar (29 Aralik: "sol tarafta o hareket oluyor"): her karede levha tuvali ve ruzgar cizgileri ekrani orter
+      const orta = async () => { await p.evaluate(() => document.querySelector("#ortala").click()); await bekle(800); await p.mouse.move(195, 420); for (let i = 0; i < 3; i++) await p.mouse.wheel(0, -400); await bekle(1200); };
+      const cek = async sec => { await p.evaluate(sec => { window.__k = []; window.__dur = false; const f = () => { let a = 1e9, b = -1e9; for (const e of document.querySelectorAll(sec)) { const r = e.getBoundingClientRect(); a = Math.min(a, r.left); b = Math.max(b, r.right); }
+          window.__k.push([a, b]); if (!window.__dur) requestAnimationFrame(f); }; requestAnimationFrame(f); }, sec);
+        const x0 = await p.evaluate(() => window.__atlas.durum().ox); await p.mouse.move(40, 420); await p.mouse.down(); for (let i = 1; i <= 15; i++) { await p.mouse.move(40 + i * 20, 420); await bekle(16); }
+        const dx = await p.evaluate(() => { window.__dur = true; return window.__atlas.durum().ox; }) - x0; await bekle(100); await p.mouse.up(); await bekle(900);
+        return { dx: Math.round(dx), sol: await p.evaluate(() => Math.round(Math.max(...window.__k.map(k => k[0])))), sag: await p.evaluate(() => Math.round(Math.min(...window.__k.map(k => k[1])))) }; };
+      await orta(); const lv = await cek("#tekt"); await kt("Rüzgâr"); await orta();
+      // onceki denetimler Hareketli'yi acik birakir: cizgi icin kapatilir, sonra geri acilir
+      const hrk = async () => { await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500); await p.evaluate(() => document.querySelector("#parcacik-ac").click()); await bekle(300); await p.evaluate(() => document.querySelector("#katman-levha [data-kapat]")?.click()); await bekle(500); };
+      const par = await p.evaluate(() => !document.querySelector("#parcacik").hidden); if (par) await hrk();
+      await p.waitForFunction(() => document.querySelector("#kaplama path.ruzgar"), null, { timeout: 8000 }).catch(() => {}); await bekle(500);
+      const yol = () => p.evaluate(() => { const e = document.querySelector("#kaplama path.ruzgar"); return e ? e.getAttribute("d") : ""; });
+      const y0 = await yol(), rz = await cek("#kaplama path"), y1 = await yol();
+      denetle("kaydirirken acilan kenar bos kalmiyor: levha tuvali ve ruzgar cizgileri; duran cizgi yer degistirmiyor", lv.dx > 200 && rz.dx > 200 && lv.sol <= 0 && lv.sag >= 390 && rz.sol <= 5 && rz.sag >= 385 && y0.length > 50 && y0 === y1, JSON.stringify({ lv, rz, ayni: y0 === y1 }));
+      if (par) await hrk();
       await kt(once.ad); await bekle(800); await p.evaluate(() => document.querySelector("#ortala").click()); await bekle(500); }
     await p.keyboard.press("0"); await bekle(400);
 
@@ -838,14 +855,14 @@ const RENK = async () => { const A = window.__atlas, a = [];
           await y.keyboard.press("Escape"); await y.waitForTimeout(300);
           await y.evaluate(() => { const g = window.__gercek, V = g.V; V.k = 60; V.ox = innerWidth/2 - (34.83 + 180)*60; V.oy = 400 - (90 - 38.64)*60; g.ciz(); }); await y.waitForTimeout(500);
           const q = await ekr(34.83, 38.64); await y.touchscreen.tap(q.x, q.y); await y.waitForFunction(() => !document.querySelector("#cagri").hidden && !/yükleniyor/.test(document.querySelector("#cagri").textContent), null, { timeout: 10000 }).catch(() => {}); await y.waitForTimeout(600);
-          await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(600); await y.evaluate(() => document.querySelector(".bak-buradan").click());
+          await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForFunction(() => window.__gercek.durum().detay, null, { timeout: 15000 }).catch(() => {}); await y.waitForTimeout(600); await y.evaluate(() => document.querySelector(".bak-buradan").click());
           const bh = await y.waitForFunction(() => window.Bak && window.Bak._.durum().hazir && window.Bak._.durum().foto === 2 && !/iniyor/.test(document.querySelector("#bak-durum").textContent), null, { timeout: 40000 }).then(() => true, () => false);
           const bd = bh ? await y.evaluate(async () => { const B = window.Bak, bek = () => new Promise(r => setTimeout(r, 400)); B._.git(Date.UTC(2026, 5, 21, 12)); await bek(); const d = B._.durum(), H = window.BakHesap, a = H.cisim("ay", { lat: 40.07, lon: 29.22 }, Date.UTC(2027, 0, 15, 19)); return { h0: d.h0, tz: d.tz, saat: d.saat, g: d.gunes, a: [a.az, a.gercek], tut: H.ortme(H.cisim("gunes", { lat: 25.5, lon: 33.2 }, Date.UTC(2027, 7, 2, 10, 7)), H.cisim("ay", { lat: 25.5, lon: 33.2 }, Date.UTC(2027, 7, 2, 10, 7))), not: document.querySelector("#bak-durum").textContent }; }) : {};
           denetle("gercek: Buradan bak aciliyor, ag kesikken arazi atlasin yuksekliginden, kaynak yalniz son yer", bh && Math.abs(bd.h0 - 1130) < 150 && /İnternet yok/.test(bd.not) && uydu.length === 216, JSON.stringify({ h0: bd.h0, not: bd.not, uydu: uydu.length }));
           denetle("gercek: Gunes, Ay, tutulma ve yerel saat dogru", bh && Math.abs(bd.g.az - 252.617) < .05 && Math.abs(bd.g.al - 57.123) < .05 && Math.abs(bd.a[0] - 252.209) < .06 && Math.abs(bd.a[1] - 39.781) < .06 && bd.tut === 1 && bd.saat === "15.00", JSON.stringify(bd));
           await y.evaluate(() => { const b = document.querySelector("#bak-foto button"); if (b) b.click(); }); await y.waitForTimeout(600);
           const bf = await y.evaluate(() => ({ yazi: (document.querySelector("#bak-serit figcaption") || {}).textContent, kotu: window.__kotu, js: !!document.querySelector('#bak a[href^="javascript"]') }));
-          await y.goBack(); await y.waitForTimeout(300); const g1 = await y.evaluate(() => window.Bak.acik() && document.querySelector("#bak-buyuk").hidden); await y.goBack(); await y.waitForTimeout(300); const g2 = await y.evaluate(() => !window.Bak.acik() && !!window.__gercek.durum().detay);
+          await y.goBack(); await y.waitForTimeout(300); const g1 = await y.evaluate(() => window.Bak.acik() && document.querySelector("#bak-buyuk").hidden); await y.goBack(); const g2 = await y.waitForFunction(() => !window.Bak.acik() && !!window.__gercek.durum().detay, null, { timeout: 5000 }).then(() => true, () => false);
           denetle("gercek: fotograf yoreyi gosterir (kelebek ve ilgisiz elenir), en yakin once, cekeni ve lisansiyla, disaridan gelen metin HTML sayilmaz; geri tusu sirayla kapatir", /^Vadi 1.*Ada.*CC BY 4\.0/.test(bf.yazi || "") && !bf.kotu && !bf.js && g1 && g2, JSON.stringify({ ...bf, g1, g2 }));
           // keskin goruntu: gecersiz anahtar silinir, 10 m'lik kaynaga donulur, form nedenini yazar
           const esri = []; await y.route("**/ibasemaps-api.arcgis.com/**", r => { esri.push(r.request().url()); return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"error":{"code":498,"message":"Token Invalid."}}' }); });

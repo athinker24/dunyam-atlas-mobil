@@ -705,8 +705,8 @@ function cozunurlukYaz(z){ const g = gorunen(); const [, lat] = ekranDen(g.w/2, 
   $("#cozunurluk-not").textContent = `Şu an çizilen en ince seviye z${z}: bir piksel ekvatorda ${virgul(km.toFixed(km < 10 ? 1 : 0))} km, ekran ortasının enleminde ${virgul(kmc.toFixed(1))} × ${virgul(km.toFixed(1))} km (${(km*kmc).toLocaleString("tr-TR", {maximumFractionDigits: km*kmc < 10 ? 1 : 0})} km²). En ince seviyeler: Köppen z5 (~1,2 km), zemin, kabartma ve yükseklik z5 karada (~1,2 km; denizde z4, ~2,4 km), sıcaklık, yağış ve kar z3 (~4,9 km).`; }
 
 /* ---- parçacıklar (rüzgâr, akıntı) ---- */
-let parc = [], animasyon = 0;
-function parcacikBaslat(){ cancelAnimationFrame(animasyon); px.setTransform(1,0,0,1,0,0); px.clearRect(0, 0, pc.width, pc.height);
+let parc = [], animasyon = 0, parcYer = null;
+function parcacikBaslat(){ parcYer = {k: V.k, ox: V.ox, oy: V.oy}; cancelAnimationFrame(animasyon); px.setTransform(1,0,0,1,0,0); px.clearRect(0, 0, pc.width, pc.height);
   if(S.katman !== "dolasim") return; const n = Math.round(Math.min(2600, innerWidth*innerHeight/220));
   parc = Array.from({length:n}, () => yeniParcacik());
   const adim = () => { animasyon = requestAnimationFrame(adim); parcacikAdim(); }; adim(); }
@@ -800,9 +800,14 @@ zc.addEventListener("pointerup", birak); zc.addEventListener("pointercancel", bi
 zc.addEventListener("wheel", e => { e.preventDefault(); akis = null; yakinlas(Math.exp(-e.deltaY*0.0015), e.clientX, e.clientY, 0, 0); }, {passive:false});
 function yakinlas(f, mx, my, dx, dy){ const k0 = V.k; V.k = Math.max(0.5, Math.min(2600, V.k*f)); const r = V.k/k0;
   V.ox = mx - (mx - V.ox)*r + dx; V.oy = my - (my - V.oy)*r + dy; sinirla(); cizIste(); parcSifirla(); }
-let parcZaman = 0;
-function parcSifirla(){ if(S.katman !== "dolasim") return; px.setTransform(1,0,0,1,0,0); px.clearRect(0, 0, pc.width, pc.height);
-  clearTimeout(parcZaman); parcZaman = setTimeout(() => { for(const p of parc) Object.assign(p, yeniParcacik()); }, 80); }
+// Harita kayınca izler onunla kayar, ekrandan çıkan parçacık karşı kenardan girer (29 Aralık); önceden silinip 80 ms sonra
+// baştan doğuyordu, kaydırırken rüzgâr ve akıntı kayboluyordu
+function parcSifirla(){ if(S.katman !== "dolasim" || !parcYer) return; const k = V.k/parcYer.k, dx = Math.round((V.ox - parcYer.ox*k)*dpr), dy = Math.round((V.oy - parcYer.oy*k)*dpr);
+  px.setTransform(1,0,0,1,0,0); px.globalCompositeOperation = "copy"; px.drawImage(pc, dx, dy, pc.width*k, pc.height*k); px.globalCompositeOperation = "source-over";
+  parcYer = {k: V.k, ox: parcYer.ox*k + dx/dpr, oy: parcYer.oy*k + dy/dpr};
+  const g = gorunen(), sar = (v, n) => ((v % n) + n) % n;
+  for(const p of parc){ const [x, y] = ekranA(p.lon, p.lat); if(x >= 0 && y >= 0 && x <= g.w && y <= g.h) continue;
+    [p.lon, p.lat] = ekranDen(sar(x, g.w), sar(y, g.h)); } }
 
 /* ---- nokta verisi (döşemelerden, async) ---- */
 // Basınca ~20 döşeme okunur; art arda okumak ana işi 60-175 ms tutuyordu (CPU x4). Çözüm ayrı iş parçacığında (decode),
@@ -1159,9 +1164,10 @@ function cerceveDegisti(){ cagriYerlestir();
   const h = sigdirDegerleri(), uzak = Math.abs(Math.log(V.k/h.k)) > 0.35 || Math.abs(V.ox - h.ox) > innerWidth*0.3 || Math.abs(V.oy - h.oy) > innerHeight*0.25;
   $("#ortala").classList.toggle("gorunur", uzak); }
 // seçilen noktanın verisi; aynı anda gelen eski yanıtlar atılır
+let acBekle = -1;   // balona veri tamamlanmadan basıldıysa o okumanın sırası: kart veri gelince açılır (29 Aralık; basış yok sayılıyordu)
 async function noktaOku(ayrintiAc){ const s = ++okuSira, [lon, lat] = isaret;
   const o = await noktaVeri(lon, lat, ilk => { if(s === okuSira && isaret){ secO = ilk; cagriYaz(noktaOzet(ilk)); } });   // balon ilk aşamada çıkar
-  if(s !== okuSira || !isaret) return; secO = o; cagriYaz(noktaOzet(o)); if(dDurak) detayYaz(); if(ayrintiAc) detayAc();
+  if(s !== okuSira || !isaret) return; secO = o; cagriYaz(noktaOzet(o)); if(dDurak) detayYaz(); if(ayrintiAc || acBekle === s) detayAc();
   // yer adı sonradan gelir: balon ve açıksa kart yenilenir (seçim bu arada değiştiyse atılır)
   o.yerSoz.then(() => { if(s !== okuSira || secO !== o) return; cagriYaz(noktaOzet(o)); if(dDurak) detayYaz(); }); }
 function noktaSec(lon, lat, ayrintiAc){ isaret = [lon, lat]; aranan = aranan && aranan.lon === lon && aranan.lat === lat ? aranan : null;
@@ -1295,7 +1301,7 @@ function olcDokun(x, y){ const i = olcKose(x, y); let ne = false;
   else if(i < 0){ if(Math.abs(ekranDen(x, y)[1]) > 90) return false; olc.n.push(olcNokta(x, y)); ne = "ekle"; }   // haritanın dışı değil
   if(ne){ olcKartYaz(); cizIste(); } return ne; }
 
-cagri.addEventListener("click", e => { if(e.target.closest(".c-kapat")) return secimKapat(); if(secO && !secO.kismi) detayAc(); });
+cagri.addEventListener("click", e => { if(e.target.closest(".c-kapat")) return secimKapat(); if(secO && !secO.kismi) detayAc(); else acBekle = okuSira; });
 
 /* ---- ayrıntı içeriği (Dünyam ile aynı düzen: kısa özet, dört sayı, klimagram, tek satırlık konular) ---- */
 const kalem = (ad, deger, ic, renk) => {
