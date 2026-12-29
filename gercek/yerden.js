@@ -38,8 +38,9 @@ async function mapillary(m, r, s, en, kx = 0, ky = 0){ const dy = r/RM/RAD, dx =
 // kimi kullanıcı adı e-posta adresi: yalnız @ öncesi yazılır
 const kisi = m => String(m || "").split("@")[0].trim() || "bilinmiyor";
 const mapHata = e => { if(e.name === "AbortError") return; if(e.kod === 190){ if(anahtar){ anahtarYaz(""); formAc("Mapillary bu anahtarı kabul etmedi; silindi. Client Token'ı eksiksiz kopyaladığından emin ol."); } } else sonHata++; };
-const ekle = L => { for(const f of L || []) if(!S.has(f.id)) S.set(f.id, f); };
-async function topla(){ const bu = ++no; if(kes) kes.abort(); kes = new AbortController(); const s = kes.signal; S = new Map(); sonHata = 0; sec = null; oklar = []; merkez = null; tekSil(); ciz_(); $("#yer-serit").innerHTML = ""; durum("Sokak fotoğrafları aranıyor…");
+// ölü: dosyası olmayan fotoğraf ya da cevap vermeyen sunucu; çevre yeniden sorulunca geri gelmesin
+const olu = new Set(), ev = q => new URL(q.orta).host, ekle = L => { for(const f of L || []) if(!S.has(f.id) && !olu.has(f.id) && !olu.has(ev(f))) S.set(f.id, f); };
+async function topla(){ const bu = ++no; if(kes) kes.abort(); kes = new AbortController(); const s = kes.signal; S = new Map(); olu.clear(); sonHata = 0; sec = null; oklar = []; merkez = null; tekSil(); ciz_(); $("#yer-serit").innerHTML = ""; durum("Sokak fotoğrafları aranıyor…");
   // dar halkadan başlanır: arama sonucu en yakın olanla sınırlı değil. 360° bulununca, düz fotoğraf bulununca da 1 km'de durulur
   for(const [r, p] of [[60, 60], [250, 250], [1000, 1000], [4500, 4500], [0, 30000]]){ const q = [panoramax(n, p, s, 80).then(ekle, e => { if(e.name !== "AbortError") sonHata++; })];
     if(anahtar) if(r) q.push(mapillary(n, r, s, 200).then(ekle, mapHata)); else for(const x of [-1, 0, 1]) for(const y of [-1, 0, 1]) if(x || y) q.push(mapillary(n, 4500, s, 60, x, y).then(ekle, mapHata));
@@ -60,9 +61,9 @@ async function goster(f){ if(!gl) return; sec = f; if(kesF) kesF.abort(); kesF =
     if(f.pano && f.buyuk && !(navigator.connection && navigator.connection.saveData)){ await new Promise(r => setTimeout(r, 500)); if(!benim()) return; const b = await bitmap(f.buyuk, s, tavan).catch(() => null); if(!b) return; if(benim() && b.width > tekO.w) doku(b, f); else b.close(); } }
   catch(e){ if(!benim() || e.name === "AbortError") return;
     // o sunucuya ulaşılamıyorsa (Panoramax birçok ayrı sunucudan oluşur) başka sunucudaki fotoğraflar denenir
-    const ev = q => new URL(q.orta).host, h = ev(f); if(!e.yok && [...S.values()].some(q => ev(q) !== h)){ for(const q of [...S.values()]) if(ev(q) === h) S.delete(q.id); const L = sirala(); serit(L); return goster(L[0]); }
+    const h = ev(f); if(!e.yok && [...S.values()].some(q => ev(q) !== h)){ olu.add(h); for(const q of [...S.values()]) if(ev(q) === h) S.delete(q.id); const L = sirala(); serit(L); return goster(L[0]); }
     // sunucuda dosyası kalmamış fotoğraf listeden düşer, sıradakine geçilir
-    if(e.yok){ S.delete(f.id); const L = sirala(); if(L.length){ serit(L); return goster(L[0]); } sec = null; yaz(); return durum("Buradaki fotoğrafların dosyaları sunucuda yok."); } durum("Fotoğraf inmedi. Dokununca yeniden denenir.", true); } }
+    if(e.yok){ olu.add(f.id); S.delete(f.id); const L = sirala(); if(L.length){ serit(L); return goster(L[0]); } sec = null; yaz(); return durum("Buradaki fotoğrafların dosyaları sunucuda yok."); } durum("Fotoğraf inmedi. Dokununca yeniden denenir.", true); } }
 // yürüdükçe komşular: son aramanın merkezinden 25 m uzaklaşınca 60 m çevre yeniden sorulur
 async function cevre(f, bu){ if(merkez && ara(merkez, f).d < 25) return; merkez = f; const s = kes.signal, q = [panoramax(f, 60, s, 60).then(ekle, () => {})]; if(anahtar) q.push(mapillary(f, 60, s, 100).then(ekle, mapHata)); await Promise.all(q); if(bu === no && acik) okKur(); }
 function okKur(){ const f = sec, L = []; if(f && f.pano && f.yon !== null) for(const q of [...S.values()].filter(q => q.pano && q !== f).map(q => ({q, ...ara(f, q)})).filter(q => q.d > 3 && q.d < 60).sort((a, b) => a.d-b.d)){ if(L.some(o => Math.abs(((o.y-q.y+540)%360)-180) < 50)) continue; L.push(q); if(L.length > 3) break; }
