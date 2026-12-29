@@ -29,16 +29,17 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yer adları, en yakından uzağa
   fotoğraflar. Keskin görüntü sahibin kendi Esri anahtarıyla; anahtar telefonda durur, her adreste ayrı girilir, en çok bir yıl geçerli.
   `gercek/README.md` → "Buradan bak".
-- `sw.js` `AD` v49; uygulama testi 131/131.
-- **Dalda, yayında değil** (`kart-gecis`, 28-29 Aralık): balondan ayrıntı kartına takılmasız geçiş; sürükleme, yakınlaşma ve uzağa basmada
+- `sw.js` `AD` v49; uygulama testi 141/141 (yerelde). GitHub testi 29 Aralık'ta aynı kodda iki koşuda da kırmızı: düşenler koşudan koşuya değişiyor,
+  ikisinde de düşen gök akışı (makine 1,5 saniyede 2-3 kare çiziyor). Ötekilerin nedeni kanıtlanmadı.
+- **29 Aralık'ta yayına alındı** (`kart-gecis`, 28-29 Aralık): balondan ayrıntı kartına takılmasız geçiş; sürükleme, yakınlaşma ve uzağa basmada
   takılma giderildi (büyük görseller işçide çözülür); Kar katmanında karsız yere basınca çıkan hata düzeldi. İki atlasta; test 135/135.
   Hızlı savurmada sekme giderildi (kayma adımı ekranın kare saatinden, üst tuvaller ekrandan taşan payla
   çiziliyor, rüzgâr çizgileri haritaya bağlı, parçacıklar haritayla kayıyor: yeni açılan kenar boş kalmıyor).
   Telefondaki akıcılık sahibin gözüyle doğrulanacak. GitHub testi 29 Aralık'ta bazı koşularda gök kipinde düştü (yayındaki sürüm de);
   sonra geçti: oradaki makinenin yavaşlığı.
-- **Dalda, yayında değil** (`gercek-ulasim`, 29 Aralık; `kart-gecis`'in üstünde, onu da içerir): Gerçek Dünya atlasında Ulaşım katmanı.
+- **29 Aralık'ta yayına alındı** (`gercek-ulasim`, 29 Aralık; `kart-gecis`'in üstünde, onu da içerir): Gerçek Dünya atlasında Ulaşım katmanı.
   Dünyam'ın kuralları, dar boğazlar, ayrı iş parçacığında rota. `gercek/README.md` → "Ulaşım".
-- **Dalda, yayında değil** (`optimizasyon`, 29 Aralık; `gercek-ulasim`'in üstünde, onu da içerir): iki atlasın optimizasyonu. Dünyam'ın açılışı
+- **29 Aralık'ta yayına alındı** (`optimizasyon`, 29 Aralık; `gercek-ulasim`'in üstünde, onu da içerir): iki atlasın optimizasyonu. Dünyam'ın açılışı
   (CPU x4) 6,1 sn yerine 3,6 sn; Gerçek Dünya'da boyanmış döşeme sızıntısı kapandı, Ulaşım'ın ilk açılışı 1,7 sn donmuyor. Görüntü değişmedi.
   `uygulama/README.md` → "Harita çizimi", `gercek/README.md` → "Optimizasyon". Telefondaki etkisi sahibin gözüyle doğrulanacak.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
