@@ -1630,8 +1630,10 @@ function baslat(J, resimler){
     const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }
   function ulYukle(){ if(ulYuk || !ULJ) return; ulYuk = true;
     Promise.all([...["ulasim_a", "ulasim_b", "ulasim_c", "ulasim_koridor"].map(a => resimYukle(`data/${a}.png`)),
-      fetch("data/ulasim_nehir.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([a, b, c, k, NJ]) => {
-      const Z = ULJ.izgara, w = Z.w, h = Z.h, n = w*h, pa = ulDizi(a), pb = ulDizi(b), pc = ulDizi(c), pk = ulDizi(k), Bz = Z.bounds;
+      fetch("data/ulasim_nehir.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)]).then(async ([a, b, c, k, NJ]) => {
+      // adımlar ayrı işlerde: tek parça iken katmanın ilk açılışı CPU x4'te ~570 ms donuyordu (29 Aralık)
+      const nefes = () => new Promise(r => setTimeout(r, 0));
+      const Z = ULJ.izgara, w = Z.w, h = Z.h, n = w*h, pa = ulDizi(a), pb = ulDizi(b); await nefes(); const pc = ulDizi(c), pk = ulDizi(k), Bz = Z.bounds; await nefes();
       const U = {w, h, n, B: Bz, sinif: new Uint8Array(n), egim: new Float64Array(n), nyon: new Uint8Array(n), bit: new Uint32Array(n),
         bit2: new Uint16Array(n), nq: new Uint8Array(n), kor: new Uint8Array(n), lat: new Float64Array(h), lon: new Float64Array(w), hiz: {}};
       for(let i = 0; i < n; i++){ const q = 4*i; U.sinif[i] = pa[q]; U.egim[i] = pa[q+1]/255; U.nyon[i] = pa[q+2];
@@ -1640,12 +1642,12 @@ function baslat(J, resimler){
       for(let x = 0; x < w; x++) U.lon[x] = Bz[0] + (x + 0.5)*(Bz[2]-Bz[0])/w;
       // rüzgâr ve akıntı: hücre başına en yakın blok (kural.py Hucreler.oku ile aynı)
       const R = D.R, Dl = R.dolasim; U.rb = new Int32Array(n); U.ab = new Int32Array(n);
+      const sutun = (blok, son) => Int32Array.from({length: w}, (_, x) => Math.min(Math.max(Math.floor((U.lon[x]-Bz[0])/((Bz[2]-Bz[0])/R.w*blok)), 0), son)),
+        bj = Dl && sutun(Dl.blok, Dl.w-1), aj = Dl && sutun(Dl.akinti_blok, Dl.akinti_w-1);
       if(Dl) for(let y = 0; y < h; y++){ const bi = Math.min(Math.max(Math.floor((Bz[3]-U.lat[y])/((Bz[3]-Bz[1])/R.h*Dl.blok)), 0), Dl.h-1),
           ai = Math.min(Math.max(Math.floor((Bz[3]-U.lat[y])/((Bz[3]-Bz[1])/R.h*Dl.akinti_blok)), 0), Dl.akinti_h-1);
-        for(let x = 0; x < w; x++){ const bj = Math.min(Math.max(Math.floor((U.lon[x]-Bz[0])/((Bz[2]-Bz[0])/R.w*Dl.blok)), 0), Dl.w-1),
-            aj = Math.min(Math.max(Math.floor((U.lon[x]-Bz[0])/((Bz[2]-Bz[0])/R.w*Dl.akinti_blok)), 0), Dl.akinti_w-1);
-          U.rb[y*w + x] = bi*Dl.w + bj; U.ab[y*w + x] = ai*Dl.akinti_w + aj; } }
-      ulNehirKur(U, NJ);
+        for(let x = 0; x < w; x++){ U.rb[y*w + x] = bi*Dl.w + bj[x]; U.ab[y*w + x] = ai*Dl.akinti_w + aj[x]; } }
+      await nefes(); ulNehirKur(U, NJ); await nefes();
       // 16 yönlü komşuluk; kenar boyu ve yönü satıra bağlı (kural.kenarlar)
       const Y0 = [[0,1],[1,0],[1,1],[1,-1],[1,2],[2,1],[1,-2],[2,-1]]; U.yon = [...Y0, ...Y0.map(([a, b]) => [-a, -b])];
       U.ara = U.yon.map(([di, dj]) => Math.abs(di) + Math.abs(dj) !== 3 ? null
@@ -4097,7 +4099,7 @@ function baslat(J, resimler){
     if(resimler.yukseklik) dizile(resimler.yukseklik, "yuk", v => { yukDizi = v; }, true);
     if(resimler.derinlik) dizile(resimler.derinlik, "yuk", v => { derDizi = v; });
     const isler = [() => karAl(D), () => gunlukAl(D), () => gorAl("sicaklik", -1), () => gorAl("yagis", -1), () => gorAl("arazi", -1),
-      () => gorAl("kar", -1), () => D.dol && gorAl("dolasim", -1), () => karHazirla(-1, false),
+      () => gorAl("kar", -1), () => D.dol && gorAl("dolasim", -1), () => karHazirla(-1, false), () => D.tk && D.tk.tuval(), () => D.tk && D.tk.blokTuval && D.tk.blokTuval(), () => D.tk && D.tk.tabanTuval && D.tk.tabanTuval(),
       isle("bitki", BI), isle("bitki|y", resimler.bitkiYapi), isle("toprak", TP), isle("gorunum", GR), isle("gorunum|t", resimler.gorunumTur), isle("kaya|a", KY), isle("kaya|y", resimler.kayaYuzey), isle("maden", MD), isle("tarim|tarim_veri", TR), isle("hayvan|t", HY),
       isle("tarim|tarim_yagmur_veri", resimler.tarimYagmur), isle("hayvan|s", HV && resimler.hayvanTur), () => HV && HV.hazirla().catch(() => {}), () => HV && HV.dHazirla().catch(() => {}),
       isle("tarim|tarim_veri|s", resimler.tarimSistem), isle("tarim|tarim_veri|e", resimler.tarimEkin), isle("tarim|tarim_yagmur_veri|e", resimler.tarimYagmurEkin),
@@ -4107,7 +4109,7 @@ function baslat(J, resimler){
     const bosta = window.requestIdleCallback || (f => setTimeout(() => f({timeRemaining: () => 8}), 60));
     const adim = dl => { while(isler.length && !mesgul() && dl.timeRemaining() > 4){ try{ isler.shift()(); }catch(_){} } if(isler.length) mesgul() ? setTimeout(() => bosta(adim), 200) : bosta(adim); };
     setTimeout(() => bosta(adim), 600); }
-  window.__atlas = {D, veri: veriGorsel, kat: ad => katDizi[ad], isciVar: !!isci, durum: () => ({katman, donem, ox, oy, olcek, sec, webgl: !!G, izole, detay: dDurak, araziMod: ayar.araziMod, uzak: uzak(), genel: genelUzak()}),
+  window.__atlas = {D, veri: veriGorsel, kat: ad => katDizi[ad], isciVar: !!isci, durum: () => ({katman, donem, ox, oy, olcek, kayiyor: harekette(), sec, webgl: !!G, izole, detay: dDurak, araziMod: ayar.araziMod, uzak: uzak(), genel: genelUzak()}),
     piksel: (x, y) => new Promise(ok => { pikselIstek.push({x, y, ok}); ciz(); }), su: () => suSayac,
     // ulaşım denetimi: aynı Dijkstra, dilimsiz; data/ulasim.json denetim süreleriyle karşılaştırılır
     ulasim: {hazir: () => !!UL,

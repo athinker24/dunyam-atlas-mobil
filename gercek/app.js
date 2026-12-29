@@ -86,7 +86,7 @@ function doseme(kat, z, x, y){
   o.img.onerror = () => { o.durum = -1; };
   o.img.src = `veri/${a}.${D.dizin[kat].uzanti}`;
   onbellek.set(a, o);
-  if(onbellek.size > TOPLAM_ONBELLEK){ for(const [k, v] of onbellek){ if(onbellek.size <= TOPLAM_ONBELLEK*0.8) break; if(v.durum !== 0){ onbellek.delete(k); renkli.delete(k); } } }
+  if(onbellek.size > TOPLAM_ONBELLEK){ for(const [k, v] of onbellek){ if(onbellek.size <= TOPLAM_ONBELLEK*0.8) break; if(v.durum !== 0)onbellek.delete(k); } }
   return o;
 }
 const dosemeSoz = (kat, z, x, y) => new Promise(r => { const o = doseme(kat, z, x, y);
@@ -96,10 +96,13 @@ const dosemeSoz = (kat, z, x, y) => new Promise(r => { const o = doseme(kat, z, 
 /* ---- görünüm ---- */
 // serbest alan (C tasarımı, Dünyam ile aynı): başlığın altı, kadranın ya da açık levhanın üstü; yerOlc yazar
 const yer = {ust: 0, alt: 0, sag: 0};
-function gorunen(){ return {w: innerWidth - yer.sag, h: yer.alt || innerHeight, ust: yer.ust || 70}; }
-function boyutla(){ dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+// ekran boyu saklanır: innerWidth okumak bekleyen yerleşimi zorla hesaplatır, kare başına onlarca kez okunuyordu (29 Aralık)
+let EW = innerWidth, EH = innerHeight; const ekranOku = () => { EW = innerWidth; EH = innerHeight; };
+addEventListener("resize", ekranOku);
+function gorunen(){ return {w: EW - yer.sag, h: yer.alt || EH, ust: yer.ust || 70}; }
+function boyutla(){ ekranOku(); dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   // boy değişmediyse tuval yeniden ayrılmaz
-  for(const c of [zc, cc, pc]){ const w = Math.round(innerWidth*dpr), h = Math.round(innerHeight*dpr); if(c.width !== w || c.height !== h){ c.width = w; c.height = h; } }
+  for(const c of [zc, cc, pc]){ const w = Math.round(EW*dpr), h = Math.round(EH*dpr); if(c.width !== w || c.height !== h){ c.width = w; c.height = h; } }
   sinirla(); cizIste(); }
 function sigdirDegerleri(){ const g = gorunen(), ust = g.ust, k = Math.min(g.w/360, (g.h - ust)/150);
   return {k, ox: (g.w - 360*k)/2, oy: ust + ((g.h - ust) - 150*k)/2 - 6*k}; }
@@ -113,7 +116,11 @@ const ekranDen = (sx, sy) => [(sx - V.ox)/V.k - 180, 90 - (sy - V.oy)/V.k];
 const ekranA = (lon, lat) => [(lon + 180)*V.k + V.ox, (90 - lat)*V.k + V.oy];
 
 /* ---- renklendirme (sıcaklık, yağış, kar) ---- */
-const renkli = new Map();
+// Renklendirilmiş döşemeler (her biri 512² tuval, 1 MB): en eski kullanılan silinir. Önce hiç silinmiyordu: temizlik ham
+// döşemenin adıyla arıyordu, buradaki ad başka; ay oynatıp gezdikçe bellek sınırsız büyüyordu (29 Aralık).
+const renkli = new Map(), RENKLI_EN_COK = 160;
+const renkliAl = a => { const c = renkli.get(a); if(c !== undefined){ renkli.delete(a); renkli.set(a, c); } return c; };
+const renkliKoy = (a, c) => { renkli.set(a, c); if(renkli.size > RENKLI_EN_COK) renkli.delete(renkli.keys().next().value); return c; };
 const TLUT = new Uint8ClampedArray(256*3), PLUT = new Uint8ClampedArray(256*3);
 // Renk ölçekleri Dünyam uygulamasıyla aynı (6 Aralık; app.js OLCEK): sıcaklık ayda −30…30, yılda −20…30 °C; yağış karekök,
 // ayda 0-300, yılda 0-3000 mm. Uçlar kelepçelenir (Sibirya kışı, Sahra yazı).
@@ -124,9 +131,17 @@ function pikseller(img){ tuval512.clearRect(0, 0, 512, 512); tuval512.drawImage(
 let renkliButce = 1; const RENK_BUTCE = 1;
 const YLUT = (() => { const tab = d => { const a = new Uint8ClampedArray(3*1025); for(let i=0;i<=1024;i++) a.set(rampa(d, i/1024), 3*i); return a; };
   return {t: tab(RAMPA.sicaklik), p: tab(RAMPA.yagis)}; })();
+const abgr = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
+const tab32 = (a, bosIlk) => { const o = new Uint32Array(a.length/3); for(let i=bosIlk ? 1 : 0;i<o.length;i++) o[i] = abgr(a[3*i], a[3*i+1], a[3*i+2]); return o; };
+const T32 = tab32(TLUT, true), P32 = tab32(PLUT, true), TY32 = tab32(YLUT.t), PY32 = tab32(YLUT.p);   // 0 = veri yok, saydam
+const K2 = Float64Array.from({length: 256}, (_, v) => ((v - 1)/5.68)**2);                             // yağış kodu -> mm
+const KAR32 = (() => { const uc = new Uint8ClampedArray(3), r = c => { uc.set(c); return abgr(uc[0], uc[1], uc[2]); };
+  const yil = new Uint32Array(4096), ay = [...Array(13).keys()].map(n => r(n ? rampa(RAMPA.kar, n/12) : [52, 58, 62]));
+  for(let b=0;b<4096;b++){ let n = 0; for(let m=0;m<12;m++) n += b >> m & 1; yil[b] = ay[n]; }
+  return {yil, var: r([232, 238, 243]), buzul: r([238, 242, 245])}; })();
 function renkliDoseme(katman, z, x, y){
   const ay = S.ay, anahtar = `${katman}|${ay}|${z}/${x}_${y}`;
-  if(renkli.has(anahtar)) return renkli.get(anahtar);
+  { const c = renkliAl(anahtar); if(c !== undefined) return c; }
   // kare başına en çok RENK_BUTCE döşeme renklendirilir; kalanı sonraki karelere (o sırada kaba seviye görünür)
   // iki parmakla yakınlaşırken hiç renklendirilmez: bir döşeme kareyi ~100 ms tutuyordu (CPU x4)
   if(renkliButce <= 0 || dokunus.size > 1){ cizIste(); return null; }
@@ -135,42 +150,35 @@ function renkliDoseme(katman, z, x, y){
   else { const on = katman === "sicaklik" ? "t" : "p"; gerek = ay < 0 ? [0,1,2,3].map(q => on + q) : [on + ((ay/3)|0)]; }
   const imgs = gerek.map(k => doseme(k, z, x, y));
   if(imgs.some(o => o.durum === 0)) return null;
-  if(imgs.some(o => o.durum === -1)){ renkli.set(anahtar, false); return false; }
+  if(imgs.some(o => o.durum === -1))return renkliKoy(anahtar, false);
   renkliButce--;
   const src = imgs.map(o => pikseller(o.img));
   const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
-  const out = g.createImageData(512, 512), o = out.data;
-  for(let i=0, n=512*512; i<n; i++){ const j = 4*i;
-    if(katman === "kar"){ const fl = src[0][j+2]; if(!(fl & 1)) continue;
-      const bits = src[0][j] | ((src[0][j+1] & 15) << 8);
-      let col;
-      if(fl & 2) col = [238, 242, 245];
-      else if(ay < 0){ let n = 0; for(let m=0;m<12;m++) if(bits >> m & 1) n++; col = n ? rampa(RAMPA.kar, n/12) : [52, 58, 62]; }
-      else col = (bits >> ay & 1) ? [232, 238, 243] : [52, 58, 62];
-      o[j] = col[0]; o[j+1] = col[1]; o[j+2] = col[2]; o[j+3] = 255; continue; }
-    if(ay >= 0){ const v = src[0][j + ay%3]; if(!v) continue;
-      const L = katman === "sicaklik" ? TLUT : PLUT; o[j] = L[v*3]; o[j+1] = L[v*3+1]; o[j+2] = L[v*3+2]; o[j+3] = 255; continue; }
-    if(!src[0][j]) continue;
-    let s = 0;
-    // yıllık renk 1/1024 adımlı hazır tablodan (12 Aralık: her pikselde rampa() renk dizgelerini yeniden çözüyordu; Sıcaklık'ta
-    // yeni bölgeye kayınca ana iş parçacığı CPU x4'te 603 ms kilitleniyordu)
-    if(katman === "sicaklik"){ for(let q=0;q<4;q++) for(let k=0;k<3;k++) s += src[q][j+k]/2 - 60; s /= 12;
-      const u = 3*Math.max(0, Math.min(1024, Math.round((s + 20)/50*1024))); o[j] = YLUT.t[u]; o[j+1] = YLUT.t[u+1]; o[j+2] = YLUT.t[u+2]; }
-    else { for(let q=0;q<4;q++) for(let k=0;k<3;k++){ const v = src[q][j+k]; s += ((v-1)/5.68)**2; }
-      const u = 3*Math.max(0, Math.min(1024, Math.round(Math.sqrt(s/3000)*1024))); o[j] = YLUT.p[u]; o[j+1] = YLUT.p[u+1]; o[j+2] = YLUT.p[u+2]; }
-    o[j+3] = 255; }
-  g.putImageData(out, 0, 0); renkli.set(anahtar, c); return c;
+  // renkler hazır 32 bitlik tablolardan (küçük uçlu ABGR); piksel başına yalnız tablo okuması
+  const out = g.createImageData(512, 512), o = new Uint32Array(out.data.buffer), n = 512*512, A = src[0];
+  if(katman === "kar"){
+    for(let i=0; i<n; i++){ const j = 4*i, fl = A[j+2]; if(!(fl & 1)) continue;
+      const bits = A[j] | ((A[j+1] & 15) << 8);
+      o[i] = fl & 2 ? KAR32.buzul : ay < 0 ? KAR32.yil[bits] : (bits >> ay & 1) ? KAR32.var : KAR32.yil[0]; } }
+  else if(ay >= 0){ const L = katman === "sicaklik" ? T32 : P32, q = ay % 3; for(let i=0; i<n; i++) o[i] = L[A[4*i + q]]; }
+  else { const [a0, a1, a2, a3] = src, sic = katman === "sicaklik", L = sic ? TY32 : PY32;
+    for(let i=0; i<n; i++){ const j = 4*i; if(!A[j]) continue;
+      if(sic){ const s = a0[j]+a0[j+1]+a0[j+2]+a1[j]+a1[j+1]+a1[j+2]+a2[j]+a2[j+1]+a2[j+2]+a3[j]+a3[j+1]+a3[j+2];   // 12 ayın toplamı, 0,5 °C adımlı
+        o[i] = L[Math.max(0, Math.min(1024, Math.round((s/24 - 40)/50*1024)))]; }
+      else { const s = K2[a0[j]]+K2[a0[j+1]]+K2[a0[j+2]]+K2[a1[j]]+K2[a1[j+1]]+K2[a1[j+2]]+K2[a2[j]]+K2[a2[j+1]]+K2[a2[j+2]]+K2[a3[j]]+K2[a3[j+1]]+K2[a3[j+2]];
+        o[i] = L[Math.min(1024, Math.round(Math.sqrt(s/3000)*1024))]; } } }
+  g.putImageData(out, 0, 0); return renkliKoy(anahtar, c);
 }
 function izoleDoseme(z, x, y){
   const anahtar = `kopiz|${S.izole}|${z}/${x}_${y}`;
-  if(renkli.has(anahtar)) return renkli.get(anahtar);
+  { const c = renkliAl(anahtar); if(c !== undefined) return c; }
   const o = doseme("kop", z, x, y); if(o.durum !== 1) return null;
   const s = pikseller(o.img), c = document.createElement("canvas"); c.width = c.height = 512;
   const g = c.getContext("2d"), out = g.createImageData(512, 512), d = out.data, hedef = hex(KPAL[S.izole]);
   for(let i=0;i<512*512;i++){ const j = 4*i; if(!s[j+3]) continue;
     const es = s[j] === hedef[0] && s[j+1] === hedef[1] && s[j+2] === hedef[2];
     if(es){ d[j] = s[j]; d[j+1] = s[j+1]; d[j+2] = s[j+2]; d[j+3] = 255; } else { d[j] = 58; d[j+1] = 64; d[j+2] = 68; d[j+3] = 255; } }
-  g.putImageData(out, 0, 0); renkli.set(anahtar, c); return c;
+  g.putImageData(out, 0, 0); return renkliKoy(anahtar, c);
 }
 let KPAL = {};
 
@@ -190,11 +198,9 @@ function akintiAl(lon, lat, ay){ const r = IZ.akinti; if(!r) return null; const 
   if(lat > b.kuzey || lat < b.guney) return null;
   const x = (lon + 180)/360*b.w - 0.5, y = (b.kuzey - lat)/(b.kuzey - b.guney)*b.h - 0.5; return cift(r, x, y, ay, b.h, b.ofset, b.olcek, false); }
 function cift(r, x, y, ay, h, ofset, olcek, sarmal){   // çift doğrusal (u, v); veri yoksa null
-  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0; let u = 0, v = 0, w = 0;
-  for(const [dx, dy, a] of [[0,0,(1-fx)*(1-fy)],[1,0,fx*(1-fy)],[0,1,(1-fx)*fy],[1,1,fx*fy]]){
-    let xi = x0 + dx; const yi = Math.max(0, Math.min(h-1, y0 + dy));
-    xi = ((xi % r.w) + r.w) % r.w; const j = 4*((ay*h + yi)*r.w + xi);
-    if(!r.d[j+2]) continue; u += a*(r.d[j]/olcek - ofset); v += a*(r.d[j+1]/olcek - ofset); w += a; }
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, W = r.w, d = r.d; let u = 0, v = 0, w = 0;
+  for(let k=0;k<4;k++){ const dx = k & 1, dy = k >> 1, a = (dx ? fx : 1-fx)*(dy ? fy : 1-fy), yi = Math.max(0, Math.min(h-1, y0 + dy)), xi = (((x0 + dx) % W) + W) % W, j = 4*((ay*h + yi)*W + xi);
+    if(!d[j+2]) continue; u += a*(d[j]/olcek - ofset); v += a*(d[j+1]/olcek - ofset); w += a; }
   return w > 0.25 ? [u/w, v/w] : null; }
 function denizAl(lon, lat, ay){ const r = IZ.deniz; if(!r) return null; const b = D.dh.deniz;
   const xi = Math.min(b.w-1, Math.floor((lon + 180)/360*b.w)), yi = Math.min(b.h-1, Math.floor((90 - lat)/180*b.h));
@@ -207,9 +213,8 @@ function sstAy(ay){ if(sstTuval.has(ay)) return sstTuval.get(ay); const r = IZ.d
   for(let i=0;i<b.w*b.h;i++){ let s = 0, n = 0, buz = 0;
     for(const m of aylar){ const j = 4*(m*b.w*b.h + i); if(!r.d[j+2]) continue; s += r.d[j]/b.sst.olcek - b.sst.ofset; buz += r.d[j+1]/b.buz_olcek; n++; }
     if(!n) continue; s /= n; buz /= n;
-    let c3 = rampa(RAMPA.sicaklik, (s + 2)/34);
-    if(buz > 15){ const f = Math.min(1, (buz - 15)/60); c3 = c3.map((v, k) => v*(1-f) + [226,234,240][k]*f); }
-    out.data.set([c3[0], c3[1], c3[2], 255], 4*i); }
+    const u = 3*Math.round(Math.max(0, Math.min(1, (s + 2)/34))*1024), f = buz > 15 ? Math.min(1, (buz - 15)/60) : 0, q = 4*i, L = YLUT.t, o = out.data;
+    o[q] = L[u]*(1-f) + 226*f; o[q+1] = L[u+1]*(1-f) + 234*f; o[q+2] = L[u+2]*(1-f) + 240*f; o[q+3] = 255; }
   g.putImageData(out, 0, 0); sstTuval.set(ay, c); return c; }
 
 /* ---- vektörler ---- */
@@ -252,7 +257,7 @@ function cizIste(){ if(!istek) istek = requestAnimationFrame(() => { istek = 0; 
 function seviye(ust){ return Math.max(0, Math.min(ust, Math.ceil(Math.log2(V.k*dpr/(1024/360)) - 0.15))); }
 // seyrek: en ince seviyede döşeme yalnız karada; olmayan yerde kaba seviye büyütülür
 function dosemeleriCiz(kat, ust, al, seyrek, hx = zx){ const z = seviye(ust), n = 2**z, dd = 180/n, g = gorunen();
-  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
+  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(EW, EH);
   const x0 = Math.max(0, Math.floor((l0+180)/dd)), x1 = Math.min(2*n-1, Math.floor((l1+180)/dd));
   const y0 = Math.max(0, Math.floor((90-a1)/dd)), y1 = Math.min(n-1, Math.floor((90-a0)/dd));
   const boy = dd*V.k*dpr;
@@ -303,7 +308,7 @@ function araziBitti(a, o){ araziYol.delete(a); araziKoy(a, o);
   if(o.durum === -1) setTimeout(() => { if(araziDos.get(a) === o) araziDos.delete(a); }, 30000);     // 30 s sonra yeniden denenebilir
   if(araziImza() === araziGor && performance.now() - araziSonT >= araziBekle) araziPompa();   // görünüm duruyorsa boşalan yuvaya sıradaki istek hemen
   araziCizIste(); }
-const araziImza = () => `${V.k},${V.ox},${V.oy},${innerWidth},${innerHeight}`;
+const araziImza = () => `${V.k},${V.ox},${V.oy},${EW},${EH}`;
 // gelen döşemeler en çok 150 ms'de bir çizdirir (her döşemede bütün harita yeniden çiziliyordu); sıradaki isteği
 // araziCiz açar. Görünüm değişiyorsa çizim zaten her karede, bu bekleme bir şey geciktirmez
 let araziCizZaman = 0, araziSonCiz = 0;
@@ -404,7 +409,7 @@ onmessage = async e => { const d = e.data; if(d.rampa){ rampa = d.rampa; return;
 const araziIsciBek = new Map();
 // ekrandaki Mercator döşemeleri (en çok ~90; fazlaysa bir seviye kaba)
 function araziGorunen(){ let z = araziZ();
-  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
+  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(EW, EH);
   const kes = v => Math.max(-85.05, Math.min(85.05, v));
   let n, x0, x1, y0, y1;
   for(;;){ n = 2**z; x0 = Math.max(0, Math.floor((l0+180)/360*n)); x1 = Math.min(n-1, Math.floor((l1+180)/360*n));
@@ -493,21 +498,21 @@ function ciz(){ renkliButce = RENK_BUTCE;
       dosemeleriCiz("golge", D.dizin.golge.ust, hamAl("golge"), true); }
     zx.globalCompositeOperation = "source-over"; zx.globalAlpha = 1; }
   if(k === "ulasim") ulZeminCiz(zx, yumusak);
-  cizgiCiz(); olcCiz(); olcekCubugu(); cozunurlukYaz(Math.max(zz, zKat)); cerceveDegisti();
+  cizgiCiz(); olcCiz(); olcekCubugu(); if(!hareket) cozunurlukYaz(Math.max(zz, zKat)); cerceveDegisti();
 }
-function karaMaske(z, x, y){ const a = `karam|${z}/${x}_${y}`; if(renkli.has(a)) return renkli.get(a);
+function karaMaske(z, x, y){ const a = `karam|${z}/${x}_${y}`; { const c = renkliAl(a); if(c !== undefined) return c; }
   const o = doseme("kop", z, x, y); if(o.durum === -1) return false; if(o.durum !== 1) return null;
   const s = pikseller(o.img), c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d"), out = g.createImageData(512, 512);
-  for(let i=0;i<512*512;i++) if(s[4*i+3]) out.data.set([30, 36, 40, 255], 4*i);
-  g.putImageData(out, 0, 0); renkli.set(a, c); return c; }
+  { const o = new Uint32Array(out.data.buffer), r = abgr(30, 36, 40); for(let i=0;i<512*512;i++) if(s[4*i+3]) o[i] = r; }
+  g.putImageData(out, 0, 0); return renkliKoy(a, c); }
 
 function cizgiCiz(){ const g = cx; g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0, cc.width, cc.height);
-  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
+  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(EW, EH);
   const gor = b => !(b[2] < l0 || b[0] > l1 || b[3] < a0 || b[1] > a1);
   const kmpx = 111.32/V.k;                       // ekranda bir CSS pikselin km'si (ekvator)
   if(S.buz && VEK.buz && (S.katman === "kar" || S.katman === "kop" || S.katman === "yukseklik")){
     g.fillStyle = S.katman === "kop" ? "rgba(236,242,246,.0)" : "rgba(236,242,246,.55)";
-    if(S.katman !== "kop"){ g.beginPath(); for(const o of VEK.buz.buz) if(gor(o.kutu)) yolCiz(g, o.p, true); g.fill("evenodd"); } }
+    if(S.katman !== "kop"){ g.beginPath(); for(const o of VEK.buz.buz) if(gor(o.kutu)) yolCiz(g, o.p, false);   /* dolguda yol kendiliğinden kapanır; closePath 2.779 çokgende kare başına ~30 ms'ydi (CPU x4) */ g.fill("evenodd"); } }
   if(S.su && VEK.su){
     const enKademe = kmpx > 25 ? 2 : kmpx > 12 ? 3 : kmpx > 5 ? 4 : kmpx > 2 ? 6 : kmpx > 1 ? 8 : 12;   // atlaslardaki gibi: uzakta yalnız ana nehirler
     g.fillStyle = "#1b3640"; g.strokeStyle = "rgba(120,170,185,.55)"; g.lineWidth = dpr*0.8;
@@ -604,7 +609,7 @@ async function idariBul(lon, lat){ if(!IDARI) return [];
     const d = await idariDoseme(kad, Math.min(2*n-1, x), Math.min(n-1, y)).soz;
     return d.f.find(f => icinde(f, lon, lat)) || null; })); }   // [ilçe, il]
 function idariCiz(g, gor){ if(!IDARI) return [];
-  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight), cizilen = [];
+  const [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(EW, EH), cizilen = [];
   for(const kad of [1, 2]){ if(V.k < IDARI_K[kad]) continue;
     const n = 2**IDARI[kad].z, dd = 180/n, gorulen = new Set();
     const x0 = Math.max(0, Math.floor((l0+180)/dd)), x1 = Math.min(2*n-1, Math.floor((l1+180)/dd));
@@ -698,11 +703,12 @@ $("#ara-kutu").addEventListener("input", aramaYaz);
 $("#ara-form").onsubmit = e => { e.preventDefault(); osmAra(); };
 $("#ara-osm").onclick = osmAra;
 
+let olcekSon = [];   // yalnız değişince yazılır
 function olcekCubugu(){ const g = gorunen(); const [, lat] = ekranDen(g.w/2, g.h/2);
   const kmPx = 111.32*Math.cos(Math.min(85, Math.abs(lat))*DEG)/V.k; const hedef = kmPx*110;
   const adim = [1,2,5,10,20,50,100,200,500,1000,2000,5000].find(a => a >= hedef*0.5) || 5000;
-  const el = $("#olcekcubugu"); el.querySelector("i").style.width = (adim/kmPx) + "px";
-  el.querySelector("span").textContent = adim.toLocaleString("tr-TR") + " km"; }
+  const en = Math.round(adim/kmPx*2)/2; if(en === olcekSon[0] && adim === olcekSon[1]) return; olcekSon = [en, adim];
+  const el = $("#olcekcubugu"); el.querySelector("i").style.width = en + "px"; el.querySelector("span").textContent = adim.toLocaleString("tr-TR") + " km"; }
 function cozunurlukYaz(z){ const g = gorunen(); const [, lat] = ekranDen(g.w/2, g.h/2);
   const km = 180/(512*2**z)*111.32, kmc = km*Math.cos(Math.min(85, Math.abs(lat))*DEG);
   $("#cozunurluk-not").textContent = `Şu an çizilen en ince seviye z${z}: bir piksel ekvatorda ${virgul(km.toFixed(km < 10 ? 1 : 0))} km, ekran ortasının enleminde ${virgul(kmc.toFixed(1))} × ${virgul(km.toFixed(1))} km (${(km*kmc).toLocaleString("tr-TR", {maximumFractionDigits: km*kmc < 10 ? 1 : 0})} km²). En ince seviyeler: Köppen z5 (~1,2 km), zemin, kabartma ve yükseklik z5 karada (~1,2 km; denizde z4, ~2,4 km), sıcaklık, yağış ve kar z3 (~4,9 km).`; }
@@ -981,7 +987,7 @@ function levhaCiz(g, gor){ const J = LV.j, d = dpr, b = 1/V.k;      // b: bir CS
       g.moveTo(a1[0], a1[1]); g.lineTo(a2[0], a2[1]); g.lineTo(a3[0], a3[1]); g.closePath(); }); }
   g.fill();
   // volkanlar: son patlaması 1900 ve sonrası parlak, daha eski Holosen soluk; uzakta küçük
-  const vb = Math.max(1.6, Math.min(4.2, 1.2 + V.k/6))*d, [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(innerWidth, innerHeight);
+  const vb = Math.max(1.6, Math.min(4.2, 1.2 + V.k/6))*d, [l0, a1] = ekranDen(0, 0), [l1, a0] = ekranDen(EW, EH);
   for(const yeni of [false, true]){ g.beginPath();
     for(const v of J.volkanlar){ if((v[4] !== null && v[4] >= 1900) !== yeni || v[0] < l0 || v[0] > l1 || v[1] < a0 || v[1] > a1) continue;
       const [X, Y] = ekranA(v[0], v[1]); g.moveTo(X*d - vb, Y*d + vb*0.75); g.lineTo(X*d + vb, Y*d + vb*0.75); g.lineTo(X*d, Y*d - vb); g.closePath(); }
@@ -1166,7 +1172,7 @@ function cagriYerlestir(){ if(!isaret) return; const [x, y] = ekranA(isaret[0], 
   cagri.style.setProperty("--kx", Math.max(10, Math.min(w - 10, x - cx_)).toFixed(1) + "px");
   cagri.style.transform = `translate3d(${cx_.toFixed(1)}px,${cy.toFixed(1)}px,0)`; }
 function cerceveDegisti(){ cagriYerlestir();
-  const h = sigdirDegerleri(), uzak = Math.abs(Math.log(V.k/h.k)) > 0.35 || Math.abs(V.ox - h.ox) > innerWidth*0.3 || Math.abs(V.oy - h.oy) > innerHeight*0.25;
+  const h = sigdirDegerleri(), uzak = Math.abs(Math.log(V.k/h.k)) > 0.35 || Math.abs(V.ox - h.ox) > EW*0.3 || Math.abs(V.oy - h.oy) > EH*0.25;
   $("#ortala").classList.toggle("gorunur", uzak); }
 // seçilen noktanın verisi; aynı anda gelen eski yanıtlar atılır
 let acBekle = -1;   // balona veri tamamlanmadan basıldıysa o okumanın sırası: kart veri gelince açılır (29 Aralık; basış yok sayılıyordu)
@@ -1625,13 +1631,17 @@ async function ulPiksel(yol){ let img; try{ img = await createImageBitmap(await 
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(img, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }
 function ulYukle(){ return ulSoz ||= (async () => {
   await new Promise((r, h) => { const s = document.createElement("script"); s.src = "ulasim.js"; s.onload = r; s.onerror = () => h(new Error("ulasim.js")); document.head.append(s); });
-  const js = a => fetch(`veri/${a}.json`).then(r => { if(!r.ok) throw new Error(a); return r.json(); });
-  const [J, NJ, a, b, c, rz, ak] = await Promise.all([js("ulasim"), js("ulasim_nehir"), ...["ulasim_a", "ulasim_b", "ulasim_c", "ruzgar", "akinti"].map(x => ulPiksel(`veri/${x}.png`))]);
-  const U = Ulasim.hucreler({J, NJ, a, b, c, ruzgar: rz, akinti: ak, dh: D.dh});
-  ulIsci = new Worker("ulasim.js"); ulIsci.postMessage({kur: U});
+  ulIsci = new Worker("ulasim.js"); let J, U;
+  // hazırlık iş parçacığında; orada tuval yoksa (eski tarayıcı) ana işte
+  const h = await new Promise(r => { ulIsci.onmessage = e => r(e.data); ulIsci.onerror = () => r({});
+    ulIsci.postMessage({yukle: {taban: new URL("veri/", location.href).href, dh: D.dh}}); });
+  if(h.U){ J = h.J; U = h.U; }
+  else { const js = a => fetch(`veri/${a}.json`).then(r => { if(!r.ok) throw new Error(a); return r.json(); }); let NJ, a, b, c, rz, ak;
+    [J, NJ, a, b, c, rz, ak] = await Promise.all([js("ulasim"), js("ulasim_nehir"), ...["ulasim_a", "ulasim_b", "ulasim_c", "ruzgar", "akinti"].map(x => ulPiksel(`veri/${x}.png`))]);
+    U = Ulasim.hucreler({J, NJ, a, b, c, ruzgar: rz, akinti: ak, dh: D.dh}); ulIsci.postMessage({kur: U}); U = Ulasim.kur(U); }
   ulIsci.onmessage = e => { const m = e.data; if(!m.ad) return; ulAyak.set(m.ad, m.y); ulAyak.sonMs = m.ms; ulAyak.sonSay = m.say; if(m.is === ulIsNo) ulIsAd = null; ulHesapla(); ulTazele(); };
   ulIsci.onerror = e => { console.error("ulaşım hesabı:", e.message); ulIsAd = null; };
-  ULJ = J; UL = Ulasim.kur(U); ulTazele(); })().catch(e => { console.error(e); ulSoz = null; }); }
+  ULJ = J; UL = U; ulTazele(); })().catch(e => { console.error(e); ulIsci?.terminate(); ulSoz = null; }); }
 function ulTazele(){ if(!ulModu()) return; hudYaz(); ulKartYaz(); if(!$("#katman-levha").hidden) katmanLevhaYaz(); cizIste(); if(secO) cagriYaz(noktaOzet(secO)); }
 const ulAd = (a, b) => `${a}|${b}|${S.ulArac}|${S.ulAy}`;
 const ulAyaklar = () => ulNok.slice(1).map((n, k) => ulAyak.get(ulAd(ulNok[k].i, n.i)) || null);

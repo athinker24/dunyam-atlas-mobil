@@ -97,6 +97,13 @@ arkasında kalmasın; koyu mod".
 - WebGL; WebGL yoksa Canvas2D. Paletli katmanlar (bitki, toprak, kaya, tarım, hayvan) ve kar ayları GPU dokusu: görseller
   açılışta dilimli iş kuyruğunda (`isEkle`, en çok ~10 ms) 8 bit indeks + palete çevrilir (`indeksle`, `katHazir`,
   `karHazirla`). İnce doku ve yükseklik diziye çıkarılır (`dokuKod`, `yukDizi`). Görünümler önbellekte (`gorAl`).
+- **Açılış** (29 Aralık, sahibi: "uygulamanın tamamının optimizasyonunu elden geçir testlerle"): `resimYukle(yol, coz)` görseli bir kez
+  indirir (`im.blob`) ve en çok bir kez çözer. `"bit"`: GPU'ya gidecek görsel (`ImageBitmap`, ana iş parçacığının dışında); `<img>`
+  doğrudan verilirse WebGL onu ana işte yeniden çözer. `false`: katman görseli, işçi blob'dan kendisi çözer. `doku.png` GPU'da tek kopyadır;
+  sınıf kodu piksel merkezinden okunur (`paylas`). Kabartmanın yalnız seçili kaynağı iner. Levha, blok ve taban yaşı tuvalleri ilk
+  istekte kurulur, boşta ısıtılır. CPU x4'te harita 6,1 sn yerine 3,6 sn'de hazır, en uzun donma 5,0 yerine 2,3 sn (kalanın çoğu
+  yazılımsal GPU). Görüntü eski sürümle karşılaştırıldı: katmanların uzak görünümünde en çok 11/255 fark (küçültmenin yolu değişti),
+  Köppen'de sınıf sınırına düşen tek tek pikseller; gerisi aynı.
 - **Yakında** (doku pikseli > 1,25 cihaz pikseli, `uYumusak`): Köppen sınırı ve paletli katmanlar 16 komşunun sınıf
   ağırlığından seçilir (`sinifSec`, `katSec`; renk karıştırmak bulanık kare çiziyordu); `ayrinti.png`, kıyı ve
   derinlik kübik B-spline ile (`kubik`).
@@ -203,5 +210,5 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
 rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım, yatak değiştirme riski,
-gök kipi ve tutulma yolu, hayvanlar: 135 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+gök kipi ve tutulma yolu, hayvanlar: 141 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

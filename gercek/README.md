@@ -389,6 +389,21 @@ yalnız görünen kollardan ve ekranda 1,5 pikselden yakın ardışık noktalar 
 en uzun kare 133 ms. Testteki ara sıra düşen denetimler (arama yere gider, kart açılır, Levhalar) bu kilitten kaynaklanıyordu:
 o sırada sayfa 3 s'de tek kare üretmiyordu.
 
+## Optimizasyon (29 Aralık)
+
+Sahibi: "Genel olarak uygulamanın tamamının optimizasyonunu elden geçir testlerle". Bütün katmanlarda geçiş, sürükleme ve yakınlaşma
+ölçüldü (CPU x4, telefon ekranı); yalnız ağır çıkan yerlere dokunuldu, görüntü eski sürümle piksel piksel aynı (Rüzgâr hariç: parçacıklar rastgele).
+
+- **Bellek:** renklendirilmiş döşemeler (`renkli`, her biri 1 MB) hiç silinmiyordu, temizlik ham döşemenin adıyla arıyordu. Artık en çok 160,
+  en eski kullanılan silinir.
+- **Ulaşım'ın ilk açılışı:** indirme, çözme ve tablolar iş parçacığında (`ulasim.js` `yukle`), ana işe hazır diziler taşınır. En uzun donma
+  1.706 ms yerine 147 ms.
+- **Kar:** buz çokgenlerinde `closePath` kaldırıldı (dolgu zaten kapatır); sürüklemede uzun işlerin toplamı 3,7 sn yerine 1,9 sn.
+- **Her katman:** ekran boyu saklanır (`EW`, `EH`); `innerWidth` okumak kare başına onlarca kez yerleşim hesaplatıyordu. Ölçek çubuğu yalnız değişince,
+  çözünürlük notu yalnız durunca yazılır. Sıcaklık, yağış, kar ve kara maskesi hazır 32 bitlik renk tablolarından boyanır.
+
+Yakınlaşırken kalan süre gölgenin karışımında yazılımsal GPU'yu beklemek; telefonda ne kadar olduğu buradan ölçülemez.
+
 ## Görünüm (12 Aralık)
 
 Sahibi: "Görünüm'ü de gerçek dünyaya ekle". Dünyam'ın Görünüm türleri ve kuralları gerçek girdilerle, `uret/gorunum_gercek.py`.

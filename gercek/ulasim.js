@@ -159,7 +159,17 @@ const M = {YON, hucreler, kur, karaHiz, denizHiz, nehirSure, nehirNeden, ayDebi,
 if(typeof document === "undefined" && typeof importScripts === "function"){
   // iş parçacığı: {kur: U} bir kez; {is, arac, ay, a, b} rota ister; yeni istek gelince eskisi bırakılır
   let U = null, son = 0;
+  // {yukle: {taban, dh}}: dosyaları burada indirir, çözer, kurar; ana işe hazır U'nun kopyası taşınır (29 Aralık: ana işte
+  // yapmak katmanın ilk açılışını CPU x4'te 1,7 sn donduruyordu)
+  const piksel = async yol => { const r = await fetch(yol); if(!r.ok) throw new Error(yol); const b = await createImageBitmap(await r.blob(), {colorSpaceConversion: "none"});
+    const g = new OffscreenCanvas(b.width, b.height).getContext("2d", {willReadFrequently: true}); g.drawImage(b, 0, 0); const o = g.getImageData(0, 0, b.width, b.height).data; b.close(); return o; };
+  const tamponlar = (o, l = []) => { for(const v of Object.values(o)) if(ArrayBuffer.isView(v)) l.push(v.buffer); else if(v && v.constructor === Object) tamponlar(v, l); return l; };
+  const yukle = async ({taban, dh}) => { const js = a => fetch(taban + a + ".json").then(r => { if(!r.ok) throw new Error(a); return r.json(); });
+    const [J, NJ, a, b, c, ruzgar, akinti] = await Promise.all([js("ulasim"), js("ulasim_nehir"), ...["ulasim_a", "ulasim_b", "ulasim_c", "ruzgar", "akinti"].map(x => piksel(taban + x + ".png"))]);
+    U = kur(hucreler({J, NJ, a, b, c, ruzgar, akinti, dh})); delete U.NJ;
+    const kopya = structuredClone(U); postMessage({U: kopya, J}, tamponlar(kopya)); };
   onmessage = async e => { const m = e.data; if(m.kur){ U = kur(m.kur); postMessage({hazir: true}); return; }
+    if(m.yukle){ try{ await yukle(m.yukle); }catch(x){ postMessage({yuklenemedi: String(x)}); } return; }
     if(m.birak){ son = m.birak; return; }
     const is = son = m.is; if(!gecer(U, m.a, m.arac, m.ay) || !gecer(U, m.b, m.arac, m.ay)){ postMessage({is, ad: m.ad, y: {adim: [], km: 0, gun: Infinity, neden: {}}}); return; }
     const t0 = performance.now(), g = ara(U, m.arac, m.ay, m.a, m.b); let r;

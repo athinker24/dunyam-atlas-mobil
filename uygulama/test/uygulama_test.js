@@ -829,6 +829,10 @@ const RENK = async () => { const A = window.__atlas, a = [];
             await y.evaluate(() => { window.__gercek.ul.sec({ ulGor: "sure" }); document.querySelector("#ul-temizle").click(); }); const u4 = await durum();
             denetle("gercek: Ulasim, dogal koridorlarda kart ve cetvel yok, Temizle noktalari kaldirir", !u3.kart && !u3.cet && /koridor|yıl boyu/.test(lj) && u4.n === 0 && u4.kart, JSON.stringify({ kart: u3.kart, cet: u3.cet, lj }));
           }
+          // boyanmis dosemeler sinirli (29 Aralik: hic silinmiyordu, ay oynatip gezdikce bellek buyuyordu); son kullanilan kalir
+          const rk = await y.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 1; renkliKoy("dnm|ilk", c); for (let i = 0; i < 400; i++) { renkliKoy("dnm|" + i, c); renkliAl("dnm|ilk"); }
+            const r = { n: renkli.size, ilk: renkli.has("dnm|ilk"), eski: renkli.has("dnm|0") }; for (const k of [...renkli.keys()]) if (k.startsWith("dnm|")) renkli.delete(k); return r; });
+          denetle("gercek: boyanmis doseme bellegi sinirli, son kullanilan silinmiyor", rk.n <= 160 && rk.ilk && !rk.eski, JSON.stringify(rk));
           // Bitki > Ortu yapisi ve Kaya > Yuzey (11 Aralik): Amazon'da kapali orman, Rub al-Hali'de kumul kumu
           for (const [ad, k, sec, lon, lat, bek] of [["Bitki", "bitki", '[data-bitkimod="yapi"]', -62, -4, /Kapalı orman/], ["Kaya", "kaya", '[data-kayamod="yuzey"]', 50, 20, /Kumul/]]) {
             if (!(await y.evaluate(a => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === a), ad))) continue;
@@ -1105,8 +1109,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const gv = await p.evaluate(async () => { const S = await (await fetch("data/su.json")).json(), H = window.HvT, m = S.goller.map(g => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of g.c) { let x = 0, y = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; y += p[i + 1]; a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, y); d = Math.max(d, y); } } return [(a + c) / 200, (b + d) / 200]; });
         const T = H.J.turler.filter(t => t.sinif === "gol"); return { n: T.length, gol: T.map(t => t.goller.length).join(), yok: T.flatMap(t => t.goller.filter(g => !m.some(q => Math.abs(q[0] - g[0]) < .03 && Math.abs(q[1] - g[1]) < .03)).map(() => t.id)), kugu: H.ID["dev-kugu"].yurt }; });
       const golKart = async (lon, lat) => { await p.evaluate(() => { for (const id of ["#cagri .c-kapat", "#detay-kapat"]) document.querySelector(id).click(); }); await p.keyboard.press("0"); await bekle(900);
-        // yavas makinede (GitHub) harita hala kayarken dokunulmasin: konum yarim saniye ayni kalana, sonra balon acilana kadar bekle
-        let q = ""; for (let i = 0; i < 40; i++) { const u = await p.evaluate(() => { const d = window.__atlas.durum(); return [d.ox, d.oy, d.olcek].map(v => v.toFixed(2)).join(); }); if (u === q) break; q = u; await bekle(500); }
+        // yavas makinede (GitHub) harita hala kayarken dokunulmasin. Konumun yarim saniye ayni kalmasi yetmiyordu: tek kare
+        // yarim saniyeyi asinca harita durmus saniliyordu; uygulamanin kendi bilgisi (kayiyor) ve ustune iki kare
+        await p.waitForFunction(() => !window.__atlas.durum().kayiyor, null, { timeout: 20000 }); await p.evaluate(() => new Promise(o => requestAnimationFrame(() => requestAnimationFrame(o))));
         const [x, y] = await nokta(lon, lat); await p.touchscreen.tap(x, y); await p.waitForFunction(() => !document.querySelector("#cagri").hidden, null, { timeout: 15000 }); await bekle(900);
         const b = await p.evaluate(() => document.querySelector("#cagri b").textContent); await p.tap("#cagri"); await bekle(800);
         return p.evaluate(b => { const y = document.querySelector("#detay-ic .hv-yer"); return { b, cumle: y.querySelector(".d-cumle").textContent, id: [...y.querySelectorAll("figure")].map(f => f.dataset.hv), kiyi: /Kıyısında \d+ tür yaşıyor/.test(y.textContent), mevsim: (y.querySelector('[data-hv="dev-kugu"] small') || {}).textContent }; }, b); };
@@ -1122,6 +1127,15 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const gd = [await oku([-20.7, 10.5]), await oku([-18.75, 9.6])], gz = await p.evaluate(() => window.__atlas.durum().olcek); await p.tap("#goc-kapat"); await bekle(600);
       denetle("gol hayvanlari: Gol suzgeci 6, sayfa, goc haritasi gole yaklasiyor ve yalniz turun golunu boyuyor", gs === 6 && /bin km² göl/.test(gy.kutu) && !gy.bozuk && turuncu(gd[0]) && !turuncu(gd[1]) && gz > 2, JSON.stringify([gs, gy, gd, gz]));
     }
+
+    // acilis (29 Aralik, optimizasyon): hicbir gorsel iki kez inmez (once <img> ve isci ayri ayri istiyordu), kabartmanin
+    // yalniz secili kaynagi iner, levha tuvalleri istenince kurulur
+    { const c2 = await tarayici.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), q = await c2.newPage(), say = {};
+      q.on("request", r => { const m = /\/data\/([^?]+\.(?:png|jpg))/.exec(r.url()); if (m) say[m[1]] = (say[m[1]] || 0) + 1; });
+      await q.goto(`http://127.0.0.1:${port}/`); await q.waitForFunction(() => window.__atlas && window.__atlas.kat("hayvan|t"), null, { timeout: 60000 }).catch(() => {});
+      const cift = Object.entries(say).filter(a => a[1] > 1), kab = Object.keys(say).filter(a => /^kabartma/.test(a)), ok = await q.evaluate(() => window.__atlas.durum().webgl && !!window.__atlas.D.tk.tuval().width);
+      denetle("acilis: her gorsel bir kez iner, kabartmanin yalniz secili kaynagi", !cift.length && kab.join() === "kabartma_bir.jpg" && Object.keys(say).length > 20 && ok, JSON.stringify([Object.keys(say).length, cift, kab, ok]));
+      await c2.close(); }
 
     // cevrimdisi: service worker her seyi onbellege almis olmali
     await p.evaluate(() => navigator.serviceWorker.ready); await bekle(2500);
