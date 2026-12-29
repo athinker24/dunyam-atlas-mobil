@@ -120,6 +120,16 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const cg = await p.evaluate(() => ({ acik: !document.querySelector("#cagri").hidden, halka: !document.querySelector("#halka").hidden,
           t: document.querySelector("#cagri").textContent, sec: window.__atlas.durum().sec }));
         denetle("karaya dokununca halka ve cagri, acik katmanin degeri", cg.acik && cg.halka && /°C/.test(cg.t) && cg.sec !== null, cg.t.trim().slice(0, 60));
+        // gorsel iscisi (28 Aralik): kart verisi ve katman dizisi, gorselin kendisiyle piksel piksel ayni
+        const gi = await p.evaluate(async () => { const A = window.__atlas, son = performance.now() + 20000, r = {isci: A.isciVar, n: 0, fark: 0, dizi: 0}; const bek = ms => new Promise(o => setTimeout(o, ms));
+          const oku = async (ad, w, h) => { const im = new Image(); im.src = `data/${ad}.png`; await im.decode(); const c = document.createElement("canvas"); c.width = w || im.naturalWidth; c.height = h || im.naturalHeight; const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, c.width, c.height); return { d: new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer), w: c.width, h: c.height }; };
+          for (const ad of ["kaya_veri", "tehlike_veri2", "tarim_veri"]) { let v; while (!(v = A.veri(ad)) && performance.now() < son) await bek(100); if (!v || !v.oku) { r.fark = -1; return r; }
+            const k = await oku(ad); if (k.w !== v.naturalWidth || k.h !== v.naturalHeight) r.fark++;
+            for (let i = 0; i < k.d.length; i += 37) { const q = v.oku(i % k.w, i / k.w), a = k.d[i]; r.n++; if (q[0] !== (a & 255) || q[1] !== ((a >> 8) & 255) || q[2] !== ((a >> 16) & 255) || q[3] !== 255) r.fark++; } }
+          let b; while (!(b = A.kat("bitki")) && performance.now() < son) await bek(100); if (!b) { r.dizi = -1; return r; }
+          const k = await oku("bitki", b.w, b.h); for (let i = 0; i < k.d.length; i += 37) { const a = k.d[i], q = b.v[i] * 4, bos = (a >>> 24) < 128; r.n++; if (bos ? b.v[i] !== 0 : b.pal[q] !== (a & 255) || b.pal[q+1] !== ((a >> 8) & 255) || b.pal[q+2] !== ((a >> 16) & 255)) r.dizi++; }
+          return r; });
+        denetle("gorsel iscisi: kart verisi ve katman dizisi gorselle ayni", gi.isci && gi.n > 400000 && gi.fark === 0 && gi.dizi === 0, JSON.stringify(gi));
         // takilmasiz acilis (28 Aralik): icerik basmadan once hazir, basinca yeniden yazilmaz
         const hz = await p.waitForFunction(() => { const d = document.querySelector("#detay"), b = document.querySelector("#detay-ic .d-bas"); return d.hidden && d.inert && d.classList.contains("hazir") && b && (b.dataset.iz = "1"); }, null, { timeout: 4000 }).then(() => true, () => false);
         await p.tap("#cagri .c-yazi"); await bekle(600);

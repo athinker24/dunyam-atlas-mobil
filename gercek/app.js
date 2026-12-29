@@ -128,7 +128,8 @@ function renkliDoseme(katman, z, x, y){
   const ay = S.ay, anahtar = `${katman}|${ay}|${z}/${x}_${y}`;
   if(renkli.has(anahtar)) return renkli.get(anahtar);
   // kare başına en çok RENK_BUTCE döşeme renklendirilir; kalanı sonraki karelere (o sırada kaba seviye görünür)
-  if(renkliButce <= 0){ cizIste(); return null; }
+  // iki parmakla yakınlaşırken hiç renklendirilmez: bir döşeme kareyi ~100 ms tutuyordu (CPU x4)
+  if(renkliButce <= 0 || dokunus.size > 1){ cizIste(); return null; }
   let gerek;
   if(katman === "kar") gerek = ["kar"];
   else { const on = katman === "sicaklik" ? "t" : "p"; gerek = ay < 0 ? [0,1,2,3].map(q => on + q) : [on + ((ay/3)|0)]; }
@@ -175,8 +176,11 @@ let KPAL = {};
 
 /* ---- deniz ve hava ızgaraları ---- */
 const IZ = {};
-async function izgaraYukle(ad){ if(IZ[ad]) return IZ[ad];
-  const img = new Image(); img.src = `veri/${ad}.png`; await img.decode();
+const izSoz = {};   // aynı anda gelen istekler tek yüklemeyi bekler
+function izgaraYukle(ad){ return IZ[ad] ? Promise.resolve(IZ[ad]) : izSoz[ad] || (izSoz[ad] = izgaraOku(ad).finally(() => { delete izSoz[ad]; })); }
+async function izgaraOku(ad){ const a = `veri/${ad}.png`; let img;
+  try{ img = await createImageBitmap(await (await fetch(a)).blob(), {colorSpaceConversion: "none"}); }   // ana işi tutmadan çözülür
+  catch(_){ img = new Image(); img.src = a; await img.decode(); }
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
   const g = c.getContext("2d", {willReadFrequently:true}); g.drawImage(img, 0, 0);
   return IZ[ad] = {w: img.width, h: img.height, d: g.getImageData(0, 0, img.width, img.height).data}; }
@@ -236,8 +240,10 @@ async function nehirYukle(){ if(NEH) return NEH;
       x0 = Math.min(x0, X[i]); x1 = Math.max(x1, X[i]); y0 = Math.min(y0, Y[i]); y1 = Math.max(y1, Y[i]); }
     out.push({k: n.k, X, Y, G, kutu: [x0, y0, x1, y1]}); }
   NEH = out; cizIste(); return NEH; }
-function yolCiz(g, p, kapat){ g.moveTo((p[0]+180)*V.k*dpr + V.ox*dpr, (90-p[1])*V.k*dpr + V.oy*dpr);
-  for(let i=2;i<p.length;i+=2) g.lineTo((p[i]+180)*V.k*dpr + V.ox*dpr, (90-p[i+1])*V.k*dpr + V.oy*dpr); if(kapat) g.closePath(); }
+// ekranda bir CSS pikselinden yakın ardışık noktalar atlanır (28 Aralık): buz ve göl çokgenleri uzakta kareyi 200 ms tutuyordu (CPU x4)
+function yolCiz(g, p, kapat){ const kd = V.k*dpr, od = V.ox*dpr, pd = V.oy*dpr, son = p.length - 2; let sx = (p[0]+180)*kd + od, sy = (90-p[1])*kd + pd; g.moveTo(sx, sy);
+  for(let i=2;i<p.length;i+=2){ const x = (p[i]+180)*kd + od, y = (90-p[i+1])*kd + pd; if(i < son && Math.abs(x - sx) + Math.abs(y - sy) < dpr) continue;
+    g.lineTo(x, y); sx = x; sy = y; } if(kapat) g.closePath(); }
 
 /* ---- çizim ---- */
 let istek = 0, sonGorunum = "", sonHareket = 0, yumusakZ = 0;
@@ -797,11 +803,20 @@ function parcSifirla(){ if(S.katman !== "dolasim") return; px.setTransform(1,0,0
   clearTimeout(parcZaman); parcZaman = setTimeout(() => { for(const p of parc) Object.assign(p, yeniParcacik()); }, 80); }
 
 /* ---- nokta verisi (döşemelerden, async) ---- */
+// Basınca ~20 döşeme okunur; art arda okumak ana işi 60-175 ms tutuyordu (CPU x4). Çözüm ayrı iş parçacığında (decode),
+// okumalar sırayla ve ~8 ms'de bir ekrana yol vererek.
+let okuSoz = Promise.resolve(), okuT = 0;
+const cozOnb = new Map();   // son 48 döşemenin çözülmüş kopyası (~1 MB'lık); çözülemezse görselin kendisi okunur
+function coz(img){ const a = img.src; let s = cozOnb.get(a); if(s){ cozOnb.delete(a); cozOnb.set(a, s); return s; }
+  s = !window.createImageBitmap || !a ? Promise.resolve(img) : fetch(a).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b, {colorSpaceConversion: "none"})).catch(() => img);
+  cozOnb.set(a, s); if(cozOnb.size > 48) cozOnb.delete(cozOnb.keys().next().value); return s; }
+function sirayla(img, is){ const c = coz(img), s = okuSoz.then(() => c).then(async () => { if(performance.now() - okuT > 8){ await new Promise(r => setTimeout(r, 0)); okuT = performance.now(); } return is(await c); });
+  okuSoz = s.catch(() => {}); return s; }
 async function pikselOku(kat, lon, lat, zIst){ const d = D.dizin[kat]; if(!d) return null; const z = Math.min(zIst ?? d.ust, d.ust), n = 2**z, dd = 180/n;
   const x = Math.floor((lon+180)/dd), y = Math.floor((90-lat)/dd); if(x < 0 || y < 0 || x >= 2*n || y >= n) return null;
   const img = await dosemeSoz(kat, z, x, y); if(!img) return null;
   const ix = Math.min(511, Math.floor(((lon+180)/dd - x)*512)), iy = Math.min(511, Math.floor(((90-lat)/dd - y)*512));
-  tuval512.clearRect(0, 0, 1, 1); tuval512.drawImage(img, ix, iy, 1, 1, 0, 0, 1, 1); return tuval512.getImageData(0, 0, 1, 1).data; }
+  return sirayla(img, k => { tuval512.clearRect(0, 0, 1, 1); tuval512.drawImage(k, ix, iy, 1, 1, 0, 0, 1, 1); return tuval512.getImageData(0, 0, 1, 1).data; }); }
 const konumYaz = (lon, lat) => virgul(`${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "K" : "G"} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? "D" : "B"}`);
 // Seçilen noktanın verisi, aşamalı (3 Aralık, sahibi: "bir yere basınca birkaç saniye bilgi gelmiyor").
 // Yavaş ağda gecikme bant genişliğidir: bir nokta 8 iklim döşemesi (~250 KB), idari sınırlar 2 MB'a varan JSON,
@@ -860,8 +875,8 @@ async function bolumOku(kat, lon, lat, nb){ const d = D.dizin[kat]; if(!d) retur
   const x = Math.floor((lon+180)/dd), y = Math.floor((90-lat)/dd); if(x < 0 || y < 0 || x >= 2*n || y >= n) return null;
   const img = await dosemeSoz(kat, z, x, y); if(!img) return null;
   const ix = Math.min(511, Math.floor(((lon+180)/dd - x)*512)), iy = Math.min(511, Math.floor(((90-lat)/dd - y)*512));
-  tuval512.clearRect(0, 0, 1, nb); for(let i = 0; i < nb; i++) tuval512.drawImage(img, ix, iy + i*512, 1, 1, 0, i, 1, 1);
-  const v = tuval512.getImageData(0, 0, 1, nb).data; return [...Array(nb).keys()].map(i => v.slice(4*i, 4*i + 4)); }
+  return sirayla(img, k => { tuval512.clearRect(0, 0, 1, nb); for(let i = 0; i < nb; i++) tuval512.drawImage(k, ix, iy + i*512, 1, 1, 0, i, 1, 1);
+    const v = tuval512.getImageData(0, 0, 1, nb).data; return [...Array(nb).keys()].map(i => v.slice(4*i, 4*i + 4)); }); }
 const teCoz = b => !b || !(b[0][0] & 7) ? null : {sinif: b[0][0] & 7, sulanan: (b[0][0] >> 3) & 1, zayif: (b[0][0] >> 4) & 7, puan: Math.round(b[0][1]/2.5),
   ekin: [b[0][2]-1, b[3][0]-1, b[3][1]-1], puanlar: [b[0][1], b[4][0], b[4][1]].map(v => Math.round(v/2.5)),
   etken: [b[1][0], b[1][1], b[1][2], b[2][0], b[2][1]].map(v => v/255), urun: b[2][2]/50, ekim: b[3][2], nadas: b[4][2]};

@@ -374,7 +374,54 @@ const BFT_AD = ["sakin","esinti","hafif rüzgâr","tatlı rüzgâr","mutedil rü
    gösterir): veri görselinin tek pikseli 1x1 tuvale çizilip okunur; büyük okuma
    tuvali kurulmaz. Veri görselleri RGB, saydamlık yok: değerler bozulmaz. */
 const pkC = (() => { const c = document.createElement("canvas"); c.width = c.height = 1; return c.getContext("2d", {willReadFrequently:true}); })();
-function pikselOku(im, x, y){ pkC.clearRect(0, 0, 1, 1); pkC.drawImage(im, x, y, 1, 1, 0, 0, 1, 1); return pkC.getImageData(0, 0, 1, 1).data; }
+function pikselOku(im, x, y){ if(im.oku) return im.oku(x, y); pkC.clearRect(0, 0, 1, 1); pkC.drawImage(im, x, y, 1, 1, 0, 0, 1, 1); return pkC.getImageData(0, 0, 1, 1).data; }
+
+/* Görsel işçisi (28 Aralık, sahibi: "sürüklerken, zoom yaparken takılıyor. Hızlı sürükleyip uzaktaki bir yere basınca da
+   donuyor"). Büyük görseller ayrı iş parçacığında çözülür: ana işte çözmek ve okumak CPU x4'te 120-340 ms'lik donmalardı.
+   "dizi": 8 bitlik doku dizisi (indeksle ile aynı çıktı). "karo": kartın veri görseli, 16 piksellik karolar; tek renkli
+   karo tek değer, ötekiler paletle 16 bit (65.536 renkten çoksa üç bayt). Dokuz görsel ~55 MB; tarayıcının çözülmüş
+   kopyasına (~200 MB, bellekten düşünce her dokunuşta yeniden çözülüyordu) gerek kalmaz. İşçi yoksa eski yol koşar. */
+function isciGovde(){
+  const ac = async (b, w, h) => { const m = await createImageBitmap(b, {colorSpaceConversion: "none"}); w = w || m.width; h = h || m.height;
+    const c = new OffscreenCanvas(w, h).getContext("2d", {willReadFrequently: true}); c.imageSmoothingEnabled = false; c.drawImage(m, 0, 0, w, h); m.close(); return {c, w, h}; };
+  const dizi = ({c, w, h}, tur) => { const out = new Uint8Array(w*h), pal = new Uint8Array(1024), harita = new Map(); let n = 1;
+    for(let y = 0; y < h; y += 128){ const d = c.getImageData(0, y, w, Math.min(128, h - y)).data;
+      if(tur === "kar" || tur === "yuk") for(let i = 0, o = y*w; i < d.length; i += 4, o++) out[o] = d[i];
+      else if(tur === "doku") for(let i = 0, o = y*w; i < d.length; i += 4, o++) out[o] = Math.min(d[i+2], 127) | (d[i] >= 128 ? 128 : 0);
+      else for(let i = 0, o = y*w; i < d.length; i += 4, o++){ if(d[i+3] < 128) continue;
+        const a = (d[i] << 16) | (d[i+1] << 8) | d[i+2]; let k = harita.get(a);
+        if(k === undefined){ k = n < 256 ? n++ : 255; harita.set(a, k); if(k < 255 || n === 256) pal.set([d[i], d[i+1], d[i+2], 255], k*4); }
+        out[o] = k; } }
+    return [{v: out, pal, w, h}, [out.buffer, pal.buffer]]; };
+  const karo = ({c, w, h}) => { const T = 16, kw = Math.ceil(w/T), kh = Math.ceil(h/T), yer = new Int32Array(kw*kh), tek = new Uint32Array(kw*kh), parca = []; let say = 0;
+    for(let y = 0; y < kh; y++){ const yy = Math.min(T, h - y*T), d = new Uint32Array(c.getImageData(0, y*T, w, yy).data.buffer);
+      for(let x = 0; x < kw; x++){ const xx = Math.min(T, w - x*T), a = d[x*T], i = y*kw + x; let ayni = true;
+        for(let q = 0; q < yy && ayni; q++) for(let p = 0; p < xx; p++) if(d[q*w + x*T + p] !== a){ ayni = false; break; }
+        tek[i] = a; if(ayni){ yer[i] = -1; continue; }
+        const k = new Uint32Array(T*T); for(let q = 0; q < yy; q++) for(let p = 0; p < xx; p++) k[q*T + p] = d[q*w + x*T + p];
+        yer[i] = say++; parca.push(k); } }
+    const pal = new Map(); dis: for(const k of parca) for(const v of k){ if(!pal.has(v)){ if(pal.size === 65536) { pal.clear(); break dis; } pal.set(v, pal.size); } }
+    let v, renk = null;
+    if(pal.size || !say){ renk = new Uint32Array(pal.keys()); v = new Uint16Array(say*T*T); parca.forEach((k, j) => { for(let i = 0; i < 256; i++) v[j*256 + i] = pal.get(k[i]); }); }
+    else { v = new Uint8Array(say*T*T*3); parca.forEach((k, j) => { for(let i = 0, o = j*768; i < 256; i++){ v[o++] = k[i]; v[o++] = k[i] >> 8; v[o++] = k[i] >> 16; } }); }
+    return [{w, h, kw, yer, tek, v, renk}, [yer.buffer, tek.buffer, v.buffer, ...(renk ? [renk.buffer] : [])]]; };
+  onmessage = async e => { const {blob, tur, w, h} = e.data;
+    try{ const g = await ac(blob, w, h), [s, t] = tur === "karo" ? karo(g) : dizi(g, tur); postMessage(s, t); }catch(x){ postMessage({hata: String(x)}); } };
+}
+const isci = (() => { let w = null, bekleyen = null; const sira = [];
+  if(!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return null;
+  const bitir = s => { const q = bekleyen; bekleyen = null; if(q) s && !s.hata ? q.ok(s) : q.hata(Error(s ? s.hata : "işçi")); adim(); };
+  const adim = () => { if(bekleyen || !sira.length) return; const q = bekleyen = sira.shift();
+    fetch(q.src).then(r => { if(!r.ok) throw Error(q.src); return r.blob(); }).then(blob => {
+      if(!w){ const u = URL.createObjectURL(new Blob([`(${isciGovde})()`], {type: "text/javascript"})); w = new Worker(u); w.onmessage = e => bitir(e.data); w.onerror = () => { w.terminate(); w = null; bitir(null); }; }
+      w.postMessage({blob, tur: q.tur, w: q.w, h: q.h}); }).catch(e => bitir({hata: String(e)})); };
+  return {ver: (src, tur, on, w, h) => new Promise((ok, hata) => { const q = {src, tur, w, h, ok, hata}; on ? sira.unshift(q) : sira.push(q); adim(); }),
+    one: src => { const i = sira.findIndex(q => q.src === src); if(i > 0) sira.unshift(sira.splice(i, 1)[0]); }}; })();
+// karolu görsel: Image yerine geçer (boyları ve oku); renkler belleğe ABGR sırasında (küçük uçlu) girer
+function karoResim(k){ const {w, h, kw, yer, tek, v, renk} = k, ayir = a => [a & 255, (a >> 8) & 255, (a >> 16) & 255, a >>> 24];
+  return {naturalWidth: w, naturalHeight: h, oku: (x, y) => { x |= 0; y |= 0; if(x < 0 || y < 0 || x >= w || y >= h) return [0, 0, 0, 0];
+    const i = (y >> 4)*kw + (x >> 4), j = yer[i]; if(j < 0) return ayir(tek[i]);
+    const o = j*256 + (y & 15)*16 + (x & 15); return renk ? ayir(renk[v[o]]) : [v[o*3], v[o*3+1], v[o*3+2], 255]; }}; }
 
 // Türkçe ekler: "%59'u", "%62'si"; "Nisan'da", "Mart'ta"
 function iyelik(n){ n = Math.round(n); const b = n % 10, o = Math.floor(n/10) % 10;
@@ -1164,8 +1211,13 @@ function baslat(J, resimler){
   // Haritanın serbest alanı: üstte başlık (HUD), altta kadran ve ay cetveli, açıksa ayrıntı
   // levhasının üst kenarı; yatayda ayrıntı sağda yan panel (yer.sag). Değerleri arayüz yazar.
   const yer = {ust: 0, alt: 0, sag: 0};
+  // Haritanın kutusu her karede okunmaz (28 Aralık): okuma, o karede yazılan her şeyin düzenini yeniden kurduruyordu.
+  // Bütün harita tuvalleri #harita ile aynı boyda; kutu yalnız pencere değişince (boyut, ResizeObserver) yenilenir.
+  let kutuO = null;
+  const kutuAl = () => { if(kutuO) return kutuO; const r = canvas.getBoundingClientRect(), k = {width: r.width, height: r.height}; if(r.width) kutuO = k; return k; };
+  if(window.ResizeObserver) new ResizeObserver(() => { kutuO = null; ciz(); }).observe(canvas);
   function gorunen(){
-    const r = canvas.getBoundingClientRect(), w = r.width - yer.sag;
+    const r = kutuAl(), w = r.width - yer.sag;
     const ust = yer.ust || 60, alt = Math.max(ust + 80, (yer.alt || r.height) - 6);
     return {w, h: r.height, ust, alt};
   }
@@ -1192,8 +1244,8 @@ function baslat(J, resimler){
     ox = Math.min(cx + pw - SATIR.a[sy]*olcek, Math.max(cx - pw - SATIR.b[sy]*olcek, ox));
   }
   function boyut(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const r = canvas.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2); kutuO = null;
+    const r = kutuAl();
     // boy değişmediyse tampon yeniden ayrılmaz (her atama tamponu siler ve yeniden ayırır)
     const w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
     if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
@@ -1289,7 +1341,7 @@ function baslat(J, resimler){
   let cizilen = null, sonTeker = 0;
   const harekette = () => ptr.size > 0 || performance.now() - sonTeker < 150 || akis !== null;
   function kaplamaCiz(){
-    const r = canvas.getBoundingClientRect(); kaplama.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
+    const r = kutuAl(), vb = `0 0 ${r.width} ${r.height}`; if(kaplama.getAttribute("viewBox") !== vb) kaplama.setAttribute("viewBox", vb);
     // Donusum SVG'nin icine degil ogenin kendisine (CSS) verilir: tarayici onu
     // katman olarak kaydirir, yeniden boyamaz. SVG donusumu de her karede
     // boyatiyordu: maliyet JS degil boyamaydi (kaplamasiz 3.7 s, olculdu).
@@ -1316,7 +1368,7 @@ function baslat(J, resimler){
   /* --- dolasim kaplamasi: akinti yollari ve ruzgar oklari (SVG) --- */
   const ekranX = lon => ox + (lon-B[0])/(B[2]-B[0])*W*olcek, ekranY = lat => oy + (B[3]-lat)/(B[3]-B[1])*H*olcek;
   function dolasimCiz(){
-    const r = canvas.getBoundingClientRect(), g = gorunen(), km = olcek/((B[2]-B[0])/W*KM_DERECE);   // ekran px / km
+    const r = kutuAl(), g = gorunen(), km = olcek/((B[2]-B[0])/W*KM_DERECE);   // ekran px / km
     let s = "";
     // akintilar ayri gosterimde parcaciklarla (akinti alani); ruzgar gosteriminde yalniz ruzgar
     const akimR = ayar.akim !== "akinti";
@@ -1350,7 +1402,7 @@ function baslat(J, resimler){
       suCv.style.transform = `translate(${(ox - suCizilen.ox*k).toFixed(2)}px,${(oy - suCizilen.oy*k).toFixed(2)}px) scale(${k.toFixed(5)})`;
       return; }
     suCv.style.transform = ""; suCizilen = {ox, oy, olcek, imza};
-    const w = Math.round(suCv.getBoundingClientRect().width*dpr), h = Math.round(suCv.getBoundingClientRect().height*dpr);
+    const w = Math.round(kutuAl().width*dpr), h = Math.round(kutuAl().height*dpr);
     if(suCv.width !== w || suCv.height !== h){ suCv.width = w; suCv.height = h; }
     suC.setTransform(1,0,0,1,0,0); suC.clearRect(0, 0, w, h);
     // Dolasim'da su cizilmez: ruzgar ve akinti okunurlugu; o sekmede
@@ -1402,7 +1454,9 @@ function baslat(J, resimler){
   const veriOnb = {};
   function veriGorsel(ad){ if(!ad) return null; let o = veriOnb[ad]; if(o) return o.im;
     o = veriOnb[ad] = {im: null};
-    resimYukle(`data/${ad}.png`).then(im => { isEkle((function*(){ pikselOku(im, 0, 0); o.im = im; if(sec !== null) secimYenile(); })()); }).catch(() => {});
+    const geldi = im => { o.im = im; if(sec !== null) secimYenile(); };
+    const eski = () => resimYukle(`data/${ad}.png`).then(im => isEkle((function*(){ pikselOku(im, 0, 0); geldi(im); })())).catch(() => { delete veriOnb[ad]; });
+    if(isci) isci.ver(`data/${ad}.png`, "karo", sec !== null).then(k => geldi(karoResim(k)), eski); else eski();
     return null; }
   const BJ = resimler.bitkiJ, BI = BJ && resimler.bitki ? resimler.bitki : null;
   // iki harita (9 Aralık): biyom (varsayılan, data/bitki.png) ve örtü yapısı (data/bitki_yapi.png; ağaç, çalı, ot, çıplak)
@@ -1771,7 +1825,7 @@ function baslat(J, resimler){
     ulCv.style.transform = ""; ulCizilen = {ox, oy, olcek, imza};
     if(!acik){ if(!ulCv.hidden){ ulCv.width = ulCv.width; ulCv.hidden = true; } return; }
     ulCv.hidden = false;
-    const r = ulCv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
+    const r = kutuAl(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
     if(ulCv.width !== w || ulCv.height !== h){ ulCv.width = w; ulCv.height = h; }
     ulC.setTransform(1,0,0,1,0,0); ulC.clearRect(0, 0, w, h);
     const sx = (B[2]-B[0])/W, sy = (B[3]-B[1])/H, kx = olcek/sx, ky = olcek/sy;
@@ -1923,7 +1977,7 @@ function baslat(J, resimler){
     mdCv.style.transform = ""; mdCizilen = {ox, oy, olcek, imza};
     if(!ac){ if(!mdCv.hidden){ mdCv.width = mdCv.width; mdCv.hidden = true; } return; }
     mdCv.hidden = false;
-    const r = mdCv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
+    const r = kutuAl(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
     if(mdCv.width !== w || mdCv.height !== h){ mdCv.width = w; mdCv.height = h; }
     mdC.setTransform(dpr, 0, 0, dpr, 0, 0); mdC.clearRect(0, 0, w, h);
     const g = gorunen(), sx = (B[2]-B[0])/W, sy = (B[3]-B[1])/H, z = olcek/sigOlcek;   // z: açılış ölçeğine göre yakınlık
@@ -2194,7 +2248,7 @@ function baslat(J, resimler){
     // pikselleri döndürüyordu; gizli tuval birleştirmeye de girmez.
     if(!levhaModu()){ if(!tkCv.hidden){ tkCv.width = tkCv.width; tkCv.hidden = true; } return; }
     tkCv.hidden = false;
-    const r = tkCv.getBoundingClientRect(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
+    const r = kutuAl(), w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
     if(tkCv.width !== w || tkCv.height !== h){ tkCv.width = w; tkCv.height = h; }
     tkC.setTransform(1,0,0,1,0,0); tkC.clearRect(0, 0, w, h);
     const g = gorunen(), sx = (B[2]-B[0])/W, sy = (B[3]-B[1])/H;
@@ -2504,17 +2558,25 @@ function baslat(J, resimler){
   /* --- dilimli iş kuyruğu: büyük görselleri GPU'ya hazırlamak ana iş parçacığını en çok ~10 ms
      tutar, sonra dokunmaya yol verir (setTimeout 0). Öncelikli iş başa eklenir. --- */
   const isler2 = []; let isZ = null;
-  function isEkle(gen, on){ on ? isler2.unshift(gen) : isler2.push(gen); if(!isZ) isZ = setTimeout(isDon, 0); }
+  // parmak ekrandayken, harita kayarken ve hemen sonrasında önceliksiz hazırlık bekler
+  let sonHareket = 0; const mesgul = () => { if(harekette()) sonHareket = performance.now(); return performance.now() - sonHareket < 300; };
+  function isEkle(gen, on){ gen.on = !!on; on ? isler2.unshift(gen) : isler2.push(gen); if(!isZ) isZ = setTimeout(isDon, 0); }
   function isDon(){ isZ = null; if(document.body.classList.contains("gokte")){ isZ = setTimeout(isDon, 400); return; }   // gök açıkken bekler: takılma yapıyordu
     const t0 = performance.now(); if(t0 < sakin){ isZ = setTimeout(isDon, sakin - t0); return; }   // ayrıntı levhası kayarken bekler
+    if(isler2.length && !isler2[0].on && mesgul()){ isZ = setTimeout(isDon, 150); return; }
     while(isler2.length && performance.now() - t0 < 10){ let r; try{ r = isler2[0].next(); }catch(e){ console.error(e); r = {done: true}; } if(r.done) isler2.shift(); }
     if(isler2.length) isZ = setTimeout(isDon, 0); }
   // Görseli 8 bitlik diziye çevirir: tur "kat" = renk -> sınıf indeksi + palet (saydam 0), "kar" = R kanalı.
   // Görselden GL dokusu yüklemek (renk profili kapalı) tarayıcıyı her seferinde görseli yeniden
   // çözmeye zorluyordu: geçiş başına ~250-300 ms (CPU x4, ölçüldü). Dizi bir kez çıkarılır, doku GPU'da kalır.
+  const diziBoy = (im, tur) => { const w = im.naturalWidth, h = im.naturalHeight, f = tur === "doku" || tur === "yuk" ? 1 : Math.min(1, (G ? G.enBuyuk : 4096)/Math.max(w, h)); return [Math.floor(w*f), Math.floor(h*f)]; };
+  // işçide hazırlar; ana işe yalnız dokunun GPU'ya yüklenmesi kalır (o da sırayla). İşçi yoksa ya da düşerse indeksle.
+  function dizile(im, tur, bitti, on, ad){ const eski = () => { const g = indeksle(im, tur, bitti); g.ad = ad; isEkle(g, on); };
+    if(!isci || !im.src) return eski(); const [w, h] = diziBoy(im, tur);
+    isci.ver(im.src, tur, on, w, h).then(r => { const g = (function*(){ bitti(r.v, r.pal, r.w, r.h); })(); g.ad = ad; isEkle(g, on || katOn === ad); }, eski); }
+  let katOn = null;
   function* indeksle(im, tur, bitti){
-    const w0 = im.naturalWidth, h0 = im.naturalHeight, f = tur === "doku" || tur === "yuk" ? 1 : Math.min(1, (G ? G.enBuyuk : 4096)/Math.max(w0, h0));
-    const w = Math.floor(w0*f), h = Math.floor(h0*f), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    const [w, h] = diziBoy(im, tur), cv = document.createElement("canvas"); cv.width = w; cv.height = h;
     const c = cv.getContext("2d", {willReadFrequently: true}); c.imageSmoothingEnabled = false; c.drawImage(im, 0, 0, w, h); yield;
     const out = new Uint8Array(w*h), pal = new Uint8Array(256*4), harita = new Map(); let n = 1;
     for(let y = 0; y < h; y += 48){ const hh = Math.min(48, h - y), d = c.getImageData(0, y, w, hh).data;
@@ -2532,10 +2594,10 @@ function baslat(J, resimler){
   // CPU x4'te ~600 ms sürüyordu: ince doku ve yükseklik açılışta dilim dilim diziye çıkarılır.
   let dokuKod = null, yukDizi = null;
   function katHazir(ad, im, on = true){ if(katBoy[ad]) return katBoy[ad]; if(!G || !im) return null;
-    if(!katIs[ad]){ katIs[ad] = true; const g = indeksle(im, "kat", (v, pal, w, h) => {
+    if(!katIs[ad]){ katIs[ad] = true; if(on) katOn = ad; dizile(im, "kat", (v, pal, w, h) => {
       G.kur("tKat", v, w, h, "L", false, "kat:" + ad); G.kur("tKatPal", pal, 256, 1, "RGBA", false, "pal:" + ad);
-      katBoy[ad] = [w, h]; katDizi[ad] = {v, pal, w, h}; katImza = null; ciz(); }); g.ad = ad; isEkle(g, on); }
-    else if(on){ const i = isler2.findIndex(g => g.ad === ad); if(i > 0) isler2.unshift(isler2.splice(i, 1)[0]); }
+      katBoy[ad] = [w, h]; katDizi[ad] = {v, pal, w, h}; katImza = null; ciz(); }, on, ad); }
+    else if(on){ katOn = ad; if(isci) isci.one(im.src); const i = isler2.findIndex(g => g.ad === ad); if(i >= 0) isler2[i].on = true; if(i > 0) isler2.unshift(isler2.splice(i, 1)[0]); }
     return null; }
 
   /* --- ince alan dokuları (doku.py): kar ve (7 Aralık'tan beri) yağış; ay başına bir GPU dokusu, en çok dört;
@@ -2547,12 +2609,12 @@ function baslat(J, resimler){
   function karHazirla(d, on, tur = "kar"){ if(!G || !D.doku || !D.doku[tur]) return;
     const ad = karAd(d, tur), anahtar = tur + ":" + ad; if(G.var(anahtar) || karIs[ad]) return;
     karIs[ad] = true;
-    resimYukle(`data/${ad}.png`).then(im => isEkle(indeksle(im, "kar", (v, _, w, h) => {
+    resimYukle(`data/${ad}.png`).then(im => dizile(im, "kar", (v, _, w, h) => {
       G.kur("tAlan", v, w, h, "L", true, anahtar); karIs[ad] = false; karSira.push(anahtar);
       if(tur === "yagis"){ alanDizi[ad] = {v, w, h}; const ks = Object.keys(alanDizi); if(ks.length > 4) delete alanDizi[ks[0]]; }
       while(karSira.length > 4){ const e = karSira.shift(); if(e === alanBagli) karSira.push(e); else G.sil(e); }
       if(alanBagli) G.bagla("tAlan", alanBagli);
-      if(katman === tur && karAd(donem, tur) === ad) katmanSec(tur); }), on)).catch(() => { karIs[ad] = false; }); }
+      if(katman === tur && karAd(donem, tur) === ad) katmanSec(tur); }, on, ad)).catch(() => { karIs[ad] = false; }); }
   function karDoku(d, tur = "kar"){ if(!G || !D.doku || !D.doku[tur]) return null;
     const a = tur + ":" + karAd(d, tur); karHazirla(d, true, tur); if(d >= 0) karHazirla((d + 1) % 12, false, tur);
     return G.var(a) ? a : null; }
@@ -3257,7 +3319,7 @@ function baslat(J, resimler){
     if(katman === "yagis"){ const iv = inceYagis(n, donem);
       return {renk: KPAL[I.kod], bas: ay === null ? `${bin(iv ?? I.top)} mm/yıl` : `${bin(iv ?? I.P[ay])} mm`, alt: `${ay === null ? "yıllık toplam" : AYLAR[ay]} · ${I.kod}`}; }
     if(katman === "kar"){ const K = karHesapla(I.T.map(t => [t]), I.P.map(p => [p]), 1);
-      const bas = ay === null ? (K.kalici[0] ? "Kalıcı kar (buzul)" : K.ortu[0] ? `${K.ortu[0]} ay kar örtüsü` : K.yagar[0].some(Boolean) ? "Kar tutunmaz" : "Kar yok")
+      const bas = ay === null ? (K.kalici[0] ? "Kalıcı kar (buzul)" : K.ortu[0] ? `${K.ortu[0]} ay kar örtüsü` : K.yagar[0] ? "Kar tutunmaz" : "Kar yok")
         : (K.swe[ay][0] >= ORTU_ESIK ? `${bin(K.swe[ay][0])} mm su (kar)` : "Yerde kar yok");
       return {renk: KPAL[I.kod], bas, alt: `${ay === null ? "yıllık" : AYLAR[ay] + " ortası"} · ${I.kod}`}; }
     if(katman === "dolasim" && D.dol && ayar.akim === "akinti"){ const mm = ay === null ? 12 : ay, f = akAlan(n.lon, n.lat, mm);
@@ -3568,9 +3630,9 @@ function baslat(J, resimler){
      sakin: kayma bitene kadar iş kuyruğu ve kart yenilemesi bekler. */
   const KAYMA = 420; let sakin = 0, yenileZ = 0, hazirZ = 0, hazirK = null;
   const hazirAnahtar = () => [sec, secN && secN.lon, secN && secN.lat, katman, donem, JSON.stringify(ayar)].join("|");
-  function hazirla(){ hazirK = null; clearTimeout(hazirZ); if(dDurak) return; hazirZ = setTimeout(hazirYaz, 160); }
+  function hazirla(){ hazirK = null; clearTimeout(hazirZ); if(dDurak) return; hazirZ = setTimeout(hazirYaz, 360); }
   function hazirYaz(){ if(sec === null || dDurak) return;
-    if(ptr.size || performance.now() < sakin || harekette()){ hazirZ = setTimeout(hazirYaz, 120); return; }
+    if(performance.now() < sakin || mesgul()){ hazirZ = setTimeout(hazirYaz, 120); return; }
     hvYol = []; detayYaz(); detay.inert = true; detay.classList.add("hazir"); }
   function detayGoster(){ clearTimeout(hazirZ); detay.hidden = false; detay.inert = false; }
   function detayGizle(){ detay.hidden = true; detay.inert = true; }
@@ -3834,7 +3896,7 @@ function baslat(J, resimler){
      çift dokun = yakınlaş, halkayı sürükle ya da uzun bas = ince seçim (büyüteç) --- */
   const ptr = new Map(); let g0 = null, dokun = null, sonDokun = null, izler = [];
   const harita = $("#harita");
-  const yerel = e => { const r = harita.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; };
+  const yerel = e => ({x: e.clientX, y: e.clientY});   // #harita ekranın tamamı (position:fixed;inset:0)
   function hareketBasla(){ const p = [...ptr.values()]; g0 = {ox, oy, olcek, p:p.map(q=>({...q}))};
     if(p.length>=2){ g0.orta = {x:(p[0].x+p[1].x)/2, y:(p[0].y+p[1].y)/2}; g0.d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y)||1; } }
   function yakinlas(px, py, f){ const once = olcek; olcek *= f; sinirla(); const k = olcek/once;
@@ -4008,8 +4070,8 @@ function baslat(J, resimler){
   // boşta ısınma: ilk açılışları anlık yapan hesaplar sırayla, her biri ayrı boşta adımında
   { const isle = (ad, im) => () => im && katHazir(ad, im, false);
     const isit = im => () => im && pikselOku(im, 0, 0);
-    isEkle(indeksle(resimler.doku, "doku", v => { dokuKod = v; }));
-    if(resimler.yukseklik) isEkle(indeksle(resimler.yukseklik, "yuk", v => { yukDizi = v; }));
+    dizile(resimler.doku, "doku", v => { dokuKod = v; }, true);
+    if(resimler.yukseklik) dizile(resimler.yukseklik, "yuk", v => { yukDizi = v; }, true);
     const isler = [() => karAl(D), () => gunlukAl(D), () => gorAl("sicaklik", -1), () => gorAl("yagis", -1), () => gorAl("arazi", -1),
       () => gorAl("kar", -1), () => D.dol && gorAl("dolasim", -1), () => karHazirla(-1, false),
       isle("bitki", BI), isle("bitki|y", resimler.bitkiYapi), isle("toprak", TP), isle("gorunum", GR), isle("gorunum|t", resimler.gorunumTur), isle("kaya|a", KY), isle("kaya|y", resimler.kayaYuzey), isle("maden", MD), isle("tarim|tarim_veri", TR), isle("hayvan|t", HY),
@@ -4019,9 +4081,9 @@ function baslat(J, resimler){
       ...[0,1,2,3,4,5,6,7,8,9,10,11].flatMap(m => [() => gorAl("sicaklik", m), () => gorAl("yagis", m)]),
       () => veriGorsel("bitki_veri"), () => veriGorsel("toprak_veri"), () => GR && veriGorsel("gorunum_veri"), () => KY && veriGorsel("kaya_veri"), () => MD && veriGorsel("maden_veri"), () => TH && veriGorsel("tehlike_veri"), () => TH && veriGorsel("tehlike_veri2"), () => TR && veriGorsel(tarimRes()[1]), () => veriGorsel("hayvan_veri")];
     const bosta = window.requestIdleCallback || (f => setTimeout(() => f({timeRemaining: () => 8}), 60));
-    const adim = dl => { while(isler.length && dl.timeRemaining() > 4){ try{ isler.shift()(); }catch(_){} } if(isler.length) bosta(adim); };
+    const adim = dl => { while(isler.length && !mesgul() && dl.timeRemaining() > 4){ try{ isler.shift()(); }catch(_){} } if(isler.length) mesgul() ? setTimeout(() => bosta(adim), 200) : bosta(adim); };
     setTimeout(() => bosta(adim), 600); }
-  window.__atlas = {D, durum: () => ({katman, donem, ox, oy, olcek, sec, webgl: !!G, izole, detay: dDurak, araziMod: ayar.araziMod, uzak: uzak(), genel: genelUzak()}),
+  window.__atlas = {D, veri: veriGorsel, kat: ad => katDizi[ad], isciVar: !!isci, durum: () => ({katman, donem, ox, oy, olcek, sec, webgl: !!G, izole, detay: dDurak, araziMod: ayar.araziMod, uzak: uzak(), genel: genelUzak()}),
     piksel: (x, y) => new Promise(ok => { pikselIstek.push({x, y, ok}); ciz(); }), su: () => suSayac,
     // ulaşım denetimi: aynı Dijkstra, dilimsiz; data/ulasim.json denetim süreleriyle karşılaştırılır
     ulasim: {hazir: () => !!UL,
