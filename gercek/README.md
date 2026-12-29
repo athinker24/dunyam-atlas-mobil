@@ -6,7 +6,7 @@ cetveli (oynat), dokununca halka ve açık katmanın değerini veren çağrı ba
 kartı (kısa özet, dört sayı, klimagram, tek satırlık konular), katman, arama ve ayarlar alttan
 açılan levhalarda; görünüm Dünyam'ın `style.css`'inden (yayında `site/style.css`; repoda `uygulama/style.css`, `yayinla.sh` kopyalar), farklar `gercek.css`'te. Açmak: `gercek/`
 (yayında `.../gercek/`, Dünyam'ın ayarlarında "Gerçek Dünya atlası").
-Uygulama `gercek/index.html`, `app.js`, `gercek.css`; 3B bakış `bak.js`, `bak_hesap.js`, `bak.css` ("Buradan bak"). Veri `gercek/veri/`, önceden üretilmiş döşemeler.
+Uygulama `gercek/index.html`, `app.js`, `gercek.css`; 3B bakış `bak.js`, `bak_hesap.js`, `bak.css`, sokak fotoğrafı `yerden.js` ("Buradan bak"). Veri `gercek/veri/`, önceden üretilmiş döşemeler.
 
 ## Çözünürlük
 
@@ -593,6 +593,24 @@ arazi ve gerçek fotoğraflar birlikte, üstünde gerçek Güneş, Ay ve yıldı
   Commons gerçek tarayıcıya dakikada 200 istek tanır, burada yer başına en çok 4 arama; 429 gelirse beklenip yeniden denenir.
 - **Gizlilik:** bakılan yerin konumu EOX ya da Esri, AWS ve Wikimedia'ya gider (yalnız "Buradan bak"a basınca).
 - **Lisans:** EOX görüntüsü CC BY-NC-SA 4.0: ticari kullanılamaz. Ticari gerekirse 2016 sürümü CC BY 4.0.
+
+### Yerden (29 Aralık)
+
+Sahibi: "Gerçek dünya gerçek görüntülerde insan gözünden yani yerden görme istiyorum"; seçimi: fotoğraflar uygulama içinde, yanında Google düğmesi.
+"Buradan bak"ta yükseklik seçiminin başındaki "Yerden". Dosya: `yerden.js` (ilk basışta iner), stil `bak.css`.
+
+- **Neden fotoğraf:** uydu görüntüsü 2 m yükseklikten denendi; yakın zemin bulanık leke, ağaç ve bina yok. Yer görüntüsü ancak orada çekilmiş fotoğraftan gelir.
+- **Kaynaklar:** Panoramax (`api.panoramax.xyz`, anahtarsız) ve Mapillary (sahibin ücretsiz Client Token'ı; `localStorage`'da `gercek-mapillary`, repoya YAZILMAZ,
+  her adreste ayrı girilir, reddedilirse silinir). Panoramax'ın kapsamı 29 Aralık'ta 5 km çevrede ölçüldü: İstanbul ve İzmir merkezinde bol 360°, Göreme ve Trabzon'da
+  düz fotoğraf, Van'da az; Ankara, Konya, Antalya, Erzurum'da en çok bir iki, Refahiye'de 30 km içinde hiç. **Mapillary'nin kapsamı anahtar olmadan ölçülemedi.**
+- **Arama:** 60 m, 250 m, 1 km, 4,5 km halkalar; 360° bulununca durur. Sonra Panoramax 30 km, Mapillary çevredeki 8 kutu (kutu 0,01 derece kareden küçük olmalı). Düz fotoğraf iki kat
+  uzaktaymış gibi sayılır. Dosyası olmayan ya da sunucusu cevap vermeyen fotoğraf atlanır.
+- **Görüntü:** önce 2048 piksellik kopya, üstünde yarım saniye durulursa asıl boyu (en çok 6144 piksel; tek fotoğraf birkaç MB, ölçülen birinin aslı 10 MB; veri tasarrufu açıksa inmez).
+  Oklar 3-60 m içindeki komşu 360°'lere götürür. Tarih fotoğrafın çekildiği aydır; ışık seçilen saate göre değişmez.
+- **Yön:** Panoramax'ta `view:azimuth` resmin ortasının pusulası (Eyfel Kulesi'yle doğrulandı: 350° hesaplandı, ekranın ortasında çıktı); yoksa yön yazılmaz, ok çıkmaz. Mapillary'de hesaplanmış
+  duruş (`computed_rotation`) eğikliği de düzeltir, pusulayla 20 dereceden çok ayrışırsa kullanılmaz. **Mapillary'nin gerçek cevabıyla denenmedi** (anahtar yok); testte yalnız taklit cevap var.
+- **Google Street View:** anahtarsız Maps bağlantısı, uygulamadan çıkıp Google Haritalar'ı açar. İçine gömmek anahtar ister, yapılmadı.
+- **Gizlilik:** bakılan yerin konumu Panoramax'a, anahtar varsa Mapillary'ye gider; Google'a yalnız düğmeye basınca. Çekenin kullanıcı adı e-posta adresiyse yalnız @ öncesi yazılır.
 
 Veri: `python3 gercek/uret/gok.py` (`timezonefinder` ister; ham dosyalar betiğin başında).
 

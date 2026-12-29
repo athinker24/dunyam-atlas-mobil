@@ -42,6 +42,8 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **29 Aralık'ta yayına alındı** (`optimizasyon`, 29 Aralık; `gercek-ulasim`'in üstünde, onu da içerir): iki atlasın optimizasyonu. Dünyam'ın açılışı
   (CPU x4) 6,1 sn yerine 3,6 sn; Gerçek Dünya'da boyanmış döşeme sızıntısı kapandı, Ulaşım'ın ilk açılışı 1,7 sn donmuyor. Görüntü değişmedi.
   `uygulama/README.md` → "Harita çizimi", `gercek/README.md` → "Optimizasyon". Telefondaki etkisi sahibin gözüyle doğrulanacak.
+- **Dalda, yayında değil** (`yerden-bak`, 29 Aralık): Gerçek Dünya'da "Buradan bak" → "Yerden": 360° ve düz sokak fotoğrafları (Panoramax; sahibin
+  anahtarıyla Mapillary), Google Street View düğmesi. Test 143/143. Mapillary gerçek anahtarla denenmedi; sahibi anahtarı girince bakılacak. `gercek/README.md` → "Yerden".
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler

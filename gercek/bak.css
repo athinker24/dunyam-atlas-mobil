@@ -18,15 +18,15 @@ body.bakta #harita,body.bakta #hud,body.bakta #alt,body.bakta #detay,body.bakta 
 #bak-durum,.bak-ipucu{position:absolute;z-index:2;left:50%;top:calc(var(--ust) + 136px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:7px 13px;border-radius:12px;background:rgba(13,19,23,.8);font-size:12.5px;line-height:1.4;text-align:center;pointer-events:none}
 .bak-ipucu{top:calc(var(--ust) + 176px)}
 #bak-keskin{position:absolute;z-index:2;left:calc(var(--sol) + 16px);top:calc(var(--ust) + 98px);height:36px;padding:0 13px;border-radius:11px;font-size:13px;font-weight:600;background:rgba(13,19,23,.76);box-shadow:0 0 0 1px var(--cizgi-2)}
-#bak-anahtar{position:absolute;z-index:5;left:50%;bottom:calc(var(--alt) + 12px);transform:translateX(-50%);box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:calc(100% - var(--ust) - 24px);overflow:auto;padding:18px;border-radius:18px;background:var(--yuzey);box-shadow:var(--golge),0 0 0 1px var(--cizgi-2);font-size:14px;line-height:1.5}
-#bak-anahtar h3{margin:0 0 6px;font-size:18px;font-weight:650}
-#bak-anahtar p,#bak-anahtar ol{margin:0 0 12px;color:var(--yazi-2)}
-#bak-anahtar ol{padding-left:20px}
-#bak-anahtar a{color:var(--yazi)}
-#bak-anahtar input{box-sizing:border-box;width:100%;height:48px;margin-bottom:8px;padding:0 13px;border:0;border-radius:11px;font:inherit;font-size:16px;color:var(--yazi);background:var(--yuzey-3)}
-#bak-anahtar div{display:flex;justify-content:flex-end;gap:8px}
-#bak-anahtar div button{height:44px;padding:0 15px;border-radius:11px;font-size:14px;font-weight:600;background:var(--yuzey-3)}
-#bak-anahtar div button[type=submit]{color:var(--zemin);background:var(--yazi)}
+#bak .bak-form{position:absolute;z-index:5;left:50%;bottom:calc(var(--alt) + 12px);transform:translateX(-50%);box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:calc(100% - var(--ust) - 24px);overflow:auto;padding:18px;border-radius:18px;background:var(--yuzey);box-shadow:var(--golge),0 0 0 1px var(--cizgi-2);font-size:14px;line-height:1.5}
+#bak .bak-form h3{margin:0 0 6px;font-size:18px;font-weight:650}
+#bak .bak-form p,#bak .bak-form ol{margin:0 0 12px;color:var(--yazi-2)}
+#bak .bak-form ol{padding-left:20px}
+#bak .bak-form a{color:var(--yazi)}
+#bak .bak-form input{box-sizing:border-box;width:100%;height:48px;margin-bottom:8px;padding:0 13px;border:0;border-radius:11px;font:inherit;font-size:16px;color:var(--yazi);background:var(--yuzey-3)}
+#bak .bak-form div{display:flex;justify-content:flex-end;gap:8px}
+#bak .bak-form div button{height:44px;padding:0 15px;border-radius:11px;font-size:14px;font-weight:600;background:var(--yuzey-3)}
+#bak .bak-form div button[type=submit]{color:var(--zemin);background:var(--yazi)}
 #bak-git{position:absolute;z-index:2;left:50%;bottom:calc(var(--alt) + 268px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:5px 5px 5px 14px;border-radius:14px;background:rgba(13,19,23,.88);box-shadow:var(--golge),0 0 0 1px var(--cizgi-2);font-size:13px;white-space:nowrap}
 #bak-git button{height:40px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:600;color:var(--zemin);background:var(--yazi)}
 #bak-alt{position:absolute;z-index:2;left:0;right:0;bottom:0;padding-bottom:calc(var(--alt) + 5px);background:linear-gradient(transparent,rgba(4,7,10,.72) 45%)}
@@ -63,6 +63,31 @@ body.bakta #harita,body.bakta #hud,body.bakta #alt,body.bakta #detay,body.bakta 
 .bak-buradan{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:10px 0 12px;padding:0 14px;font-size:14px;font-weight:600;text-align:left;border-radius:10px;background:rgba(255,255,255,.07)}
 .bak-buradan svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .bak-buradan small{margin-left:auto;font-weight:400;font-size:12.5px;color:var(--yazi-2)}
+/* Yerden (yerden.js): sokak fotoğrafı, "Buradan bak"ın üstünde */
+#yerden{position:absolute;inset:0;z-index:4;background:#04070a;overflow:hidden}
+#yer-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0}
+#yerden header{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:calc(var(--ust) + 12px) calc(var(--sag) + 10px) 0 calc(var(--sol) + 16px);pointer-events:none}
+#yerden header>div{min-width:0;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 8px rgba(0,0,0,.75);font-size:13px;color:rgba(238,242,244,.9)}
+#yer-ad{font:650 24px/1.12 var(--sans);letter-spacing:-.02em;color:var(--yazi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#yer-kapat{pointer-events:auto}
+#yer-durum{position:absolute;z-index:2;left:50%;top:44%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 48px);margin:0;padding:10px 15px;border-radius:12px;background:rgba(13,19,23,.86);font-size:14px;line-height:1.45;text-align:center;pointer-events:none}
+#yer-durum.bas{pointer-events:auto;cursor:pointer}
+#yer-ok{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#yer-ok button{position:absolute;left:0;top:0;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:rgba(13,19,23,.55);box-shadow:0 0 0 1.5px rgba(255,255,255,.75);pointer-events:auto}
+#yer-ok svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#yer-alt{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:26px 0 calc(var(--alt) + 7px);background:linear-gradient(transparent,rgba(4,7,10,.78) 40%);pointer-events:none}
+#yer-alt>*{pointer-events:auto}
+#yer-serit{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px calc(var(--sag) + 12px) 9px calc(var(--sol) + 12px)}
+#yer-serit::-webkit-scrollbar{display:none}
+#yer-serit button{position:relative;flex:none;width:96px;height:64px;overflow:hidden;border-radius:10px;background:var(--yuzey-3);box-shadow:0 0 0 1px var(--cizgi-2)}
+#yer-serit button[aria-current="true"]{box-shadow:0 0 0 2px var(--yazi)}
+#yer-serit img{width:100%;height:100%;object-fit:cover;display:block}
+#yer-serit small{position:absolute;right:4px;bottom:4px;padding:1px 5px;border-radius:6px;background:rgba(4,7,10,.72);font-size:10.5px}
+#yer-dugme{display:flex;gap:8px;max-width:560px;margin:0 auto;padding:0 calc(var(--sag) + 12px) 0 calc(var(--sol) + 12px)}
+#yer-dugme>*{flex:1;display:grid;place-items:center;min-height:44px;padding:0 10px;border-radius:12px;font-size:13.5px;font-weight:600;text-align:center;text-decoration:none;color:var(--yazi);background:rgba(13,19,23,.76);box-shadow:0 0 0 1px var(--cizgi-2)}
+#yer-dugme a{color:var(--zemin);background:var(--yazi)}
+#yer-kim{margin:6px 12px 0;font-size:11px;line-height:1.35;min-height:15px;color:rgba(238,242,244,.75);text-align:center}
+#yer-kim a{color:inherit}
 @media (orientation:landscape) and (max-height:520px){
   #bak-foto{position:absolute;right:0;bottom:100%;max-width:55%;min-height:0}
   #bak-foto button{width:78px;height:54px}
