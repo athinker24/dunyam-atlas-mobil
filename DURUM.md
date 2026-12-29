@@ -36,10 +36,14 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   çiziliyor, rüzgâr çizgileri haritaya bağlı, parçacıklar haritayla kayıyor: yeni açılan kenar boş kalmıyor).
   Telefondaki akıcılık sahibin gözüyle doğrulanacak. GitHub testi 29 Aralık'ta bazı koşularda gök kipinde düştü (yayındaki sürüm de);
   sonra geçti: oradaki makinenin yavaşlığı.
+- **Dalda, yayında değil** (`gercek-ulasim`, 29 Aralık; `kart-gecis`'in üstünde, onu da içerir): Gerçek Dünya atlasında Ulaşım katmanı.
+  Dünyam'ın kuralları, dar boğazlar, ayrı iş parçacığında rota. `gercek/README.md` → "Ulaşım".
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler
 
+- **Dünyam'da gemi 14 km'lik (bir hücre) kara dilinin üstünden atlayabiliyor** (29 Aralık'ta gerçek Dünya'da bulundu, orada düzeldi):
+  düzeltme `kural.py`'de hazır (`kose`), Dünyam'da açmak `uygulama/app.js` ve `data/ulasim.json` ile birlikte olur; sahibinin kararı.
 - **Sıradaki:** canlı yaşamda insan konusu, ayrı ve en sona (sahibinin kararı).
 - **Rota kıyı yerine dağdan geçiyor** (21 Aralık; sahibi: "Buna sonra bakarız"). Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
   10 km/gün (orman 0,3 × 2/3), açık yayla eğimle bile 20-30 km/gün (2-12°D, 33-41°K ölçüldü). Seçenekler: yağışlı ay

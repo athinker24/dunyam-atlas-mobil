@@ -616,3 +616,40 @@ kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0
 ## Ölçüm (4 Aralık)
 
 Dünyam'daki araçla aynı: sağ üstte cetvel düğmesi ya da ayrıntı kartında "Buradan ölç". Dokunuş nokta koyar, köşe sürüklenince taşınır ve büyüteç açılır, uzun basış parmağın altına köşe koyar, ilk köşeye dokununca alan kapanır. Mesafe büyük daire, alan büyük daire kenarlı küresel çokgen; Dünya'nın ortalama yarıçapı 6.371 km (WGS84'e göre hata %0,5'in altında; İstanbul-Ankara 349 km). Kart: yolda yükseklik profili (ETOPO z2, ~10 km; denizde derinlik) ve Köppen şeridi; alanda kara payı, ilk üç Köppen sınıfı, yağış ve sıcaklık (WorldClim z2), en yüksek nokta, Türkiye ile oran (~430 örnek).
+
+## Ulaşım (29 Aralık)
+
+Sahibi: "Ulaşım katmanını gerçek dünyaya da ekle". Kurallar Dünyam'ınkinin aynısı (`uretim/ulasim/kural.py`, `ayar.json`; yöntem
+`uretim/ulasim/README.md`), görünümler ve kart da aynı: Rota, Geçilebilirlik, Doğal koridorlar; yaya, atlı, kervan, tekne ve gemi; aylık.
+
+```
+sh gercek/uret/indir.sh                 # + GRUN (elle, betiğin sonundaki adres)
+python gercek/uret/nehir_rejim.py       # ~25 sn, _ham/hydrorivers/rejim50.npz
+python gercek/uret/ulasim.py            # ~8 dk, 4 çekirdek, ~9 GB bellek
+```
+
+**Izgara** 1/8°, 60°G-84°K, 2880 × 1152 hücre; 180° boylamında kapanır, Antarktika yok. **Yol, köprü, liman, kanal ve baraj yoktur**;
+örtü insan etkisinden önceki doğal örtüdür (Ramankutty ve Foley), bu yüzden bugünkü ya da Roma yollarındaki sürelerden uzundur. Süveyş,
+Panama ve Korint karadır.
+
+**Dünyam'dan farkları:**
+
+- **Dar boğazlar.** 1/8° hücrede İstanbul ve Çanakkale kara çıkar. Kıyı (Natural Earth 1:10m) 1/192°'de çizilir; iki denizi en çok 14
+  hücrelik zincirle bağlayan ve deniz yolunu 5 kattan çok kısaltan geçit boğazdır (dünyada 2.917 hücre). Tekneye deniz, yürüyene karadır:
+  kayıkla geçer, bekleme eklenmez (VARSAYIM).
+- **Gemi kara dilinden atlamaz.** Çapraz ve at hamlesinde arada kara varsa kenar yoktur. Bu kural olmadan gemi Büyük Okyanus'tan
+  Nikaragua Gölü'ne 14 km'lik kıstağın üstünden geçiyordu. **Dünyam'da bu kural yok**: orada da gemi bir hücrelik kara dilinden atlayabilir.
+- **Nehrin aylık rejimi** GRUN v1'in akışından (Ghiggi vd. 2019, 1902-2014), yıllığı HydroRIVERS debisine ölçekli, havza boyuyla ve gölle
+  gecikmeli (0,1 ay + yol / 8.000 km + göl payı en çok 4 ay). Ölçülen aylarla fark (payların karekök ortalaması): Mekong Kratie 0,21,
+  Vientiane 0,11, Orinoco Ciudad Bolívar 0,26. Gecikme bu üç istasyona bakılarak ayarlandı, bağımsız sınama değildir. Dünyam'ın gecikme
+  formülü (0,5 ay + yol / 2.000 km) bu ölçümlere göre mevsimi fazla düzlüyordu; Dünyam değiştirilmedi.
+- **Rota A\*** ile ve ayrı iş parçacığında (`gercek/ulasim.js`, Worker): 3,3 milyon hücre ana parçacıkta haritayı dondururdu. Sonuç
+  Dijkstra ile aynıdır; tarayıcı süreleri üreticinin denetim süreleriyle karşılaştırılır (en büyük göreli fark 2 × 10⁻⁵).
+- **Koridor** 1.600 nokta, 1.200 km'den yakın çiftler. Kuş uçuşu çizgisi 100 km'den uzun kesintisiz su kesen çift sayılmaz
+  (VARSAYIM): Mısır'dan Arabistan'a bütün Kızıldeniz'i dolaşan çiftler kıyıyı tek parça boyuyordu.
+
+**Bilinen eksikler.** Şelale ayrı işlenmez: eğim 20 km boyunca ortalanır, kapanma akış hızı 3 m/s'yi aşınca olur; bu yüzden
+Kongo'da İnga çevresinin çoğu kapalıyken Asvan çağlayanı ve Boyoma bütün yıl, Niagara, Viktorya ve Khone çoğu ay açık görünür. Nehirde yelken yok (Nil'de kuzey rüzgârıyla yukarı çıkış bu yüzden yavaş:
+Kahire-Asvan Ağustos'ta 38 gün). İklim 1970-2000, buz 1991-2020 ortalamasıdır. Kara süreleri tarihsel yolculuklarla sınanmadı.
+
+`veri/`: `ulasim_a.png`, `ulasim_b.png`, `ulasim_c.png` (hücreler; düzen `ulasim.py` başlığında), `ulasim.json`, `ulasim_nehir.json` (6 MB).

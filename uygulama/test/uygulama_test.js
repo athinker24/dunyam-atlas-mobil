@@ -799,6 +799,36 @@ const RENK = async () => { const A = window.__atlas, a = [];
           // Nehirler (11 Aralik): HydroRIVERS kollari debiyle; kademe ve kalinlik kovalari kurulur
           const nh = await y.waitForFunction(() => window.__gercek.durum().nehir > 0, null, { timeout: 20000 }).then(() => y.evaluate(() => window.__gercek.durum().nehir), () => 0);
           denetle("gercek: HydroRIVERS nehirleri debiyle yuklenir", nh >= 10, String(nh));
+          // Ulasim (29 Aralik, sahibi: "Ulasim katmanini gercek dunyaya da ekle"): rota ayri is parcaciginda; A* sureleri ureticinin
+          // denetim sureleriyle ayni; dokunus nokta koyar, cift dokunus geri alir; cetvelde "Yil" yok; koridorda kart ve cetvel yok
+          if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Ulaşım"))) {
+            const cift = () => y.evaluate(() => { const c = document.querySelector("#cagri .c-kapat"); if (c && !document.querySelector("#cagri").hidden) c.click(); });
+            await cift(); await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(b => b.textContent === "Ulaşım").click());
+            const hz = await y.waitForFunction(() => window.__gercek.ul.hazir(), null, { timeout: 30000 }).then(() => true, () => false);
+            const den = hz ? await y.evaluate(async () => { const J = await fetch("veri/ulasim.json").then(r => r.json()), g = window.__gercek.ul, U = g.U(), M = window.Ulasim, sec = [];
+              // surus basina bir cift: yaya, su (yakin olanlar; uzaklari uretici ve Node denetler)
+              for (const a of ["yaya", "atli", "su"]) { const l = J.denetim.filter(d => d.arac === a && d.gun < 1e6).sort((p, q) => p.gun - q.gun); if (l.length) sec.push(l[0]); if (l.length > 2) sec.push(l[1]); }
+              return sec.map(d => { const it = M.ara(U, d.arac, d.ay, d.kaynak, d.hedef); let r; while (!(r = it.next()).done); return [d.arac, d.gun, r.value.d[d.hedef]]; }); }) : [];
+            denetle("gercek: Ulasim, tarayici sureleri ureticininkiyle ayni", den.length >= 4 && den.every(d => Math.abs(d[2] - d[1]) <= 1e-4 * Math.max(1, d[1])), JSON.stringify(den));
+            const pn = (lo, la) => y.evaluate(([lo, la]) => { const V = window.__gercek.V; return [(lo + 180) * V.k + V.ox, (90 - la) * V.k + V.oy]; }, [lo, la]);
+            await y.evaluate(() => { const g = window.__gercek, V = g.V; V.k = 40; V.ox = innerWidth / 2 - (30.5 + 180) * 40; V.oy = 330 - (90 - 40.2) * 40; g.ciz(); });
+            const dok = async (lo, la) => { const [x, yy] = await pn(lo, la); await y.mouse.click(x, yy); await y.waitForTimeout(500); };
+            const durum = () => y.evaluate(() => ({ n: window.__gercek.ul.nok().length, T: window.__gercek.ul.toplam(), kart: !document.querySelector("#ul-kart").hidden, t: document.querySelector("#ul-kart").textContent.replace(/\s+/g, " "),
+              cagri: !document.querySelector("#cagri").hidden, cet: !document.querySelector("#zaman").hidden, yil: getComputedStyle(document.querySelector('#cetvel button[data-d="-1"]')).display }));
+            const bek = () => y.waitForFunction(() => { const T = window.__gercek.ul.toplam(); return T && T.ayak.length; }, null, { timeout: 30000 }).catch(() => {});
+            await y.evaluate(() => window.__gercek.ul.sec({ ulArac: "yaya", ulAy: 5 }));
+            await dok(29.1, 40.2); const u1 = await durum(); await dok(32.8, 39.9); await bek(); const u2 = await durum();       // Bursa - Ankara, yuruyerek
+            denetle("gercek: Ulasim, dokunus nokta koyar, Bursa-Ankara yaya 8-25 gun, cetvelde Yil yok", u1.n === 1 && u1.kart && !u1.cagri && u1.cet && u1.yil === "none" && u2.n === 2 && u2.T && u2.T.gun > 8 && u2.T.gun < 25 && /gün/.test(u2.t),
+              JSON.stringify({ n: u2.n, gun: u2.T && u2.T.gun, km: u2.T && u2.T.km, t: u2.t.slice(0, 70) }));
+            // Bogazlar: Trabzon'dan Pire'ye gemi, Istanbul ve Canakkale'den; yolda kara yok
+            const bg = await y.evaluate(async () => { const g = window.__gercek.ul; document.querySelector("#ul-temizle").click(); g.sec({ ulArac: "su", ulAy: 5 }); g.ekle(39.7, 41.4); g.ekle(23.5, 37.8);
+              for (let k = 0; k < 300 && !g.toplam(); k++) await new Promise(r => setTimeout(r, 100)); const T = g.toplam(); if (!T) return null; const A = T.ayak[0].adim;
+              return { gun: T.gun, ms: g.son()[0], ist: A.some(a => Math.abs(a[0] - 29.05) < 0.3 && Math.abs(a[1] - 41.1) < 0.3), can: A.some(a => Math.abs(a[0] - 26.4) < 0.4 && Math.abs(a[1] - 40.2) < 0.3), kara: A.slice(1, -1).filter(a => a[2] === 0).length }; });
+            denetle("gercek: Ulasim, Trabzon-Pire gemisi Istanbul ve Canakkale bogazlarindan gecer, kara yok", !!bg && bg.gun < 40 && bg.ist && bg.can && bg.kara === 0, JSON.stringify(bg));
+            await y.evaluate(() => window.__gercek.ul.sec({ ulGor: "koridor" })); await y.waitForTimeout(400); const u3 = await durum(), lj = await y.evaluate(() => document.querySelector("#hud-alt").textContent);
+            await y.evaluate(() => { window.__gercek.ul.sec({ ulGor: "sure" }); document.querySelector("#ul-temizle").click(); }); const u4 = await durum();
+            denetle("gercek: Ulasim, dogal koridorlarda kart ve cetvel yok, Temizle noktalari kaldirir", !u3.kart && !u3.cet && /koridor|yıl boyu/.test(lj) && u4.n === 0 && u4.kart, JSON.stringify({ kart: u3.kart, cet: u3.cet, lj }));
+          }
           // Bitki > Ortu yapisi ve Kaya > Yuzey (11 Aralik): Amazon'da kapali orman, Rub al-Hali'de kumul kumu
           for (const [ad, k, sec, lon, lat, bek] of [["Bitki", "bitki", '[data-bitkimod="yapi"]', -62, -4, /Kapalı orman/], ["Kaya", "kaya", '[data-kayamod="yuzey"]', 50, 20, /Kumul/]]) {
             if (!(await y.evaluate(a => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === a), ad))) continue;
