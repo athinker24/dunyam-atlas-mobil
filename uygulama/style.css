@@ -165,6 +165,7 @@ svg{display:block}
 /* balon görünürken içerik ekranın altında hazır bekler (app.js hazirla): düzeni ve boyası önceden biter */
 @media not all and (orientation:landscape) and (max-height:520px){
   #detay.hazir[hidden]{display:flex!important;transform:translate3d(0,calc(100% + 80px),0)!important;transition:none!important;pointer-events:none}
+  body.gokte #detay.hazir[hidden],body.bakta #detay.hazir[hidden]{display:none!important}   /* gök ve bakış açıkken yer tutmaz */
 }
 #detay-ic.tazele{animation:tazele .28s var(--egri)}
 @keyframes tazele{from{opacity:.35}to{opacity:1}}

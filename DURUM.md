@@ -33,6 +33,8 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **Dalda, yayında değil** (`kart-gecis`, 28-29 Aralık): balondan ayrıntı kartına takılmasız geçiş; sürükleme, yakınlaşma ve uzağa basmada
   takılma giderildi (büyük görseller işçide çözülür); Kar katmanında karsız yere basınca çıkan hata düzeldi. İki atlasta; test 133/133.
   Telefondaki akıcılık sahibin gözüyle doğrulanacak.
+  GitHub'daki "uygulama testi" 29 Aralık'ta gök kipinde düşüyor: aynı saatte koşulan yayındaki sürüm de aynı yerde düştü (oradaki
+  makine 1,5 sn'de 2 kare çiziyor, önceki günlerde 31-40); yerelde 133/133.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler
