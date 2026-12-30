@@ -603,6 +603,9 @@ Sahibi: "Gerçek dünya gerçek görüntülerde insan gözünden yani yerden gö
 - **Kaynaklar:** Panoramax (`api.panoramax.xyz`, anahtarsız) ve Mapillary (sahibin ücretsiz Client Token'ı; `localStorage`'da `gercek-mapillary`, repoya YAZILMAZ,
   her adreste ayrı girilir, reddedilirse silinir). Panoramax'ın kapsamı 29 Aralık'ta 5 km çevrede ölçüldü: İstanbul ve İzmir merkezinde bol 360°, Göreme ve Trabzon'da
   düz fotoğraf, Van'da az; Ankara, Konya, Antalya, Erzurum'da en çok bir iki, Refahiye'de 30 km içinde hiç. **Mapillary'nin kapsamı anahtar olmadan ölçülemedi.**
+- **Anahtar sınaması (30 Aralık, sahibi: "Anahtarı giriyorum ama tekrar google street view e dönüyor"):** Client Secret da `MLY|` ile başlar; Mapillary onu reddetmez, boş liste
+  döner ([forum](https://forum.mapillary.com/t/new-app-graph-api-returns-no-images-error-subcode-33/10767)). Anahtar kaydedilmeden Eyfel çevresinde küçük bir kutuyla denenir; boş dönerse
+  Client Secret olduğu, reddedilirse reddedildiği yazılır. Anahtar çalışıp o yerde fotoğraf yoksa bu da ayrı yazılır.
 - **Arama:** 60 m, 250 m, 1 km, 4,5 km halkalar; 360° bulununca durur. Sonra Panoramax 30 km, Mapillary çevredeki 8 kutu (kutu 0,01 derece kareden küçük olmalı). Düz fotoğraf iki kat
   uzaktaymış gibi sayılır. Dosyası olmayan ya da sunucusu cevap vermeyen fotoğraf atlanır.
 - **Görüntü:** önce 2048 piksellik kopya, üstünde yarım saniye durulursa asıl boyu (en çok 6144 piksel; tek fotoğraf birkaç MB, ölçülen birinin aslı 10 MB; veri tasarrufu açıksa inmez).

@@ -6,8 +6,9 @@
 const RAD = Math.PI/180, RM = 6371000, YON_AD = ["kuzey","kuzeydoğu","doğu","güneydoğu","güney","güneybatı","batı","kuzeybatı"], YON = ["K","KD","D","GD","G","GB","B","KB"], AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>', EN_BUYUK = 6144;
 const sik = (a, b, x) => Math.max(a, Math.min(b, x)), mod = x => ((x%360)+360)%360, uzak = d => d < 950 ? `${Math.max(5, Math.round(d/(d < 95 ? 5 : 50))*(d < 95 ? 5 : 50))} m` : `${(d/1000).toFixed(d < 9500 ? 1 : 0).replace(".", ",")} km`;
-let kok = null, cv, gl = null, P = null, W = 0, HH = 0, acik = false, raf = 0, no = 0, kes = null, n = null, S = new Map(), sec = null, tek = null, tekO = null, az = 0, al = 0, fov = 70, dz = {k: 1, x: .5, y: .5}, oklar = [], merkez = null, kesF = null, sonHata = 0;
+let kok = null, cv, gl = null, P = null, W = 0, HH = 0, acik = false, raf = 0, no = 0, kes = null, n = null, S = new Map(), sec = null, tek = null, tekO = null, az = 0, al = 0, fov = 70, dz = {k: 1, x: .5, y: .5}, oklar = [], merkez = null, kesF = null, sonHata = 0, mapDurum = "";
 let anahtar = ""; try { anahtar = localStorage.getItem("gercek-mapillary") || ""; }catch(_){}
+let anahtarTamam = false;
 const $ = s => kok.querySelector(s), iste = () => { if(!raf && acik) raf = requestAnimationFrame(kare); };
 const ara = (a, b) => { const x = ((b.lon-a.lon+540)%360-180)*Math.cos(a.lat*RAD), y = b.lat-a.lat; return {d: Math.hypot(x, y)*RAD*RM, y: mod(Math.atan2(x, y)/RAD)}; };
 
@@ -17,7 +18,7 @@ function insaEt(ust){ kok = document.createElement("section"); kok.id = "yerden"
   <p id="yer-durum" role="status" hidden></p>
   <div id="yer-alt"><div id="yer-serit" aria-label="Çevredeki sokak fotoğrafları"></div><div id="yer-dugme"><a id="yer-google" target="_blank" rel="noopener">Google Street View</a><button id="yer-ekle"></button></div><p id="yer-kim"></p></div>
   <form id="yer-form" class="bak-form" hidden><h3>Daha çok sokak fotoğrafı</h3><p>Panoramax'ta Türkiye'nin çoğu yeri yok. Mapillary'nin arşivi daha geniş; okumak için kendi ücretsiz anahtarın gerekir.</p>
-    <ol><li><a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener">mapillary.com/dashboard/developers</a> adresinde hesap aç ya da gir.</li><li>"Register application" ile bir uygulama kaydet; yalnız okuma (read) yetkisi yeter.</li><li>"Client Token" değerini kopyala (MLY ile başlar).</li></ol>
+    <ol><li><a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener">mapillary.com/dashboard/developers</a> adresinde hesap aç ya da gir.</li><li>"Register application" ile bir uygulama kaydet; yalnız okuma (read) yetkisi yeter.</li><li>Uygulamanın satırında "Client Token" sütunundaki "View"a bas, çıkan değeri kopyala. "Client Secret" değil: o da MLY ile başlar ama fotoğraf göstermez.</li></ol>
     <input id="yer-form-k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Anahtarı yapıştır" aria-label="Mapillary anahtarı"><p id="yer-form-not" role="status"></p>
     <div><button type="button" data-is="sil">Anahtarı sil</button><button type="button" data-is="kapat">Vazgeç</button><button type="submit">Kaydet</button></div></form>`;
   ust.appendChild(kok); cv = $("#yer-cv"); bagla(); glKur(); }
@@ -37,15 +38,21 @@ async function mapillary(m, r, s, en, kx = 0, ky = 0){ const dy = r/RM/RAD, dx =
 // Mapillary anahtarı reddederse (190) silinir ve form nedenini söyler; başka hata yalnız o kaynağı düşürür
 // kimi kullanıcı adı e-posta adresi: yalnız @ öncesi yazılır
 const kisi = m => String(m || "").split("@")[0].trim() || "bilinmiyor";
-const mapHata = e => { if(e.name === "AbortError") return; if(e.kod === 190){ if(anahtar){ anahtarYaz(""); formAc("Mapillary bu anahtarı kabul etmedi; silindi. Client Token'ı eksiksiz kopyaladığından emin ol."); } } else sonHata++; };
+const mapHata = e => { if(e.name === "AbortError") return; if(e.kod === 190){ if(anahtar){ anahtarYaz(""); formAc("Mapillary bu anahtarı kabul etmedi; silindi. Client Token'ı eksiksiz kopyaladığından emin ol."); } } else { sonHata++; mapDurum = "hata"; } };
+/* Anahtar sınanır: Client Secret da MLY ile başlar ve hata vermez, yalnız boş liste döner (Mapillary forumu, 10767). Fotoğrafı bol olduğu bilinen küçük bir
+   kutu (Eyfel Kulesi) sorulur. Sonuç: "tamam", "secret" (kabul edildi ama hiçbir şey görmüyor), "red" ya da "ag" */
+async function sina(a){ try { const J = await json("https://graph.mapillary.com/images?"+new URLSearchParams({access_token: a, fields: "id", limit: 1, bbox: "2.2925,48.857,2.2965,48.86"}), AbortSignal.timeout(20000)); return (J.data || []).length ? "tamam" : "secret"; }catch(e){ return e.kod === 190 ? "red" : "ag"; } }
+const SINA = {secret: "Mapillary anahtarı tanıdı ama hiç fotoğraf göstermiyor. Bu büyük olasılıkla Client Secret. \"Client Token\" sütunundaki \"View\"a basıp oradaki değeri kopyala.", red: "Mapillary bu anahtarı kabul etmedi. Client Token'ı eksiksiz kopyaladığından emin ol.", ag: "Mapillary'ye ulaşılamadı; anahtar sınanamadı, kaydedilmedi. Biraz sonra yeniden dene."};
 // ölü: dosyası olmayan fotoğraf ya da cevap vermeyen sunucu; çevre yeniden sorulunca geri gelmesin
 const olu = new Set(), ev = q => new URL(q.orta).host, ekle = L => { for(const f of L || []) if(!S.has(f.id) && !olu.has(f.id) && !olu.has(ev(f))) S.set(f.id, f); };
-async function topla(){ const bu = ++no; if(kes) kes.abort(); kes = new AbortController(); const s = kes.signal; S = new Map(); olu.clear(); sonHata = 0; sec = null; oklar = []; merkez = null; tekSil(); ciz_(); $("#yer-serit").innerHTML = ""; durum("Sokak fotoğrafları aranıyor…");
+async function topla(){ const bu = ++no; if(kes) kes.abort(); kes = new AbortController(); const s = kes.signal; S = new Map(); olu.clear(); sonHata = 0; mapDurum = ""; sec = null; oklar = []; merkez = null; tekSil(); ciz_(); $("#yer-serit").innerHTML = ""; durum("Sokak fotoğrafları aranıyor…");
   // dar halkadan başlanır: arama sonucu en yakın olanla sınırlı değil. 360° bulununca, düz fotoğraf bulununca da 1 km'de durulur
   for(const [r, p] of [[60, 60], [250, 250], [1000, 1000], [4500, 4500], [0, 30000]]){ const q = [panoramax(n, p, s, 80).then(ekle, e => { if(e.name !== "AbortError") sonHata++; })];
     if(anahtar) if(r) q.push(mapillary(n, r, s, 200).then(ekle, mapHata)); else for(const x of [-1, 0, 1]) for(const y of [-1, 0, 1]) if(x || y) q.push(mapillary(n, 4500, s, 60, x, y).then(ekle, mapHata));
     await Promise.all(q); if(bu !== no || !acik) return; if(S.size && ([...S.values()].some(f => f.pano) || (r || p) >= 1000)) break; }
-  const L = sirala(); if(!L.length){ durum(sonHata ? "Fotoğraf kaynaklarına ulaşılamadı. Dokununca yeniden denenir." : `30 km içinde açık sokak fotoğrafı bulunamadı.${anahtar ? "" : " Mapillary anahtarıyla daha çok yer çıkar."}`, !!sonHata); yaz(); return; }
+  // anahtar var ama Mapillary'den hiçbir şey gelmediyse: orada mı yok, anahtar mı yanlış? Oturumda bir kez sınanır
+  if(anahtar && !anahtarTamam && ![...S.keys()].some(k => k[0] === "m")){ const a = anahtar, k = await sina(a); if(bu !== no || !acik) return; if(k === "tamam") anahtarTamam = true; else if(k === "ag") mapDurum = "hata"; else if(a === anahtar){ anahtarYaz(""); formAc(SINA[k]+" Eski anahtar silindi."); } }
+  const L = sirala(); if(!L.length){ durum(!anahtar ? `${sonHata ? "Fotoğraf kaynağına ulaşılamadı." : "30 km içinde açık sokak fotoğrafı bulunamadı."} Mapillary anahtarıyla daha çok yer çıkar.` : mapDurum || sonHata ? "Fotoğraf kaynaklarının birine ulaşılamadı. Dokununca yeniden denenir." : "Mapillary anahtarın çalışıyor, ama bu noktanın 13 km çevresinde Mapillary, 30 km çevresinde Panoramax fotoğrafı yok. Yol ya da şehir üstünde bir nokta dene.", !!sonHata || !!mapDurum); yaz(); return; }
   serit(L); goster(L[0]); }
 // 360 öne geçer: düz fotoğraf iki kat uzaktaymış gibi sayılır; yönü bilinmeyen biraz geride kalır (ok ve yön yazısı çıkmaz)
 const deger = f => { const d = ara(n, f).d; return (f.pano ? d : 2*d+30)+(f.yon === null ? 30 : 0); };
@@ -100,7 +107,7 @@ function yaz(){ const f = sec, k = $("#yer-kim"), l = (m, u) => { const a = docu
   k.append(`© ${f.kim.slice(0, 60)} · `, l(f.lis, f.lisU), " · ", l(f.ad, f.sayfa)); }
 // Google'ın anahtarsız bağlantısı: o noktaya en yakın Street View'ı Google Haritalar'da açar
 function google(){ const q = sec || n; return "https://www.google.com/maps/@?"+new URLSearchParams({api: 1, map_action: "pano", viewpoint: `${q.lat.toFixed(6)},${q.lon.toFixed(6)}`, heading: Math.round(az), pitch: 0}); }
-function anahtarYaz(a){ anahtar = a; try { a ? localStorage.setItem("gercek-mapillary", a) : localStorage.removeItem("gercek-mapillary"); }catch(_){} }
+function anahtarYaz(a){ anahtar = a; anahtarTamam = false; try { a ? localStorage.setItem("gercek-mapillary", a) : localStorage.removeItem("gercek-mapillary"); }catch(_){} }
 function formAc(m){ $("#yer-form").hidden = false; $("#yer-form-k").value = ""; $("#yer-form-not").textContent = m || "Anahtar yalnız bu telefonda saklanır."; $('#yer-form [data-is="sil"]').hidden = !anahtar; }
 
 /* --- dokunuş --- */
@@ -114,7 +121,8 @@ function bagla(){ const par = new Map();
   // bağlam (bellek baskısı) kaybolursa yeniden kurulup eldeki fotoğraf tekrar yüklenir
   cv.addEventListener("webglcontextlost", e => { e.preventDefault(); tek = tekO = null; }); cv.addEventListener("webglcontextrestored", () => { glKur(); if(acik && sec) goster(sec); });
   $("#yer-kapat").onclick = kapat; $("#yer-google").addEventListener("click", e => { e.currentTarget.href = google(); }); $("#yer-ekle").onclick = () => formAc(); addEventListener("resize", iste);
-  const fr = $("#yer-form"); fr.onsubmit = e => { e.preventDefault(); const a = $("#yer-form-k").value.trim(); if(!a) return; fr.hidden = true; anahtarYaz(a); topla(); }; fr.onclick = e => { const i = e.target.dataset.is; if(!i) return; fr.hidden = true; if(i === "sil"){ anahtarYaz(""); topla(); } }; }
+  const fr = $("#yer-form"); fr.onsubmit = e => { e.preventDefault(); const a = $("#yer-form-k").value.trim(); if(!a) return; const not = $("#yer-form-not"), dg = fr.querySelector("[type=submit]"); not.textContent = "Anahtar deneniyor…"; dg.disabled = true;
+    sina(a).then(k => { dg.disabled = false; if(!acik || fr.hidden) return; if(k !== "tamam"){ not.textContent = SINA[k]; return; } anahtarYaz(a); anahtarTamam = true; fr.hidden = true; topla(); }); }; fr.onclick = e => { const i = e.target.dataset.is; if(!i) return; fr.hidden = true; if(i === "sil"){ anahtarYaz(""); topla(); } }; }
 function ac(ust, q, a){ if(!kok) insaEt(ust); n = {lat: q.lat, lon: q.lon, ad: q.ad}; az = mod(a || 0); al = 0; fov = 70; acik = true; kok.hidden = false; $("#yer-form").hidden = true; $("#yer-google").href = google(); yaz(); if(!gl){ durum("Bu telefonda WebGL açılamadı; fotoğraflar Google'da açılabilir."); return; } topla().then(() => { if(acik) $("#yer-google").href = google(); }); }
 function kapat(){ if(!acik) return; acik = false; no++; if(kes) kes.abort(); if(kesF) kesF.abort(); tekSil(); oklar = []; $("#yer-ok").innerHTML = ""; kok.hidden = true; }
 function geri(){ if(!acik) return false; if(!$("#yer-form").hidden) $("#yer-form").hidden = true; else kapat(); return true; }
