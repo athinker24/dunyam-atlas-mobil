@@ -29,7 +29,7 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yer adları, en yakından uzağa
   fotoğraflar. Keskin görüntü sahibin kendi Esri anahtarıyla; anahtar telefonda durur, her adreste ayrı girilir, en çok bir yıl geçerli.
   `gercek/README.md` → "Buradan bak".
-- `sw.js` `AD` v49; uygulama testi 141/141 (yerelde). GitHub testi 29 Aralık'ta aynı kodda iki koşuda da kırmızı: düşenler koşudan koşuya değişiyor,
+- `sw.js` `AD` v49; uygulama testi 143/143 (yerelde). GitHub testi 30 Aralık'ta `yerden-bak`ta yeşil. GitHub testi 29 Aralık'ta aynı kodda iki koşuda da kırmızı: düşenler koşudan koşuya değişiyor,
   ikisinde de düşen gök akışı (makine 1,5 saniyede 2-3 kare çiziyor). Ötekilerin nedeni kanıtlanmadı.
 - **29 Aralık'ta yayına alındı** (`kart-gecis`, 28-29 Aralık): balondan ayrıntı kartına takılmasız geçiş; sürükleme, yakınlaşma ve uzağa basmada
   takılma giderildi (büyük görseller işçide çözülür); Kar katmanında karsız yere basınca çıkan hata düzeldi. İki atlasta; test 135/135.
@@ -42,8 +42,9 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **29 Aralık'ta yayına alındı** (`optimizasyon`, 29 Aralık; `gercek-ulasim`'in üstünde, onu da içerir): iki atlasın optimizasyonu. Dünyam'ın açılışı
   (CPU x4) 6,1 sn yerine 3,6 sn; Gerçek Dünya'da boyanmış döşeme sızıntısı kapandı, Ulaşım'ın ilk açılışı 1,7 sn donmuyor. Görüntü değişmedi.
   `uygulama/README.md` → "Harita çizimi", `gercek/README.md` → "Optimizasyon". Telefondaki etkisi sahibin gözüyle doğrulanacak.
-- **Dalda, yayında değil** (`yerden-bak`, 29 Aralık): Gerçek Dünya'da "Buradan bak" → "Yerden": 360° ve düz sokak fotoğrafları (Panoramax; sahibin
-  anahtarıyla Mapillary), Google Street View düğmesi. Test 143/143. Mapillary gerçek anahtarla denenmedi; sahibi anahtarı girince bakılacak. `gercek/README.md` → "Yerden".
+- **30 Aralık'ta yayına alındı** (`yerden-bak`): Gerçek Dünya'da "Buradan bak" → "Yerden": 360° ve düz sokak fotoğrafları (Panoramax; sahibin
+  anahtarıyla Mapillary), Google Street View düğmesi. Test 143/143. Mapillary gerçek anahtarla burada denenmedi. Anahtar kaydedilmeden
+  sınanır (Client Secret boş liste döndürüyordu; sahibinin gördüğü sorunun muhtemel nedeni, doğrulanmadı). `gercek/README.md` → "Yerden".
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler
