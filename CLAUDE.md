@@ -40,6 +40,7 @@ yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`), doğal tehlike
 │  ├─ ortak/          yollar.py (TEK yol tablosu), ince.py (yaşam katmanlarının ince ızgarası), yasam.py, sade.py
 │  ├─ iklim/          uret.py, doku.py, ayrinti.py, kabartma_kaydet.py, mevsim_olc.py, tara*.py, motor/
 │  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/ maden/ tehlike/ ulasim/
+│  ├─ arazi/          seçilen yerlerin Gaea paketi (paket.py; ayrıntılı 3B arazi için, uygulamada daha yok)
 │  ├─ gok/            üç ayın yeri (Node; girdi `aylar.json`, `dunyam-aylar` reposundan)
 │  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
 ├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, bak*.js (Buradan bak), uret/, veri/ (372 MB döşeme), kiyas/, README.md
@@ -173,8 +174,8 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 ## 7. Dünyanın kimliği
 
 30 Kasım'dan beri gezegen Dünya değerleriyle koşar (`_dunya_deneyi`): gün 23,934 saat, eğiklik 23,44°, yıl 365,25 gün,
-deniz seviyesi sıcaklığı girdisi 13 °C. Kara payı %6,3 (alan), kara kuşağı 65°K-2°G, en yüksek nokta 5.440 m (tuvalde
-5.500; sahibin Merak haritası, yükseklik eğrisi doğrusal, kıta bilerek Dünya'dan yüksek). Akıntılar iki jirli (7 Aralık;
+deniz seviyesi sıcaklığı girdisi 13 °C. Kara payı %6,3 (alan), kara kuşağı 65°K-2°G, en yüksek nokta 6.066 m (tuvalde;
+`girdi/dunyam.json` `max_elev_m`; sahibin Merak haritası, yükseklik eğrisi doğrusal, kıta bilerek Dünya'dan yüksek). Akıntılar iki jirli (7 Aralık;
 `_akintilar`). Arazinin kaynağı sahibin Merak ana haritası (`girdi/dunyam_ana_16k.png`, 16000 × 7719, 16 bit); tuvale
 kaydı `girdi/tektonik/kayit.json`. Tektonik tarih, dönemler, olaylar ve yer adları `girdi/tektonik/tarih.json` (18 Aralık son paket, `PAKET.md`;
 `yer_adlari`, olay metnindeki parça numaraları `hikaye_numaralari`). Eski `HIKAYE.md` silindi (enlemleri ~5° kaymıştı).

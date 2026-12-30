@@ -45,6 +45,8 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **30 Aralık'ta yayına alındı** (`yerden-bak`): Gerçek Dünya'da "Buradan bak" → "Yerden": 360° ve düz sokak fotoğrafları (Panoramax; sahibin
   anahtarıyla Mapillary), Google Street View düğmesi. Test 143/143. Mapillary gerçek anahtarla burada denenmedi. Anahtar kaydedilmeden
   sınanır (Client Secret boş liste döndürüyordu; sahibinin gördüğü sorunun muhtemel nedeni, doğrulanmadı). `gercek/README.md` → "Yerden".
+- **Dalda** (`arazi-paket`, 30 Aralık): sahibi Gaea ve Blender'la ilk ayrıntılı araziye başlıyor; yer Kaynak Sırası'nın çanağa bakan yamacı (44,24°K 3,56°B, 50 km).
+  Gaea paketi ve kılavuz `uretim/arazi/`. Uygulamayı değiştirmez. Sırada: sahibinin Gaea çıktısı, sonra Dünyam'da 3B gösterim.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler

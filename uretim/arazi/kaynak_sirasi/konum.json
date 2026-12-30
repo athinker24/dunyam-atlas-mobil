@@ -1,0 +1,48 @@
+{
+ "ad": "Kaynak Sırası, çanağa bakan yamaç",
+ "merkez": [
+  -3.557,
+  44.24
+ ],
+ "km": 50,
+ "piksel": 1024,
+ "metre_piksel": 48.83,
+ "siyah_m": 800,
+ "beyaz_m": 3400,
+ "arazi_m": [
+  849,
+  2975
+ ],
+ "gaea": {
+  "Scale_m": 50000,
+  "Height_m": 2600
+ },
+ "yon": "kuzey yukarıda",
+ "pay": {
+  "orman": 0.07,
+  "otlak": 0.71,
+  "tundra": 0.159,
+  "yari_col": 0.054,
+  "kar": 0.008
+ },
+ "nehirler": [
+  {
+   "kademe": 3,
+   "debi_m3s": 69,
+   "boy_km": 338,
+   "karede_giris_piksel": [
+    914,
+    329
+   ],
+   "yukseklik_m": [
+    947,
+    936,
+    942,
+    925,
+    917,
+    901,
+    883
+   ]
+  }
+ ]
+}
