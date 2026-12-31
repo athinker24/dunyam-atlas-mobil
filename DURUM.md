@@ -1,6 +1,6 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 31 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
+Son güncelleme: 1 Ocak 2027. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık, §9 23-25 Aralık, §10 23-26 Aralık).
 
 ## Yayında (main) özeti
@@ -50,7 +50,7 @@ Son güncelleme: 31 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   dağda vadiler ortalama 285 m oydu, ova ortalama 16 m doldu. Kusur: batı kenarındaki 4 km'lik geçiş vadileri kesiyor. Blender sahnesi 31 Aralık'ta kuruldu (`uretim/arazi/blender/`): bozkır sırtından
   karlı doruğa bakış, sahibi "360° panorama yapalım" dedi.
   31 Aralık'tan beri uygulamayı da değiştirir: haritada dağ işareti, dokununca Kaynak Sırası'ndan 360° manzara, arkasında canlı üç aylı gök (`panorama.js`,
-  `data/panorama*`, `sw.js` v50); görüntü 6144 piksel, 1,9 MB; test 146/146. Kusur: doğuda çanak pusta düz gri. Sahibinin telefonda bakması bekleniyor. Sırada: beğenilirse yayına alma, sonra başka yerler.
+  `data/panorama*`, `sw.js` v50); görüntü 6144 piksel (1,9 MB) ve yakınlaşınca inen 16384 piksellik ufuk şeridi (8 parça, 3,8 MB); test 147/147. Gökteki kahverengi çizgiler için düzeltme telefonda doğrulanacak (burada eski kodla da çıkmıyordu). Kusur: doğuda çanak pusta düz gri. Sahibinin telefonda bakması bekleniyor. Sırada: beğenilirse yayına alma, sonra başka yerler.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler
