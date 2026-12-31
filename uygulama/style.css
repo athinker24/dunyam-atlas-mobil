@@ -576,3 +576,7 @@ button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,2
 .hv-b+.hv-yz{margin-top:0}
 .hv-yz+.hv-g{margin-top:10px}
 body.goc #hud-olcek,body.goc #hud-ad::after{display:none}
+/* hazır 360 derece manzara işareti (31 Aralık) */
+.pano-isaret{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;display:grid;place-items:center;will-change:transform}
+.pano-isaret[hidden]{display:none}
+.pano-isaret svg{box-sizing:border-box;width:26px;height:26px;padding:4px;border-radius:50%;background:rgba(12,18,23,.86);border:1.5px solid rgba(255,255,255,.85);fill:#fff}

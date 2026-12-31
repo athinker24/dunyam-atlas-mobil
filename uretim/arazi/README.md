@@ -61,3 +61,14 @@ Blender 5.3.1 ile yapılıyor: sahibinin bilgisayarında ya da bulutta Blender'�
 - **Arazi:** 4-26 km arası 14-22 m aralıkla örülür; daha seyrek örgü dağın Gaea ayrıntısını siliyordu. Gaea'nın 12 m'sinden ince pürüz gürültüyle eklenir.
 - **Gökyüzü** gerçek bir fotoğraf (Poly Haven `kloofendal_48d_partly_cloudy_puresky`); Dünyam'ın üç ayı daha yok.
 - Poly Haven dosyaları (CC0, `island_tree_01` 1k; `searsia_burchellii`, `grass_medium_01`, `grass_medium_02`, `aerial_grass_rock` 2k; gökyüzü 4k `gok.hdr`) repoya konmaz, çalışma klasörüne indirilir.
+
+### 360° manzara
+
+1. `python3 uretim/arazi/cevre.py kaynak_sirasi`: Gaea karesinin dışındaki 360 km'lik çevre, atlasın yüksekliği ve bitkisiyle (`cevre_yukseklik.png`, `cevre_renk.jpg`).
+   Kare 50 km olduğu için o olmadan ufuk boş kalıyordu; batıda 5.357 m'ye çıkan karlı sıra buradan gelir. Dağdaki sırt pürüzü VARSAYIM.
+2. `KS_PANO=1` ile `blender/calistir.py <çalışma> 6144 40 pano.png`: kamera eş dikdörtgen, ortası kuzey, göz 2,2 m, gök saydam. Kameranın göremediği yüz, ağaç ve ot
+   kurulmaz (1,75 milyon ağaçtan 354 bini kalır); ayıklama olmadan 15 GB bellek yetmedi.
+3. `python3 uretim/arazi/panorama.py kaynak_sirasi pano.png`: `data/panorama/<yer>.webp` ve `data/panorama.json`. Bakış yeri `yerler.json` → `manzara`.
+
+Bakış yeri (44,28°K 3,59°B, 1.676 m) yedi aday noktadan seçildi: batıda ormanlı vadi ve iki karlı sıra, doğuda çanak. Çanağa en açık noktalar her yönde yalnız ottu,
+ilk görüntünün yeri ise güney ve doğuda yamaçla kapalıydı. Işık ağustos öğleden sonrası, Güneş 222° yönünde ve 48° yüksekte (gökyüzü fotoğrafındaki yeri).

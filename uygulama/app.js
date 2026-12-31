@@ -1345,7 +1345,7 @@ function baslat(J, resimler){
       olcCiz(); if(tut && tutAcik) tut.ciz();
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
       kaplamaCiz();
-      cerceveDegisti();
+      cerceveDegisti(); panoYerles();
     } else if(ayrSeritGerek()){ if(ayrSerit()){ haritaCiz(); if(ince && secN) buyutecCiz(secN); } }
     parcacik.adim();
     requestAnimationFrame(kare);
@@ -3671,9 +3671,12 @@ function baslat(J, resimler){
     if(dDurak) hvSakla(); hvYol.push({ad}); const yeni = !dDurak; if(yeni){ detayGoster(); if(!yanEkran()) dKonum(detay.offsetHeight + 40, false); }
     hvYaz(); if(yeni){ detay.getBoundingClientRect(); sakin = performance.now() + KAYMA; } detayDurak("tam"); cagriYerlestir(); gecmisIt(); }
   function hvGeri(){ hvYol.pop(); if(hvYol.length) hvYaz(); else if(sec === null) detayKapat(); else { detayYaz(); detayIc.scrollTop = hvUst; } }
+  const PANO = [], panoYakin = n => PANO.find(p => Math.hypot((p.lon-n.lon)*Math.cos(p.lat*Math.PI/180), p.lat-n.lat)*111.2 < 30);
+  function panoYerles(){ for(const p of PANO){ p.el.style.transform = `translate3d(${ekranX(p.lon).toFixed(1)}px,${ekranY(p.lat).toFixed(1)}px,0)`; p.el.hidden = !!tutAcik; } }
   function detayYaz(){ if(hvYaz()) return; hazirK = hazirAnahtar(); const ust = detayIc.scrollTop;
     detayIc.innerHTML = D.land[sec] ? karaDetay() : denizDetay();
     (detayIc.querySelector(".hv-yer") || detayIc.querySelector(".d-bas")).insertAdjacentHTML("afterend", `<button class="gok-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Buradan göğe bak<small>üç ay, gece ve gündüz</small></button><button class="gok-buradan tut-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.6" cy="10.6" r="6"/></svg>Tutulma yolları<small>gölge haritada</small></button>`);
+    const pn = secN && panoYakin(secN); if(pn) detayIc.querySelector(".gok-buradan").insertAdjacentHTML("beforebegin", `<button class="gok-buradan" data-pano="${pn.kod}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5 9 8l3.6 6 2.2-3.4L21 18.5z"/></svg>Manzaraya bak<small>${pn.ad}, 360°</small></button>`);
     detayIc.scrollTop = ust; }
   function detayDurak(d, anim = true){
     dDurak = d; detay.dataset.durak = d;
@@ -4007,14 +4010,18 @@ function baslat(J, resimler){
     const k = 2*e.pay - 1, r = 8.5; gokDugme.querySelector("path").setAttribute("d", `M12 ${12-r}A${r} ${r} 0 0 1 12 ${12+r}A${(Math.abs(k)*r).toFixed(2)} ${r} 0 0 ${k > 0 ? 1 : 0} 12 ${12-r}Z`); gokDugme.querySelector("path").setAttribute("transform", e.buyuyor ? "" : "rotate(180 12 12)"); }
   // kart açılınca ya da düğmeye basılır basılmaz arkada hazırlanır
   const gokHazirla = () => { if(!gokYuk) gokYuk = betik("gok_hesap.js").then(() => betik("gok.js")).then(() => window.Gok.hazirla()); return gokYuk; };
-  async function gokAc(an){ const g = gorunen(), m = an && an.t !== undefined ? an : secN || noktaAl(g.w/2, (g.ust + g.alt)/2), lat = Math.max(-89, Math.min(89, m.lat)), lon = ((m.lon + 540) % 360) - 180, i = hucreAl({lat, lon});
+  async function gokAc(an){ const g = gorunen(), m = an && (an.t !== undefined || an.pano) ? an : secN || noktaAl(g.w/2, (g.ust + g.alt)/2), lat = Math.max(-89, Math.min(89, m.lat)), lon = ((m.lon + 540) % 360) - 180, i = hucreAl({lat, lon});
     try { await gokHazirla();
       const l = acikLevha(); if(l) levhaKapat(l); akis = null;
-      await window.Gok.ac({lat, lon, t: m.t, tur: m.tur, harita: (z, n, tur) => { window.Gok.kapat(); tutAc(z, n, tur); }, kara: i !== null && !!D.land[i], sinir: B, ust: D.doku && D.doku.yukseklik_ust}, e => { try{ localStorage.setItem("gok-evre", JSON.stringify(e)); }catch(_){} gokSimge(); ciz(); }); gecmisIt(); }
+      await window.Gok.ac({lat, lon, t: m.t, tur: m.tur, pano: m.pano, harita: (z, n, tur) => { window.Gok.kapat(); tutAc(z, n, tur); }, kara: i !== null && !!D.land[i], sinir: B, ust: D.doku && D.doku.yukseklik_ust}, e => { try{ localStorage.setItem("gok-evre", JSON.stringify(e)); }catch(_){} gokSimge(); ciz(); }); gecmisIt(); }
     catch(e){ console.error(e); gokYuk = null; bildir("Gök açılamadı: " + e.message); } }
   gokSimge(); gokDugme.addEventListener("click", () => gokAc()); gokDugme.addEventListener("pointerdown", () => gokHazirla().catch(() => { gokYuk = null; }));
   new MutationObserver(() => { if(!gokYuk && detayIc.childElementCount) setTimeout(() => gokHazirla().catch(() => { gokYuk = null; }), 600); }).observe(detayIc, {childList: true});
-  detayIc.addEventListener("click", e => { const b = e.target.closest(".gok-buradan"); if(b) b.classList.contains("tut-buradan") ? tutAc() : gokAc(); });
+  detayIc.addEventListener("click", e => { const b = e.target.closest(".gok-buradan"); if(b) b.dataset.pano ? manzaraAc(b.dataset.pano) : b.classList.contains("tut-buradan") ? tutAc() : gokAc(); });
+  // hazır 360 derece manzaralar (31 Aralık): haritada işaret, yakınına dokunulan yerin kartında düğme
+  const manzaraAc = kod => { const p = PANO.find(q => q.kod === kod); if(p) gokAc({lat: p.lat, lon: p.lon, pano: p}); };
+  fetch("data/panorama.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(j => { if(!j) return; for(const p of j.yerler){ const b = document.createElement("button"); b.className = "pano-isaret"; b.setAttribute("aria-label", `${p.ad}: 360 derece manzara`);
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5 9 8l3.6 6 2.2-3.4L21 18.5z"/></svg>'; b.addEventListener("click", e => { e.stopPropagation(); manzaraAc(p.kod); }); for(const t of ["pointerdown", "pointerup"]) b.addEventListener(t, e => e.stopPropagation()); $("#harita").appendChild(b); PANO.push({...p, el: b}); } ciz(); }).catch(() => {});
 
   /* --- tutulma yolu (23 Aralık): tutulma.js, ilk kullanımda yüklenir. Kipte dokunuş bakılan yeri değiştirir. --- */
   const tutSvg = $("#tut"), tutKart = $("#tut-kart");

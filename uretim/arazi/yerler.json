@@ -1,3 +1,3 @@
 {
-  "kaynak_sirasi": {"ad": "Kaynak Sırası, çanağa bakan yamaç", "lon": -3.557, "lat": 44.24, "km": 50, "alt_m": 800, "ust_m": 3400}
+  "kaynak_sirasi": {"ad": "Kaynak Sırası, çanağa bakan yamaç", "lon": -3.557, "lat": 44.24, "km": 50, "alt_m": 800, "ust_m": 3400, "manzara": {"ad": "Kaynak Sırası", "x_km": 22.66, "y_km": 20.68, "goz_m": 2.2, "rakim_m": 1676, "bakis": [292, 9], "gunes": [222, 48], "ay": 7}}
 }

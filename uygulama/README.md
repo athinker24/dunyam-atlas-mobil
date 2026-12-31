@@ -1,7 +1,7 @@
 # Uygulama (PWA)
 
 Telefona kurulan, koyu temalı atlas. Dosyalar: `index.html`, `app.js`, `hayvan.js`, gök kipi (`gok.js`, `gok_hesap.js`,
-`uzay.js`, `arazi.js`, `arazi_tur.js`, `arazi_doku.js`, `tutulma.js`, `gok.css`), `style.css`, `sw.js` (önbellek ve çevrimdışı),
+`uzay.js`, `arazi.js`, `arazi_tur.js`, `arazi_doku.js`, `panorama.js`, `tutulma.js`, `gok.css`), `style.css`, `sw.js` (önbellek ve çevrimdışı),
 `manifest.webmanifest`, `icons/`, tarayıcı testi `uygulama/test/uygulama_test.js`. Veriyi kökteki `data/`'dan okur; Cloudflare'e
 `yayinla.sh` ile `site/` kümesi olarak gider (kök `README.md`). Üçüncü taraf kodu ve lisansları: `UCUNCU_TARAF.md`.
 
@@ -149,6 +149,10 @@ giriş, geri tuşu ve kart satırı vardır. Veri `data/gok.json`, `data/gok_dur
 geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sıklığını söyler, "Örneği izle" takvim dışı bir geçişi açar
 (`gok_ornek.json`; hesap nesnesi yerinde değişir, "Takvime dön" ya da geri tuşu eski yeri ve anı geri getirir).
 
+- **Hazır 360° manzara** (31 Aralık, sahibi: "360° panorama yapalım"): `panorama.js`, gökyüzü saydam bir görüntüyü (`data/panorama/<yer>.webp`) `arazi.js`'in
+  yerine çizer; arkasında canlı gök ve üç ay kalır. Giriş: haritadaki dağ işareti ya da 30 km yakınına dokunulan yerin kartında "Manzaraya bak". Görüntünün
+  ışığına en yakın anda açılır (`manzaraAni`); saat değişince görüntü yalnız kararır, gölge dönmez, mevsim değişmez. Bu kipte bakılan an saklanmaz.
+  Yüklenemezse o yerin üretilen arazisi açılır. Üretimi `uretim/arazi/README.md`.
 - **Giriş:** kartta "Buradan göğe bak" ya da haritadaki ay düğmesi (seçim yoksa ekranın ortası). Harita yatıp söner, gök açılır;
   çıkışta tersi. Son bakılan an hatırlanır, düğmedeki ay o anki evreyi gösterir.
 - **Atlastan farkı:** parmak bakış yönünü çevirir, iki parmak dürbüne geçirir, alttaki kadran katman değil zaman sarar. Birim

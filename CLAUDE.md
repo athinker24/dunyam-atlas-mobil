@@ -40,7 +40,7 @@ yatakları (bugün bilinenler; yöntem `uretim/maden/README.md`), doğal tehlike
 │  ├─ ortak/          yollar.py (TEK yol tablosu), ince.py (yaşam katmanlarının ince ızgarası), yasam.py, sade.py
 │  ├─ iklim/          uret.py, doku.py, ayrinti.py, kabartma_kaydet.py, mevsim_olc.py, tara*.py, motor/
 │  ├─ tektonik/ buzul/ su/ kaya/ bitki/ toprak/ tarim/ hayvan/ maden/ tehlike/ ulasim/
-│  ├─ arazi/          seçilen yerlerin Gaea paketi (paket.py; ayrıntılı 3B arazi için, uygulamada daha yok)
+│  ├─ arazi/          seçilen yerlerin ayrıntılı arazisi: Gaea paketi (paket.py), Blender sahnesi (blender/), 360° manzara (panorama.py → data/panorama)
 │  ├─ gok/            üç ayın yeri (Node; girdi `aylar.json`, `dunyam-aylar` reposundan)
 │  └─ gorunum/        görünüm türleri (uygulamada), yer şekli ve toprak kalınlığı (onun girdileri)
 ├─ gercek/            Gerçek Dünya atlası: index.html, app.js, gercek.css, bak*.js (Buradan bak), uret/, veri/ (372 MB döşeme), kiyas/, README.md
@@ -90,6 +90,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            tehlike (tektonik + kaya + su + iklim; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json; yatak.py yalnız su + iklim)
            ulasim (kaya ızgarası + görünüm + su + iklim + kar + deniz sıcaklığı; ayar: uretim/ulasim/ayar.json)
            gercek/uret/ulasim.py (Gerçek Dünya'nın ulaşımı; uretim/ulasim/kural.py ve ayar.json'ı kullanır, onlar değişince yeniden koşulur)
+           arazi (elle: Gaea ve Blender adımı var; paket, renk, cevre, blender/, panorama; arazi, bitki ya da su değişince manzara eskir, kendiliğinden yenilenmez)
            gok (uret.js; başka katman okumaz, kaynağı dunyam-aylar reposu)
            ortak/sade.py (uzak ölçeğin genel haritaları; sınıflı haritalardan biri değişince en son)
 ```

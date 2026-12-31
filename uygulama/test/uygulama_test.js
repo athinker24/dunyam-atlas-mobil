@@ -1023,6 +1023,19 @@ const RENK = async () => { const A = window.__atlas, a = [];
           await p.tap("#tut-kapat"); await bekle(300); }
         denetle("olay yeri: ay tutulmasi ve bulusma haritada, gorunen yere gidiyor", /ayın/.test(yk[0].ad) && /buluşması/.test(yk[1].ad) && yk.every(q => q.izle && !q.gok), JSON.stringify(yk));
 
+    // hazir 360 derece manzara (31 Aralik): haritadaki isaret, goruntu cizimi, gok arkasinda, geri; sonra ureten arazi yerinde; karttaki dugme
+    { await p.evaluate(() => { if (window.Gok && window.Gok.acik()) window.Gok.kapat(); for (const id of ["#cagri .c-kapat", "#detay-kapat"]) document.querySelector(id).click(); }); await bekle(700); await p.keyboard.press("0"); await bekle(900);
+      const an0 = await p.evaluate(() => localStorage.getItem("gok-an")), z = await p.evaluate(() => fetch("data/panorama.json").then(r => r.json()));
+      await p.locator(".pano-isaret").first().tap(); const ac = await p.waitForFunction(() => window.Gok && window.Gok.acik() && (window.Gok._.durum().arazi || {}).panorama, null, { timeout: 20000 }).then(() => true, () => false); await bekle(1500);
+      const r = await p.evaluate(() => { const d = window.Gok._.durum(), H = window.Gok.hesap(), g = H.gorunen(3, d.t, d.n), c = document.querySelector("#pano-cv"), k = document.createElement("canvas"); window.Gok._.yon(292, 9);
+        return new Promise(ok => setTimeout(() => requestAnimationFrame(() => { window.Gok._.yon(292, 9.01); requestAnimationFrame(() => { k.width = c.width; k.height = c.height; const x = k.getContext("2d", { willReadFrequently: true }); x.drawImage(c, 0, 0); const px = y => [...x.getImageData(k.width >> 1, Math.round(k.height * y), 1, 1).data];
+          ok({ gok: px(.12), yer: px(.62), gunes: g.az, hud: document.querySelector("#gok-an").textContent }); }); }), 400)); });
+      denetle("manzara: isaretle aciliyor, zemin dolu, gok saydam, Gunes goruntudeki yonde", ac && r.gok[3] === 0 && r.yer[3] === 255 && r.yer[0] > 40 && Math.abs(r.gunes - z.yerler[0].gunes[0]) < 6 && r.hud.includes(z.yerler[0].ad), JSON.stringify({ ac, ...r }));
+      await p.goBack(); await bekle(900); const kapali = await p.evaluate(an0 => !window.Gok.acik() && localStorage.getItem("gok-an") === an0, an0);
+      await p.evaluate(q => window.Gok.ac({ lat: q.lat, lon: q.lon, kara: true, sinir: window.__atlas.D.B, ust: window.__atlas.D.doku.yukseklik_ust }), z.yerler[0]);
+      const ur = await p.waitForFunction(() => { const a = window.Gok._.durum().arazi; return a && !a.panorama && !document.querySelector("#arazi-cv").hidden && document.querySelector("#pano-cv").hidden; }, null, { timeout: 30000 }).then(() => true, () => false);
+      await p.evaluate(() => window.Gok.kapat()); await bekle(700); denetle("manzara: geri tusu kapatiyor, gokteki an saklaniyor, ayni yerde uretilen arazi aciliyor", kapali && ur, JSON.stringify({ kapali, ur })); }
+
     // hayvanlar (24 Aralik): Dunyam'in kendi turleri. Sayi haritasi, balon, kart, hayvan sayfasi, goc haritasi, liste, geri tusu
     if (await p.evaluate(() => !!window.Hayvan && [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Hayvan"))) {
       const sayfa = () => p.evaluate(() => ({ bas: (document.querySelector("#detay:not([hidden]) .d-bas h3") || {}).textContent || "", goc: !document.querySelector("#goc-kart").hidden, alt: document.querySelector("#hud-alt").textContent, yazi: (document.querySelector("#goc-yazi") || {}).textContent || "" }));

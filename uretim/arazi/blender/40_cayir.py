@@ -24,6 +24,6 @@ def dose(ad, A, r0, r1, buyut):      # A: parca araligi m
     s = yelpaze(x, y, r0, r1) & alan(x, y); x, y = x[s], y[s]; k_ = .6 * g(x, y, 17, 7) + .5 * g(x, y, 70, 8); rr_, cc_ = rc(x, y)
     s = (rg.random(len(x)) < np.clip(.95 + .2 * k_, .45, 1)) & (bil(DIK, rr_, cc_) < .6) & (mas(x, y, 2) < .1); x, y, k_ = x[s], y[s], k_[s]
     e = 1.; dx = (yuk(x + e, y) - yuk(x - e, y)) / 2; dy = (yuk(x, y + e) - yuk(x, y - e)) / 2; f = rg.uniform(0, 6.283, len(x)); c, d = np.cos(f), np.sin(f)
-    ek(ad, x, y, buyut * rg.uniform(.85, 1.25, len(x)), np.clip(np.round(2.2 + 1.7 * k_ + rg.normal(0, .9, len(x))), 0, 5).astype(int), kc)
-    D = np.stack([np.arctan(-dx * d + dy * c), -np.arctan(dx * c + dy * d), f], -1); bpy.data.objects[ad].data.attributes["don"].data.foreach_set("vector", D.astype(np.float32).ravel())
-dose("c_cayir", 1.8, 3.5, 900, 1.); dose("c_uzak", 4.2, 900, 3200, 2.4)
+    s = ek(ad, x, y, buyut * rg.uniform(.85, 1.25, len(x)), np.clip(np.round(2.2 + 1.7 * k_ + rg.normal(0, .9, len(x))), 0, 5).astype(int), kc)
+    D = np.stack([np.arctan(-dx * d + dy * c), -np.arctan(dx * c + dy * d), f], -1); bpy.data.objects[ad].data.attributes["don"].data.foreach_set("vector", D[s].astype(np.float32).ravel())
+dose("c_cayir", 1.8, 2.6, 900, 1.); dose("c_uzak", 4.2, 900, 3200, 2.4)

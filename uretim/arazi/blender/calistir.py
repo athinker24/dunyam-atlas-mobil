@@ -1,4 +1,5 @@
 # Sahneyi bastan kurar ve goruntu alir. Blender'in Python modulu ile (pip install bpy==5.3.1, Python 3.13) ekran karti olmadan da calisir:
+#   (360 derece icin KS_PANO=1 eklenir, gok saydam cikar)
 #   KS_KOK=<calisma klasoru> KS_CPU=1 python calistir.py <genislik> <ornek sayisi> <cikti.png>
 # Calisma klasoru: Builds/Kaynak/002/Combine_Out.exr (Gaea), Blender/*.py, Blender/girdi/{renk.jpg,maske.png,polyhaven/}.
 import bpy, sys, os, time

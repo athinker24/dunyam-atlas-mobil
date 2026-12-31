@@ -6,6 +6,8 @@ G = K + "/Blender/girdi/"
 N = 4096; KM = 50.0; PX = KM * 1000 / N
 KX, KY = 18.84, 20.09          # kamera: karenin batisindan ve kuzeyinden km
 GOZ = 3.0; AZ = 315.5; EGIM = 0.0; MM = 46.0; GUNES = 222.0
+PANO = bool(os.environ.get("KS_PANO"))      # 360 derece: arazi ve bitki her yone, kamera es dikdortgen, gok saydam
+if PANO: GOZ = 2.2; AZ = 0.0; KX, KY = [float(v) for v in os.environ.get("KS_YER", "22.66,20.68").split(",")]      # ortasi kuzey
 
 def exr(ad):
     b = open(ad, "rb").read(); bas = len(b) - N * (8 + N * 4)
@@ -49,20 +51,39 @@ def yuk(x, y, aralik=0.0):
     for dal, am in ((420, 5.), (150, 1.7), (55, .5), (20, .2), (7, .09), (2.5, .035)):
         h = h + s * am * g(x, y, dal, dal) * np.clip(2 - 4 * aralik / dal, 0, 1)
     return h
+CKM = 360.0; ZC = dizi(resim("cevre_yukseklik.png", False))[..., 0] * 6500      # kare disi: atlasin kendi arazisi
+BX, BY = (KX - KM / 2) * 1000, (KM / 2 - KY) * 1000      # kameranin kare ortasina gore yeri
+ic_yuk = yuk
+def yuk(x, y, aralik=0.0):
+    x = np.asarray(x, float); y = np.asarray(y, float); ic = (E0 + x > 60) & (E0 + x < 49940) & (S0 - y > 60) & (S0 - y < 49940); h = np.empty(x.shape); s = CKM * 1000 / ZC.shape[0]
+    A = np.broadcast_to(aralik, x.shape)
+    if ic.any(): h[ic] = ic_yuk(x[ic], y[ic], A[ic])
+    d = ~ic
+    if d.any():
+        u, v = x[d], y[d]; h[d] = kub(ZC, (CKM * 500 - v - BY) / s - .5, (u + BX + CKM * 500) / s - .5)
+        eg = np.clip((h[d] - 1300) / 1500, 0, 1)
+        for dal, am in ((3000, 95.), (1300, 45.), (550, 17.)): h[d] += eg * am * (np.abs(g(u, v, dal, dal)) * -1 + .8) * np.clip(2 - 4 * A[d] / dal, 0, 1)      # dagda sirt puruzu, VARSAYIM
+    return h
 H0 = float(yuk(np.array([0.]), np.array([0.]))[0])
 
 sc = bpy.data.scenes.get("Kaynak Sirasi") or bpy.data.scenes.new("Kaynak Sirasi"); 
 if bpy.context.window: bpy.context.window.scene = sc
 for o in list(sc.collection.all_objects): bpy.data.objects.remove(o, do_unlink=True)
-a = math.radians(AZ); FOV = 2 * math.atan(18 / MM)
+a = math.radians(AZ); FOV = 2 * math.pi if PANO else 2 * math.atan(18 / MM)
 
 # arazi: kameradan acilan yelpaze, yakin sik uzak seyrek
-na = 1700; nr = 0; th = np.linspace(-FOV / 2 - math.radians(24), FOV / 2 + math.radians(24), na); rr = np.r_[np.geomspace(1.2, 4000, 1500)[:-1], np.arange(4000, 9000, 22.), np.arange(9000, 26000, 14.), np.arange(26000, 46000, 60.)]; nr = len(rr)      # daglar Gaea cozunurlugunde (12 m)
+na = 1700; nr = 0; th = np.linspace(-FOV / 2 - math.radians(24), FOV / 2 + math.radians(24), na); rr = np.r_[np.geomspace(1.2, 4000, 1500)[:-1], np.arange(4000, 9000, 22.), np.arange(9000, 26000, 14.), np.arange(26000, 46000, 60.)]; rr = np.r_[np.geomspace(.6, 4000, 1150)[:-1], np.arange(4000, 9000, 35.), np.arange(9000, 26000, 24.), np.geomspace(26000, 170000, 220)] if PANO else rr; nr = len(rr)      # daglar Gaea cozunurlugunde (12 m)
+if PANO: na = 4600; th = np.linspace(-math.pi, math.pi, na)
 R, TH = np.meshgrid(rr, a + th, indexing="ij"); X = (R * np.sin(TH)).astype(np.float64); Y = (R * np.cos(TH)).astype(np.float64)
-ic = (E0 + X > 40) & (E0 + X < 49960) & (S0 - Y > 40) & (S0 - Y < 49960)
+ic = (np.abs(X + BX) < CKM * 498) & (np.abs(Y + BY) < CKM * 498)
 H = yuk(X, Y, np.maximum(np.gradient(rr)[:, None], R * (th[1] - th[0]))) - H0 - R * R / 12742000
+# gorunurluk: her yonde kameradan bakinca o uzakliga kadarki en yuksek aci; arkasinda kalan yuz, agac ve ot kurulmaz (bellek)
+UFUK = np.maximum.accumulate(((H - GOZ) / R).astype(np.float32), axis=0); TH0 = float(th[0]); TD = float(th[1] - th[0])
+def gorunur(x, y, ust):      # ust: nesnenin tepesi, sahne z'si
+    r = np.hypot(x, y); t = (np.arctan2(x, y) - a - TH0 + 1e-9) % (2 * math.pi) + TH0; j = np.clip(np.round((t - TH0) / TD).astype(int), 0, na - 1); i = np.clip(np.searchsorted(rr, r * .985) - 1, 0, nr - 1); return (r < 160) | ((ust - GOZ) / r > UFUK[i, j] - .0004)
+gor = ((H + 6 - GOZ) / R >= UFUK - .0002) | (R < 300)
 V = np.stack([X, Y, H], -1).reshape(-1, 3).astype(np.float32)
-i = np.arange(na * nr).reshape(nr, na); q = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1); q = q[(ic[:-1, :-1] & ic[:-1, 1:] & ic[1:, 1:] & ic[1:, :-1])]
+i = np.arange(na * nr).reshape(nr, na); q = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1); q = q[(ic[:-1, :-1] & ic[:-1, 1:] & ic[1:, 1:] & ic[1:, :-1]) & (gor[:-1, :-1] | gor[1:, 1:] | gor[1:, :-1] | gor[:-1, 1:])]
 q = q.reshape(-1, 4)[:, ::-1]
 me = bpy.data.meshes.new("arazi"); me.vertices.add(len(V)); me.vertices.foreach_set("co", V.ravel()); me.loops.add(q.size); me.loops.foreach_set("vertex_index", q.ravel().astype(np.int32))
 me.polygons.add(len(q)); me.polygons.foreach_set("loop_start", np.arange(0, q.size, 4, dtype=np.int32)); me.update(calc_edges=True); me.shade_smooth()
@@ -70,7 +91,8 @@ uv = me.uv_layers.new(name="UVMap"); U = np.stack([(E0 + X) / 50000, 1 - (S0 - Y
 ar = bpy.data.objects.new("arazi", me); sc.collection.objects.link(ar)
 
 cam = bpy.data.objects.new("kamera", bpy.data.cameras.new("kamera")); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (0, 0, GOZ); cam.rotation_euler = (math.pi / 2 + EGIM, 0, -a); cam.data.lens = MM; cam.data.clip_start = .1; cam.data.clip_end = 100000
+cam.location = (0, 0, GOZ); cam.rotation_euler = (math.pi / 2 + EGIM, 0, -a); cam.data.lens = MM; cam.data.clip_start = .1; cam.data.clip_end = 400000
+if PANO: cam.data.type = "PANO"; cam.data.panorama_type = "EQUIRECTANGULAR"; cam.rotation_euler = (math.pi / 2, 0, -a)
 
 # gok: gercek fotograf (Poly Haven, CC0); gunesi istenen yone cevrilir
 gk = resim("polyhaven/gok.hdr"); gk.colorspace_settings.name = "Linear Rec.709"; P = dizi(gk)[..., :3]; L = P.sum(-1); hh, ww = L.shape
@@ -114,7 +136,7 @@ def kar(f, a_, b_, tur="MIX"):
         else: k(v_, q_)
     return [q_ for q_ in x.outputs if q_.enabled][0]
 geo = nd("ShaderNodeNewGeometry"); cd = nd("ShaderNodeCameraData"); uz = cd.outputs["View Distance"]
-rk = nd("ShaderNodeTexImage", image=resim("renk.jpg")); rk.interpolation = "Cubic"; mk = nd("ShaderNodeTexImage", image=MS); mk.interpolation = "Cubic"; sp = nd("ShaderNodeSeparateColor"); k(mk.outputs[0], sp.inputs[0])
+rk = nd("ShaderNodeTexImage", image=resim("renk.jpg")); rk.interpolation = "Cubic"; mk = nd("ShaderNodeTexImage", image=MS); mk.interpolation = "Cubic"; sp = nd("ShaderNodeSeparateColor"); k(mk.outputs[0], sp.inputs[0]); mk.extension = "CLIP"
 def doku(olcek, ayr=5.):
     x = nd("ShaderNodeTexNoise"); x.inputs["Scale"].default_value = 1 / olcek; x.inputs["Detail"].default_value = ayr; k(geo.outputs["Position"], x.inputs["Vector"]); return x.outputs[0]
 yakin = mat("SUBTRACT", 1, mat("DIVIDE", uz, 500), True)
@@ -122,12 +144,16 @@ mp = nd("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1 / 5.5,) * 3;
 y1 = "polyhaven/aerial_grass_rock/textures/aerial_grass_rock_"
 def yt(ad, renk):
     x = nd("ShaderNodeTexImage", image=resim(y1 + ad, renk)); k(mp.outputs[0], x.inputs[0]); return x.outputs[0]
-c = rk.outputs[0]
-kb = nd("ShaderNodeSeparateColor"); k(rk.outputs[0], kb.inputs[0]); c = kar(mat("SUBTRACT", 1, mat("MULTIPLY", mat("SUBTRACT", kb.outputs[2], .42), 8), True), c, kar(1., c, (.46, .43, .50), "MULTIPLY")); c = kar(mat("MULTIPLY", yakin, .28), c, kar(1., yt("diff_2k.jpg", True), (1.7, 1.55, 1.7), "MULTIPLY"))
+px_ = nd("ShaderNodeSeparateXYZ"); k(geo.outputs["Position"], px_.inputs[0]); cu = nd("ShaderNodeCombineXYZ")
+for i_, o_ in enumerate((BX, BY)): k(mat("ADD", mat("DIVIDE", mat("ADD", px_.outputs[i_], o_), CKM * 1000), .5), cu.inputs[i_])
+ck = nd("ShaderNodeTexImage", image=resim("cevre_renk.jpg")); ck.interpolation = "Cubic"; k(cu.outputs[0], ck.inputs[0])
+kenar = [mat("MULTIPLY", mat("SUBTRACT", KM * 500, mat("ABSOLUTE", mat("ADD", px_.outputs[i_], o_))), 1 / 1500, True) for i_, o_ in enumerate((BX, BY))]; icde = mat("MINIMUM", *kenar)      # karenin son 1,5 km'sinde cevreye gecer
+rk = rk.outputs[0]; rk = kar(icde, ck.outputs[0], rk); c = rk
+kb = nd("ShaderNodeSeparateColor"); k(rk, kb.inputs[0]); c = kar(mat("SUBTRACT", 1, mat("MULTIPLY", mat("SUBTRACT", kb.outputs[2], .42), 8), True), c, kar(1., c, (.46, .43, .50), "MULTIPLY")); c = kar(mat("MULTIPLY", yakin, .28), c, kar(1., yt("diff_2k.jpg", True), (1.7, 1.55, 1.7), "MULTIPLY"))
 dl = mat("ADD", mat("MULTIPLY", doku(180.), .55), .72); cc = nd("ShaderNodeCombineColor"); [k(dl, cc.inputs[i_]) for i_ in range(3)]; c = kar(1., c, cc.outputs[0], "MULTIPLY")
 nz = nd("ShaderNodeSeparateXYZ"); k(geo.outputs["Normal"], nz.inputs[0])
 kaya = mat("MULTIPLY", mat("SUBTRACT", mat("ADD", .84, mat("MULTIPLY", mat("SUBTRACT", doku(70.), .5), .22)), nz.outputs[2]), 9, True)
-kr = nd("ShaderNodeSeparateColor"); k(rk.outputs[0], kr.inputs[0]); kaya = mat("MULTIPLY", kaya, mat("LESS_THAN", kr.outputs[2], .55))
+kr = nd("ShaderNodeSeparateColor"); k(rk, kr.inputs[0]); kaya = mat("MULTIPLY", kaya, mat("LESS_THAN", kr.outputs[2], .55))
 c = kar(kaya, c, kar(mat("MULTIPLY", mat("SUBTRACT", doku(140., 4.), .32), 2.8, True), (.085, .075, .065), (.34, .31, .275)))
 su = mat("MULTIPLY", mat("SUBTRACT", sp.outputs[2], .45), 6, True); c = kar(su, c, (.02, .045, .05))
 bs = nd("ShaderNodeBsdfPrincipled"); k(c, bs.inputs["Base Color"]); k(mat("SUBTRACT", .92, mat("MULTIPLY", su, .86)), bs.inputs["Roughness"]); bs.inputs["Specular IOR Level"].default_value = .25
@@ -136,7 +162,7 @@ pg = nd("ShaderNodeGroup", node_tree=gr); k(bs.outputs[0], pg.inputs[0]); mo = n
 
 # gunes lambasi: gokyuzu fotografinda gunes kirpik, golge verecek kadar guclu degil
 gu = bpy.data.objects.new("gunes", bpy.data.lights.new("gunes", "SUN")); sc.collection.objects.link(gu); gu.data.energy = 6.5; gu.data.angle = math.radians(.53); gu.data.color = (1., .90, .76)
-gy_ = math.radians(min(sel, 27)); gz_ = math.radians(90 - GUNES); from mathutils import Vector
+gy_ = math.radians(sel if PANO else min(sel, 27)); gz_ = math.radians(90 - GUNES); from mathutils import Vector
 gu.rotation_euler = Vector((math.cos(gz_) * math.cos(gy_), math.sin(gz_) * math.cos(gy_), math.sin(gy_))).to_track_quat("Z", "Y").to_euler()
 bpy.app.driver_namespace["ks"] = globals()
 
@@ -145,6 +171,7 @@ ekran = not os.environ.get("KS_CPU")
 if ekran:
     pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "OPTIX"
     for d in pr.devices: d.use = d.type == "OPTIX"
-sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "GPU" if ekran else "CPU"; cy.samples = 256; cy.use_adaptive_sampling = True; cy.use_denoising = True; cy.max_bounces = 6; cy.sample_clamp_indirect = 4
+sc.render.engine = "CYCLES"; cy = sc.cycles; cy.device = "GPU" if ekran else "CPU"; cy.samples = 256; cy.use_adaptive_sampling = True; cy.use_denoising = True; cy.max_bounces = 6; sc.render.film_transparent = PANO; cy.sample_clamp_indirect = 4
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 2400, 1200, 100; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = -.05
-print("arazi", len(V), "nokta")
+print("arazi", len(V), "nokta", len(q), "yuz")
+for ad_ in ("X", "Y", "H", "V", "U", "q", "i", "R", "TH", "ic", "gor", "P", "L"): globals().pop(ad_, None)
