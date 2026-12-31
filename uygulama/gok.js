@@ -224,7 +224,8 @@ function altYazi(){ kadranCiz(); clearTimeout(yaziS); if(performance.now()-yaziZ
 // kareler uzun süre yavaşsa çözünürlük bir basamak iner (akıcılık netlikten önce)
 let kareSay = 0, ADPR = 1.5, DPR = 2, olcS = [], olcOn = 0, istendi = 0, olcSur = -1, atla = 0, dingin = true, dinS = 0, kamera_ = "", oynadi = false;
 // bakış dönerken zemin cihazın yetiştiği çözünürlükte (ADPR), durunca bir kez keskin çizilir
-const zeminDpr = () => Math.min(dpr, dingin && !oynar ? (ADPR < .6 ? 1 : 1.5) : ADPR);
+// hazır manzara tek doku okur, ucuzdur: durunca telefonun tam çözünürlüğünde
+const zeminDpr = () => manzarada() ? dingin && !oynar && ADPR >= 1 ? Math.min(3, devicePixelRatio || 1) : ADPR < 1.5 ? Math.min(dpr, ADPR) : dpr : Math.min(dpr, dingin && !oynar ? (ADPR < .6 ? 1 : 1.5) : ADPR);
 function kimildadi(){ oynadi = true; dingin = false; clearTimeout(dinS); dinS = setTimeout(() => { dingin = true; if(acik && !uzayda && zeminDpr() > ADPR) iste(); }, 220); }
 // olcOn yalnız ardışık akan karelerde dolu: kare ne kadar uzun sürerse sürsün sayılır (25 Aralık: 400 ms üstü atılıyordu, en yavaş cihaz hiç inmiyordu)
 function olc(z, sure){ const d = sure || (olcOn ? z-olcOn : 0); olcOn = z; if(d <= 0) return;

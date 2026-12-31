@@ -66,9 +66,11 @@ Blender 5.3.1 ile yapılıyor: sahibinin bilgisayarında ya da bulutta Blender'�
 
 1. `python3 uretim/arazi/cevre.py kaynak_sirasi`: Gaea karesinin dışındaki 360 km'lik çevre, atlasın yüksekliği ve bitkisiyle (`cevre_yukseklik.png`, `cevre_renk.jpg`).
    Kare 50 km olduğu için o olmadan ufuk boş kalıyordu; batıda 5.357 m'ye çıkan karlı sıra buradan gelir. Dağdaki sırt pürüzü VARSAYIM.
-2. `KS_PANO=1` ile `blender/calistir.py <çalışma> 6144 40 pano.png`: kamera eş dikdörtgen, ortası kuzey, göz 2,2 m, gök saydam. Kameranın göremediği yüz, ağaç ve ot
+2. `KS_KOK=<çalışma> KS_CPU=1 KS_PANO=1 python blender/calistir.py 6144 40 pano.png`: kamera eş dikdörtgen, ortası kuzey, göz 2,2 m, gök saydam. Kameranın göremediği yüz, ağaç ve ot
    kurulmaz (1,75 milyon ağaçtan 354 bini kalır); ayıklama olmadan 15 GB bellek yetmedi.
-3. `python3 uretim/arazi/panorama.py kaynak_sirasi pano.png`: `data/panorama/<yer>.webp` ve `data/panorama.json`. Bakış yeri `yerler.json` → `manzara`.
+3. İnce ufuk şeridi (1 Ocak, sahibi: "çok ufak zoom yapınca bile bulanıklaşıyor"): `KS_KOK=<çalışma> KS_PANO=1 python blender/calistir.py 16384 32 serit 3712 5120 8`. 8,4° yukarıdan 22,5° aşağıya,
+   sekiz parça; 2,7 kat ince. Yarıda kalırsa biten parçalar yeniden çizilmez.
+4. `python3 uretim/arazi/panorama.py kaynak_sirasi pano.png serit 3712 5120`: `data/panorama/<yer>.webp` ve `data/panorama.json`. Bakış yeri `yerler.json` → `manzara`.
 
 Bakış yeri (44,28°K 3,59°B, 1.676 m) küçük deneme görüntülerine bakılarak birkaç aday noktadan seçildi: batıda ormanlı vadi ve iki karlı sıra, doğuda çanak. Çanağa en açık noktalar her yönde yalnız ottu,
 ilk görüntünün yeri ise güney ve doğuda yamaçla kapalıydı. Işık ağustos öğleden sonrası, Güneş 222° yönünde ve 48° yüksekte (gökyüzü fotoğrafındaki yeri).
