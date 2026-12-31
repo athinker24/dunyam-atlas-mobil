@@ -36,9 +36,9 @@ Detail Scale, Build Settings penceresinin yerinde Build Area var, elle çizilen 
 4. **Erosion2, iki kez** (31 Aralık'ta oturan değerler): önce Duration 100, Downcutting 0,25, Erosion Scale 5000; sonra 60, 0,15, 800. İkisinde de Shape 0,10.
    Dağın ve ovanın yeri değişmemeli.
 5. **S-Rivers** (ikinci turda): yol `nehir.png`'den.
-6. **Combine (Blend):** ilk giriş aşınmış arazi, ikinci giriş ham Import, maske `kenar.png`. Kenarlar atlasla aynı kalır. En son düğüm budur.
-7. **Dışa aktarım (F3):** 4096, 16 bit PNG (piksel 12 m). İkinci Erosion2'nin Wear, Flow, Deposits çıktıları da: kaya ve toprak rengi için.
+6. **Combine (Blend, Ratio 1):** üst giriş ham Import, alt giriş aşınmış arazi, maske `kenar.png`. Kenarlar atlasla aynı kalır. En son düğüm budur.
+7. **Dışa aktarım (F3):** 4096 (piksel 12 m), Direct Processing, EXR ya da 16 bit PNG. EXR değeri 0-1: metre = 800 + değer × 2600. İkinci Erosion2'nin Wear, Flow, Deposits çıktıları da: kaya ve toprak rengi için.
 
-Okunabilen düğüm belgesi Gaea 2'nin ([docs.gaea.app](https://docs.gaea.app/)); ilk dört adımı sahibi Gaea 3.0'da kurdu, gerisi daha denenmedi.
+Okunabilen düğüm belgesi Gaea 2'nin ([docs.gaea.app](https://docs.gaea.app/)); sahibi Gaea 3.0'da kurdu, yalnız S-Rivers daha denenmedi.
 
 Yükseklik Gaea'da yeniden ölçeklenmemeli (çıkışa Autolevel, Normalize eklenmez), yoksa metreye geri çevrilemez.

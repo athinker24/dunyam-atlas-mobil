@@ -46,7 +46,8 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   anahtarıyla Mapillary), Google Street View düğmesi. Test 143/143. Mapillary gerçek anahtarla burada denenmedi. Anahtar kaydedilmeden
   sınanır (Client Secret boş liste döndürüyordu; sahibinin gördüğü sorunun muhtemel nedeni, doğrulanmadı). `gercek/README.md` → "Yerden".
 - **Dalda** (`arazi-paket`, 30 Aralık): sahibi Gaea ve Blender'la ilk ayrıntılı araziye başlıyor; yer Kaynak Sırası'nın çanağa bakan yamacı (44,24°K 3,56°B, 50 km).
-  Gaea paketi ve kılavuz `uretim/arazi/`. Uygulamayı değiştirmez. Sırada: sahibinin Gaea çıktısı, sonra Dünyam'da 3B gösterim.
+  Gaea paketi ve kılavuz `uretim/arazi/`. Uygulamayı değiştirmez. İlk Gaea çıktısı (4096, EXR, sahibinin bilgisayarında; repoda yok) 31 Aralık'ta ölçüldü: kenarlar atlasla en çok 7 m farklı, doruk 2.946 m (atlas 2.975),
+  dağda vadiler ortalama 285 m oydu, ova ortalama 16 m doldu. Kusur: batı kenarındaki 4 km'lik geçiş vadileri kesiyor. Sırada: nehir ve renk, sonra Dünyam'da 3B gösterim.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler
