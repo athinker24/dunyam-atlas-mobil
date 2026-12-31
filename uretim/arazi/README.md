@@ -48,4 +48,16 @@ Yükseklik Gaea'da yeniden ölçeklenmemeli (çıkışa Autolevel, Normalize ekl
 `python3 uretim/arazi/renk.py kaynak_sirasi` Gaea çıktısından (`_gaea/`, izlenmez) `<yer>/blender/renk.jpg` ve `maske.png` (kırmızı orman, yeşil nem, mavi nehir)
 üretir. Orman ve kar payı atlastan, yeri araziden: orman nemli vadiye ve kuzey yamaca, kar yüksek sırta, kaya eğime göre. Nehir, atlastaki yolun iki ucu arasında
 Gaea'nın vadisini izler; genişliği (~70 m) VARSAYIM. Sahibi ilk görüntüleri "çok sade ve düz", dokusu artırılmışını "çok grenli" buldu; bu yüzden asıl görüntü
-Blender'da, gerçek ağaç ve ot modelleriyle yapılıyor (Blender 5.3.1, sahibinin bilgisayarında, MCP for Blender eklentisiyle).
+Blender 5.3.1 ile yapılıyor: sahibinin bilgisayarında ya da bulutta Blender'ın Python modülüyle.
+
+### Sahne betikleri (`blender/`)
+
+`05_malzeme.py` yaprak ve ot malzemesi, `10_arazi.py` arazi, gökyüzü, güneş, kamera, `20_modeller.py` hazır modeller, `25_agac.py` ağaç üretici, `30_bitki.py` ağaç, çalı ve ot yerleri,
+`40_cayir.py` bozkır örtüsü, `calistir.py` hepsini sırayla koşar (kullanımı dosyanın başında; ekran kartı gerekmez, 1200 × 600 deneme 4 çekirdekte ~2 dk).
+
+- **Ağaç:** Poly Haven'da yaprak döken ılıman kuşak ağacı bulunamadı; hazır modeller savan görünümü veriyordu. Beş ağaç biçimi hesapla büyütülür (uzay kolonileştirme), yaprak öbekleri
+  Poly Haven `island_tree_01`'den. Belirli bir türü temsil etmez. Boy 11-17 m VARSAYIM.
+- **Yer:** orman `maske.png`'den (atlas). Orman dışındaki seyrek ağaç, çalı ve ot örtüsünün sıklığı ve rengi VARSAYIM (yaz sonu, kuru ot).
+- **Arazi:** 4-26 km arası 14-22 m aralıkla örülür; daha seyrek örgü dağın Gaea ayrıntısını siliyordu. Gaea'nın 12 m'sinden ince pürüz gürültüyle eklenir.
+- **Gökyüzü** gerçek bir fotoğraf (Poly Haven `kloofendal_48d_partly_cloudy_puresky`); Dünyam'ın üç ayı daha yok.
+- Poly Haven dosyaları (CC0, `island_tree_01` 1k; `searsia_burchellii`, `grass_medium_01`, `grass_medium_02`, `aerial_grass_rock` 2k; gökyüzü 4k `gok.hdr`) repoya konmaz, çalışma klasörüne indirilir.
