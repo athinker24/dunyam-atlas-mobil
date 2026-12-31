@@ -169,6 +169,8 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
   kısmından ince yükseklik verisi ile birleştirerek çeksen daha iyi olur"): bakılan yerin 210 km çevresi. Üç dosya: `arazi.js` (zemin, ışık,
   yerleşim), `arazi_tur.js` (70 görünüm türünün her biri için yer ve kaya rengi, bitki listesi, sıklık, yer biçimi), `arazi_doku.js` (39
   bitki ve taş resmi, 4 bulut, gürültü; telefonda bir kez boyanır, hazır görsel yok).
+  **Nasıl okunur:** ufuktaki dağlar, kıyı, göller, büyük nehirler, örtü ve kar o bölgenindir (~3 km ayrıntıyla); yakındaki tepecik, ağaç ve
+  taşlar ile kanyon ya da mesanın tam yeri üretilmiştir. Bölgenin karakterini gösterir, tek bir noktanın haritası değildir.
   **Veriden:** yükseklik (`yukseklik.png`, ~2,5 km; sahibin 16k haritası ~3,15 km olduğundan daha incesi yok; düşey abartma yok, eğrilik ve
   kırılma dahil), kıyı, ayrıntılı tür, örtü ve bitki yapısı, yüzey çökeli (`gorunum_veri.png`), nehirlerin yeri ve debisi (`su.json`), göller
   (`su_doku.png`), o ayın karı (`kar_*.png`). Yükseklik verisinin yerel engebesi tepeciklerin boyunu belirler; komşu türler birbirine
@@ -185,7 +187,12 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
   saatleri düz ufka göredir. **Hız:** bakış dönerken zemin cihazın yetiştiği çözünürlükte (1,5 → 1 → 0,75 → 0,5; en altta gölgesiz,
   `olc`), durunca bir kez keskin çizilir (`zeminDpr`). Resimler ilk açılışta boyanır, sonra cihazdan okunur (`arazi-resim` önbelleği;
   anahtarı `arazi_doku.js`'in özeti). Kartın boş kenarları çizilmez (`kutu`), nehir yalnız yakınındaki parçalarda aranır (`gozler`),
-  `discard`'lı gölgelendirici yalnız dik bakışta kullanılır (`UA`).
+  `discard`'lı gölgelendirici yalnız dik bakışta kullanılır (`UA`). Öğrenilen basamak yeni yerde korunur, yalnız bir üstü denenir; art arda
+  iki kare 130 ms'yi aşarsa hemen inilir; en alt basamakta durunca 1,5 yerine 1'e çıkılır. Ekran kartı iki kareden fazla gerideyse yeni kare
+  sıraya konmaz (`mesgul`): kareler yığılınca dokunuş geç işleniyordu. Resimler ekran kartında değil işlemcide boyanır
+  (`willReadFrequently`): yoksa ilk kare ekran kartsız makinede 9-22 sn bekliyordu. Ekran kartsız makinede ölçülen (25 Aralık, önce →
+  sonra): gökün ikinci açılışı 1,9 → 0,9 sn, yer kurulumu ormanda 1,1 → 0,7 sn, çevirirken saniyede 3 → 12 kare (en ağır orman 2,5 → 6,5).
+  Telefondaki kare hızı ölçülmedi.
 - **Tutulma yolu** (sahibi: "Tutulmayi yap"): karttaki "Tutulma yolları" ya da olay listesindeki "Haritada". Turuncu şerit büyük ayın tam
   (halkalıda ters) gölgesinin yolu, en az 2,4 px çizilir (gölgenin çapı ilk 14 tutulmada en çok ~90 km); eğriler Güneş yüzeyinin örtülen payı,
   kesikli çizgi görünme sınırı, kararma örtülmeyle artar; "Gölge" sürgüsü gölgeyi yürütür. Dokunuş bakılan yeri seçer, saatler o

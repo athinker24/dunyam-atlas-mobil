@@ -2087,7 +2087,7 @@ Maddeler taşındığı gün olduğu gibi; hepsi main'de.
 - **Gök kipinin zemini yeniden** (25 Aralık, main'de): 70 görünüm türünün her biri kendi sahnesiyle
   (`arazi_tur.js`), gerçek nehir ve göllerle, gölge, bulut, mevsim ve karla. Neyin veri neyin varsayım olduğu `uygulama/README.md` →
   "Arazi". Ekran kartı iki kareden fazla gerideyse yeni kare beklenir (`mesgul`).
-  Hız turu (25 Aralık, dal `claude/sharp-planck-w1fupv`): `uygulama/README.md` → "Arazi", "Hız".
+  Hız turu (25 Aralık, main'de; sahibi: "Daha hızlı ve optimize yapabilir miyiz"): `uygulama/README.md` → "Arazi", "Hız".
   Denenmedi: gerçek telefonda akıcılık. Bitki resimleri işlemcide
   boyanır (`willReadFrequently`): ekran kartında boyanınca ilk kare ekran kartsız makinede 9-22 sn bekliyordu.
 - **Gök olayları haritada** (23 Aralık; `tutulma.js`; karttaki "Tutulma yolları" ya da olay listesindeki "Haritada"): güneş tutulmasının

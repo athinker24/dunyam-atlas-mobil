@@ -1,6 +1,6 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
+Son güncelleme: 31 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık, §9 23-25 Aralık, §10 23-26 Aralık).
 
 ## Yayında (main) özeti
@@ -18,7 +18,7 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   (CLIWOC yelkenlisi, SRTM eğimi, OISST deniz buzu). Ayrıntı `uretim/ulasim/README.md`, `belge/arastirma/ULASIM.md`.
 - **Gerçek Dünya atlası** ayarlardan ("Gerçek Dünya atlası").
 - **Gök kipi** (23-26 Aralık; karttaki "Buradan göğe bak" ya da haritadaki ay düğmesi): üç ay, evreler, tutulmalar, uzay görünümü,
-  70 görünüm türüne göre 3B zemin. Haritada tutulma yolu, örtülme ve ay buluşması (`tutulma.js`). Yöntem `uretim/gok/README.md`, arayüz
+  70 görünüm türüne göre 3B zemin (hızlandırıldı, 25 Aralık; `uygulama/README.md` → "Arazi", "Hız"). Haritada tutulma yolu, örtülme ve ay buluşması (`tutulma.js`). Yöntem `uretim/gok/README.md`, arayüz
   `uygulama/README.md` → "Gök kipi".
 - **Kıyı ve renk sınırları yakında** keskin (23 Aralık): kıyı sahibin 16k haritasından, ince girinti üretilmiş (`uygulama/README.md`).
 - **Yatak değiştirme riski** (23 Aralık): Tehlike > Su > Yatak; gerçek Dünya'da 174 olaya ayarlı (`uretim/tehlike/README.md`).
@@ -29,7 +29,9 @@ Son güncelleme: 29 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yer adları, en yakından uzağa
   fotoğraflar. Keskin görüntü sahibin kendi Esri anahtarıyla; anahtar telefonda durur, her adreste ayrı girilir, en çok bir yıl geçerli.
   `gercek/README.md` → "Buradan bak".
-- `sw.js` `AD` v49; uygulama testi 143/143 (yerelde). GitHub testi 30 Aralık'ta `yerden-bak`ta yeşil. GitHub testi 29 Aralık'ta aynı kodda iki koşuda da kırmızı: düşenler koşudan koşuya değişiyor,
+- `sw.js` `AD` v49; uygulama testi 143/143 (yerelde). GitHub testi `yerden-bak`ın son commit'inde yeşil, main'in son commit'inde (`bf263f1`, 30 Aralık)
+  kırmızı: yalnız "savurma" denetimi düştü (hız dizisi hep 0). O denetim 29-30 Aralık'ta incelenen yedi kırmızı koşunun dördünde düştü; nedeni bilinmiyor.
+  GitHub testi 29 Aralık'ta aynı kodda iki koşuda da kırmızı: düşenler koşudan koşuya değişiyor,
   ikisinde de düşen gök akışı (makine 1,5 saniyede 2-3 kare çiziyor). Ötekilerin nedeni kanıtlanmadı.
 - **29 Aralık'ta yayına alındı** (`kart-gecis`, 28-29 Aralık): balondan ayrıntı kartına takılmasız geçiş; sürükleme, yakınlaşma ve uzağa basmada
   takılma giderildi (büyük görseller işçide çözülür); Kar katmanında karsız yere basınca çıkan hata düzeldi. İki atlasta; test 135/135.
