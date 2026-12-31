@@ -13,8 +13,8 @@ python3 uretim/arazi/paket.py kaynak_sirasi     # yerler.json'daki yer; çıktı
 
 ## Paketteki dosyalar
 
-Hepsi 1024 × 1024, kuzey yukarıda, 50 × 50 km (piksel 49 m). 1024 seçildi, çünkü Gaea'nın ücretsiz sürümü en çok 1K üretir
-([sürümler](https://quadspinner.com/Compare)).
+Hepsi 1024 × 1024, kuzey yukarıda, 50 × 50 km (piksel 49 m). Kaynak haritanın pikseli zaten ~3 km
+olduğu için daha büyüğü bilgi eklemez; Gaea içeri alırken büyütür.
 
 | dosya | ne |
 |---|---|
@@ -25,18 +25,19 @@ Hepsi 1024 × 1024, kuzey yukarıda, 50 × 50 km (piksel 49 m). 1024 seçildi, �
 | `kenar.png` | içeride beyaz, son 4 km'de siyaha iner |
 | `konum.json` | merkez, ölçek, yükseklik aralığı, bitki payları |
 
-## Gaea'da ilk kurulum
+## Gaea 3.0'da ilk kurulum
 
-1. **Terrain Definition:** Scale 50.000 m, Height 2.600 m. (800 m'lik taban Gaea'ya yazılmaz; `konum.json`'da durur, uygulamada eklenir.)
-2. **File** düğümü: `yukseklik.png`, Scale **Raw**, High Quality Scaling açık. Normalized seçilirse yükseklikler kayar.
-3. **Erosion2:** önce büyük Erosion Scale ile bir düğüm, ardından daha küçüğüyle ikinci bir düğüm (Gaea'nın belgesi bu sırayı öneriyor). Downcutting'i düşük
-   tutup yavaş artır: dağın ve ovanın yeri değişmemeli.
-4. **Rivers** (isteğe bağlı): Headwaters girişine `nehir_basi.png`. Çıkan nehir `nehir.png`'deki yola yakın olmalı.
-5. **Combine:** ilk giriş aşınmış arazi, ikinci giriş `File`'dan gelen ham arazi, Mask `kenar.png`. Kenarlar atlasla aynı kalır, çevreyle dikiş yeri olmaz.
-6. Combine'ı **F3** ile dışa aktarıma işaretle: 1024, 32 bit EXR ya da 16 bit PNG. Erosion2'nin aşınma, akış ve birikinti (Wear, Flow, Deposits) çıktıları da kayalık ve
-   toprak rengini ayırmaya yarar.
+Sahibi Gaea 3.0 Enterprise kullanıyor (31 Aralık). Gaea 3'te `File` düğümü `Import` oldu, `Erosion2`'de Shape Sharpness ve Shape Detail Scale'in adı Sharpness ve
+Detail Scale, Build Settings penceresinin yerinde Build Area var, elle çizilen nehir için `S-Rivers` geldi ([yenilikler](https://quadspinner.com/whats-new)).
 
-Düğüm adları [Gaea 2 belgesinden](https://docs.quadspinner.com/). Bu adımlar burada Gaea'da denenmedi. **Ücretsiz sürümün dosya içe aktarmaya izin verip vermediği
-belgede bulunamadı**; ilk denenecek şey 2. adım.
+1. **Terrain Definition:** genişlik 50.000 m, yükseklik 2.600 m. (800 m'lik taban yazılmaz; `konum.json`'da durur, uygulamada eklenir.)
+2. **Import:** `yukseklik.png`, ölçek **Raw**. Normalized seçilirse yükseklikler kayar.
+3. **Perlin + Combine (Blend, Add):** Import'un üstüne %2-3 gürültü. Harita 3 km'den ince ayrıntı taşımadığı için dümdüz yamaçta aşınma paralel oluk açar.
+4. **Erosion2, iki kez:** önce büyük Erosion Scale, sonra küçük. Downcutting ve Shape düşük: dağın ve ovanın yeri değişmemeli.
+5. **S-Rivers** (ikinci turda): yol `nehir.png`'den.
+6. **Combine (Blend):** ilk giriş aşınmış arazi, ikinci giriş ham Import, maske `kenar.png`. Kenarlar atlasla aynı kalır. En son düğüm budur.
+7. **Dışa aktarım (F3):** 4096, 16 bit PNG (piksel 12 m). İkinci Erosion2'nin Wear, Flow, Deposits çıktıları da: kaya ve toprak rengi için.
+
+Okunabilen düğüm belgesi Gaea 2'nin ([docs.gaea.app](https://docs.gaea.app/)); adımlar burada Gaea'da denenmedi, sayılar başlangıç tahmini.
 
 Yükseklik Gaea'da yeniden ölçeklenmemeli (çıkışa Autolevel, Normalize eklenmez), yoksa metreye geri çevrilemez.
