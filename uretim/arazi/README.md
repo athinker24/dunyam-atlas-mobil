@@ -42,3 +42,10 @@ Detail Scale, Build Settings penceresinin yerinde Build Area var, elle çizilen 
 Okunabilen düğüm belgesi Gaea 2'nin ([docs.gaea.app](https://docs.gaea.app/)); sahibi Gaea 3.0'da kurdu, yalnız S-Rivers daha denenmedi.
 
 Yükseklik Gaea'da yeniden ölçeklenmemeli (çıkışa Autolevel, Normalize eklenmez), yoksa metreye geri çevrilemez.
+
+## Renk ve Blender
+
+`python3 uretim/arazi/renk.py kaynak_sirasi` Gaea çıktısından (`_gaea/`, izlenmez) `<yer>/blender/renk.jpg` ve `maske.png` (kırmızı orman, yeşil nem, mavi nehir)
+üretir. Orman ve kar payı atlastan, yeri araziden: orman nemli vadiye ve kuzey yamaca, kar yüksek sırta, kaya eğime göre. Nehir, atlastaki yolun iki ucu arasında
+Gaea'nın vadisini izler; genişliği (~70 m) VARSAYIM. Sahibi ilk görüntüleri "çok sade ve düz", dokusu artırılmışını "çok grenli" buldu; bu yüzden asıl görüntü
+Blender'da, gerçek ağaç ve ot modelleriyle yapılıyor (Blender 5.3.1, sahibinin bilgisayarında, MCP for Blender eklentisiyle).

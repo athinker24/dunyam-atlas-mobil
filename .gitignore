@@ -10,3 +10,5 @@ uretim/iklim/_tara/
 # Gerçek Dünya ham indirmeleri (~380 MB, gercek/uret/indir.sh) ve önbellekleri
 gercek/_ham/
 gercek/uret/_*.npz
+# sahibinin Gaea çıktıları (~120 MB, asılları bilgisayarında)
+uretim/arazi/_gaea/
