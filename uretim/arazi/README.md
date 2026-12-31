@@ -13,12 +13,12 @@ python3 uretim/arazi/paket.py kaynak_sirasi     # yerler.json'daki yer; çıktı
 
 ## Paketteki dosyalar
 
-Hepsi 1024 × 1024, kuzey yukarıda, 50 × 50 km (piksel 49 m). Kaynak haritanın pikseli zaten ~3 km
+Hepsi 1024 × 1024, `renk.png` dışında 16 bit gri, kuzey yukarıda, 50 × 50 km (piksel 49 m). Kaynak haritanın pikseli zaten ~3 km
 olduğu için daha büyüğü bilgi eklemez; Gaea içeri alırken büyütür.
 
 | dosya | ne |
 |---|---|
-| `yukseklik.png` | 16 bit yükseklik; siyah 800 m, beyaz 3.400 m |
+| `yukseklik.png` | yükseklik; siyah 800 m, beyaz 3.400 m |
 | `nehir.png`, `nehir_basi.png` | nehrin yolu; kareye girdiği nokta |
 | `orman.png`, `otlak.png`, `tundra.png`, `yari_col.png`, `kar.png` | bitki maskeleri (beyaz: var) |
 | `renk.png` | atlasın o karedeki rengi, yalnız başvuru için |
@@ -31,13 +31,14 @@ Sahibi Gaea 3.0 Enterprise kullanıyor (31 Aralık). Gaea 3'te `File` düğümü
 Detail Scale, Build Settings penceresinin yerinde Build Area var, elle çizilen nehir için `S-Rivers` geldi ([yenilikler](https://quadspinner.com/whats-new)).
 
 1. **Terrain Definition:** genişlik 50.000 m, yükseklik 2.600 m. (800 m'lik taban yazılmaz; `konum.json`'da durur, uygulamada eklenir.)
-2. **Import:** `yukseklik.png`, ölçek **Raw**. Normalized seçilirse yükseklikler kayar.
+2. **Import:** `yukseklik.png`. Gaea 3'te ölçek seçeneği (Raw) yok, anahtarlar öntanımlı kalır.
 3. **Perlin + Combine (Blend, Add):** Import'un üstüne %2-3 gürültü. Harita 3 km'den ince ayrıntı taşımadığı için dümdüz yamaçta aşınma paralel oluk açar.
-4. **Erosion2, iki kez:** önce büyük Erosion Scale, sonra küçük. Downcutting ve Shape düşük: dağın ve ovanın yeri değişmemeli.
+4. **Erosion2, iki kez** (31 Aralık'ta oturan değerler): önce Duration 100, Downcutting 0,25, Erosion Scale 5000; sonra 60, 0,15, 800. İkisinde de Shape 0,10.
+   Dağın ve ovanın yeri değişmemeli.
 5. **S-Rivers** (ikinci turda): yol `nehir.png`'den.
 6. **Combine (Blend):** ilk giriş aşınmış arazi, ikinci giriş ham Import, maske `kenar.png`. Kenarlar atlasla aynı kalır. En son düğüm budur.
 7. **Dışa aktarım (F3):** 4096, 16 bit PNG (piksel 12 m). İkinci Erosion2'nin Wear, Flow, Deposits çıktıları da: kaya ve toprak rengi için.
 
-Okunabilen düğüm belgesi Gaea 2'nin ([docs.gaea.app](https://docs.gaea.app/)); adımlar burada Gaea'da denenmedi, sayılar başlangıç tahmini.
+Okunabilen düğüm belgesi Gaea 2'nin ([docs.gaea.app](https://docs.gaea.app/)); ilk dört adımı sahibi Gaea 3.0'da kurdu, gerisi daha denenmedi.
 
 Yükseklik Gaea'da yeniden ölçeklenmemeli (çıkışa Autolevel, Normalize eklenmez), yoksa metreye geri çevrilemez.

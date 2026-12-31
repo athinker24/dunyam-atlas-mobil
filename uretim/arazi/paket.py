@@ -47,7 +47,8 @@ def main(kod):
     gri = np.round((z - yer["alt_m"]) / (yer["ust_m"] - yer["alt_m"]) * 65535).astype(np.uint16)
     Image.fromarray(gri).save(os.path.join(hedef, "yukseklik.png"))
 
-    maske = lambda ad, a: Image.fromarray(np.round(np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(hedef, ad + ".png"))
+    # maskeler de 16 bit: 8 bit maske Gaea 3.0'da 2K önizlemede delikli açıldı (31 Aralık), 16 bit yükseklik düzgün
+    maske = lambda ad, a: Image.fromarray(np.round(np.clip(a, 0, 1) * 65535).astype(np.uint16)).save(os.path.join(hedef, ad + ".png"))
 
     # --- bitki ve renk: sınıf haritasının hücresi ~3,7 km; kenarları 1 km yumuşatılır ---
     def ornek(resim, B, order):
@@ -89,8 +90,8 @@ def main(kod):
         p = np.array(q["c"][0], float).reshape(-1, 2).cumsum(0) / 100
         if ((abs(p[:, 0] - lo0) * cos < km / 2 / KM_DERECE) & (abs(p[:, 1] - la0) < km / 2 / KM_DERECE)).any():
             print("DİKKAT: karede göl var, maskesi yazılmıyor")
-    cizgi.save(os.path.join(hedef, "nehir.png"))
-    bas.save(os.path.join(hedef, "nehir_basi.png"))
+    maske("nehir", np.asarray(cizgi) / 255)
+    maske("nehir_basi", np.asarray(bas) / 255)
 
     # --- kenar: içeride 1, son 4 km'de 0'a iner. Gaea sonucu kenarda atlasın kendi arazisine döner, çevreyle dikiş yeri kalmaz ---
     d = np.minimum.reduce([u + km / 2, km / 2 - u])
