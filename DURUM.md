@@ -50,7 +50,7 @@ Son güncelleme: 31 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   dağda vadiler ortalama 285 m oydu, ova ortalama 16 m doldu. Kusur: batı kenarındaki 4 km'lik geçiş vadileri kesiyor. Blender sahnesi 31 Aralık'ta kuruldu (`uretim/arazi/blender/`): bozkır sırtından
   karlı doruğa bakış, sahibi "360° panorama yapalım" dedi.
   31 Aralık'tan beri uygulamayı da değiştirir: haritada dağ işareti, dokununca Kaynak Sırası'ndan 360° manzara, arkasında canlı üç aylı gök (`panorama.js`,
-  `data/panorama*`, `sw.js` v50). Sahibinin telefonda bakması bekleniyor. Sırada: beğenilirse yayına alma, sonra başka yerler.
+  `data/panorama*`, `sw.js` v50); görüntü 6144 piksel, 1,9 MB; test 146/146. Kusur: doğuda çanak pusta düz gri. Sahibinin telefonda bakması bekleniyor. Sırada: beğenilirse yayına alma, sonra başka yerler.
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler

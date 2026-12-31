@@ -152,6 +152,7 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
 - **Hazır 360° manzara** (31 Aralık, sahibi: "360° panorama yapalım"): `panorama.js`, gökyüzü saydam bir görüntüyü (`data/panorama/<yer>.webp`) `arazi.js`'in
   yerine çizer; arkasında canlı gök ve üç ay kalır. Giriş: haritadaki dağ işareti ya da 30 km yakınına dokunulan yerin kartında "Manzaraya bak". Görüntünün
   ışığına en yakın anda açılır (`manzaraAni`); saat değişince görüntü yalnız kararır, gölge dönmez, mevsim değişmez. Bu kipte bakılan an saklanmaz.
+  İşaret dokunuşu haritaya geçirir (`pointer-events:none`), yalnız 15 piksel içine dokunuş manzarayı açar; düğme olarak çevresinin dokunuşunu yutuyordu.
   Yüklenemezse o yerin üretilen arazisi açılır. Üretimi `uretim/arazi/README.md`.
 - **Giriş:** kartta "Buradan göğe bak" ya da haritadaki ay düğmesi (seçim yoksa ekranın ortası). Harita yatıp söner, gök açılır;
   çıkışta tersi. Son bakılan an hatırlanır, düğmedeki ay o anki evreyi gösterir.
