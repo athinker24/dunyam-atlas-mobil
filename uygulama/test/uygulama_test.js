@@ -1040,6 +1040,11 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const [mx, my] = [im.x + 22, im.y + 22]; await p.mouse.move(mx, my); for (let i = 0; i < 26; i++) { await p.mouse.wheel(0, -400); await bekle(60); } await p.waitForFunction(() => !window.__atlas.durum().kayiyor, null, { timeout: 15000 }).catch(() => {}); await bekle(500);
       const i2 = await p.locator(".pano-isaret").first().boundingBox(); await p.touchscreen.tap(i2.x + 22, i2.y + 62); await bekle(700); await p.evaluate(() => document.querySelector("#cagri").click()); await bekle(800);
       const dg = await p.evaluate(() => { const b = document.querySelector("#detay-ic [data-pano]"); if (b) b.click(); return !!b; }); const kd = await p.waitForFunction(() => window.Gok.acik() && (window.Gok._.durum().arazi || {}).panorama, null, { timeout: 15000 }).then(() => true, () => false);
+      // yakinlasinca ince serit: yalniz bakilan yonun parcalari iner, en cok 5'i durur; goruntunun ust kenarinda (gokte) cizgi yok
+      const ince = await p.evaluate(async () => { const G = window.Gok._, bek = ms => new Promise(o => setTimeout(o, ms)), par = () => (G.durum().arazi || {}).parca || []; const cv = document.querySelector("#gok-cv"), r = { ilk: par().length };
+        G.yon(135, 3); for (let i = 0; i < 5; i++) cv.dispatchEvent(new WheelEvent("wheel", { deltaY: -240, clientX: 190, clientY: 330, bubbles: true, cancelable: true })); for (let i = 0; i < 40 && par().length < 1; i++) await bek(250); await bek(800); r.par = par(); r.fov = G.durum().fov;
+        for (const a of [200, 260, 320, 20]) { G.yon(a, 3); await bek(900); } r.son = par().length; return r; });
+      const J2 = z.yerler[0].serit; if (J2) denetle("manzara: yakinlasinca bakilan yonun ince parcalari iniyor, bellekte en cok 5", ince.par.length > 0 && ince.par.length < J2.n && ince.par.includes(Math.floor((135 / 360 + .5) % 1 * J2.n)) && ince.son <= 5, JSON.stringify(ince));
       denetle("manzara: yakindaki yerin kartindaki dugme aciyor", dg && kd, JSON.stringify({ dg, kd, i2 })); await p.evaluate(() => { window.Gok.kapat(); document.querySelector("#detay-kapat").click(); }); await bekle(700); await p.keyboard.press("0"); await bekle(900); }
 
     // hayvanlar (24 Aralik): Dunyam'in kendi turleri. Sayi haritasi, balon, kart, hayvan sayfasi, goc haritasi, liste, geri tusu
