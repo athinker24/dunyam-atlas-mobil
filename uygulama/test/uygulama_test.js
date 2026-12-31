@@ -120,7 +120,23 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const cg = await p.evaluate(() => ({ acik: !document.querySelector("#cagri").hidden, halka: !document.querySelector("#halka").hidden,
           t: document.querySelector("#cagri").textContent, sec: window.__atlas.durum().sec }));
         denetle("karaya dokununca halka ve cagri, acik katmanin degeri", cg.acik && cg.halka && /°C/.test(cg.t) && cg.sec !== null, cg.t.trim().slice(0, 60));
+        // gorsel iscisi (28 Aralik): kart verisi ve katman dizisi, gorselin kendisiyle piksel piksel ayni
+        const gi = await p.evaluate(async () => { const A = window.__atlas, son = performance.now() + 20000, r = {isci: A.isciVar, n: 0, fark: 0, dizi: 0}; const bek = ms => new Promise(o => setTimeout(o, ms));
+          const oku = async (ad, w, h) => { const im = new Image(); im.src = `data/${ad}.png`; await im.decode(); const c = document.createElement("canvas"); c.width = w || im.naturalWidth; c.height = h || im.naturalHeight; const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, c.width, c.height); return { d: new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer), w: c.width, h: c.height }; };
+          for (const ad of ["kaya_veri", "tehlike_veri2", "tarim_veri"]) { let v; while (!(v = A.veri(ad)) && performance.now() < son) await bek(100); if (!v || !v.oku) { r.fark = -1; return r; }
+            const k = await oku(ad); if (k.w !== v.naturalWidth || k.h !== v.naturalHeight) r.fark++;
+            for (let i = 0; i < k.d.length; i += 37) { const q = v.oku(i % k.w, i / k.w), a = k.d[i]; r.n++; if (q[0] !== (a & 255) || q[1] !== ((a >> 8) & 255) || q[2] !== ((a >> 16) & 255) || q[3] !== 255) r.fark++; } }
+          let b; while (!(b = A.kat("bitki")) && performance.now() < son) await bek(100); if (!b) { r.dizi = -1; return r; }
+          const k = await oku("bitki", b.w, b.h); for (let i = 0; i < k.d.length; i += 37) { const a = k.d[i], q = b.v[i] * 4, bos = (a >>> 24) < 128; r.n++; if (bos ? b.v[i] !== 0 : b.pal[q] !== (a & 255) || b.pal[q+1] !== ((a >> 8) & 255) || b.pal[q+2] !== ((a >> 16) & 255)) r.dizi++; }
+          return r; });
+        denetle("gorsel iscisi: kart verisi ve katman dizisi gorselle ayni", gi.isci && gi.n > 400000 && gi.fark === 0 && gi.dizi === 0, JSON.stringify(gi));
+        // takilmasiz acilis (28 Aralik): icerik basmadan once hazir, basinca yeniden yazilmaz
+        // once kart verisinin hepsi gelsin: gelen her gorsel kapali karti da yeniler (yavas makinede denetimin ortasina denk geliyordu)
+        await p.waitForFunction(() => ["bitki_veri", "toprak_veri", "kaya_veri", "tehlike_veri", "tehlike_veri2", "maden_veri", "gorunum_veri", "tarim_veri", "hayvan_veri"].every(a => window.__atlas.veri(a)), null, { timeout: 30000 }).catch(() => {}); await bekle(500);
+        const hz = await p.waitForFunction(() => { const d = document.querySelector("#detay"), b = document.querySelector("#detay-ic .d-bas"); return d.hidden && d.inert && d.classList.contains("hazir") && b && (b.dataset.iz = "1"); }, null, { timeout: 4000 }).then(() => true, () => false);
         await p.tap("#cagri .c-yazi"); await bekle(600);
+        const iz = await p.evaluate(() => { const d = document.querySelector("#detay"); return { ayni: document.querySelector("#detay-ic .d-bas").dataset.iz === "1", acik: !d.hidden && !d.inert }; });
+        denetle("ayrinti balona basmadan once hazir, basinca yeniden kurulmuyor", hz && iz.ayni && iz.acik, `${hz} ${JSON.stringify(iz)}`);
         const dt = await p.evaluate(() => ({ d: window.__atlas.durum().detay, ic: document.querySelector("#detay-ic").textContent, klim: !!document.querySelector("#detay .klimagram"),
           ust: document.querySelector("#detay").getBoundingClientRect().top, h: innerHeight }));
         denetle("cagriya dokununca ayrinti yarida, klimagram ve bolumler", dt.d === "yari" && dt.klim && /İklim/.test(dt.ic) && /Yaşam/.test(dt.ic) && dt.ust > dt.h * 0.3, `${dt.d} ust ${Math.round(dt.ust)}`);
@@ -522,6 +538,38 @@ const RENK = async () => { const A = window.__atlas, a = [];
         if (gx >= 0 && gy >= 0 && gx < D.W && gy < D.H && D.land[gy * D.W + gx]) kara++; }
       return kara; });
     denetle("yakinken surukleyince kara ekranda kaliyor", pan > 0, `${pan} kara ornegi`);
+    // savurma (29 Aralik: "geride kaliyor sonra geliyor gibi"): birakinca hiz duraksamadan azalir; levha tuvali kayarken kenarlari dolu kalir
+    { const kt = t => p.evaluate(t => [...document.querySelectorAll("#kadran button")].find(b => b.textContent === t).click(), t);
+      const once = await p.evaluate(() => { const s = window.__atlas.durum(); return { k: s.katman, ad: document.querySelector('#kadran button[aria-selected="true"]').textContent }; });
+      await p.evaluate(() => document.querySelector("#ortala").click()); await bekle(800); await p.mouse.move(195, 420); for (let i = 0; i < 3; i++) await p.mouse.wheel(0, -400); await kt("Levhalar"); await bekle(1200);
+      await p.mouse.move(320, 420); await p.mouse.down(); for (let i = 1; i <= 6; i++) { await p.mouse.move(320 - i * 35, 420); await bekle(12); }
+      const ac = await p.waitForFunction(() => { const c = document.querySelector("#tekt"), m = new DOMMatrix(getComputedStyle(c).transform); return Math.abs(m.e) < 2 && Math.abs(m.f) < 2 && Math.abs(m.a - 1) < .01; }, null, { timeout: 5000 }).then(() => true, () => false);
+      await p.mouse.up(); await bekle(1200);
+      await p.evaluate(() => { window.__iz = []; const f = z => { window.__iz.push([z, window.__atlas.durum().ox]); if (window.__iz.length < 600) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      await p.evaluate(() => addEventListener("pointerup", () => { window.__birak = window.__iz.length; }, { once: true, capture: true }));
+      // olay saatleri gercek dokunmatikteki gibi 16 ms arayla (yavas makinede fare olaylari arasi 60 ms'yi asip 'parmak durdu' sayiliyordu)
+      { const c = await ctx.newCDPSession(p), t0 = Date.now() / 1000, tt = (type, i) => c.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 60 + i * 20, y: 420 }], timestamp: t0 + i * .016 });
+        await tt("touchStart", 0); for (let i = 1; i <= 7; i++) await tt("touchMove", i); await tt("touchEnd", 8);
+        await p.waitForFunction(() => window.__iz.length > window.__birak + 12, null, { timeout: 20000 }).catch(() => {}); await c.detach(); }
+      const sv = await p.evaluate(() => { const v = [], I = window.__iz; for (let i = window.__birak + 1; i < I.length && v.length < 20; i++) { const dt = Math.min(40, I[i][0] - I[i-1][0]); if (dt > 0) v.push(Math.abs(I[i][1] - I[i-1][1]) / dt); } return v; });
+      denetle("savurma: birakinca hiz duraksamadan azaliyor, kayarken levha tuvalinin kenari dolu", ac && sv.length > 4 && sv[0] > .1 && sv.every((v, i) => !i || v <= sv[i-1] * 1.03 + .005), JSON.stringify({ ac, v: sv.slice(0, 8).map(v => +v.toFixed(2)) }));
+      // saga cekince solda acilan kenar (29 Aralik: "sol tarafta o hareket oluyor"): her karede levha tuvali ve ruzgar cizgileri ekrani orter
+      const orta = async () => { await p.evaluate(() => document.querySelector("#ortala").click()); await bekle(800); await p.mouse.move(195, 420); for (let i = 0; i < 3; i++) await p.mouse.wheel(0, -400); await bekle(1200); };
+      const cek = async sec => { await p.evaluate(sec => { window.__k = []; window.__dur = false; const f = () => { let a = 1e9, b = -1e9; for (const e of document.querySelectorAll(sec)) { const r = e.getBoundingClientRect(); a = Math.min(a, r.left); b = Math.max(b, r.right); }
+          window.__k.push([a, b]); if (!window.__dur) requestAnimationFrame(f); }; requestAnimationFrame(f); }, sec);
+        const x0 = await p.evaluate(() => window.__atlas.durum().ox); await p.mouse.move(40, 420); await p.mouse.down(); for (let i = 1; i <= 15; i++) { await p.mouse.move(40 + i * 20, 420); await bekle(16); }
+        const dx = await p.evaluate(() => { window.__dur = true; return window.__atlas.durum().ox; }) - x0; await bekle(100); await p.mouse.up(); await bekle(900);
+        return { dx: Math.round(dx), sol: await p.evaluate(() => Math.round(Math.max(...window.__k.map(k => k[0])))), sag: await p.evaluate(() => Math.round(Math.min(...window.__k.map(k => k[1])))) }; };
+      await orta(); const lv = await cek("#tekt"); await kt("Rüzgâr"); await orta();
+      // onceki denetimler Hareketli'yi acik birakir: cizgi icin kapatilir, sonra geri acilir
+      const hrk = async () => { await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500); await p.evaluate(() => document.querySelector("#parcacik-ac").click()); await bekle(300); await p.evaluate(() => document.querySelector("#katman-levha [data-kapat]")?.click()); await bekle(500); };
+      const par = await p.evaluate(() => !document.querySelector("#parcacik").hidden); if (par) await hrk();
+      await p.waitForFunction(() => document.querySelector("#kaplama path.ruzgar"), null, { timeout: 8000 }).catch(() => {}); await bekle(500);
+      const yol = () => p.evaluate(() => { const e = document.querySelector("#kaplama path.ruzgar"); return e ? e.getAttribute("d") : ""; });
+      const y0 = await yol(), rz = await cek("#kaplama path"), y1 = await yol();
+      denetle("kaydirirken acilan kenar bos kalmiyor: levha tuvali ve ruzgar cizgileri; duran cizgi yer degistirmiyor", lv.dx > 200 && rz.dx > 200 && lv.sol <= 0 && lv.sag >= 390 && rz.sol <= 5 && rz.sag >= 385 && y0.length > 50 && y0 === y1, JSON.stringify({ lv, rz, ayni: y0 === y1 }));
+      if (par) await hrk();
+      await kt(once.ad); await bekle(800); await p.evaluate(() => document.querySelector("#ortala").click()); await bekle(500); }
     await p.keyboard.press("0"); await bekle(400);
 
     // WebGL yoksa Canvas2D yedegi: telefonda GPU surucusu reddederse tek yol
@@ -751,6 +799,40 @@ const RENK = async () => { const A = window.__atlas, a = [];
           // Nehirler (11 Aralik): HydroRIVERS kollari debiyle; kademe ve kalinlik kovalari kurulur
           const nh = await y.waitForFunction(() => window.__gercek.durum().nehir > 0, null, { timeout: 20000 }).then(() => y.evaluate(() => window.__gercek.durum().nehir), () => 0);
           denetle("gercek: HydroRIVERS nehirleri debiyle yuklenir", nh >= 10, String(nh));
+          // Ulasim (29 Aralik, sahibi: "Ulasim katmanini gercek dunyaya da ekle"): rota ayri is parcaciginda; A* sureleri ureticinin
+          // denetim sureleriyle ayni; dokunus nokta koyar, cift dokunus geri alir; cetvelde "Yil" yok; koridorda kart ve cetvel yok
+          if (await y.evaluate(() => [...document.querySelectorAll("#kadran button")].some(b => b.textContent === "Ulaşım"))) {
+            const cift = () => y.evaluate(() => { const c = document.querySelector("#cagri .c-kapat"); if (c && !document.querySelector("#cagri").hidden) c.click(); });
+            await cift(); await y.evaluate(() => [...document.querySelectorAll("#kadran button")].find(b => b.textContent === "Ulaşım").click());
+            const hz = await y.waitForFunction(() => window.__gercek.ul.hazir(), null, { timeout: 30000 }).then(() => true, () => false);
+            const den = hz ? await y.evaluate(async () => { const J = await fetch("veri/ulasim.json").then(r => r.json()), g = window.__gercek.ul, U = g.U(), M = window.Ulasim, sec = [];
+              // surus basina bir cift: yaya, su (yakin olanlar; uzaklari uretici ve Node denetler)
+              for (const a of ["yaya", "atli", "su"]) { const l = J.denetim.filter(d => d.arac === a && d.gun < 1e6).sort((p, q) => p.gun - q.gun); if (l.length) sec.push(l[0]); if (l.length > 2) sec.push(l[1]); }
+              return sec.map(d => { const it = M.ara(U, d.arac, d.ay, d.kaynak, d.hedef); let r; while (!(r = it.next()).done); return [d.arac, d.gun, r.value.d[d.hedef]]; }); }) : [];
+            denetle("gercek: Ulasim, tarayici sureleri ureticininkiyle ayni", den.length >= 4 && den.every(d => Math.abs(d[2] - d[1]) <= 1e-4 * Math.max(1, d[1])), JSON.stringify(den));
+            const pn = (lo, la) => y.evaluate(([lo, la]) => { const V = window.__gercek.V; return [(lo + 180) * V.k + V.ox, (90 - la) * V.k + V.oy]; }, [lo, la]);
+            await y.evaluate(() => { const g = window.__gercek, V = g.V; V.k = 40; V.ox = innerWidth / 2 - (30.5 + 180) * 40; V.oy = 330 - (90 - 40.2) * 40; g.ciz(); });
+            const dok = async (lo, la) => { const [x, yy] = await pn(lo, la); await y.mouse.click(x, yy); await y.waitForTimeout(500); };
+            const durum = () => y.evaluate(() => ({ n: window.__gercek.ul.nok().length, T: window.__gercek.ul.toplam(), kart: !document.querySelector("#ul-kart").hidden, t: document.querySelector("#ul-kart").textContent.replace(/\s+/g, " "),
+              cagri: !document.querySelector("#cagri").hidden, cet: !document.querySelector("#zaman").hidden, yil: getComputedStyle(document.querySelector('#cetvel button[data-d="-1"]')).display }));
+            const bek = () => y.waitForFunction(() => { const T = window.__gercek.ul.toplam(); return T && T.ayak.length; }, null, { timeout: 30000 }).catch(() => {});
+            await y.evaluate(() => window.__gercek.ul.sec({ ulArac: "yaya", ulAy: 5 }));
+            await dok(29.1, 40.2); const u1 = await durum(); await dok(32.8, 39.9); await bek(); const u2 = await durum();       // Bursa - Ankara, yuruyerek
+            denetle("gercek: Ulasim, dokunus nokta koyar, Bursa-Ankara yaya 8-25 gun, cetvelde Yil yok", u1.n === 1 && u1.kart && !u1.cagri && u1.cet && u1.yil === "none" && u2.n === 2 && u2.T && u2.T.gun > 8 && u2.T.gun < 25 && /gün/.test(u2.t),
+              JSON.stringify({ n: u2.n, gun: u2.T && u2.T.gun, km: u2.T && u2.T.km, t: u2.t.slice(0, 70) }));
+            // Bogazlar: Trabzon'dan Pire'ye gemi, Istanbul ve Canakkale'den; yolda kara yok
+            const bg = await y.evaluate(async () => { const g = window.__gercek.ul; document.querySelector("#ul-temizle").click(); g.sec({ ulArac: "su", ulAy: 5 }); g.ekle(39.7, 41.4); g.ekle(23.5, 37.8);
+              for (let k = 0; k < 300 && !g.toplam(); k++) await new Promise(r => setTimeout(r, 100)); const T = g.toplam(); if (!T) return null; const A = T.ayak[0].adim;
+              return { gun: T.gun, ms: g.son()[0], ist: A.some(a => Math.abs(a[0] - 29.05) < 0.3 && Math.abs(a[1] - 41.1) < 0.3), can: A.some(a => Math.abs(a[0] - 26.4) < 0.4 && Math.abs(a[1] - 40.2) < 0.3), kara: A.slice(1, -1).filter(a => a[2] === 0).length }; });
+            denetle("gercek: Ulasim, Trabzon-Pire gemisi Istanbul ve Canakkale bogazlarindan gecer, kara yok", !!bg && bg.gun < 40 && bg.ist && bg.can && bg.kara === 0, JSON.stringify(bg));
+            await y.evaluate(() => window.__gercek.ul.sec({ ulGor: "koridor" })); await y.waitForTimeout(400); const u3 = await durum(), lj = await y.evaluate(() => document.querySelector("#hud-alt").textContent);
+            await y.evaluate(() => { window.__gercek.ul.sec({ ulGor: "sure" }); document.querySelector("#ul-temizle").click(); }); const u4 = await durum();
+            denetle("gercek: Ulasim, dogal koridorlarda kart ve cetvel yok, Temizle noktalari kaldirir", !u3.kart && !u3.cet && /koridor|yıl boyu/.test(lj) && u4.n === 0 && u4.kart, JSON.stringify({ kart: u3.kart, cet: u3.cet, lj }));
+          }
+          // boyanmis dosemeler sinirli (29 Aralik: hic silinmiyordu, ay oynatip gezdikce bellek buyuyordu); son kullanilan kalir
+          const rk = await y.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 1; renkliKoy("dnm|ilk", c); for (let i = 0; i < 400; i++) { renkliKoy("dnm|" + i, c); renkliAl("dnm|ilk"); }
+            const r = { n: renkli.size, ilk: renkli.has("dnm|ilk"), eski: renkli.has("dnm|0") }; for (const k of [...renkli.keys()]) if (k.startsWith("dnm|")) renkli.delete(k); return r; });
+          denetle("gercek: boyanmis doseme bellegi sinirli, son kullanilan silinmiyor", rk.n <= 160 && rk.ilk && !rk.eski, JSON.stringify(rk));
           // Bitki > Ortu yapisi ve Kaya > Yuzey (11 Aralik): Amazon'da kapali orman, Rub al-Hali'de kumul kumu
           for (const [ad, k, sec, lon, lat, bek] of [["Bitki", "bitki", '[data-bitkimod="yapi"]', -62, -4, /Kapalı orman/], ["Kaya", "kaya", '[data-kayamod="yuzey"]', 50, 20, /Kumul/]]) {
             if (!(await y.evaluate(a => [...document.querySelectorAll("#kadran button")].some(x => x.textContent === a), ad))) continue;
@@ -807,20 +889,43 @@ const RENK = async () => { const A = window.__atlas, a = [];
           await y.keyboard.press("Escape"); await y.waitForTimeout(300);
           await y.evaluate(() => { const g = window.__gercek, V = g.V; V.k = 60; V.ox = innerWidth/2 - (34.83 + 180)*60; V.oy = 400 - (90 - 38.64)*60; g.ciz(); }); await y.waitForTimeout(500);
           const q = await ekr(34.83, 38.64); await y.touchscreen.tap(q.x, q.y); await y.waitForFunction(() => !document.querySelector("#cagri").hidden && !/yükleniyor/.test(document.querySelector("#cagri").textContent), null, { timeout: 10000 }).catch(() => {}); await y.waitForTimeout(600);
-          await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForTimeout(600); await y.evaluate(() => document.querySelector(".bak-buradan").click());
+          await y.evaluate(() => document.querySelector("#cagri").click()); await y.waitForFunction(() => window.__gercek.durum().detay, null, { timeout: 15000 }).catch(() => {}); await y.waitForTimeout(600); await y.evaluate(() => document.querySelector(".bak-buradan").click());
           const bh = await y.waitForFunction(() => window.Bak && window.Bak._.durum().hazir && window.Bak._.durum().foto === 2 && !/iniyor/.test(document.querySelector("#bak-durum").textContent), null, { timeout: 40000 }).then(() => true, () => false);
           const bd = bh ? await y.evaluate(async () => { const B = window.Bak, bek = () => new Promise(r => setTimeout(r, 400)); B._.git(Date.UTC(2026, 5, 21, 12)); await bek(); const d = B._.durum(), H = window.BakHesap, a = H.cisim("ay", { lat: 40.07, lon: 29.22 }, Date.UTC(2027, 0, 15, 19)); return { h0: d.h0, tz: d.tz, saat: d.saat, g: d.gunes, a: [a.az, a.gercek], tut: H.ortme(H.cisim("gunes", { lat: 25.5, lon: 33.2 }, Date.UTC(2027, 7, 2, 10, 7)), H.cisim("ay", { lat: 25.5, lon: 33.2 }, Date.UTC(2027, 7, 2, 10, 7))), not: document.querySelector("#bak-durum").textContent }; }) : {};
           denetle("gercek: Buradan bak aciliyor, ag kesikken arazi atlasin yuksekliginden, kaynak yalniz son yer", bh && Math.abs(bd.h0 - 1130) < 150 && /İnternet yok/.test(bd.not) && uydu.length === 216, JSON.stringify({ h0: bd.h0, not: bd.not, uydu: uydu.length }));
           denetle("gercek: Gunes, Ay, tutulma ve yerel saat dogru", bh && Math.abs(bd.g.az - 252.617) < .05 && Math.abs(bd.g.al - 57.123) < .05 && Math.abs(bd.a[0] - 252.209) < .06 && Math.abs(bd.a[1] - 39.781) < .06 && bd.tut === 1 && bd.saat === "15.00", JSON.stringify(bd));
           await y.evaluate(() => { const b = document.querySelector("#bak-foto button"); if (b) b.click(); }); await y.waitForTimeout(600);
           const bf = await y.evaluate(() => ({ yazi: (document.querySelector("#bak-serit figcaption") || {}).textContent, kotu: window.__kotu, js: !!document.querySelector('#bak a[href^="javascript"]') }));
-          await y.goBack(); await y.waitForTimeout(300); const g1 = await y.evaluate(() => window.Bak.acik() && document.querySelector("#bak-buyuk").hidden); await y.goBack(); await y.waitForTimeout(300); const g2 = await y.evaluate(() => !window.Bak.acik() && !!window.__gercek.durum().detay);
+          await y.goBack(); await y.waitForTimeout(300); const g1 = await y.evaluate(() => window.Bak.acik() && document.querySelector("#bak-buyuk").hidden); await y.goBack(); const g2 = await y.waitForFunction(() => !window.Bak.acik() && !!window.__gercek.durum().detay, null, { timeout: 5000 }).then(() => true, () => false);
           denetle("gercek: fotograf yoreyi gosterir (kelebek ve ilgisiz elenir), en yakin once, cekeni ve lisansiyla, disaridan gelen metin HTML sayilmaz; geri tusu sirayla kapatir", /^Vadi 1.*Ada.*CC BY 4\.0/.test(bf.yazi || "") && !bf.kotu && !bf.js && g1 && g2, JSON.stringify({ ...bf, g1, g2 }));
           // keskin goruntu: gecersiz anahtar silinir, 10 m'lik kaynaga donulur, form nedenini yazar
           const esri = []; await y.route("**/ibasemaps-api.arcgis.com/**", r => { esri.push(r.request().url()); return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"error":{"code":498,"message":"Token Invalid."}}' }); });
           await y.evaluate(() => document.querySelector(".bak-buradan").click()); await y.waitForTimeout(500); await y.evaluate(() => document.querySelector("#bak-keskin").click()); await y.fill("#bak-anahtar-k", "yanlis&x"); const u0 = uydu.length; await y.evaluate(() => document.querySelector("#bak-anahtar button[type=submit]").click());
           const ae = await y.waitForFunction(() => /kabul etmedi/.test(document.querySelector("#bak-anahtar-not").textContent) && !document.querySelector("#bak-anahtar").hidden, null, { timeout: 20000 }).then(() => true, () => false); await y.waitForTimeout(1500);
           denetle("gercek: gecersiz Esri anahtari silinir, Sentinel-2'ye donulur", ae && /token=yanlis%26x$/.test(esri[0] || "") && uydu.length > u0 && await y.evaluate(() => localStorage.getItem("gercek-esri") === null), JSON.stringify({ ae, esri: esri.length, uydu: uydu.length - u0 }));
+          // Yerden (29 Aralik: "insan gozunden yani yerden gorme"): sokak fotografi. Resim: ortadaki 30 derece kirmizi, gerisi mavi; kameranin pusulasi 90
+          { const pano = Buffer.from(await y.evaluate(() => { const c = document.createElement("canvas"); c.width = 720; c.height = 360; const x = c.getContext("2d"); x.fillStyle = "#00f"; x.fillRect(0, 0, 720, 360); x.fillStyle = "#f00"; x.fillRect(330, 0, 60, 360); return c.toDataURL("image/png").split(",")[1]; }), "base64"), cors = { "access-control-allow-origin": "*" };
+            const oge = (id, dlon, pan, yon, kim, ev) => ({ id, geometry: { coordinates: [34.83 + dlon, 38.64] }, links: [{ rel: "license", href: "javascript:window.__kotu=3" }], assets: Object.fromEntries(["sd", "thumb"].map(k => [k, { href: `https://${ev}/${id}.png` }])), properties: { "view:azimuth": yon, license: "CC-BY-SA-4.0", datetime: "2024-05-06T10:00:00Z", "geovisio:producer": kim, "pers:interior_orientation": pan ? { field_of_view: 360 } : {} } });
+            const L = [oge("yok", 0, true, 0, "x", "yok.ornek"), oge("bir", .0001, true, 90, '<img src=x onerror="window.__kotu=4">ada@posta.ornek', "foto.ornek"), oge("iki", .0003, true, 90, "ada", "foto.ornek"), oge("duz", .00005, false, 0, "ada", "foto.ornek")];
+            await y.route("**/api.panoramax.xyz/**", r => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ features: L }) })); await y.route("**/foto.ornek/**", r => r.fulfill({ status: 200, contentType: "image/png", headers: cors, body: pano })); await y.route("**/yok.ornek/**", r => r.fulfill({ status: 404, headers: cors, body: "" }));
+            const map = []; await y.route("**/graph.mapillary.com/**", r => { const u = new URL(r.request().url()), a = u.searchParams.get("access_token"); map.push(u.href); if (/yanlis/.test(a)) return r.fulfill({ status: 400, contentType: "application/json", headers: cors, body: '{"error":{"code":190}}' });
+              const [b0, b1, b2, b3] = u.searchParams.get("bbox").split(",").map(Number), ic = b0 < 34.8299 && b2 > 34.8299 && b1 < 38.64 && b3 > 38.64, eyfel = b0 > 2 && b2 < 3; if ((b2 - b0)*(b3 - b1) >= .01) return r.fulfill({ status: 400, headers: cors, body: "{}" });
+              return r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ data: /secret/.test(a) ? [] : eyfel ? [{ id: "1" }] : ic ? [{ id: "77", is_pano: true, captured_at: 1.7e12, computed_compass_angle: 90, computed_geometry: { coordinates: [34.82999, 38.64] }, thumb_256_url: "https://foto.ornek/m.png", thumb_2048_url: "https://foto.ornek/m.png", creator: { username: "mapci" } }] : [] }) }); });
+            await y.evaluate(() => { document.querySelector("#bak-anahtar").hidden = true; const n = window.Bak._.durum().n; n.lat = 38.64; n.lon = 34.83; document.querySelector("#bak-yerden").click(); });
+            const ya = await y.waitForFunction(() => window.Yerden && window.Yerden._.durum().dw, null, { timeout: 15000 }).then(() => true, () => false);
+            const renk = a => y.evaluate(a => new Promise(ok => { window.Yerden._.bak(a, 0); requestAnimationFrame(() => { const c = document.querySelector("#yer-cv"), g = c.getContext("webgl2"), b = new Uint8Array(4); g.readPixels(c.width >> 1, c.height >> 1, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); ok([b[0], b[2]].join()); }); }), a);
+            const yd = ya ? { d: await y.evaluate(() => window.Yerden._.durum()), on: await renk(90), arka: await renk(270), sol: await renk(60), kim: await y.evaluate(() => document.querySelector("#yer-kim").textContent), kotu: await y.evaluate(() => [window.__kotu, !!document.querySelector('#yerden a[href^="javascript"]')].join()) } : {};
+            denetle("yerden: en yakin 360 fotograf acilir (dosyasi olmayan atlanir), pusula dogru, komsuya ok; cekenin e-postasi ve HTML'i yazilmaz", ya && yd.d.id === "pbir" && yd.on === "255,0" && yd.arka === "0,255" && yd.sol === "0,255" && yd.d.ok.length === 1 && yd.d.ok[0][0] === "piki" && Math.abs(yd.d.ok[0][1] - 90) < 1 && /ada · CC-BY-SA/.test(yd.kim) && !/posta/.test(yd.kim) && yd.kotu === ",false", JSON.stringify(yd));
+            const du = ya ? await y.evaluate(() => { const D = window.Yerden._.durus, a = D({ yon: 0, don: [Math.PI/2 + .1, 0, 0] }), b = D({ yon: 90, don: [Math.PI/2 + .1, 0, 0] }); return [a[8], b[8], b[6]].map(v => +v.toFixed(3)); }) : [];
+            // yanlis anahtar ve Client Secret (kabul edilir ama bos doner) kaydedilmez, nedeni yazilir; dogru anahtar kaydedilir ve Mapillary fotografi acilir
+            await y.evaluate(() => document.querySelector("#yer-ekle").click());
+            const gir = async (a, re) => { await y.fill("#yer-form-k", a); await y.evaluate(() => document.querySelector("#yer-form button[type=submit]").click()); return y.waitForFunction(re => !document.querySelector("#yer-form").hidden && new RegExp(re).test(document.querySelector("#yer-form-not").textContent), re, { timeout: 10000 }).then(() => y.evaluate(() => localStorage.getItem("gercek-mapillary") === null), () => false); };
+            const mf = await gir("MLY|yanlis", "kabul etmedi") && await gir("MLY|secret", "Client Secret"); await y.fill("#yer-form-k", "MLY|dogru"); await y.evaluate(() => document.querySelector("#yer-form button[type=submit]").click());
+            const md = await y.waitForFunction(() => document.querySelector("#yer-form").hidden && window.Yerden._.durum().id === "m77" && window.Yerden._.durum().dw && /mapci/.test(document.querySelector("#yer-kim").textContent), null, { timeout: 10000 }).then(() => y.evaluate(() => localStorage.getItem("gercek-mapillary") === "MLY|dogru"), () => false);
+            await y.evaluate(() => { localStorage.removeItem("gercek-mapillary"); document.querySelector("#yer-ekle").click(); });
+            const gz = await y.evaluate(() => { const a = document.querySelector("#yer-google"); a.addEventListener("click", e => e.preventDefault(), { once: true }); a.click(); return a.href; });
+            await y.goBack(); await y.waitForTimeout(300); const k1 = await y.evaluate(() => window.Yerden.acik() && document.querySelector("#yer-form").hidden); await y.goBack(); await y.waitForTimeout(300); const k2 = await y.evaluate(() => !window.Yerden.acik() && window.Bak.acik());
+            denetle("yerden: Mapillary durusu (egiklik; pusulayla celisirse kullanilmaz), yanlis anahtar ve Client Secret kaydedilmez, dogrusuyla fotograf gelir, Google baglantisi, geri tusu sirayla", du.join() === "-0.1,0,1" && mf && md && /map_action=pano&viewpoint=38\.64/.test(gz) && k1 && k2, JSON.stringify({ du, mf, md, map: map.length, gz, k1, k2 })); }
           await y.evaluate(() => window.Bak.kapat()); }
       } else denetle("gercek: aciliyor", false);
       denetle("gercek: sayfa hatasi yok", gh.length === 0, gh.join(" | "));
@@ -872,7 +977,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
         denetle("gok: ornekten cikinca takvim, yer ve an aynen geri", !o2.ornek && await p.evaluate(() => window.Gok.acik()) && o2.t === o0.t && o2.son === o0.son && o2.n.lat === o0.n.lat && o2.kay === 0, JSON.stringify(o2));
         await p.tap("#gok-olay-ac"); await bekle(1500);
         await p.locator("#gok-liste .olay-s:not(.yok) button.olay").first().tap(); await bekle(900); const d1 = await g(); denetle("gok: olaya gidiyor", d1.t > t2 && d1.fov < 20 && !d1.levha, JSON.stringify(d1));
-        await p.goBack(); await bekle(700); const d2 = await g(); await p.tap('#gok-aylar [data-ay="2"]'); await bekle(700); if (!(await g()).levha) await p.tap('#gok-aylar [data-ay="2"]'); await bekle(400); const d3 = await g();
+        await p.goBack(); await bekle(500); await p.waitForFunction(() => window.Gok._.durum().fov > 60, null, { timeout: 10000 }).catch(() => {}); await bekle(200); const d2 = await g(); await p.tap('#gok-aylar [data-ay="2"]'); await bekle(700); if (!(await g()).levha) await p.tap('#gok-aylar [data-ay="2"]'); await bekle(400); const d3 = await g();
         await p.goBack(); await bekle(400); const d4 = await g();
         // uzay gorunumu: acilir, ucu de ve gezegen ekranda, kureler cizili, yaklasir; geri once tume, sonra goge doner
         await p.tap('[data-gorunus="uzay"]'); const uz = await p.waitForFunction(() => window.Gok._.durum().uzayda, null, { timeout: 10000 }).then(() => true, () => false); await bekle(1800);
@@ -899,9 +1004,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
         const yb = await p.locator("#tut-yer b").textContent(); await p.touchscreen.tap(150, 330); await bekle(500); const ty2 = await p.evaluate(() => ({ yaz: document.querySelector("#tut-tarih").textContent, yer: document.querySelector("#tut-yer b").textContent, cagri: document.querySelector("#cagri").hidden }));
         denetle("tutulma: sonraki tutulma ve dokunusla yer degisiyor, balon acilmiyor", ty2.yaz !== tb.yaz && ty2.yer !== yb && ty2.cagri, JSON.stringify(ty2));
         for (let i = 0; i < 12 && await p.locator("#tut-gok").isDisabled(); i++) { await p.tap("#tut-sonra"); await bekle(900); }
-        await p.tap("#tut-gok"); await p.waitForFunction(() => window.Gok.acik()); await bekle(1300); const tg = await p.evaluate(() => ({ fov: window.Gok._.durum().fov }));
-        const tp = await p.evaluate(() => { const d = window.Gok._.durum(); return window.Gok.hesap().ortme(2, d.t, d.n).pay; }); await p.goBack(); await bekle(700); if (await p.evaluate(() => window.Gok.acik())) await p.goBack(); await bekle(800);
-        const t5 = await p.evaluate(() => ({ gok: window.Gok.acik(), tut: !document.querySelector("#tut-kart").hidden })); await p.goBack(); await bekle(500); const t6 = await p.evaluate(() => ({ tut: document.querySelector("#tut-kart").hidden, sinif: document.body.className }));
+        await p.tap("#tut-gok"); await p.waitForFunction(() => window.Gok.acik()); await bekle(1300); const olunca = (f, ms = 10000) => p.waitForFunction(f, null, { timeout: ms }).then(() => bekle(150), () => {});  const tg = await p.evaluate(() => ({ fov: window.Gok._.durum().fov }));
+        const tp = await p.evaluate(() => { const d = window.Gok._.durum(); return window.Gok.hesap().ortme(2, d.t, d.n).pay; }); await p.goBack(); await bekle(700); if (await p.evaluate(() => window.Gok.acik())) await p.goBack(); await olunca(() => !window.Gok.acik() && !document.querySelector("#tut-kart").hidden);
+        const t5 = await p.evaluate(() => ({ gok: window.Gok.acik(), tut: !document.querySelector("#tut-kart").hidden })); await p.goBack(); await olunca(() => document.querySelector("#tut-kart").hidden && !/tutulma|olcum/.test(document.body.className)); const t6 = await p.evaluate(() => ({ tut: document.querySelector("#tut-kart").hidden, sinif: document.body.className }));
         denetle("tutulma: buradan izle Gunes'e bakiyor, geri once haritaya, sonra kipten cikiyor", tg.fov < 3 && tp > 0 && !t5.gok && t5.tut && t6.tut && !/tutulma|olcum/.test(t6.sinif), JSON.stringify({ fov: tg.fov, tp, t5, t6 }));
         // her olay icin yer: gorunurluk gogun kendi yukseklik hesabiyla ayni; buradan gorunmeyen olay en iyi gorundugu yere goturur
         const olYer = await p.evaluate(() => { const H = window.Gok.hesap(), h = window.Tutulma.hesap(H, window.__atlas.D.B), r = { n: 0, ayni: 0, iyi: [] }; let t = 3;
@@ -1027,8 +1132,9 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const gv = await p.evaluate(async () => { const S = await (await fetch("data/su.json")).json(), H = window.HvT, m = S.goller.map(g => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of g.c) { let x = 0, y = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; y += p[i + 1]; a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, y); d = Math.max(d, y); } } return [(a + c) / 200, (b + d) / 200]; });
         const T = H.J.turler.filter(t => t.sinif === "gol"); return { n: T.length, gol: T.map(t => t.goller.length).join(), yok: T.flatMap(t => t.goller.filter(g => !m.some(q => Math.abs(q[0] - g[0]) < .03 && Math.abs(q[1] - g[1]) < .03)).map(() => t.id)), kugu: H.ID["dev-kugu"].yurt }; });
       const golKart = async (lon, lat) => { await p.evaluate(() => { for (const id of ["#cagri .c-kapat", "#detay-kapat"]) document.querySelector(id).click(); }); await p.keyboard.press("0"); await bekle(900);
-        // yavas makinede (GitHub) harita hala kayarken dokunulmasin: konum yarim saniye ayni kalana, sonra balon acilana kadar bekle
-        let q = ""; for (let i = 0; i < 40; i++) { const u = await p.evaluate(() => { const d = window.__atlas.durum(); return [d.ox, d.oy, d.olcek].map(v => v.toFixed(2)).join(); }); if (u === q) break; q = u; await bekle(500); }
+        // yavas makinede (GitHub) harita hala kayarken dokunulmasin. Konumun yarim saniye ayni kalmasi yetmiyordu: tek kare
+        // yarim saniyeyi asinca harita durmus saniliyordu; uygulamanin kendi bilgisi (kayiyor) ve ustune iki kare
+        await p.waitForFunction(() => !window.__atlas.durum().kayiyor, null, { timeout: 20000 }); await p.evaluate(() => new Promise(o => requestAnimationFrame(() => requestAnimationFrame(o))));
         const [x, y] = await nokta(lon, lat); await p.touchscreen.tap(x, y); await p.waitForFunction(() => !document.querySelector("#cagri").hidden, null, { timeout: 15000 }); await bekle(900);
         const b = await p.evaluate(() => document.querySelector("#cagri b").textContent); await p.tap("#cagri"); await bekle(800);
         return p.evaluate(b => { const y = document.querySelector("#detay-ic .hv-yer"); return { b, cumle: y.querySelector(".d-cumle").textContent, id: [...y.querySelectorAll("figure")].map(f => f.dataset.hv), kiyi: /Kıyısında \d+ tür yaşıyor/.test(y.textContent), mevsim: (y.querySelector('[data-hv="dev-kugu"] small') || {}).textContent }; }, b); };
@@ -1087,6 +1193,15 @@ const RENK = async () => { const A = window.__atlas, a = [];
       denetle("halklar: insan sayfasinda on kucuk resim, sayfasi acilir, geri insana doner", hl === 10 && h9 === "Uzak kuzey" && await p.evaluate(() => document.querySelector("#detay-ic h3").textContent) === "İnsan", JSON.stringify([hl, h9]));
       }
     }
+
+    // acilis (29 Aralik, optimizasyon): hicbir gorsel iki kez inmez (once <img> ve isci ayri ayri istiyordu), kabartmanin
+    // yalniz secili kaynagi iner, levha tuvalleri istenince kurulur
+    { const c2 = await tarayici.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), q = await c2.newPage(), say = {};
+      q.on("request", r => { const m = /\/data\/([^?]+\.(?:png|jpg))/.exec(r.url()); if (m) say[m[1]] = (say[m[1]] || 0) + 1; });
+      await q.goto(`http://127.0.0.1:${port}/`); await q.waitForFunction(() => window.__atlas && window.__atlas.kat("hayvan|t"), null, { timeout: 60000 }).catch(() => {});
+      const cift = Object.entries(say).filter(a => a[1] > 1), kab = Object.keys(say).filter(a => /^kabartma/.test(a)), ok = await q.evaluate(() => window.__atlas.durum().webgl && !!window.__atlas.D.tk.tuval().width);
+      denetle("acilis: her gorsel bir kez iner, kabartmanin yalniz secili kaynagi", !cift.length && kab.join() === "kabartma_bir.jpg" && Object.keys(say).length > 20 && ok, JSON.stringify([Object.keys(say).length, cift, kab, ok]));
+      await c2.close(); }
 
     // cevrimdisi: service worker her seyi onbellege almis olmali
     await p.evaluate(() => navigator.serviceWorker.ready); await bekle(2500);

@@ -99,7 +99,7 @@ kuzeyin 53 gölü, kışın adadaki göl). Geçmişteki göller tür reposunda b
 
 - Bugünkü yer her koşuda `data/su.json`'dan kurulur: göl ya da ırmak değişirse `tur.py` yeniden koşulur. Dört gölün yeri `gol.py` `YER`'de; kuğunun
   gölleri `gol.json` `yazlik` (kışın donan, en çok yedi ayı 0 °C altında).
-- **VARSAYIM:** semenderin ırmağı 12 dönemde de bugünkü yatağında. Geçmiş göl alanları yaklaşık.
+- **VARSAYIM:** semenderin ırmağı 17 dönemde de bugünkü yatağında. Geçmiş göl alanları yaklaşık.
 - **Tasarım kararı:** kaplumbağanın yumurtasını çürüyen saza gömmesi, kuğunun buzulda göçü bırakması, besin zinciri. Flamingonun ve kuğunun boyu kütleden tahmin.
 - Kış ve yaz havanın sıcaklığıdır, suyun değil. "Kaç tür" haritası gölleri saymaz, sayı göle dokununca çıkar.
 

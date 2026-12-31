@@ -12,6 +12,8 @@ on:
       - 'data/**'
       - 'gercek/index.html'
       - 'gercek/app.js'
+      - 'gercek/ulasim.js'
+      - 'gercek/veri/ulasim*'
       - 'gercek/gercek.css'
       - 'gercek/bak*'
       - 'gercek/veri/gok.json'

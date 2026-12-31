@@ -27,10 +27,12 @@ def kutup(W, teta, c):
     return k[0] + k[1] * W + k[2] * W * np.cos(teta) + k[3] * W * np.cos(2 * teta) + k[4] * W ** 2
 
 
-def kenarlar(gecer, lat, lon, sar=False):
+def kenarlar(gecer, lat, lon, sar=False, su=None):
     """Geçilebilir hücreler arasındaki yönlü kenarlar. gecer (H, W) bool; lat (H,) azalan, lon (W,) artan, düzenli.
     Döner: kaynak ve hedef düz indisleri, uzunluk km, yön (radyan, kuzeyden saat yönü), kenarın orta enlemi.
-    At hamlesinde aradaki iki hücre de geçilebilir olmalı (köşeden atlamasın)."""
+    At hamlesinde aradaki iki hücre de geçilebilir olmalı (köşeden atlamasın). su verilirse (H, W bool) iki su hücresi
+    arasındaki çapraz kenar, iki köşesi de kara ise yoktur, at hamlesinin arası da su olmalıdır: gemi kara dilinin
+    köşesinden geçmez, üstünden atlamaz (yalnız gerçek Dünya; Dünyam'da kural yok, uygulamasıyla birlikte değişmeli)."""
     H, Wd = gecer.shape
     dlat = np.radians(abs(lat[1] - lat[0])); dlon = np.radians(abs(lon[1] - lon[0]))
     I, J = np.meshgrid(np.arange(H), np.arange(Wd), indexing="ij")
@@ -50,6 +52,13 @@ def kenarlar(gecer, lat, lon, sar=False):
                 g = ok & (ia >= 0) & (ia < H) & (ja >= 0) & (ja < Wd)
                 ok[g] &= gecer[ia[g], ja[g]]
                 ok &= g
+                if su is not None:
+                    # at hamlesinin arası da uçlarla aynı ortam: gemi 14 km'lik kara dilinin üstünden atlamaz (Nikaragua kıstağı)
+                    i_ = I[ok]; j_ = J[ok]; u0 = su[i_, j_]; ay_ = u0 == su[i2[ok], j2[ok]]
+                    ok[ok] = ~ay_ | (su[ia[ok], ja[ok]] == u0)
+        if su is not None and abs(di) == 1 and abs(dj) == 1:
+            i_ = I[ok]; j_ = J[ok]; y2 = i2[ok]; x2 = j2[ok]
+            ok[ok] = ~(su[i_, j_] & su[y2, x2]) | su[i_, x2] | su[y2, j_]
         s = (I[ok] * Wd + J[ok]); t = (i2[ok] * Wd + j2[ok])
         orta = np.radians(lat[I[ok]] - di * np.degrees(dlat) / 2)
         kuzey = -di * dlat * R_KM; dogu = dj * dlon * R_KM * np.cos(orta)
@@ -189,7 +198,12 @@ def kurallar_json(AY):
 
 class Hucreler:
     """data/ulasim_*.png ve rüzgâr, akıntı dokularından hücre özellikleri; graf(arac, ay) uygulamanın kenar süresiyle
-    aynı formülü kurar (app.js ulasimKenar)."""
+    aynı formülü kurar (app.js ulasimKenar). Gerçek Dünya (gercek/uret/ulasim.py) aynı sınıfı kendi verisiyle doldurur:
+    sar = True (180° boylamında ızgara kapanır), bogaz (kara sayılan ama tekneye açık dar boğaz hücreleri),
+    kose = True (gemi kara dilinin köşesinden geçmez)."""
+    sar = False
+    bogaz = None
+    kose = False
 
     @classmethod
     def oku(cls, data, R):
@@ -248,7 +262,7 @@ class Hucreler:
         NE = self.nehir; N = self.H * self.W
         hc = np.asarray(NE["hucre"]); a = np.asarray(NE["a"]); b = np.asarray(NE["b"])
         km = np.asarray(NE["km"]) / 100.0; Q = np.asarray(NE["q"], float); S = np.asarray(NE["s"]) / 1e6
-        r = np.array([(NE["rejim"][k] or [100] * 12)[ay] for k in NE["kol"]], float) / 100.0
+        r = np.array([(NE["rejim"][k] or [100] * 12)[ay] for k in NE.get("rej", NE["kol"])], float) / 100.0
         Qm = Q * r
         u = akis_hizi(Qm, S)
         ac = ((self.bit2[hc[a]] >> ay) & 1) & ((self.bit2[hc[b]] >> ay) & 1)
@@ -257,6 +271,8 @@ class Hucreler:
         su_ = [km[ok] / tekne_kmgun(u[ok], True), km[ok] / tekne_kmgun(u[ok], False)]
         # kara hücresi <-> aynı hücrenin nehir düğümü: binişte BINIS, inişte 0
         kh = np.arange(len(hc)); kara = self.sinif[hc] >= 2
+        if self.bogaz is not None:
+            kara &= ~self.bogaz[hc]
         s_ += [hc[kara], N + kh[kara]]; t_ += [N + kh[kara], hc[kara]]
         su_ += [np.full(kara.sum(), BINIS), np.zeros(kara.sum())]
         # göl ve deniz bağı: nehir ucu (ağız; göl çıkışında baş) ile çevresindeki açık su hücresi
@@ -265,17 +281,20 @@ class Hucreler:
             if not ((self.bit2[w_] >> ay) & 1):
                 continue
             t = deniz_sure(np.array([w_]), np.array([w_]), np.array([km_ / 100.0]), np.array([yon_ / 1000.0]), uu, vv, cu, cv, c)[0] if km_ else 0.0
-            ek = BINIS if self.sinif[w_] == SINIF_KOD["deniz"] else 0.0
+            ek = 0.0 if self.sinif[w_] == SINIF_KOD["gol"] else BINIS
             s_ += [np.array([N + k]), np.array([w_])]; t_ += [np.array([w_]), np.array([N + k])]
             su_ += [np.array([t + ek]), np.array([t + ek])]
         return np.concatenate(s_), np.concatenate(t_), np.concatenate(su_)
 
     def graf(self, arac, ay):
         kara = self.sinif >= 2
+        if arac == "su" and self.bogaz is not None:
+            kara = kara & ~self.bogaz            # boğaz: karada yürüyene kara (kayıkla geçer), tekneye su
         acik = ((self.bit2 >> ay) & 1) == 1
         su = (~kara) & acik
         gecer = kara | su if arac == "su" else kara
-        s, t, km, yon, _ = kenarlar(gecer.reshape(self.H, self.W), self.lat, self.lon)
+        s, t, km, yon, _ = kenarlar(gecer.reshape(self.H, self.W), self.lat, self.lon, self.sar,
+                                    (~kara).reshape(self.H, self.W) if self.kose and arac == "su" else None)
         vk = self.kara_hiz(arac, ay)
         sure = np.full(len(s), np.inf)
         kk = kara[s] & kara[t]

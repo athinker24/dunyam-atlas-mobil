@@ -84,11 +84,12 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            kaya (kaya_taslak: tektonik + Köppen + buzul + su) ────────────────────┤
            bitki (kayayı da okur) → toprak (bitki + kaya + su + tektonik) → tarım (tarim.py, sonra sistem.py), hayvan
            hayvan/tur.py (Dünyam'ın kendi türleri; girdisi uretim/hayvan/tur/, tür reposundan tur_al.py, deniz_al.py ve gol_al.py ile; iklim, bitki ya da arazi değişince eskir, uygulama bunu yazar: iz.py)
-           insan (insan/insan.py; bugünkü yeri ve yoğunluğu, girdisi tür reposundan uretim/insan/kaynak.npz; hayvan gibi eskir)
+           insan (insan/insan.py; bugünkü yeri ve yoğunluğu, girdisi tür reposundan uretim/insan/kaynak.npz; on halkın metni halk.py'de; hayvan gibi eskir)
            gorunum (yer şekli; toprak kalınlığı kayayı okur; görünüm türleri hepsinden sonra: gorunum.py)
            maden (kaya + iklim + buzul + su; başka katman okumaz)
            tehlike (tektonik + kaya + su + iklim; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json; yatak.py yalnız su + iklim)
            ulasim (kaya ızgarası + görünüm + su + iklim + kar + deniz sıcaklığı; ayar: uretim/ulasim/ayar.json)
+           gercek/uret/ulasim.py (Gerçek Dünya'nın ulaşımı; uretim/ulasim/kural.py ve ayar.json'ı kullanır, onlar değişince yeniden koşulur)
            gok (uret.js; başka katman okumaz, kaynağı dunyam-aylar reposu)
            ortak/sade.py (uzak ölçeğin genel haritaları; sınıflı haritalardan biri değişince en son)
 ```
@@ -104,7 +105,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
 Ayrıntılı komutlar katman README'lerinde (`uretim/su/README.md` su zincirinin sırası, `uretim/buzul/README.md` buzul).
 **veri.yml yalnız atlası üretir**; iklim değişince aşağı katmanlar elle koşulup commit edilmezse uygulamada eski iklimin
 bitki, toprak ve tarımı kalır. **Dünyam'ın kendi hayvanlarının ve insanın yeri bu zincirde hesaplanmaz:** hesap sahibin
-`goc-ve-evrim-simulasyonu` reposunda; atlas değişince orada koşulur, `tur_al.py`, `deniz_al.py`, `gol_al.py` ile alınır. Burada
+`goc-ve-evrim-simulasyonu` reposunda; atlas değişince orada koşulur, `tur_al.py`, `deniz_al.py`, `gol_al.py`, `insan.py --kaynak` ile alınır (halk çizimleri `halk.py <repo>`). Burada
 hesaplanan yalnız göl türlerinin bugünkü yeri (`gol.py`) ve avcı balinanın avlanma payı (`deniz.py`) (`uretim/hayvan/README.md`). Uzun koşuları arka plana al, o sırada bağımsız işi yap; çıktı dosyaya yönlendirilince
 tamponlanır, koşu bitene kadar boş görünebilir.
 
@@ -141,7 +142,7 @@ tamponlanır, koşu bitene kadar boş görünebilir.
 - **`main`'e push = telefona yayın** (Cloudflare her push'ta `sh yayinla.sh` + `npx wrangler deploy`). `main`'e YALNIZ
   sahibi "main'e al / birleştir" deyince girilir. İş önce bir dalda yapılır; her dalın Cloudflare önizleme adresi olur
   (`<dal>-dunyam-atlas-mobil.qarb0natalha2434.workers.dev`), sahibi telefonda bakar.
-- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (138 denetim; zamanlamaya bağlı
+- Birleştirmeden önce: `sh yayinla.sh && node uygulama/test/uygulama_test.js site` yeşil (150 denetim; zamanlamaya bağlı
   biri arada bir düşer, tekrarında geçerse sorun değil, bunu söyle).
 - Bulut oturumu GitHub'da dal SİLEMEZ (403); birleşmiş dalları sahibi GitHub → Branches'tan siler.
 - `sw.js` `AD` sürümü yalnız önbelleğe alınan dosya listesi değişince artırılır.

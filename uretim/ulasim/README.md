@@ -18,6 +18,10 @@ kar dokuları (`kar_XX.png`), deniz yüzeyi sıcaklığı (`data/dolasim.png`); 
 olan dolaşım verisinden okunur. İklim, su, kaya, görünüm ya da arazi değişince üretici yeniden koşulur; `ayar.json` yalnız
 `kural.py`'nin deniz ya da eğim kuralı değişince.
 
+Aynı kurallar Gerçek Dünya atlasında da koşar (29 Aralık; `gercek/uret/ulasim.py`, `gercek/README.md` → "Ulaşım"):
+`kural.py` ya da `ayar.json` değişince o da yeniden koşulur. Orada açık olan `kose` kuralı (gemi bir hücrelik kara dilinin
+köşesinden ve üstünden geçmez) Dünyam'da kapalıdır.
+
 ## Yöntem
 
 Sürtünme yüzeyi ve en ucuz yol (Tobler 1993; Weiss vd. 2018). Izgara 1/8° (atlas bölgesi, 1053 × 887 = 934 bin hücre),

@@ -18,6 +18,6 @@ cp -R data/tur site/data/
 cp -R data/halk site/data/
 # gercek Dunya atlasi (gercek/README.md): uygulama ve on-uretilmis dosemeler
 mkdir -p site/gercek
-cp gercek/index.html gercek/app.js gercek/gercek.css gercek/bak.js gercek/bak_hesap.js gercek/bak.css site/gercek/
+cp gercek/index.html gercek/app.js gercek/ulasim.js gercek/gercek.css gercek/bak.js gercek/bak_hesap.js gercek/yerden.js gercek/bak.css site/gercek/
 cp -R gercek/veri site/gercek/
 echo "site/ hazir: $(find site -type f | wc -l) dosya"

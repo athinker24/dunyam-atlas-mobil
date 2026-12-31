@@ -6,7 +6,7 @@ cetveli (oynat), dokununca halka ve açık katmanın değerini veren çağrı ba
 kartı (kısa özet, dört sayı, klimagram, tek satırlık konular), katman, arama ve ayarlar alttan
 açılan levhalarda; görünüm Dünyam'ın `style.css`'inden (yayında `site/style.css`; repoda `uygulama/style.css`, `yayinla.sh` kopyalar), farklar `gercek.css`'te. Açmak: `gercek/`
 (yayında `.../gercek/`, Dünyam'ın ayarlarında "Gerçek Dünya atlası").
-Uygulama `gercek/index.html`, `app.js`, `gercek.css`; 3B bakış `bak.js`, `bak_hesap.js`, `bak.css` ("Buradan bak"). Veri `gercek/veri/`, önceden üretilmiş döşemeler.
+Uygulama `gercek/index.html`, `app.js`, `gercek.css`; 3B bakış `bak.js`, `bak_hesap.js`, `bak.css`, sokak fotoğrafı `yerden.js` ("Buradan bak"). Veri `gercek/veri/`, önceden üretilmiş döşemeler.
 
 ## Çözünürlük
 
@@ -389,6 +389,21 @@ yalnız görünen kollardan ve ekranda 1,5 pikselden yakın ardışık noktalar 
 en uzun kare 133 ms. Testteki ara sıra düşen denetimler (arama yere gider, kart açılır, Levhalar) bu kilitten kaynaklanıyordu:
 o sırada sayfa 3 s'de tek kare üretmiyordu.
 
+## Optimizasyon (29 Aralık)
+
+Sahibi: "Genel olarak uygulamanın tamamının optimizasyonunu elden geçir testlerle". Bütün katmanlarda geçiş, sürükleme ve yakınlaşma
+ölçüldü (CPU x4, telefon ekranı); yalnız ağır çıkan yerlere dokunuldu, görüntü eski sürümle piksel piksel aynı (Rüzgâr hariç: parçacıklar rastgele).
+
+- **Bellek:** renklendirilmiş döşemeler (`renkli`, her biri 1 MB) hiç silinmiyordu, temizlik ham döşemenin adıyla arıyordu. Artık en çok 160,
+  en eski kullanılan silinir.
+- **Ulaşım'ın ilk açılışı:** indirme, çözme ve tablolar iş parçacığında (`ulasim.js` `yukle`), ana işe hazır diziler taşınır. En uzun donma
+  1.706 ms yerine 147 ms.
+- **Kar:** buz çokgenlerinde `closePath` kaldırıldı (dolgu zaten kapatır); sürüklemede uzun işlerin toplamı 3,7 sn yerine 1,9 sn.
+- **Her katman:** ekran boyu saklanır (`EW`, `EH`); `innerWidth` okumak kare başına onlarca kez yerleşim hesaplatıyordu. Ölçek çubuğu yalnız değişince,
+  çözünürlük notu yalnız durunca yazılır. Sıcaklık, yağış, kar ve kara maskesi hazır 32 bitlik renk tablolarından boyanır.
+
+Yakınlaşırken kalan süre gölgenin karışımında yazılımsal GPU'yu beklemek; telefonda ne kadar olduğu buradan ölçülemez.
+
 ## Görünüm (12 Aralık)
 
 Sahibi: "Görünüm'ü de gerçek dünyaya ekle". Dünyam'ın Görünüm türleri ve kuralları gerçek girdilerle, `uret/gorunum_gercek.py`.
@@ -579,6 +594,27 @@ arazi ve gerçek fotoğraflar birlikte, üstünde gerçek Güneş, Ay ve yıldı
 - **Gizlilik:** bakılan yerin konumu EOX ya da Esri, AWS ve Wikimedia'ya gider (yalnız "Buradan bak"a basınca).
 - **Lisans:** EOX görüntüsü CC BY-NC-SA 4.0: ticari kullanılamaz. Ticari gerekirse 2016 sürümü CC BY 4.0.
 
+### Yerden (29 Aralık)
+
+Sahibi: "Gerçek dünya gerçek görüntülerde insan gözünden yani yerden görme istiyorum"; seçimi: fotoğraflar uygulama içinde, yanında Google düğmesi.
+"Buradan bak"ta yükseklik seçiminin başındaki "Yerden". Dosya: `yerden.js` (ilk basışta iner), stil `bak.css`.
+
+- **Neden fotoğraf:** uydu görüntüsü 2 m yükseklikten denendi; yakın zemin bulanık leke, ağaç ve bina yok. Yer görüntüsü ancak orada çekilmiş fotoğraftan gelir.
+- **Kaynaklar:** Panoramax (`api.panoramax.xyz`, anahtarsız) ve Mapillary (sahibin ücretsiz Client Token'ı; `localStorage`'da `gercek-mapillary`, repoya YAZILMAZ,
+  her adreste ayrı girilir, reddedilirse silinir). Panoramax'ın kapsamı 29 Aralık'ta 5 km çevrede ölçüldü: İstanbul ve İzmir merkezinde bol 360°, Göreme ve Trabzon'da
+  düz fotoğraf, Van'da az; Ankara, Konya, Antalya, Erzurum'da en çok bir iki, Refahiye'de 30 km içinde hiç. **Mapillary'nin kapsamı anahtar olmadan ölçülemedi.**
+- **Anahtar sınaması (30 Aralık, sahibi: "Anahtarı giriyorum ama tekrar google street view e dönüyor"):** Client Secret da `MLY|` ile başlar; Mapillary onu reddetmez, boş liste
+  döner ([forum](https://forum.mapillary.com/t/new-app-graph-api-returns-no-images-error-subcode-33/10767)). Anahtar kaydedilmeden Eyfel çevresinde küçük bir kutuyla denenir; boş dönerse
+  Client Secret olduğu, reddedilirse reddedildiği yazılır. Anahtar çalışıp o yerde fotoğraf yoksa bu da ayrı yazılır.
+- **Arama:** 60 m, 250 m, 1 km, 4,5 km halkalar; 360° bulununca durur. Sonra Panoramax 30 km, Mapillary çevredeki 8 kutu (kutu 0,01 derece kareden küçük olmalı). Düz fotoğraf iki kat
+  uzaktaymış gibi sayılır. Dosyası olmayan ya da sunucusu cevap vermeyen fotoğraf atlanır.
+- **Görüntü:** önce 2048 piksellik kopya, üstünde yarım saniye durulursa asıl boyu (en çok 6144 piksel; tek fotoğraf birkaç MB, ölçülen birinin aslı 10 MB; veri tasarrufu açıksa inmez).
+  Oklar 3-60 m içindeki komşu 360°'lere götürür. Tarih fotoğrafın çekildiği aydır; ışık seçilen saate göre değişmez.
+- **Yön:** Panoramax'ta `view:azimuth` resmin ortasının pusulası (Eyfel Kulesi'yle doğrulandı: 350° hesaplandı, ekranın ortasında çıktı); yoksa yön yazılmaz, ok çıkmaz. Mapillary'de hesaplanmış
+  duruş (`computed_rotation`) eğikliği de düzeltir, pusulayla 20 dereceden çok ayrışırsa kullanılmaz. **Mapillary'nin gerçek cevabıyla denenmedi** (anahtar yok); testte yalnız taklit cevap var.
+- **Google Street View:** anahtarsız Maps bağlantısı, uygulamadan çıkıp Google Haritalar'ı açar. İçine gömmek anahtar ister, yapılmadı.
+- **Gizlilik:** bakılan yerin konumu Panoramax'a, anahtar varsa Mapillary'ye gider; Google'a yalnız düğmeye basınca. Çekenin kullanıcı adı e-posta adresiyse yalnız @ öncesi yazılır.
+
 Veri: `python3 gercek/uret/gok.py` (`timezonefinder` ister; ham dosyalar betiğin başında).
 
 ## Yeniden üretmek
@@ -616,3 +652,40 @@ kamu malı (GDP climatology CC BY 4.0). Natural Earth: kamu malı. SoilGrids 2.0
 ## Ölçüm (4 Aralık)
 
 Dünyam'daki araçla aynı: sağ üstte cetvel düğmesi ya da ayrıntı kartında "Buradan ölç". Dokunuş nokta koyar, köşe sürüklenince taşınır ve büyüteç açılır, uzun basış parmağın altına köşe koyar, ilk köşeye dokununca alan kapanır. Mesafe büyük daire, alan büyük daire kenarlı küresel çokgen; Dünya'nın ortalama yarıçapı 6.371 km (WGS84'e göre hata %0,5'in altında; İstanbul-Ankara 349 km). Kart: yolda yükseklik profili (ETOPO z2, ~10 km; denizde derinlik) ve Köppen şeridi; alanda kara payı, ilk üç Köppen sınıfı, yağış ve sıcaklık (WorldClim z2), en yüksek nokta, Türkiye ile oran (~430 örnek).
+
+## Ulaşım (29 Aralık)
+
+Sahibi: "Ulaşım katmanını gerçek dünyaya da ekle". Kurallar Dünyam'ınkinin aynısı (`uretim/ulasim/kural.py`, `ayar.json`; yöntem
+`uretim/ulasim/README.md`), görünümler ve kart da aynı: Rota, Geçilebilirlik, Doğal koridorlar; yaya, atlı, kervan, tekne ve gemi; aylık.
+
+```
+sh gercek/uret/indir.sh                 # + GRUN (elle, betiğin sonundaki adres)
+python gercek/uret/nehir_rejim.py       # ~25 sn, _ham/hydrorivers/rejim50.npz
+python gercek/uret/ulasim.py            # ~8 dk, 4 çekirdek, ~9 GB bellek
+```
+
+**Izgara** 1/8°, 60°G-84°K, 2880 × 1152 hücre; 180° boylamında kapanır, Antarktika yok. **Yol, köprü, liman, kanal ve baraj yoktur**;
+örtü insan etkisinden önceki doğal örtüdür (Ramankutty ve Foley), bu yüzden bugünkü ya da Roma yollarındaki sürelerden uzundur. Süveyş,
+Panama ve Korint karadır.
+
+**Dünyam'dan farkları:**
+
+- **Dar boğazlar.** 1/8° hücrede İstanbul ve Çanakkale kara çıkar. Kıyı (Natural Earth 1:10m) 1/192°'de çizilir; iki denizi en çok 14
+  hücrelik zincirle bağlayan ve deniz yolunu 5 kattan çok kısaltan geçit boğazdır (dünyada 2.917 hücre). Tekneye deniz, yürüyene karadır:
+  kayıkla geçer, bekleme eklenmez (VARSAYIM).
+- **Gemi kara dilinden atlamaz.** Çapraz ve at hamlesinde arada kara varsa kenar yoktur. Bu kural olmadan gemi Büyük Okyanus'tan
+  Nikaragua Gölü'ne 14 km'lik kıstağın üstünden geçiyordu. **Dünyam'da bu kural yok**: orada da gemi bir hücrelik kara dilinden atlayabilir.
+- **Nehrin aylık rejimi** GRUN v1'in akışından (Ghiggi vd. 2019, 1902-2014), yıllığı HydroRIVERS debisine ölçekli, havza boyuyla ve gölle
+  gecikmeli (0,1 ay + yol / 8.000 km + göl payı en çok 4 ay). Ölçülen aylarla fark (payların karekök ortalaması): Mekong Kratie 0,21,
+  Vientiane 0,11, Orinoco Ciudad Bolívar 0,26. Gecikme bu üç istasyona bakılarak ayarlandı, bağımsız sınama değildir. Dünyam'ın gecikme
+  formülü (0,5 ay + yol / 2.000 km) bu ölçümlere göre mevsimi fazla düzlüyordu; Dünyam değiştirilmedi.
+- **Rota A\*** ile ve ayrı iş parçacığında (`gercek/ulasim.js`, Worker): 3,3 milyon hücre ana parçacıkta haritayı dondururdu. Sonuç
+  Dijkstra ile aynıdır; tarayıcı süreleri üreticinin denetim süreleriyle karşılaştırılır (en büyük göreli fark 2 × 10⁻⁵).
+- **Koridor** 1.600 nokta, 1.200 km'den yakın çiftler. Kuş uçuşu çizgisi 100 km'den uzun kesintisiz su kesen çift sayılmaz
+  (VARSAYIM): Mısır'dan Arabistan'a bütün Kızıldeniz'i dolaşan çiftler kıyıyı tek parça boyuyordu.
+
+**Bilinen eksikler.** Şelale ayrı işlenmez: eğim 20 km boyunca ortalanır, kapanma akış hızı 3 m/s'yi aşınca olur; bu yüzden
+Kongo'da İnga çevresinin çoğu kapalıyken Asvan çağlayanı ve Boyoma bütün yıl, Niagara, Viktorya ve Khone çoğu ay açık görünür. Nehirde yelken yok (Nil'de kuzey rüzgârıyla yukarı çıkış bu yüzden yavaş:
+Kahire-Asvan Ağustos'ta 38 gün). İklim 1970-2000, buz 1991-2020 ortalamasıdır. Kara süreleri tarihsel yolculuklarla sınanmadı.
+
+`veri/`: `ulasim_a.png`, `ulasim_b.png`, `ulasim_c.png` (hücreler; düzen `ulasim.py` başlığında), `ulasim.json`, `ulasim_nehir.json` (6 MB).

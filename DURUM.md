@@ -1,12 +1,12 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 28 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
+Son güncelleme: 31 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık, §9 23-25 Aralık, §10 23-26 Aralık).
 
 ## Yayında (main) özeti
 
 - **Katmanlar:** Sıcaklık, Yağış, Köppen, Kar, Dolaşım (akıntılar hareketli), Yeryüzü (Yükseklik, Levhalar, Kaya, Görünüm,
-  Maden, Tehlike), Bitki, Toprak, Tarım, Hayvanlar, İnsan (Ulaşım), su kaplaması; sınıflı katmanlarda lejant süzgeci.
+  Maden, Tehlike), Bitki, Toprak, Tarım, Hayvanlar, İnsan (İnsan, Ulaşım), su kaplaması; sınıflı katmanlarda lejant süzgeci.
   İklim: muson 0,4, kış fırtınası kapalı, çözünürlük 0,25°. Arazi: sahibin Merak 16k haritası (`tuval-16k`).
 - **Tehlike** (18-20 Aralık): on tehlike, gerçek Dünya'da ayarlı (GEM, GVP, NOAA, JRC, GFED5, IBTrACS, NCEP, NASA heyelan);
   çığ ve ani sel gözlemsiz VARSAYIM; deprem fay terimiyle. Ayrıntı `uretim/tehlike/README.md`, `belge/arastirma/TEHLIKE.md`.
@@ -23,21 +23,37 @@ Son güncelleme: 28 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **Kıyı ve renk sınırları yakında** keskin (23 Aralık): kıyı sahibin 16k haritasından, ince girinti üretilmiş (`uygulama/README.md`).
 - **Yatak değiştirme riski** (23 Aralık): Tehlike > Su > Yatak; gerçek Dünya'da 174 olaya ayarlı (`uretim/tehlike/README.md`).
 - **Dünyam'ın kendi hayvanları** (25-26 Aralık): karada 118 yaşayan ve 2 sönen, denizde 23, gölde 6 tür. "Kaç tür" haritası (yalnız kara), yer,
-  deniz ve göl kartında türler, hayvan sayfası, 12 dönemlik göç haritası, "Bütün hayvanlar" listesi. Yerler `goc-ve-evrim-simulasyonu`
+  deniz ve göl kartında türler, hayvan sayfası, 17 dönemlik göç haritası (5,65 milyon yıl önceden bugüne; bugün insanın çağı), "Bütün hayvanlar" listesi. Yerler `goc-ve-evrim-simulasyonu`
   reposunda bu atlastan hesaplandı; avcı balinanın avlanma payı ile göl türlerinin bugünkü yeri burada. Atlas değişirse uygulama "yerleri eski"
   yazar, ama yalnız deniz sıcaklığını ya da akıntıyı değiştiren iş yakalanmaz. `uretim/hayvan/README.md`.
+- **İnsan** (28 Aralık; 31 Aralık'ta yayına alındı, dal `insan-cagi`; sahibi: "main'e al"): bugünkü yeri ve yoğunluğu, sayfası, geçmişi; on halk
+  haritada numarayla, her birinin çizimi ve sayfası. Hesap `goc-ve-evrim-simulasyonu` reposunda; atlas değişirse "yeri eski" yazar.
+  `uretim/insan/README.md`. Denenmedi: gerçek telefon.
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yer adları, en yakından uzağa
   fotoğraflar. Keskin görüntü sahibin kendi Esri anahtarıyla; anahtar telefonda durur, her adreste ayrı girilir, en çok bir yıl geçerli.
   `gercek/README.md` → "Buradan bak".
-- `sw.js` `AD` v49; uygulama testi 131/131.
+- `sw.js` `AD` v51; uygulama testi 150/150 (yerelde). GitHub testi 30 Aralık'ta `yerden-bak`ta yeşil. GitHub testi 29 Aralık'ta aynı kodda iki koşuda da kırmızı: düşenler koşudan koşuya değişiyor,
+  ikisinde de düşen gök akışı (makine 1,5 saniyede 2-3 kare çiziyor). Ötekilerin nedeni kanıtlanmadı.
+- **29 Aralık'ta yayına alındı** (`kart-gecis`, 28-29 Aralık): balondan ayrıntı kartına takılmasız geçiş; sürükleme, yakınlaşma ve uzağa basmada
+  takılma giderildi (büyük görseller işçide çözülür); Kar katmanında karsız yere basınca çıkan hata düzeldi. İki atlasta; test 135/135.
+  Hızlı savurmada sekme giderildi (kayma adımı ekranın kare saatinden, üst tuvaller ekrandan taşan payla
+  çiziliyor, rüzgâr çizgileri haritaya bağlı, parçacıklar haritayla kayıyor: yeni açılan kenar boş kalmıyor).
+  Telefondaki akıcılık sahibin gözüyle doğrulanacak. GitHub testi 29 Aralık'ta bazı koşularda gök kipinde düştü (yayındaki sürüm de);
+  sonra geçti: oradaki makinenin yavaşlığı.
+- **29 Aralık'ta yayına alındı** (`gercek-ulasim`, 29 Aralık; `kart-gecis`'in üstünde, onu da içerir): Gerçek Dünya atlasında Ulaşım katmanı.
+  Dünyam'ın kuralları, dar boğazlar, ayrı iş parçacığında rota. `gercek/README.md` → "Ulaşım".
+- **29 Aralık'ta yayına alındı** (`optimizasyon`, 29 Aralık; `gercek-ulasim`'in üstünde, onu da içerir): iki atlasın optimizasyonu. Dünyam'ın açılışı
+  (CPU x4) 6,1 sn yerine 3,6 sn; Gerçek Dünya'da boyanmış döşeme sızıntısı kapandı, Ulaşım'ın ilk açılışı 1,7 sn donmuyor. Görüntü değişmedi.
+  `uygulama/README.md` → "Harita çizimi", `gercek/README.md` → "Optimizasyon". Telefondaki etkisi sahibin gözüyle doğrulanacak.
+- **30 Aralık'ta yayına alındı** (`yerden-bak`): Gerçek Dünya'da "Buradan bak" → "Yerden": 360° ve düz sokak fotoğrafları (Panoramax; sahibin
+  anahtarıyla Mapillary), Google Street View düğmesi. Test 143/143. Mapillary gerçek anahtarla burada denenmedi. Anahtar kaydedilmeden
+  sınanır (Client Secret boş liste döndürüyordu; sahibinin gördüğü sorunun muhtemel nedeni, doğrulanmadı). `gercek/README.md` → "Yerden".
 - Dalların ayrıntısı: `belge/gecmis/GUNLUK.md` §6 ve §8 (9-22 Aralık), §9 (hayvanlar), §10 (gök, deniz, "Buradan bak").
 
 ## Açık işler
 
-- **`insan-cagi` dalı, yayına girmedi** (28 Aralık; sahibi: "Onaylıyorum, tarihleri kaydır ve insanı haritaya koy"): hayvan tarihi 17 dönem oldu,
-  5,65 milyon yıl önceden başlar, bugün insanın çağı; İnsan katmanı ve sayfası (`uretim/insan/README.md`). On halk
-  haritada numarayla, her birinin çizimi ve sayfası (sahibi: "Onaylıyorum, dala ekle"). `sw.js` `AD` v51, test 138. Sahibi
-  "main'e al" deyince girer; o zaman yukarıdaki özet ("12 dönemlik", v49, 131) güncellenir.
+- **Dünyam'da gemi 14 km'lik (bir hücre) kara dilinin üstünden atlayabiliyor** (29 Aralık'ta gerçek Dünya'da bulundu, orada düzeldi):
+  düzeltme `kural.py`'de hazır (`kose`), Dünyam'da açmak `uygulama/app.js` ve `data/ulasim.json` ile birlikte olur; sahibinin kararı.
 - **İstenirse:** halk adlarının kesinleşmesi (şimdikiler geçici), gerçek giyim, insanın atasının ve orman insansısının haritası.
 - **Rota kıyı yerine dağdan geçiyor** (21 Aralık; sahibi: "Buna sonra bakarız"). Neden: Nisan'da kıyı ormanı yağışlı ay cezasıyla
   10 km/gün (orman 0,3 × 2/3), açık yayla eğimle bile 20-30 km/gün (2-12°D, 33-41°K ölçüldü). Seçenekler: yağışlı ay
@@ -63,7 +79,7 @@ Son güncelleme: 28 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 ## Telefonda bakılacak
 
 - Tehlike katmanı (birleşik harita renkleri, iki satırlı seçici, karttaki bölüm).
-- Hayvanlar: göç haritası, uzun listede kaydırma, denize ve göle dokunma. Gerçek Dünya'da "Buradan bak": akıcılık, ana adreste anahtar. Gök kipi ve tutulma yolu: dokunuş, akıcılık. Yakında keskin kıyı: akıcılık.
+- Hayvanlar: göç haritası, uzun listede kaydırma, denize ve göle dokunma. İnsan: on numaraya dokunma, halk sayfaları, 17 dönemlik çubuk. Gerçek Dünya'da "Buradan bak": akıcılık, ana adreste anahtar. Gök kipi ve tutulma yolu: dokunuş, akıcılık. Yakında keskin kıyı: akıcılık.
 - Ulaşım: tekne rotası ve kapalı nehir kesimleri, doğal koridorların yeni renkleri.
 - Levhalar katmanının yeni görünümleri (Kabuk blokları, Okyanus tabanı) ve Geçmiş zaman çubuğu.
 - Paletli katmanlar ve Köppen yakında sınıf seçimiyle çiziliyor (`katSec`, `sinifSec`); yazılımsal GPU'da ana çizim

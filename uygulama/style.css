@@ -26,6 +26,7 @@
   --kart:14px;
   --egri:cubic-bezier(.2,.8,.2,1);
   --yay:cubic-bezier(.2,1.15,.32,1);
+  --kay:cubic-bezier(.25,.8,.25,1);   /* ayrıntı levhası: hedefi aşmadan, yumuşak duruş */
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -45,9 +46,10 @@ svg{display:block}
 #harita{position:fixed;inset:0;touch-action:none}
 #gl,#gecis{position:absolute;inset:0;width:100%;height:100%}
 #gecis{pointer-events:none;will-change:opacity}
-#su,#tekt,#ulasim,#maden,#parcacik,#kaplama{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#su,#tekt,#ulasim,#maden,#parcacik,#ruzgar,#kaplama,#enlem{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #su,#tekt,#ulasim,#maden,#kaplama{transform-origin:0 0;will-change:transform}
-#kaplama text{font:500 10px var(--sans);fill:rgba(255,255,255,.5)}
+#kaplama{overflow:visible}
+#enlem text{font:500 10px var(--sans);fill:rgba(255,255,255,.5)}
 .perde{position:fixed;left:0;right:0;z-index:2;pointer-events:none}
 .perde.ust{top:0;height:calc(var(--ust) + 122px);background:linear-gradient(to bottom,rgba(4,7,10,.86) 0%,rgba(4,7,10,.5) 48%,rgba(4,7,10,0) 100%)}
 .perde.alt{bottom:0;height:calc(var(--alt-h) + 50px);background:linear-gradient(to top,rgba(4,7,10,.94) 0%,rgba(4,7,10,.66) 55%,rgba(4,7,10,0) 100%)}
@@ -125,11 +127,11 @@ svg{display:block}
 /* ---- çağrı balonu: noktanın yanında, açık katmanın değeri ---- */
 #cagri{position:fixed;left:0;top:0;z-index:4;display:flex;align-items:center;gap:10px;max-width:min(300px,calc(100vw - 20px));
   padding:8px 4px 8px 9px;background:rgba(15,21,26,.97);border-radius:10px;box-shadow:var(--golge),0 0 0 1px var(--cizgi-2);
-  will-change:transform;transform-origin:var(--kx,50%) 100%;transition:opacity .16s;cursor:pointer}
+  will-change:transform;transform-origin:var(--kx,50%) 100%;transition:opacity .2s,scale .26s var(--kay);cursor:pointer}
 #cagri.asagi{transform-origin:var(--kx,50%) 0}
 #cagri.yeni{animation:cagriAc .32s var(--yay)}
 @keyframes cagriAc{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
-#cagri.gizli{opacity:0;pointer-events:none}
+#cagri.gizli{opacity:0;scale:.92;pointer-events:none}
 #cagri::after{content:"";position:absolute;left:var(--kx,50%);bottom:-5px;width:11px;height:11px;margin-left:-5.5px;border-radius:0 0 2px 0;
   background:rgba(15,21,26,.97);box-shadow:1px 1px 0 0 var(--cizgi-2);transform:rotate(45deg)}
 #cagri.asagi::after{bottom:auto;top:-5px;transform:rotate(225deg)}
@@ -153,7 +155,7 @@ svg{display:block}
 /* ---- ayrıntı levhası: yüzen kart; yarı ve tam; yatayda sağda ---- */
 .sayfa-d{position:fixed;z-index:7;left:calc(var(--sol) + 8px);right:calc(var(--sag) + 8px);bottom:calc(var(--alt) + 8px);top:calc(var(--ust) + 10px);
   display:flex;flex-direction:column;background:var(--yuzey);border-radius:var(--kart);box-shadow:0 -10px 50px rgba(0,0,0,.6),0 0 0 1px var(--cizgi-2);
-  transition:transform .42s var(--yay);will-change:transform;-webkit-user-select:text;user-select:text;overflow:hidden}
+  transition:transform .42s var(--kay);will-change:transform;-webkit-user-select:text;user-select:text;overflow:hidden;contain:layout style paint}
 .sayfa-d .tutamak{flex:none;height:24px;position:relative;touch-action:none;cursor:grab}
 .sayfa-d .tutamak::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:5px;margin-left:-19px;border-radius:99px;background:var(--cizgi-2)}
 .sayfa-d .kapat{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:10px;color:var(--yazi-2);background:rgba(255,255,255,.07)}
@@ -161,11 +163,11 @@ svg{display:block}
 #detay-ic{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 28px}
 #detay[data-durak="yari"] #detay-ic{overflow:hidden;touch-action:none}
 #detay[data-durak="yari"]{touch-action:none}
-#detay.giris .d-bas,#detay.giris .d-bolum{animation:yukari .4s var(--egri) both}
-#detay.giris .d-bolum:nth-of-type(1){animation-delay:.05s}
-#detay.giris .d-bolum:nth-of-type(2){animation-delay:.1s}
-#detay.giris .d-bolum:nth-of-type(3){animation-delay:.15s}
-#detay.giris .d-bolum:nth-of-type(4){animation-delay:.2s}
+/* balon görünürken içerik ekranın altında hazır bekler (app.js hazirla): düzeni ve boyası önceden biter */
+@media not all and (orientation:landscape) and (max-height:520px){
+  #detay.hazir[hidden]{display:flex!important;transform:translate3d(0,calc(100% + 80px),0)!important;transition:none!important;pointer-events:none}
+  body.gokte #detay.hazir[hidden],body.bakta #detay.hazir[hidden]{display:none!important}   /* gök ve bakış açıkken yer tutmaz */
+}
 #detay-ic.tazele{animation:tazele .28s var(--egri)}
 @keyframes tazele{from{opacity:.35}to{opacity:1}}
 .d-bas{display:flex;gap:12px;align-items:flex-start;padding:2px 88px 4px 0;touch-action:none}

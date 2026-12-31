@@ -34,6 +34,21 @@ arkasında kalmasın; koyu mod".
 
 - Dokununca halka (`#halka`) ve çağrı balonu (`#cagri`, `noktaOzet`): o noktada AÇIK KATMANIN değeri. Halka sürüklenince
   büyüteç (Shift, Vogel ve Baudisch 2007; uzun basış ~300 ms da açar; ekran görüntüsünü 3 kat büyütür).
+- **Kart takılmadan açılır** (28 Aralık, sahibi: "daha yumuşak ve göze hoş gelen takılma olmayan"): içerik balona basınca değil,
+  balon göründükten 360 ms sonra, harita dururken yazılır (`hazirla`, `hazirYaz`) ve ekranın altında hazır bekler (`.hazir`, `inert`). Basınca
+  yalnız kayma kalır (`KAYMA` 420 ms, hedefi aşmayan `--kay` eğrisi); harita aynı sürede kayar. Kayma sırasında iş kuyruğu
+  ve kart yenilemesi bekler (`sakin`). `gercek/app.js` aynı düzende. Ölçü (CPU x4): basıştaki donma 121 ms'den 31 ms'ye.
+- **Sürükleme ve yakınlaşma takılmaz** (29 Aralık, sahibi: "sürüklerken, zoom yaparken takılıyor. Hızlı sürükleyip uzaktaki bir
+  yere basınca da donuyor"). Büyük görseller ana işte çözülmez: `isci` (aynı dosyada, Blob'dan kurulan Worker) katman dizisini
+  (`dizile`) ve kartın veri görselini (`veriGorsel` → `karoResim`, 16 piksellik karolar, dokuz görsel ~55 MB) hazırlar; işçi yoksa
+  eski yol (`indeksle`, `pikselOku`) koşar. Parmak ekrandayken önceliksiz hazırlık bekler (`mesgul`). Çizimde ekran kutusu
+  `kutuAl`'dan okunur; kare içinde `getBoundingClientRect` çağırma (düzeni her karede yeniden kurdurur). Ölçü (CPU x4, açılışın
+  ilk saniyeleri): sürüklerken en uzun kare 342'den 85 ms'ye, yakınlaşırken 213'ten 41 ms'ye. Kayma ve geçişin süresi
+  `requestAnimationFrame`'in verdiği saatten (`akisAdim`), parmak hızı olayın kendi saatinden (`e.timeStamp`) alınır; `performance.now()`
+  kullanılınca bırakışta duraksama ve sekme oluyordu. Üst tuvaller (`ustKay`) CSS ile kayar ve ekrandan `PX`, `PY`
+  kadar büyüktür, kaydırınca açılan kenar çizili gelir; pay azalınca hareket içinde yenilenir. Rüzgâr çizgileri haritaya bağlıdır
+  (`ruzgarKaydir`): yalnız yeni alana çizgi eklenir. Parçacık izleri haritayla kayar. `gercek/app.js`'te nokta okuması
+  `sirayla`, çokgen çizimi `yolCiz`.
 - Balona dokununca ayrıntı kartı (`#detay`, yarı / tam): bölümler İklim / Yeryüzü / Yaşam / Su (`karaDetay`,
   `denizDetay`); harita noktayı kartın üstünde tutar (`noktayiGoster`). Geri tuşu önce levhayı, sonra ayrıntıyı, sonra
   seçimi kapatır.
@@ -86,6 +101,13 @@ arkasında kalmasın; koyu mod".
 - WebGL; WebGL yoksa Canvas2D. Paletli katmanlar (bitki, toprak, kaya, tarım, hayvan) ve kar ayları GPU dokusu: görseller
   açılışta dilimli iş kuyruğunda (`isEkle`, en çok ~10 ms) 8 bit indeks + palete çevrilir (`indeksle`, `katHazir`,
   `karHazirla`). İnce doku ve yükseklik diziye çıkarılır (`dokuKod`, `yukDizi`). Görünümler önbellekte (`gorAl`).
+- **Açılış** (29 Aralık, sahibi: "uygulamanın tamamının optimizasyonunu elden geçir testlerle"): `resimYukle(yol, coz)` görseli bir kez
+  indirir (`im.blob`) ve en çok bir kez çözer. `"bit"`: GPU'ya gidecek görsel (`ImageBitmap`, ana iş parçacığının dışında); `<img>`
+  doğrudan verilirse WebGL onu ana işte yeniden çözer. `false`: katman görseli, işçi blob'dan kendisi çözer. `doku.png` GPU'da tek kopyadır;
+  sınıf kodu piksel merkezinden okunur (`paylas`). Kabartmanın yalnız seçili kaynağı iner. Levha, blok ve taban yaşı tuvalleri ilk
+  istekte kurulur, boşta ısıtılır. CPU x4'te harita 6,1 sn yerine 3,6 sn'de hazır, en uzun donma 5,0 yerine 2,3 sn (kalanın çoğu
+  yazılımsal GPU). Görüntü eski sürümle karşılaştırıldı: katmanların uzak görünümünde en çok 11/255 fark (küçültmenin yolu değişti),
+  Köppen'de sınıf sınırına düşen tek tek pikseller; gerisi aynı.
 - **Yakında** (doku pikseli > 1,25 cihaz pikseli, `uYumusak`): Köppen sınırı ve paletli katmanlar 16 komşunun sınıf
   ağırlığından seçilir (`sinifSec`, `katSec`; renk karıştırmak bulanık kare çiziyordu); `ayrinti.png`, kıyı ve
   derinlik kübik B-spline ile (`kubik`).
@@ -193,5 +215,5 @@ geçişidir (sahibi: "Uygulamaya bunu da ekle"): takvimde olmadığı için sık
 
 `node uygulama/test/uygulama_test.js site` (önce `sh yayinla.sh`). Açılış, katmanlar, seçim, kart, büyüteç, ölçüm, kar,
 rüzgâr, levhalar, kaya, tarım, su kuralları, pan sınırı, Canvas2D, güncelleme, çevrimdışı ve Gerçek Dünya atlası, maden, lejant süzgeci, levha görünümleri ve zaman çubuğu, doğal tehlikeler, ulaşım, yatak değiştirme riski,
-gök kipi ve tutulma yolu, hayvanlar, insan ve halkları: 138 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
+gök kipi ve tutulma yolu, hayvanlar, insan ve halkları: 150 denetim. Hayvan yerlerinin izi için `python3` ister (`uretim/hayvan/iz.py`). GL tamponu korunmadığı için pikseller `__atlas.piksel` ile çizimle aynı karede okunur. Bulutta GPU yazılımla taklit
 edilir, performans yanıltır (CLAUDE.md, "Tuzaklar"). Zamanlamaya bağlı bir denetim arada bir düşer, tekrarında geçer.

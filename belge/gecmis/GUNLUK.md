@@ -2115,3 +2115,7 @@ Maddeler taşındığı gün olduğu gibi; hepsi main'de.
   `gercek/README.md` → "Buradan bak". Sahibi telefonda baktı: "daha yüksek çözünürlüklü ve okunabilir olsun… fotolar çok alakasız": Esri
   anahtarıyla ~1 m görüntü, yer adları, fotoğraf seçimi yeniden yazıldı. Sahibi kendi anahtarını girdi, "Tamam oldu"; anahtar main'in
   adresinde bir kez daha girilecek. Fotoğraflar artık en yakından uzağa dizilir.
+- **İnsan** (28 Aralık, dal `insan-cagi`; 31 Aralık'ta main'e alındı, sahibi: "main'e al"): hayvan tarihi 12 dönemden 17'ye çıktı, 5,65 milyon yıl
+  önceden başlar, bugün insanın çağı (sahibi: "Onaylıyorum, tarihleri kaydır ve insanı haritaya koy"). İnsanın yoğunluk haritası, sayfası ve
+  geçmişi; on halk haritada numarayla, her birinin sulu boya çizimi ve künyesi (sahibi: "Onaylıyorum, dala ekle"). Dal beklerken main'e
+  giren açılış ve kaydırma işleriyle birleştirildi, insan katmanı aynı yükleme yolunu kullanıyor. `uretim/insan/README.md`.
