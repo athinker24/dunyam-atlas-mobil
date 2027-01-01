@@ -41,7 +41,15 @@ def main(kod):
     x0, x1, y0, y1 = int(X(lon.min())) - 12, int(X(lon.max())) + 13, int(Y(lat.max())) - 12, int(Y(lat.min())) + 13
     g = np.asarray(Image.open(os.path.join(_Y.GIRDI, "dunyam_ana_16k.png")).crop((x0, y0, x1, y1))).astype(np.float64)
     m = e["ust_m"] * (np.clip(g - e["deniz"], 0, None) / (e["ust_gri"] - e["deniz"])) ** e["us"]
+    # deniz tabanı: yer "alt_m" eksi ise o derinlikte kesilir (Gaea aşındırmayı kıyıda duvar görmeden denize sürdürebilsin), yoksa deniz 0 m
+    if yer["alt_m"] < 0:
+        m -= np.minimum(-yer["alt_m"], e["derin_m"] * np.clip(1 - g / e["deniz"], 0, None) ** (1 / e["derin_us"]))
     z = nd.map_coordinates(nd.median_filter(m, 3), [Y(lat) - y0, X(lon) - x0], order=3, mode="nearest")
+    if yer["alt_m"] < 0:
+        # kübik eğri kıyıda taşar: kara ile denizi ana haritanın pikselleri ayırır, yoksa alçak ovada uydurma gölcükler çıkar
+        kara = nd.map_coordinates((g >= e["deniz"]).astype(np.float64), [Y(lat) - y0, X(lon) - x0], order=1, mode="nearest")
+        kara = nd.gaussian_filter(kara, .8 / px) - .5
+        z = np.where(kara > 0, np.maximum(z, 120 * kara), np.clip(z, yer["alt_m"], 120 * kara))
     if z.min() < yer["alt_m"] or z.max() > yer["ust_m"]:
         raise SystemExit("yükseklik aralığı dar: %.0f-%.0f m" % (z.min(), z.max()))
     gri = np.round((z - yer["alt_m"]) / (yer["ust_m"] - yer["alt_m"]) * 65535).astype(np.uint16)
@@ -62,8 +70,10 @@ def main(kod):
 
     bitki, B = np.asarray(Image.open(os.path.join(_Y.DATA, "bitki.png"))), veri("bitki")
     pay = {}
-    for ad, kodlar in (("orman", (1, 2, 4, 5, 6, 7, 8)), ("otlak", (11,)), ("tundra", (12,)), ("yari_col", (13, 14)), ("kar", (15,))):
+    for ad, kodlar in (("orman", (1, 2, 4, 5, 6, 7, 8)), ("otlak", (11,)), ("tundra", (12,)), ("yari_col", (13, 14)), ("kar", (15,)), ("sicak_col", (13,)), ("cali", (3, 9, 10, 16))):
         a = nd.gaussian_filter(ornek(np.isin(bitki, kodlar), B, 1), 1 / px)
+        if a.max() < .02:
+            continue   # karede olmayan bitkinin maskesi yazılmaz
         pay[ad] = round(float(a.mean()), 3)
         maske(ad, a)
     renk = np.asarray(Image.open(os.path.join(_Y.DATA, "gorunum.png")).convert("RGB"))
@@ -90,14 +100,25 @@ def main(kod):
         p = np.array(q["c"][0], float).reshape(-1, 2).cumsum(0) / 100
         if ((abs(p[:, 0] - lo0) * cos < km / 2 / KM_DERECE) & (abs(p[:, 1] - la0) < km / 2 / KM_DERECE)).any():
             print("DİKKAT: karede göl var, maskesi yazılmıyor")
-    maske("nehir", np.asarray(cizgi) / 255)
-    maske("nehir_basi", np.asarray(bas) / 255)
+    if nehir:
+        maske("nehir", np.asarray(cizgi) / 255)
+        maske("nehir_basi", np.asarray(bas) / 255)
+    # deniz: kıyı çizgisinin iki yanında ~20 m yükseklik farkında yumuşak geçiş
+    if z.min() <= 0:
+        maske("deniz", .5 - z / 20)
+        # dag: gürültünün maskesi; deniz seviyesine yakın ovada %2-3 gürültü sahte gölcükler açar
+        w = np.clip((z - 60) / 340, 0, 1)
+        maske("dag", w * w * (3 - 2 * w))
+        pay["deniz"] = round(float((z <= 0).mean()), 3)
 
     # --- kenar: içeride 1, son 4 km'de 0'a iner. Gaea sonucu kenarda atlasın kendi arazisine döner, çevreyle dikiş yeri kalmaz ---
     d = np.minimum.reduce([u + km / 2, km / 2 - u])
     d = np.minimum.outer(d, d) / 4
     d = np.clip(d, 0, 1)
-    maske("kenar", d * d * (3 - 2 * d))
+    d = d * d * (3 - 2 * d)
+    if z.min() <= 0:   # denizde de: 20 m derinlikten sonra atlasın kendi tabanına dönülür, çökelti denizi doldurup kıyıyı ötelemez
+        d = d * np.clip((z + 100) / 80, 0, 1)
+    maske("kenar", d)
 
     bilgi = {"ad": yer["ad"], "merkez": [lo0, la0], "km": km, "piksel": N, "metre_piksel": round(km * 1000 / N, 2), "siyah_m": yer["alt_m"], "beyaz_m": yer["ust_m"],
              "arazi_m": [round(float(z.min())), round(float(z.max()))], "gaea": {"Scale_m": km * 1000, "Height_m": yer["ust_m"] - yer["alt_m"]},

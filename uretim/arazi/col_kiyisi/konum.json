@@ -1,0 +1,29 @@
+{
+ "ad": "Çöl kıyısında dağ, Kızıl Basamaklar'ın batı kenarı",
+ "merkez": [
+  1.61,
+  23.08
+ ],
+ "km": 50,
+ "piksel": 1024,
+ "metre_piksel": 48.83,
+ "siyah_m": -200,
+ "beyaz_m": 2400,
+ "arazi_m": [
+  -200,
+  2196
+ ],
+ "gaea": {
+  "Scale_m": 50000,
+  "Height_m": 2600
+ },
+ "yon": "kuzey yukarıda",
+ "pay": {
+  "otlak": 0.045,
+  "yari_col": 0.745,
+  "sicak_col": 0.445,
+  "cali": 0.002,
+  "deniz": 0.129
+ },
+ "nehirler": []
+}

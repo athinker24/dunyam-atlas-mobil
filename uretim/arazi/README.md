@@ -11,6 +11,9 @@ Atlasta bir piksel yaklaşık 3,15 km: büyük biçim, bitki ve nehir atlastan, 
 python3 uretim/arazi/paket.py kaynak_sirasi     # yerler.json'daki yer; çıktı uretim/arazi/<yer>/
 ```
 
+İkinci yer 1 Ocak'ta dört aday arasından seçildi: **çöl kıyısında dağ** (`col_kiyisi`, 23,08°K 1,61°D; ötekiler Mor Sıradağları, buzlu fiyort, ada yayının
+volkanı). Paketi hazır, Gaea adımı sahibini bekliyor; farkları aşağıda, "İkinci yer".
+
 ## Paketteki dosyalar
 
 Hepsi 1024 × 1024, `renk.png` dışında 16 bit gri, kuzey yukarıda, 50 × 50 km (piksel 49 m). Kaynak haritanın pikseli zaten ~3 km
@@ -23,6 +26,8 @@ olduğu için daha büyüğü bilgi eklemez; Gaea içeri alırken büyütür.
 | `orman.png`, `otlak.png`, `tundra.png`, `yari_col.png`, `kar.png` | bitki maskeleri (beyaz: var) |
 | `renk.png` | atlasın o karedeki rengi, yalnız başvuru için |
 | `kenar.png` | içeride beyaz, son 4 km'de siyaha iner |
+| `deniz.png`, `dag.png` | yalnız kıyıdaki yerde: deniz; gürültünün ekleneceği dağlık kesim |
+| `sicak_col.png`, `cali.png` | karede varsa; olmayan bitkinin dosyası yazılmaz |
 | `konum.json` | merkez, ölçek, yükseklik aralığı, bitki payları |
 
 ## Gaea 3.0'da ilk kurulum
@@ -42,6 +47,16 @@ Detail Scale, Build Settings penceresinin yerinde Build Area var, elle çizilen 
 Okunabilen düğüm belgesi Gaea 2'nin ([docs.gaea.app](https://docs.gaea.app/)); sahibi Gaea 3.0'da kurdu, yalnız S-Rivers daha denenmedi.
 
 Yükseklik Gaea'da yeniden ölçeklenmemeli (çıkışa Autolevel, Normalize eklenmez), yoksa metreye geri çevrilemez.
+
+## İkinci yer: çöl kıyısında dağ
+
+`yukseklik.png`: siyah -200 m, beyaz 2.400 m (fark yine 2.600 m, Terrain Definition aynı kalır). Metre = -200 + değer × 2600; deniz seviyesi değeri 0,0769. Arazi 2.196 m'ye
+çıkar, karenin %19'u deniz, nehir yok (kuru vadiler). Atlasta kaya gnays ve granit (Kızıl Kalkan'ın kenarı): katmanlı değil, o yüzden Stratify gibi tabaka düğümü kullanılmaz.
+Gerçek Dünya'da benzeri Mısır'ın Kızıldeniz Dağları: yarık omzunda yükselmiş kalkan, kıyıda dar ova, denize inen kuru vadiler
+([Frontiers in Earth Science 2022](https://www.frontiersin.org/articles/10.3389/feart.2022.921521/full)).
+
+İlk kurulumdan iki fark: gürültü (3. adım) `dag.png` maskesiyle eklenir; `kenar.png` denizde de siyahtır, son Combine denizi ve kıyıyı atlastaki yerinde tutar.
+Deniz tabanı -200 m'de kesiktir (Gaea için, gerçek derinlik değil). Kıyı çizgisinin ayrıntısı atlasın ~3 km'lik pikselinden gelir, yakından bakışa uygun değildir.
 
 ## Renk ve Blender
 

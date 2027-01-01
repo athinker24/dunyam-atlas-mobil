@@ -1,3 +1,4 @@
 {
-  "kaynak_sirasi": {"ad": "Kaynak Sırası, çanağa bakan yamaç", "lon": -3.557, "lat": 44.24, "km": 50, "alt_m": 800, "ust_m": 3400, "manzara": {"ad": "Kaynak Sırası", "x_km": 22.66, "y_km": 20.68, "goz_m": 2.2, "rakim_m": 1676, "bakis": [292, 9], "gunes": [222, 48], "ay": 7}}
+  "kaynak_sirasi": {"ad": "Kaynak Sırası, çanağa bakan yamaç", "lon": -3.557, "lat": 44.24, "km": 50, "alt_m": 800, "ust_m": 3400, "manzara": {"ad": "Kaynak Sırası", "x_km": 22.66, "y_km": 20.68, "goz_m": 2.2, "rakim_m": 1676, "bakis": [292, 9], "gunes": [222, 48], "ay": 7}},
+  "col_kiyisi": {"ad": "Çöl kıyısında dağ, Kızıl Basamaklar'ın batı kenarı", "lon": 1.61, "lat": 23.08, "km": 50, "alt_m": -200, "ust_m": 2400}
 }
