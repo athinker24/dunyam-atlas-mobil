@@ -52,8 +52,8 @@ Yükseklik Gaea'da yeniden ölçeklenmemeli (çıkışa Autolevel, Normalize ekl
 
 `yukseklik.png`: siyah -200 m, beyaz 2.400 m (fark yine 2.600 m, Terrain Definition aynı kalır). Metre = -200 + değer × 2600; deniz seviyesi değeri 0,0769. Arazi 2.196 m'ye
 çıkar, karenin %19'u deniz, nehir yok (kuru vadiler). Atlasta kaya gnays ve granit (Kızıl Kalkan'ın kenarı): katmanlı değil, o yüzden Stratify gibi tabaka düğümü kullanılmaz.
-Gerçek Dünya'da benzeri Mısır'ın Kızıldeniz Dağları: yarık omzunda yükselmiş kalkan, kıyıda dar ova, denize inen kuru vadiler
-([Frontiers in Earth Science 2022](https://www.frontiersin.org/articles/10.3389/feart.2022.921521/full)).
+Gerçek Dünya'da benzeri Mısır'ın Kızıldeniz Dağları: yarık omzunda yükselmiş kalkan, kıyıda dar ova, denize inen kuru vadiler (1 Ocak web aramasının özetinden; makaleler
+tek tek okunmadı, Blender'da renk ve yüzey için örnek alınırken okunmalı).
 
 İlk kurulumdan iki fark: gürültü (3. adım) `dag.png` maskesiyle eklenir; `kenar.png` denizde de siyahtır, son Combine denizi ve kıyıyı atlastaki yerinde tutar.
 Deniz tabanı -200 m'de kesiktir (Gaea için, gerçek derinlik değil). Kıyı çizgisinin ayrıntısı atlasın ~3 km'lik pikselinden gelir, yakından bakışa uygun değildir.
