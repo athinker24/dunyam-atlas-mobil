@@ -2119,3 +2119,6 @@ Maddeler taşındığı gün olduğu gibi; hepsi main'de.
   önceden başlar, bugün insanın çağı (sahibi: "Onaylıyorum, tarihleri kaydır ve insanı haritaya koy"). İnsanın yoğunluk haritası, sayfası ve
   geçmişi; on halk haritada numarayla, her birinin sulu boya çizimi ve künyesi (sahibi: "Onaylıyorum, dala ekle"). Dal beklerken main'e
   giren açılış ve kaydırma işleriyle birleştirildi, insan katmanı aynı yükleme yolunu kullanıyor. `uretim/insan/README.md`.
+- **On birinci halk** (1 Ocak, dal `on-birinci-halk`, aynı gün main'e alındı): sahibi 8 ile 10 arasındaki büyük nehir havzasını işaretledi ("Şu kısmı çok mu göz ardı
+  ediyoruz sanki?"). Merkez havzadaki nüfusun ağırlık noktası (9,5° B 45,5° K); 85 bin kişi, 8 175'ten 130'a, 10 195'ten 160'a iner. Dayanağı
+  tür reposunda `tarim-07-havza-denetimi.md`, görünüşü `insan-51-halklar.md`.
