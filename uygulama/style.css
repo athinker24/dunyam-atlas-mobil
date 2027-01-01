@@ -582,7 +582,7 @@ button.dugme{font:inherit;font-size:13px;color:#f1ece2;background:rgba(255,255,2
 .hv-b+.hv-yz{margin-top:0}
 .hv-yz+.hv-g{margin-top:10px}
 body.goc #hud-olcek,body.goc #hud-ad::after{display:none}
-/* insanın on halkı (insan.js, 28 Aralık): haritadaki numaralar (app.js halkCiz) ve sayfaları */
+/* insanın on bir halkı (insan.js, 28 Aralık): haritadaki numaralar (app.js halkCiz) ve sayfaları */
 #halklar{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #halklar b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#0c1822;font:700 14px var(--sans);box-shadow:0 0 0 2px #0c1822,0 3px 10px rgba(0,0,0,.4);will-change:transform}
 .hv-res.hl{aspect-ratio:3/4}

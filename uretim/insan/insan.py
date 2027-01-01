@@ -7,7 +7,7 @@ Hesap burada değil, sahibin `goc-ve-evrim-simulasyonu` reposunda (`insan-46-ins
 `--kaynak` onu `kaynak.npz` ve `kaynak.json`'a alır; bu ikisi repoda olduğu için betik tek başına koşar. Çıktı:
 - `data/insan.png`: 100 km²'ye düşen kişi, sınıflı ve paletli (`hayvan.png` ile aynı kesit ve kıyı)
 - `data/insan_veri.png`: R yoğunluk × 10 (3 kişiden sonra tam sayıya yuvarlı), G boş yerin nedeni (NEDEN); balon ve kart okur
-- `data/insan.json`: sınıflar, toplamlar, insan sayfasının künyesi, geçmişi ve on halk (halk.py)
+- `data/insan.json`: sınıflar, toplamlar, insan sayfasının künyesi, geçmişi ve on bir halk (halk.py)
 """
 import argparse, json, os, sys
 import numpy as np

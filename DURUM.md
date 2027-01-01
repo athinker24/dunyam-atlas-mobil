@@ -29,6 +29,8 @@ Son güncelleme: 31 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
 - **İnsan** (28 Aralık; 31 Aralık'ta yayına alındı, dal `insan-cagi`; sahibi: "main'e al"): bugünkü yeri ve yoğunluğu, sayfası, geçmişi; on halk
   haritada numarayla, her birinin çizimi ve sayfası. Hesap `goc-ve-evrim-simulasyonu` reposunda; atlas değişirse "yeri eski" yazar.
   `uretim/insan/README.md`. Denenmedi: gerçek telefon.
+- **On birinci halk: Nehir ağzı** (1 Ocak, dal `on-birinci-halk`, yayında değil; sahibi: "Onaylıyorum, on birinci halkı ekle"): haritada 11 numara,
+  çizimi ve sayfası. 8 ile 10'un nüfusu azaldı, çünkü herkes en yakın merkeze sayılır. `sw.js` `AD` v52, test 150/150 (yerelde).
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yer adları, en yakından uzağa
   fotoğraflar. Keskin görüntü sahibin kendi Esri anahtarıyla; anahtar telefonda durur, her adreste ayrı girilir, en çok bir yıl geçerli.
   `gercek/README.md` → "Buradan bak".
