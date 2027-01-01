@@ -1345,21 +1345,11 @@ function baslat(J, resimler){
       olcCiz(); if(tut && tutAcik) tut.ciz();
       parcacik.gorunumDegisti();   // once: kaplama parcacik acikken akis cizgisi cizmesin
       kaplamaCiz();
-      cerceveDegisti(); halkCiz();
+      cerceveDegisti();
     } else if(ayrSeritGerek()){ if(ayrSerit()){ haritaCiz(); if(ince && secN) buyutecCiz(secN); } }
     parcacik.adim();
     requestAnimationFrame(kare);
   }
-
-  /* insanın on iki halkı: İnsan haritasında numaralar. Dokunuşu harita yakalar (birak → halkAl), kaydırma ve yakınlaştırma
-     numaranın üstünden de başlar; numaraya dokununca halkın sayfası açılır. */
-  // Numaralar yalnız Kişi ve Halklar'da; ilk tarım yerinin adı dokununca balonda (sahibi, 1 Ocak: etiket sürekli durmaz).
-  const halkEl = $("#halklar"), halkVar = () => insanMod() && IN.HL.length > 0 && /^(kisi|halk)$/.test(insanOku()) && !olc && !tutAcik && !goc;
-  function halkCiz(){ const v = halkVar(); halkEl.hidden = !v; if(!v) return;
-    if(!halkEl.firstChild) halkEl.innerHTML = IN.HL.map(h => `<b>${h.n}</b>`).join("");
-    IN.HL.forEach((h, i) => { halkEl.children[i].style.transform = `translate3d(${ekranX(h.m[0]).toFixed(1)}px,${ekranY(h.m[1]).toFixed(1)}px,0)`; }); }
-  function halkAl(q){ if(!halkVar()) return null; let en = null, ed = 22;
-    for(const h of IN.HL){ const d = Math.hypot(ekranX(h.m[0]) - q.x, ekranY(h.m[1]) - q.y); if(d < ed){ ed = d; en = h; } } return en; }
 
   // Dolasim kaplamasi (akis cizgileri) her karede bastan kurulup boyaniyordu;
   // Dolasim'da surukleme Iklim'in ~5 kati surdu (yazilim GPU'lu test
@@ -2132,8 +2122,10 @@ function baslat(J, resimler){
       return x < 0 || y < 0 || x >= im.naturalWidth || y >= im.naturalHeight ? null : pikselOku(im, x, y); }}, resimler.ilkTarimJ) : null;
   const insanMod = () => !!IN && katman === "arazi" && ayar.araziMod === "insan";
   // insanın dört görünümü (1 Ocak): kişi yoğunluğu, halkların yurdu, ilk tarım, orman kaybı; son üçünün haritası ilk açılışta yüklenir
-  const INSAN_GOR = [["kisi", "Kişi"], ["halk", "Halklar"], ["tarim", "İlk tarım"], ["orman", "Orman kaybı"]], inIm = {};
+  const INSAN_GOR = [["kisi", "Nüfus"], ["halk", "Halklar"], ["tarim", "İlk tarım"], ["orman", "Orman", "Orman kaybı"]], inIm = {};
   const insanOku = () => IN && IN.T && IN.T[ayar.insanOku] ? ayar.insanOku : "kisi", insanSinif = () => insanOku() === "kisi" ? INJ.siniflar : IN.T[insanOku()];
+  const insanAd = () => { const g = INSAN_GOR.find(([k]) => k === insanOku()); return g[2] || g[1]; };
+  const insanSira = g => { const l = Object.entries(insanSinif()); return g === "tarim" ? [l[0], ...l.slice(1).reverse()] : l; };   // şeritte hep koyudan açığa
   function insanRes(ad){ if(ad === "kisi") return resimler.insan; if(!(ad in inIm)){ inIm[ad] = null; resimYukle(`data/insan_${ad}.png`, false).then(im => { inIm[ad] = im; ciz(); }).catch(() => { delete inIm[ad]; }); } return inIm[ad]; }
   const hayvanSayi = () => !!HV && ayar.hayvanOku !== "topluluk";
   const hayvanRes = () => hayvanSayi() ? resimler.hayvanTur : HY, hayvanAnahtar = () => hayvanSayi() ? "hayvan|s" : "hayvan|t";
@@ -2578,7 +2570,7 @@ function baslat(J, resimler){
     {g:"yasam", t:"Toprak", ad:"Toprak", k:"arazi", am:"toprak", var:!!TP, not:"İklime ve araziye göre WRB toprak türleri."},
     {g:"yasam", t:"Tarım", ad:"Tarım", k:"arazi", am:"tarim", var:!!TR, not:"16-17. yüzyıl tarımıyla en uygun ekin (22 ekin) ya da verimlilik puanı; ısı, su, ıslaklık, toprak ve araziden."},
     {g:"yasam", t:"Hayvan", ad:"Hayvanlar", k:"arazi", am:"hayvan", var:!!HY, not:"Bu dünya için tasarlanan hayvanlardan aynı yerde kaçı yaşıyor; ya da hayvan toplulukları."},
-    {g:"insan", t:"İnsan", ad:"İnsan", k:"arazi", am:"insan", var:!!IN, not:"Tarımdan önce insanın yaşadığı yerler, on iki halkın yurdu, ilk tarım yerleri ve yayılması, açılan orman (2.000 yıl öncesine kadar)."},
+    {g:"insan", t:"İnsan", ad:"İnsan", k:"arazi", am:"insan", var:!!IN, not:""},
     {g:"insan", t:"Ulaşım", ad:"Ulaşım", k:"arazi", am:"ulasim", var:!!ULJ, not:"Yolsuz arazide yaya, atlı, yük kervanı, nehir teknesi ve yelkenliyle yolculuk süresi, aya göre: koyduğunuz noktalar arasında en hızlı rota, geçilebilirlik ve doğal koridorlar. Hızlar gerçek Dünya'da ayarlı (yelkenli CLIWOC seyir defterleriyle)."},
   ].filter(c => c.var !== false);
   const simdiki = () => KATMANLAR.find(c => c.k === katman && (!c.am || c.am === (ayar.araziMod || "yukseklik"))) || KATMANLAR[0];
@@ -2748,8 +2740,8 @@ function baslat(J, resimler){
   const SIC_AD = {ort: "", gunduz: "gündüz · ", gece: "gece · "};
   function hudYaz(){
     if(goc){ $("#hud-ad").textContent = goc.V.t.ad; $("#hud-alt").textContent = goc.V.zaman(goc.f); return; }
-    const c = simdiki(), m = ayar.araziMod, ha = $("#hud-ad");
-    if(ha.textContent !== c.ad){ ha.textContent = c.ad; const hk = $("#hud-katman"); hk.classList.remove("yeni"); void hk.offsetWidth; hk.classList.add("yeni"); }
+    const c = simdiki(), m = ayar.araziMod, ha = $("#hud-ad"), ad = insanMod() ? insanAd() : c.ad;
+    if(ha.textContent !== ad){ ha.textContent = ad; const hk = $("#hud-katman"); hk.classList.remove("yeni"); void hk.offsetWidth; hk.classList.add("yeni"); }
     const ay = donem < 0 ? null : AYLAR[donem];
     $("#hud-alt").textContent = {
       iklim: izole ? `yalnız ${izole} · ${D.KNAME[izole] || ""}` : "Köppen-Geiger",
@@ -2763,8 +2755,8 @@ function baslat(J, resimler){
         : m === "ulasim" && ULJ ? ULJ.kurallar.arac_ad[ulArac()].replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + AYLAR[ulAy()].toLocaleLowerCase("tr-TR") + " · " + ({sure: ulNok.length ? `${ulNok.length} nokta` : "başlangıç için dokunun", gecis: "günlük yol", koridor: "yaya, yıl boyu"})[ulGor()]
         : m === "tehlike" && TH ? (thMod() === "birlesik" ? "en yüksek tehlike · renk türü, ton sınıfı" : TH.tehlikeler[thMod()].ad.toLocaleLowerCase("tr-TR") + (thMod() === "yatak" ? " · nehir boyunca" : " · çok düşükten çok yükseğe"))
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
-        : m === "hayvan" ? (hayvanSayi() ? "bugün aynı yerde kaç tür yaşıyor" : "topluluklar") : m === "insan" ? ({kisi: "tarımdan önce 100 km²'de kaç kişi yaşıyordu", halk: "on iki halkın yurdu", tarim: "tarım kaç yıl önce başladı", orman: "2.000 yıl önce ormanın açılan payı"})[insanOku()] : "metre"}[katman];
-    { const iz = katIzAktif(); if(iz) $("#hud-alt").textContent = "yalnız " + (iz.t.kisa || iz.t.ad).replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + $("#hud-alt").textContent; }
+        : m === "hayvan" ? (hayvanSayi() ? "bugün aynı yerde kaç tür yaşıyor" : "topluluklar") : m === "insan" ? ({kisi: "100 km²'de kişi, tarımdan önce", halk: "on iki halkın yurdu", tarim: "kaç yıl önce başladı", orman: "açılan pay, 2.000 yıl önce"})[insanOku()] : "metre"}[katman];
+    { const iz = katIzAktif(); if(iz) $("#hud-alt").textContent = "yalnız " + (iz.t.kisa || iz.t.ad).replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + (iz.mod === "insan|halk" ? "" : " · " + $("#hud-alt").textContent); }
     // küçük lejant: sürekli ölçekte şerit ve iki uç, sınıflıda en geniş sınıfların payı kadar dilimler
     const sr = $("#hud-olcek i"), sol = $("#hud-olcek .sol"), sag = $("#hud-olcek .sag");
     let serit = "", u0 = "", u1 = "";
@@ -2795,8 +2787,7 @@ function baslat(J, resimler){
     else if(katman === "arazi" && m === "toprak" && TPJ){ const [s, b] = pay(TPJ.topraklar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ && !hayvanSayi()){ const [s, b] = pay(HYJ.topluluklar); serit = s; u0 = b.kisa || b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ){ serit = kucukSerit(Object.values(HV.J.sayi).map(z => `rgb(${z.renk.join(",")})`)); u0 = "hiç"; u1 = "14+"; }
-    else if(insanMod() && insanOku() !== "kisi"){ const g = insanOku(); serit = kucukSerit(Object.values(insanSinif()).slice(g === "halk" ? 0 : g === "tarim" ? 2 : 1).map(z => `rgb(${z.renk.join(",")})`)); [u0, u1] = {halk: ["1", "12"], tarim: ["8.600", "2.000 yıl"], orman: ["%0", "%15"]}[g]; }
-    else if(insanMod()){ serit = KSERIT.insan; u0 = "yok"; u1 = "15+ kişi"; }
+    else if(insanMod()){ const g = insanOku(); if(g !== "halk") serit = kucukSerit(insanSira(g).slice(1).map(([, z]) => `rgb(${z.renk.join(",")})`)); [u0, u1] = {kisi: ["seyrek", "15 ve üstü"], halk: ["", ""], tarim: ["2.000", "8.600 yıl"], orman: ["%0", "%15"]}[g]; }
     else if(katman === "arazi" && m === "tarim" && TRJ && trSis()){ const [s, b] = pay(TRJ.sistemler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "tarim" && TRJ && trEkin()){ const yag = ayar.tarimSu === "yagmur" && resimler.tarimYagmur, pk = yag ? "pay_yagmur" : "pay";
       const l = TRJ.ekinler.filter(e => e[pk] > 0).sort((a, b) => b[pk] - a[pk]), t = l.reduce((s, e) => s + e[pk], 0);
@@ -3011,9 +3002,11 @@ function baslat(J, resimler){
       el.innerHTML = araziSec + sec + (!zen ? lejantAile(HYJ.topluluklar, LEJ_AILE.hayvan) : `<div class="bk-not">` + Object.entries(HV.J.sayi).map(([k, c]) =>
         `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("") + `</div>`) + (HV ? HV.eskiNot() : "") + hep;
       return; }
-    if(insanMod()){ const g = insanOku(), sec = IN.T ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="İnsan okuması">` + INSAN_GOR.map(([k, t]) => `<button role="radio" data-insanoku="${k}" aria-checked="${g === k}">${t}</button>`).join("") + `</div></div>` : "";
-      el.innerHTML = araziSec + sec + `<div class="bk-not">` + Object.entries(insanSinif()).map(([k, c]) => `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("")
-        + `</div><p class="hv-not">${{kisi: "Tarımdan önce 100 km²'ye düşen kişi", halk: "Renk en yakın halk merkezini gösterir; aralarında keskin sınır yok", tarim: "Kaç yıl önce tarla ya da sürüyle geçinmeye başlandı", orman: "2.000 yıl önce tarla ve otlağa açılan orman"}[g]}; yüzdeler karanın payı.</p>` + (g === "kisi" ? IN.eskiNot() : IN.eskiT()) + `<button class="hv-dm ince" data-hv="insan">İnsan sayfası</button>` + (IN.T ? `<button class="hv-dm ince" data-hv="ilktarim">İlk tarım sayfası</button>` : ""); return; }
+    // İnsan (1 Ocak, baştan): görünüm seçici, tek şerit ve tek düğme; halklarda şerit yerine resimler. Renkler koyudan açığa tek ton.
+    if(insanMod()){ const g = insanOku(), sec = IN.T ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="İnsan görünümü">` + INSAN_GOR.map(([k, t]) => `<button role="radio" data-insanoku="${k}" aria-checked="${g === k}">${t}</button>`).join("") + `</div></div>` : "";
+      const dg = {kisi: ["insan", "İnsan sayfası"], tarim: ["ilktarim", "İlk tarım sayfası"], orman: ["orman", "Orman sayfası"]}[g];
+      el.innerHTML = araziSec + sec + (g === "halk" ? `<div class="bk-not in-h">${IN.halklar(IN.HL)}</div>` : `<div class="bk-not in-s">` + insanSira(g).map(([k, c]) => `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.et || {1: "yok"}[k] || c.ad}</span>`).join("") + `</div>`)
+        + (g === "kisi" ? IN.eskiNot() : IN.eskiT()) + (dg ? `<button class="hv-dm ince" data-hv="${dg[0]}">${dg[1]}</button>` : ""); return; }
     if(katman==="arazi" && ULJ && ayar.araziMod==="ulasim"){
       const K = ULJ.kurallar, g = ulGor(), ar = ulArac(), ay = ulAy();
       const grp = (ad, l, ozn) => `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="${ad}">` + l.map(([k, t, on]) => `<button role="radio" ${ozn}="${k}" aria-checked="${on}">${t}</button>`).join("") + `</div></div>`;
@@ -3148,8 +3141,8 @@ function baslat(J, resimler){
   $("#aciklama").addEventListener("click", e => {
     const z = e.target.closest("[data-zemin]"), p = e.target.closest("#parcacik-ac"), sm = e.target.closest("[data-sicmod]"), am = e.target.closest("[data-arazimod]"), ts = e.target.closest("[data-tarimsu]"), hm = e.target.closest("[data-hayvanoku]");
     if(e.target.closest("[data-hvdizin]")) return hvAc("*");
-    if(e.target.closest("[data-hv=insan]")) return hvAc("insan"); if(e.target.closest("[data-hv=ilktarim]")) return hvAc("ilktarim");
-    const io = e.target.closest("[data-insanoku]"); if(io){ ayar.insanOku = io.dataset.insanoku; ayarYaz(); katmanSec("arazi"); }
+    const hi = e.target.closest("[data-hv]"); if(hi && /^(insan|ilktarim|orman)$|^halk-/.test(hi.dataset.hv)) return hvAc(hi.dataset.hv);
+    const io = e.target.closest("[data-insanoku]"); if(io){ ayar.insanOku = io.dataset.insanoku; katIz = null; ayarYaz(); katmanSec("arazi"); }
     if(hm){ ayar.hayvanOku = hm.dataset.hayvanoku; ayarYaz(); katmanSec("arazi"); }
     const bm = e.target.closest("[data-bitkimod]");
     if(bm){ ayar.bitkiMod = bm.dataset.bitkimod; ayarYaz(); katmanSec("arazi"); }
@@ -3202,7 +3195,7 @@ function baslat(J, resimler){
 
   const katmanLevha = $("#katman-levha");
   function katmanLevhaYaz(){ const c = simdiki();
-    $("#kl-baslik").textContent = c.ad; $("#kl-not").textContent = c.not || "";
+    $("#kl-baslik").textContent = insanMod() ? insanAd() : c.ad; $("#kl-not").textContent = c.not || "";
     aciklamaYaz();
     const sl = $("#sinif-listesi"); sl.hidden = katman !== "iklim"; if(katman === "iklim") listeYaz(); }
   $("#hud-katman").addEventListener("click", () => { if(goc) return; if(!katmanLevha.hidden) return levhaKapat(katmanLevha); katmanLevhaYaz(); levhaAc(katmanLevha); });
@@ -3455,7 +3448,7 @@ function baslat(J, resimler){
   document.addEventListener("click", e => { if(!e.target.closest("[data-ulbasla]") || !secN) return; ulBasla(secN); });
 
   /* --- seçim --- */
-  function sec_(i, n){ sec = i; secN = n; cagriYaz(true); if(dDurak){ hvYol = []; detayYaz(); detayIc.classList.remove("tazele"); void detayIc.offsetWidth; detayIc.classList.add("tazele"); } gecmisIt(); ciz(); }
+  function sec_(i, n){ sec = i; insanTam = null; if(katIz && katIz.mod === "insan|halk"){ katIz = null; hudYaz(); } secN = n; cagriYaz(true); if(dDurak){ hvYol = []; detayYaz(); detayIc.classList.remove("tazele"); void detayIc.offsetWidth; detayIc.classList.add("tazele"); } gecmisIt(); ciz(); }
   function secimYenile(){ if(sec === null) return; cagriYaz(); if(!dDurak || hvYol.length) return;
     const kalan = sakin - performance.now(); clearTimeout(yenileZ);   // levha kayarken yeniden yazılmaz, sonuna bırakılır
     if(kalan > 0) yenileZ = setTimeout(secimYenile, kalan + 20); else detayYaz(); }
@@ -3595,13 +3588,13 @@ function baslat(J, resimler){
       + `Yağış ${virgul(((B[2]-B[0])/W).toFixed(2))} derecelik iklim hücresinin değeridir.`;
     return `<header class="d-bas"><i style="background:${KPAL[ad]||"#888"}"></i><div><h3>${D.KNAME[ad]||"Kara"}</h3>`
       + `<p><b>${ad||""}</b> ${bin(zI)} m · ${konum}</p></div></header>`
-      + (HV && ayar.araziMod === "hayvan" && katman === "arazi" ? HV.yer({lon, lat}) : "") + (insanMod() ? insanOku() === "kisi" ? IN.yer({lon, lat}) : IN.yerT({lon, lat}) : "") + `<p class="d-cumle">${iklimCumlesi(T, P)}</p>` + (KREF[ad] ? `<p class="d-ref">Dünya'da benzeri: ${KREF[ad]}.</p>` : "")
+      + (HV && ayar.araziMod === "hayvan" && katman === "arazi" ? HV.yer({lon, lat}) : "") + `<p class="d-cumle">${iklimCumlesi(T, P)}</p>` + (KREF[ad] ? `<p class="d-ref">Dünya'da benzeri: ${KREF[ad]}.</p>` : "")
       + kutular(sayi)
       + bol("İklim", klimKutu(klimV = {T, P, gun, kar: K1.kar.map(a=>a[0]), ortuAy: K1.ortuAy[0]}, klimAy = donem) + karSatiri(K1, 0) + gunSatiri(gun))
       + bol("Yeryüzü", gorunumSatiri(lon, lat) + kalem("Yükseklik", `${bin(zI)} m`) + tektSatiri(lon, lat) + kayaSatiri(lon, lat) + madenSatiri(lon, lat))
       + bol("Doğal tehlikeler", tehlikeSatirlari(lon, lat))
       + bol("Ulaşım", ulasimModu() ? ulasimSatirlari(lon, lat) : "")
-      + bol("Yaşam", bitkiSatiri(lon, lat) + toprakSatiri(lon, lat) + tarimSatiri(lon, lat) + hayvanSatiri(lon, lat) + (IN && !insanMod() ? IN.satir({lon, lat}) : ""))
+      + bol("Yaşam", bitkiSatiri(lon, lat) + toprakSatiri(lon, lat) + tarimSatiri(lon, lat) + hayvanSatiri(lon, lat) + (IN ? IN.satir({lon, lat}) : ""))
       + bol("Su", suSatiri(lon, lat))
       + `<p class="d-not">${notlar}</p>`;
   }
@@ -3694,16 +3687,18 @@ function baslat(J, resimler){
   function dKonum(y, anim){ dY = y; detay.style.transition = anim ? "" : "none"; detay.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; }
   // hayvan sayfaları (hayvan.js) ayrıntı levhasında üst üste açılır: "*" bütün hayvanlar, yoksa türün kimliği
   let hvYol = [];
-  function hvYaz(){ const s = hvYol[hvYol.length-1]; $("#detay-olc").hidden = !!s; if(!s) return false; hazirK = null; detayIc.innerHTML = s.ad === "*" ? HV.dizin() : s.ad === "insan" ? IN.sayfa() : s.ad === "ilktarim" ? IN.tarimSayfa() : /^merkez-/.test(s.ad) ? IN.merkezSayfa(s.ad.slice(7)) : /^halk-/.test(s.ad) ? IN.halk(+s.ad.slice(5)) : HV.tur(s.ad);
+  function hvYaz(){ const s = hvYol[hvYol.length-1]; $("#detay-olc").hidden = !!s; if(!s) return false; hazirK = null; detayIc.innerHTML = s.ad === "*" ? HV.dizin() : s.ad === "insan" ? IN.sayfa() : s.ad === "ilktarim" ? IN.tarimSayfa() : s.ad === "orman" ? IN.ormanSayfa() : /^merkez-/.test(s.ad) ? IN.merkezSayfa(s.ad.slice(7)) : /^halk-/.test(s.ad) ? IN.halk(+s.ad.slice(5)) : HV.tur(s.ad);
     if(s.ara || s.suz){ $("#hv-ara").value = s.ara || ""; if(s.suz) for(const b of detayIc.querySelectorAll("[data-hvsuz]")) b.setAttribute("aria-checked", String(b.dataset.hvsuz === s.suz)); HV.suz(detayIc); }
-    if(s.ad !== "*" && !/^(insan|ilktarim)$|^(halk|merkez)-/.test(s.ad)) HV.kucukHarita(detayIc, s.ad); detayIc.scrollTop = s.ust || 0; return true; }
+    if(s.ad !== "*" && !/^(insan|ilktarim|orman)$|^(halk|merkez)-/.test(s.ad)) HV.kucukHarita(detayIc, s.ad); detayIc.scrollTop = s.ust || 0; return true; }
   let hvUst = 0;
   const hvSakla = () => { const s = hvYol[hvYol.length-1], a = $("#hv-ara"); if(!s) hvUst = detayIc.scrollTop; else { s.ust = detayIc.scrollTop; if(a){ s.ara = a.value; s.suz = detayIc.querySelector('[data-hvsuz][aria-checked="true"]').dataset.hvsuz; } } };
   function hvAc(ad){ const l = acikLevha(); if(l) levhaKapat(l, false);
     if(dDurak) hvSakla(); hvYol.push({ad}); const yeni = !dDurak; if(yeni){ detayGoster(); if(!yanEkran()) dKonum(detay.offsetHeight + 40, false); }
     hvYaz(); if(yeni){ detay.getBoundingClientRect(); sakin = performance.now() + KAYMA; } detayDurak("tam"); cagriYerlestir(); gecmisIt(); }
   function hvGeri(){ hvYol.pop(); if(hvYol.length) hvYaz(); else if(sec === null) detayKapat(); else { detayYaz(); detayIc.scrollTop = hvUst; } }
-  function detayYaz(){ if(hvYaz()) return; hazirK = hazirAnahtar(); const ust = detayIc.scrollTop;
+  let insanTam = null;   // İnsan haritasında "İklim ve arazi" istenen yer (sec): orada olağan kart
+  function detayYaz(){ if(hvYaz()) return; hazirK = hazirAnahtar(); const ust = detayIc.scrollTop, ik = insanMod() && IN.T && D.land[sec] && insanTam !== sec ? IN.kart(secN || hucreMerkez(sec)) : "";
+    $("#detay-olc").hidden = !!ik; if(ik){ detayIc.innerHTML = ik; detayIc.scrollTop = ust; return; }
     detayIc.innerHTML = D.land[sec] ? karaDetay() : denizDetay();
     (detayIc.querySelector(".hv-yer") || detayIc.querySelector(".d-bas")).insertAdjacentHTML("afterend", `<button class="gok-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Buradan göğe bak<small>üç ay, gece ve gündüz</small></button><button class="gok-buradan tut-buradan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.6" cy="10.6" r="6"/></svg>Tutulma yolları<small>gölge haritada</small></button>`);
     detayIc.scrollTop = ust; }
@@ -3718,7 +3713,7 @@ function baslat(J, resimler){
     const yeni = !dDurak; detayGoster();
     if(yeni && !yanEkran()) dKonum(detay.offsetHeight + 40, false);
     if(!yeni || hazirK !== hazirAnahtar()) detayYaz();
-    if(yeni){ $("#detay-olc").hidden = false; detay.getBoundingClientRect(); sakin = performance.now() + KAYMA; }
+    if(yeni){ detay.getBoundingClientRect(); sakin = performance.now() + KAYMA; }
     detayDurak("yari"); cagriYerlestir(); noktayiGoster(yeni ? KAYMA : 220); gecmisIt(); }
   function detayKapat(anim = true){ if(!dDurak) return; dDurak = null; hvYol = []; delete detay.dataset.durak;
     if(yanEkran() || !anim) detayGizle(); else { dKonum(detay.offsetHeight + 40, true); sakin = performance.now() + KAYMA; setTimeout(() => { if(!dDurak) detayGizle(); }, KAYMA); }
@@ -4016,7 +4011,6 @@ function baslat(J, resimler){
         // çift dokunma: ilk dokunuşun seçimi geri alınır, nokta etrafında yakınlaşır
         const o = sonDokun.once; sec = o.sec; secN = o.secN; secimYenile(); if(sec === null) cagri.hidden = true;
         yakinlasGecis(q.x, q.y, 2); sonDokun = null; }
-      else if(halkAl(q)){ const h = halkAl(q); sonDokun = null; if(!dDurak && sec !== null) secimKapat(); hvAc("halk-" + h.n); }   // kart kapalıysa seçim kalkar: geri haritaya döner
       else { sonDokun = {...q, t:now, once:{sec, secN}};
         const n = noktaAl(q.x, q.y), i = hucreAl(n);
         if(goc) ; else if(tutAcik) tut.nokta(n); else if(i === null) secimKapat(); else { sec_(i, n); if(dDurak) noktayiGoster(); } } }
@@ -4069,16 +4063,18 @@ function baslat(J, resimler){
   const gocKart = $("#goc-kart"); let gocZ = null;
   detayIc.addEventListener("click", e => { if(!HV) return; const g = e.target.closest("[data-hvgoc]"), h = e.target.closest("[data-hv]"), z = e.target.closest("[data-hvsuz]"), r = e.target.closest("[data-hvgor]");
     if(r) return HV.gorsel(r);
+    if(e.target.closest("[data-insantam]")){ insanTam = sec; detayYaz(); detayIc.scrollTop = 0; return; }
     const ih = e.target.closest("[data-insanharita]");
     if(ih){ ayar.araziMod = "insan"; const q = ih.dataset.insanharita; ayar.insanOku = /^\d/.test(q) ? "halk" : /^merkez-/.test(q) ? "tarim" : q || "kisi"; if(sec !== null) secimKapat(); if(dDurak) detayKapat(); katmanSec("arazi");
       // bir halkın sayfasından: numarası görünen alanın ortasına gelir
       const h = /^merkez-/.test(q) ? IN.T.merkezler.find(x => x.id === q.slice(7)) : IN.HL.find(x => String(x.n) === q); if(h){ const g = gorunen(), o = Math.max(olcek, sigOlcek*2); gec(g.w/2 - (h.m[0]-B[0])/(B[2]-B[0])*W*o, (g.ust + g.alt)/2 - (B[3]-h.m[1])/(B[3]-B[1])*H*o, o);
-        if(h.id) sec_(Math.floor((B[3]-h.m[1])/(B[3]-B[1])*H)*W + Math.floor((h.m[0]-B[0])/(B[2]-B[0])*W), {lon: h.m[0], lat: h.m[1]}); }   // merkez: adı balonda
+        if(!h.id){ katIz = {mod: "insan|halk", k: q}; katmanSec("arazi"); }   // halk: yalnız yurdu renkli
+        else sec_(Math.floor((B[3]-h.m[1])/(B[3]-B[1])*H)*W + Math.floor((h.m[0]-B[0])/(B[2]-B[0])*W), {lon: h.m[0], lat: h.m[1]}); }   // merkez: adı balonda
       return; }
     if(g) gocAc(g.dataset.hvgoc, g.dataset.hvf); else if(h) hvAc(h.dataset.hv); else if(e.target.closest("[data-hvgeri]")) hvGeri();
     else if(z){ for(const b of detayIc.querySelectorAll("[data-hvsuz]")) b.setAttribute("aria-checked", String(b === z)); HV.suz(detayIc); } });
   detayIc.addEventListener("input", e => { if(e.target.id === "hv-ara") HV.suz(detayIc); });
-  detayIc.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.matches("figure[data-hv], li[data-hvgoc]")) e.target.click(); });
+  detayIc.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.matches("figure[data-hv], header[data-hv], li[data-hvgoc]")) e.target.click(); });
   async function gocAc(id, f){ if(!G) return bildir("Bu cihazda göç haritası çizilemiyor.");
     let V; try { V = await HV.goc(id); } catch(e){ console.error(e); return bildir("Göç verisi okunamadı. İlk açılışta internet gerekir."); }
     const once = {k: katman, d: donem, am: ayar.araziMod, yol: hvYol.map(s => ({...s})), sec, secN};

@@ -21,14 +21,17 @@ from iz import iz  # noqa: E402
 from halk import HALK  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
-YURT = [(214, 120, 170), (226, 142, 62), (232, 200, 74), (70, 168, 110), (160, 116, 84), (206, 76, 70), (184, 150, 40), (86, 176, 178), (150, 164, 214), (138, 184, 70), (58, 116, 190), (198, 104, 120)]
+# Üç renk yeter: komşu iki halk hiç aynı renkte değil (main sınar). Aynı renkliler son basamakta bir ayrılır: süzgeç halkı renginden tanıyor.
+UC = [(187, 163, 111), (75, 122, 156), (141, 79, 85)]
+GRUP = [0, 1, 2, 0, 0, 1, 1, 0, 1, 0, 2, 2]      # halk 1..12
+YURT = [tuple(v + (GRUP[:i].count(g) if k == 2 else 0) for k, v in enumerate(UC[g])) for i, g in enumerate(GRUP)]
 # merkez: ad, ekinleri. Yıl ve sayılar kaynaktan
 MERKEZ = {"KB": ("Buğday", "Buğday, arpa, çavdar, yulaf"), "GB": ("Mısır", "Mısır, manyok"), "GO": ("Çeltik", "Çeltik, yam, tatlı patates"),
           "GD": ("Sorgum", "Sorgum, patates"), "KD": ("Kum darısı", "Kum darısı")}
 # sınıf: en geç varış (yıl önce), ad, renk
-TARIM = [(None, "Avcı toplayıcı", (58, 62, 72)), (None, "İlk tarım yeri", (255, 246, 170)), (7000, "7.000'den önce", (122, 28, 40)), (6000, "7.000 ile 6.000", (172, 50, 42)),
-         (5000, "6.000 ile 5.000", (208, 88, 44)), (4000, "5.000 ile 4.000", (226, 134, 60)), (3000, "4.000 ile 3.000", (190, 160, 92)), (2000, "3.000 ile 2.000", (126, 150, 120))]
-ORMAN = [(None, "Orman değil", (66, 64, 60)), (0, "%1'den az", (24, 84, 52)), (1, "%1 ile 5", (116, 150, 62)), (5, "%5 ile 10", (222, 176, 70)), (10, "%10 ile 15", (206, 88, 48))]
+TARIM = [(None, "Avcı toplayıcı", (44, 46, 54), "yok"), (None, "İlk tarım yeri", (250, 243, 205), "ilk yerler"), (6000, "6.000 yıldan önce", (219, 173, 63), "6+ bin"),
+         (4000, "6.000 ile 4.000 yıl önce", (155, 119, 46), "6 ile 4 bin"), (2000, "4.000 ile 2.000 yıl önce", (94, 73, 37), "4 ile 2 bin")]
+ORMAN = [(None, "Orman değil", (44, 46, 54), "orman değil"), (0, "%1'den az", (36, 83, 51), "%1'den az"), (1, "%1 ile 10", (102, 149, 85), "%1 ile 10"), (10, "%10 ile 15", (202, 219, 135), "%10 ile 15")]
 
 
 def al(kaynak):
@@ -67,19 +70,22 @@ def main():
     halk = cogul(Z["halk"], kara, range(1, len(HALK) + 1)) * k
     vr = (ara(var, kara) >= .5) & k; y = ara(yil, var); ky = (ara(Z["kaynak"] > 0, kara) >= .5) & vr; kn = np.where(ky, cogul(Z["kaynak"], Z["kaynak"] > 0, range(1, 6)), 0)
     merkez = cogul(Z["paket"], var, range(1, 6)); suru = ara(Z["suru"], var) >= .5
-    t = np.where(vr, 2 + np.select([y >= s for s, _, _ in TARIM[2:]], list(range(1, len(TARIM) - 1)), len(TARIM) - 2), 1).astype(np.uint8); t[ky] = 2; t[~k] = 0
+    t = np.where(vr, 2 + np.select([y >= s for s, *_ in TARIM[2:]], list(range(1, len(TARIM) - 1)), len(TARIM) - 2), 1).astype(np.uint8); t[ky] = 2; t[~k] = 0
     acik = Z["acik"]; orm = (ara(acik >= 0, kara) >= .5) & k; yuz = 100 * ara(acik, acik >= 0)
-    o = np.where(orm, np.digitize(yuz, [e for e, _, _ in ORMAN[2:]]) + 2, 1).astype(np.uint8); o[~k] = 0
-    kb = [yaz("insan_halk.png", halk, YURT), yaz("insan_tarim.png", t, [r for _, _, r in TARIM]), yaz("insan_orman.png", o, [r for _, _, r in ORMAN])]
+    o = np.where(orm, np.digitize(yuz, [e for e, *_ in ORMAN[2:]]) + 2, 1).astype(np.uint8); o[~k] = 0
+    kb = [yaz("insan_halk.png", halk, YURT), yaz("insan_tarim.png", t, [z[2] for z in TARIM]), yaz("insan_orman.png", o, [z[2] for z in ORMAN])]
     v = np.zeros((H2, W2, 3), np.uint8); v[..., 0] = np.where(vr, np.clip(np.round(y / 50), 1, 255), 0)
     v[..., 1] = np.where(k, halk.astype(int) * 16 + np.where(vr, suru * 8 + merkez, 0), 0); v[..., 2] = np.where(orm, np.round(yuz) + 1, 0) + kn * 32; assert yuz[orm].max() < 30
     Image.fromarray(v).save(os.path.join(_Y.DATA, "insan_tarim_veri.png"), optimize=True)
     w = np.cos(np.radians(lat))[:, None] * k; pay = lambda s, c: round(float(w[s == c].sum() / w.sum()), 4)
-    s_ = lambda s, l: {str(c): dict(ad=ad, renk=list(r), pay=pay(s, c)) for c, (_, ad, r) in enumerate(l, 1)}
+    s_ = lambda s, l: {str(c): dict(ad=z[1], renk=list(z[2]), pay=pay(s, c), **({"et": z[3]} if len(z) > 3 else {})) for c, z in enumerate(l, 1)}
     json.dump(dict(ne="Halkların yurdu, ilk tarım, orman kaybı (uretim/insan/ilk_tarim.py)", iz=J["iz"], kesit=K,
-                   halk=s_(halk, [(None, "%d · %s" % (h["n"], h["ad"]), YURT[h["n"] - 1]) for h in HALK]), tarim=s_(t, TARIM), orman=s_(o, ORMAN),
+                   halk=s_(halk, [(None, h["ad"], YURT[h["n"] - 1]) for h in HALK]), tarim=s_(t, TARIM), orman=s_(o, ORMAN),
                    merkezler=[dict(m, ad=MERKEZ[m["id"]][0], ekin=MERKEZ[m["id"]][1]) for m in J["merkezler"]], yayilma=J["yayilma"], orman_ozet=J["orman"]),
               open(os.path.join(_Y.DATA, "ilk_tarim.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    for a, b in ((halk[:, :-4], halk[:, 4:]), (halk[:-4], halk[4:])):
+        m = (a != b) & (a > 0) & (b > 0); c = np.array([0] + GRUP)
+        n = {(int(x), int(y)) for x, y in zip(a[m], b[m]) if c[x] == c[y]}; assert not n, ("komşu halklar aynı renkte", n)
     A = Z["A"]; a22 = (A * var).sum() / (A * kara).sum(); ince = w[vr].sum() / w.sum(); oz = (acik * A)[acik >= 0].sum() / A[acik >= 0].sum(); oi = (w * np.where(orm, yuz, 0)).sum() / (w * orm).sum()
     print("tarım yapılan kara: ince %%%.1f, kaynak %%%.1f; açılan orman: ince %%%.2f, kaynak %%%.2f; KB %s, veri %.0f" % (100 * ince, 100 * a22, oi, 100 * oz, ["%.0f" % x for x in kb], os.path.getsize(os.path.join(_Y.DATA, "insan_tarim_veri.png")) / 1024))
     assert abs(ince / a22 - 1) < .03 and abs(oi / 100 / oz - 1) < .05 and set(np.unique(halk)) == set(range(len(HALK) + 1))

@@ -32,7 +32,7 @@ Son güncelleme: 1 Ocak 2027. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı ge�
 - **On birinci halk: Nehir ağzı** (1 Ocak'ta yayına alındı, dal `on-birinci-halk`; sahibi: "main'e al"): haritada 11 numara,
   çizimi ve sayfası. 8 ile 10'un nüfusu azaldı, çünkü herkes en yakın merkeze sayılır. `sw.js` `AD` v52, test 150/150 (yerelde).
 - **İlk tarım, halk yurtları, orman kaybı ve on ikinci halk** (1 Ocak; dal `ilk-tarim`, YAYINDA DEĞİL, sahibinin "main'e al"ını bekliyor):
-  İnsan katmanında dört görünüm, "İlk tarım" sayfası ve beş merkez sayfası. Son an 2.000 yıl öncesi. `sw.js` `AD` v53. `uretim/insan/README.md`.
+  İnsan katmanında dört görünüm, "İlk tarım", "Orman kaybı" ve beş merkez sayfası. İnsan ekranları baştan düzenlendi: numaralar kalktı, sakin renkler, üç satırlık kart. Son an 2.000 yıl öncesi. `sw.js` `AD` v54. `uretim/insan/README.md`.
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yer adları, en yakından uzağa
   fotoğraflar. Keskin görüntü sahibin kendi Esri anahtarıyla; anahtar telefonda durur, her adreste ayrı girilir, en çok bir yıl geçerli.
   `gercek/README.md` → "Buradan bak".

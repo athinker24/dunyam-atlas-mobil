@@ -22,8 +22,8 @@ from halk import GOZ, HALK, sayilar  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 # alt sınır (100 km²'de kişi), ad, renk. İlk sınıf boş yer
-SINIF = [(None, "İnsan yok", (44, 46, 54)), (0, "1'den az", (92, 52, 72)), (1, "1 ile 3", (140, 62, 74)), (3, "3 ile 7", (190, 88, 64)),
-         (7, "7 ile 15", (230, 146, 74)), (15, "15 ve üstü", (250, 212, 136))]
+SINIF = [(None, "İnsan yok", (44, 46, 54)), (0, "3'ten az", (104, 57, 45)), (3, "3 ile 7", (164, 85, 61)), (7, "7 ile 15", (222, 132, 90)),
+         (15, "15 ve üstü", (247, 203, 161))]   # tek renk, koyudan açığa (1 Ocak, sahibi: "renkler olmamış")
 NEDEN = {1: "çok kurak: su uzak ya da yiyecek az", 2: "çok soğuk", 3: "buz", 4: "yaşanabilir, ama ulaşılmamış ada ya da kıyı"}
 # insan-46-insan.md künyesi. Boylar, görünüş, alet, topluluk ve konuşma hesap değil VARSAYIM
 KUNYE = [["Ne yer", "Kök, meyve, av eti; pişirerek", 1], ["Topluluk", "Birkaç ailelik gruplar; yemeği ve yavru bakımını paylaşır", 1], ["Avlanma", "Grupla, mızrakla", 1],

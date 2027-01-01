@@ -83,10 +83,13 @@ arkasında kalmasın; koyu mod".
   günden beri değiştiyse lejantta, kartta ve sayfada "yerleri eski" yazar (`iz`, `eskiNot`; `uretim/hayvan/iz.py` ile aynı kalmalı). Geri tuşu: levha, hayvan
   sayfaları, ayrıntı, göç haritası, ölçüm, seçim.
 - **İnsan** (28 Aralık; `insan.js`): kadranda Ulaşım'dan önce. Paletli harita (`insan.png`), lejant süzgeci; balonda 100 km²'ye düşen kişi ya da boşluğun
-  nedeni, öbür katmanların kartında "Yaşam" altında tek satır. Sayfası hayvan sayfalarının levhasında (`hvAc("insan")`): silüet, dört sayı, künye, on iki halk, geçmişi.
-  İlk tarım (1 Ocak): lejantta dört görünüm (`ayar.insanOku`: kişi, halklar, ilk tarım, orman kaybı); son üçünün haritası ilk açılışta yüklenir, balon ve kart
+  nedeni, öbür katmanların kartında "Yaşam" altında tek satır. Sayfası hayvan sayfalarının levhasında (`hvAc("insan")`): silüet, üç sayı, on iki halk; yaşamı, görünüşü, geçmişi kapalı başlıkta.
+  İlk tarım (1 Ocak): lejantta dört görünüm (`ayar.insanOku`: nüfus, halklar, ilk tarım, orman; başlık da görünümün adı); son üçünün haritası ilk açılışta yüklenir, balon ve kart
   `insan_tarim_veri.png`'den. Merkezin adı haritada durmaz, yerine dokununca balonda çıkar; `hvAc("ilktarim")` ve `hvAc("merkez-<id>")` sayfaları.
-  Halk numaraları `#halklar`da (`app.js` `halkCiz`), dokunuşu harita yakalar (`halkAl`); sayfa `hvAc("halk-<no>")`, büyük resim açılınca iner.
+  Baştan düzenleme (1 Ocak; sahibi: "Renkler hiç olmamış… 1-12 arası etiketler kalksın… sayfa alt kart da dahil karmaşık"): haritada etiket yok; her görünüm
+  tek renk tonu, lejant tek şerit; halklarda üç sakin renk ve lejantta on iki resim. Balondan halkın adıyla üç satırlık kart açılır (`IN.kart`), olağan kart
+  "İklim ve arazi" düğmesinde (`insanTam`). Her sayfada tek düğme, hesabın açıklaması "Nasıl hesaplandı"da. Halkın "Haritada göster"i yalnız yurdunu boyar
+  (`katIz`), başka yere dokununca kalkar. Sayfa `hvAc("halk-<no>")`, büyük resim açılınca iner.
 - **Dönem çubuğu** 17 dönem ve bugün için iki satır (10 sütun). Dönem sayısı `hayvan.js` `BUGUN`, `tur.json` `zaman` ile aynı olmalı.
 - **Deniz hayvanları** (26 Aralık; `hayvan.js` `denizde`, `denizYaz`, `denizSatir`, `denizGoc`): ayrı ızgara (`tur.json` `denizler`). Hayvan
   katmanında denize dokununca balonda sayı ve üç resim, kartta türler ve balık sürüleri; öbür katmanlarda deniz kartında tek satır. Listede "Deniz"
