@@ -1,14 +1,14 @@
-"""İnsanın on bir halkı: genel görünüşü, merkezi, yurdu ve resimleri. `insan.py` buradan okur (`data/insan.json` → `halklar`).
+"""İnsanın on iki halkı: genel görünüşü, merkezi, yurdu ve resimleri. `insan.py` buradan okur (`data/insan.json` → `halklar`).
 
     python uretim/insan/halk.py ../goc-ve-evrim-simulasyonu      # resimleri yeniler: data/halk/<no>.webp ve <no>-k.webp
 
 Kararlar sahibin, tür reposunda: `insan-51-halklar.md`; çizimler `gorseller/halk-cizim-NN.webp`. Sınır yok, numara bir merkezdir.
 Tenin sırası morötesinden, bedenin yönü sıcaklıktan; tonlar, sayılar, saç, yüz, göz oranları, kıl ve 60 bin yıllık ayrılık VARSAYIM.
-Kış ve yaz (°C, yaşanan yerde kişi ağırlıklı) ile yurt satırları bu atlastan ölçüldü (28 Aralık; 11: 1 Ocak); atlas değişince eskir (iz).
+Kış, yaz (°C, kişi ağırlıklı), nüfus ve tarım tarihleri kaynak_tarim.json'dan (`sayilar`); buradaki kış ve yaz onunla ezilir. Yurt satırları bu atlastan.
+Yurt: herkes dağı (3.000 m üstü kapalı) ve denizi dolaşarak en yakın merkeze sayılır (tür reposu, `engel.py`).
 Komşuluk merkezlerin yakınlığından, tasarım. Adlar geçici.
 """
-import os, sys
-import numpy as np
+import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ortak"))
 import yollar as _Y  # noqa: E402
 
@@ -23,20 +23,20 @@ HALK = [dict(zip(ALAN, h)) for h in [
     (5, "Batı cebi", [-40.5, 30], "Koyu kahve", "#7a4e36", "İri bukleli, siyah", "Uzun, dar", "Orta", "Orta", "Gür", [15, 40, 45, 0, 0], [170, 67], [157, 57], 8, 17, "Çalılık ve yarı çöl, dağlık", [], "Çölle ayrılmış"),
     (6, "Kuzeybatı kıyısı", [-37, 39], "Koyu buğday", "#c49a7a", "Dalgalı, koyu kahve", "Dengeli, geniş çene", "Orta", "Çok", "Gür", [15, 45, 0, 25, 15], [170, 67], [157, 57], 4, 18, "Bozkır ve açık orman, düz ova", [10], ""),
     (7, "Dağların güneyi", [20, 35], "Açık kahve", "#a67452", "Düz, kalın telli, siyah", "Oval", "Orta", "Az", "Seyrek", [65, 35, 0, 0, 0], [170, 67], [157, 57], 5, 22, "Yaprak döken orman, dağ eteği", [8], ""),
-    (8, "İç kuşak", [3, 46], "Koyu buğday", "#c89d7e", "Düz, koyu kahve", "Genişçe, belli elmacık", "Geniş, kol ve bacak kısaca", "Az", "Seyrek", [25, 60, 0, 10, 5], [167, 69], [154, 59], -8, 18, "Yüksek bozkır", [7, 9, 10, 11], ""),
-    (9, "Uzak kuzey", [12, 57], "Çok açık", "#eccdb8", "Düz, ince telli, açık kahve", "En geniş, geniş elmacık", "Tıknaz, kol ve bacak kısa", "Çok az", "Seyrek", [10, 50, 0, 15, 25], [164, 71], [151, 61], -17, 10, "Tundra ve tayga, dağlık", [8, 10, 11], ""),
+    (8, "İç kuşak", [3, 46], "Koyu buğday", "#c89d7e", "Düz, koyu kahve", "Genişçe, belli elmacık", "Geniş, kol ve bacak kısaca", "Az", "Seyrek", [25, 60, 0, 10, 5], [167, 69], [154, 59], -8, 18, "Yüksek bozkır", [7, 9, 10, 11, 12], ""),
+    (9, "Uzak kuzey", [12, 57], "Çok açık", "#eccdb8", "Düz, ince telli, açık kahve", "En geniş, geniş elmacık", "Tıknaz, kol ve bacak kısa", "Çok az", "Seyrek", [10, 50, 0, 15, 25], [164, 71], [151, 61], -17, 10, "Tundra ve tayga, dağlık", [8, 10, 11, 12], ""),
     (10, "Batı ormanı", [-26, 47], "Açık", "#e2b99c", "Dalgalı, kestane", "Uzunca, belirgin çene", "Geniş, kol ve bacak kısaca", "Çok", "Gür", [0, 25, 0, 25, 50], [167, 69], [154, 59], -6, 19, "Serin karışık orman, düz", [6, 8, 9, 11], ""),
     (11, "Nehir ağzı", [-9.5, 45.5], "Açık buğday", "#d6ae8e", "Dalgalı, gür, siyah", "Orta uzunlukta, belli elmacık, geniş çene", "Geniş, kol ve bacak kısaca", "Orta", "Orta", [10, 35, 0, 40, 15], [167, 70], [154, 60], -5, 16, "Çok yağışlı serin orman, büyük nehrin ağzı", [8, 9, 10], ""),
+    (12, "Doğu bozkırı", [30, 45], "Koyu buğday", "#c89d7e", "Düz, kalın telli, koyu kızıl kahve", "Uzunca, yüksek elmacık, daralan çene", "Geniş, kol ve bacak kısaca", "Az", "Orta", [15, 45, 35, 5, 0], [166, 70], [153, 60], -12, 18, "Yüksek bozkır ve serin orman, sıradağın kuzeyi", [8, 9], ""),
 ]]
 # küçük resmin kestiği yer: baş ve omuz (864 × 1152'de sol üst köşe; 540 × 405)
-KESIM = {1: (170, 110), 2: (170, 125), 3: (170, 125), 4: (170, 155), 5: (170, 105), 6: (170, 130), 7: (170, 180), 8: (170, 115), 9: (170, 90), 10: (170, 120), 11: (170, 170)}
+KESIM = {1: (170, 110), 2: (170, 125), 3: (170, 125), 4: (170, 155), 5: (170, 105), 6: (170, 130), 7: (170, 180), 8: (170, 115), 9: (170, 90), 10: (170, 120), 11: (170, 170), 12: (170, 120)}
 
 
-def nufus(kisi, lat, lon):
-    """bin kişi, 5'e yuvarlı: herkes en yakın halk merkezine sayılır (büyük daire)."""
-    r = np.radians; la, lo = np.meshgrid(r(lat), r(lon), indexing="ij")
-    k = np.stack([np.sin(la) * np.sin(r(h["m"][1])) + np.cos(la) * np.cos(r(h["m"][1])) * np.cos(lo - r(h["m"][0])) for h in HALK]).argmax(0)
-    return [int(5 * round(float(kisi[k == i].sum()) / 5)) for i in range(len(HALK))]
+def sayilar():
+    """Halkın hesaptan gelen sayıları: bin (tarımdan önce, bin kişi, 5'e yuvarlı), sonra (2.000 yıl önce), kış, yaz, varış, merkez, büyük ölçek, açılan orman."""
+    J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kaynak_tarim.json"), encoding="utf-8")); y = lambda v: int(5 * round(v / 5))
+    return [dict(bin=y(h["once"]), sonra=y(h["sonra"]), kis=h["kis"], yaz=h["yaz"], varis=h["varis"], merkez=h["paket"], buyuk=h["buyuk"], orman=h["orman"]) for h in J["halklar"]]
 
 
 def resim(kaynak):

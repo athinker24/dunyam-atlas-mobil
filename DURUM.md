@@ -1,6 +1,6 @@
 # DURUM: şu an (her oturumun başında oku, bitirirken güncelle)
 
-Son güncelleme: 31 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
+Son güncelleme: 1 Ocak 2027. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı geçmiş
 `belge/gecmis/GUNLUK.md`'de (arşiv; §1 8 Aralık'a kadar, §6 9-17 Aralık, §8 18-22 Aralık, §9 23-25 Aralık, §10 23-26 Aralık).
 
 ## Yayında (main) özeti
@@ -31,6 +31,8 @@ Son güncelleme: 31 Aralık 2026. Kalıcı kurallar `CLAUDE.md`'de; ayrıntılı
   `uretim/insan/README.md`. Denenmedi: gerçek telefon.
 - **On birinci halk: Nehir ağzı** (1 Ocak'ta yayına alındı, dal `on-birinci-halk`; sahibi: "main'e al"): haritada 11 numara,
   çizimi ve sayfası. 8 ile 10'un nüfusu azaldı, çünkü herkes en yakın merkeze sayılır. `sw.js` `AD` v52, test 150/150 (yerelde).
+- **İlk tarım, halk yurtları, orman kaybı ve on ikinci halk** (1 Ocak; dal `ilk-tarim`, YAYINDA DEĞİL, sahibinin "main'e al"ını bekliyor):
+  İnsan katmanında dört görünüm, "İlk tarım" sayfası ve beş merkez sayfası. Son an 2.000 yıl öncesi. `sw.js` `AD` v53. `uretim/insan/README.md`.
 - **Gerçek Dünya'da "Buradan bak"** (26 Aralık): uydu görüntülü 3B arazi, gerçek Güneş, Ay ve yıldızlar, yer adları, en yakından uzağa
   fotoğraflar. Keskin görüntü sahibin kendi Esri anahtarıyla; anahtar telefonda durur, her adreste ayrı girilir, en çok bir yıl geçerli.
   `gercek/README.md` → "Buradan bak".

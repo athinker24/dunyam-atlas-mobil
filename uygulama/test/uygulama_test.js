@@ -1170,7 +1170,7 @@ const RENK = async () => { const A = window.__atlas, a = [];
       const ik = await p.evaluate(() => { const k = [...document.querySelectorAll("#detay-ic .kalem")].find(e => /^İnsan/.test(e.textContent.trim())); return k ? k.textContent.trim() : ""; });
       denetle("insan: baska katmandaki kartin Yasam bolumunde satiri var", /100 km²'de 3 kişi/.test(ik), ik);
       {
-      // On bir halk (28 Aralik; 11 numara 1 Ocak): numaralar haritayla kayar, dokununca sayfa; numaranin ustunden kaydirma sayfa acmaz; baska katmanda gizli
+      // On iki halk (28 Aralik; 11 numara 1 Ocak, 12 numara 1 Ocak): numaralar haritayla kayar, dokununca sayfa; numaranin ustunden kaydirma sayfa acmaz; baska katmanda gizli
       const hg = await p.evaluate(() => document.querySelector("#halklar").hidden);
       await p.evaluate(() => { const k = document.querySelector("#detay-kapat"); if(window.__atlas.durum().detay) k.click(); }); await bekle(500);
       await p.evaluate(() => [...document.querySelectorAll("#kadran button")].find(b => b.textContent === "İnsan").click()); await bekle(700); await p.keyboard.press("0"); await bekle(1200);
@@ -1184,13 +1184,35 @@ const RENK = async () => { const A = window.__atlas, a = [];
           return !!r && r.src.endsWith(`/halk/${n}.webp`) && r.naturalWidth === 864 && new RegExp(` ${n} numara`).test(k.textContent) && y.every(i => i.naturalWidth === 240) && !/undefined|NaN|null|[\u2013\u2014]/.test(k.textContent); }, n));
         if (n < HM.length) { await p.evaluate(() => document.querySelector(".hv-geri").click()); await bekle(380); } }
       await p.evaluate(() => document.querySelector("[data-insanharita]").click()); await bekle(900);
-      const hh = await p.evaluate(m => { const r = document.querySelectorAll("#halklar b")[10].getBoundingClientRect(); return { x: Math.abs(r.x + r.width/2 - innerWidth/2), kapali: !window.__atlas.durum().detay }; });
-      denetle("halklar: on bir numara merkezinde ve haritayla kayar, ustunden kaydirma sayfa acmaz, baska katmanda gizli", hg && u1[0] === 11 && u1[1] < 1.5 && u2[1] < 1.5 && !ka, JSON.stringify([hg, u1, u2, ka]));
-      denetle("halklar: dokununca on bir sayfa da resmi ve komsulariyla acilir, haritada goster numarayi ortalar", hs.length === 11 && hs.every(Boolean) && hh.x < 3 && hh.kapali, JSON.stringify([hs, hh]));
+      const hh = await p.evaluate(m => { const r = document.querySelectorAll("#halklar b")[11].getBoundingClientRect(); return { x: Math.abs(r.x + r.width/2 - innerWidth/2), kapali: !window.__atlas.durum().detay }; });
+      denetle("halklar: on iki numara merkezinde ve haritayla kayar, ustunden kaydirma sayfa acmaz, baska katmanda gizli", hg && u1[0] === 12 && u1[1] < 1.5 && u2[1] < 1.5 && !ka, JSON.stringify([hg, u1, u2, ka]));
+      denetle("halklar: dokununca on iki sayfa da resmi ve komsulariyla acilir, haritada goster numarayi ortalar", hs.length === 12 && hs.every(Boolean) && hh.x < 3 && hh.kapali, JSON.stringify([hs, hh]));
       await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500); await p.evaluate(() => document.querySelector("#katman-levha [data-hv=insan]").click()); await bekle(600);
       const hl = await p.evaluate(() => { const f = [...document.querySelectorAll('#detay-ic figure[data-hv^="halk-"]')]; f[8] && f[8].click(); return f.length; }); await bekle(500);
       const h9 = await p.evaluate(() => { const b = document.querySelector("#detay-ic h3").textContent; document.querySelector(".hv-geri").click(); return b; }); await bekle(400);
-      denetle("halklar: insan sayfasinda on bir kucuk resim, sayfasi acilir, geri insana doner", hl === 11 && h9 === "Uzak kuzey" && await p.evaluate(() => document.querySelector("#detay-ic h3").textContent) === "İnsan", JSON.stringify([hl, h9]));
+      denetle("halklar: insan sayfasinda on iki kucuk resim, sayfasi acilir, geri insana doner", hl === 12 && h9 === "Uzak kuzey" && await p.evaluate(() => document.querySelector("#detay-ic h3").textContent) === "İnsan", JSON.stringify([hl, h9]));
+      // Ilk tarim (1 Ocak): dort gorunum; harita, balon, isaretler, suzgec; sayfalari ve haritaya donus
+      await p.evaluate(() => document.querySelector("#detay-kapat").click()); await bekle(500);
+      const gor = {};
+      for (const g of ["halk", "tarim", "orman", "kisi"]) {
+        await p.evaluate(() => { if (document.querySelector("#katman-levha").hidden) document.querySelector("#hud-katman").click(); }); await bekle(500);
+        await p.evaluate(g => document.querySelector(`[data-insanoku="${g}"]`).click(), g); await bekle(1500);
+        const lej = await p.evaluate(() => document.querySelectorAll("#katman-levha [data-katsinif]").length);
+        await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500); await p.keyboard.press("0"); await bekle(1000);
+        const r = []; for (const q of [[-25, 36], [18, 62]]) { const [x, y] = await nokta(...q); await p.touchscreen.tap(x, y); await p.waitForFunction(() => !/yükleniyor/.test(document.querySelector("#cagri").textContent), null, { timeout: 8000 }).catch(() => {}); await bekle(600);
+          r.push(await p.evaluate(() => document.querySelector("#cagri").textContent.trim()), (await oku(q)).join()); }
+        gor[g] = { lej, r, im: await p.evaluate(() => document.querySelector("#halklar").hidden ? 0 : document.querySelectorAll("#halklar b").length) }; }
+      denetle("ilk tarim: halk, tarim ve orman haritalari ayri cizilir, balon dogru, isaretler gorunume gore", gor.halk.lej === 12 && /Kuzeybatı/.test(gor.halk.r[0]) && /Uzak kuzey/.test(gor.halk.r[2]) && gor.halk.r[1] !== gor.halk.r[3] && gor.tarim.lej === 8 && /^8\.[2-4]00 yıl önce/.test(gor.tarim.r[0]) && /Avcı toplayıcı/.test(gor.tarim.r[2]) && gor.orman.lej === 5 && /orman/i.test(gor.orman.r[0]) && gor.halk.im === 12 && !gor.tarim.im && !gor.orman.im && gor.kisi.im === 12 && gor.kisi.lej === 6, JSON.stringify(gor));
+      await p.evaluate(() => document.querySelector("#hud-katman").click()); await bekle(500); await p.evaluate(() => document.querySelector("#katman-levha [data-hv=ilktarim]").click()); await bekle(600);
+      const its = await p.evaluate(async () => { const k = document.querySelector("#detay-ic"), b = e => /undefined|NaN|null|[\u2013\u2014]/.test(e.textContent), l = [...k.querySelectorAll(".it-l button")], o = { n: l.length, t: k.querySelectorAll(".it-t tbody tr").length, bozuk: b(k), eski: !!k.querySelector(".hv-eski"), m: [] };
+        for (let i = 0; i < l.length; i++) { k.querySelectorAll(".it-l button")[i].click(); o.bozuk = o.bozuk || b(k); o.m.push(k.querySelector("h3").textContent); if (i < l.length - 1) document.querySelector(".hv-geri").click(); } return o; }); await bekle(300);
+      await p.evaluate(() => document.querySelector("#detay-ic [data-insanharita]").click()); await bekle(1000);
+      await p.waitForFunction(() => !/yükleniyor/.test(document.querySelector("#cagri").textContent), null, { timeout: 8000 }).catch(() => {});
+      const itm = await p.evaluate(() => { const r = document.querySelector("#halka").getBoundingClientRect(), c = document.querySelector("#cagri"); return [Math.abs(r.x + r.width/2 - innerWidth/2), c.textContent.trim(), c.hidden, document.querySelector("#halklar").hidden]; });
+      await p.evaluate(() => document.querySelector("#cagri").click()); await bekle(900); const itk = await p.evaluate(() => { const b = document.querySelector("#detay-ic [data-hv=merkez-GD]"); if (!b) return null; b.click(); return document.querySelector("#detay-ic h3").textContent; });
+      await p.evaluate(() => document.querySelector("#detay-kapat").click()); await bekle(500);
+      denetle("ilk tarim: sayfada bes merkez, yayilma ve orman tablolari; merkez haritada ortalanir, adi surekli durmaz, balonda cikar, karttan sayfasi acilir", its.n === 5 && its.t === 12 && !its.bozuk && !its.eski && its.m.join() === "Buğday,Mısır,Kum darısı,Çeltik,Sorgum" && itm[0] < 3 && /^Sorgumilk tarım yeri, 3\.600/.test(itm[1]) && !itm[2] && itm[3] && itk === "Sorgum", JSON.stringify([its, itm, itk]));
+      await p.evaluate(() => { document.querySelector("#hud-katman").click(); }); await bekle(500); await p.evaluate(() => { document.querySelector('[data-insanoku="kisi"]').click(); document.querySelector("#hud-katman").click(); }); await bekle(500);
       }
     }
 

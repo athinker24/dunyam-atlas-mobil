@@ -142,7 +142,7 @@ function bildir(msg, ms=3200){ const t=$("#bildirim"); t.textContent=msg; t.hidd
 
 const AYAR_ANAHTAR = "dunyam-ayar";
 const ayar = Object.assign({kabartma:true, kabartmaKaynak:"bir", piksel:false, izgara:true, bant:false,
-  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanOku:"sayi", kayaMod:"ana", madenMod:"il", tehlikeMod:"birlesik", ulasimGor:"sure", ulasimArac:"yaya", ulasimAy:3, levhaMod:"levha", bitkiMod:"biyom", gorunumMod:"dogal"},
+  ayrinti:true, dolZemin:"sst", akim:"ruzgar", parcacik:false, sicMod:"ort", deniz:true, su:true, suKol:"ana", araziMod:"yukseklik", tarimSu:"sulamali", tarimMod:"sistem", hayvanOku:"sayi", insanOku:"kisi", kayaMod:"ana", madenMod:"il", tehlikeMod:"birlesik", ulasimGor:"sure", ulasimArac:"yaya", ulasimAy:3, levhaMod:"levha", bitkiMod:"biyom", gorunumMod:"dogal"},
   (()=>{ try{ return JSON.parse(localStorage.getItem(AYAR_ANAHTAR)) || {}; }catch(_){ return {}; } })());
 // Dolasim: iki ayri gosterim (Gercek Dunya gibi): ruzgar ya da akinti. Akinti hep deniz sicakligi zemininde.
 const dolZ = () => ayar.akim === "akinti" ? "sst" : ayar.dolZemin;
@@ -1351,9 +1351,10 @@ function baslat(J, resimler){
     requestAnimationFrame(kare);
   }
 
-  /* insanın on halkı: İnsan haritasında numaralar. Dokunuşu harita yakalar (birak → halkAl), kaydırma ve yakınlaştırma
+  /* insanın on iki halkı: İnsan haritasında numaralar. Dokunuşu harita yakalar (birak → halkAl), kaydırma ve yakınlaştırma
      numaranın üstünden de başlar; numaraya dokununca halkın sayfası açılır. */
-  const halkEl = $("#halklar"), halkVar = () => insanMod() && IN.HL.length > 0 && !olc && !tutAcik && !goc;
+  // Numaralar yalnız Kişi ve Halklar'da; ilk tarım yerinin adı dokununca balonda (sahibi, 1 Ocak: etiket sürekli durmaz).
+  const halkEl = $("#halklar"), halkVar = () => insanMod() && IN.HL.length > 0 && /^(kisi|halk)$/.test(insanOku()) && !olc && !tutAcik && !goc;
   function halkCiz(){ const v = halkVar(); halkEl.hidden = !v; if(!v) return;
     if(!halkEl.firstChild) halkEl.innerHTML = IN.HL.map(h => `<b>${h.n}</b>`).join("");
     IN.HL.forEach((h, i) => { halkEl.children[i].style.transform = `translate3d(${ekranX(h.m[0]).toFixed(1)}px,${ekranY(h.m[1]).toFixed(1)}px,0)`; }); }
@@ -2128,8 +2129,12 @@ function baslat(J, resimler){
   const INJ = resimler.insanJ, IN = INJ && resimler.insan && window.Insan && window.Hayvan ? window.Insan.kur(INJ, {kalem: (...a) => kalem(...a), kutular: a => kutular(a),
     iz: () => BJ ? window.Hayvan.iz(D.J.data.regions.global, BJ.biyomlar) : INJ.iz,
     piksel: (ad, K, n) => { const im = veriGorsel(ad); if(!im) return undefined; const x = Math.floor((n.lon-K[0])/(K[2]-K[0])*im.naturalWidth), y = Math.floor((K[3]-n.lat)/(K[3]-K[1])*im.naturalHeight);
-      return x < 0 || y < 0 || x >= im.naturalWidth || y >= im.naturalHeight ? null : pikselOku(im, x, y); }}) : null;
+      return x < 0 || y < 0 || x >= im.naturalWidth || y >= im.naturalHeight ? null : pikselOku(im, x, y); }}, resimler.ilkTarimJ) : null;
   const insanMod = () => !!IN && katman === "arazi" && ayar.araziMod === "insan";
+  // insanın dört görünümü (1 Ocak): kişi yoğunluğu, halkların yurdu, ilk tarım, orman kaybı; son üçünün haritası ilk açılışta yüklenir
+  const INSAN_GOR = [["kisi", "Kişi"], ["halk", "Halklar"], ["tarim", "İlk tarım"], ["orman", "Orman kaybı"]], inIm = {};
+  const insanOku = () => IN && IN.T && IN.T[ayar.insanOku] ? ayar.insanOku : "kisi", insanSinif = () => insanOku() === "kisi" ? INJ.siniflar : IN.T[insanOku()];
+  function insanRes(ad){ if(ad === "kisi") return resimler.insan; if(!(ad in inIm)){ inIm[ad] = null; resimYukle(`data/insan_${ad}.png`, false).then(im => { inIm[ad] = im; ciz(); }).catch(() => { delete inIm[ad]; }); } return inIm[ad]; }
   const hayvanSayi = () => !!HV && ayar.hayvanOku !== "topluluk";
   const hayvanRes = () => hayvanSayi() ? resimler.hayvanTur : HY, hayvanAnahtar = () => hayvanSayi() ? "hayvan|s" : "hayvan|t";
   const hayvanSinif = () => hayvanSayi() ? HV.J.sayi : HYJ.topluluklar;
@@ -2149,7 +2154,7 @@ function baslat(J, resimler){
     if(m === "tehlike" && TH){ const ad = thMod(), im = thRes(ad); return im ? [im, TH.kesit, "tehlike|" + ad] : null; }
     if(m === "tarim" && TR){ const r = tarimRes(); return [r[0], TRJ.kesit, "tarim|" + r[1] + r[2]]; }
     if(m === "hayvan" && HY) return [hayvanRes(), HYJ.kesit, hayvanAnahtar()];
-    if(m === "insan" && IN) return [resimler.insan, INJ.kesit, "insan"];
+    if(m === "insan" && IN){ const g = insanOku(), im = insanRes(g); return im ? [im, g === "kisi" ? INJ.kesit : IN.T.kesit, g === "kisi" ? "insan" : "insan|" + g] : null; }
     return null; }
   /* Uzak ölçek (9 Aralık; sahibi: "Çok karmaşık ve mide bulandırıcı gözüküyorlar", ilk çözümden sonra "Genelleştirme olayı
      aşırı fazla", seçtiği: uzakta "Bütün türler"): kıta ölçeğinde küçük benekleri komşuya katılmış, sınırları hafif
@@ -2164,7 +2169,7 @@ function baslat(J, resimler){
       : m === "maden" && MD ? "maden"
       : m === "tarim" && TR && trSis() ? "tarim_sistem"
       : m === "tarim" && TR && trEkin() ? (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "tarim_yagmur_ekin" : "tarim_ekin")
-      : m === "hayvan" && HY ? (hayvanSayi() ? "hayvan_tur" : "hayvan") : m === "insan" && IN ? "insan" : null;
+      : m === "hayvan" && HY ? (hayvanSayi() ? "hayvan_tur" : "hayvan") : m === "insan" && IN && insanOku() === "kisi" ? "insan" : null;
     // maden'in genel haritası sade.py'den değil, kendi üreticisinden (aynı palet)
     return ad && (ad === "maden" || SD.haritalar.includes && SD.haritalar.includes(ad)) ? ad : null; }
   const genelUzak = () => uzak() ? genelAd() : null;
@@ -2189,7 +2194,7 @@ function baslat(J, resimler){
     if(m === "tarim" && TR && trSis()) return ["tarim|s", TRJ.sistemler];
     if(m === "tarim" && TR && trEkin() && TR_EKO) return ["tarim|e|" + ayar.tarimSu, TR_EKO];
     if(m === "hayvan" && HY) return [hayvanAnahtar(), hayvanSinif()];
-    if(m === "insan" && IN) return ["insan", INJ.siniflar];
+    if(m === "insan" && IN) return ["insan|" + insanOku(), insanSinif()];
     return null; }
   // etkin süzgeç: {k, t (sınıf), mod} ya da null
   function katIzAktif(){ if(!katIz) return null; const m = izMod(); if(!m || m[0] !== katIz.mod) return null;
@@ -2573,7 +2578,7 @@ function baslat(J, resimler){
     {g:"yasam", t:"Toprak", ad:"Toprak", k:"arazi", am:"toprak", var:!!TP, not:"İklime ve araziye göre WRB toprak türleri."},
     {g:"yasam", t:"Tarım", ad:"Tarım", k:"arazi", am:"tarim", var:!!TR, not:"16-17. yüzyıl tarımıyla en uygun ekin (22 ekin) ya da verimlilik puanı; ısı, su, ıslaklık, toprak ve araziden."},
     {g:"yasam", t:"Hayvan", ad:"Hayvanlar", k:"arazi", am:"hayvan", var:!!HY, not:"Bu dünya için tasarlanan hayvanlardan aynı yerde kaçı yaşıyor; ya da hayvan toplulukları."},
-    {g:"insan", t:"İnsan", ad:"İnsan", k:"arazi", am:"insan", var:!!IN, not:"Bugün insanın yaşadığı yerler ve 100 km²'ye düşen kişi; avcı toplayıcı, tarım yok."},
+    {g:"insan", t:"İnsan", ad:"İnsan", k:"arazi", am:"insan", var:!!IN, not:"Tarımdan önce insanın yaşadığı yerler, on iki halkın yurdu, ilk tarım yerleri ve yayılması, açılan orman (2.000 yıl öncesine kadar)."},
     {g:"insan", t:"Ulaşım", ad:"Ulaşım", k:"arazi", am:"ulasim", var:!!ULJ, not:"Yolsuz arazide yaya, atlı, yük kervanı, nehir teknesi ve yelkenliyle yolculuk süresi, aya göre: koyduğunuz noktalar arasında en hızlı rota, geçilebilirlik ve doğal koridorlar. Hızlar gerçek Dünya'da ayarlı (yelkenli CLIWOC seyir defterleriyle)."},
   ].filter(c => c.var !== false);
   const simdiki = () => KATMANLAR.find(c => c.k === katman && (!c.am || c.am === (ayar.araziMod || "yukseklik"))) || KATMANLAR[0];
@@ -2680,7 +2685,7 @@ function baslat(J, resimler){
     if(!G) yedekBoya();
     const c = simdiki(); ayar.sonKatman = c.t; ayarYaz();
     // Veri görselini katman açılınca getir: çağrı balonu beklemesin
-    if(k === "arazi"){ veriGorsel({bitki: "bitki_veri", toprak: "toprak_veri", kaya: "kaya_veri", maden: "maden_veri", gorunum: "gorunum_veri", tarim: TR && tarimRes()[1], hayvan: "hayvan_veri", insan: IN && "insan_veri", tehlike: TH && "tehlike_veri"}[ayar.araziMod]);
+    if(k === "arazi"){ veriGorsel({bitki: "bitki_veri", toprak: "toprak_veri", kaya: "kaya_veri", maden: "maden_veri", gorunum: "gorunum_veri", tarim: TR && tarimRes()[1], hayvan: "hayvan_veri", insan: IN && (insanOku() === "kisi" ? "insan_veri" : "insan_tarim_veri"), tehlike: TH && "tehlike_veri"}[ayar.araziMod]);
       if(ayar.araziMod === "tehlike" && TH) veriGorsel("tehlike_veri2");
       if(ulasimModu()){ ulYukle(); ulHesapla(); }
       katDoku(); }
@@ -2758,7 +2763,7 @@ function baslat(J, resimler){
         : m === "ulasim" && ULJ ? ULJ.kurallar.arac_ad[ulArac()].replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + AYLAR[ulAy()].toLocaleLowerCase("tr-TR") + " · " + ({sure: ulNok.length ? `${ulNok.length} nokta` : "başlangıç için dokunun", gecis: "günlük yol", koridor: "yaya, yıl boyu"})[ulGor()]
         : m === "tehlike" && TH ? (thMod() === "birlesik" ? "en yüksek tehlike · renk türü, ton sınıfı" : TH.tehlikeler[thMod()].ad.toLocaleLowerCase("tr-TR") + (thMod() === "yatak" ? " · nehir boyunca" : " · çok düşükten çok yükseğe"))
         : m === "tarim" ? trSis() ? "16-17. yüzyıl tarım sistemleri" : (trEkin() ? "en uygun ekin · " : "verimlilik · ") + (ayar.tarimSu === "yagmur" && resimler.tarimYagmur ? "yalnız yağmur" : "nehirle sulamalı")
-        : m === "hayvan" ? (hayvanSayi() ? "bugün aynı yerde kaç tür yaşıyor" : "topluluklar") : m === "insan" ? "bugün 100 km²'de kaç kişi yaşıyor" : "metre"}[katman];
+        : m === "hayvan" ? (hayvanSayi() ? "bugün aynı yerde kaç tür yaşıyor" : "topluluklar") : m === "insan" ? ({kisi: "tarımdan önce 100 km²'de kaç kişi yaşıyordu", halk: "on iki halkın yurdu", tarim: "tarım kaç yıl önce başladı", orman: "2.000 yıl önce ormanın açılan payı"})[insanOku()] : "metre"}[katman];
     { const iz = katIzAktif(); if(iz) $("#hud-alt").textContent = "yalnız " + (iz.t.kisa || iz.t.ad).replace(/ \(.*\)/, "").toLocaleLowerCase("tr-TR") + " · " + $("#hud-alt").textContent; }
     // küçük lejant: sürekli ölçekte şerit ve iki uç, sınıflıda en geniş sınıfların payı kadar dilimler
     const sr = $("#hud-olcek i"), sol = $("#hud-olcek .sol"), sag = $("#hud-olcek .sag");
@@ -2790,6 +2795,7 @@ function baslat(J, resimler){
     else if(katman === "arazi" && m === "toprak" && TPJ){ const [s, b] = pay(TPJ.topraklar); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ && !hayvanSayi()){ const [s, b] = pay(HYJ.topluluklar); serit = s; u0 = b.kisa || b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "hayvan" && HYJ){ serit = kucukSerit(Object.values(HV.J.sayi).map(z => `rgb(${z.renk.join(",")})`)); u0 = "hiç"; u1 = "14+"; }
+    else if(insanMod() && insanOku() !== "kisi"){ const g = insanOku(); serit = kucukSerit(Object.values(insanSinif()).slice(g === "halk" ? 0 : g === "tarim" ? 2 : 1).map(z => `rgb(${z.renk.join(",")})`)); [u0, u1] = {halk: ["1", "12"], tarim: ["8.600", "2.000 yıl"], orman: ["%0", "%15"]}[g]; }
     else if(insanMod()){ serit = KSERIT.insan; u0 = "yok"; u1 = "15+ kişi"; }
     else if(katman === "arazi" && m === "tarim" && TRJ && trSis()){ const [s, b] = pay(TRJ.sistemler); serit = s; u0 = b.ad; u1 = "%" + Math.round(b.pay*100); }
     else if(katman === "arazi" && m === "tarim" && TRJ && trEkin()){ const yag = ayar.tarimSu === "yagmur" && resimler.tarimYagmur, pk = yag ? "pay_yagmur" : "pay";
@@ -3005,8 +3011,9 @@ function baslat(J, resimler){
       el.innerHTML = araziSec + sec + (!zen ? lejantAile(HYJ.topluluklar, LEJ_AILE.hayvan) : `<div class="bk-not">` + Object.entries(HV.J.sayi).map(([k, c]) =>
         `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("") + `</div>`) + (HV ? HV.eskiNot() : "") + hep;
       return; }
-    if(insanMod()){ el.innerHTML = araziSec + `<div class="bk-not">` + Object.entries(INJ.siniflar).map(([k, c]) => `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("")
-        + `</div><p class="hv-not">100 km²'ye düşen kişi; yüzdeler karanın payı.</p>` + IN.eskiNot() + `<button class="hv-dm ince" data-hv="insan">İnsan sayfası</button>`; return; }
+    if(insanMod()){ const g = insanOku(), sec = IN.T ? `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="İnsan okuması">` + INSAN_GOR.map(([k, t]) => `<button role="radio" data-insanoku="${k}" aria-checked="${g === k}">${t}</button>`).join("") + `</div></div>` : "";
+      el.innerHTML = araziSec + sec + `<div class="bk-not">` + Object.entries(insanSinif()).map(([k, c]) => `<span${izOz(k)}><i style="background:rgb(${c.renk.join(",")})"></i>${c.ad} <b>${yuzde(c.pay)}</b></span>`).join("")
+        + `</div><p class="hv-not">${{kisi: "Tarımdan önce 100 km²'ye düşen kişi", halk: "Renk en yakın halk merkezini gösterir; aralarında keskin sınır yok", tarim: "Kaç yıl önce tarla ya da sürüyle geçinmeye başlandı", orman: "2.000 yıl önce tarla ve otlağa açılan orman"}[g]}; yüzdeler karanın payı.</p>` + (g === "kisi" ? IN.eskiNot() : IN.eskiT()) + `<button class="hv-dm ince" data-hv="insan">İnsan sayfası</button>` + (IN.T ? `<button class="hv-dm ince" data-hv="ilktarim">İlk tarım sayfası</button>` : ""); return; }
     if(katman==="arazi" && ULJ && ayar.araziMod==="ulasim"){
       const K = ULJ.kurallar, g = ulGor(), ar = ulArac(), ay = ulAy();
       const grp = (ad, l, ozn) => `<div class="dol-ust"><div class="secim kucuk" role="radiogroup" aria-label="${ad}">` + l.map(([k, t, on]) => `<button role="radio" ${ozn}="${k}" aria-checked="${on}">${t}</button>`).join("") + `</div></div>`;
@@ -3141,7 +3148,8 @@ function baslat(J, resimler){
   $("#aciklama").addEventListener("click", e => {
     const z = e.target.closest("[data-zemin]"), p = e.target.closest("#parcacik-ac"), sm = e.target.closest("[data-sicmod]"), am = e.target.closest("[data-arazimod]"), ts = e.target.closest("[data-tarimsu]"), hm = e.target.closest("[data-hayvanoku]");
     if(e.target.closest("[data-hvdizin]")) return hvAc("*");
-    if(e.target.closest("[data-hv=insan]")) return hvAc("insan");
+    if(e.target.closest("[data-hv=insan]")) return hvAc("insan"); if(e.target.closest("[data-hv=ilktarim]")) return hvAc("ilktarim");
+    const io = e.target.closest("[data-insanoku]"); if(io){ ayar.insanOku = io.dataset.insanoku; ayarYaz(); katmanSec("arazi"); }
     if(hm){ ayar.hayvanOku = hm.dataset.hayvanoku; ayarYaz(); katmanSec("arazi"); }
     const bm = e.target.closest("[data-bitkimod]");
     if(bm){ ayar.bitkiMod = bm.dataset.bitkimod; ayarYaz(); katmanSec("arazi"); }
@@ -3406,7 +3414,7 @@ function baslat(J, resimler){
       const l = HV && HV.burada(n), t = renkSinif(hayvanSinif(), hayvanAnahtar(), hayvanRes(), HYJ.kesit, n);
       if(hayvanSayi()) return {renk: t ? `rgb(${t.renk.join(",")})` : "#888", bas: !l ? "Hayvanlar" : l.length ? `${l.length} hayvan` : "Hayvan yok", alt: !l ? "yükleniyor" : l.length > 1 ? "aynı yerde yaşıyor" : l.length ? l[0].ad : "tasarlanan türlerden", dizi: l && HV.dizi(l)};
       if(t) return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: l && l.length ? `${l.length} tür yaşıyor` : iklim}; }
-    if(m === "insan" && IN){ const o = IN.ozet(n); if(o) return o; }
+    if(m === "insan" && IN){ const g = insanOku(), ka = g !== "kisi" && katAyrinti(), t = ka && renkSinif(insanSinif(), ka[2], ka[0], ka[1], n), o = g === "kisi" ? IN.ozet(n) : IN.ozetT(g, n, t && `rgb(${t.renk.join(",")})`); if(o) return o; }
     if(m === "tarim" && TR && trSis()){ const t = renkSinif(TRJ.sistemler, katAyrinti()[2], tarimRes()[0], TRJ.kesit, n);
       if(t){ const o = trOku(n.lon, n.lat), ek = o && o.puan >= 10 && TRJ.ekinler[o.ekin[0]];
         return {renk: `rgb(${t.renk.join(",")})`, bas: t.ad, alt: ek ? `en uygun ekin ${ek.ad.toLocaleLowerCase("tr-TR")}` : t.ornek.split(",")[0] + " gibi"}; } }
@@ -3587,7 +3595,7 @@ function baslat(J, resimler){
       + `Yağış ${virgul(((B[2]-B[0])/W).toFixed(2))} derecelik iklim hücresinin değeridir.`;
     return `<header class="d-bas"><i style="background:${KPAL[ad]||"#888"}"></i><div><h3>${D.KNAME[ad]||"Kara"}</h3>`
       + `<p><b>${ad||""}</b> ${bin(zI)} m · ${konum}</p></div></header>`
-      + (HV && ayar.araziMod === "hayvan" && katman === "arazi" ? HV.yer({lon, lat}) : "") + (insanMod() ? IN.yer({lon, lat}) : "") + `<p class="d-cumle">${iklimCumlesi(T, P)}</p>` + (KREF[ad] ? `<p class="d-ref">Dünya'da benzeri: ${KREF[ad]}.</p>` : "")
+      + (HV && ayar.araziMod === "hayvan" && katman === "arazi" ? HV.yer({lon, lat}) : "") + (insanMod() ? insanOku() === "kisi" ? IN.yer({lon, lat}) : IN.yerT({lon, lat}) : "") + `<p class="d-cumle">${iklimCumlesi(T, P)}</p>` + (KREF[ad] ? `<p class="d-ref">Dünya'da benzeri: ${KREF[ad]}.</p>` : "")
       + kutular(sayi)
       + bol("İklim", klimKutu(klimV = {T, P, gun, kar: K1.kar.map(a=>a[0]), ortuAy: K1.ortuAy[0]}, klimAy = donem) + karSatiri(K1, 0) + gunSatiri(gun))
       + bol("Yeryüzü", gorunumSatiri(lon, lat) + kalem("Yükseklik", `${bin(zI)} m`) + tektSatiri(lon, lat) + kayaSatiri(lon, lat) + madenSatiri(lon, lat))
@@ -3686,9 +3694,9 @@ function baslat(J, resimler){
   function dKonum(y, anim){ dY = y; detay.style.transition = anim ? "" : "none"; detay.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; }
   // hayvan sayfaları (hayvan.js) ayrıntı levhasında üst üste açılır: "*" bütün hayvanlar, yoksa türün kimliği
   let hvYol = [];
-  function hvYaz(){ const s = hvYol[hvYol.length-1]; $("#detay-olc").hidden = !!s; if(!s) return false; hazirK = null; detayIc.innerHTML = s.ad === "*" ? HV.dizin() : s.ad === "insan" ? IN.sayfa() : /^halk-/.test(s.ad) ? IN.halk(+s.ad.slice(5)) : HV.tur(s.ad);
+  function hvYaz(){ const s = hvYol[hvYol.length-1]; $("#detay-olc").hidden = !!s; if(!s) return false; hazirK = null; detayIc.innerHTML = s.ad === "*" ? HV.dizin() : s.ad === "insan" ? IN.sayfa() : s.ad === "ilktarim" ? IN.tarimSayfa() : /^merkez-/.test(s.ad) ? IN.merkezSayfa(s.ad.slice(7)) : /^halk-/.test(s.ad) ? IN.halk(+s.ad.slice(5)) : HV.tur(s.ad);
     if(s.ara || s.suz){ $("#hv-ara").value = s.ara || ""; if(s.suz) for(const b of detayIc.querySelectorAll("[data-hvsuz]")) b.setAttribute("aria-checked", String(b.dataset.hvsuz === s.suz)); HV.suz(detayIc); }
-    if(s.ad !== "*" && s.ad !== "insan" && !/^halk-/.test(s.ad)) HV.kucukHarita(detayIc, s.ad); detayIc.scrollTop = s.ust || 0; return true; }
+    if(s.ad !== "*" && !/^(insan|ilktarim)$|^(halk|merkez)-/.test(s.ad)) HV.kucukHarita(detayIc, s.ad); detayIc.scrollTop = s.ust || 0; return true; }
   let hvUst = 0;
   const hvSakla = () => { const s = hvYol[hvYol.length-1], a = $("#hv-ara"); if(!s) hvUst = detayIc.scrollTop; else { s.ust = detayIc.scrollTop; if(a){ s.ara = a.value; s.suz = detayIc.querySelector('[data-hvsuz][aria-checked="true"]').dataset.hvsuz; } } };
   function hvAc(ad){ const l = acikLevha(); if(l) levhaKapat(l, false);
@@ -4062,9 +4070,10 @@ function baslat(J, resimler){
   detayIc.addEventListener("click", e => { if(!HV) return; const g = e.target.closest("[data-hvgoc]"), h = e.target.closest("[data-hv]"), z = e.target.closest("[data-hvsuz]"), r = e.target.closest("[data-hvgor]");
     if(r) return HV.gorsel(r);
     const ih = e.target.closest("[data-insanharita]");
-    if(ih){ ayar.araziMod = "insan"; if(sec !== null) secimKapat(); if(dDurak) detayKapat(); katmanSec("arazi");
+    if(ih){ ayar.araziMod = "insan"; const q = ih.dataset.insanharita; ayar.insanOku = /^\d/.test(q) ? "halk" : /^merkez-/.test(q) ? "tarim" : q || "kisi"; if(sec !== null) secimKapat(); if(dDurak) detayKapat(); katmanSec("arazi");
       // bir halkın sayfasından: numarası görünen alanın ortasına gelir
-      const h = IN.HL.find(x => String(x.n) === ih.dataset.insanharita); if(h){ const g = gorunen(), o = Math.max(olcek, sigOlcek*2); gec(g.w/2 - (h.m[0]-B[0])/(B[2]-B[0])*W*o, (g.ust + g.alt)/2 - (B[3]-h.m[1])/(B[3]-B[1])*H*o, o); }
+      const h = /^merkez-/.test(q) ? IN.T.merkezler.find(x => x.id === q.slice(7)) : IN.HL.find(x => String(x.n) === q); if(h){ const g = gorunen(), o = Math.max(olcek, sigOlcek*2); gec(g.w/2 - (h.m[0]-B[0])/(B[2]-B[0])*W*o, (g.ust + g.alt)/2 - (B[3]-h.m[1])/(B[3]-B[1])*H*o, o);
+        if(h.id) sec_(Math.floor((B[3]-h.m[1])/(B[3]-B[1])*H)*W + Math.floor((h.m[0]-B[0])/(B[2]-B[0])*W), {lon: h.m[0], lat: h.m[1]}); }   // merkez: adı balonda
       return; }
     if(g) gocAc(g.dataset.hvgoc, g.dataset.hvf); else if(h) hvAc(h.dataset.hv); else if(e.target.closest("[data-hvgeri]")) hvGeri();
     else if(z){ for(const b of detayIc.querySelectorAll("[data-hvsuz]")) b.setAttribute("aria-checked", String(b === z)); HV.suz(detayIc); } });
@@ -4222,7 +4231,7 @@ async function acilis(){
   let J, resimler;
   try {
     // hepsi aynı anda istenir (önce atlas.json beklenip ötekiler ondan sonra isteniyordu)
-    const [atlasJ, doku, yukseklik, kabartma, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanTur, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akintiRes, madenJ, maden, tehlikeJ, ulasimJ, yatakJ, turJ, insanJ, insan] = await Promise.all([veriCek(),
+    const [atlasJ, doku, yukseklik, kabartma, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanTur, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akintiRes, madenJ, maden, tehlikeJ, ulasimJ, yatakJ, turJ, insanJ, insan, ilkTarimJ] = await Promise.all([veriCek(),
       ...["data/doku.png","data/yukseklik.png",KABARTMA[ayar.kabartmaKaynak]].map(y => resimYukle(y, "bit")),
       resimYukle("data/dolasim.png").catch(() => null),
       // su katmani istege bagli: dosya yoksa ya da bozuksa harita yine acilir
@@ -4281,8 +4290,10 @@ async function acilis(){
       // Dünyam'ın kendi hayvanları (uretim/hayvan/tur.py, 24 Aralık); yerler ve büyük resimler ilk gerektiğinde
       fetch("data/tur.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null),
       // insan (uretim/insan/insan.py, 28 Aralık); insan_veri ilk istekte
-      fetch("data/insan.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null), resimYukle("data/insan.png", false).catch(() => null)]);
-    J = atlasJ; resimler = {doku, yukseklik, kabartma, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanTur, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akinti: akintiRes, madenJ, maden, tehlikeJ, ulasimJ, yatakJ, turJ, insanJ, insan};
+      fetch("data/insan.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null), resimYukle("data/insan.png", false).catch(() => null),
+      // ilk tarım (uretim/insan/ilk_tarim.py, 1 Ocak); haritaları ilk gerektiğinde
+      fetch("data/ilk_tarim.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    J = atlasJ; resimler = {doku, yukseklik, kabartma, dolasim, su, tekt, levha, blok, taban, bitkiJ, bitki, bitkiVeri, toprakJ, toprak, toprakVeri, tarimJ, tarim, tarimVeri, tarimYagmur, tarimYagmurVeri, hayvanJ, hayvan, hayvanTur, hayvanVeri, derinlik, tarimEkin, tarimYagmurEkin, kayaJ, kaya, kayaYuzey, bitkiYapi, gorunumJ, gorunum, sadeJ, tarimSistem, gorunumTur, akinti: akintiRes, madenJ, maden, tehlikeJ, ulasimJ, yatakJ, turJ, insanJ, insan, ilkTarimJ};
   } catch(e){ $("#yukleniyor").innerHTML = `<span>Atlas yüklenemedi<br><small style="text-transform:none;letter-spacing:0">${e.message}. İlk açılış için internet bağlantısı gerekir; sonra çevrimdışı da açılır.</small></span>`; return; }
   try { const once = localStorage.getItem("veri-surum");
     if(once && once!==J.surum) setTimeout(()=>bildir("Yeni veri yüklendi: "+tarih(J.uretim)), 600);
