@@ -7,7 +7,7 @@ Hesap burada değil, sahibin `goc-ve-evrim-simulasyonu` reposunda (`insan-46-ins
 `--kaynak` onu `kaynak.npz` ve `kaynak.json`'a alır; bu ikisi repoda olduğu için betik tek başına koşar. Çıktı:
 - `data/insan.png`: 100 km²'ye düşen kişi, sınıflı ve paletli (`hayvan.png` ile aynı kesit ve kıyı)
 - `data/insan_veri.png`: R yoğunluk × 10 (3 kişiden sonra tam sayıya yuvarlı), G boş yerin nedeni (NEDEN); balon ve kart okur
-- `data/insan.json`: sınıflar, toplamlar, insan sayfasının künyesi, geçmişi ve on bir halk (halk.py)
+- `data/insan.json`: sınıflar, toplamlar, insan sayfasının künyesi, geçmişi ve on iki halk (halk.py)
 """
 import argparse, json, os, sys
 import numpy as np
@@ -18,12 +18,12 @@ import yollar as _Y  # noqa: E402
 _Y.ekle("hayvan")
 from donem import ZAMAN  # noqa: E402
 from iz import iz  # noqa: E402
-from halk import GOZ, HALK, nufus  # noqa: E402
+from halk import GOZ, HALK, sayilar  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 # alt sınır (100 km²'de kişi), ad, renk. İlk sınıf boş yer
-SINIF = [(None, "İnsan yok", (44, 46, 54)), (0, "1'den az", (92, 52, 72)), (1, "1 ile 3", (140, 62, 74)), (3, "3 ile 7", (190, 88, 64)),
-         (7, "7 ile 15", (230, 146, 74)), (15, "15 ve üstü", (250, 212, 136))]
+SINIF = [(None, "İnsan yok", (44, 46, 54)), (0, "3'ten az", (104, 57, 45)), (3, "3 ile 7", (164, 85, 61)), (7, "7 ile 15", (222, 132, 90)),
+         (15, "15 ve üstü", (247, 203, 161))]   # tek renk, koyudan açığa (1 Ocak, sahibi: "renkler olmamış")
 NEDEN = {1: "çok kurak: su uzak ya da yiyecek az", 2: "çok soğuk", 3: "buz", 4: "yaşanabilir, ama ulaşılmamış ada ya da kıyı"}
 # insan-46-insan.md künyesi. Boylar, görünüş, alet, topluluk ve konuşma hesap değil VARSAYIM
 KUNYE = [["Ne yer", "Kök, meyve, av eti; pişirerek", 1], ["Topluluk", "Birkaç ailelik gruplar; yemeği ve yavru bakımını paylaşır", 1], ["Avlanma", "Grupla, mızrakla", 1],
@@ -81,13 +81,12 @@ def main():
     v = np.zeros((H2, W2, 3), np.uint8); v[..., 0] = np.where(var, np.clip(np.where(d < 3, np.round(d * 10), np.round(d) * 10), 1, 255), 0); v[..., 1] = np.where(k & ~var, nd, 0)
     Image.fromarray(v).save(os.path.join(_Y.DATA, "insan_veri.png"), optimize=True)
     w = np.cos(np.radians(lat))[:, None] * k; pay = [float(w[s == c].sum() / w.sum()) for c in range(1, len(SINIF) + 1)]
-    hlat = kesit[3] - (np.arange(sh[0]) + .5) * (kesit[3] - kesit[1]) / sh[0]; hlon = kesit[0] + (np.arange(sh[1]) + .5) * (kesit[2] - kesit[0]) / sh[1]
-    halk = nufus(N, hlat, hlon); print("halklar, bin kişi:", halk, sum(halk))
+    halk = sayilar(); print("halklar, bin kişi (nehir balığıyla):", [h["bin"] for h in halk], sum(h["bin"] for h in halk))
     kisi, km2 = float(N.sum()), float((alan * yer).sum())
     json.dump(dict(ne="İnsan (uretim/insan/insan.py)", iz=J["iz"], kesit=K, kisi_bin=round(kisi), alan_bin_km2=round(km2), kara_payi=round(km2 / float((alan * kara).sum()), 3),
                    siniflar={str(c): dict(ad=ad, renk=list(r), pay=round(pay[c - 1], 4)) for c, (_, ad, r) in enumerate(SINIF, 1)}, neden=NEDEN, kunye=KUNYE, gorunus=GORUNUS,
                    gecmis=[[ZAMAN[f - 1], b, m] for f, b, m in GECMIS],
-                   goz=GOZ, halklar=[dict(h, bin=b) for h, b in zip(HALK, halk)]),
+                   goz=GOZ, halklar=[dict(h, **b) for h, b in zip(HALK, halk)]),
               open(os.path.join(_Y.DATA, "insan.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     ince = float((w * np.where(var, d, 0)).sum() / w.sum()); kaba = float(N.sum() / (alan * kara).sum() * 100)
     print("%.0f bin kişi, %.0f bin km², karanın %%%.0f'i; sınıflar %s" % (kisi, km2, 100 * km2 / (alan * kara).sum(), " ".join("%s %%%.1f" % (SINIF[c][1], 100 * q) for c, q in enumerate(pay))))

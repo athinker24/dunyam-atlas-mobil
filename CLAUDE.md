@@ -84,7 +84,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
            kaya (kaya_taslak: tektonik + Köppen + buzul + su) ────────────────────┤
            bitki (kayayı da okur) → toprak (bitki + kaya + su + tektonik) → tarım (tarim.py, sonra sistem.py), hayvan
            hayvan/tur.py (Dünyam'ın kendi türleri; girdisi uretim/hayvan/tur/, tür reposundan tur_al.py, deniz_al.py ve gol_al.py ile; iklim, bitki ya da arazi değişince eskir, uygulama bunu yazar: iz.py)
-           insan (insan/insan.py; bugünkü yeri ve yoğunluğu, girdisi tür reposundan uretim/insan/kaynak.npz; on bir halkın metni halk.py'de; hayvan gibi eskir)
+           insan (insan/insan.py; bugünkü yeri ve yoğunluğu, girdisi tür reposundan uretim/insan/kaynak.npz; on iki halkın metni halk.py'de; ilk_tarim.py: halk yurtları, ilk tarım, orman kaybı; hayvan gibi eskir)
            gorunum (yer şekli; toprak kalınlığı kayayı okur; görünüm türleri hepsinden sonra: gorunum.py)
            maden (kaya + iklim + buzul + su; başka katman okumaz)
            tehlike (tektonik + kaya + su + iklim; kurallar gerçek Dünya'da ayarlı: uretim/tehlike/ayar.json; yatak.py yalnız su + iklim)
@@ -105,7 +105,7 @@ girdi/ ──► iklim (uret.py: atlas.json + dokular; ayrinti.py) ────�
 Ayrıntılı komutlar katman README'lerinde (`uretim/su/README.md` su zincirinin sırası, `uretim/buzul/README.md` buzul).
 **veri.yml yalnız atlası üretir**; iklim değişince aşağı katmanlar elle koşulup commit edilmezse uygulamada eski iklimin
 bitki, toprak ve tarımı kalır. **Dünyam'ın kendi hayvanlarının ve insanın yeri bu zincirde hesaplanmaz:** hesap sahibin
-`goc-ve-evrim-simulasyonu` reposunda; atlas değişince orada koşulur, `tur_al.py`, `deniz_al.py`, `gol_al.py`, `insan.py --kaynak` ile alınır (halk çizimleri `halk.py <repo>`). Burada
+`goc-ve-evrim-simulasyonu` reposunda; atlas değişince orada koşulur, `tur_al.py`, `deniz_al.py`, `gol_al.py`, `insan.py --kaynak`, `ilk_tarim.py --kaynak` ile alınır (halk çizimleri `halk.py <repo>`). Burada
 hesaplanan yalnız göl türlerinin bugünkü yeri (`gol.py`) ve avcı balinanın avlanma payı (`deniz.py`) (`uretim/hayvan/README.md`). Uzun koşuları arka plana al, o sırada bağımsız işi yap; çıktı dosyaya yönlendirilince
 tamponlanır, koşu bitene kadar boş görünebilir.
 
